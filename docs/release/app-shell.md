@@ -20,7 +20,7 @@
 
 ```json
 "version": "1.0.0",
-"app": { "id": "io.github.nydad.hakbumo", "name": "자식농사 1회차", "build": 0 }
+"app": { "id": "io.github.nydad.jasiknongsa", "name": "자식농사 1회차", "build": 0 }
 ```
 
 앱 ID 는 임시다. 구글은 한 번 쓴 앱 ID 를 바꾸거나 다시 쓸 수 없다고 적어 두었다 ([구글 플레이 도움말](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)). 스토어에 처음 올리기 전에 정해야 한다.
@@ -68,7 +68,7 @@
 |---|---|---|
 | 크기 | 41.57 MiB | 29.81 MiB |
 | 받는 크기 (bundletool 셈, 떨림 도구를 넣기 전에 잰 것) | | 25.8 ~ 25.9 MB (25,782,696 ~ 25,928,600 바이트) |
-| 앱 ID | `io.github.nydad.hakbumo.dev` | `io.github.nydad.hakbumo` |
+| 앱 ID | `io.github.nydad.jasiknongsa.dev` | `io.github.nydad.jasiknongsa` |
 | 판 | 1.0.0 (1000000) | 1.0.0 (1000000) |
 | 목표 API / 가장 낮은 API | 37 / 26 | 37 / 26 |
 | 권한 | 인터넷, 결제, 진동, 인터넷이 되는지 보기, 통신 종류 보기, 깨어 있기, 앞에서 도는 일, 앱 안에서만 쓰는 권한 하나 | 같다 |
