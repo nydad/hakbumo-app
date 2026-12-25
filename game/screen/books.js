@@ -539,13 +539,9 @@ const {
     const old = living(),
       lost = swap ? null : lostHouse()
     const enter = (copy) => {
-      // 판 번호가 바뀌면 늦게 온 보상의 임자를 못 찾는다. 바꾸기 전에 넣는다.
-      moments.claim(copy)
-      const from = { ...copy }
       copy.edition = String(freshNumber())
       copy.rewind = fromStart ? '' : stamp(copy)
       moveInto(copy, true)
-      if (!problem) moments.settled(read(slot), from)
     }
     const resume = () => {
       if (!fromStart) return enter(structuredClone(z))

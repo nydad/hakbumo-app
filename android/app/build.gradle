@@ -20,7 +20,6 @@ android {
         versionCode = about.code
         versionName = about.version
         resValue 'string', 'app_name', about.name
-        resValue 'string', 'admob_app_id', about.admob
     }
     androidResources {
         // 게임 말고는 한국어 글만 남긴다.

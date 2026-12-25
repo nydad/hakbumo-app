@@ -114,7 +114,7 @@ function collect() {
 async function stage(what) {
   const [kind, id] = what.split(':')
   // 결말을 펴면 앨범에 남아 다음 그림이 2회차로 바뀐다.
-  for (const k of Object.keys(localStorage)) if (!/shop|copy/.test(k)) localStorage.removeItem(k)
+  for (const k of Object.keys(localStorage)) if (!/copy/.test(k)) localStorage.removeItem(k)
   flowClear()
   flow.lines = []
   if (id === 'b-table' || id === 'w-trip-rain') {
@@ -148,7 +148,7 @@ async function stage(what) {
   }
   return ''
 }
-const { page, errors } = await phone('store', { account: ['remove_ads', 'full_game'], size: { width: 400, height: 720 }, scale: 2.5 })
+const { page, errors } = await phone('store', { size: { width: 400, height: 720 }, scale: 2.5 })
 const got = only.some(Boolean) ? await page.evaluate(collect) : []
 if (review) {
   await page.evaluate(() => artLoad(['moments6']))

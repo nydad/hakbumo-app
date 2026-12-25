@@ -2380,56 +2380,29 @@ function loudly({ then: text, who = '' }) {
   return parts.map((one, i) => (i === at ? quoted(cut(one)[1] || '') + quoted(cut(one)[2]).replace('class="fl-q"', 'class="fl-q fl-loud"') : quoted(one))).join('')
 }
 // ── 다르게 했다면 ──
-// 결과를 다 읽은 뒤에만 ‘확인’ 밑에 작게 놓는다. 한 학년에 한 번은 그냥 보고, 두 번은 광고를 보고 본다. 안 봐도 게임은 똑같다.
+// 결과를 다 읽은 뒤에만 ‘확인’ 밑에 작게 놓는다. 한 학년에 세 번까지다. 늘 볼 수 있으면 내가 고른 것이 가벼워진다.
 // 여기서 본 일로는 수치도 돈도 이야기도 바뀌지 않는다.
 function elseRow(r, spot) {
-  const how = r.others?.length && spot && shop.offer(s)
-  if (!how) return
-  const note = { free: '올해 한 번은 그냥 볼 수 있어요', ad: '광고를 끝까지 보면 볼 수 있어요', owned: '' }[how]
-  spot.innerHTML = btn(`<b>다르게 했다면?</b>${note ? `<small>${note}</small>` : ''}`, () => elseView(r), 'fl-elseGo')
+  const left = r.others?.length && spot && !autoOn() ? moments.left(s) : 0
+  if (left) spot.innerHTML = btn(`<b>다르게 했다면?</b><small>올해 ${left}번 더 볼 수 있어요</small>`, () => elseView(r), 'fl-elseGo')
 }
 function elseView(r) {
-  const how = shop.offer(s)
-  if (!how) return elseRow(r, $('under').querySelector('.fl-else'))
   modal(
     '다르게 했다면?',
     `<div class="fl-elseBox"><p>${tell(s, '그때 다른 말을 했다면 {아이}이/가 어떻게 했을까요?')} 하나를 고르면 보여 줘요. 이미 지나간 일이라 수치는 바뀌지 않아요.</p>` +
       `<p class="fl-elseMine"><small>내가 한 것</small>${quoted(r.say)}</p>` +
-      r.others.map((o) => btn(`${quoted(o.say)}${how === 'ad' ? '<small>광고 보고 이쪽 보기</small>' : ''}`, () => elseOpen(r, o, how), 'fl-elsePick wide')).join('') +
+      r.others.map((o) => btn(quoted(o.say), () => elseOpen(r, o), 'fl-elsePick wide')).join('') +
       btn('안 볼래요', () => setClose(), 'text wide') +
       '</div>',
   )
 }
-let elseBusy = false
-async function elseOpen(r, o, how) {
-  if (elseBusy) return
-  elseBusy = true
-  // 창은 늘 맨 위에 뜬다. 열어 둔 채 광고를 틀면 그사이의 손을 막는 가림막이 창 뒤에 깔린다.
-  if (how === 'ad') setClose()
-  const home = s,
-    // 광고가 달을 넘겨 끝나도 물어본 그달의 것으로 친다.
-    asked = s.turn
-  let told = false,
-    seen = false
-  const spot = () => $('under').querySelector('.fl-else')
-  const keep = () => {
-    seen = true
-    const row = { title: r.title, mine: r.say, ...o }
-    // 첫 화면에 나갔거나 다른 집을 열었으면 저장 칸은 건드리지 않는다. 따로 두었다가 그 집을 다시 열 때 넣는다.
-    if (s !== home || view === 'start') return moments.owe(home, row, asked)
-    moments.saw(home, row, asked)
-    delete r.others
-    save()
-    // 놓아준 뒤에 늦게 온 보상이다. 하던 화면을 덮지 않게 앨범에만 넣어 두고 알린다.
-    if (told) spot()?.replaceChildren(document.createTextNode('광고를 다 봐서 열렸어요. 졸업 앨범의 ‘가 보지 않은 길’에 넣어 뒀어요.'))
-  }
-  if (how === 'ad') await shop.reward(keep)
-  else keep()
-  elseBusy = false
-  told = true
-  if (s !== home || view === 'start') return
-  if (!seen) return spot()?.replaceChildren(document.createTextNode('광고를 끝까지 보지 못해서 이번에는 안 열렸어요.'))
-  spot()?.replaceChildren()
+function elseOpen(r, o) {
+  // 빠르게 두 번 눌러도 한 번만 센다.
+  if (!r.others) return
+  moments.saw(s, { title: r.title, mine: r.say, ...o })
+  delete r.others
+  save()
+  $('under').querySelector('.fl-else')?.replaceChildren()
   modal(
     '다르게 했다면?',
     `<div class="fl-elseBox"><section><small>내가 한 것</small><b>${quoted(r.say)}</b><p>${quoted(r.then)}</p></section>` +

@@ -1477,8 +1477,6 @@ const Sound = (() => {
     bgm,
     duck: (ms) => duck(ms),
     still,
-    // 앱에서 전면 광고가 떠 있는 동안. 아이폰은 광고가 덮어도 화면이 가려졌다고 알려 주지 않는다.
-    rest: (still) => (still ? sleep() : ctx && wake()),
     notes,
     names: { sfx: Object.keys(effects), bgm: [...Object.keys(songs), 'none'] },
   }

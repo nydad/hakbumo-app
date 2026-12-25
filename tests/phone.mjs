@@ -1,9 +1,9 @@
-// 앱에 들어가는 파일을 휴대폰 크기 크로미움에서 열고 안드로이드와 아이폰을 흉내 낸다. tests/app.mjs, tests/shop.mjs, tools/store_shots.mjs 가 함께 쓴다.
+// 앱에 들어가는 파일을 휴대폰 크기 크로미움에서 열고 안드로이드와 아이폰을 흉내 낸다. tests/app.mjs, tools/store_shots.mjs 가 함께 쓴다.
 // 게임과 플러그인 사이의 길(native-bridge.js)은 Capacitor 의 진짜 파일을 쓴다. 흉내 내는 것은 플러그인의 대답뿐이다.
 // 진짜 휴대폰에서 한 번 더 봐야 하는 것은 store/정할것.md 에 적어 두었다.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { www } from '../build/app.mjs'
 import { home } from '../build/web.mjs'
 import { launch, serve } from './browser.mjs'
@@ -18,18 +18,14 @@ export const check = (name, ok, more = '') => {
 }
 
 // 페이지 안에서 게임보다 먼저 돈다. 파일은 sessionStorage 가 아니라 window.name 으로 새로고침을 건너 남긴다.
-function fake({ platform, sdk, account = [], ads = 'ok', net = true, price = '₩2,200', holdFirstLookup = false }) {
+function fake({ platform, sdk }) {
   const disk = new Map(JSON.parse(window.name || '[]')),
     keep = () => (window.name = JSON.stringify([...disk])),
     calls = [],
     ears = {},
     where = ({ path, directory }) => directory + '/' + path
   const fire = (name, data = { canGoBack: true }) => (ears[name] || []).forEach((f) => f(data))
-  // account 스토어 계정이 산 것, buy 다음 결제가 어떻게 되나, ads 광고가 어떻게 되나, net 인터넷이 되나
-  window.phone = { disk, calls, fire, keep, account, buy: 'ok', ads, net }
-  const fail = (message, code) => {
-    throw Object.assign(Error(message), { code })
-  }
+  window.phone = { disk, calls, fire, keep }
   const log = (name, work, ms = 1) => async (o) => {
     calls.push([name, o && JSON.parse(JSON.stringify(o, (k, v) => (k === 'data' && String(v).length > 60 ? `(${v.length}자)` : v)))])
     await new Promise((r) => setTimeout(r, ms))
@@ -70,73 +66,6 @@ function fake({ platform, sdk, account = [], ads = 'ok', net = true, price = '�
       },
     }),
   }
-  const droid = platform === 'android',
-    bought = (id) => ({ transactionId: 'T-1', productIdentifier: id, ...(droid ? { purchaseState: '1', isAcknowledged: true, purchaseToken: 'token' } : {}) }),
-    line = () => phone.net || fail(droid ? 'Billing service unavailable' : 'The Internet connection appears to be offline.', droid ? 'SERVICE_UNAVAILABLE' : undefined)
-  plugins.NativePurchases = {
-    getProducts: log('getProducts', (o) => (line(), { products: o.productIdentifiers.map((identifier) => ({ identifier, priceString: price })) })),
-    getPurchases: log('getPurchases', () => (line(), { purchases: phone.account.map((v) => (typeof v === 'string' ? bought(v) : v)) })),
-    restorePurchases: log('restorePurchases', () => void line()),
-    acknowledgePurchase: log('acknowledgePurchase', () => {}),
-    purchaseProduct: log(
-      'purchaseProduct',
-      (o) => {
-        line()
-        if (phone.buy === 'cancel') fail(droid ? 'User cancelled the purchase' : 'User cancelled', droid ? 'USER_CANCELED' : undefined)
-        if (phone.buy === 'pending') fail(droid ? 'Purchase is pending' : 'Transaction pending', droid ? 'PURCHASE_PENDING' : undefined)
-        if (phone.buy === 'owned') fail('Item already owned', 'ITEM_ALREADY_OWNED')
-        phone.account.push(o.productIdentifier)
-        return bought(o.productIdentifier)
-      },
-      150,
-    ),
-  }
-  plugins.AdMob = {
-    requestConsentInfo: log('requestConsentInfo', () => (phone.net ? { status: 'NOT_REQUIRED', isConsentFormAvailable: false, canRequestAds: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' } : fail('Error making request.'))),
-    showConsentForm: log('showConsentForm', () => ({ canRequestAds: true })),
-    initialize: log('initialize', () => {}),
-    prepareInterstitial: log('prepareInterstitial', (o) => (phone.net && phone.ads !== 'none' ? { adUnitId: o.adId } : fail('No fill.'))),
-    prepareRewardVideoAd: log('prepareRewardVideoAd', (o) => (phone.net && phone.ads !== 'none' ? { adUnitId: o.adId } : fail('No fill.'))),
-    // reward 가 false 면 중간에 닫은 것, late 면 닫힌 다음에 보상 소식이 온 것이다.
-    showRewardVideoAd: log('showRewardVideoAd', () => {
-      if (phone.ads === 'expired') fail('The ad has expired', 'AD_EXPIRED')
-      if (phone.ads === 'silent') return new Promise(() => {})
-      // 진짜 도구처럼 보상을 받은 때에만 대답하고, 중간에 닫으면 거절한다.
-      let paid, shut
-      const answer = new Promise((ok, no) => ((paid = ok), (shut = no)))
-      // slow 는 게임이 기다리기를 그만둔 뒤에야 뜨는 휴대폰이다.
-      setTimeout(() => {
-        fire('onRewardedVideoAdShowed', {})
-        const el = document.createElement('div')
-        el.id = 'fake-ad'
-        el.style = 'position:fixed;inset:0;z-index:99;background:#232;color:#fff'
-        el.onclick = () => {
-          el.remove()
-          const pay = () => phone.reward !== false && (fire('onRewardedVideoAdReward', { type: 'peek', amount: 1 }), paid({ type: 'peek', amount: 1 }))
-          if (phone.reward !== 'late') pay()
-          fire('onRewardedVideoAdDismissed', {})
-          if (phone.reward === 'late') setTimeout(pay, phone.lag || 200)
-          if (phone.reward === false) shut(Error('Ad dismissed'))
-        }
-        document.body.append(el)
-      }, phone.slow || 60)
-      return answer
-    }),
-    showInterstitial: log('showInterstitial', (o) => {
-      if (phone.ads === 'expired') fail('The ad has expired', 'AD_EXPIRED')
-      if (phone.ads === 'silent') return new Promise(() => {})
-      setTimeout(() => {
-        fire('interstitialAdShowed', {})
-        const el = document.createElement('div')
-        el.id = 'fake-ad'
-        el.style = 'position:fixed;inset:0;z-index:99;background:#223;color:#fff;font:20px sans-serif;display:grid;place-items:center'
-        el.textContent = '시험용 가짜 광고'
-        el.onclick = () => (el.remove(), fire('interstitialAdDismissed', {}))
-        document.body.append(el)
-      }, 60)
-      return { adUnitId: o.adId }
-    }),
-  }
   // 게임이 보낸 말은 Capacitor 의 진짜 native-bridge.js 를 거쳐 여기로 온다. 대답도 같은 길로 돌려보낸다.
   async function hear({ pluginId, methodName, callbackId, options }) {
     const answer = (more) => {
@@ -145,16 +74,11 @@ function fake({ platform, sdk, account = [], ads = 'ok', net = true, price = '�
       else window.Capacitor.fromNative(v)
     }
     if (pluginId === 'Console') return
-    if (holdFirstLookup && pluginId === 'NativePurchases' && methodName === 'getPurchases') {
-      holdFirstLookup = false
-      await new Promise((resolve) => { window.confirmStore = resolve })
-    }
     if (methodName === 'addListener') return void (ears[options.eventName] ||= []).push((data) => answer({ success: true, data }))
     const work = plugins[pluginId]?.[methodName]
     if (!work) return answer({ success: false, error: { message: `${pluginId}.${methodName} 이 없다`, code: 'UNIMPLEMENTED' } })
     try {
       answer({ success: true, data: await work(options) })
-      if (pluginId === 'NativePurchases' && methodName === 'getPurchases') window.phone.checked = true
     } catch (e) {
       answer({ success: false, error: { message: e.message, code: e.code } })
     }
@@ -173,7 +97,10 @@ function exportPlugins() {
   }
 }
 const bridgeOf = (path) => {
-  const file = join(home, 'node_modules/@capacitor', path)
+  // 저장소를 다른 폴더에 복사해 둔 곳(git worktree)에서는 위쪽 폴더의 node_modules 를 쓴다.
+  let at = home
+  while (!existsSync(join(at, 'node_modules/@capacitor')) && dirname(at) !== at) at = dirname(at)
+  const file = join(at, 'node_modules/@capacitor', path)
   if (!existsSync(file)) throw Error('npm install 을 먼저 한다. ' + file + ' 이 없다.')
   return readFileSync(file, 'utf8')
 }
@@ -182,7 +109,7 @@ const bridge = {
   ios: bridgeOf('ios/Sources/Capacitor/assets/native-bridge.js'),
 }
 
-// 앱에 넣는 것과 같은 파일을 임시 폴더에 만든다. fix 로 파는 방식을 바꿔 볼 수 있다.
+// 앱에 넣는 것과 같은 파일을 임시 폴더에 만든다.
 const folder = mkdtempSync(join(tmpdir(), 'hakbumo-app-')),
   server = await serve(www(folder)),
   browser = await launch()

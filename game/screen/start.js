@@ -975,17 +975,15 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       textButton(),
       // 저장해 둔 때가 있으면 그 창 안에서 꺼내고 넣는다. 빈 기기에서도 넣을 길은 있어야 한다.
       spare ? btn('저장해 둔 곳, 저장 꺼내기', () => bookmarks()) : btn(old ? '저장 꺼내기와 넣기' : '다른 데서 하던 저장 넣기', () => keepsafe.sheet()),
-      typeof shop === 'undefined' ? '' : shop.button(),
+      appInfo.button(),
     ]
     const go = () => {
       clearFlow()
-      s = moments.claim(mendSave(kept() || old))
+      s = mendSave(kept() || old)
       preview = false
       miniRun = null
       view = 'game'
       render()
-      // 저장이 막힌 동안에는 적은 것이 앱을 끄면 사라진다. 받은 것을 지우지 않는다.
-      if (!problem) moments.settled(read(slot))
       fence()
     }
     // 졸업시킨 집이 있으면 맨 위 단추는 그 집을 잇는 단추이고, 졸업 편지는 아랫줄에서 다시 본다.
@@ -1021,7 +1019,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
             'st-go' + (old ? '' : ' st-first'),
           )}${!shortOpen ? '' : btn(
             `<span><b>고3 한 해만<span> 하기</span></b><small>${shortTime}<span>, 3월부터 졸업까지</span></small></span>`,
-            () => (typeof shop !== 'undefined' && shop.stop()) || wipe(() => stepYear()),
+            () => wipe(() => stepYear()),
             'st-go st-short',
           )}</div><div class="st-more">${letter}${more.join('')}</div>${warn}
           <p class="st-free">${

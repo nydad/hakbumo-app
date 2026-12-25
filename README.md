@@ -66,7 +66,7 @@ python3 -m http.server 8123 --bind 127.0.0.1
 
 ## 앱으로 만들기
 
-앱에서만 한 학년이 끝날 때 광고가 나올 수 있고, ‘다르게 했다면?’은 스스로 광고를 보고 열 수 있다. ‘광고 없애기’를 한 번 사면 둘 다 광고가 없어진다. 고3과 큰일을 겪는 동안에는 안 나온다. 웹에는 광고도 상품도 없다. 정한 까닭과 넣을 번호는 [광고와 가격](docs/release/수익설정.md)에 있다.
+광고도 결제도 없는 무료 앱이다. 나중에 붙이려고 떼어 둔 것은 [수익화](docs/release/수익화/README.md)에 정리했다.
 
 ```sh
 npm ci                   # Node 24
@@ -83,7 +83,7 @@ npm run app:shots        # 스토어에 올릴 화면 그림 새로 찍기
 | --- | --- |
 | `game/engine/` | 셈과 규칙. 화면을 모른다. 파일마다 맨 위에 맡은 일이 적혀 있다 |
 | `game/story/` | 글. 이야기(`stories-`), 큰일(`affairs-`), 뒷이야기(`after-`), 흐르는 줄(`feed-`), 성격 단서(`clues-`), 결말 |
-| `game/screen/` | 화면, 그림, 소리, 저장, 자동 플레이, 앱과 잇는 다리(`native.js`), 광고와 결제(`shop.js`), 떨림(`thump.js`) |
+| `game/screen/` | 화면, 그림, 소리, 저장, 자동 플레이, 앱과 잇는 다리(`native.js`), 앱 정보(`info.js`), 떨림(`thump.js`) |
 | `game/style/`, `game/assets/`, `game/icons/` | 모양, 그림과 글꼴, 아이콘 |
 | `build/` | 웹 파일, 한 파일짜리 HTML, 앱을 만드는 도구 |
 | `android/`, `ios/` | 앱 틀 |
@@ -98,8 +98,8 @@ npm run app:shots        # 스토어에 올릴 화면 그림 새로 찍기
 ```sh
 npm run check            # 소스 검사만. 금방 끝난다
 npm test                 # 규칙, 이야기 글, 빌드, 여러 가족을 끝까지 굴려 보기
-npm run test:app         # 가짜 휴대폰에서 저장, 뒤로 가기, 떨림, 광고, 결제
-npm run test:whatif      # ‘다르게 했다면?’과 보상형 광고
+npm run test:app         # 가짜 휴대폰에서 저장, 뒤로 가기, 떨림
+npm run test:whatif      # ‘다르게 했다면?’
 npm run test:smoke       # 브라우저로 눌러 보기
 npm run test:keep        # 새로고침해도 하던 데서 이어지는지
 npm run test:safe        # 저장 꺼내기와 넣기

@@ -1,4 +1,4 @@
-// 게임을 휴대폰 앱으로 싼다. 앱 ID, 이름, 판 번호는 package.json 에, 파는 방식과 광고 번호는 game/screen/shop.js 의 shopPlan 에 있다.
+// 게임을 휴대폰 앱으로 싼다. 앱 ID, 이름, 판 번호는 package.json 에, 만든 사람은 game/screen/info.js 의 maker 에 있다.
 //   node build/app.mjs www [폴더]   앱에 들어갈 게임 파일만 만든다. 보통은 build/out/www
 //   node build/app.mjs sync         www 를 만들고 안드로이드와 아이폰 틀에 넣는다
 //   node build/app.mjs apk          시험용 APK. 휴대폰에 바로 깔아 본다
@@ -30,19 +30,15 @@ if ([major, minor, patch, build].some((n) => !Number.isInteger(n) || n < 0 || n 
 // 스토어는 올릴 때마다 더 큰 번호를 원한다. 1.0.0 의 0번째 빌드는 1000000 이다. 같은 판을 다시 올릴 때는 app.build 를 하나 올린다.
 export const about = { id: app.id, name: app.name, version, code: major * 1e6 + minor * 1e4 + patch * 100 + build }
 
-// 파는 방식은 게임 파일에 적힌 것을 그대로 읽는다. 앱 번호는 안드로이드와 아이폰 설정에도 들어가야 한다.
-export function planOf(source = codeOf('shop.js')) {
-  const text = /const shopPlan = (\{[\s\S]*?\n\})/.exec(source)?.[1]
-  if (!text) stop('shop.js 에서 const shopPlan = { … } 를 찾지 못했다.')
+// 만든 사람은 게임 파일에 적힌 것을 그대로 읽는다. 앱 정보와 처리방침이 같은 이름을 쓴다.
+export function makerOf(source = codeOf('info.js')) {
+  const text = /const maker = (\{[\s\S]*?\n\})/.exec(source)?.[1]
+  if (!text) stop('info.js 에서 const maker = { … } 를 찾지 못했다.')
   return JSON.parse(JSON.stringify(runInNewContext('(' + text + ')')))
 }
-const plan = planOf(),
-  sellsAds = plan.way === 'ads',
-  testing = 'ca-app-pub-3940256099942544'
-for (const [name, { app: id, unit, reward }] of Object.entries(plan.ads))
-  if (!/^ca-app-pub-\d{16}~\d{10}$/.test(id) || ![unit, reward].every((n) => /^ca-app-pub-\d{16}\/\d{10}$/.test(n))) stop(`shopPlan.ads.${name} 의 번호 꼴이 다르다. 앱 번호에는 ~ 가, 광고 자리 번호에는 / 가 들어간다.`)
+const maker = makerOf()
 
-const plugins = Object.keys(dependencies).filter((name) => !/^@capacitor\/(android|ios|core)$/.test(name) && (sellsAds || !/admob/.test(name)))
+const plugins = Object.keys(dependencies).filter((name) => !/^@capacitor\/(android|ios|core)$/.test(name))
 const config = {
   appId: about.id,
   appName: about.name,
@@ -51,7 +47,6 @@ const config = {
   loggingBehavior: 'debug',
   zoomEnabled: false,
   server: { errorPath: 'old.html' },
-  // 광고 없이 파는 방식이면 광고 도구가 앱에 아예 들어가지 않는다.
   includePlugins: plugins,
   android: { minWebViewVersion: 105 },
   ios: { contentInset: 'never', allowsLinkPreview: false },
@@ -65,9 +60,9 @@ function run(command, args, cwd = home) {
 }
 
 // ── 앱에 들어갈 파일 ────────────────────────────────────
-// 비어 있는 칸은 스토어에 이미 나오는 정보로 안내한다. 만든 사람이 shopPlan.seller 를 채우면 그 값이 들어간다.
+// 비어 있는 칸은 스토어에 이미 나오는 정보로 안내한다. info.js 의 maker 를 채우면 그 값이 들어간다.
 export function fillPolicy(text) {
-  const { name, mail } = plan.seller
+  const { name, mail } = maker
   return text
     .replaceAll('{{만든이}}', name || '스토어의 앱 소개에 적힌 개발자')
     .replaceAll('{{메일}}', mail ? `<a href="mailto:${mail}">${mail}</a>` : '스토어의 앱 소개에 적힌 이메일')
@@ -77,10 +72,10 @@ function notices() {
   const line = '\n\n' + '─'.repeat(24) + '\n\n',
     parts = [
       '이 앱에는 아래의 오픈소스가 들어 있어요. 저마다의 이용 조건을 그대로 옮겨 적어요.\n\n' +
-        [...Object.keys(dependencies), '@capacitor/synapse', '@webview-native-ui/engine'].join('\n') +
-        '\nAndroidX, Kotlin, Google Play Billing 연결 도구\nGalmuri11 글꼴',
+        [...Object.keys(dependencies), '@capacitor/synapse'].join('\n') +
+        '\nAndroidX, Kotlin\nGalmuri11 글꼴',
     ]
-  for (const name of [...Object.keys(dependencies), '@capacitor/synapse', '@webview-native-ui/engine']) {
+  for (const name of [...Object.keys(dependencies), '@capacitor/synapse']) {
     const at = join(home, 'node_modules', name)
     if (!existsSync(at)) continue
     const file = readdirSync(at).find((f) => /^licen[cs]e/i.test(f)),
@@ -112,10 +107,10 @@ function sync() {
   if (+process.versions.node.split('.')[0] < 24) stop(`Node 24 이상으로 돌린다. 지금은 ${process.version} 이다.`)
   www()
   writeFileSync(join(home, 'capacitor.config.json'), JSON.stringify(config, null, 2) + '\n')
-  writeFileSync(join(home, 'android/app.json'), JSON.stringify({ ...about, admob: plan.ads.android.app }, null, 2) + '\n')
+  writeFileSync(join(home, 'android/app.json'), JSON.stringify(about, null, 2) + '\n')
   label()
   run(process.execPath, [join(home, 'node_modules/@capacitor/cli/bin/capacitor'), 'sync'])
-  console.log(`\n✓ ${about.name} ${about.version} (${about.code}) · ${about.id} · ${sellsAds ? '무료 + 광고 + 광고 없애기' : '초등 2년 무료 + 끝까지 열기'}`)
+  console.log(`\n✓ ${about.name} ${about.version} (${about.code}) · ${about.id}`)
 }
 // 아이폰 틀에 이름표를 적는다. Xcode 가 읽는 파일이라 값을 바로 바꿔 쓴다.
 function label() {
@@ -134,7 +129,6 @@ function label() {
   ])
   put(join(home, 'ios/App/App/Info.plist'), [
     [/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*/, (_, head) => head + about.name],
-    [/(<key>GADApplicationIdentifier<\/key>\s*<string>)[^<]*/, (_, head) => head + plan.ads.ios.app],
   ])
 }
 
@@ -191,31 +185,18 @@ function check(file, strict = false) {
   console.log('서명: ' + (sign.ok ? /DN: (.*)/.exec(sign.text)?.[1] : '없음'))
   if (strict && (!line.ok || !sign.ok)) stop('APK 정렬 또는 서명 확인 실패')
 }
-// 테스트 중에는 시험 번호와 빈 판매자 정보를 허용한다. 제출 전 별도 명령에서만 막는다.
+// 시험하는 동안에는 빈칸을 허용한다. 제출 전 별도 명령에서만 막는다.
 function preflight(platform) {
-  const targets = platform ? [platform] : ['android', 'ios']
-  const errors = []
-  if (!['ads', 'unlock'].includes(plan.way) || !plan.items[plan.way]?.trim()) errors.push('상품 ID 또는 판매 방식을 확인한다.')
-  if (!plan.seller.name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plan.seller.mail || ''))
-    errors.push('개인정보 처리방침에 쓸 판매자 이름과 이메일을 채운다.')
-  for (const target of targets) {
-    if (!['android', 'ios'].includes(target)) stop('android 또는 ios 를 적는다.')
-    if (!sellsAds) continue
-    const ad = plan.ads[target]
-    if (![ad?.app, ad?.unit, ad?.reward].every((n) => n && !n.startsWith(testing)))
-      errors.push(`${target} 광고 앱 ID와 전면 광고, 보상형 광고 단위 ID를 실서비스 번호로 확인한다.`)
-    else if (ad.unit === ad.reward) errors.push(`${target} 전면 광고와 보상형 광고의 단위 ID가 같다. 자리를 따로 만든다.`)
-  }
-  console.log(`${about.name} ${about.version} (${about.code}) · ${targets.join(', ')} · ${plan.way} · ${plan.items[plan.way]}`)
-  if (errors.length) stop(errors.join('\n✕ ') + '\nstore/정할것.md 를 참고한다.')
-  console.log('소스 설정만 확인했다. 서명, 스토어 상품·가격, 공개 처리방침, 실기기 결제와 동의는 별도로 검사한다.')
+  if (platform && !['android', 'ios'].includes(platform)) stop('android 또는 ios 를 적는다.')
+  console.log(`${about.name} ${about.version} (${about.code}) · ${platform || 'android, ios'}`)
+  if (!maker.name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(maker.mail || '')) stop('개인정보 처리방침에 쓸 만든 사람 이름과 이메일(info.js 의 maker)을 채운다.\nstore/정할것.md 를 참고한다.')
+  console.log('소스 설정만 확인했다. 서명, 공개 처리방침, 실기기는 별도로 검사한다.')
 }
 // 스토어에 올리기 전에 채워야 하는 것. 빠뜨린 채로 올리지 않게 만들 때마다 알려 준다.
 function left() {
   const list = []
   if (!signed()) list.push('서명 키가 없다. 스토어에는 서명한 파일만 올라간다.')
-  if (sellsAds) for (const [name, { app: id, unit, reward }] of Object.entries(plan.ads)) if (`${id} ${unit} ${reward}`.includes(testing)) list.push(`${name === 'ios' ? '아이폰' : '안드로이드'} 광고 번호가 시험용이다. 이대로 올리면 광고로 버는 돈이 없다.`)
-  if (!plan.seller.name || !plan.seller.mail) list.push('파는 사람 이름과 이메일(shopPlan.seller)이 비어 있다.')
+  if (!maker.name || !maker.mail) list.push('만든 사람 이름과 이메일(info.js 의 maker)이 비어 있다.')
   if (list.length) console.log('\n! 스토어에 올리기 전에 할 일이 남았다. 하는 법은 store/정할것.md 에 있다.\n  ' + list.join('\n  '))
 }
 

@@ -3,9 +3,8 @@
 //   moments.keep(s, id, r)      고른 일 하나를 적는다. 아이 성향 때문에 더 가까워졌거나 멀어진 일만 남는다(flow.js)
 //   moments.pick(s)             졸업 기록에 넣을 세 가지. 맞은 일, 어긋난 일, 나중에 고쳐 본 일이 하나씩 먼저다
 //   moments.others(s, item, i)  그때 다르게 골랐다면 어떻게 됐을지. 고르기 전에 불러야 한다. 아무것도 바꾸지 않는다
-//   moments.state(s, owned)     ‘다르게 했다면’을 볼 수 있나. free 그냥, owned 산 사람, ad 광고를 보고, 빈 글이면 올해는 끝
+//   moments.left(s)             ‘다르게 했다면’을 올해 몇 번 더 볼 수 있나
 //   moments.yearOf(s)           올해 것만 둘까지. 학년 끝 화면(yearturn.js)이 쓴다
-//   moments.owe(s, row, 달)     그 집을 떠난 뒤에 보상이 왔다. claim(s) 가 그 집을 열 때 넣고, 저장한 뒤 settled(저장 칸) 으로 지운다
 //   moments.saw(s, row)         본 것으로 적는다. 가 보지 않은 길은 모두 졸업 기록에 남는다
 // 저장
 //   s.moments = [{ id, t(달), title, say, got, mark, fit(1 맞았다, -1 어긋났다), n(크기) }]   s.peeks = { y(학년), n(본 수) }   s.roads = [{ t, title, say, other, got }]
@@ -115,38 +114,10 @@ const moments = (() => {
     })
   }
   const seenIn = (s) => (s.peeks?.y === year(s) ? s.peeks.n : 0)
-  // 첫 봄에는 그냥 보는 한 번만 있다. 처음 온 사람에게 광고부터 권하지 않는다.
-  const state = (s, owned) => (year(s) > 8 || s.end || seenIn(s) >= yearly ? '' : !seenIn(s) ? 'free' : owned ? 'owned' : s.turn < START + 3 ? '' : 'ad')
-  // t 는 물어본 달이다. 광고가 다음 학년에 가서야 끝났으면 새 학년의 몫은 건드리지 않는다.
-  function saw(s, row, t = s.turn) {
-    const y = year({ turn: t })
-    if (!(s.peeks?.y > y) && y === year(s)) s.peeks = { y, n: seenIn(s) + 1 }
-    s.roads = [...(s.roads || []), { t, title: row.title, say: row.mine, other: row.say, got: row.then }].slice(-roadMost)
-  }
-  // ── 늦게 받은 것 ── 광고가 끝나기 전에 그 집을 떠났으면 여기 둔다. 집마다 따로 쌓고 다섯까지 둔다.
-  const oweKey = 'hakbumo-owed',
-    markOf = (s) => `${s.seed}/${s.name}/${s.round || 1}/${s.edition || ''}`,
-    has = (s, d) => !!s?.roads?.some((r) => r.t === d.t && r.title === d.row.title && r.other === d.row.say)
-  function owe(s, row, t) {
-    put(oweKey, [...owed(), { who: markOf(s), t, row }].slice(-5))
-  }
-  const owed = () => (Array.isArray(read(oweKey)) ? read(oweKey) : [])
-  // 앞날에서 받은 것은 그날이 될 때까지 넣지 않는다. 예전으로 돌아간 집에서는 아직 없던 일이다.
-  const mine = (s, d) => d.who === markOf(s) && d.t <= s.turn
-  // 집을 열 때 부른다. 그 집의 것이면 넣는다. 넣은 집을 저장한 다음에 settled(저장 칸) 으로 지운다. 그 사이에 꺼져도 두 번 넣지 않는다.
-  function claim(s) {
-    if (s.end) return s
-    for (const d of owed().filter((d) => mine(s, d))) {
-      if (!has(s, d)) saw(s, d.row, d.t)
-      if (s.turn === d.t && s.unread?.title === d.row.title && s.unread.say === d.row.mine) delete s.unread.others
-    }
-    return s
-  }
-  // 저장 칸에 정말 적힌 것만 지운다. 자리가 없어 못 적었으면 남겨 두고 다음에 또 넣는다.
-  // from 은 넣을 때의 집이다. 예전으로 돌아가면 판 번호가 바뀌어서 따로 받는다.
-  function settled(kept, from = kept) {
-    const left = owed().filter((d) => !(kept && d.who === markOf(from) && has(kept, d)))
-    if (left.length !== owed().length) put(oweKey, left)
+  const left = (s) => (year(s) > 8 || s.end ? 0 : Math.max(0, yearly - seenIn(s)))
+  function saw(s, row) {
+    s.peeks = { y: year(s), n: seenIn(s) + 1 }
+    s.roads = [...(s.roads || []), { t: s.turn, title: row.title, say: row.mine, other: row.say, got: row.then }].slice(-roadMost)
   }
 
   // ── 밖에서 넣은 저장 ── 이 칸들의 글은 화면에 그대로 놓인다. 태그가 될 글자를 빼고, 모양이 맞는 줄만 받는다.
@@ -179,5 +150,5 @@ const moments = (() => {
     if ('roads' in r) r.roads = roadRows(r.roads)
     return r
   }
-  return { keep, pick, yearOf, others, state, saw, owe, claim, settled, mend, mendEnd, plain, elsewhere, yearly }
+  return { keep, pick, yearOf, others, left, saw, mend, mendEnd, plain, elsewhere, yearly }
 })()

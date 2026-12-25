@@ -2337,24 +2337,16 @@ test('이 아이라서: 다르게 했을 때의 일은 정말 그렇게 될 글�
     for (const m of rows) assert(s.moments.some((v) => v.t === m.t && v.title === m.title && v.fit === m.fit) && m.why && m.else && !/[{}]/.test(m.why + m.got + m.name))
   }
   assert(shown > 20, '보여 줄 것이 너무 적다: ' + shown)
-  // 한 학년에 세 번까지고, 처음 한 번은 그냥 본다. 고3에는 없다.
+  // 한 학년에 세 번까지고 고3에는 없다.
   const z = e.startFamily({}, 5),
     row = { title: '', mine: '', say: '', then: '' }
   z.turn = 30
-  assert.equal(e.moments.state(z, false), 'free')
-  e.moments.saw(z, row)
-  same([e.moments.state(z, false), e.moments.state(z, true)], ['ad', 'owned'])
-  e.moments.saw(z, row)
-  e.moments.saw(z, row)
-  same([e.moments.state(z, false), e.moments.state(z, true)], ['', ''])
+  const seen = [3, 2, 1, 0].map((n) => (e.moments.left(z) === n ? (n && e.moments.saw(z, row), true) : false))
+  same(seen, [true, true, true, true])
   z.turn += 12
-  assert.equal(e.moments.state(z, false), 'free')
+  assert.equal(e.moments.left(z), 3)
   z.turn = 110
-  assert.equal(e.moments.state(z, true), '')
-  // 첫 봄에는 광고를 권하지 않는다.
-  const early = e.startFamily({}, 6)
-  e.moments.saw(early, row)
-  same([e.moments.state(early, false), e.moments.state(early, true)], ['', 'owned'])
+  assert.equal(e.moments.left(z), 0)
   // 밖에서 넣은 저장이 엉망이어도 멈추지 않고, 태그가 될 글자는 빠진다.
   const bad = e.moments.mend({ moments: { a: 1 }, roads: [null, { t: 30, title: '<b class="shop-cloth">', other: 3 }], peeks: 'x', unread: { others: [null, 5] }, end: { because: [null, { t: 1e9 }], natures: [{ key: 'constructor' }, { key: 'love', name: '<i>' }], roads: 7 } })
   same(bad, { moments: [], roads: [{ t: 30, title: 'b class=shop-cloth', say: '', other: '', got: '' }], unread: {}, end: { because: [], natures: [{ key: 'love', name: 'i' }], roads: [] } })

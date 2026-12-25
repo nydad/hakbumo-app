@@ -51,7 +51,6 @@ function save() {
   s.round ||= roundOf(s)
   put(slot, s)
   keepsafe.saved(s)
-  if (typeof shop !== 'undefined') shop.tick(s)
 }
 function giveUp() {
   if (leaving) return
@@ -528,7 +527,7 @@ function menuView(at) {
       '',
     )}</div><p class="mn-tip">${
       now ? '이 빠르기로 저절로 넘어가요.' : '다 읽고 글이나 그림을 누르면 다음으로 넘어가요.'
-    }${now && !autoOn() ? ' 고른 뒤의 결과는 ‘확인’을 눌러야 넘어가요.' : ''}</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${typeof shop === 'undefined' ? '' : shop.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
+    }${now && !autoOn() ? ' 고른 뒤의 결과는 ‘확인’을 눌러야 넘어가요.' : ''}</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${appInfo.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
       gameVersion ? ' 지금 하는 게임은 ' + gameVersion + ' 버전이에요.' : ''
     }</p></div>`,
   )
@@ -671,7 +670,6 @@ function render() {
   if (s.unread) return tellResult(s.unread)
   // 결말 앞에서 대학 통장을 정리하고 첫 등록금을 낸다.
   if (s.end) return fundWaits(s) ? fundView() : endingView()
-  if (typeof shop !== 'undefined' && shop.gate(s)) return
   renewDays(s)
   if (typeof vowCard !== 'undefined' && vowCard.gate(s)) return
   if (autoRush()) return
@@ -731,7 +729,7 @@ addEventListener('error', (e) => e.error && fault(e.error))
 addEventListener('unhandledrejection', (e) => e.reason?.name !== 'AbortError' && fault(e.reason))
 function tellMaker() {
   const build = document.querySelector('meta[name="app-build"]')?.content,
-    mail = typeof shop !== 'undefined' && shopPlan.seller.mail,
+    { mail } = maker,
     name = s?.name,
     faults = (read(faultKey, []) || []).map((f) => `- ${f.at} (${f.version})\n${f.text}`).join('\n'),
     text = `[자식농사 1회차 의견]\n\n어떤 점이 이상했나요? 좋았던 점도 적어 주세요.\n\n\n---\n게임 ${gameVersion}${build ? ` (${build})` : ''}\n하던 곳: ${whereNow()}\n휴대폰: ${navigator.userAgent}, ${innerWidth}x${innerHeight}${faults ? '\n최근 오류\n' + faults : ''}`,

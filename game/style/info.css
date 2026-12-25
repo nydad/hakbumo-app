@@ -1,0 +1,61 @@
+/* 앱 정보와 그 안에서 여는 글 */
+.info p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+/* 첫 줄이 닫기 단추에 닿지 않게 */
+#pop .info {
+  padding-top: 8px;
+}
+.info a {
+  display: inline-block;
+  padding: 10px 0;
+  color: #8a2f28;
+  overflow-wrap: anywhere;
+}
+.info dl {
+  margin: 0 0 8px;
+}
+.info dl div {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.info dt {
+  flex: none;
+  color: #6b5560;
+}
+.info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.info-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+#pop .info button {
+  min-height: 46px;
+  margin: 0;
+}
+.info-paper h2 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+}
+.info-paper :is(p, li) {
+  font-size: 15px;
+}
+.info-paper ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.info-paper pre {
+  margin: 0 0 12px;
+  font: 13px/1.5 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

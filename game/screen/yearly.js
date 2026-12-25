@@ -2632,11 +2632,9 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
 
   // ── 한 학년 끝 ────────────────────────────────────────
   // 2월 올해의 사진 뒤. 3월에 잰 키와 지금 키를 나란히 세우고 올해 있었던 일을 적는다. 부탁의 도장과 반 배정은 뒤의 장(yearturn.js)에서 본다.
-  // 광고는 첫 장을 열기 전에만 부른다. 장을 넘기는 사이나 3월로 넘어간 뒤에는 끼어들지 않는다.
   function yearEndView() {
     const item = current(s)
     if (item?.page) return yearTurn.page(item)
-    if (typeof shop !== 'undefined' && shop.yearEnd()) return
     const r = yearDays.yearEnd(s, narrow()),
       y = year(s)
     enter('end', { place: 'living', who: 'none' })

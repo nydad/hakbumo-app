@@ -8,15 +8,12 @@ android {
 }
 
 dependencies {
-    implementation project(':capacitor-community-admob')
     implementation project(':capacitor-app')
     implementation project(':capacitor-filesystem')
     implementation project(':capacitor-haptics')
     implementation project(':capacitor-share')
-    implementation project(':capgo-native-purchases')
 
 }
-
 
 if (hasProperty('postBuildExtras')) {
   postBuildExtras()
