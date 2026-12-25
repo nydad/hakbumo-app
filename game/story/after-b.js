@@ -123,8 +123,8 @@ Object.assign(afterBook, {
   'b-essay-after': [
     { t: '4교시마다 배가 고프다고 {아이}이/가 솔직하게 쓴 국어 숙제가 학교 소식지에 실렸다. {아이}은/는 창피하다고 얼른 가렸지만 나는 벌써 다 읽었다.', place: 'paper', who: 'me', face: 'shy', run: 'rest', emote: '땀' },
     {
-      t: '길에서 모르는 1학년이 {아이}한테 꾸벅 인사를 했다. 방학식 날 앞에서 글 읽는 걸 봤다고 한다. {아이}은/는 모르는 척하면서 걸음만 빨라졌다.', place: 'street', who: 'me', face: 'proud', run: 'walk', emote: '♪',
-      slip: { t: '{아이}이/가 방학식 발표 때 ‘본디’가 무슨 뜻이냐는 질문에 본드의 옛날 말이라고 했다. 그 뒤로 반 애들이 본드를 ‘본디’라고 부른다. {아이}도 이제는 웃는다.', place: 'living', who: 'friend', face: 'sulky', run: 'talk', emote: '욱' },
+      t: '길에서 모르는 1학년이 {아이}한테 꾸벅 인사를 했다. 글쓰기 발표회 날 앞에서 글 읽는 걸 봤다고 한다. {아이}은/는 모르는 척하면서 걸음만 빨라졌다.', place: 'street', who: 'me', face: 'proud', run: 'walk', emote: '♪',
+      slip: { t: '{아이}이/가 글쓰기 발표회 때 ‘본디’가 무슨 뜻이냐는 질문에 본드의 옛날 말이라고 했다. 그 뒤로 반 애들이 본드를 ‘본디’라고 부른다. {아이}도 이제는 웃는다.', place: 'living', who: 'friend', face: 'sulky', run: 'talk', emote: '욱' },
     },
   ],
   'b-hinge': [
@@ -135,7 +135,7 @@ Object.assign(afterBook, {
   'b-note': [
     { t: '설거지할 때마다 {아이}이/가 옆에 와서 학교 얘기를 하나씩 하고 간다. 마주 보고 앉아서 물으면 없다고 하는 애다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'rest', emote: '♪' },
     { t: '{친구} 얘기를 캐물은 다음부터 {아이}이/가 긴 얘기를 안 한다. 오늘은 3만 원이 필요한데 어디 쓰는지는 묻지 말란다. 이번에는 그냥 줬다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '신뢰-1' },
-    { t: '반에서 {아이}한테 말을 안 하는 애가 있었다는 게 걸려서 요즘은 괜찮냐고 물었다. {아이}은/는 언제 적 얘기냐고 한다. 들은 날 바로 물어볼걸 그랬다.', place: 'kitchen', who: 'meOnly', face: 'home', run: 'talk' },
+    { t: '반에서 {아이}한테 말을 안 하는 애가 있었다는 게 걸려서 요즘은 괜찮냐고 물었다. {아이}은/는 언제 적 얘기냐고 한다. 들은 날 바로 물어볼 걸 그랬다.', place: 'kitchen', who: 'meOnly', face: 'home', run: 'talk' },
   ],
   'b-seol': [
     { t: '설에 {짝}은/는 우리가 도서관에서 처음 만났다고 하고 나는 버스라고 우겼다. 집에 와서 옛날 사진까지 꺼내 봤는데 결론은 안 났다. 간만에 둘이 오래 떠들었다.', place: 'dinner', who: 'couple', face: 'giggle', run: 'talk', emote: '♥', fx: '부부+1' },
@@ -157,7 +157,7 @@ Object.assign(afterBook, {
     { t: '{짝}이/가 서랍에 넣어 둔 카드 명세서를 {아이}이/가 본 모양이다. 저녁을 먹다가 73만 원이 뭐냐고 묻는다. 별거 아니라고 했더니 더 안 묻는데 그게 더 신경 쓰인다.', place: 'kitchenNight', who: 'couple', face: 'startled', run: 'rest', emote: '...', light: 'night', fx: '스트레스+1', w: 4 },
   ],
   'h-info-1': [
-    { t: '놀이터에서 모르는 애가 나한테 심판님이라고 부르며 인사했다. 개교기념일에 {아이}하고 공 차는 걸 내가 심판 봐 준 애다. 이름을 물어보니 {아이}이/가 알려 줬다.', place: 'playground', who: 'friend', face: 'cheer', run: 'talk', emote: '♪' },
+    { t: '놀이터에서 모르는 애가 나한테 심판님이라고 부르며 인사했다. 개교기념일에 {아이}하고 공을 찰 때 내가 심판을 봐 준 애다. 이름을 물어보니 {아이}이/가 알려 줬다.', place: 'playground', who: 'friend', face: 'cheer', run: 'talk', emote: '♪' },
     { t: '“이날 학교 안 가는 거 알아?” {아이}이/가 물었는데 이번에도 몰랐다. 그날부터 {아이}이/가 달력에 쉬는 날마다 빨간 동그라미를 쳐 놓는다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'write', emote: '땀' },
     { t: '학교 알림이 뜨면 {이웃} 엄마가 나한테 한 번 더 보내 준다. 쉬는 날을 놓친 걸 온 반이 아는 모양이다. 고맙기는 한데 볼 때마다 창피하다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀' },
   ],
@@ -182,7 +182,7 @@ Object.assign(afterBook, {
     { t: '야근하고 오니 {아이}이/가 밥을 3인분 해 놨다. 반찬이 없어서 계란만 부쳐 먹었다. 늦게 들어온 게 미안하면서도 밥이 잘 넘어갔다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', fx: '스스로+1' },
   ],
   'h-home': [
-    { t: '집을 나갔다 온 {아이}이/가 상담을 받는다. 집에 오니 뭐가 제일 좋으냐고 선생님이 물으시니 밥이라고 했다. 왜 나갔는지는 아직 말을 안 해서 더 기다리기로 했다.', place: 'counsel', who: 'teacher', face: 'quiet', run: 'rest', emote: '...' },
+    { t: '집을 나갔다 온 {아이}이/가 상담을 받는다. 선생님이 “집에 돌아오니 뭐가 제일 좋아?” 하고 물으시니 밥이라고 했다. 왜 나갔는지는 아직 말을 안 해서 더 기다리기로 했다.', place: 'counsel', who: 'teacher', face: 'quiet', run: 'rest', emote: '...' },
     { t: '{아이}이/가 방문을 세게 닫으려다 손으로 잡았다. 나도 하려던 말을 삼켰다. {아이}이/가 집을 나갔다 온 뒤로 “나가”라는 말은 안 쓰기로 했다.', place: 'shutDoor', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
     { t: '밤 열 시에 {아이}이/가 늦는다고 문자를 보냈다. 전화는 켜 놨는데 어디냐고 물어도 답이 없었다. 열한 시 반에 들어오는 소리를 듣고서야 누웠다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', light: 'night', fx: '체력-1' },
   ],

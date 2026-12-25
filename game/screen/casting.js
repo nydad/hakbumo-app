@@ -6,6 +6,7 @@
 //   casting.palOf(s, 글)            그 글의 친구가 단짝이 아니면 그 아이의 칸(0~3), 아니면 -1
 //   casting.firstLook(장면)          첫째의 얼굴 칸(0 웃음, 1 서운함, 2 지침, 3 통화)
 //   casting.troubleOf(큰일 id)       troubles 의 칸(1~8), 없으면 0
+//   casting.parentLook(집, 엄마인지, 학년)  그해 부모의 얼굴. young 젊은, old 흰머리와 안경, grown 앞 회차의 다 큰 아이
 //   casting.bodyOf(학년, 딸인지)       그 학년의 온몸 그림 { sheet, cell, tall }. tall 은 칸 높이에 견준 키
 {
   const words = (text) => new Set(text.trim().split(/\s+/)),
@@ -189,7 +190,8 @@
   // ── 학년마다의 온몸 그림 ── [시트, 칸, 키]. 발은 모두 칸 바닥에서 20px 위다.
   const bodies = {
     2: ['mini', 0, 0.7],
-    3: ['grow', 0, 0.59],
+    // 초6은 아직 교복을 안 입는다. grow 의 첫 칸은 교복처럼 보여서 초5와 같은 옷을 쓴다.
+    3: ['mini', 0, 0.7],
     4: ['grow', 1, 0.62],
     5: ['mini', 0, 0.7],
     6: ['grow', 2, 0.69],
@@ -205,5 +207,11 @@
     return { sheet: mini ? `mini-${girl ? 'girl' : 'boy'}${y < 4 ? 1 : y < 7 ? 2 : 3}` : sheet, cell: cell + (mini || girl ? 0 : sheet === 'grow' ? 4 : 1), tall, still: !mini }
   }
 
-  globalThis.casting = { placeOf, viewOf, palOf, firstLook, troubleOf, troubles, bodyOf, mealOf, dice }
+  // ── 부모의 나이 ── 아빠는 고1에, 엄마는 고3에 흰머리와 안경이 생긴다. 무대와 얼굴 사진, 첫날이 다 여기에 물어본다.
+  // 둘째를 키우는 집은 첫째가 졸업한 뒤라 초5부터 나이 든 얼굴이다. 여덟 해를 거꾸로 젊어지면 안 된다.
+  // 다음 세대의 나는 앞 회차의 그 아이다. 흰머리가 날 때까지는 별 머리핀이나 안경이 있는 그 얼굴로 산다.
+  const parentLook = ({ elder, family }, mum, year) =>
+    elder?.kind === 'second' || year >= (mum ? 9 : 7) ? 'old' : elder?.kind === 'next' && mum === !!family.mom ? 'grown' : 'young'
+
+  globalThis.casting = { parentLook, placeOf, viewOf, palOf, firstLook, troubleOf, troubles, bodyOf, mealOf, dice }
 }

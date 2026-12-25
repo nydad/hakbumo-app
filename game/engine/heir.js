@@ -1,7 +1,9 @@
 'use strict'
 // 앞 회차에서 무엇을 물려받는지. 졸업 기록 한 권(endings.js 의 epilogue)만 보고 다음 집을 만든다.
 //   heirOf(r)              s.elder 에 들어갈 앞 회차의 아이. 이어 갈 수 없는 기록이면 null
-//   heir.kindOf(r)         다음 회차의 꼴. second 둘째를 키운다, next 그 아이가 부모가 된다. 둘을 번갈아 한다
+//   heir.kindOf(r)         다음 회차의 꼴. second 둘째를 키운다, next 그 아이가 부모가 된다. 손주까지 졸업하면 빈 글이다
+//   heir.ended(r)          손주까지 졸업해서 이 집 이야기가 끝난 기록인가
+//   heir.apart(r, 씨앗)     새로운 집의 씨앗. 졸업시킨 아이와 성격이 다른 아이가 오는 씨앗을 고른다
 //   heir.family(r, 고른 것)  이어받은 새 집. 고른 것은 { name, girl }
 //   heir.inherit(s)        갓 만든 집에 물려받은 것을 얹는다. startFamily 가 부른다
 //   heir.month(s)          달이 바뀔 때 부른다. 첫째한테 보내던 돈이 끝난 달에 종이 한 장을 띄운다
@@ -45,11 +47,47 @@ const { heirOf, heir } = (() => {
     const name = r.style?.top?.[0]?.[0] || ''
     return wayOf[name] || (Object.hasOwn(tastes, name) ? name : '')
   }
-  const kindOf = (r) => (!r?.origin?.family || !Number.isFinite(r.origin.seed) ? '' : r.origin.elder?.kind === 'second' ? 'next' : 'second')
+  // 첫째, 둘째, 손주까지 셋이면 끝난다. 더 이으면 같은 집에서 같은 일을 네 번째 겪는다.
+  // own 은 손주의 동생까지 이어지던 때의 저장에만 있다. 그 집도 졸업하면 끝난다.
+  const whose = (r) => !!r?.origin?.family && Number.isFinite(r.origin.seed)
+  // 앨범에는 남이 준 기록도 있다. 새 집을 만들 수 있는 가족인가
+  const sound = (f) => !!presets[f.diff] && [0, 1].includes(Number(f.girl)) && [0, 1].includes(Number(f.mom))
+  const kindOf = (r) => {
+    const e = r?.origin?.elder
+    return !whose(r) ? '' : !e ? 'second' : e.kind === 'second' && !e.own ? 'next' : ''
+  }
+  // 번호를 안 적던 때의 기록은 그 집의 씨앗으로 알아본다.
+  const idOf = (r) => {
+    if (r.runId) return r.runId
+    const { seed, area, family: f = {} } = r.origin || {}
+    return ['old', Number.isFinite(seed) ? Math.abs(Math.round(seed)) : 0, +!!f.girl, +!!f.mom, +f.diff || 0, +area || 0].join('-')
+  }
+  const ended = (r) => whose(r) && !!r.origin.elder && !kindOf(r)
   // 졸업한 아이의 성격. 예전 기록에는 없어서 그 집의 씨앗으로 다시 만든다.
   const bornAs = (r) => (r.temper && r.affinity != null ? r : makeFamily({ ...r.origin.family, random: false, area: r.origin.area }, r.origin.seed))
   // 나중에 생긴 성향은 졸업 기록에 없을 수 있다. 그 집의 씨앗으로 채운다.
   const temperOf = (r, born) => ({ ...makeFamily(r.origin.family, r.origin.seed).temper, ...born.temper })
+  // 내가 자란 해마다의 기록 { 학년 번호: { photo 그해의 사진 제목, trust 부모와 사이, tired 피곤함 } }.
+  // 다음 세대 집의 계절 화면(backthen.js)과 학년 끝(yearturn.js)이 지금 이 아이와 견준다. 예전 저장에는 없다.
+  const plainText = (v) => String(v || '').replace(/[<>&"]/g, '').slice(0, 60)
+  function grewUp(r) {
+    const was = {}
+    for (let y = 2; y < 10; y++) {
+      const row = r.years?.find((v) => v.label === grades[y]),
+        photo = plainText(r.keepsakes?.find((k) => k.grade === y)?.title)
+      if (row || photo) was[y] = { photo, ...(row && Number.isFinite(row.trust) && Number.isFinite(row.tired) && { trust: row.trust, tired: row.tired }) }
+    }
+    return was
+  }
+  // 넣은 저장에서 온 것은 모양이 맞는 해만 받는다.
+  const checkedWas = (was) =>
+    Object.fromEntries(
+      Object.entries(was && typeof was === 'object' ? was : {}).flatMap(([y, v]) =>
+        /^[2-9]$/.test(y) && v && typeof v === 'object'
+          ? [[y, { photo: plainText(typeof v.photo === 'string' ? v.photo : ''), ...([v.trust, v.tired].every((n) => Number.isFinite(n) && n >= 0 && n <= 100) && { trust: v.trust, tired: v.tired }) }]]
+          : [],
+      ),
+    )
   const made = (r) => r.made ?? r.id >= 0
   const whole = (v, or) => (Number.isFinite(v) ? Math.round(v) : or)
 
@@ -130,18 +168,19 @@ const { heirOf, heir } = (() => {
       // 초5 첫날 신발을 나란히 벗어 놓은 아이였는지. 처음 집의 아이는 누구나 한 짝을 날린다(relay.js 의 첫날).
       tidy: !!origin.elder && !!temper.order,
       photo: last ? { turn: last.turn, title: last.title, place: last.place, who: last.who, face: last.face, line: last.line || '' } : null,
-      runId: r.runId || '',
+      runId: idOf(r),
       round: r.round || 1,
       // 고3 한 해만 키운 집이면 어디서부터였는지
       from: origin.rewind || '',
       // 재수한 해까지 치면 아홉 살 터울이다.
       gap: r.years?.some((y) => y.label === '재수') ? 9 : 8,
       // 앞 회차가 둘째를 키운 집이었으면 그 위의 첫째. 다음 세대의 이모나 삼촌이다.
-      // 네 번째 집처럼 다시 둘째를 키우는 집에서는 origin.elder 가 나 자신이다. 형제로 적으면 안 된다.
       sib: kind === 'next' ? { name: origin.elder.name, girl: +!!origin.elder.girl } : null,
-      own: kind === 'second' ? origin.elder?.name || '' : '',
+      // 손주의 동생까지 이어지던 때의 저장에만 부모 이름이 들어 있다.
+      own: '',
       diff: kind === 'next' ? meansOf(r) : origin.family.diff,
       left: kind === 'second' ? leftFor(r) : null,
+      ...(kind === 'next' && { was: grewUp(r) }),
     }
   }
 
@@ -155,6 +194,16 @@ const { heirOf, heir } = (() => {
       const seed = from + i * 7919,
         z = makeFamily({ girl, mom: 1, diff: elder.diff }, seed)
       if (fits(unlike(z.temper, elder.temper)) && (elder.kind === 'next' || z.affinity !== elder.natures.love)) return seed
+    }
+    return from
+  }
+  function apart(r, from) {
+    if (!whose(r) || !sound(r.origin.family)) return from
+    const born = bornAs(r),
+      temper = temperOf(r, born)
+    for (let i = 0; i < 400; i++) {
+      const z = makeFamily({ ...r.origin.family }, from + i * 7919)
+      if (unlike(z.temper, temper) >= 4 && z.affinity !== born.affinity) return from + i * 7919
     }
     return from
   }
@@ -222,6 +271,11 @@ const { heirOf, heir } = (() => {
     const num = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi,
       word = (v) => typeof v === 'string'
     if (!e || typeof e !== 'object' || !['second', 'next'].includes(e.kind) || !word(e.name) || !e.name) return null
+    // 화면에 그대로 놓이는 글이다. 꾸밈 태그도 받지 않는다.
+    e = { ...e }
+    for (const k of ['name', 'college', 'major', 'job', 'hope', 'own']) if (word(e[k])) e[k] = plainText(e[k])
+    if (e.sib && word(e.sib.name)) e.sib = { ...e.sib, name: plainText(e.sib.name) }
+    if (!e.name) return null
     // 성향이 일곱 가지이던 때의 저장. 모르는 셋은 그 아이의 성격에서 읽는다.
     if (e.temper && e.natures) e = { ...e, natures: { ...Object.fromEntries(natures.filter((n) => n.key !== 'love').map((n) => [n.key, +!!n.is(e)])), ...e.natures } }
     const ok =
@@ -235,7 +289,7 @@ const { heirOf, heir } = (() => {
       (e.kind === 'next'
         ? e.left == null
         : !!e.left && ['cash', 'debt', 'deposit', 'lent', 'saved', 'gift', 'cost'].every((k) => num(e.left[k], 0, 1e5)) && ['bond', 'trust', 'info'].every((k) => num(e.left[k], 0, 100)))
-    return ok ? { ...e, sib: e.kind === 'next' ? e.sib || null : null, own: word(e.own) ? e.own : '', girl: +!!e.girl, mom: +!!e.mom } : null
+    return ok ? { ...e, ...(e.was && { was: checkedWas(e.was) }), sib: e.kind === 'next' ? e.sib || null : null, own: word(e.own) ? e.own : '', girl: +!!e.girl, mom: +!!e.mom } : null
   }
-  return { heirOf, heir: { kindOf, plan, family, inherit, upkeep, month, nameFor, check } }
+  return { heirOf, heir: { kindOf, ended, idOf, apart, plan, family, inherit, upkeep, month, nameFor, check } }
 })()

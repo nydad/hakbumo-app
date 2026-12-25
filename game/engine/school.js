@@ -1402,7 +1402,9 @@ function startRetake(s, mode) {
         '{아이}이/가 독서실에 등록하고 왔다. 창가 자리는 비싸서 화장실 옆으로 했다고 한다.',
         '{아이}이/가 학원 첫날 도시락 두 개를 싸 갔다. 하나는 점심이고 하나는 저녁이다.',
         '기숙 학원 앞에 {아이} 짐을 내려 주고 왔다. 데려다줄 때는 괜찮았는데 집에 와서 방을 보니 눈물이 났다.',
-      ][mode],
+      ][mode] +
+        // 앞 회차에서도 재수를 한 집(heir.js 의 gap)은 이 3월을 안다.
+        (s.elder?.gap !== 9 ? '' : nextKid(s) ? ' 나도 재수할 때 3월이 제일 길었다. 그때 {내부모}은/는 아무 말씀도 안 하고 밥만 차려 주셨다.' : ' {첫째} 때도 겪은 3월인데 이번에도 해 줄 말이 생각나지 않았다.'),
     ),
     ['desk', 'studyCafe', 'academy', 'bootcamp'][mode],
     true,
@@ -1768,7 +1770,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
     {
       face: 'uneasy',
       if: steadyDay,
-      t: '떨어지지는 않았다고 했더니 {아이} 얼굴이 별로였다. 고생했다는 말부터 할걸 그랬다.',
+      t: '떨어지지는 않았다고 했더니 {아이} 얼굴이 별로였다. 고생했다는 말부터 할 걸 그랬다.',
     },
     {
       if: (x, s) => steadyDay(x) && taught(s) > 1,
@@ -2017,11 +2019,11 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
     {
       first: true,
       if: (x) => x.count === 5,
-      t: 'A가 다섯 개다. 중학교 A는 서너 명에 한 명이 받는다고 한다. 그건 찾아보지 말걸 그랬다.',
+      t: 'A가 다섯 개다. 중학교 A는 서너 명에 한 명이 받는다고 한다. 그건 찾아보지 말 걸 그랬다.',
     },
     {
       if: (x) => x.count > 0 && x.count < 5,
-      t: 'A가 {수}개다. {짝}은/는 A부터 세는데 나는 자꾸 제일 낮은 점수부터 보게 된다. 잘했다는 말을 먼저 할걸 그랬다.',
+      t: 'A가 {수}개다. {짝}은/는 A부터 세는데 나는 자꾸 제일 낮은 점수부터 보게 된다. 잘했다는 말을 먼저 할 걸 그랬다.',
     },
     {
       if: (x) => x.lift && x.lift.score - x.lift.paper >= 8,

@@ -1,7 +1,7 @@
 'use strict'
 // 졸업하는 날 아이가 부모에게 주는 상장. 그 집이 실제로 보낸 시간만 보고 고른다.
 // 한 판에 세 장. 받은 상장은 앨범의 상장 모음에 쌓인다.
-const { awardsOf, awardPaper, awardShelf } = (() => {
+const { awardsOf, awardPaper, awardShelf, pastGifts } = (() => {
   const shelfKey = 'hakbumo-awards'
   const won = (n) => {
     const v = Math.round(n)
@@ -65,7 +65,7 @@ const { awardsOf, awardPaper, awardShelf } = (() => {
     ['tuition', '학원비 대상', (z) => (z.bill >= 7000 ? 1 + z.bill / 14000 : 0), (z) => `위 사람은 제 학원비로 모두 ${won(z.bill)}을 냈습니다. 계산해 보니 ${z.bill < 5000 ? `치킨 ${(Math.round(z.bill / 24) * 10).toLocaleString('ko-KR')}마리` : `자동차 ${Math.max(2, Math.round(z.bill / 3200))}대`}를 살 수 있는 돈입니다. 열심히 안 한 날도 있어서 죄송합니다.`],
     ['saver', '자린고비상', (z) => (z.s.현금 >= 8000 ? 1.5 : 0), (z) => `위 사람은 영수증을 버리지 않고 모아서 통장에 ${won(z.s.현금)}을 남겼습니다. 돈이 그만큼 있는 줄 알았으면 용돈을 더 달라고 할 걸 그랬습니다.`],
     ['minus', '‘마이너스의 손’상', (z) => (z.red >= 4 ? 1.4 + Math.min(1.1, z.red / 45) : 0), (z) => `우리 집 통장은 ${monthsWord(z.red)} 동안 마이너스였습니다. 그런데도 저는 밥을 굶은 적이 없습니다. 힘들었을 텐데 티를 안 내 줘서 고맙습니다.`],
-    ['night', '야근상', (z) => (z.work >= 18 ? 1.2 + z.work / 60 : 0), (z) => `위 사람은 ${monthsWord(z.work)} 동안 밤늦게 들어왔습니다. 제가 자는 줄 알았겠지만 안 자고 있었습니다. 다녀오셨냐고 인사할걸 그랬습니다.`],
+    ['night', '야근상', (z) => (z.work >= 18 ? 1.2 + z.work / 60 : 0), (z) => `위 사람은 ${monthsWord(z.work)} 동안 밤늦게 들어왔습니다. 제가 자는 줄 알았겠지만 안 자고 있었습니다. 다녀오셨냐고 인사할 걸 그랬습니다.`],
     ['seminar', '설명회 개근상', (z) => (z.info >= 15 ? 1.1 + z.info / 70 : 0), () => '위 사람이 입시 설명회에서 받아 온 볼펜이 필통에 한가득입니다. 이 상장도 그 볼펜으로 쓰고 있습니다. 많이 다니느라 고생하셨습니다.'],
     ['walk', '동네 한 바퀴상', (z) => (z.us >= 15 ? 1.1 + z.us / 70 : 0), () => '두 분이 산책하고 온 날은 집이 편안했습니다. 앞으로도 많이 다녀오세요. 저는 안 데려가도 됩니다.'],
     ['table', '밥상', (z) => (z.dinner / z.n >= 0.6 ? 1.1 + z.dinner / z.n / 2 : 0), (z) => `상 중에 제일 좋은 상입니다. 셋이 앉아 먹은 저녁이 ${Math.round((z.dinner * 4) / 10) * 10}번쯤 됩니다. 반찬 투정한 날은 이 상으로 없던 일로 해 주세요.`],
@@ -97,6 +97,9 @@ const { awardsOf, awardPaper, awardShelf } = (() => {
     ['gate', '교문 앞 상', (z) => (z.s.flags?.examDay ? 2.4 : 0), () => '위 사람은 수능 날 아침에 교문까지 같이 와 줬습니다. 제가 들어간 다음에도 바로 안 가고 서 있었습니다. 돌아보면 울 것 같아서 못 돌아봤습니다.'],
     ['forms', '원서비 대상', (z) => (z.s.outcomes?.length || z.s.lastOutcomes?.length ? 1.7 : 0), () => '위 사람은 원서를 낼 때 저보다 더 떨었습니다. 접수됐다는 화면을 사진으로도 찍어 뒀습니다. 붙은 데도 떨어진 데도 같이 봐 줘서 고맙습니다.'],
   ]
+  // 앞의 아이한테 받은 상장은 뒤로 미룬다. 선반은 졸업하는 날 늘어나므로, 이 집을 시작할 때 적어 둔 것(flags.met)을 본다.
+  // 그래야 결말을 다시 열어도 같은 상장이다. 그 집에 맞는 새 상장이 없으면 같은 상을 또 받는다.
+  const again = 0.25
   function awardsOf(s) {
     const z = tally(s),
       // 고3 한 해만 한 집은 한 해 치 숫자를 여덟 해 치 크기로 늘려서 견준다. 상장에는 실제 숫자를 적는다.
@@ -105,7 +108,8 @@ const { awardsOf, awardPaper, awardShelf } = (() => {
     const ready = [...list, ...(s.short ? lastOnes : [])]
       .map(([id, name, fit, text], i) => ({ id, name, text, w: fit(big) * (0.82 + randomAt(s.seed, 'award/' + id) * 0.36), kind: i < 12 ? 'way' : 'life' }))
       .filter((a) => a.w > 0.35)
-      .sort((a, b) => b.w - a.w)
+      .map((a) => ({ ...a, rank: a.w * (s.flags?.met?.includes('award:' + a.id) ? again : 1) }))
+      .sort((a, b) => b.rank - a.rank)
     // 방식 상은 한 장만. 나머지 두 장은 살아온 모양에서 고른다.
     const way = ready.find((a) => a.kind === 'way'),
       // 설명회에서 받아 온 것을 세는 상이 둘이다. 한 집에 나란히 주지 않는다.
@@ -130,5 +134,11 @@ const { awardsOf, awardPaper, awardShelf } = (() => {
     }
     return { found: list.filter(([id]) => got[id]).length, all: list.length, names: list.map(([id, name]) => ({ id, name, got: got[id] || 0 })) }
   }
-  return { awardsOf, awardPaper, awardShelf }
+  // 앞의 아이들한테 받은 상장과 편지의 이름표. 새 집을 만들 때 겪은 이야기와 함께 적는다(flow.js 의 metStories).
+  // 편지는 앨범에 있는 차례대로, 가장 요즘 것이 앞이다.
+  const pastGifts = () => [
+    ...Object.keys(read(shelfKey, {})).map((id) => 'award:' + id),
+    ...new Set((typeof archiveKey === 'undefined' ? [] : read(archiveKey, []) || []).flatMap((r) => (r?.letter?.kind ? ['letter:' + r.letter.kind] : []))),
+  ]
+  return { awardsOf, awardPaper, awardShelf, pastGifts }
 })()

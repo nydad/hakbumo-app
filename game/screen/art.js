@@ -626,7 +626,7 @@ const {
         ? [
             ...words('home daily kids startled'),
             kidSheet(),
-            ...words('momdad1 momdad4 mini-parents season after'),
+            ...words((old.elder?.kind === 'next' ? 'elder ' : '') + 'momdad1 momdad4 mini-parents season after'),
           ]
         : [
             ...words('family kids town daily momdad4 cheer rooms homefocus regions after years uneasy'),
@@ -1934,9 +1934,11 @@ const {
       month: ((turn + 2) % 12) + 1,
       girl: !!s.family.girl,
       mom: !!s.family.mom,
-      // 부모는 한꺼번에 늙지 않는다. 아빠는 고1에, 엄마는 고3에 흰머리와 안경이 생긴다.
-      lateDad: y >= 7,
-      lateMom: y >= 9,
+      // 부모는 한꺼번에 늙지 않는다. 언제 늙는지는 casting.js 가 정한다.
+      lateDad: casting.parentLook(s, false, y) === 'old',
+      lateMom: casting.parentLook(s, true, y) === 'old',
+      // 앞 회차의 아이가 부모가 된 집의 나
+      grown: casting.parentLook(s, !!s.family.mom, y) === 'grown',
       name: s.name,
       seed: s.seed >>> 0, // | 0 은 요즘 시각을 음수로 만들어 담임의 칸 번호가 어긋난다
       area: s.area,
@@ -3205,7 +3207,18 @@ const {
     think: ['momdad4', 0, 'momdad1'],
     work: ['momdad4', 4],
   }
+  // 다 큰 아이의 표정은 넷이다(웃음, 서운함, 지침, 통화). 회사에서는 웃옷 입은 그림(years)으로 선다.
+  // 걱정스러운 전화는 웃으면서 받지 않게 전화기 없는 얼굴로 둔다.
+  function grownArt(o, { key, face, worry }, tone) {
+    const row = o.mom ? 0 : 4,
+      suit = ['years', o.mom ? 5 : 7],
+      // 신난 아이 얘기를 듣는 자리에서까지 서운한 얼굴을 하지 않는다.
+      glad = tone === 'listen' && key !== 'office' && !mirror[face],
+      look = tone === 'call' ? (worry ? 1 : 3) : tone === 'tired' ? 2 : !glad && (sad.has(tone) || tone === 'nag') ? 1 : 0
+    return [...(key === 'office' && !look ? [suit] : []), ['elder', row + look, tone === 'tears' && { tear: true }], suit]
+  }
   function parentArt(o, mine, { key, face, worry }, tone) {
+    if (mine && o.grown) return grownArt(o, { key, face, worry }, tone)
     const mum = mine === o.mom,
       i = (mum ? 0 : 2) + ((mum ? o.lateMom : o.lateDad) ? 1 : 0),
       mood = tones[tone] ? tone : 'smile',
@@ -3608,6 +3621,8 @@ const {
         if (g.go && t.act === 'walk') return 'go'
       }
     }
+    // 출근 차림의 온몸 그림은 젊은 부모뿐이다. 흰머리가 났거나 다 큰 아이인 부모는 얼굴이 바뀌어 보이지 않게 상반신으로 둔다.
+    if (cast.some((a) => miniSheet(a.role, t.facts) === 'mini-parents' && ((a.role === 'me' && t.facts.grown) || ((a.role === 'me') === t.facts.mom ? t.facts.lateMom : t.facts.lateDad)))) return ''
     // 온몸 그림의 부모는 웃으면서 전화한다. 걱정스러운 전화는 얼굴이 보이게 상반신으로 둔다.
     if (!t.run || t.worry || !g?.[kind] || !cast.length || !cast.every((a) => miniSheet(a.role, t.facts)))
       return ''
@@ -5013,7 +5028,7 @@ const {
       way = p.way,
       flip = way.dir < 0,
       [first, second] = posesOf(a.role, p.act),
-      { k, size, foot: girth, frame: standing } = miniSize(a, p, way.y, view.z),
+      { k, foot: girth, frame: standing } = miniSize(a, p, way.y, view.z),
       t = miniTime(p, now) + (kid ? 0 : 0.7)
     // 작은 그림은 어두운 배경에 묻히기 쉬워 장소의 빛을 반만 입힌다.
     const tint = halfOf(lightOn(p, spot)),
@@ -6594,8 +6609,8 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
   // 다음 고비의 깃발만 크게 펄럭인다. 좁은 화면에서는 이름도 여기에 적는다.
   function drawNext(g, v, now, kidX, kidW) {
     if (!v.next) return
-    const [t, name, , col] = v.next,
-      { px, dpr, xAt, ground, o, narrow } = v
+    const [t, , , col] = v.next,
+      { px, dpr, xAt, ground, narrow } = v
     const x = Math.round(xAt(t)),
       up = (narrow ? 11 : 15) * px,
       wave = quietMotion ? 0 : Math.floor(now / 340) % 2

@@ -68,7 +68,8 @@ const affairHushes = (s, e) => {
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)
   if (now.clash?.includes(e.id)) return true
-  if (e.must || affairStories.includes(e)) return false
+  // 위기의 다음 장은 앞 장에서 이어진다. 다른 큰일이 남긴 자리 때문에 끊기지 않는다.
+  if (e.must || affairStories.includes(e) || /^hx-/.test(e.id)) return false
   return affairHeavy(s) && !e.big && (sunny(e) || (now.who === 'child' && ['친구', '놀이', '사랑'].includes(e.topic)))
 }
 const affairHelp = (s) => {
@@ -854,7 +855,7 @@ function affairTale(s) {
     r.learned?.text,
   ].filter(Boolean)
   return [
-    row(view.text, view, { back: view.title.includes(name) ? view.title : name + '. ' + view.title, tale: '', ...(first ? { why: '가벼운 날은 이렇게 멈추지 않고, 그동안 자주 고른 쪽으로 저절로 골라요. 직접 고르고 싶으면 메뉴에서 ‘작은 일은 저절로 지나가기’를 끄세요.' } : {}) }),
+    row(view.text, view, { back: view.title.includes(name) ? view.title : name + '. ' + view.title, tale: '', ...(first ? { why: '작은 일은 이렇게 멈추지 않고, 그동안 자주 고른 쪽으로 저절로 골라요. 직접 고르고 싶으면 메뉴에서 ‘작은 일은 저절로 지나가기’를 끄세요.' } : {}) }),
     row(r.then, r, {
       back: r.say,
       did: '내가 한 일: ' + r.say,

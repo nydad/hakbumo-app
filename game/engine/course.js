@@ -1360,7 +1360,7 @@ function weekLines(s, nights) {
   // 줄이 하나뿐인 주에는 살림 얘기를 한 줄 곁들인다(전에 고른 일의 뒷모습, 초5 때 친구들 소식이 있으면 그것부터). 한 장면에 이어 나오므로 누르는 수는 그대로다.
   const one = lines.length === 1 && lines[0]
   if (one && !one.why && !one.sign && !one.grew && !one.gift && !one.nature && !one.thing && one.text.length < 105 && !awayNow(s) && !dormTerm(s)) {
-    const life = afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s)
+    const life = kinLine(s) || afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s)
     if (life) lines.push(life)
   }
   for (const l of lines) if (l.pick && !l.did && !pickOnce(s, l.pick)) l.pick = ''
@@ -1399,7 +1399,13 @@ function linesNow(s, nights) {
   const lines = otherLines(s, nights, !!fell),
     row = fell && lines.findLast((l) => !l.why)
   if (row) Object.assign(row, fell)
+  else if (fell) unsaySlide(s, fell)
   return lines
+}
+// 화면에 못 나온 내리막의 수는 말한 수가 아니다. 다음에는 그 전에 적은 수에서 이어 간다.
+function unsaySlide(s, line) {
+  const st = line.slide && s.slides?.[line.slide.id]
+  if (st) st.said = line.slide.was
 }
 // 중학생 집에서 고등학교 얘기가 흐를 때인가. 목표나 낸 원서가 있는 집과, 배정을 기다리는 중3 1월이다.
 const highTalk = (s) => year(s) < 7 && s.turn < 83 && !!s.high && (!!s.high.aim || Object.keys(s.high.sent).length > 0 || s.turn === 82)
@@ -1420,6 +1426,24 @@ function lifeLine(s) {
     s.lifeAt = weekNo(s)
     if (act === 'town') s.townSeen = s.area
     return line
+  }
+  return null
+}
+// 앞 회차의 아이가 부모가 된 집에만 오는 이야기와 줄(stories-y.js, feed-y.js)이 한 해 넘게 비면 이름만 바꾼 첫 회차처럼 보인다.
+// 세 달 동안 하나도 없었으면 그 주의 살림 얘기를 거기서 고른다.
+function kinLine(s) {
+  if (!nextKid(s) || s.hush > 0 || affairHeavy(s) || examPhase(s) === 0) return null
+  const at = Math.max(START, ...Object.keys(s.seen).filter((id) => kinTale({ id })).map((id) => s.seen[id]), ...Object.keys(s.feed).filter((i) => feedLines[i]?.own).map((i) => s.feed[i]))
+  if (s.turn - at < 3) return null
+  const acts = ['grandma', 'me', 'family', 'weekend', 'partner', 'friend', 'sleep', 'rest', 'study', isVacation(s) ? 'vacation' : 'academy', 'weather'],
+    first = Math.floor(roll(s, 'kin/' + s.week) * acts.length),
+    boarded = year(s) === 10 && s.repeatMode === 3 && !s.sat
+  for (let i = 0; i < acts.length; i++) {
+    const act = acts[(first + i) % acts.length]
+    // 학원 얘기는 학원에 다니는 집에서만 한다. 기숙 학원에 간 아이는 집에서 자거나 공부하지 않는다.
+    if (boarded && ['family', 'weekend', 'partner', 'sleep', 'rest', 'study'].includes(act)) continue
+    const line = (act !== 'academy' || has(s, 'academy')) && feedLine(s, act, { when: examPhase(s), only: (r) => r.own })
+    if (line) return line
   }
   return null
 }
@@ -1459,6 +1483,7 @@ function otherLines(s, nights, must) {
   if (!must && put(afterLine(s, (x) => x.id.startsWith('only-')))) return lines
   // 문자에 거듭 답을 안 한 집에서는 아이가 저녁에 그 얘기를 꺼낸다(buzz.js).
   if (!must && !s.omen && examPhase(s) !== 0 && put(buzz.line(s))) return lines
+  if (!must && !s.omen && lineGap(s) > (young ? 3 : 1) && put(kinLine(s))) return lines
   // 걱정거리와 뒷이야기만 몇 달씩 이어지면 사는 집처럼 안 보인다. 한동안 안 나왔으면 그 주는 살림 얘기부터 한다.
   // 집에 새로 생긴 물건, 몇 해 지난 물건, 같이 사는 동물(things.js)
   // 줄이 막 나온 집은 이번 주를 쉰다. 걸려 있는 큰일은 두 주(초등과 중학교는 네 주)마다, 전에 고른 일의 뒷모습은 두 주(초등과 중학교는 네 주)마다 한 줄씩 보인다.
@@ -1773,6 +1798,7 @@ function sameWhy(s, lines) {
     if (s.whySaid.some(([m]) => m === mark)) {
       delete l.why
       delete l.whyTone
+      unsaySlide(s, l)
     } else s.whySaid.push([mark, s.turn])
   }
 }
@@ -1937,7 +1963,7 @@ function payday(s) {
       (other ? `내 월급은 ${mine}만 원, {짝} 월급은 ${other}만 원 올랐다. ` : `내 월급이 ${mine}만 원 올랐다. `) +
         `물가도 올라서 생활비가 한 달에 ${prices}만 원 더 든다. ` +
         (on(s, 'separate') ? '' : ends[year(s) % ends.length] + ' ') +
-        (left > 0 ? `다달이 ${left}만 원이 더 남아요.` : left < 0 ? `다달이 ${-left}만 원이 덜 남아요.` : '남는 돈은 그대로예요.'),
+        (left > 0 ? `다달이 ${left}만 원이 더 남는다.` : left < 0 ? `다달이 ${-left}만 원이 덜 남는다.` : '남는 돈은 그대로다.'),
     ),
   })
 }
@@ -2398,7 +2424,8 @@ const talkRow = (s, kind, test) =>
     talkLines(kind).filter((r) => (!r.st || r.st.includes(stage(s))) && test(r) && (!r.if || r.if(s))),
   )
 const openRow = (s) => talkRow(s, 'open', (r) => r.season === seasonOf(s))
-const wishRow = (s) => talkRow(s, 'wish', (r) => r.dir === s.wishDir)
+// 취미를 콕 집어 말하는 줄(hobby)은 이번 달에 하고 싶은 취미(wish)와 같을 때만 한다. 말로는 로봇인데 취미 칸에는 친구 얼굴이 붙으면 안 된다.
+const wishRow = (s) => talkRow(s, 'wish', (r) => r.dir === s.wishDir && (!r.hobby || !s.wish || r.hobby.includes(s.wish)))
 function remember(s, kind, row) {
   if (row) (s.said ||= {})[talkId(kind, row)] = s.turn
   return row
@@ -2529,7 +2556,7 @@ function setSeason(s, choice = {}) {
   // 마음이 움직이는 것과 카드값이 나가는 것까지 이 계절의 일로 친다.
   const before = snapshot(s),
     { heard, full, fx, twice } = seasonHeart(s, { dir: s.dir, board: s.board, once: only?.key }),
-    spent = offers.length ? settleOnce(s, only?.key, offers) : null
+    spent = offers.length ? settleOnce(s, only?.key, offers, choice.hid) : null
   s.pace = paceOf(forecast(s))
   const moved = joinedMoves(spent?.moved || [], applyEffects(s, fx), wished ? applyEffects(s, '의욕+3') : []),
     mine = swapsOf(s, plan, choice.mine)

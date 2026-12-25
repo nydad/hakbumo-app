@@ -299,7 +299,7 @@
       shut = r.left < 3,
       felt = { loose: '많이 헐거웠다', bit: '조금 헐거웠다', fit: '딱 맞았다', tight: '좀 꼈다', squeeze: '많이 꼈다', old: '편하지만 미끄럽다' },
       best = tried.length ? 0 : Math.max(1, ['', '조금', '한 치수', '두 치수'].findIndex((w) => w && r.clue.includes(w)))
-    const warm = tried.length ? ['', '지금 뛰면 몸은 충분히 풀 수 있다.', '몸 풀 시간이 모자라서 출발이 조금 늦어진다.', '몸을 못 풀어서 출발이 많이 늦어진다.'][Math.min(3, tried.length)] : '하나를 골라서 신겨 본다.',
+    const warm = tried.length ? ['', '지금 뛰면 몸은 충분히 풀 수 있어요.', '몸 풀 시간이 모자라서 출발이 조금 늦어져요.', '몸을 못 풀어서 출발이 많이 늦어져요.'][Math.min(3, tried.length)] : '하나를 골라서 신겨 봐요.',
       risk = { bit: 0.3, loose: 0.8 }[r.feel?.key]
     const card = (shoe) => {
       const on = r.shoe === shoe,
@@ -315,7 +315,7 @@
     const html =
       `<div class="pl-top"><span>출발까지 ${r.left}분</span><span>${dots(Math.ceil(r.left / 3), 4)}</span></div>` +
       `<div class="pl-cards">${[1, 2, 3, 0].map(card).join('')}</div>` +
-      `<p class="pl-odds">${warm}${risk ? ` ${kit.odds(risk).replace(/번$/, '번은')} 뛰다가 벗겨진다.` : ''}</p>` +
+      `<p class="pl-odds">${warm}${risk ? ` ${kit.odds(risk).replace(/번$/, '번은')} 뛰다가 벗겨져요.` : ''}</p>` +
       foot(
         kit
           .pick(tried.length ? '이걸로 뛴다' : '아직 안 신겨 봤어요', () => {

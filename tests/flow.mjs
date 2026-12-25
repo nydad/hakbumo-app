@@ -141,7 +141,8 @@ function watchBig(s, where) {
       if (now) {
         // 가벼운 큰일의 가운데와 끝은 멈추지 않고 흐르는 줄로 지나간다.
         for (const l of beat.lines) if (l.tale && bigIds.get(l.tale) === now.id) Object.assign(now, { gap: 0, stories: now.stories + 1 })
-        now.weeks++
+        // 아이가 캠프에 가 있는 주에는 큰일의 다음 장면도 기다린다. 길이에 안 넣는다.
+        now.weeks += !e.awayNow(s)
         now.gap += !off
         bigs.gap = Math.max(bigs.gap, now.gap)
         // 끝난 줄 알았던 일이 다시 올 때까지는 이야기도 없고 길이에도 안 넣는다.

@@ -124,12 +124,13 @@ const hearts = (() => {
     },
   }
   // 첫사랑이 어떻게 됐는지 한 줄. 그런 일이 없던 집은 빈 글이다.
-  function ending(s) {
+  // far 는 아이가 우리 집에 거의 안 오는 집이다. 그런 집 부엌에서 케이크를 굽지는 않는다.
+  function ending(s, far) {
     if (s.heart) {
       const now = state(s),
         rows = last[s.heart.id],
         row = now === 'gone' ? (s.flags?.movedFar >= s.heart.from ? '이사하면서' : '전학하면서') + ' {그애}이랑/랑은 연락이 끊겼다. 첫사랑이 어디 사는지 {아이}도 이제 모른다고 한다.' : rows?.[now] || rows?.like || rows?.over || ''
-      return tell(s, typeof row === 'function' ? row(s) : row)
+      return tell(s, (typeof row === 'function' ? row(s) : row).replace(far ? '우리 집 부엌이 밀가루투성이가 된다' : /$^/, '케이크를 직접 굽는다고 한다'))
     }
     if (s.seen?.['f-shampoo'] == null) return ''
     return tell(s, last.gloves[s.seen['f-july'] != null ? 'over' : typeof dating === 'function' && dating(s) ? 'dating' : 'like'])

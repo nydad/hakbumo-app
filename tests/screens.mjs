@@ -180,6 +180,17 @@ async function terms(w) {
 
 const server = await serve(...(after('--game') ? [resolve(after('--game'))] : [])),
   browser = await launch()
+// 큰일이 얼마나 힘든지 적는 줄. 이름이 길고 말이 바뀐 날(‘아직 힘들다 → 많이 힘들다’)에도 막대가 남고 끝 글자가 안 잘려야 한다.
+const heatRow = () => {
+  const box = document.createElement('div')
+  box.className = 'fl-result'
+  box.innerHTML = affairRow({ name: '브레이크 없는 자전거', was: 55, now: 66 })
+  document.getElementById('under').append(box)
+  const at = (q) => box.querySelector(q).getBoundingClientRect(),
+    r = { bar: Math.round(at('.fl-heatbar u').width), out: Math.round(at('.fl-heatn').right - at('.fl-heat').right) }
+  box.remove()
+  return r
+}
 async function sweep(name) {
   const w = await watch(browser, name, { shots }),
     { page } = w,
@@ -191,6 +202,10 @@ async function sweep(name) {
   await page.evaluate(`window['시험 눈'] = ${survey}`)
   const all = await page.evaluate(prepare, only),
     list = seasonsOnly ? [] : all
+  await page.evaluate(open, [{ id: 'w-bike-call', turn: 60 }])
+  const heat = await page.evaluate(heatRow)
+  w.at('큰일이 심해진 줄')
+  if (heat.bar < 20 || heat.out > 0) w.wrong(`막대가 ${heat.bar}px 이고 말이 상자 밖으로 ${heat.out}px 나간다`)
   let count = Math.min(start, list.length),
     more = 0
   if (seasonsOnly || (!only.length && !start)) more = await terms(w)

@@ -143,7 +143,8 @@ async function controls(w, p) {
     w.at('저절로 넘기기')
     for (let i = 0; i < 2; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
   }
-  const tapped = await p.tapOn('멈춤'),
+  // 단추를 막 바꿔 그리는 참이면 한 번 더 누른다.
+  const tapped = (await p.tapOn('멈춤')) || (await page.waitForTimeout(600), await p.tapOn('멈춤')),
     one = await stand(page)
   if (one.view !== 'flow') return false
   if (!tapped) return w.wrong('흐르는 날에 멈춤 단추가 없다') || true

@@ -20,7 +20,7 @@ Object.assign(afterBook, {
   ],
   'g-bill': [
     { t: '학교 고지서 때문에 여름휴가를 안 가기로 했더니 {아이}이/가 방과 후 수업을 빼겠다고 했다. 그럴 돈은 있다고 큰소리를 쳤다. 이번 달 카드값이 걱정이다.', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', emote: '돈' },
-    { t: '방과 후 수업을 한 과목만 듣게 했더니 {아이}이/가 안 듣는 과목 필기를 친구한테 빌려 왔다. 밤에 베끼고 있는 걸 보니 그냥 다 듣게 할 걸 싶다.', place: 'desk', who: 'child', face: 'focus', run: 'write', light: 'night' },
+    { t: '방과 후 수업을 한 과목만 듣게 했더니 {아이}이/가 안 듣는 과목 필기를 친구한테 빌려 왔다. 밤에 베끼고 있는 걸 보니 그냥 다 듣게 할걸 싶다.', place: 'desk', who: 'child', face: 'focus', run: 'write', light: 'night' },
     { t: '할머니가 또 전화해서 {아이} 등수를 물으셨다. 이번에는 {짝}이/가 받아서 요즘은 등수가 안 나온다고 둘러댔다. 보태 주신 돈이 있으니 그만 물으시라고 하기도 어렵다.', place: 'kitchen', who: 'partner', face: 'uneasy', run: 'phone', emote: '땀' },
   ],
   'g-leave': [
@@ -79,7 +79,7 @@ Object.assign(afterBook, {
   'g-far': [
     { t: '일찍 오는 날이라 {아이}이/가 저녁을 먹자마자 잤다. 깨워 달라는 말도 없이 자길래 그냥 뒀더니 아침까지 열 시간을 잤다.', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', light: 'night' },
     { t: '{아이}이/가 먼 학교에 같이 다니는 애랑 지하철에서 단어 시험을 본다고 한다. 틀린 사람이 음료수를 산단다. 다니는 게 좀 덜 힘들어 보인다.', place: 'subway', who: 'friend', face: 'home', run: 'ride' },
-    { t: '역 앞에서 {아이}을/를 기다리다가 주차 딱지를 끊겼다. 4만 원이다. 집에 와서 {짝}한테 말했더니 다음부터는 시장 뒷길에 대라고 알려 줬다.', place: 'carFront', who: 'meOnly', run: 'ride', emote: '돈', fx: '현금-4', light: 'night' },
+    { t: '역 앞에서 {아이}을/를 기다리다가 주차 딱지를 떼였다. 4만 원이다. 집에 와서 {짝}한테 말했더니 다음부터는 시장 뒷길에 대라고 알려 줬다.', place: 'carFront', who: 'meOnly', run: 'ride', emote: '돈', fx: '현금-4', light: 'night' },
   ],
   'g-lab': [
     { t: '{아이}이/가 실험 동아리 얘기를 하느라 저녁을 먹는 데 한 시간이 걸렸다. 나는 반도 못 알아들었다. 숙제는 했냐는 말이 목까지 올라왔는데 참았다.', place: 'dinner', who: 'me', face: 'cheer', run: 'talk' },

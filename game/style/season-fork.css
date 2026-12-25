@@ -58,6 +58,46 @@
 #book .sf .sm-note {
   margin: 0;
 }
+/* 붉은 줄이 권하는 카드가 보기에 없을 때. 줄이 통째로 단추가 되어 시간표를 연다. */
+#book button.sf-aid {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font: 400 15px/1.45 Gal, monospace;
+  text-align: left;
+  word-break: keep-all;
+}
+#book .sf-aid > small {
+  display: inline;
+}
+/* 자리가 모자라면 무슨 일인지와 단추만 한 줄로 남긴다. */
+#book .sf-aid[data-slim] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+#book .sf-aid[data-slim] > :is(small, span) {
+  display: none;
+}
+#book .sf-aid strong {
+  display: block;
+  width: fit-content;
+  margin: 4px 0 2px;
+  padding: 3px 10px 4px;
+  font: 700 14.5px/1.4 Gal, monospace;
+  color: var(--ink);
+  background: #ffce72;
+  border-radius: 4px;
+}
+#book .sf-aid i {
+  font-size: 11px;
+  font-style: normal;
+}
+/* 붉은 줄이 접힌 작은 휴대폰에서 그 일을 대신하는 아래 단추 */
+#under .sn-side[data-aid] {
+  background: #ffce72;
+}
 /* 고민 */
 .sf-ask {
   padding: 9px 12px 11px;

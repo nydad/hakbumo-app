@@ -954,7 +954,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
         result: {
           title: '실기 시험을 봤다',
           body: [
-            '대기실에서 너무 오래 연습하는 바람에 {아이}은/는 막상 들어가서는 힘이 빠졌다고 한다. 좀 쉬라고 말릴걸 그랬다.',
+            '대기실에서 너무 오래 연습하는 바람에 {아이}은/는 막상 들어가서는 힘이 빠졌다고 한다. 좀 쉬라고 말릴 걸 그랬다.',
             '“한 번 삐끗했는데 그냥 계속했어.” {아이}이/가 나오면서 말했다. 안 멈추고 끝까지 한 게 어디냐고 해 줬다.',
             '“나 안 틀렸어.” {아이}이/가 나오자마자 말했다. 손이 떨려서 죽는 줄 알았다면서도 신이 나 있었다.',
           ][grade],
@@ -1231,7 +1231,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       won.length ? titles(won).join(', ') + ' 합격이다.' : waits.length ? '바로 붙은 곳은 없었다.' : '한 곳도 붙지 못했다.',
       waits.length ? '앞사람이 안 가면 붙는 예비 번호는 받았다. ' + waits.map((r) => colleges[r.id].title + ' ' + r.result.replace('예비 ', '')).join(', ') + '.' : '',
       blown ? nameOf(blown) + ' 면접에서 말이 막혔다고 한다.' : crowded ? `${nameOf(crowded)} 올해 지원자가 갑자기 몰려서 합격선이 ${risen(crowded)} 올랐다.` : '',
-      near ? near.place.title + (near.state === 'win' ? '에도 붙었다.' : '는 떨어졌다.') : '',
+      near ? '전문대는 ' + near.place.title + (near.state === 'win' ? '에 붙었다.' : '에서 떨어졌다.') : '',
       won.length ? '{아이}이/가 화면을 한 번 더 새로 열어 봤다. 그대로였다.' : waits.length ? '{아이}은/는 예비 번호를 달력에 적어 뒀다.' : isRegular ? '{아이}은/는 아직 추가 합격이 남았다고 했다.' : '{아이}이/가 먼저 밥 먹자고 했다. 나는 밥이 잘 안 넘어갔다.',
     ]
     return hand(

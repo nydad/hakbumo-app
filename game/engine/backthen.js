@@ -89,6 +89,63 @@ const backThen = (() => {
     }
     return null
   }
+  // 앞 회차의 아이가 부모가 된 집: 같은 학년이던 나와 견준다. 수는 앞 회차에서 정말 그랬던 한 해의 평균이다(heir.js 의 was).
+  const mineLines = {
+    // 부모와의 사이. 지금 이 아이와 더 가깝다, 내가 더 가까웠다, 비슷하다
+    closer: [
+      '나는 {이맘때} {내부모}한테 먼저 말을 거는 날이 별로 없었다. {아이}은/는 씻다 말고 나와서도 하던 얘기를 마저 한다.',
+      '{이맘때} 나는 방문을 닫고 들어가면 저녁까지 안 나왔다. {아이}은/는 문을 열어 놓고 나를 부른다. 물은 자기가 떠다 마셔도 될 텐데.',
+      '{이맘때} {내부모}이/가 오늘 어땠냐고 물으면 나는 “그냥”이라고 했다. {아이}은/는 안 물어봐도 말해 준다. 그때 한마디라도 더 해 드릴 걸 그랬다.',
+    ],
+    farther: [
+      '나는 {이맘때} {내부모}한테 별 얘기를 다 했다. {아이}은/는 “몰라” 아니면 “그냥”이다. 뭐가 다른지 설거지를 하면서 생각해 봤다.',
+      '{이맘때} 나는 {내부모} 옆에 붙어서 숙제를 했다. {아이}은/는 내가 옆에 앉으면 의자를 조금 옮긴다.',
+      '{이맘때}의 나는 속상한 일이 있으면 {내부모}부터 찾았다. {아이}은/는 누구를 찾는지 모르겠다. 나는 아닌 것 같다.',
+    ],
+    alike: [
+      '{아이}이/가 “알았어”를 세 번 했다. 이제 그만하라는 뜻이다. 내가 {이맘때} {내부모}한테 하던 대답이라 나는 안다.',
+      '세어 보면 {아이}과/와 나는 딱 {이맘때}의 나와 {내부모}만큼 지낸다. {내부모}도 이 정도면 됐다고 생각하셨을까.',
+      '{아이}이/가 나한테 말하는 투가 {이맘때}의 나하고 똑같다. 그때 {내부모}이/가 왜 자꾸 웃으셨는지 알겠다.',
+    ],
+    // 피곤함
+    fresher: [
+      '나는 {이맘때} 밥을 먹다가도 졸았다. {아이}은/는 밥을 다 먹고도 떠들 힘이 남아 있다. 그거 하나는 잘한 것 같다.',
+      '{이맘때} 찍은 내 사진은 다 눈이 반쯤 감겨 있다. 어제 찍은 {아이} 사진은 눈이 또렷하다.',
+    ],
+    wearier: [
+      '“나도 네 나이 때 다 했어” 하려다가 {아이} 얼굴을 보고 말았다. 나는 {이맘때} 저렇게까지 지쳐 있지는 않았다.',
+      '{이맘때}의 나는 일요일이면 열두 시까지 잤다. {아이}은/는 일요일에도 알람을 맞춘다. 이번 주에는 그 알람을 내가 껐다.',
+    ],
+  }
+  function mine(s) {
+    const y = year(s),
+      was = nextKid(s) && s.elder.was?.[y]
+    if (!was || !Number.isFinite(was.trust) || !base(s) || !calmHome(s) || inDorm(s)) return null
+    const told = (base(s).mine ||= [])
+    if (told.some((r) => r.y === y)) return null
+    const now = { trust: Math.round(s.신뢰), tired: Math.round(s.피로) },
+      gap = now.tired - was.tired,
+      // 피곤함은 차이가 클 때만, 두 해에 한 번쯤 말한다.
+      // 피곤하지 않은 수 둘을 견주면서 지쳤다고 적지 않는다.
+      tired = Math.abs(gap) >= 12 && Math.max(was.tired, now.tired) >= 50 && !['fresher', 'wearier'].includes(told.at(-1)?.kind) && roll(s, 'mine/what') < 0.5,
+      near = now.trust - was.trust,
+      // 둘 다 가까운데 수만 벌어졌으면 말을 안 했다거나 피한다고 적지 않는다.
+      kind = tired ? (gap < 0 ? 'fresher' : 'wearier') : Math.abs(near) < 8 ? 'alike' : near > 0 && was.trust < 55 && now.trust >= 50 ? 'closer' : near < 0 && now.trust < 55 && was.trust >= 50 ? 'farther' : '',
+      open = (mineLines[kind] || []).filter((_, i) => !told.some((r) => r.kind === kind && r.i === i))
+    if (!open.length) return null
+    const text = pickOne(s, 'mine/line', open),
+      key = tired ? 'tired' : 'trust'
+    told.push({ y, kind, i: mineLines[kind].indexOf(text) })
+    return {
+      kind: 'then',
+      id: 'mine' + y,
+      label: `${grades[y]} 때의 나와 지금 {아이}`.replace('{아이}', calledName(s.name)),
+      text: tell(s, text),
+      name: tired ? '피곤함' : '부모와의 사이',
+      from: was[key] + '',
+      to: now[key] + '',
+    }
+  }
   // 지난 세 달에 두 달 넘게 우리 둘을 챙겼으면 짝이 집안일 하나를 맡는다. 내 체력이 조금 돌아온다.
   function favor(s) {
     if (on(s, 'separate') || s.부부 < 30 || s.turn >= 118) return null
@@ -106,7 +163,7 @@ const backThen = (() => {
   function open(s) {
     if (s.turn === START && !s.since) s.flags.first ||= { turn: s.turn, skill: skills.map((k) => round(s[k])) }
     if (s.since && needsSeason(s)) {
-      const row = favor(s) || compare(s)
+      const row = favor(s) || mine(s) || compare(s)
       // 빈 값을 넣어 두면 저장했다 열 때 사라져서 앞뒤 순서가 달라진다. 없을 때는 지운다.
       if (row) s.flags.back = { turn: s.turn, ...row }
       else delete s.flags.back
@@ -134,5 +191,5 @@ const backThen = (() => {
     const say = (n) => (n ? `${Math.abs(n)}점 ${n > 0 ? '높' : '낮'}` : '')
     return `${grades[year(was)]} 첫 시험 평균은 전교 평균${a ? `보다 ${say(a)}았어요` : '과 같았어요'}. 이번에는 ${b ? `${say(b)}아요` : '전교 평균과 같아요'}.`
   }
-  return { open, row, exam, specsLine, specs, favors, able, studied, tall }
+  return { open, row, exam, specsLine, specs, favors, able, studied, tall, mineLines }
 })()

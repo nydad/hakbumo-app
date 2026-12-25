@@ -358,7 +358,9 @@ const keepsafe = (() => {
     const r = clean(raw)
     if (!isRow(r) || typeof r.tie !== 'string' || typeof r.title !== 'string') return null
     if (isRow(r.origin)) {
-      if (!isRow(r.origin.family)) return null
+      if (!isRow(r.origin.family) || !whole(r.origin.family.diff, 0, presets.length - 1)) return null
+      for (const k of ['girl', 'mom']) r.origin.family[k] = +!!r.origin.family[k]
+      if (r.origin.seed != null && !Number.isFinite(r.origin.seed)) return null
       r.origin.name = nameText(r.origin.name) || '아이'
       if (r.origin.elder) r.origin.elder = heir.check(r.origin.elder)
     } else delete r.origin
@@ -400,7 +402,13 @@ const keepsafe = (() => {
           .filter(([k, rows]) => known(k) && isRow(rows))
           .map(([k, rows]) => {
             const kept = Object.entries(rows).filter(([mark, r]) => /^[\w.-]+$/.test(mark) && isRow(r) && fits(r))
-            for (const [, r] of kept) r.child = nameText(r.child) || '아이'
+            for (const [, r] of kept) {
+              r.child = nameText(r.child) || '아이'
+              const e = r.elder,
+                name = isRow(e) && nameText(e.name)
+              if (name && ['second', 'next'].includes(e.kind)) r.elder = { kind: e.kind, name, girl: +!!e.girl, mom: +!!e.mom }
+              else delete r.elder
+            }
             return [k, Object.fromEntries(kept)]
           })
           .filter(([, rows]) => Object.keys(rows).length),
@@ -537,7 +545,7 @@ const keepsafe = (() => {
     if (!same(pins, pinsOf())) out.set(bookmarkKey, pins)
     // 졸업까지 마친 집만 들어오면 앨범에도 꽂는다. 안 그러면 그 집을 치우는 날 아이도 함께 사라진다.
     const ended = got.now?.end,
-      came12 = ended && !got.books.some((r) => r.runId === ended.runId) ? [ended, ...got.books] : got.books
+      came12 = ended && !got.books.some((r) => heir.idOf(r) === heir.idOf(ended)) ? [ended, ...got.books] : got.books
     if (ended) got.rounds = Math.max(got.rounds || 0, ended.round || 1)
     const books = read(archiveKey, []),
       fresh = came12.filter((r) => !books.some((o) => (r.runId ? o.runId === r.runId : same(o, r))))

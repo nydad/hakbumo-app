@@ -143,6 +143,60 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
   check(`${name}: 떨림 오류가 없다`, !errors.length, errors.join(' | '))
   await context.close()
 }
+// ── 작은 휴대폰에서 결말을 끝까지 넘긴다 ──
+{
+  const { page, errors, shoot, context } = await phone('작은휴대폰-결말', { size: { width: 360, height: 640 } })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(() => {
+    s = fastForward(startFamily({ girl: 0, mom: 1, diff: 1, area: 2, name: '하람' }, 77), 119)
+    view = 'game'
+    enroll(s, -1)
+    finaleView(0)
+  })
+  const bad = []
+  let last = false,
+    why = false
+  for (let n = 0; n < 40 && !last; n++) {
+    await page.waitForTimeout(120)
+    const seen = await page.evaluate(() => {
+      const body = document.querySelector('.finBody'),
+        shown = [...body.querySelectorAll('p')].filter((p) => p.offsetHeight).map((p) => p.innerText),
+        go = document.querySelector('.finNav .finTurn, .finNav .gold:not(.finHome)'),
+        end = s.end.page === 7 && !/계속 읽기/.test(go.innerText),
+        seen = {
+          end,
+          why: !!s.end.why && shown.includes(s.end.why),
+          below: body.classList.contains('finMoreBelow') && !body.querySelector('.finRoll')?.offsetHeight,
+          wide: [...document.querySelectorAll('.finNav button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth).map((b) => b.innerText),
+          half: shown.filter((t) => /^(하고|라고|했다|하며) /.test(t)),
+        }
+      if (!end) go.click()
+      return seen
+    })
+    last = seen.end
+    why ||= seen.why
+    if (seen.below || seen.wide.length || seen.half.length) bad.push(`${n}: ${JSON.stringify(seen)}`)
+  }
+  await shoot('마지막')
+  check('작은 휴대폰: 결말을 끝까지 넘기는 동안 글과 단추가 넘치지 않고 말이 가운데서 안 끊긴다', last && !bad.length, bad.join(' | '))
+  check('작은 휴대폰: 우리 집 장에 까닭 한 줄이 나온다', why)
+  // 보내는 그림. 게임 결과라고 적고, 아이가 부르는 나를 제일 크게 쓰고, 아이 이름은 뺀다.
+  const words = await page.evaluate(async () => {
+    const list = [],
+      real = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...at) {
+      list.push([text, parseInt(this.font.match(/(\d+)px/)[1])])
+      return real.call(this, text, ...at)
+    }
+    await share.drawHome(s.end, true)
+    CanvasRenderingContext2D.prototype.fillText = real
+    return list
+  })
+  const biggest = words.toSorted((a, b) => b[1] - a[1])[0][0]
+  check('보내는 그림: 게임 결과라고 적고 별명이 가장 크고 이름이 없다', words.some(([t]) => t.startsWith('게임 결과')) && /^“.+”$/.test(biggest) && !words.some(([t]) => t.includes('하람')), JSON.stringify(words.slice(0, 12)))
+  check('작은 휴대폰: 결말에서 오류가 없다', !errors.length, errors.join(' | '))
+  await context.close()
+}
 // ── 결말 그림 보내기와 저장, 저장 꺼내기 ──
 for (const [name, options] of [['안드로이드', { sdk: 36 }], ['안드로이드9', { sdk: 28 }], ['아이폰', { platform: 'ios' }]]) {
   const { page, errors, shoot, context } = await phone(name + '-보내기', options)

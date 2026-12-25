@@ -47,11 +47,11 @@ const linesKid = [
   { act: 'rest', lean: 'competitive', st: [0], place: 'living', who: 'partner', face: 'focus', run: 'rest', emote: '욱', t: '{아이}과/와 {짝}이/가 누가 더 오래 양치하나 내기를 했다. 10분이 지나도 둘 다 안 나온다. 가 보니 입에 거품을 물고 서로 노려보고 있다.' },
   { act: 'family', lean: 'competitive', st: [0], place: 'living', who: 'me', face: 'sulky', run: 'rest', emote: '욱', t: '오목에서 진 {아이}이/가 삼세판이라고 했다. 세 판을 지니까 원래 열 판이란다. 졸려서 내가 져 줬더니 일부러 진 거 안다고 다시 하자고 한다.' },
   { act: 'grandma', lean: 'competitive', st: [0], place: 'grandma', who: 'grandma', face: 'cheer', run: 'rest', emote: '♪', t: '윷놀이에서 할머니가 계속 지시자 {아이}이/가 할머니 편으로 옮겨 앉았다. 그러고는 {짝}과/와 나를 세 판 내리 이겼다. 할머니가 제일 크게 웃으셨다.' },
-  { act: 'school', lean: 'competitive', st: [1], place: 'outside:1', who: 'meOnly', run: 'walk', emote: '땀', light: 'night', t: '줄넘기 수행 평가에서 두 개 차이로 2등을 한 {아이}이/가 밤에 나가 줄넘기를 하고 있다. 수행 평가는 오늘 끝났다.' },
+  { act: 'school', lean: 'competitive', st: [1], place: 'outside:1', who: 'meOnly', run: 'walk', emote: '땀', light: 'night', t: '줄넘기 수행평가에서 두 개 차이로 2등을 한 {아이}이/가 밤에 나가 줄넘기를 하고 있다. 수행평가는 오늘 끝났다.' },
   { act: 'friend', lean: 'competitive', st: [1], place: 'fridge', who: 'me', face: 'proud', run: 'rest', emote: '♪', t: '{친구}이/가 키가 1센티 더 크다는 걸 안 뒤로 {아이}이/가 우유를 국그릇에 따라 마신다. 오늘 다시 쟀는데 양말을 세 켤레 신고 왔다.' },
   { act: 'weekend', lean: 'competitive', st: [1, 2], place: 'gym', who: 'partner', face: 'cheer', run: 'cheer', emote: '!', t: '배드민턴에서 {아이}이/가 처음으로 {짝}을/를 이겼다. 소리를 지르며 한 바퀴 돌더니 {짝}이/가 주저앉아 있는 걸 보고 얼른 물을 떠다 줬다.' },
   { act: 'family', lean: 'competitive', st: [2], place: 'living', who: 'partner', face: 'focus', run: 'walk', emote: '땀', light: 'night', t: '오늘 걸은 걸음 수가 {짝}보다 이백 걸음 모자란다고 {아이}이/가 밤 열한 시 반에 거실을 돈다. 그 소리를 듣고 {짝}도 일어나서 안방을 돈다.' },
-  { act: 'school', lean: 'competitive', st: [2], months: [5], place: 'field', face: 'home', run: 'talk', emote: '♥', t: '체육 대회 이어달리기에서 {아이}이/가 역전해서 이겼단다. 친구들이 보내 준 사진에는 넘어진 옆 반 애를 일으키는 {아이}이/가 찍혀 있다. 그 얘기는 안 했다.' },
+  { act: 'school', lean: 'competitive', st: [2], months: [5], place: 'field', face: 'home', run: 'talk', emote: '♥', t: '체육대회 이어달리기에서 {아이}이/가 역전해서 이겼단다. 친구들이 보내 준 사진에는 넘어진 옆 반 애를 일으키는 {아이}이/가 찍혀 있다. 그 얘기는 안 했다.' },
 
   // ── 이기고 지는 데 별 관심이 없는 아이
   { act: 'school', lean: '-competitive', st: [0], place: 'field', face: 'home', run: 'walk', emote: '♪', light: 'day', t: '달리기에서 여섯 명 중에 5등을 했단다. 6등 한 애랑 얘기하면서 뛰느라 늦었다고 한다. {아이}은/는 그 애랑 내일 놀기로 했다며 좋아한다.' },

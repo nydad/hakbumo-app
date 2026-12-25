@@ -67,7 +67,7 @@ const onceDirs = [
     missed: (s) =>
       s.affairs?.newkid != null && s.seen['w-newkid-open'] < 48
         ? '그해 전교 회장은 다른 반 애가 됐다. 그 봄에 {아이}은/는 새 반에 친구가 없어서 선거 얘기는 꺼내지도 않았다.'
-        : '그해 전교 회장은 다른 반 애가 됐다. 나가 볼걸 그랬다고 {아이}이/가 두고두고 말했다.',
+        : '그해 전교 회장은 다른 반 애가 됐다. 나가 볼 걸 그랬다고 {아이}이/가 두고두고 말했다.',
   },
   {
     key: 'contest',
@@ -213,7 +213,7 @@ const onceDirs = [
     when: (s) => s.turn === 87 && !on(s, 'separate'),
     name: '아침 여섯 시, 셋이 공부',
     line: '식탁에 셋이 앉는다. 아이는 문제집, 우리는 각자 배우고 싶던 걸 편다.',
-    good: '집중이 좋아져요',
+    good: '집중력이 좋아져요',
     bad: '셋 다 피곤해요',
     place: 'moments3:3',
     base: 'balance',
@@ -391,13 +391,16 @@ function onceFits(s, c) {
 // 걱정거리가 둘이거나 아이가 큰일을 겪는 계절에는 한 장만 온다. 여느 카드가 둘이나 빠지면 그 일을 챙길 길이 안 보인다.
 function onceOffers(s) {
   if (finished(s) || year(s) >= 10 || s.repeatMode === 3) return []
-  const set = onceDirs.find((c) => c.when?.(s) && !(highOf(s).dorm && c.home) && onceAfford(s, c)),
+  const due = onceDirs.find((c) => c.when?.(s) && !(highOf(s).dorm && c.home) && onceAfford(s, c)),
+    seen = (c) => unmetWeight(s, 'once:' + c.key) < 1,
+    fresh = s.turn === START ? [] : onceDirs.filter((c) => c.fresh && onceFits(s, c)),
+    // 앞의 아이 때 본 카드가 같은 철에 꼭 또 오지는 않게 한다. 아직 못 본 카드가 있으면 자리를 내주고, 없어도 세 집에 한 집만 다시 본다.
+    set = due && seen(due) && (fresh.some((c) => !seen(c)) || roll(s, 'once/again') > 0.34) ? undefined : due,
     room = (troublesOf(s).length > 1 || aching(s) ? 1 : 2) - (set ? 1 : 0)
   if (s.turn === START || room < 1) return set ? [set] : []
-  const list = onceDirs
-    .filter((c) => c.fresh && onceFits(s, c))
+  const list = fresh
     // 이번이 마지막인 카드를 먼저 내민다. 미루면 그 집에서는 영영 못 본다.
-    .map((c) => ({ c, at: roll(s, 'only/' + c.key) ** (1 / ((c.w || 1) * leanOf(s, c.lean) * (s.turn + 3 > c.span[1] ? 2 : 1))) }))
+    .map((c) => ({ c, at: roll(s, 'only/' + c.key) ** (1 / ((c.w || 1) * leanOf(s, c.lean) * (s.turn + 3 > c.span[1] ? 2 : 1) * unmetWeight(s, 'once:' + c.key))) }))
     .sort((a, b) => b.at - a.at)
     .map((r) => r.c)
   // 한꺼번에 다 쏟으면 뒤 계절에 내밀 것이 없다. 넉넉할 때만 두 장을 새로 채운다.
@@ -435,12 +438,14 @@ function onceMoves(s, c) {
   return joinedMoves(applyEffects(z, onceSay(s, c, 'fx')), applyEffects(z, heart)).filter(([k]) => k !== '현금')
 }
 // 고른 그 자리에서 돈을 내고, 뒷이야기를 부른다. 안 고른 카드는 앨범에 한 줄로 남는다.
-function settleOnce(s, key, offers = onceOffers(s)) {
+// hid 는 고민 화면에 자리가 없어서 내가 못 본 카드다. 본 것으로 치지 않는다.
+function settleOnce(s, key, offers = onceOffers(s), hid = []) {
   let done = null
   for (const c of offers) {
+    if (typeof meetStory === 'function' && !hid.includes(c.key)) meetStory('once:' + c.key)
     if (key !== c.key) {
       const list = (s.passedBy ||= [])
-      if (!list.some((r) => r.key === c.key)) list.push({ key: c.key, turn: s.turn })
+      if (!list.some((r) => r.key === c.key)) list.push({ key: c.key, turn: s.turn, ...(hid.includes(c.key) ? { hid: true } : {}) })
     } else done = c
   }
   if (!done) return null
@@ -919,7 +924,7 @@ const storiesOnce = [
         say: '“밥은 먹고 풀자”',
         mark: '규칙', plain: true,
         fx: '피로-4 꾸준+2 의욕-4',
-        then: '다 먹고 앉으니 생각이 안 난다고 했다. 5분만 기다려 줄걸 그랬다. {아이}은/는 그 뒤로 식탁에 연필이랑 종이를 갖다 둔다.',
+        then: '다 먹고 앉으니 생각이 안 난다고 했다. 5분만 기다려 줄 걸 그랬다. {아이}은/는 그 뒤로 식탁에 연필이랑 종이를 갖다 둔다.',
         place: 'kitchen',
         face: 'sulky',
       },
@@ -1451,7 +1456,7 @@ const storiesOnce = [
         say: '콩을 다르게 조려서 다시 싸 준다',
         mark: '나서기', plain: true,
         fx: '신뢰+6 의욕+4 체력-6',
-        then: '콩을 밤새 불려서 이번에는 달게 조렸다. 반은 먹고 반은 남겨 왔다. {아이}은/는 맛은 있는데 그래도 콩은 싫단다. 그 정성으로 고기나 볶아 줄 걸 그랬다. 그래도 반은 먹었다.',
+        then: '콩을 밤새 불려서 이번에는 달게 조렸다. 반은 먹고 반은 남겨 왔다. {아이}은/는 맛은 있는데 그래도 콩은 싫단다. 그 정성으로 고기나 볶아 줄 걸 그랬다. 반이라도 먹은 게 어디냐 싶다.',
         place: 'kitchen',
         who: 'couple',
         face: 'home',
@@ -1849,7 +1854,7 @@ Object.assign(afterBook, {
     { t: '차 안에서 {짝}이랑/랑 말이 조금 세졌더니 {아이}이/가 “세워” 한다. 싸운 게 아니라고 했더니 바나나우유가 먹고 싶어서 그런 거라고 한다.', place: 'carBack', who: 'family', face: 'giggle', run: 'ride' },
     {
       t: '{아이}이/가 {시댁}에 갈 때는 버스를 타고 따로 가겠다고 한다. 차에서 우리가 또 싸울까 봐 그런다. 이번에는 안 싸운다고 해도 안 믿는다.', place: 'door', who: 'family', face: 'sulky', run: 'talk', fx: '신뢰-1',
-      slip: { t: '셋이 차를 탔는데 {짝}이/가 조수석을 비워 두고 뒷자리 {아이} 옆에 앉았다. 신호에 걸릴 때마다 나는 뒤 거울로 {짝} 얼굴을 봤다.', place: 'carBack', who: 'family', face: 'quiet', run: 'ride', emote: '...', fx: '부부-1' },
+      slip: { t: '셋이 차를 탔는데 {짝}이/가 조수석을 비워 두고 뒷자리 {아이} 옆에 앉았다. 신호에 걸릴 때마다 나는 룸미러로 {짝} 얼굴을 봤다.', place: 'carBack', who: 'family', face: 'quiet', run: 'ride', emote: '...', fx: '부부-1' },
     },
     { t: '이번 달 용돈 봉투는 {짝}과/와 식탁에서 같이 넣었다. 똑같이 세어 넣고 이름도 둘이 나눠 썼다. {짝}이/가 내 글씨를 보고 오랜만에 웃었다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', fx: '부부+1' },
   ],

@@ -118,7 +118,9 @@ const seniorYear = (() => {
     if (!c || !['u-dream-bus', 'u-dream-way', 'u-dream-winter'].some((id) => s.seen?.[id] != null)) return ''
     if (finalId === c.id && s.admission === '정시') return `“${c.school}에 수시로는 못 넣었잖아. 정시로 다시 쓰자고 한 겨울이 제일 떨렸어.”`
     if (colleges[finalId]?.school === c.school) return `“원래 가려던 과는 아니어도 ${c.school}에 갔잖아. 버스가 정문에 서면 내가 제일 먼저 내렸어.”`
-    return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. 그래도 지금 다닌 학교에서 만난 애들이 더 많이 생각나.”`
+    // 대학에 안 간 아이는 학교에서 만난 애들 얘기를 할 수 없다.
+    const went = colleges[finalId] || s.junior
+    return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`
   }
   return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, teacher, dream, lost, sister, gap, wish, echo }
 })()
@@ -247,6 +249,8 @@ const crux = (() => {
     c.step = step + 1
     c.at = weekNo(s)
     c.told = { title, say, turn: s.turn }
+    // 위기가 커진 주에 벌써 잡혀 있던 신난 이야기는 지나갈 때까지 미룬다.
+    hushQueue(s, `hx-${id}-${step}`)
     if (step < 5) return
     const total = c.score + (s.신뢰 >= 68 ? 1 : s.신뢰 < 42 ? -1 : 0)
     c.end = fits5(s, id, i) ? (total >= 2 ? 'good' : 'scar') : total >= 1.5 ? 'scar' : 'lost'
@@ -257,6 +261,7 @@ const crux = (() => {
     s.affairEnd = weekNo(s)
     s.affairRest = 8
     s.cruxWake = { id, end, at: weekNo(s) + 2, used: 0 }
+    hushQueue(s, `hx-${id}-${end}`)
     if (end !== 'lost') return
     const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length })
     if (id === 'report') drop(s.cruxes[id].k, 2)

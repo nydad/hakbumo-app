@@ -213,6 +213,8 @@
         (cards.length
           ? `<ul class="ye-that">${cards.map((c) => `<li class="${c.fit > 0 ? 'fit' : 'miss'}"><small>${month({ turn: c.t })}월, ${c.title}</small><b>${quote(c.say)}</b><p>${quote(c.got)}</p><p class="ye-else">${c.else}</p></li>`).join('')}</ul>`
           : '') +
+        // 앞 회차의 아이가 부모가 된 집: 같은 학년이던 내 사진. 제목은 앞 회차에서 정말 붙인 것이다(heir.js 의 was).
+        (nextKid(s) && s.elder.was?.[y]?.photo ? `<p class="ye-soon">${tell(s, `내가 ${grades[y]} 때 찍은 사진도 꺼내 봤다. 뒤에 우리 {내부모} 글씨로 ‘${s.elder.was[y].photo.replace(/[‘’]/g, '')}’${particle(s.elder.was[y].photo, '이라고/라고')} 적혀 있다.`)}</p>` : '') +
         (near ? `<p class="ye-ask">아직 모르는 것: ${near.ask}?</p>` : '') +
         (soon ? `<p class="ye-soon">${soon.line}</p>` : '') +
         // 다음 판이 있다는 것을 여기서 처음 비친다. 누구인지는 졸업하는 날까지 말하지 않는다.

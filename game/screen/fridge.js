@@ -219,11 +219,12 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
   const pips = (n) => `<i class="fr-pips" aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<u${k <= n ? ' class="on"' : ''}></u>`).join('')}</i>`
   const nearText = (near) => `다섯 과목 합쳐 ${near.gap}점쯤 더 오르면 <b>${near.name}</b>`
   // 별 붙인 부탁, 코앞의 다음 칸, 이대로면 어디쯤인지가 한 달씩 번갈아 온다. 옆에 챙길 일이 붙어 있으면 짧게 적는다.
+  // 부탁은 늘 짧은 꼴이다. 다 적으면 휴대폰의 한 줄에서 끝이 잘린다. 긴 말은 펼친 판의 배치표 밑에 있다.
   function wayWord(s) {
     const ask = typeof asks === 'undefined' ? null : asks.now(s),
       near = nearOf(s),
       crowded = caresOf(s).length > 0,
-      star = ask && (crowded ? ask.brief : ask.state === 'lost' ? '' : ask.text),
+      star = ask?.brief,
       next = near && (crowded ? `성적 ${near.gap}점 더 오르면 <b>${near.name}</b>` : nearText(near)),
       // 몇 달 안 남은 부탁은 차례를 안 기다린다.
       hot = ask?.hot && star,

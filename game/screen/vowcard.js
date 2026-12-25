@@ -248,14 +248,17 @@ const vowCard = (() => {
   // 한 줄기는 이어서 키운 아이들이다. 둘째는 앞 아이의 동생, 다음 세대는 앞 아이의 아이다(heir.js).
   // 오래된 기록이 앨범에서 밀려나도 뒤 아이의 기록에 앞 아이 이름이 남아 있어서 빈자리 없이 이어진다.
   function chains(books) {
-    const by = new Map(books.filter((r) => r.runId && r.origin).map((r) => [r.runId, r])),
+    const by = new Map(books.filter((r) => r.origin?.family && Number.isFinite(r.origin.seed)).map((r) => [heir.idOf(r), r])),
       has = new Set([...by.values()].map((r) => r.origin.elder?.runId).filter(Boolean))
     return [...by.values()]
-      .filter((r) => !has.has(r.runId) && r.origin.elder)
+      .filter((r) => !has.has(heir.idOf(r)) && r.origin.elder)
       .map((r) => {
-        const line = []
+        const line = [],
+          been = new Set()
         let at = r
-        while (at) {
+        // 남이 준 앨범에서는 앞뒤가 돌고 도는 기록이 올 수 있다.
+        while (at && !been.has(at)) {
+          been.add(at)
           const e = at.origin.elder
           line.unshift({ r: at, name: at.origin.name, girl: at.origin.family.girl, mom: at.origin.family.mom, how: e?.kind || '', job: jobOf(at) })
           const up = e && by.get(e.runId)
@@ -269,8 +272,19 @@ const vowCard = (() => {
       })
   }
   const jobOf = (r) => r.title || ''
-  function tree(n = 0) {
-    const lines = chains(read(archiveKey, [])),
+  // 이 기록이 든 가계도의 자리와 거기 적힌 이름
+  // 앨범에서 밀려난 기록이면 그 기록까지 넣어서 본다.
+  const booksWith = (r) => {
+    const books = read(archiveKey, [])
+    return !r || books.some((o) => heir.idOf(o) === heir.idOf(r)) ? books : [r, ...books]
+  }
+  const lineAt = (r) => chains(booksWith(r)).findIndex((l) => l.some((p) => p.r && heir.idOf(p.r) === heir.idOf(r)))
+  const lineOf = (r) => chains(booksWith(r))[lineAt(r)] || []
+  const kin = (r) => lineOf(r).map((p) => p.name)
+  // 첫째부터 빠진 기록 없이 다 있나
+  const whole = (r) => lineOf(r).every((p) => p.r)
+  function tree(n = 0, from = null) {
+    const lines = chains(booksWith(from)),
       line = lines[n]
     if (!line) return
     // 형제끼리 한 층에 놓는다.
@@ -281,7 +295,7 @@ const vowCard = (() => {
     }
     const kid = (p, i) => {
       const z = { ...makeFamily({ girl: p.girl, mom: p.mom, diff: 1 }, p.r?.origin.seed || 7), turn: 119, name: p.name },
-        inner = `${avatar(z, 'child', 'smile', 56)}<b>${p.name}</b><small>${p.job || '옛날 앨범에 있던 아이'}</small>`
+        inner = `${avatar(z, 'child', 'smile', 56)}<b>${moments.plain(p.name, 12)}</b><small>${p.job || '옛날 앨범에 있던 아이'}</small>`
       return `<li data-at="${line.indexOf(p)}">${p.r ? btn(inner, () => openRecord(p.r), '', false, `${calledName(p.name)}네 이야기 보기`) : `<div>${inner}</div>`}<em>${p.how === 'second' ? `${floors[i][0].name} ${floors[i][0].girl ? (p.girl ? '여동생' : '남동생') : p.girl ? '여동생' : '남동생'}` : ''}</em></li>`
     }
     const first = line[0],
@@ -293,15 +307,15 @@ const vowCard = (() => {
         .map((f, i) => `${i ? `<p class="vw-kid-of">${calledName(floors[i - 1].at(-1).name)}의 아이${f.length > 1 ? '들' : ''}</p>` : ''}<ul>${f.map((p) => kid(p, i)).join('')}</ul>`)
         .join('')}</div>`,
       'tree',
-      { n, all: lines.length, go: tree },
+      { n, all: lines.length, go: (to) => tree(to, from) },
     )
     join(floors, line)
     // 글씨가 늦게 오면 칸 높이가 달라진다.
     document.fonts?.ready?.then(() => join(floors, line))
   }
   const openRecord = (r) => {
-    const all = read(archiveKey, [])
-    openBook(all, all.findIndex((o) => o.runId === r.runId))
+    const all = booksWith(r)
+    openBook(all, all.findIndex((o) => o.origin && heir.idOf(o) === heir.idOf(r)))
   }
   // 부모 칸 아래에서 아이들 칸 위로 줄을 긋는다.
   function join(floors, line) {
@@ -376,5 +390,5 @@ const vowCard = (() => {
   }
   const weekButton = () => btn('이번 주의 집', () => week(), 'st-again vw-week')
 
-  return { gate, slip, spot, sheet, flag, warns, story, stamps, keep, rows, tree, week, weekButton }
+  return { gate, slip, spot, sheet, flag, warns, story, stamps, keep, rows, tree, lineAt, kin, whole, week, weekButton }
 })()

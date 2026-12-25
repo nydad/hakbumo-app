@@ -471,7 +471,7 @@ Object.assign(afterBook, {
   ],
   'd-winter': [
     { t: '기숙 학원에서 준비물 목록이 왔다. 이불에 귀마개, 소리 안 나는 시계까지 한 상자다. 마트를 두 번 돌고 나니 정말 보내는구나 싶어 허전하다.', place: 'room', who: 'me', face: 'quiet', run: 'rest' },
-    { t: '회의가 끝나자마자 복도에 나가 윈터스쿨(겨울방학 학원)에 전화했다. 50번이던 우리 대기 번호가 이제 21번이란다. 방학 전에 차례가 올지 모르겠다.', place: 'office', who: 'meOnly', face: 'startled', run: 'phone', emote: '땀' },
+    { t: '회의가 끝나자마자 복도에 나가 윈터스쿨에 전화했다. 50번이던 우리 대기 번호가 이제 21번이란다. 방학 전에 차례가 올지 모르겠다.', place: 'office', who: 'meOnly', face: 'startled', run: 'phone', emote: '땀' },
     { t: '반장 엄마가 단톡방에 기숙 학원 책상 사진을 올렸다. {짝}이/가 우리 22만 원짜리 독서실 책상을 찍어 와서 나란히 놓더니 똑같다고 한다.', place: 'chat', who: 'couple', face: 'home', run: 'phone' },
   ],
   'f-autopay': [
@@ -485,7 +485,7 @@ Object.assign(afterBook, {
     { t: '목요일 밤은 셋이 예능을 보기로 약속한 날인데 하필 성적표가 나왔다. 분위기는 안 좋았지만 성적 얘기는 안 하고 끝까지 같이 봤다.', place: 'living', who: 'family', face: 'uneasy', run: 'rest', emote: '...', light: 'night', fx: '스트레스-1' },
   ],
   'd-winter-call': [
-    { t: '겨울방학 내내 다니는 학원(윈터스쿨) 버스가 아침 일곱 시 이십 분에 온다. {아이}은/는 타자마자 눈을 감는다. 방학인데 더 못 자게 하는 것 같아 볼 때마다 짠하다.', place: 'street', who: 'child', face: 'sleepy', run: 'ride', light: 'dusk', fx: '스트레스+1' },
+    { t: '윈터스쿨 버스가 아침 일곱 시 이십 분에 온다. {아이}은/는 타자마자 눈을 감는다. 방학인데 더 못 자게 하는 것 같아 볼 때마다 짠하다.', place: 'street', who: 'child', face: 'sleepy', run: 'ride', light: 'dusk', fx: '스트레스+1' },
     { t: '우리가 안 보낸 윈터스쿨 급식 사진을 반장 엄마가 날마다 올린다. 그 시간에 {아이}은/는 이제 일어나 시리얼을 먹는다. 볼 때마다 속이 쓰리다.', place: 'chat', who: 'me', face: 'home', run: 'phone', fx: '짜증+1' },
     {
       t: '방학인데 아침 여덟 시마다 {아이}을/를 깨우느라 소리를 질렀더니 옆집 할아버지가 무슨 일 있냐고 물으신다. 창피해서 이제는 방에 들어가서 깨운다.',

@@ -24,7 +24,7 @@ const linesN = (() => {
     { act: 'weekend', if: far, place: 'dinner', who: 'me', face: 'quiet', run: 'rest', emote: '...', t: '{첫째}이/가 온다고 해서 밥을 한 그릇 더 펐는데 못 온다고 문자가 왔다. {아이}이/가 그 밥까지 다 먹었다.' },
     { act: 'weekend', lean: 'social', if: far, place: 'living', who: 'child', face: 'home', run: 'phone', emote: '♪', fx: '신뢰+1', t: '{아이}이/가 {첫째}이랑/랑 영상 통화를 하다가 휴대폰을 나한테 불쑥 내밀었다. {첫째}도 나도 놀라서 밥 먹었냐고만 물었다.' },
     { act: 'weekend', if: far, place: 'room', who: 'meOnly', run: 'rest', emote: '...', light: 'day', t: '{첫째} 방 창문을 열어 놓고 청소기를 돌렸다. 아무도 안 자는 방인데 먼지는 왜 이렇게 쌓이는지 모르겠다.' },
-    { act: 'weekend', lean: 'social', st: [1, 2], if: near, place: 'living', who: 'firstKid', face: 'giggle', run: 'talk', emote: '♪', fx: '스트레스-1', t: '{아이}이랑/랑 {첫째}이/가 거실에서 나 흉내를 내며 논다. {첫째}은/는 잔소리하는 걸, {아이}은/는 코 고는 걸 맡았다. 둘 다 너무 똑같다.' },
+    { act: 'weekend', lean: 'social', st: [1, 2], if: near, place: 'living', who: 'firstKid', face: 'giggle', run: 'talk', emote: '♪', fx: '스트레스-1', t: '{아이}이랑/랑 {첫째}이/가 거실에서 내 흉내를 내며 논다. {첫째}은/는 잔소리하는 걸, {아이}은/는 코 고는 걸 맡았다. 둘 다 너무 똑같다.' },
     { act: 'weekend', if: worker, place: 'snack', who: 'firstAll', face: 'cheer', run: 'cheer', emote: '♥', t: '{첫째}이/가 밥값을 냈다. 말리는 척만 했다. {아이}이/가 {형}이/가 사는 줄 알았으면 제일 비싼 걸 시켰을 거라고 아쉬워한다.' },
     { act: 'weekend', st: [0, 1], if: student, place: 'univSpring', who: 'firstKid', face: 'startled', run: 'walk', emote: '!', fx: '의욕+1', t: '{첫째} 학교에 {아이}을/를 데리고 갔다. {아이}은/는 학생 식당 돈가스가 급식보다 맛있다면서 자기도 대학에 가겠다고 한다.' },
     { act: 'weekend', st: [1, 2], if: free, place: 'room', who: 'child', face: 'focus', run: 'talk', emote: '?', t: '{아이}이/가 {첫째} 방에서 옛날 학생증을 찾아 왔다. 사진이 지금 자기랑 똑같다고 한다. 머리 모양은 {첫째}이/가 더 이상했다.' },
@@ -42,7 +42,7 @@ const linesN = (() => {
     { act: 'me', if: army, months: [12, 1, 2], place: 'door', who: 'meOnly', run: 'rest', emote: '...', light: 'snow', t: '눈이 오면 {첫째} 생각부터 난다. 부대에서 하루 종일 눈을 치운다고 했다. {아이}은/는 학교가 쉬는지부터 찾아본다.' },
     { act: 'me', st: [1, 2], if: home, place: 'desk', who: 'meOnly', run: 'write', emote: '?', light: 'night', t: '{첫째} 때 적어 둔 입시 공책을 펴 봤다. 바뀐 게 많아서 반은 못 쓴다. 쓸모 있는 건 ‘밥 잘 챙길 것’ 하나다.' },
     { act: 'me', if: worker, place: 'office', who: 'meOnly', run: 'talk', emote: '♪', light: 'day', t: '박 부장이 우리 {첫째}은/는 잘 다니냐고 물었다. 회사 일이라면 이제 {첫째}이랑/랑 할 말이 많다. 둘이 상사 흉을 본다.' },
-    { act: 'me', st: [2], if: worker, place: 'living', who: 'meOnly', run: 'phone', emote: '♥', fx: '체력+1', t: '{첫째}이/가 월급날이라며 영양제를 보내 왔다. {아이} 것도 한 통 들어 있다. 고3 때 내가 먹이던 거하고 같은 상표다.' },
+    { act: 'me', st: [2], if: worker, place: 'living', who: 'meOnly', run: 'phone', emote: '♥', fx: '체력+1', t: '{첫째}이/가 월급날이라며 영양제를 보내왔다. {아이} 것도 한 통 들어 있다. 고3 때 내가 먹이던 거하고 같은 상표다.' },
 
     // ── 짝
     { act: 'partner', if: near, place: 'kitchen', who: 'partnerOnly', run: 'phone', emote: '♪', t: '{짝}이/가 {첫째}한테 줄 반찬을 싸다가 우리 먹을 것까지 다 담았다. 저녁에 {아이}이/가 우리 집은 반찬이 없냐고 한다.' },
@@ -95,7 +95,7 @@ const linesN = (() => {
     { act: 'weather', months: [11, 12, 1], if: free, place: 'chat', who: 'meOnly', run: 'phone', emote: '♥', light: 'snow', t: '춥다고 {첫째}한테 이불을 부쳤다. {아이}이/가 상자에 자기 귤도 두 개 넣었다. 하나는 눌려서 도착했단다.' },
     { act: 'weather', lean: 'detail', st: [0, 1], months: [4, 5], if: home, place: 'river', who: 'family', face: 'home', run: 'walk', emote: '♪', fx: '신뢰+1', t: '{첫째} 때 늘 앉던 나무 밑에 돗자리를 폈다. {아이}이/가 여기 사진이 앨범에 있더라며 똑같은 자리에 서서 찍어 달라고 한다.' },
     { act: 'vacation', st: [0, 1], if: near, place: 'living', who: 'firstKid', face: 'giggle', run: 'rest', emote: '♪', t: '방학이라 {첫째}이/가 며칠 와 있다. 둘이 낮 열두 시까지 잔다. 밥상을 두 번 차리는 사람은 나다.' },
-    { act: 'vacation', lean: '-order', st: [0], if: home, place: 'desk', who: 'child', face: 'proud', run: 'write', emote: '♪', t: '{아이}이/가 {첫째} 초5 방학 일기를 찾아냈다. 날씨까지 똑같이 베끼려다가 8년 전 날씨라는 걸 알고 그만뒀다.' },
+    { act: 'vacation', lean: '-order', st: [0], if: home, place: 'desk', who: 'child', face: 'proud', run: 'write', emote: '♪', t: '{아이}이/가 {첫째} 초5 방학 일기를 찾아냈다. 날씨까지 똑같이 베끼려다가 올해 날씨랑 다르다는 걸 알고 그만뒀다.' },
     { act: 'vacation', st: [1, 2], if: far, place: 'train', who: 'child', face: 'cheer', run: 'ride', emote: '♪', fx: '의욕+1', t: '{아이}이/가 혼자 기차를 타고 {첫째}한테 다녀왔다. 빈손으로 간 줄 알았는데 우리 집 김치 통이 하나 없어졌다.' },
     { act: 'exam', st: [1, 2], if: home, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '...', t: '{아이}이/가 {첫째} 문제집을 물려받아 푼다. 앞의 스무 쪽에만 {첫째} 글씨가 있고 그 뒤는 새 책이다. {첫째}이/가 어디까지 풀고 그만뒀는지 이제야 알았다.' },
     { act: 'exam', st: [1, 2], if: near, place: 'chat', who: 'child', face: 'home', run: 'phone', emote: '♥', fx: '스트레스-1', t: '시험 전날 {첫째}이/가 {아이}한테 ‘다 찍어도 됨’ 하고 문자를 보냈다. 뭐라고 하려다가 {아이}이/가 웃길래 그냥 뒀다.' },
@@ -104,7 +104,7 @@ const linesN = (() => {
     // ── 저녁
     { act: 'family', if: home, place: 'dinner', who: 'family', face: 'home', run: 'rest', emote: '♪', t: '{아이}이/가 밥을 먹다가 {첫째} 자리에 가방을 올려놨다. 치우라고 하려다가 비어 있는 것보다 나아서 그냥 뒀다.' },
     { act: 'family', if: near, place: 'living', who: 'family', face: 'giggle', run: 'phone', emote: '♪', fx: '신뢰+1', t: '저녁을 먹으면서 {첫째}한테 영상 전화를 걸었다. {첫째}도 밥을 먹는 중이라 휴대폰을 반찬 옆에 세워 놓고 같이 먹었다.' },
-    { act: 'family', st: [1, 2], if: home, place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♥', fx: '신뢰+1', t: '{아이}이/가 카레에 감자를 빼 달라고 한다. {첫째}은/는 감자만 골라 먹었다. {첫째} 때부터 감자를 많이 넣던 버릇이 아직 그대로다.' },
+    { act: 'family', st: [1, 2], if: home, place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♥', fx: '신뢰+1', t: '{아이}이/가 카레에서 감자를 빼 달라고 한다. {첫째}은/는 감자만 골라 먹었다. {첫째} 때부터 감자를 많이 넣던 버릇이 아직 그대로다.' },
     { act: 'rest', lean: 'detail', st: [0, 1], if: home, place: 'room', who: 'child', face: 'home', run: 'rest', emote: '♪', t: '{아이}이/가 {형} 만화책을 1권부터 다시 읽는다. 7권이 없어서 전화로 물어보더니 {첫째} 방 침대 밑에서 찾아냈다.' },
     { act: 'rest', st: [1, 2], if: home, place: 'living', who: 'child', face: 'sleepy', run: 'rest', emote: '...', t: '{아이}이/가 소파에 누워서 아무것도 안 한다. {첫째}이/가 저러고 있으면 뭐라도 시켰는데 오늘은 옆에 같이 누웠다.' },
     { act: 'rest', st: [2], if: worker, place: 'living', who: 'child', face: 'home', run: 'talk', emote: '?', t: '{아이}이/가 {첫째}한테 회사에 다니면 좋냐고 전화로 물었다. 대답이 길었는데 {아이}은/는 “점심은 맛있대”라고만 전해 줬다.' },
@@ -113,12 +113,16 @@ const linesN = (() => {
     { act: 'hobby', st: [0, 1], if: sister, place: 'room', who: 'child', face: 'proud', run: 'cheer', emote: '♪', t: '{아이}이/가 {형} 옷을 꺼내 입고 거울 앞에 섰다. 소매가 손을 다 덮는다. 사진을 보냈더니 {첫째}이/가 그거 비싼 거라고 답했다.' },
     { act: 'hobby', lean: '-order', st: [0, 1], if: album, place: 'living', who: 'child', face: 'cheer', run: 'rest', emote: '♥', fx: '신뢰+1', t: '{아이}이/가 새 앨범에 사진을 끼운다. 순서가 엉망이라 눈사람 사진 옆에 수영복 사진이 있다. “나만 알면 돼.” 그러면서 또 아무 데나 끼운다.' },
     { act: 'weekend', st: [1, 2], if: album, place: 'living', who: 'me', face: 'home', run: 'rest', emote: '♪', fx: '신뢰+1', t: '{아이} 앨범이 절반쯤 찼다. 중학교에 들어오고부터는 얼굴을 가린 사진이 많다. 그래도 {아이}은/는 그것도 다 끼워 뒀다.' },
-    { act: 'ride-me', st: [1, 2], if: home, place: 'carFront', who: 'me', face: 'home', run: 'ride', emote: '...', light: 'night', t: '학원 앞에 차를 대는 자리가 {첫째} 때하고 똑같다. 8년이 지났는데 가로등은 아직도 깜박거린다.' },
+    { act: 'ride-me', st: [1, 2], if: home, place: 'carFront', who: 'me', face: 'home', run: 'ride', emote: '...', light: 'night', t: '학원 앞에 차를 대는 자리가 {첫째} 때하고 똑같다. 그때 깜박거리던 가로등이 아직도 깜박거린다.' },
     { act: 'ride-me', lean: 'social', st: [1, 2], if: home, place: 'carBack', who: 'me', face: 'home', run: 'talk', emote: '♪', light: 'night', fx: '신뢰+1', t: '{첫째}은/는 차에서 잤는데 {아이}은/는 차만 타면 말이 많다. 집 앞에 와서도 안 내리고 5분을 더 얘기했다.' },
     { act: 'dormhome', if: home, place: 'living', who: 'child', face: 'home', run: 'talk', emote: '♪', t: '기숙사에서 온 {아이}이/가 텅 빈 {첫째} 방을 보더니 자기 방도 이렇게 치울 거냐고 물었다. 절대 안 치운다고 했다.' },
     { act: 'dorm', if: home, place: 'kitchenNight', who: 'meOnly', run: 'rest', emote: '...', light: 'night', t: '{첫째}도 나가 살고 {아이}도 기숙사에 있다. 쌀을 반 컵만 씻는데도 밥이 남는다.' },
     { act: 'dorm', if: near, place: 'chat', who: 'meOnly', run: 'phone', emote: '♪', light: 'night', t: '{첫째}이/가 {아이} 기숙사로 과자를 부쳤다고 한다. 둘 다 나한테는 말을 안 했는데 택배가 도착했다는 문자가 나한테 왔다.' },
     { act: 'result', if: home, place: 'chat', who: 'child', face: 'uneasy', run: 'phone', emote: '...', t: '{첫째}이/가 {아이}한테 결과 나왔냐고 안 묻고 밥 먹었냐고만 묻는다. {아이}은/는 그게 더 티가 난다고 한다.' },
+    // ── 재수하는 해. 첫째도 재수를 했으면 터울이 아홉 살이다(heir.js 의 gap). late 는 줄 번호가 안 밀리게 맨 끝에 붙이는 줄이다(feed-kid2.js).
+    { late: 1, act: 'self', st: [3], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '♪', t: '{첫째}이/가 재수할 때 쓰던 스톱워치를 {아이}한테 줬다. 건전지를 갈았더니 아직 간다. {아이}은/는 {형} 기록부터 깨겠다고 한다.' },
+    { late: 1, act: 'me', st: [3], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'kitchenNight', who: 'meOnly', run: 'write', emote: '...', light: 'night', t: '{첫째} 재수하던 해에 쓴 일기를 펴 봤다. 3월에 ‘말을 아끼자’라고 적어 놨다. 4월에도 5월에도 똑같이 적혀 있다. 올해 일기에도 그렇게 적었다.' },
+    { late: 1, act: 'friend', st: [3], if: (s) => home(s) && !s.sat && big(s).gap !== 9, place: 'chat', who: 'child', face: 'home', run: 'phone', emote: '♥', t: '{첫째}이/가 다달이 {아이}한테 커피 쿠폰을 보낸다. 재수는 안 해 봐서 해 줄 말이 없으니 커피나 마시란다. {아이}은/는 들은 말 중에 그게 제일 낫다고 한다.' },
   ].map((r) => ({ ...r, own: 0.3 }))
 })()
-feedLines.push(...linesN)
+feedLines.push(...linesN.filter((r) => !r.late))

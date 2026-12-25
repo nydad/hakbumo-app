@@ -74,7 +74,7 @@ eventPlays.view('love', (item) => {
         html:
           `<div class="pl pl-love">${top('알아낸 걸 어떻게 할까?')}` +
           `<p class="pl-say">내 생각에는 ${name}${hasTail(name) ? '이다' : '다'}. {아이}은/는 아직 아무 말도 안 했다.</p>`.replace(/\{아이\}은\/는/, t('{아이}은/는')) +
-          `<div class="pl-picks">${pick('모르는 척한다<small>말하고 싶을 때까지 기다린다</small>', () => finish('quiet'), '', true)}${pick('이름을 슬쩍 꺼내 본다<small>맞으면 얘기를 들을 수 있다. 틀리면 웃음거리가 된다</small>', () => finish('say'))}</div></div>`,
+          `<div class="pl-picks">${pick('모르는 척한다<small>말하고 싶을 때까지 기다려요</small>', () => finish('quiet'), '', true)}${pick('이름을 슬쩍 꺼내 본다<small>맞으면 얘기를 들을 수 있어요. 틀리면 웃음거리가 돼요</small>', () => finish('say'))}</div></div>`,
       })
     },
   }

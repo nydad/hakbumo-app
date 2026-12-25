@@ -218,7 +218,7 @@ Object.assign(afterBook, {
     { w: 5, t: '{짝}이/가 휴대폰 첫 화면을 바꿨다. 혼자 있던 날 {아이}이/가 보낸 창밖 사진이다. 요즘은 둘 가운데 하나는 여섯 시에 나온다.', place: 'living', who: 'partner', face: 'home', run: 'phone' },
   ],
   'ho-p-drone': [
-    { w: 5, t: '드론반 발표 날 {아이} 드론이 운동장을 한 바퀴 돌았다. 부러진 날개에는 반창고가 감겨 있었다. 나는 외식 세 번보다 배가 불렀다.', place: 'field', who: 'child', face: 'proud', run: 'cheer' },
+    { w: 5, t: '드론반 발표 날 {아이} 드론이 운동장을 한 바퀴 돌았다. 부러진 날개에는 반창고가 감겨 있었다. 나는 외식을 세 번 한 것보다 배가 불렀다.', place: 'field', who: 'child', face: 'proud', run: 'cheer' },
     { w: 5, t: '드론반에서 {아이}이/가 우리 집을 찍어 왔다. 하늘에서 보니 빨래가 널려 있다. 내 양말까지 보인다.', place: 'living', who: 'me', face: 'giggle', run: 'phone' },
     { w: 5, t: '‘드론’ 봉투에 만 원이 더 들어 있다. 내가 넣은 적이 없는 돈이다. 물어보니 {아이}이/가 물만 마시고 있다.', place: 'fridge', who: 'child', face: 'shy', run: 'rest' },
   ],
@@ -255,6 +255,6 @@ Object.assign(afterBook, {
   's-spelling': [
     { w: 11, t: '냉장고에 새 쪽지가 붙었다. ‘{나} 힘들면 쉬어’. 이번에는 틀린 글자가 없다. 다 쓰고 사전을 찾아봤단다.', place: 'fridge', who: 'me', face: 'cheer', run: 'rest', emote: '♥' },
     { w: 11, t: '냉장고에 다시 쪽지가 붙었다. ‘{나} 감기 조심. 맞춤법 확인했음.’ 이번에는 빨간 펜 대신 하트를 하나 그려 줬다.', place: 'fridge', who: 'me', face: 'giggle', run: 'write', emote: '♥' },
-    { w: 11, t: '학교에서 ‘낫다’와 ‘낳다’를 가려 쓰는 문제가 나왔는데 {아이}이/가 바로 맞혔단다. 까닭을 묻는 선생님께는 집안일이라고 했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'write' },
+    { w: 11, t: '학교에서 ‘낫다’와 ‘낳다’를 가려 쓰는 문제가 나왔는데 {아이}이/가 바로 맞혔단다. 이유를 묻는 선생님께는 집안일이라고 했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'write' },
   ],
 })

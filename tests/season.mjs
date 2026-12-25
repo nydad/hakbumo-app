@@ -8,6 +8,7 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
   const w = await watch(browser, kind, { kind }),
     { page } = w,
     name = `${kind} ${round}회차`,
+    phone = /휴대폰/.test(kind),
     press = async (q) => (await page.locator(q).first().click(), await page.waitForTimeout(700))
   const check = (ok, what) => ok || (bad++, console.log(`✕ ${name}: ${what}`))
   w.at(name)
@@ -28,7 +29,6 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
       const floor = document.querySelector('#under .sn-acts')?.offsetWidth ? document.querySelector('#under').getBoundingClientRect().top : innerHeight
       return { view, broke: !!document.querySelector('[class*="oops"]'), cards: [...document.querySelectorAll('[data-sn="dir"]')].map((n) => n.getBoundingClientRect()).filter((r) => r.width && r.top >= 0 && r.bottom <= floor + 1 && r.right <= innerWidth).length, free: /크게 잃는 건/.test(document.body.innerText) }
     })
-    const phone = /휴대폰/.test(kind)
     // 2회차 집은 카드가 이미 붙어 있어서 한 번 눌러 정한다.
     if (round > 1) {
       check(await page.locator('.sn-main:visible').first().isEnabled(), '2회차인데 바로 정할 수 없다')
@@ -77,6 +77,73 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
         await press('.sn-main:visible')
       }
       check(await page.evaluate(() => s.seasonAt === s.turn), `${way}: 계절이 시작되지 않는다`)
+    } catch (error) {
+      check(false, String(error).split('\n')[0])
+    }
+  }
+  // 큰일에 도움이 되는 카드가 보기에 없으면 붉은 줄(작은 휴대폰은 아래 단추)이 그 카드를 골라 놓은 시간표를 연다.
+  if (round === 1) {
+    w.at(`${name} 큰일`)
+    try {
+      await page.goto(site.url)
+      await page.waitForTimeout(600)
+      const aid = await page.evaluate(() => {
+        for (let seed = 1; seed < 20; seed++) {
+          s = startFamily({ name: '지우' }, seed)
+          s.flags.vowed = []
+          while (s.turn < 80) {
+            const c = current(s)
+            if (c?.kind === 'season' && s.since && s.affair) {
+              view = 'game'
+              render()
+              const n = document.querySelector('.sf-aid')
+              if (n) return n.dataset.key
+            }
+            c ? autoItem(s, c, autoPolicy('balance')) : weekTick(s)
+          }
+        }
+      })
+      check(aid, '큰일이 있는데 시간표를 여는 단추가 한 번도 안 나온다')
+      await page.waitForTimeout(800)
+      await w.inspect()
+      check((await page.locator('.sf-pick').count()) >= 2, '붉은 단추가 나오면서 보기가 없어졌다')
+      await press(`[data-sn="hand"][data-key="${aid}"]:visible`)
+      const [what, card] = aid.split(':')
+      if (phone) check(await page.evaluate(([what, card]) => s.queue[0].pick?.[what] === card && s.queue[0].pick.at !== 'dir', [what, card]), '시간표에 도움이 되는 카드가 안 골라져 있다')
+      else check(await page.locator(`[data-sn="${what}"][data-key="${card}"][aria-pressed="true"]`).count(), '시간표에 도움이 되는 카드가 안 골라져 있다')
+      // 바뀌는 것이 있는 보기에는 늘 한마디가 붙고, ‘자세히’는 손가락으로 누를 만하고, 문자 알림은 제자리에 두 줄까지만 뜬다.
+      const story = await page.evaluate(() => {
+        s = startFamily({ name: '지우' }, 1)
+        s.flags.vowed = []
+        let bare = 0
+        const seen = new Set()
+        while (s.turn < 30) {
+          const c = current(s)
+          if (c?.kind === 'story' && !affairByOpen(c.id)) {
+            const kept = JSON.stringify(s)
+            render()
+            document.querySelectorAll('#under .fl-pick:not(.dare):not(:disabled)').forEach((n, i) => (bare += !!flow.shown?.[i]?.chips?.length && !n.querySelector('.fl-marks')?.textContent.trim()))
+            const more = document.querySelector('.fl-detail')
+            if (more) seen.add(Math.round(more.offsetHeight))
+            s = JSON.parse(kept)
+          }
+          current(s) ? autoItem(s, current(s), autoPolicy('balance')) : weekTick(s)
+        }
+        render()
+        buzzbox.arrive({ id: 'x', from: s.name, sent: 0, said: [[0, '나 오늘 학원 끝나고 친구들이랑 떡볶이 먹고 가도 돼?'], [0, '돈은 있어. 할머니가 주신 거 아직 남았어']], turn: s.turn, week: 1, at: '4:10' })
+        const note = document.querySelector('#buzz-note button'),
+          words = note.querySelector('span')
+        // 가족 줄의 별 붙인 부탁은 한 해 내내 짧은 꼴이다. 다른 말과 달마다 번갈아 와서 몇 달을 돌려 본다.
+        const now = s.turn
+        s.asks = { y: year(s), star: 0, from: {}, list: [{ who: 'child', key: 'table', need: 84, lv: 3 }] }
+        const stars = Array.from({ length: 6 }, (_, k) => ((s.turn = now + k), wayWord(s).replace(/<[^>]+>/g, ''))).filter((t) => t.includes('★'))
+        s.turn = now
+        return { stars, bare, low: Math.min(...seen), out: note.offsetHeight > document.querySelector('#road').clientHeight + 1 || words.scrollHeight > words.clientHeight + 2 }
+      })
+      check(story.stars.length && story.stars.every((t) => t.length < 22), `별 붙인 부탁이 길다: ${story.stars[0]}`)
+      check(!story.bare, `바뀌는 것이 있는데 아무 말도 없는 보기 ${story.bare}개`)
+      check(story.low >= 44, `‘자세히’의 높이가 ${story.low}px`)
+      check(!story.out, '문자 알림이 제자리나 두 줄을 넘친다')
     } catch (error) {
       check(false, String(error).split('\n')[0])
     }

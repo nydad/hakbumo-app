@@ -903,7 +903,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     write(html)
     return $('paper').querySelector('.st')
   }
-  const pic = (name, size = 22) => (typeof icon === 'function' ? icon(name, size) : '')
 
   // 화살표로도 옮겨 다닌다. 그쪽에서 가장 가까운 단추를 찾으므로 지도에서도 방향대로 간다.
   addEventListener('keydown', (e) => {
@@ -986,10 +985,25 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       render()
       fence()
     }
-    // 졸업시킨 집이 있으면 맨 위 단추는 그 집을 잇는 단추이고, 졸업 편지는 아랫줄에서 다시 본다.
-    const heirCard = !old || old.end ? relay.card() : '',
-      letter = heirCard && old ? btn('졸업 편지 다시 보기', () => wipe(go)) : ''
-    const resume = heirCard || (old
+    // 졸업시킨 다음이면 맨 위 단추는 새로운 집이고 그 집을 잇는 단추는 아래에 둔다. 이름까지 지어 둔 집이 있으면 그 집이 위로 온다.
+    // 졸업 편지는 아랫줄에서 다시 본다.
+    const grown = round > 1 && (!old || !!old.end),
+      heirCard = grown ? relay.card() : '',
+      heirFirst = !!heirCard && relay.waiting(),
+      letter = grown && old ? btn('졸업 편지 다시 보기', () => wipe(go)) : '',
+      { ends, trials } = leftOver(),
+      more1 = [trials && `안 겪은 큰일 ${trials}`, ends && `못 본 결말 ${ends}`].filter(Boolean).join(', ')
+    const anew = (cls) =>
+      btn(
+        grown
+          ? `<span><b>새로운 집에서<span> 시작하기</span></b><small>${heirFirst ? '성격이 다른 아이' : `${round}회차. 성격이 다른 아이를 키워요`}</small>${heirFirst || !more1 ? '' : `<small>${more1}</small>`}</span>`
+          : `<span><b>처음부터<span> 시작하기</span></b><small>${
+              worth(old) > 1 ? tell(old, '{아이}네는 ‘바로 전 저장’에 남아요') : round > 1 ? `이번에는 ${round}회차 학부모예요` : '초5 학부모로 8년을 살아 봐요'
+            }</small></span>`,
+        () => wipe(() => stepName(true)),
+        cls,
+      )
+    const resume = grown ? (heirFirst ? heirCard : anew('st-go st-resume st-anew')) : (old
       ? btn(
           `<canvas class="st-face" aria-hidden="true"></canvas><span><b>${
             old.end ? '졸업 편지 다시 보기' : '이어하기'
@@ -1005,19 +1019,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           <ol class="st-stops">${journey.map((y) => `<li><i>${y.when}</i></li>`).join('')}</ol></div>
         <div class="st-front">
           <h1 class="st-logo"><canvas role="img" aria-label="자식농사 ${round}회차, 대학 가는 길 8년"></canvas></h1>
-          <div class="st-menu">${resume}<div class="st-two">${btn(
-            `<span><b>처음부터<span> 시작하기</span></b><small>${
-              worth(old) > 1
-                ? tell(old, '{아이}네는 ‘바로 전 저장’에 남아요')
-                : heirCard
-                  ? '아주 다른 집에서 새로 키워요'
-                : round > 1
-                  ? `이번에는 ${round}회차 학부모예요`
-                  : '초5 학부모로 8년을 살아 봐요'
-            }</small></span>`,
-            () => wipe(() => stepName(true)),
-            'st-go' + (old ? '' : ' st-first'),
-          )}${!shortOpen ? '' : btn(
+          <div class="st-menu">${resume}<div class="st-two">${grown && !heirFirst ? heirCard : anew('st-go' + (old || grown ? '' : ' st-first'))}${!shortOpen ? '' : btn(
             `<span><b>고3 한 해만<span> 하기</span></b><small>${shortTime}<span>, 3월부터 졸업까지</span></small></span>`,
             () => wipe(() => stepYear()),
             'st-go st-short',
@@ -1132,7 +1134,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const home = presets[plan.diff].area,
       last = lastBook()
     if (!last) return home
-    const near = towns.map((_, i) => i).filter((i) => i !== last.area && budget(i).nights > 2)
+    const near = towns.map((_, i) => i).filter((i) => i !== last.origin?.area && budget(i).nights > 2)
     return near.length ? near[Math.floor(randomAt(plan.seed, 'start/town') * near.length)] : home
   }
   // 우리말 이름은 '서윤이로', 영어 이름은 읽는 법을 알 수 없어 조사 없이 쓴다.
@@ -1198,12 +1200,12 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     19: '나 그냥 12번이라고 불러.',
   }
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
-  function stepName(anew) {
+  function stepName(anew, after = lastBook()) {
     // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
     ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
     if (anew)
 {
-      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: Date.now(), fast: phone() }
+      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: heir.apart(after, Date.now()), fast: phone() }
       if (fast()) plan.area = luckyTown()
     }
     const pair = (key, tag, names) =>
@@ -2831,7 +2833,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       const box = document.createElement('div')
       box.className = 'st-role ' + side
       box.append(
-        sprite(sheet, who === 'kid' ? kidCell(sheet, girl) : parentCell((who === 'me') === !!mom), tint),
+        sprite(sheet, who === 'kid' ? kidCell(sheet, girl) : sheet === 'elder' ? (mom ? 0 : 4) : parentCell((who === 'me') === !!mom, casting.parentLook(s, (who === 'me') === !!mom, 2) === 'old'), tint),
       )
       return box
     }
@@ -3167,6 +3169,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       .forEach((c, i) => lessons3[i][2](plot(c.getContext('2d'), 0, 0)))
   }
   // 이어 가는 장면(relay.js)도 첫 화면과 같은 종이와 시계를 쓴다.
-  const startKit = { paint, fence, ready, sprite, firstDay, fresh: () => wipe(() => stepName(true)), desk, growing, stepYear }
+  const startKit = { paint, fence, ready, sprite, firstDay, fresh: (r) => wipe(() => stepName(true, r)), desk, growing, stepYear }
   return { home, prologue, help, careerStep, startKit }
 })()

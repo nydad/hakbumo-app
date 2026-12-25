@@ -11,7 +11,7 @@ const giftLines = {
   run: {
     first: [
       { t: '{아이}이/가 양말을 신은 채로 거실 끝에서 끝까지 뛰었다. “어제보다 두 걸음 줄었어.” 바닥에 테이프로 줄까지 그어 놨다.', place: 'living', run: 'cheer', face: 'proud', home: 1 },
-      { t: '저녁을 먹던 {아이}이/가 의자에서 내려와 한 발로 섰다. 내가 밥을 다 먹을 때까지 안 내려놓겠다고 해서 나는 일부러 천천히 먹었다.', place: 'dinner', run: 'cheer', face: 'giggle', home: 1 },
+      { t: '저녁을 먹던 {아이}이/가 의자에서 내려와 한 발로 섰다. 내가 밥을 다 먹을 때까지 발을 안 내리겠다고 해서 나는 일부러 천천히 먹었다.', place: 'dinner', run: 'cheer', face: 'giggle', home: 1 },
     ],
     up: {
       1: [

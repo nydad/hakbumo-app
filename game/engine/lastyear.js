@@ -11,6 +11,8 @@
 const lastYear = (() => {
   const from = 108,
     third = (s) => Math.floor(s.turn / 3)
+  // 카드로 내밀 집을 굴리는 중인가. 그동안 나온 계절 카드와 큰일은 본 것으로 적지 않는다(flow.js 의 meetStory).
+  let rolling = false
   // 고를 때마다 어느 쪽으로 기우나. 점수가 같으면 집마다 다르게 고른다.
   const lean = (score) => (s, view) => {
     const open = view.picks.filter((p) => !p.why)
@@ -217,7 +219,12 @@ const lastYear = (() => {
         do {
           if (!z) start()
           if (z.turn < from) {
-            fastForward(z, z.turn + 1, policy)
+            rolling = true
+            try {
+              fastForward(z, z.turn + 1, policy)
+            } finally {
+              rolling = false
+            }
             continue
           }
           if (as) return { z, kind: as, seed }
@@ -346,5 +353,10 @@ const lastYear = (() => {
     z.rewind = stamp(z)
     return z
   }
-  return { from, kinds, homes, deal, week, grower, again, words, own, settle }
+  return {
+    get rolling() {
+      return rolling
+    },
+    from, kinds, homes, deal, week, grower, again, words, own, settle,
+  }
 })()

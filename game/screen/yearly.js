@@ -190,7 +190,7 @@ const {
       '마지막 날 영어 연극을 했다. 대사는 “예스” 하나였는데 목소리는 제일 컸다.',
     ],
     [
-      '특강 공책은 세 권이나 늘었는데 어디 놀러 간 날은 하루도 없었다. 하루쯤 데리고 나갈걸 그랬다.',
+      '특강 공책은 세 권이나 늘었는데 어디 놀러 간 날은 하루도 없었다. 하루쯤 데리고 나갈 걸 그랬다.',
       '개학 날 {친구}이/가 {아이}한테 방학 때 어디 갔다 왔냐고 물었다. “학원. 너는?” “학원.” 얘기가 거기서 끝났다.',
       '마지막 날 최 실장이 말했다. “이제 다음 학년 진도 시작하셔야죠.”',
     ],
@@ -413,7 +413,7 @@ const {
         cafe: {
           win: ['마지막 주문까지 받았다. {아이}이/가 앞치마를 벗었다.', '손뼉을 친다', '내가 손뼉을 치자 손님들이 따라 쳤다. “영어를 참 잘하네.”'],
           ok: ['카페 문을 닫을 시간이다. 물은 다 팔렸는데 쿠키는 그대로 남았다.', '손뼉을 친다', '내가 손뼉을 치자 손님들이 웃으면서 따라 쳤다. “물 잘 마셨어요.”'],
-          fail: ['카페 문을 닫을 시간이다. {아이}이/가 의자를 하나씩 접는다.', '그래도 손뼉을 친다', '내가 손뼉을 치자 늦게 온 손님들도 따라 쳤다. “진작 들어올걸 그랬네.”'],
+          fail: ['카페 문을 닫을 시간이다. {아이}이/가 의자를 하나씩 접는다.', '그래도 손뼉을 친다', '내가 손뼉을 치자 늦게 온 손님들도 따라 쳤다. “진작 들어올 걸 그랬네.”'],
         },
       },
     },
@@ -606,7 +606,7 @@ const {
   function stageDayView(item = {}) {
     const day = stageDayOf(s)
     if (!day) return done()
-    artLoad([kidMini(), 'home', 'grow', ...cast])
+    artLoad([kidMini(), 'home', 'grow', ...cast, ...(parentAge(true) === 'grown' ? ['elder'] : [])])
     // 무대 그림을 줄 맨 앞에 세운다. 순서지 옆 사진이 열릴 때 이미 와 있어야 한다.
     photo.css(setOf().place, s)
     if (item.show) return playDay(item, day)
@@ -839,7 +839,7 @@ const {
     const kid = level() + (s.family.girl ? 0 : 4)
     return [
       ...['startled', 'uneasy'].map((name) => [name, kid]),
-      ...Object.values(looks).flatMap(([name, row]) => [true, false].map((me) => [name, parentNo(me) + row])),
+      ...Object.keys(looks).flatMap((name) => [true, false].map((me) => lookAt(name, me))),
       ...[5, 2, 7, 3].map((i) => [kidMini(), i]),
     ]
   }
@@ -1350,8 +1350,8 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       drawFlair(g, t, show.flair, { x: w / 2, size: big, floor: h * 0.93 })
       // 사진을 찍을 때는 놀라지 않는다. 눈을 감긴 그림도 웃는 얼굴 두 장에만 있다.
       drawKid(g, t < CRISIS[1] ? 'kids' : 'cheer', kx, ky, big, { shut: eyes[2] })
-      drawSprite(g, 'family', parentNo(true), edge, y, size, { shut: eyes[0] })
-      if (!pair) drawSprite(g, 'family', parentNo(false), w - edge - size, y, size, { shut: eyes[1], flip: true })
+      drawSprite(g, ...lookAt('smile', true), edge, y, size, { shut: eyes[0] })
+      if (!pair) drawSprite(g, ...lookAt('smile', false), w - edge - size, y, size, { shut: eyes[1], flip: true })
     },
   }
   // 온몸 그림의 몸짓. up 은 두 팔 들고 서기, hop 은 뛰어오르기, down 은 웅크리기다.
@@ -1559,11 +1559,16 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     cry: ['momdad2', 4],
     sorry: ['momdad2', 0],
   }
+  // 다 큰 아이가 부모가 된 집의 나는 그 아이 얼굴이다. 우는 얼굴이 없어서 잘한 날에는 웃고 못한 날에만 서운해한다.
+  function lookAt(name, me) {
+    if (parentAge(me) === 'grown') return ['elder', (s.family.mom ? 0 : 4) + (name === 'sorry' ? 1 : 0)]
+    const [sheet, row] = looks[name]
+    return [sheet, row + parentNo(me)]
+  }
   // 그 얼굴이 아직 안 왔으면 늘 있는 얼굴로 대신한다.
   function looksOf(name, me) {
-    const [sheet, row] = looks[name],
-      no = parentNo(me)
-    return cut(sheet, no + row) ? [sheet, no + row] : ['family', no]
+    const look = lookAt(name, me)
+    return look[0] === 'elder' || cut(...look) ? look : lookAt('smile', me)
   }
   function ours(g, mine, mate, up = 0) {
     const { width: w, height: h } = g.canvas,
@@ -2067,6 +2072,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       2: twoEyes('214 155 253 175 293 145 320 164'),
       3: twoEyes('215 155 252 177 291 144 318 168'),
     },
+    elder: { 0: twoEyes('217 154 260 182 299 146 325 174'), 4: twoEyes('213 154 255 182 292 145 320 174') },
     kids: { 3: twoEyes('200 136 245 166 287 136 316 165'), 7: twoEyes('203 134 246 157 288 145 319 165') },
     cheer: { 3: twoEyes('177 134 224 168 269 116 302 142'), 7: twoEyes('187 132 230 168 278 118 313 151') },
   }
@@ -2086,8 +2092,9 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     g.quadraticCurveTo(x, y + 14, x + rx, y)
     g.stroke()
   }
-  // 나와 짝이 시트의 몇 번째 칸인지
-  const parentNo = (me) => (me === !!s.family.mom ? 0 : 2) + (year(s) >= 5 ? 1 : 0)
+  // 나와 짝이 시트의 몇 번째 칸인지. 나이는 무대와 똑같이 casting.js 에 물어본다.
+  const parentAge = (me) => casting.parentLook(s, me === !!s.family.mom, year(s)),
+    parentNo = (me) => (me === !!s.family.mom ? 0 : 2) + (parentAge(me) === 'old' ? 1 : 0)
   // 먼저 있던 표정 세 장은 맨 앞에 초등학교 3학년 칸이 하나 더 있다. 그 표정이 아직 안 왔으면 먼저 온 얼굴로 그린다.
   function drawKid(g, mood, x, y, size, look = {}) {
     const no = level() + (s.family.girl ? 0 : 4)

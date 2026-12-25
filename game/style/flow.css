@@ -2548,23 +2548,18 @@
   gap: 0 10px;
   min-width: 0;
 }
+/* 글자는 작아도 누르는 자리는 44px 이다. 늘어난 만큼은 바깥 여백에서 빼서 화면이 길어지지 않는다. */
 #book .fl-detail {
   position: relative;
   justify-self: end;
-  min-height: 0;
-  margin: -3px 2px -2px;
-  padding: 2px 6px 4px;
+  min-height: 44px;
+  margin: -11px 2px -14px;
+  padding: 2px 6px 4px 34px;
   font: 400 13px/1.4 Gal, monospace;
   color: #ffce72;
   background: none;
   border: 0;
   box-shadow: none;
-}
-/* 글자는 작아도 누르는 자리는 넉넉하게 둔다. */
-#book .fl-detail::before {
-  content: '';
-  position: absolute;
-  inset: -4px -14px -14px -34px;
 }
 #book .fl-detail i {
   font-size: 10px;
@@ -3676,6 +3671,22 @@
   }
   .fl-heatn s {
     font-size: 12px;
+  }
+}
+/* 좁은 휴대폰에서 ‘아직 힘들다 → 많이 힘들다’가 이름 옆에 있으면 끝 글자가 잘리고 막대가 사라진다. 그날만 둘째 줄로 내린다. */
+@media (max-width: 480px) {
+  .fl-heat:has(.fl-heatn s) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .fl-heat:has(.fl-heatn s) > b {
+    grid-column: 1 / -1;
+  }
+  .fl-heat:has(.fl-heatn s) > span {
+    grid-column: 1;
+  }
+  .fl-heat:has(.fl-heatn s) > .fl-heatbar {
+    grid-area: 2 / 2;
+    grid-template-columns: 32px auto;
   }
 }
 /* 크게 잃는 것이 둘이면 표시가 두 줄이 되어도 다 적는다. */

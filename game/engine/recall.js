@@ -21,16 +21,17 @@ const recall = (() => {
     roundNow = (s) => s.round || (typeof roundOf === 'function' ? roundOf(s) : 1)
 
   // ── 고른 것 적기 ──
-  // 따옴표 안에서는 문장을 끊지 않는다.
+  // 따옴표 안에서는 문장을 끊지 않는다. 2.4등급, 13.87초의 점과 ‘!!’의 앞 느낌표도 문장 끝이 아니다.
   function sentences(text) {
     const out = []
     let now = '',
       deep = 0
-    for (const ch of text) {
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]
       now += ch
       if ('“‘'.includes(ch)) deep++
       if ('”’'.includes(ch)) deep = Math.max(0, deep - 1)
-      if (!deep && /[.!?]/.test(ch)) {
+      if (!deep && /[.!?]/.test(ch) && !/[\d.!?]/.test(text[i + 1] || '')) {
         out.push(now.trim())
         now = ''
       }
@@ -139,7 +140,7 @@ const recall = (() => {
       name = kin(s, row) === 'second' ? s.elder.name : '',
       // 그때 그 집의 이름을 모르는 사람은 이름 없이 부른다.
       names = { 아이: name ? calledName(name) : '아이', 이름: name || '아이', 친구: '친구', 친구이름: '친구', 그애: '그 애', 이웃: '옆집' }
-    return { who: kin(s, row) === 'next' ? '내가 클 때' : since(s, row), how: kin(s, row) === 'next' ? '보고 자라서 아는 방법' : '겪어 봐서 아는 방법', say: p ? tell(s, typeof p.say === 'function' ? '' : p.say, names) : '', got: row.got, slipped: row.slipped, i: row.fresh ? -1 : row.i }
+    return { who: kin(s, row) === 'next' ? tell(s, '우리 {내부모}이/가') : since(s, row), how: kin(s, row) === 'next' ? '보고 자라서 아는 방법' : '겪어 봐서 아는 방법', say: p ? tell(s, typeof p.say === 'function' ? '' : p.say, names) : '', got: row.got, slipped: row.slipped, i: row.fresh ? -1 : row.i }
   }
   // 보기 안에 붙는 줄. 지난번에 고른 보기에는 그래서 어떻게 됐는지, 새 보기에는 어디서 온 방법인지를 적는다.
   const same = (v, p) => !!v.past && (p.again ? v.past.i < 0 : p.i === v.past.i),

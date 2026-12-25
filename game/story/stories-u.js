@@ -289,7 +289,7 @@ const storiesU = (() => {
           face: 'focus',
           miss: {
             fx: '수학+2 스트레스+6 신뢰-2 피로+5 현금-52',
-            then: '{아이}은/는 안내문 세 장을 하루 종일 들고 다녔다. “다른 애들은 뭐 듣는대?” 마감 10분 전에 수학을 골랐다. 고르고 나서도 과학을 들을걸 그랬냐고 며칠 동안 나한테 물었다.',
+            then: '{아이}은/는 안내문 세 장을 하루 종일 들고 다녔다. “다른 애들은 뭐 듣는대?” 마감 10분 전에 수학을 골랐다. 고르고 나서도 과학을 들을 걸 그랬나 하고 며칠 동안 나한테 물었다.',
             place: 'paper',
             who: 'child',
             face: 'uneasy',
@@ -851,7 +851,7 @@ const storiesU = (() => {
           say: '“왜 그랬는지부터 말해 봐”',
           mark: '묻기',
           fx: '신뢰+4 집중+5 의욕+1 스트레스+3 현금-2',
-          then: '반에서 저만 떨어진 것 같아서 그랬단다. 학원 숙제가 어려워진 뒤로 반은 베껴 갔다고 했다. 이튿날 {아이}이/가 선생님께 한 단계 쉬운 교재로 바꿔 달라고 직접 말했다. 교재값 2만 원은 새로 냈다.',
+          then: '반에서 자기만 떨어진 것 같아서 그랬단다. 학원 숙제가 어려워진 뒤로 반은 베껴 갔다고 했다. 이튿날 {아이}이/가 선생님께 한 단계 쉬운 교재로 바꿔 달라고 직접 말했다. 교재값 2만 원은 새로 냈다.',
           face: 'focus',
           miss: {
             fx: '신뢰-5 스트레스+7 집중+3',
@@ -1720,7 +1720,7 @@ Object.assign(afterBook, {
   'u-switch': [
     { w: 8, t: '정보로 과목을 바꾼 {아이}이/가 첫 시험에서 88점을 받았다. 물리학을 듣는 {친구}이/가 부러워했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'cheer' },
     { w: 8, t: '물리학을 그냥 듣기로 한 {아이}이/가 첫 시험에서 열아홉 명 가운데 8등을 했다. 꼴찌일 줄 알았다면서 밥을 두 그릇 먹었다.', place: 'dinner', who: 'child', face: 'cheer', run: 'cheer' },
-    { w: 8, t: '물리 선생님이 {아이}한테 문제집을 한 권 주셨단다. 질문하러 제일 자주 오는 애라서다. {아이}은/는 그 얘기를 하면서 나를 안 봤다.', place: 'desk', who: 'child', face: 'shy', run: 'write' },
+    { w: 8, t: '물리 선생님이 {아이}한테 문제집을 한 권 주셨단다. 질문하러 제일 자주 오는 애라서 주셨다고 한다. {아이}은/는 그 얘기를 하면서 나를 안 봤다.', place: 'desk', who: 'child', face: 'shy', run: 'write' },
   ],
   'u-seat': [
     { w: 5, t: '{아이}이/가 자습실에서 무슨 자리에 앉든 {친구}이/가 물통을 들고 옆으로 온단다. 창가 자리 얘기는 이제 둘 다 안 한다.', place: 'outside:4', who: 'friend', face: 'home', run: 'talk' },
@@ -1779,7 +1779,7 @@ Object.assign(afterBook, {
   ],
   'u-major': [
     { w: 10, t: '{아이}이/가 새로 정한 과에 맞춰 읽기로 한 책 두 권을 다 읽었다. 봉사도 다녀왔다. 남은 것은 발표 하나다.', place: 'desk', who: 'child', face: 'focus', run: 'write' },
-    { w: 10, t: '가고 싶은 과를 두고 {아이}이/가 공책을 하나 따로 쓴다. 거기서 뭘 배우는지 적는단다. 궁금해서 물었더니 다 쓰면 보여 주겠다고 한다.', place: 'desk', who: 'child', face: 'home', run: 'write' },
+    { w: 10, t: '{아이}이/가 가고 싶은 과 얘기만 적는 공책을 따로 쓴다. 그 과에서 뭘 배우는지 적는단다. 궁금해서 물었더니 다 쓰면 보여 주겠다고 한다.', place: 'desk', who: 'child', face: 'home', run: 'write' },
     { w: 10, t: '냉장고에서 뗀 학과 안내문이 {아이} 책꽂이 맨 끝에 꽂혀 있다. 하던 활동은 하나도 안 빠졌다. 그 과 얘기는 다시 안 한다.', place: 'room', who: 'child', face: 'quiet', run: 'write' },
   ],
   'u-fake': [
@@ -1797,7 +1797,7 @@ Object.assign(afterBook, {
     { w: 5, if: (s) => s.turn < 116, t: '분리수거를 하다가 그 대학 안내 책자를 봤다. {아이}이/가 버린 것이다. 나는 그걸 도로 들고 와서 책장 뒤에 꽂았다.', place: 'living', who: 'me', face: 'quiet', run: 'walk' },
   ],
   'u-dream-winter': [
-    { w: 3, t: '{아이}이/가 그 대학 누리집을 하루에 세 번쯤 연다. 아직 합격자 발표 날짜만 적혀 있다.', place: 'desk', who: 'child', face: 'uneasy', run: 'phone' },
+    { w: 3, t: '{아이}이/가 그 대학 홈페이지를 하루에 세 번쯤 연다. 아직 합격자 발표 날짜만 적혀 있다.', place: 'desk', who: 'child', face: 'uneasy', run: 'phone' },
     { w: 3, t: '찢어진 정시 종이가 {아이} 문제집 사이에 끼워져 있다. 지우개로 지운 대학 이름이 반쯤 보인다. 나는 못 본 척 덮어 놨다.', place: 'desk', who: 'me', face: 'quiet', run: 'walk' },
     { w: 3, t: '‘떨어져도 여기’라고 적은 종이가 냉장고에 붙어 있다. {아이}이/가 언제 붙였는지 모르겠다. 우유를 꺼낼 때마다 본다.', place: 'fridge', who: 'me', face: 'uneasy', run: 'walk' },
   ],
@@ -1809,8 +1809,8 @@ Object.assign(afterBook, {
 
   // ── 방학 ──
   'u-errand': [
-    { w: 9, t: '비밀이라던 심부름 값의 쓸 데를 알았다. {아이}이/가 우리 식구 양말을 한 켤레씩 사 왔다. 내 것은 7층 할머니가 같이 골라 주셨단다.', place: 'living', who: 'me', face: 'cheer', run: 'talk', emote: '♥' },
-    { w: 9, t: '비밀이라던 심부름 값의 쓸 데를 알았다. {아이} 책상에 ‘{나} 생일’이라고 쓴 봉투가 있다. 안에 천 원짜리가 여덟 장 들어 있다. 못 본 척하고 서랍을 닫았다.', place: 'desk', who: 'meOnly', face: 'startled', run: 'rest', emote: '♥' },
+    { w: 9, t: '비밀이라던 심부름 값을 어디에 쓰려던 건지 알았다. {아이}이/가 우리 식구 양말을 한 켤레씩 사 왔다. 내 것은 7층 할머니가 같이 골라 주셨단다.', place: 'living', who: 'me', face: 'cheer', run: 'talk', emote: '♥' },
+    { w: 9, t: '비밀이라던 심부름 값을 어디에 쓰려던 건지 알았다. {아이} 책상에 ‘{나} 생일’이라고 쓴 봉투가 있다. 안에 천 원짜리가 여덟 장 들어 있다. 못 본 척하고 서랍을 닫았다.', place: 'desk', who: 'meOnly', face: 'startled', run: 'rest', emote: '♥' },
     { w: 9, t: '아침에 구두를 신는데 발이 푹신했다. {아이}이/가 신발장 정리로 모은 돈으로 깔창을 사서 넣어 놨다. 발 아프다고 한 내 말을 들었단다.', place: 'door', who: 'me', face: 'startled', run: 'walk', emote: '♥' },
   ],
   'u-tteokguk': [

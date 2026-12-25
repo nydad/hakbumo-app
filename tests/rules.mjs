@@ -6,7 +6,7 @@ import { createContext, runInContext, runInThisContext } from 'node:vm'
 import { codeOf, gameFiles } from '../build/web.mjs'
 import { verdict } from '../tools/one_answer.mjs'
 import { line, miscounted, readScore, score } from '../tools/sound_check.mjs'
-import { engine as e, familyOf, policyOf, sayMissing } from './engine.mjs'
+import { engine as e, familyOf, leaveSchool, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, suite } from './kit.mjs'
 
 const { test, finish } = suite('규칙')
@@ -1461,6 +1461,11 @@ test('큰일: 알아본 것이 둘이 되면 속사정에 따라 갈리는 보�
         const after = e.openStory(s, item)
         for (const p of after.picks) {
           const real = e.pickNow(s, story, story.pick[p.i])
+          // 아이 성격에 갈리는 보기는 성격을 알 때까지 모르는 채로 남고, 커질지 잦아들지도 안 적힌다.
+          if (story.pick[p.i].miss && !s.known[p.mark]) {
+            assert(p.unsure === 'kid' && !p.heatShown, `${beat}: 모르는 성격이 드러난다`)
+            continue
+          }
           assert(!p.unsure, `${beat} ${truth}`)
           assert.equal(p.heat, real.heat || 0, `${beat} ${truth}`)
           if (story.pick[p.i].by) assert(before.picks.find((q) => q.i === p.i).unsure, `${beat}: 속사정에 따라 갈리는데 말이 없다`)
@@ -1469,6 +1474,46 @@ test('큰일: 알아본 것이 둘이 되면 속사정에 따라 갈리는 보�
       }
     }
   assert(shown > 20, '갈리는 보기 ' + shown)
+})
+// 밀기 · 기다리기 · 나서기가 늘 틀린 답으로 보이지 않게, 자주 오는 큰일에서는 그 방식이 맞는 아이에게 통한다.
+test('큰일: 밀기 · 기다리기 · 나서기는 그 방식이 맞는 아이에게는 통하고, 안 맞는 아이에게는 어긋난다', () => {
+  const rows = e.affairStories.flatMap((x) => x.pick.filter((p) => p.miss).map((p) => [x, p])),
+    s = e.makeFamily({}, 5),
+    mood = (r) => e.readEffects(r.fx).reduce((n, [k, v]) => n + (k === '신뢰' || k === '열정' ? v : k === '스트레스' ? -v : 0), 0),
+    born = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ social: !!(n & 1), sensitive: !!(n & 2), competitive: !!(n & 4) }))
+  assert(rows.length >= 12, '아이 성격에 갈리는 보기 ' + rows.length)
+  for (const [x, p] of rows) {
+    assert(['밀기', '기다리기', '나서기'].includes(p.mark) && !p.plain && !p.by, x.id)
+    const got = new Set()
+    for (const temper of born) {
+      Object.assign(s.temper, temper)
+      const fit = e.likes(s, p.mark) > 0,
+        r = e.pickNow(s, x, p)
+      got.add(fit)
+      assert.equal(r.then, fit ? p.then : p.miss.then, x.id)
+      assert(fit ? mood(r) >= 0 && (r.heat || 0) <= 0 : mood(r) < 0 && (r.heat || 0) >= 0, x.id + ' ' + r.fx + ' ' + r.heat)
+    }
+    assert.equal(got.size, 2, x.id)
+  }
+})
+// 결과는 고른 글 바로 밑에 뜬다. 방금 읽은 사정을 첫 문장에서 또 말하면 같은 글을 두 번 읽는 것 같다.
+test('큰일의 결과 글: 방금 읽은 일을 되풀이하며 시작하지 않고, 흔한 말에 괄호 풀이를 달지 않는다', () => {
+  const stems = (t) => new Set([...t.replace(/\{[가-힣]+\}(?:[가-힣]+\/[가-힣]+)?/g, ' ').matchAll(/[가-힣]{2,}/g)].map(([w]) => w.slice(0, 2)))
+  let all = 0,
+    again = 0
+  for (const x of e.affairStories) {
+    const said = [x.title, x.text, ...x.pick.flatMap((p) => [p, p.miss, p.risk, ...Object.values(p.by || {})].map((r) => r?.then))].map(String).join(' ')
+    assert(!/[가-힣]\([가-힣][가-힣 ]+\)/.test(said), x.id + ': ' + said.match(/.{0,12}[가-힣]\([가-힣][가-힣 ]+\)/)?.[0])
+    if (typeof x.title !== 'string' || typeof x.text !== 'string') continue
+    const read = stems(x.title + ' ' + x.text)
+    for (const p of x.pick)
+      for (const r of [p, p.miss, p.risk, ...Object.values(p.by || {})]) {
+        if (typeof r?.then !== 'string') continue
+        all++
+        if ([...stems(e.recall.sentences(r.then)[0])].filter((w) => read.has(w)).length >= 4) again++
+      }
+  }
+  assert(all > 600 && again / all < 0.035, `되풀이하는 첫 문장 ${again}/${all}`)
 })
 test('큰일: 절교한 채로 끝나면 단짝 이름이 새 친구로 바뀌고, 옛 단짝은 따로 부른다', () => {
   for (const { id, def } of bigOnes.filter((b) => b.def.parts)) {
@@ -2463,6 +2508,14 @@ test('다음 세대(stories-y, feed-y): 앞 회차의 아이가 부모가 된 �
       read = (t) => e.tell(s, typeof t === 'function' ? t(s) : t),
       texts = e.storiesY.flatMap((x) => [x.title, x.text, ...x.pick.flatMap((p) => [p.say, p.then])].map(read))
     for (const t of texts) assert(t && !/[{}]|undefined/.test(t), style + ': ' + t)
+    // 멀어진 집에서는 두 분이 다시 오가기 전까지 전화와 반찬이 오가지 않는다.
+    if (s.elder.far) {
+      const apart = e.linesY.filter((l) => l.if(s))
+      assert(apart.length >= 12, style + ' 멀어진 집에 나올 줄이 ' + apart.length + '개뿐이다')
+      assert(!apart.some((l) => /주말마다|반찬 통|댁에서|바꿔 드리|보내셨다/.test(l.t)), '명절에만 본다는 집에 오가는 줄이 나온다')
+      assert(!e.storiesY.some((x) => ['y-secret', 'y-oldroom', 'y-tattle'].includes(x.id) && x.if(s)), '명절에만 본다는 할머니와 {아이}이/가 따로 얘기한다')
+      s.seen['y-far2'] = 60
+    }
     const kinds = e.linesY.filter((l) => l.if(s))
     assert(kinds.length >= 30, style + ' 집에 나올 줄이 ' + kinds.length + '개뿐이다')
     assert(kinds.every((l) => !/grandp/.test(l.who || '') === !!s.elder.mom || !/grand/.test(l.who || '')), '할머니와 할아버지가 바뀌었다')
@@ -2473,6 +2526,79 @@ test('다음 세대(stories-y, feed-y): 앞 회차의 아이가 부모가 된 �
     const s = e.startFamily(kind ? { elder: { ...elder, kind } } : {}, 9)
     assert(!e.storiesY.some((x) => x.if(s)) && !e.linesY.some((l) => l.if(s)) && !e.nextMisses(s, { id: 'c-oldreport' }), '다른 집에 나온다')
   }
+})
+test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로 나오고, 할머니 얘기가 한 해 넘게 비지 않는다', () => {
+  const live = (s, i, retake) => {
+    const rows = [],
+      lines = [],
+      policy = policyOf(Object.keys(ways)[i % 3])
+    const run = () => {
+      for (let n = 0; n < 9000; n++) {
+        const item = e.current(s)
+        if (item?.kind === 'end') return
+        if (item?.kind === 'season' && e.backThen.row(s)) rows.push({ ...e.backThen.row(s), turn: s.turn })
+        if (item) e.autoItem(s, item, policy)
+        else for (const l of e.weekTick(s).lines) lines.push({ turn: s.turn, text: l.text })
+      }
+    }
+    run()
+    if (retake) (e.startRetake(s, 1), e.issueMonth(s), run())
+    const first = s.log.find((l) => l.title === '두 번째 3월')?.body || ''
+    leaveSchool(s, i)
+    return { s, rows, lines, first, book: JSON.parse(JSON.stringify(s.end)) }
+  }
+  for (const i of [0, 1, 2]) {
+    const one = live(e.startFamily({ girl: i % 2, mom: 1, diff: 1, name: '하람' }, 610 + i), i),
+      two = live(e.heir.family(one.book, { name: '가온', girl: (i + 1) % 2 }), i, true),
+      z = e.heir.family(two.book, { name: '다온', girl: i % 2 }),
+      was = z.elder.was
+    assert.equal(two.s.elder.was, undefined, '첫째는 나와 견주지 않는다')
+    assert.equal(z.elder.gap, 9)
+    // 견주는 수와 사진 제목은 앞 회차의 기록 그대로다.
+    for (const y of two.book.years) {
+      const row = was[e.grades.indexOf(y.label)]
+      if (y.label === '재수') assert(!row)
+      else assert.deepEqual([row.trust, row.tired], [y.trust, y.tired])
+    }
+    for (const k of two.book.keepsakes) if (k.grade < 10) assert(was[k.grade].photo && k.title.startsWith(was[k.grade].photo.slice(0, 8).replace(/&.*/, '')))
+    same(e.heir.check(structuredClone(z.elder)).was, was)
+    for (const id of ['c-oldteacher', 'c-oldreport']) assert(e.nextMisses(z, { id }), id)
+    assert(e.nextMisses({ ...z, elder: { ...z.elder, gap: 8 } }, { id: 'd-mydream' }), '떨어진 적 없는 대학에 떨어졌다고 한다')
+    assert.equal(e.nextMisses(z, { id: 'u-gobus' }), !!z.family.mom, '나를 키운 외할머니가 버스로 두 시간 거리에 산다')
+    const three = live(z, i, true),
+      mine = three.rows.filter((r) => r.id?.startsWith('mine'))
+    assert(mine.length >= 3, `나와 견준 계절이 ${mine.length}번뿐이다`)
+    assert.equal(new Set(mine.map((r) => r.text)).size, mine.length, '같은 줄이 두 번 나왔다')
+    for (const r of mine) {
+      assert(!flaws(r.text + ' ' + r.label).length && !/undefined|NaN|[{}]/.test(r.text + r.label), JSON.stringify(r))
+      const row = was[Math.floor(r.turn / 12)]
+      assert(+r.from === (r.name === '피곤함' ? row.tired : row.trust), '앞 회차의 수가 아니다: ' + JSON.stringify(r))
+    }
+    // 피곤하지도 않고 사이가 나쁘지도 않은 수로 지쳤다거나 서먹하다고 적지 않는다.
+    for (const r of mine) {
+      const kind = Object.keys(e.backThen.mineLines).find((k) => e.backThen.mineLines[k].some((t) => e.tell({ ...three.s, turn: r.turn }, t) === r.text))
+      if (['fresher', 'wearier'].includes(kind)) assert(Math.max(+r.from, +r.to) >= 50, JSON.stringify(r))
+      if (kind === 'closer') assert(+r.to >= 50, JSON.stringify(r))
+      if (kind === 'farther') assert(+r.from >= 50, JSON.stringify(r))
+    }
+    assert(/나도 재수할 때/.test(three.first) && /{첫째}|하람/.test(two.first) === (two.s.elder.gap === 9), three.first + two.first)
+    const own = new Set(e.linesY.map((l) => e.tell(three.s, l.t))),
+      at = [24, ...Object.entries(three.s.seen).filter(([id]) => id.startsWith('y-')).map(([, t]) => t), ...three.lines.filter((l) => own.has(l.text)).map((l) => l.turn), 119].sort((a, b) => a - b),
+      gap = Math.max(...at.slice(1).map((t, n) => t - at[n]))
+    assert(gap <= 12, `다음 세대 얘기가 ${gap}달 비었다`)
+  }
+  // 나중에 더한 줄은 맨 끝에 있다. 가운데에 끼우면 하던 집의 줄 번호가 밀려 첫 회차의 다음 줄까지 달라진다.
+  const late = [...e.linesN, ...e.linesY].filter((r) => r.late)
+  same(e.feedLines.slice(-late.length).map((r) => r.t), late.map((r) => r.t))
+  // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
+  for (const more of [{ sat: {} }, { repeatMode: 3 }]) {
+    const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...e.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
+    assert(!e.linesY.some((l) => l.st?.[0] === 3 && l.act === 'family' && l.if(z)), JSON.stringify(more))
+    if (more.sat) assert(!late.some((l) => l.st?.[0] === 3 && l.if(z)), '수능이 끝났는데 재수하는 줄이 나온다')
+  }
+  // 넣은 저장의 내 어릴 적 기록에는 태그도 이상한 수도 못 들어온다.
+  const { was } = e.heir.check({ ...e.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), was: { 2: { photo: '<img src=x>', trust: 5, tired: 6 }, 3: { photo: 1, trust: 1e9, tired: 2 }, 12: {}, __proto__: null } })
+  same(was, { 2: { photo: 'img src=x', trust: 5, tired: 6 }, 3: { photo: '' } })
 })
 const secondHome = { kind: 'second', name: '수아', girl: 1, mom: 1, tie: 'home', far: false, college: '한국대', hired: false, job: '', area: 2, style: '밀기', natures: {}, temper: {} }
 test('둘째 이야기(stories-n, feed-n): 첫 회차와 다음 세대의 집에는 한 편도 한 줄도 안 온다', () => {
@@ -2722,6 +2848,18 @@ test('이번 주의 집: 월요일마다 바뀌고, 겪은 이야기가 달라�
     [a, b] = [1, 2].map(() => e.lastYear.settle(Object.assign(e.lastYear.grower(week).grow().z, { weekly: { n: 1 } })))
   assert.deepEqual(a, b)
   assert.deepEqual(a.flags.met, [])
+  // 카드로 내밀려고 혼자 굴린 집의 계절 카드는 내가 본 것으로 적히지 않는다.
+  const marks = [],
+    old = globalThis.meetStory
+  globalThis.meetStory = (id) => marks.push([id, e.lastYear.rolling])
+  try {
+    e.lastYear.grower(week).grow()
+  } finally {
+    globalThis.meetStory = old
+  }
+  assert(marks.some(([id]) => id.startsWith('once:')) && marks.every(([, rolling]) => rolling))
+  assert.equal(e.lastYear.rolling, false)
+  assert.match(readFileSync(new URL('../game/screen/flow.js', import.meta.url), 'utf8'), /function meetStory\(id\) \{[^}]*if \(lastYear\.rolling\) return/)
 })
 test('집에 남는 물건: 마흔여덟 가지가 다 생길 수 있고, 한 자리에 하나씩만 놓이고, 글이 온전하다', () => {
   const things = e.thingList,
@@ -3026,6 +3164,8 @@ test('그림: 새 그림이 없으면 장소는 지금 것 그대로이고, 등�
       if (!then.still) assert(then.sheet.startsWith(girl ? 'mini-girl' : 'mini-boy'), `${y}`)
       if (then.sheet === 'grow') assert.equal(then.cell > 3, !girl)
     }
+  // 초6은 아직 교복을 안 입는다.
+  for (const girl of [0, 1]) assert.equal(c.bodyOf(3, girl).sheet, girl ? 'mini-girl1' : 'mini-boy1')
 })
 test('그림: 큰일의 세로 그림 표에는 있는 큰일만 있고, 칸은 여덟을 다 쓴다', () => {
   const c = castingRoom(),
@@ -3790,28 +3930,150 @@ test('결말: 열여섯 결말마다 처음 집의 다른 글, 둘째 집의 글
         if (['twohomes', 'sameroof'].includes(tie)) assert(!v.since.includes(e.tell(z, '{짝}')), '따로 지내는 집인데 ' + v.since)
       }
 })
-test('이어짐: 네 번째, 다섯 번째 집까지 끊기지 않고, 나 자신이 형제로 적히지 않고, 부모 이름을 아이한테 안 권한다', () => {
+test('결말: 열여섯 결말마다 그 집에서 있던 일로 까닭 한 줄이 나오고, 수도 이름표도 남지 않는다', () => {
+  const H = e.homeLater,
+    marks = Object.keys(H.did)
+  same(marks.sort(), Object.keys(H.ways).sort())
+  for (const options of [{ name: '지우', girl: 1, mom: 1 }, { name: '하람', girl: 0, mom: 0 }, { name: 'Jay', girl: 0, mom: 1 }])
+    for (const tie of Object.keys(e.endings))
+      for (const mark of marks)
+        for (const [hated, pushy, near, trust, flag] of [[0, 0, 0.5, 70, ''], [1, 0, 0.05, 30, 'rooms'], [0, 1, 0.05, 40, 'separate'], [0, 0, 0.2, 60, 'partAfter']]) {
+          const s = Object.assign(at(119, 5, options), { style: { [mark]: 20 }, record: memory(95, { trust }) })
+          s.history = Array.from({ length: 95 }, () => ({ role: near < 0.15 ? 'work' : 'near' }))
+          if (flag) s.flags[flag] = true
+          const text = H.why(s, { tie, m: { self: trust, bond: 40 }, c: null, home: { near, share: () => 0.2, sick: hated, burnt: pushy, apart: flag === 'separate' }, hated, pushy })
+          assert(text.length > 20 && text.length < 120, `${tie}/${mark}: ${text}`)
+          assert(!/[{}0-9]|undefined/.test(text) && !flaws(text).length, `${tie}/${mark}: ${text}`)
+        }
+  // 자주 고른 방식이 다르면 까닭도 달라야 한다.
+  const s = at(119, 5, { name: '하람' })
+  const why = (mark) => H.why(Object.assign(copy(s), { style: { [mark]: 9 } }), { tie: 'table', m: { self: 70, bond: 60 }, home: { near: 0.2, share: () => 0 } })
+  assert.notEqual(why('웃기'), why('쉬게'))
+  // 졸업 기록에 남아 앨범에서도 읽는다.
+  assert.equal(typeof e.epilogue(ready({}), 0).why, 'string')
+})
+test('결말: 장마다 앞뒤가 맞는다. 대학에 안 간 아이, 전해 듣기만 하는 집, 사이가 나쁜 부부에게 어긋나는 글이 없다', () => {
+  // 대학에 안 간 아이가 ‘내가 다닌 학교’ 얘기를 하지 않는다. 전문대에 간 아이는 한다.
+  const s = ready({})
+  s.goal = { id: 3 }
+  s.seen['u-dream-bus'] = 110
+  assert(!e.seniorYear.echo(s, -1).includes('다닌 학교'))
+  assert(e.seniorYear.echo({ ...s, junior: e.juniorPlaces(s)[0] }, -1).includes('다닌 학교'))
+  // 멀어진 집과 {짝}한테만 전화하는 집에서는 명함 첫 장을 받거나 자취방을 치워 주지 않는다.
+  let far = 0
+  for (let seed = 0; seed < 24; seed++) {
+    const z = ready({ trust: 49, other: 72 + (seed % 3) * 6, bond: seed % 2 ? 60 : 20, stress: 40 + seed }, { seed, 자율: 40 }),
+      r = e.epilogue(z, 0)
+    if (!['uneven', 'distance', 'trophy'].includes(r.tie)) continue
+    far++
+    assert(!/명함|월급|표 나왔어/.test(r.grownWords), r.tie + ' ' + r.grownWords)
+    assert(!/치워 준다|번호 키로|바로 전화해서/.test(r.echo), r.tie + ' ' + r.echo)
+  }
+  assert(far >= 6, String(far))
+  // 말도 잘 안 하는 부부가 월급날마다 과일을 먹지 않는다.
+  const cold = ready({ bond: 25 }, { affairs: { debt: 'good' }, style: { 함께: 9 } })
+  for (let seed = 0; seed < 12; seed++) {
+    const r = e.epilogue({ ...copy(cold), seed }, 0)
+    assert(!(r.since + r.ten.last).includes('과일을 먹는다'), r.since)
+  }
+})
+test('결말: 까닭 한 줄은 몇 번 안 한 일을 자주 했다고 적지 않고, 멀어진 집은 아이를 가까이서 보는 글을 받지 않는다', () => {
+  // 철마다 공부로 밀었지만 밀어붙이는 말은 거의 안 고른 집
+  const H = e.homeLater,
+    s = Object.assign(at(119, 5, { name: '하람' }), { style: { 함께: 30, 밀기: 1 } }),
+    home = { near: 0.2, share: (...keys) => keys.reduce((n, k) => n + (s.style[k] || 0), 0) / 31 },
+    why = (tie) => H.why(s, { tie, m: { self: 40, bond: 60 }, home, hated: false, pushy: true })
+  for (const tie of ['repair', 'distance', 'trophy', 'uneven']) assert(why(tie).includes('공부부터') && !why(tie).includes('밀어붙였다'), why(tie))
+  s.style.밀기 = 12
+  assert(why('repair').includes('밀어붙였다'), why('repair'))
+  // 붙은 학교가 있는데 안 간 집은 원서가 다 떨어진 집이 아니다.
+  Object.assign(s, { outcomes: [{}], offers: [{}] })
+  assert(!why('table').includes('떨어진'), why('table'))
+  s.offers = []
+  assert(why('table').includes('떨어진'), why('table'))
+  // 10년 뒤의 내 몸 얘기와 첫사랑 얘기
+  for (const flag of ['r-race', '']) {
+    const z = Object.assign(copy(s), { 체력: 20, flags: flag ? { [flag]: true } : {} })
+    assert(e.paths.tenYears(z, {}, 'home').body.includes('하람'))
+    const far = e.paths.tenYears(z, {}, 'distance', true).body
+    assert(far && !far.includes('하람'), far)
+  }
+  // 소수점과 ‘!!’에서는 문장이 끊기지 않는다. 결말 장을 넘길 때 ‘2. 4등급’이 되던 것이다.
+  same(e.recall.sentences('평균 2.4등급이다. 됐어!! 끝.'), ['평균 2.4등급이다.', '됐어!!', '끝.'])
+})
+test('이어짐: 한 집은 손주까지 셋으로 끝나고, 나 자신이 형제로 적히지 않고, 부모 이름을 아이한테 안 권한다', () => {
   let s = at(119, 5, { name: '하람' })
   const kinds = []
-  for (let n = 2; n <= 6; n++) {
+  const book = () => ({ ...endingAfter([], copy(s)), money: { cash: 300, debt: 100 } })
+  for (let n = 2; n <= 3; n++) {
     s.round = n - 1
-    const r = { ...endingAfter([], copy(s)), money: { cash: 300, debt: 100 } },
-      z = e.heir.family(r, { girl: n % 2 }),
-      me = s.elder?.kind === 'next' ? s.elder.name : ''
+    const r = book(),
+      z = e.heir.family(r, { girl: n % 2 })
+    assert(!e.heir.ended(r))
     kinds.push(z.elder.kind)
     assert.equal(z.elder.round, n - 1)
     assert(e.heir.check(structuredClone(z.elder)), '넣은 저장에서 이어짐이 끊긴다')
     if (z.elder.kind === 'second') {
       assert.equal(z.elder.sib, null, '부모가 첫째의 형제로 적혔다')
-      assert.equal(z.elder.own, me)
+      assert.equal(z.elder.own, '')
     } else assert.equal(z.elder.sib.name, s.elder.name)
-    if (me) assert.notEqual(z.name, me)
+    assert.notEqual(z.name, s.name)
     s = Object.assign(z, { turn: 119 })
   }
-  same(kinds, ['second', 'next', 'second', 'next', 'second'])
-  // 옛 저장의 네 번째 집에는 나 자신이 형제로 적혀 있다.
-  const wrong = { ...structuredClone(s.elder), sib: { name: '하람', girl: 1 } }
-  assert.equal(e.heir.check(wrong).sib, null)
+  same(kinds, ['second', 'next'])
+  const last = book()
+  assert.equal(e.heir.kindOf(last), '')
+  assert(e.heir.ended(last))
+  assert.equal(e.heirOf(last), null)
+  assert.equal(e.heir.family(last, { girl: 1 }), null)
+  // 손주의 동생까지 이어지던 때의 저장. 하던 집은 그대로 열리고 졸업하면 끝난다. 나 자신이 형제로 적힌 것은 지운다.
+  const old = { ...e.heir.family(endingAfter([], at(119, 5, { name: '하람' })), { girl: 1 }).elder, own: '수아', sib: { name: '수아', girl: 1 } }
+  const kept = e.heir.check(old)
+  assert.equal(kept.sib, null)
+  assert.equal(kept.own, '수아')
+  s.elder = kept
+  assert(e.heir.ended(book()))
+  // 앨범에 처음부터 이어질 것이 없던 기록은 끝난 것으로도 치지 않는다.
+  assert(!e.heir.ended({}))
+})
+test('이어짐: 새로운 집에는 졸업시킨 아이와 성격이 다른 아이가 온다', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = { origin: { seed, family: { girl: seed % 2, mom: 1, diff: seed % 3 }, area: 2 } },
+      was = e.makeFamily(r.origin.family, seed),
+      now = e.makeFamily({ girl: 1, mom: 0, diff: 1 }, e.heir.apart(r, 1766600000000 + seed))
+    assert(Object.keys(was.temper).filter((k) => was.temper[k] !== now.temper[k]).length >= 4, String(seed))
+    assert.notEqual(now.affinity, was.affinity)
+  }
+  assert.equal(e.heir.apart(undefined, 5), 5)
+})
+test('이어짐: 번호 없는 옛 기록도 서로 구분하고, 망가진 기록 때문에 새 집을 못 만드는 일이 없고, 물려받은 이름에 태그가 없다', () => {
+  const old = (seed) => ({ origin: { seed, family: { girl: 1, mom: 1, diff: 1 } } })
+  assert.notEqual(e.heir.idOf(old(3)), e.heir.idOf(old(4)))
+  assert(/^[\w-]{1,80}$/.test(e.heir.idOf(old(1766600000000))))
+  assert.equal(e.heir.idOf({ ...old(3), runId: 'a' }), 'a')
+  assert.equal(e.heir.apart({ origin: { seed: 3, family: { girl: 1, mom: 1, diff: 9 } } }, 77), 77)
+  const z = e.heir.family(heirBook(31), { name: '가온', girl: 1 }).elder
+  assert.equal(e.heir.check({ ...z, name: '<h3>하람</h3>' }).name, 'h3하람/h3')
+})
+test('큰일의 보기: 아이 성격을 모르면 어느 쪽이든 똑같이 움직이는 것만 미리 적는다', () => {
+  const s = e.startFamily({ diff: 1, name: '하람' }, 2)
+  let seen = 0
+  for (const def of Object.values(e.affairs))
+    for (const id of e.pagesOfAffair(def)) {
+      const raw = e.storyOf(id)
+      if (!raw?.pick.some((p) => p.miss)) continue
+      const view = e.openStory(s, { kind: 'story', id })
+      for (const v of view.picks) {
+        if (v.unsure !== 'kid') continue
+        const p = raw.pick.find((q) => q.miss && e.tell(s, q.say) === v.say)
+        if (!p) continue
+        const a = e.effectChips(s, p.fx),
+          b = e.effectChips(s, p.miss.fx ?? p.fx)
+        seen++
+        for (const c of v.either) assert(a.some((x) => x.key === c.key && x.n * c.n > 0) && b.some((x) => x.key === c.key && x.n * c.n > 0), `${id} ${c.key}`)
+      }
+    }
+  assert(seen > 10, String(seen))
 })
 test('원서: 보통 해에는 작년 선 이름표를 그대로 쓰고, 지원자가 몰리거나 준 해에는 그해 붙는 비율로 다시 붙인다', () => {
   const s = graduate(),
@@ -5287,6 +5549,24 @@ test('놀이: 첫사랑의 단서는 한 장이 한 명만 빼고, 서로 다른
     }
   }
 })
+test('계절: 아이가 말로 바란 취미와 취미 칸에 얼굴이 붙는 취미가 같다', () => {
+  let named = 0
+  for (let seed = 1; seed <= 30; seed++)
+    for (const turn of [27, 51, 90])
+      for (let wish = 0; wish <= 5; wish++) {
+        const s = at(turn, seed)
+        Object.assign(s, { wish, wishDir: 'like' })
+        const text = e.openSeason(s).wish.text,
+          row = e.talkLines('wish').find((r) => e.tell(s, r.t) === text)
+        assert(row, text)
+        if (!row.hobby) continue
+        named++
+        assert(!wish || row.hobby.includes(wish), `${wish}: ${text}`)
+      }
+  assert(named > 50, `취미를 말한 계절 ${named}`)
+  // 무엇을 하고 싶은지 말한 줄에는 어느 취미인지가 적혀 있다.
+  for (const r of e.talkLines('wish')) if (r.dir === 'like' && /요리|버스|요요|축구|농구|기타|웹툰|만화|로봇/.test(r.t)) assert(r.hobby, r.t)
+})
 test('놀이: 첫사랑을 알아낸 날이 그 뒤의 말문을 한 번만 바꾼다', () => {
   const lean = (n) => {
     const s = at(40, 3)
@@ -5320,5 +5600,53 @@ test('다시 정하기: 껐다 켠 뒤에도 수치와 돈과 시간표가 정�
   s.queue.shift()
   e.weekTick(s)
   assert(!JSON.stringify(s).includes('"undo"'))
+})
+test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서 본 계절 카드와 상장과 편지는 뒤로 밀린다', () => {
+  const { parentLook } = castingRoom(),
+    faces = (elder, mom) => [2, 6, 7, 9].map((y) => [true, false].map((mum) => parentLook({ elder, family: { mom } }, mum, y)[0]).join('')).join(' ')
+  // 학년마다 [엄마 아빠]. y 젊은, o 흰머리, g 앞 회차의 아이
+  assert.equal(faces(null, 1), 'yy yy yo oo')
+  assert.equal(faces({ kind: 'second' }, 1), 'oo oo oo oo')
+  assert.equal(faces({ kind: 'next' }, 1), 'gy gy go oo')
+  assert.equal(faces({ kind: 'next' }, 0), 'yg yg yo oo')
+  // 축제 객석의 부모도 같은 곳에 물어본다. 화면이 저마다 나이를 세면 무대와 객석의 얼굴이 달라진다.
+  assert.match(readFileSync(new URL('../game/screen/yearly.js', import.meta.url), 'utf8'), /parentAge = \(me\) => casting\.parentLook\(/)
+  // 고민: 앞에서 본 것을 적어 두면 그 철에 남은 다른 고민이 먼저 온다. 표가 없어도 탈이 없다.
+  let kept = 0
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = e.startFamily({}, seed)
+    s.turn = 63
+    const first = e.forks.now(s).id
+    s.flags.met = ['fork:' + first]
+    const next = e.forks.now(s).id
+    assert.equal(e.forks.now(copy(s)).id, next)
+    kept += next === first
+    delete s.flags.met
+    assert.equal(e.forks.now(s).id, first)
+  }
+  assert(kept <= 8, '본 고민이 또 온 집 ' + kept)
+  // 초5 여름의 수영 대회. 처음 집에는 늘 오고, 다음 집에는 가끔 온다.
+  const swims = (met) =>
+    Array.from({ length: 60 }, (_, seed) => {
+      const s = e.startFamily({}, seed + 1)
+      s.turn = 27
+      s.flags.met = met
+      return e.onceOffers(s).some((c) => c.key === 'swim')
+    }).filter(Boolean).length
+  assert.equal(swims([]), 60)
+  const again = swims(['once:swim'])
+  assert(again > 5 && again < 35, '수영 대회가 또 온 집 ' + again)
+  // 상장과 편지. 받을 만한 상이 넉넉한 집에서 본다.
+  for (let seed = 0; seed < 12; seed++) {
+    const s = ready({ trust: 85 }, { seed, name: '서윤' })
+    Object.assign(s, { style: { 웃기: 3, 묻기: 3, 함께: 3, 정보: 3 }, 현금: 9000, 부부: 85, 체력: 30, 예민: 60 })
+    const one = e.epilogue(copy(s), -1)
+    s.flags.met = [...one.awards.map((a) => 'award:' + a.id), 'letter:' + one.letter.kind]
+    const two = e.epilogue(copy(s), -1)
+    assert(!two.awards.some((a) => one.awards.some((b) => b.id === a.id)), '받은 상장을 또 준다')
+    assert.equal(two.awards.length, 3)
+    assert(one.letter.kind === 'drawer' || two.letter.kind !== one.letter.kind, '같은 편지가 또 온다')
+    same(e.epilogue(copy(s), -1), two)
+  }
 })
 finish()

@@ -63,6 +63,8 @@ const { keepLived, gatherLived, livedOf, missedOf, affairTip, hideName, homeMark
       child: z.name,
       seed: z.seed,
       area: z.area,
+      // 몇 회차의 집인지에 따라 부모 얼굴이 다르다(casting.js 의 parentLook). 예전에 적힌 줄에는 없다.
+      ...(z.elder && { elder: { kind: z.elder.kind, name: z.elder.name, girl: z.elder.girl, mom: z.elder.mom } }),
       family: { girl: z.family?.girl, mom: z.family?.mom, diff: z.family?.diff },
     }
   }

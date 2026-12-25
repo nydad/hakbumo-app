@@ -1473,7 +1473,8 @@ const {
     if (good.length) return `지금 고른 ${good.map(quotedName).join(', ')} 덕분에 ${{ affair: '더 커지지 않아요', slide: '매주 조금씩 올라가요', spell: '빨리 지나가요', scar: '나아지고 있어요' }[t.kind]}.`
     if (t.ok) return '얼마 전에 잘 챙긴 덕분에 한 달 남짓은 더 안 내려가요.'
     // 카드 이름은 모두 ‘-다’로 끝나서 조사가 하나로 맞는다.
-    return `지금 고른 ${[job, way].filter(Boolean).map(quotedName).join('와 ')}는 도움이 안 돼요. ${
+    const soft = t.kind === 'affair' && soothedBy(s)
+    return `${soft ? tell(s, '내가 옆에 있으면 {아이} 마음은 풀리지만, 이 일은 그대로예요.') : `지금 고른 ${[job, way].filter(Boolean).map(quotedName).join('와 ')}는 도움이 안 돼요.`} ${
       role.length && !camp(s) ? '‘시간표 바꾸기’에서 내가 할 일을 바꿀 수 있어요.' : '다음 계절 방향을 정할 때 바꿀 수 있어요.'
     }`
   }

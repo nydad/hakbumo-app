@@ -190,7 +190,7 @@ const {
   function passedLines(s) {
     if (typeof onceDirs === 'undefined') return []
     // 한 학년에 두 줄까지만 적는다. 한 계절에 카드가 두 장씩 나와서 다 적으면 안 한 일만 스무 줄이 넘는다.
-    const shown = (s.passedBy || []).filter((r, i, all) => all.slice(0, i).filter((x) => Math.floor(x.turn / 12) === Math.floor(r.turn / 12)).length < 2)
+    const shown = (s.passedBy || []).filter((r) => !r.hid).filter((r, i, all) => all.slice(0, i).filter((x) => Math.floor(x.turn / 12) === Math.floor(r.turn / 12)).length < 2)
     return shown.flatMap(({ key, turn }) => {
       const missed = onceDirs.find((d) => d.key === key)?.missed,
         text = typeof missed === 'function' ? missed({ ...s, turn }) : missed
@@ -206,7 +206,7 @@ const {
     })
   }
   // 점수를 걸고 아이와 한 약속. 몇 번 지켰고, 못 지킨 날 내가 몇 번 봐줬나.
-  const times = (n) => (['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][n] || n) + ' 번'
+  const times = (n) => (n < 10 ? ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][n] + ' ' : n) + '번'
   function promiseLine(s) {
     const all = (s.betLog || []).filter((r) => !r.deed),
       won = all.filter((r) => r.won).length,

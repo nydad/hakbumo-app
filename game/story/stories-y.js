@@ -10,12 +10,16 @@ const { storiesY, nextMisses } = (() => {
   const my = (s) => s.elder || {},
     far = (s) => nextKid(s) && !!my(s).far,
     near = (s) => nextKid(s) && !my(s).far,
+    // 멀어진 집에서 {아이}이/가 할머니와 따로 얘기하고 자고 오는 일은 두 분이 다시 오가기 시작한 뒤에만 말이 된다.
+    warm = (s) => near(s) || (far(s) && s.seen['y-far2'] != null),
     // 앞 회차의 부부가 갈라선 집에는 두 분이 같이 나오는 글을 쓰지 않는다.
     byStyle = (s, texts, other) => texts[my(s).style] || other,
     // 내가 어릴 때 그 방식을 좋아했나. 1 좋아했다, -1 싫어했다, 0 모른다
     liked = (s, mark = my(s).style) => (typeof likes === 'function' && my(s).temper && mark ? likes({ temper: my(s).temper }, mark) : 0),
     // 우리 아이는 그 방식을 좋아하나
     kidLikes = (s, mark) => (typeof likes === 'function' ? likes(s, mark) : 0),
+    // 앞 회차에서 재수한 해까지 치면 아홉 살 터울이다(heir.js 의 gap)
+    retook = (s) => my(s).gap === 9,
     sameGirl = (s) => !!my(s).girl === !!s.family.girl,
     withMe = (s) => (raisedByMom(s) ? 'grandmaMe' : 'grandpaMe'),
     withKid = (s) => (raisedByMom(s) ? 'grandma' : 'grandpa'),
@@ -193,7 +197,7 @@ const { storiesY, nextMisses } = (() => {
       to: '초6-12',
       odds: 0.9,
       mine: true,
-      if: nextKid,
+      if: warm,
       topic: '학원',
       place: 'desk',
       who: 'me',
@@ -527,7 +531,7 @@ const { storiesY, nextMisses } = (() => {
       months: [1, 7, 8],
       odds: 0.95,
       mine: true,
-      if: nextKid,
+      if: warm,
       topic: '폰',
       place: 'chat',
       who: 'meOnly',
@@ -539,7 +543,7 @@ const { storiesY, nextMisses } = (() => {
       text: '방학이라 {아이}이/가 {동네어른} 댁에 3일을 자러 갔다. 내가 고등학생 때까지 쓰던 방에서 잔다. 밤에 카톡이 왔다.',
       lines: [
         ['{아이}', '책상 뒤에서 이거 나옴'],
-        ['{아이}', '{나} 중2 수학 32점ㅋㅋㅋㅋ'],
+        ['{아이}', '{나} 중2 수학 쪽지 시험 32점ㅋㅋㅋㅋ'],
         ['나', '{집어른} 보여 드리지 마'],
         ['{아이}', '벌써 옆에 계심'],
       ],
@@ -655,7 +659,7 @@ const { storiesY, nextMisses } = (() => {
           then: (s) =>
             kidLikes(s, '밀기') > 0
               ? '{아이}은/는 투덜대면서도 책상에 앉았다. 틀린 여섯 문제 가운데 네 문제를 그날 밤에 다시 풀었다. ' +
-                (liked(s, '밀기') > 0 ? '이런 건 나를 닮았다. {집어른}께 말씀드렸더니 그럼 너처럼 새벽까지 안 자겠다고 걱정하신다.' : '나라면 절대 안 일어났을 거다. 내 애인데 나하고 다르다.')
+                (liked(s, '밀기') > 0 ? '이런 건 나를 닮았다. {집어른}께 말씀드렸더니 그럼 얘도 너처럼 새벽까지 안 자겠다며 걱정하신다.' : '나라면 절대 안 일어났을 거다. 내 애인데 나하고 다르다.')
               : '{아이}은/는 일어나 앉아서 시험지만 봤다. 한 문제도 안 풀고 한 시간이 갔다. ' +
                 (liked(s, '밀기') > 0 ? '나는 그 말을 들으면 힘이 났는데 {아이}은/는 아니었다.' : '나도 어릴 때 똑같이 앉아만 있었다. 알면서 왜 그랬는지 모르겠다.'),
           place: 'desk',
@@ -687,7 +691,7 @@ const { storiesY, nextMisses } = (() => {
       to: '고1-11',
       odds: 1,
       mine: true,
-      if: (s) => nextKid(s) && has(s, 'academy') && !highs[highKind(s)].dorm,
+      if: (s) => warm(s) && has(s, 'academy') && !highs[highKind(s)].dorm,
       topic: '학원',
       place: 'living',
       who: 'meOnly',
@@ -714,7 +718,7 @@ const { storiesY, nextMisses } = (() => {
           tone: 'awkward',
         },
         {
-          say: '까닭은 안 묻고 학원 하나를 빼 준다',
+          say: '이유는 안 묻고 학원 하나를 빼 준다',
           mark: '쉬게',
           fx: '피로-8 신뢰+3',
           board: '-academy',
@@ -1054,10 +1058,10 @@ const { storiesY, nextMisses } = (() => {
       text: (s) =>
         '모의고사 성적표를 보던 {아이}이/가 물었다. “{나}은/는 고3 때 어땠어?” ' +
         (my(s).college
-          ? '내가 ' + my(s).college + particle(my(s).college, '을/를') + ' 나온 건 {아이}도 안다. 거기까지 어떻게 갔는지는 자세히 말해 준 적이 없다.'
+          ? '내가 ' + my(s).college + particle(my(s).college, '을/를') + ' 나온 건 {아이}도 안다. ' + (retook(s) ? '재수해서 간 건 말해 준 적이 없다.' : '거기까지 어떻게 갔는지는 자세히 말해 준 적이 없다.')
           : my(s).hired
             ? '나는 고3 때 회사에 뽑혀서 수능을 안 봤다. 부끄러운 일도 아닌데 {아이}이/가 고등학생이 된 뒤로는 말을 안 꺼냈다.'
-            : '나는 그해에 대학을 안 갔다. {아이}이/가 물어본 적이 없어서 나도 여태 말을 안 했다.'),
+            : (retook(s) ? '나는 재수까지 하고 대학을 안 갔다. ' : '나는 그해에 대학을 안 갔다. ') + '{아이}이/가 물어본 적이 없어서 나도 여태 말을 안 했다.'),
       pick: [
         {
           say: '있었던 일을 그대로 다 말해 준다',
@@ -1065,7 +1069,9 @@ const { storiesY, nextMisses } = (() => {
           plain: true,
           fx: '신뢰+6 스트레스-4 집중-3 체력-4',
           then: (s) =>
-            my(s).college
+            my(s).college && retook(s)
+              ? '두 번째 수능을 보던 해 얘기를 해 줬다. 3월에 친구들이 입학식에 간 날이 제일 길었다고 했다. {아이}은/는 한참 듣더니 그럼 {나}은/는 고3을 두 번 한 거냐고 했다. 자기는 한 번만 하겠단다. 나도 그랬으면 좋겠다.'
+              : my(s).college
               ? '붙은 날보다 떨어진 날 얘기가 더 길었다. 발표를 혼자 보고 {내부모}한테 말하기까지 두 시간이 걸렸다고 했다. {아이}은/는 자기는 떨어지면 바로 말하겠다고 했다. 떨어질 생각부터 하고 있는 줄은 몰랐다.'
               : my(s).hired
                 ? '첫 출근 날 지하철을 거꾸로 탄 얘기를 해 줬다. 친구들이 대학 얘기를 하면 할 말이 없던 것도 말했다. {아이}은/는 그럼 후회하냐고 물었다. 어떤 날은 하고 어떤 날은 안 한다고 했더니 고개를 끄덕였다.'
@@ -1154,7 +1160,7 @@ const { storiesY, nextMisses } = (() => {
       tone: 'nag',
       title: '수능 도시락은 누가 싸나',
       text: (s) =>
-        '{동네어른}이/가 {아이} 수능 도시락은 자기가 싸시겠다고 한다. ' +
+        '{동네어른}이/가 {아이} 수능 도시락은 직접 싸시겠다고 한다. ' +
         (my(s).hired
           ? '내가 수능을 안 봐서 한 번도 못 싸 보셨단다.'
           : '내 수능 날에도 새벽 네 시부터 국을 끓이셨다. 나는 떨려서 반도 못 먹고 남겨 왔다.') +
@@ -1182,7 +1188,7 @@ const { storiesY, nextMisses } = (() => {
           mark: '함께',
           plain: true,
           fx: '피로-4 신뢰+4 체력-8 집중-3',
-          then: '{집어른}은/는 국을 끓이고 나는 계란을 말고 {아이}은/는 옆에서 맛을 봤다. 국은 보온병에 오래 두면 짜진다는 걸 그날 알았다. 다 치우니 네 시였다. {아이}은/는 일요일 공부를 못 했다. 대신 배부르다며 두 시간을 잤다.',
+          then: '{집어른}은/는 국을 끓이고 나는 계란을 말고 {아이}은/는 옆에서 맛을 봤다. 국에 건더기를 많이 넣으면 보온병 뚜껑이 안 잠긴다는 걸 그날 알았다. 다 치우니 네 시였다. {아이}은/는 일요일 공부를 못 했다. 대신 배부르다며 두 시간을 잤다.',
           face: 'home',
           tone: 'smile',
         },
@@ -1208,7 +1214,7 @@ const { storiesY, nextMisses } = (() => {
           mark: '웃기',
           plain: true,
           fx: '스트레스-6 신뢰+4 체력-2',
-          then: '{아이}은/는 왜 웃냐고 화를 내다가 같이 웃었다. {집어른}은/는 눈물까지 닦으시더니 자기는 그 말을 하고 나서 몇십 년을 기다렸다고 하셨다. {아이} 방은 그날도 그대로였다.',
+          then: '{아이}은/는 왜 웃냐고 화를 내다가 같이 웃었다. {집어른}은/는 눈물까지 닦으시더니 그 말을 하고 나서 몇십 년을 기다렸다고 하셨다. {아이} 방은 그날도 그대로였다.',
           face: 'giggle',
           tone: 'smile',
         },
@@ -1242,7 +1248,9 @@ const { storiesY, nextMisses } = (() => {
   // 내가 어릴 때 얘기가 앞 회차와 어긋나는 이야기. 앞 회차를 해 본 사람은 내 성적과 진로를 다 안다.
   const clash = {
     'c-oldreport': () => true, // 52명 중에 38등이던 내 성적표
-    'd-mydream': (s) => !my(s).college, // 내가 스무 살에 떨어진 대학
+    'd-mydream': (s) => !my(s).college || !retook(s), // 내가 스무 살에 떨어진 대학. 재수해서 간 집에서만 참말이다
+    'c-oldteacher': () => true, // 야자를 튀다가 맨날 걸리던 나
+    'u-gobus': (s) => !!s.family.mom, // 외할머니는 나를 키운 분이고 시외버스로 두 시간 거리에 안 사신다
   }
   const nextMisses = (s, e) => nextKid(s) && !!clash[e.id]?.(s)
   return { storiesY, nextMisses }

@@ -265,7 +265,7 @@ const towns = Array.from({ length: 11 }, () => [0, 0, 0, 0, '', ['은평한빛�
 const gradeNorm = [26, 31, 36, 42, 47, 52, 56, 60, 64, 68, 72], normOf = (s) => gradeNorm[year(s)]
 const standing = (s, sub) => { const gap = s[skills[sub]] - normOf(s), level = gap < -13 ? 0 : gap < -5 ? 1 : gap < 6 ? 2 : gap < 15 ? 3 : 4; return { level, gap, word: ['많이 처졌어요', '조금 처졌어요', '보통이에요', '꽤 잘해요', '아주 잘해요'][level] } }
 const natures = [{ key: 'people', is: (s) => s.temper.social }, { key: 'drive', is: (s) => s.temper.competitive && !s.temper.sensitive }, { key: 'detail', is: (s) => s.temper.detail }]
-const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.kind === 'next', finished = (s) => year(s) >= 9 && !!s.sat, awayNow = () => false, numb = (s) => (s.streak.numb || 0) >= 12, weekNo = (s) => s.turn * 4 + s.week
+const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.kind === 'next', hadJob = (s) => nextKid(s) && !!s.elder.job, finished = (s) => year(s) >= 9 && !!s.sat, awayNow = () => false, numb = (s) => (s.streak.numb || 0) >= 12, weekNo = (s) => s.turn * 4 + s.week
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
@@ -575,7 +575,7 @@ for (const file of files.filter((f) => !isLines(f))) {
       }
       // 아이가 그 방식을 싫어할 때의 결과. 글과 효과가 다 있어야 하고, 마음이 좋아지는 결과면 앞뒤가 안 맞는다.
       if (p.miss) {
-        for (const k of Object.keys(p.miss)) if (!['then', 'fx', 'leave', 'flag', 'who', 'place', 'face', 'tone', 'light', 'tag'].includes(k)) errors.push(`${w} miss: 모르는 칸 '${k}'`)
+        for (const k of Object.keys(p.miss)) if (!['then', 'fx', 'heat', 'leave', 'flag', 'who', 'place', 'face', 'tone', 'light', 'tag'].includes(k)) errors.push(`${w} miss: 모르는 칸 '${k}'`)
         if (p.plain || p.only) errors.push(`${w} miss: 성향을 안 따지는 보기에는 못 적는다`)
         const mood = (fx) => Object.entries(Object.fromEntries(checkFx(`${w} miss fx`, fx))).reduce((n, [k, v]) => n + (k === '신뢰' || k === '의욕' ? v : k === '스트레스' ? -v : 0), 0)
         if (mood(p.miss.fx) > 0) errors.push(`${w} miss: 싫어하는 결과인데 마음이 좋아진다 (${p.miss.fx})`)

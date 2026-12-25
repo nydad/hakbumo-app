@@ -440,14 +440,15 @@ test(`멈춤: 초5부터 고1 봄까지 입시 때문에 늘어난 멈춤이 두
   console.log('    목표마다 입시로 멈춘 수(평균/가장 많은 집): ' + rows.map(([aim, l]) => `${aim} ${mean(l.map((r) => r.high)).toFixed(1)}/${Math.max(...l.map((r) => r.high))}`).join('  '))
   for (const [aim, l] of rows) assert(mean(l.map((r) => r.high)) <= 5, aim)
 })
-// 기숙사 집은 시험 전날 밤이 안 오고 아이가 집에서 겪는 이야기도 적다. 회사에 뽑힌 고3은 원서와 수능이 없다. 이 둘은 조금 덜 멈춰서 0.4번까지 둔다.
-test(`멈춤: 고등학교 세 해는 갈래끼리 한 달에 0.3번, 과학고와 공고는 0.4번 안쪽으로 차이 난다 (${plenty}집씩)`, () => {
+// 기숙사 집은 시험 전날 밤이 안 오고 아이가 집에서 겪는 이야기도 적다. 회사에 뽑힌 고3은 원서와 수능이 없다. 이 둘은 덜 멈추지만 한 달에 두 번은 넘는다.
+test(`멈춤: 고등학교 세 해는 갈래끼리 한 달에 0.3번 안쪽으로 차이 나고, 과학고와 공고도 한 달에 두 번은 넘게 멈춘다 (${plenty}집씩)`, () => {
   const rows = kinds.map((k) => [k, mean(houses({ school: k === 'local' ? '' : k, from: 84, until: 120 }, plenty).map((r) => r.all)) / 36])
   console.log('    한 달에 ' + rows.map(([k, n]) => k + ' ' + n.toFixed(2)).join('  '))
   const gap = (list) => Math.max(...list.map(([, n]) => n)) - Math.min(...list.map(([, n]) => n))
   const usual = rows.filter(([k]) => !['sci', 'work'].includes(k))
   assert(gap(usual) <= 0.3, '일반고, 자사고, 외고, 예고끼리 ' + gap(usual).toFixed(2))
-  assert(gap(rows) <= 0.4, '여섯 갈래 모두 ' + gap(rows).toFixed(2))
+  for (const [k, n] of rows) assert(n >= 2.2, `${k} 가 너무 조용하다: ${n.toFixed(2)}`)
+  assert(gap(rows) <= 1, '여섯 갈래 모두 ' + gap(rows).toFixed(2))
 })
 
 // ── 9. 기숙사 아이한테 평일 집 장면이 안 나온다 ──

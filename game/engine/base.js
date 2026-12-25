@@ -214,6 +214,13 @@ function roll(s, key, t = s.turn) {
 function pickOne(s, key, pool, t = s.turn) {
   return pool[Math.floor(roll(s, key, t) * pool.length)]
 }
+// 앞의 아이 때 본 계절 카드는 뒤로 미룬다. 처음 보는 것은 1, 본 것 가운데서는 오래전에 본 것이 조금 더 크다.
+// 표는 겪은 이야기와 같은 자리(flow.js 의 meetStory)에 본 차례대로 적힌다. 표가 없는 옛 저장에서는 모두 1이다.
+const unmetWeight = (s, mark) => {
+  const met = s.flags?.met || [],
+    at = met.indexOf(mark)
+  return at < 0 ? 1 : 0.01 + 0.09 * (1 - at / met.length) ** 2
+}
 const parents = (s) => (s.family.mom ? ['엄마', '아빠'] : ['아빠', '엄마'])
 const indexMax = (arr) => arr.indexOf(Math.max(...arr)),
   mainTrack = (s) => indexMax(s.interests)
@@ -311,6 +318,8 @@ function mendSave(z) {
   for (const k of Object.keys(fresh)) if (z[k] === undefined) z[k] = fresh[k]
   // 나중에 생긴 성향은 그 집의 씨앗으로 정한다. 언제 열어도 같은 아이다.
   z.temper = { ...fresh.temper, ...z.temper }
+  // 겪은 이야기 목록은 여러 곳에서 글자로 견준다. 깨진 칸이 하나라도 있으면 졸업하는 날 멈춘다.
+  if (z.flags.met != null) z.flags.met = [z.flags.met].flat().filter((id) => typeof id === 'string')
   // 새 판에서 없어진 이야기가 차례를 기다리고 있으면 ‘이어하기’가 열리지 않는다. 그것만 뺀다.
   if (typeof storyOf === 'function' && Array.isArray(z.queue)) z.queue = z.queue.filter((q) => q?.kind !== 'story' || storyOf(q.id))
   if (before21 && typeof adoptAffairs === 'function') adoptAffairs(z)
@@ -518,3 +527,5 @@ function makeFamily(options, seed) {
 // 둘째를 키우는 집, 앞 회차의 아이가 부모가 된 집. 이야기의 조건에서 쓴다.
 const elderKid = (s) => s.elder?.kind === 'second'
 const nextKid = (s) => s.elder?.kind === 'next'
+// 앞 회차의 결말에서 회사가 아닌 데서 일하던 내가 부모가 된 집. 이야기 속의 나는 회사에 다니므로 그 사이를 한 줄로 잇는다.
+const hadJob = (s) => nextKid(s) && !!s.elder.job && !/회사|공장|은행|연구원/.test(s.elder.job)

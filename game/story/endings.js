@@ -51,7 +51,7 @@ const endings = {
   ],
   debt: [
     '마지막 할부금',
-    '{아이} 가르치느라 진 빚을 다 갚던 날, 은행 앞에서 둘이 사진을 찍고 점심으로 갈비탕을 먹었다. 저녁에 {아이}이/가 나 때문에 빌린 거 아니냐면서 돈 봉투를 내밀었다. 아니라고는 했는데 눈물이 나서 혼났다. 그 돈은 {아이} 이름으로 통장을 만들어 넣어 뒀다. 결혼할 때 깜짝 놀라게 해 주려고 했는데 {짝}이/가 벌써 말해 버렸다.',
+    '{아이} 가르치느라 진 빚을 다 갚던 날, 은행 앞에서 둘이 사진을 찍고 점심으로 갈비탕을 먹었다. 저녁에 {아이}이/가 자기 때문에 빌린 거 아니냐면서 돈 봉투를 내밀었다. 아니라고는 했는데 눈물이 나서 혼났다. 그 돈은 {아이} 이름으로 통장을 만들어 넣어 뒀다. 결혼할 때 깜짝 놀라게 해 주려고 했는데 {짝}이/가 벌써 말해 버렸다.',
     '학원비 때문에 진 빚을 끝까지 갚은 집이 있었다.',
     'bank',
     'couple',
@@ -137,7 +137,7 @@ const endings = {
     '답이 안 오는 카톡',
     '{아이}이/가 어느 대학에 붙었는지는 친척들이 다 아는데, 요즘 어떻게 지내는지는 나도 모른다. 지하철에서 {아이}의 새 프로필 사진을 크게 키워 봤다. ' +
       '머리를 잘랐고 옆에 누가 있는데 누군지 모르겠다. 밥은 먹었냐고 보냈더니 이틀 뒤에 읽고는 아직 답이 없다. 붙기만 하면 다 될 줄 알았는데, 그때 좀 덜 ' +
-      '몰아붙일걸 그랬다.',
+      '몰아붙일 걸 그랬다.',
     '대학에 붙고 나서 연락이 뜸해진 집이 있었다.',
     'subway',
     'meOnly',
@@ -328,6 +328,9 @@ const {
     const close = ([, text]) => /전화로 물었다|장 보냈다|냐고 물었더니 \{아이\}/.test(text)
     const atWork = () => {
       const scene = workAfterSchool(s, c, m, practice)
+      // 이 전공은 글이 하나뿐이다. 멀어진 집은 차를 맡기지도 튼 손을 보지도 못한다.
+      if (far && scene[0] === '동네 정비소')
+        return [scene[0], '정비소에서 일한다. 소리만 듣고도 어디가 고장인지 거의 알아서 {아이}만 찾는 단골이 꽤 있다고 {친구}한테 들었다. 우리 차에서도 소리가 나는데 거기로 가도 되냐고 아직 못 물어봤다.', scene[2]]
       return (far && close(scene) && workingLives[c.major].slice(1).find((v) => !close(v))) || scene
     }
     // 고3 때 회사에 먼저 뽑힌 아이는 샛길을 볼 것 없이 그 뒤의 이야기로 간다.
@@ -335,8 +338,11 @@ const {
     if (m.stress > 72 && m.spirit < 42)
       return [
         '두 해 늦게 한 취직',
-        '많이 지쳐 있어서 남들보다 두 해 늦게 취직했다. 그 두 해 동안 수영을 배웠는데 물에 뜨는 데만 세 달이 걸렸다. 나는 속이 탔지만 재촉하지는 않았다. 면접에서도 수영 ' +
-          '배웠다고 그대로 말했는데 붙었다.',
+        // 멀어진 집은 나중에 전해 듣는다. 재촉을 잘하던 부모도 있어서 이번에만 참았다고 적는다.
+        far
+          ? '많이 지쳐 있어서 남들보다 두 해 늦게 취직했다. 그 두 해 동안 수영을 배웠다는데 나는 다 지나고 나서야 알았다. 면접에서도 수영 배웠다고 그대로 말했는데 붙었단다.'
+          : '많이 지쳐 있어서 남들보다 두 해 늦게 취직했다. 그 두 해 동안 수영을 배웠는데 물에 뜨는 데만 세 달이 걸렸다. 나는 속이 탔지만 이번에는 재촉하지 않았다. 면접에서도 수영 ' +
+            '배웠다고 그대로 말했는데 붙었다.',
         'river',
       ]
     if (creative >= 18 && m.steady >= 54 && s.표현 >= 68 && risk < 0.32 + s.행운 * 0.002)
@@ -409,7 +415,10 @@ const {
         ]
       return [
         '정류장 앞 가게 사장',
-        '정류장 앞 작은 가게에서 일한다. 명절마다 친척들이 가게에서 일해서 뭐가 되겠냐고 해서 내가 다 속상했다. 그런데 이듬해 봄에 {아이}이/가 그 가게를 맡아서 사장이 ' +
+        // 멀어진 집에서는 새벽에 나가는 것도 밤에 들어오는 것도 볼 수 없다.
+        far
+          ? '정류장 앞 작은 가게에서 일하다가 이듬해 봄에 그 가게를 맡아서 사장이 됐다. 나는 간판이 바뀌고 나서야 알았다. 버스로 그 앞을 지나갈 때면 불이 켜져 있는지부터 본다. 내려서 들어가 본 적은 아직 없다.'
+          : '정류장 앞 작은 가게에서 일한다. 명절마다 친척들이 가게에서 일해서 뭐가 되겠냐고 해서 내가 다 속상했다. 그런데 이듬해 봄에 {아이}이/가 그 가게를 맡아서 사장이 ' +
           '됐다. 새벽에 나가서 밤에 들어오는 걸 보면 장하기도 하고 안쓰럽기도 하다.',
         'store',
       ]
@@ -966,7 +975,7 @@ const {
       [home.owes >= 300, '돈 얘기는 안 해도 안다. 전화 받는 목소리에 힘이 하나도 없더라. 반찬 보낸다.', 1],
       [
         home.owes >= 300,
-        '나도 빚으로 애들 키웠다. 다 갚는 데 오래 걸렸다. 너무 애끓이지 말고 천천히 갚아라.',
+        '나도 빚으로 애들 키웠다. 다 갚는 데 오래 걸렸다. 너무 속 끓이지 말고 천천히 갚아라.',
         1,
       ],
       [
@@ -1036,7 +1045,7 @@ const {
             [made, '{아이}이/가 붙은 날 저한테 전화했어요. 둘이 하도 소리를 질러서 낮잠 자던 저희 할머니가 깨셨어요.'],
             [
               made,
-              `걔 붙고 나서 저한테 떡볶이 샀어요. ${s.short ? '얻어먹은 거' : year(s) - 1 + '년 만에'} 처음이에요. 더 비싼 거 먹을걸 그랬어요.`,
+              `걔 붙고 나서 저한테 떡볶이 샀어요. ${s.short ? '얻어먹은 거' : year(s) - 1 + '년 만에'} 처음이에요. 더 비싼 거 먹을 걸 그랬어요.`,
             ],
             [
               met('f-gram'),
@@ -1206,7 +1215,7 @@ const {
               ],
               [
                 cold(tie, m),
-                '{짝}이/가 이제 저녁은 둘이 먹겠다고 했다. 생각해 보면 지금까지도 거의 둘이 먹었다. {아이}한테 나와서 같이 먹자고 더 말해 볼걸 그랬다.',
+                '{짝}이/가 이제 저녁은 둘이 먹겠다고 했다. 생각해 보면 지금까지도 거의 둘이 먹었다. {아이}한테 나와서 같이 먹자고 더 말해 볼 걸 그랬다.',
                 1,
               ],
               [
@@ -1399,7 +1408,7 @@ const {
       [
         '학원 하나 더 등록했다고 했을 때 고맙다고 해야 되는데 말이 안 나왔어. 나는 그 시간에 ' +
           '{나}이랑/랑 밥 먹고 싶었거든.',
-        '생일에 뭐 갖고 싶냐고 해서 없다고 했더니 돈으로 줬잖아. 사실은 그날 다 같이 저녁 먹고 싶었어. 말을 할걸 그랬나.',
+        '생일에 뭐 갖고 싶냐고 해서 없다고 했더니 돈으로 줬잖아. 사실은 그날 다 같이 저녁 먹고 싶었어. 말을 할 걸 그랬나.',
       ],
     ],
     아끼기: [
@@ -1471,7 +1480,7 @@ const {
     정보: [
       [
         '{나}이/가 모은 입시 자료 파일 있잖아. 솔직히 나 그거 거의 안 읽었어. 버리려고 보니까 {나}이/가 다 줄 그어 놨더라. 밤에 그거 하고 있었던 거야? ' +
-          '좀 읽을걸 그랬어.',
+          '좀 읽을 걸 그랬어.',
         '얼마 전에 이어폰 하나 사는데 후기를 몇 시간을 읽었어. {친구}이/가 그냥 아무거나 사라고 화냈어. 이런 건 {나} 닮은 것 같아.',
         '단톡방 알림 울리면 {나}은/는 내 말 듣다가도 휴대폰부터 봤잖아. 그때는 좀 서운했어. 지금 생각하면 {나}도 불안했겠구나 싶은데, 그래도 서운하긴 했어.',
       ],
@@ -1572,7 +1581,7 @@ const {
     ],
     [
       '입원했을 때 안 쉬어서',
-      '병원에서 문제집 풀다가 자는 척했을 때 {나}이/가 내 이마 만지고 갔잖아. 나 안 자고 있었어. 그날은 그냥 문제집 덮고 {나}이랑/랑 얘기나 할걸 그랬어.',
+      '병원에서 문제집 풀다가 자는 척했을 때 {나}이/가 내 이마 만지고 갔잖아. 나 안 자고 있었어. 그날은 그냥 문제집 덮고 {나}이랑/랑 얘기나 할 걸 그랬어.',
       '병원에서 문제집 풀 때 간호사 선생님이 나보고 “힘들겠다” 했어. 나는 그 말을 {나}한테 듣고 싶었어.',
     ],
     [
@@ -1659,7 +1668,7 @@ const {
     [
       '둘이 똑같은 종이를 놓고 앉았다',
       '두 사람이 밤에 식탁에서 학원 이름 써 놓고 앉아 있던 거 있잖아. 나 그때 하나는 끊어도 된다고 말하려고 나갔는데, 말을 못 하고 물만 마시고 들어왔어. ' +
-        '말할걸 그랬어.',
+        '말할 걸 그랬어.',
       '식탁에서 학원 이름 적힌 종이 본 날부터 나 밤에 물 마시러 안 나가. 둘 다 나 보면 얼른 표정을 바꾸잖아.',
     ],
     [
@@ -1925,7 +1934,7 @@ const {
     ],
     [
       '나도 속으로 같이 풀었는데',
-      '코피 난 날 {나}이/가 옆에서 문제 읽어 줬잖아. 그냥 자라고 할 줄 알았는데 내가 불안해하니까 읽어 준 거지? 그날 고마웠어. 근데 그냥 잘걸 그랬어.',
+      '코피 난 날 {나}이/가 옆에서 문제 읽어 줬잖아. 그냥 자라고 할 줄 알았는데 내가 불안해하니까 읽어 준 거지? 그날 고마웠어. 근데 그냥 잘 걸 그랬어.',
       '',
     ],
     [
@@ -2179,13 +2188,13 @@ const {
       '',
     ],
     [
-      '처음부터 말할걸 그랬다며 울었다',
+      '처음부터 말할 걸 그랬다며 울었다',
       '고2 때 아픈 거 숨기다가 평가도 못 봤잖아. 그때 배워서 요즘은 아프면 바로 병원에 가. 저번 달에도 갔어. 별거 아니래.',
       '',
     ],
     [
       '나 때문에 돈 많이 들지',
-      '나 때문에 돈 많이 들지 하고 물은 날 있잖아. {나}이/가 바로 대답 못 하는 거 보고 얼마나 드는지 알았어. 이제부터 내가 갚을게.',
+      '내가 “나 때문에 돈 많이 들지?” 하고 물은 날 있잖아. {나}이/가 바로 대답 못 하는 거 보고 얼마나 드는지 알았어. 이제부터 내가 갚을게.',
       '',
     ],
     [
@@ -2544,13 +2553,16 @@ const {
     const event = big || little || dailyEcho(s, m, sad)
     const swap = big && little && (owed || roll(s, 'letter/swap') < 0.5)
     const inside = ![event, swap ? little : '', habit.camp ? '' : habit.say].some((v) => outside.test(v))
+    // 앞의 아이가 보낸 것과 다른 편지를 먼저 고른다. 다 받아 봤으면 바로 앞의 것만 피한다.
+    const got = (s.flags.met || []).filter((id) => id.startsWith('letter:')),
+      unlike = (list) => [(k) => !got.includes('letter:' + k), (k) => got[0] !== 'letter:' + k].map((f) => list.filter(f)).find((l) => l.length) || list
     const kind = sad
       ? 'drawer'
       : pickOne(
           s,
           'letter/kind',
           // 고3 때 회사에 뽑힌 아이는 첫 월급을 졸업하기 전에 받았다.
-          (s.family.girl || !inside ? ['payday', 'card', 'room'] : ['camp', 'camp', 'payday', 'card']).filter((k) => k !== 'payday' || !on(s, 'hired')),
+          unlike((s.family.girl || !inside ? ['payday', 'card', 'room'] : ['camp', 'camp', 'payday', 'card']).filter((k) => k !== 'payday' || !on(s, 'hired'))),
         )
     const camp = kind === 'camp'
     const [title, lead, first] = envelopes[kind]
@@ -3067,7 +3079,7 @@ const {
         ],
         [
           '교문 앞에서 {아이} 회사 과장님을 만났다. 새로 뽑은 애들 졸업식을 보러 오셨단다. 잘 부탁드린다고 인사하는데 {아이}이/가 옆에서 내 소매를 자꾸 당겼다. 다른 집들이 어느 대학에 ' +
-            '가냐고 물을 때는 회사 이름을 또박또박 말했다.',
+            '가냐고 물을 때는 {아이}이/가 회사 이름을 또박또박 말했다.',
           '“{나}, 왜 나보다 더 떨어?”',
         ],
       ],
@@ -3186,7 +3198,7 @@ const {
     if (tie === 'twohomes')
       return homeLater.choose(s, 'ending/pair', [
         '{짝} 집까지는 버스로 여섯 정거장이다. 할머니가 김치를 보내 주시면 반을 덜어서 갖다준다.',
-        '{짝}이랑/랑은 {아이} 일이 있을 때만 연락한다. 그래도 이제는 전화로 싸우지는 않는다.',
+        '{짝}이랑/랑은 {아이} 일이 있을 때만 연락한다. 그래도 이제 전화로 싸우지는 않는다.',
       ])
     // 바닥에서 고른 일(h-rooms h-counsel h-funeral h-post)은 몇 년 뒤에도 부부 사이에 남아 있다.
     const chose = (words) => m.bond < 46 && trace(s, words)
@@ -3195,11 +3207,11 @@ const {
         m.bond < 46 &&
         '{짝}은/는 아직도 거실에서 잔다. 이제 와서 들어오라고 하기도 어색하다. 겨울에 추울 것 같아서 전기장판만 사다 놨다.',
       chose('읽은 표시가 떠 있으니') &&
-        '{짝}이/가 예전에 상담 받으러 가자고 보낸 카톡을 아직 안 지웠다. 그때 답이라도 할걸 그랬다고 가끔 후회한다.',
+        '{짝}이/가 예전에 상담 받으러 가자고 보낸 카톡을 아직 안 지웠다. 그때 답이라도 할 걸 그랬다고 가끔 후회한다.',
       chose('혼자 가서 3일을 있다 왔다') &&
         '{시댁} 큰아버지 장례 때 {짝} 혼자 보낸 일을 {짝}은/는 아직도 서운해한다. 올해 제사에는 나도 같이 가겠다고 했다.',
       chose('와 한 말은 “불 꺼” 하나였다') &&
-        '{짝}은/는 세 달 파견을 다녀온 뒤로 집에서도 말이 없다. 돌아온 날 잘 왔다고 한마디라도 할걸 그랬다.',
+        '{짝}은/는 세 달 파견을 다녀온 뒤로 집에서도 말이 없다. 돌아온 날 잘 왔다고 한마디라도 할 걸 그랬다.',
     ].filter(Boolean)
     if (left.length) return homeLater.choose(s, 'ending/pair', left)
     if (tie === 'couple')
@@ -3275,12 +3287,26 @@ const {
     const c = schoolOf(s, id),
       metrics = endingMetrics(s),
       tie = relationshipEnding(s, metrics, id)
-    const [headline, body, place] = careerEnding(run, c, metrics)
+    const [headline, work, place] = careerEnding(run, c, metrics)
+    // 따로 살거나 말을 안 하는 부부가 아이 일을 둘이 보러 다니지는 않는다.
+    const body = !['twohomes', 'sameroof'].includes(tie)
+      ? work
+      : work
+          .replace(/\{짝\}이랑\/랑 /, '')
+          .replace('{짝}이/가 얼른 소리부터 키운다', '얼른 소리부터 키운다')
+          .replace('{짝}이/가 저것도 우리 애가 고친 거 아니냐고 한다', '저것도 우리 애가 고친 건가 싶어서 올려다본다')
     const sea = s.area === 5 && seaside[tie]
     const t = s.temper,
       [day, dayWords, daySpot] = dayOf(s, metrics, tie, c),
       letter = letterOf(s, metrics, tie)
-    const habit = cold(tie, metrics)
+    // {짝}한테만 전화하는 집도 아이가 사는 모습은 전해 들어서 안다. 내가 자취방을 치워 준다는 글을 쓰면 안 된다.
+    const hearsay = cold(tie, metrics) || tie === 'uneven'
+    const habit = tie === 'uneven'
+      ? homeLater.choose(s, 'after/far', [
+          '이런 얘기는 거의 {짝}한테 들었다. {아이}한테 물으면 잘 다닌다고만 한다.',
+          '이사한 집 주소는 택배를 부치려고 {짝}한테 물어봐서 안다. 가 본 적은 없다.',
+        ])
+      : hearsay
       ? homeLater.choose(s, 'after/far', [
           '{친구} 말로는 잘 지낸다고 한다. 더 물어보고 싶은데 {친구}이/가 난처해할까 봐 참는다.',
           '이사한 집 주소는 택배를 부치려고 물어봐서 안다. 가 본 적은 없다.',
@@ -3341,6 +3367,7 @@ const {
       first: { text: sceneOf(s, tie, sea), place: sea ? sea[2] : '' },
       ahead,
     })
+    const home = livedAs(s)
     const counts = {
       pledges: s.pledges,
       seasons: Math.round(s.history.length / 3),
@@ -3387,12 +3414,14 @@ const {
       tie,
       // 졸업할 때는 같이 살고 있던 집이면 그 뒤 일을 한 줄 먼저 알려 준다.
       scene: later.scene,
+      // 왜 이 결말이 됐나 한 줄(homelater.js). 옛 기록에는 없다.
+      why: homeLater.why(s, { tie, m: metrics, c, home, hated: disliked(s, home), pushy: pushyHome(home) }),
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.
       before: later.before,
       since: later.since,
       homePlace: later.place || endings[tie][3],
       // 졸업하고 10년. 내가 무엇을 하고 사는지, 아이와 어떤지, 초5 때 넷이 어디 있는지(paths.js)
-      ten: typeof paths !== 'undefined' ? { ...paths.tenYears(s, metrics, tie), ...(s.short && { pals: [] }), me: later.me, kid: later.kid, last: later.last } : null,
+      ten: typeof paths !== 'undefined' ? { ...paths.tenYears(s, metrics, tie, hearsay), ...(s.short && { pals: [] }), me: later.me, kid: later.kid, last: later.last } : null,
       day,
       dayWords,
       daySpot,
@@ -3401,7 +3430,8 @@ const {
         homeLater.choose(
           s,
           'ending/grown',
-          grownWords.filter(([ok]) => ok(s, metrics, headline)),
+          // 전해 듣는 집에서는 명함 첫 장을 주겠다는 말이 나오지 않는다.
+          grownWords.filter(([ok]) => ok(s, hearsay ? { ...metrics, self: Math.min(metrics.self, 44) } : metrics, headline)),
           (r) => r[1],
         )[1],
       ),
@@ -3430,7 +3460,7 @@ const {
       trait: tell(s, trait),
       echo: tell(s, habit),
       // 첫사랑이 어떻게 됐는지 한 줄(hearts.js)
-      love: ((line) => (s.short && /초[56]|중[123]|고[12]/.test(line) ? '' : line))(typeof hearts !== 'undefined' ? hearts.ending(s) || '' : ''),
+      love: ((line) => (s.short && /초[56]|중[123]|고[12]/.test(line) ? '' : line))(typeof hearts !== 'undefined' ? hearts.ending(s, hearsay) || '' : ''),
       // 초5 때 받은, 직업 칸이 빈 명함
       // 성향을 넷 넘게 알아낸 집에서 아이가 마지막에 하는 말. 멀어진 집에서는 서랍 속 편지에 들어간다.
       thanks: cold(tie, metrics) ? null : thanksOf(s),
@@ -3616,7 +3646,7 @@ const {
       (evenings.length ? eveningBar(evenings) : '') +
       (r.ten?.pals?.length ? `<section>${tenPals(r.ten)}</section>` : '') +
       (r.past ? `<section><h3>지난 얘기</h3><p>${r.past}</p></section>` : '') +
-      '<p class="fine">이 이야기에 나온 잔소리는 모두 실제입니다.<br>냉장고를 연 횟수는 세다가 그만뒀습니다.</p>' +
+      `<p class="fine">${cold(r.tie, r.metrics) ? '' : '이 이야기에 나온 잔소리는 모두 실제입니다.<br>'}냉장고를 연 횟수는 세다가 그만뒀습니다.</p>` +
       `<h2 class="end">끝</h2><section class="cookie"><h3>그리고</h3><p>${cookie}</p></section>`
     )
   }
@@ -3694,7 +3724,8 @@ const {
       line('집 보증금', m.deposit) +
       (m.lent ? line('그 가운데 할머니 돈', m.lent, 'part') : '') +
       (m.debt ? line('갚을 돈', m.debt, 'owe') : '') +
-      '</ul><p>환불과 교환은 안 돼요.</p></div>'
+      // 멀어진 집과 따로 사는 집의 영수증에는 농담을 안 적는다.
+      `</ul>${r.apart || cold(r.tie, r.metrics) ? '' : '<p>환불과 교환은 안 돼요.</p>'}</div>`
     )
   }
   const billNotes = (r) =>
@@ -3767,7 +3798,7 @@ const {
           `<div class="entry">${workShot(r)}<div><b>${r.headline}</b><p>${r.body}</p></div></div>` +
           (r.love ? `<p>${r.love}</p>` : '') +
           (r.card ? `<p>${r.card}</p>` : '') +
-          `<h3>몇 년 뒤, 우리 집</h3><p><b>${home[0]}</b></p><p>${r.scene || tell(z, home[1])}</p>` +
+          `<h3>몇 년 뒤, 우리 집</h3><p><b>${home[0]}</b></p>${whyLine(r)}<p>${r.scene || tell(z, home[1])}</p>` +
           [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') +
           (r.duo ? `<p>${r.duo}</p>` : '') +
           tenYears(r.ten) +
@@ -3933,12 +3964,14 @@ const {
       }
       before(steps.length)
       lay([...now, n])
-      if (over() <= 1) {
+      // 글은 1px 쯤 넘쳐도 표가 안 나지만 테두리가 있는 합격 카드는 밑줄이 잘린다.
+      if (over() <= (n.closest('.finStampRow') ? 0 : 1)) {
         now.push(n)
         continue
       }
-      // 문단이 길면 문장 사이에서 나눈다.
-      const rest = n.matches('p') && !n.children.length && n.textContent.match(/.+?[.?!…]+[”’)]*(?=\s|$)\s*|.+$/g)
+      // 문단이 길면 문장 사이에서 나눈다. 짧은 문단은 통째로 다음 화면에 보낸다. 나누면 뒷말만 덩그러니 남는다.
+      const brief = now.some((v) => !glued(v)) && !n.closest('.finLetter') && n.offsetHeight < body.clientHeight * 0.45
+      const rest = !brief && n.matches('p') && !n.children.length && recall.sentences(n.textContent).map((t) => t + ' ')
       if (rest?.length > 1) {
         const more = n.cloneNode()
         let k = rest.length - 1
@@ -4139,7 +4172,7 @@ const {
   const awardLead = (r, far) =>
     far
       ? '식탁에 종이 ' + ['', '한', '두', '세'][r.awards.length] + ' 장이 엎어져 있었다. 맨 위에 {아이}이/가 쓴 포스트잇이 붙어 있었다.'
-      : innerWidth <= 810 && innerHeight <= 740
+      : innerWidth <= 810
         ? '저녁에 {아이}이/가 리모컨을 마이크처럼 들고 시상식을 열었다. “수상자는 앞으로 나와 주세요.”'
         : '{아이}이/가 리모컨을 마이크처럼 들었다. “지금부터 시상식을 시작하겠습니다. 수상자는 앞으로 나와 주세요.” ' +
           '쑥스러워서 가만히 있었더니 빨리 나오라고 했다.'
@@ -4195,7 +4228,9 @@ const {
               `<span>${
                 far
                   ? open
-                    ? '다음 장도 뒤집기'
+                    ? short && left > 1
+                      ? '나머지 뒤집기'
+                      : '다음 장도 뒤집기'
                     : '한 장 뒤집어 보기'
                   : open
                     ? short && left > 1
@@ -4279,6 +4314,7 @@ const {
   }
   // 몇 년 뒤 우리 집 그림의 달. 결말 글이 설날이면 겨울이고, 나머지는 봄이다.
   const homeTurn = (tie) => endings[tie]?.[6] || 109
+  const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
   // 졸업하고 10년 뒤의 글. 옛 기록에는 없다.
   const tenYears = (ten) =>
     ten ? `<h3 class="finTen">졸업하고 10년</h3><p>${ten.me}</p><p>${[ten.kid, innerWidth > 810 && ten.body].filter(Boolean).join(' ')}</p>${ten.last ? `<p>${ten.last}</p>` : ''}` : ''
@@ -4307,7 +4343,9 @@ const {
       r.call[1],
       '몇 년 뒤',
       // 휴대폰에서는 누르는 횟수가 늘지 않게 부부 얘기와 문틀은 앨범에서 본다.
-      header('몇 년 뒤　/　우리 집', home[0]) + `<p>${r.scene}</p>` + [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') + (r.before || (r.ten && innerWidth <= 810) ? '' : `<p>${r.duo}</p>`) + tenYears(r.ten),
+      header('몇 년 뒤　/　우리 집', home[0]) + whyLine(r) + `<p>${r.scene}</p>` + [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') + (r.before || (r.ten && innerWidth <= 810) ? '' : `<p>${r.duo}</p>`) +
+        // 10년 뒤는 새 화면에서 연다. 앞 글에 붙이면 문단 가운데서 잘려 넘어간다.
+        (r.ten ? cut : '') + tenYears(r.ten),
       '편지 읽기',
       {
         side: grownBy(r.heights) && !(r.ten && innerWidth <= 810) ? doorCard(z, r.heights, innerWidth <= 810) : '',
@@ -4390,8 +4428,7 @@ const {
   endingBook.because = becauseList
   function becausePart(r, z) {
     if (!r.because?.length) return ''
-    const next = preview ? '' : heir.kindOf(r),
-      bridge = { second: '동생은 성격이 많이 다른 아이예요. 똑같이 해도 다르게 자라요.', next: '이 아이가 부모가 되면, 그 집에는 또 다른 아이가 태어나요.' }[next] || ''
+    const bridge = preview ? '' : '다음에 키울 아이는 성격이 많이 달라요. 똑같이 해도 다르게 자라요.'
     const who = calledName(z.name)
     return `<h3>${who + particle(who, '이라서/라서')} 그랬던 일</h3>${becauseList(r)}${bridge ? `<p class="small">${bridge}</p>` : ''}${cut}`
   }
@@ -4467,7 +4504,7 @@ const {
       {
         bare: true,
         side: beside ? `<div class="finPair">${print}${hung}</div>` : wide ? print : '',
-        go: onward ? () => relay.open(r) : home0,
+        go: onward ? () => relay.next(r) : home0,
         leave: onward && '첫 화면',
         tail:
           // 넓은 화면은 한 장이 이미 꽉 차서 안 온 일은 단추 뒤에 둔다.

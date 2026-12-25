@@ -122,29 +122,7 @@ const share = (() => {
       g.fillText(word, 0, 4)
       g.restore()
     }
-    // 아이가 준 상장. 금테를 두르고 도장을 찍는다.
-    const diploma = (name, x, y, w, h) => {
-      g.save()
-      g.translate(x + w / 2, y + h / 2)
-      g.rotate(-0.035)
-      g.translate(-w / 2, -h / 2)
-      g.shadowColor = 'rgba(56, 30, 50, .3)'
-      g.shadowBlur = 12
-      g.shadowOffsetY = 5
-      box(0, 0, w, h, '#fffcee')
-      g.shadowColor = 'transparent'
-      g.strokeStyle = '#b98a3f'
-      g.lineWidth = 5
-      g.strokeRect(2.5, 2.5, w - 5, h - 5)
-      g.lineWidth = 2
-      g.strokeRect(11, 11, w - 22, h - 22)
-      write('아이가 준 상장', w / 2, 25, { size: 24, color: '#7c6033', align: 'center' })
-      font(30, true)
-      const rows = lines(name, w - 50, 2)
-      write(name, w / 2, rows.length > 1 ? 56 : 72, { size: 30, bold: true, color: '#6d3b2c', width: w - 50, most: 2, gap: 1.22, align: 'center' })
-      g.restore()
-    }
-    return { font, lines, write, box, chip, picture, snapshot, stampMark, diploma }
+    return { font, lines, write, box, chip, picture, snapshot, stampMark }
   }
   const canvasOf = (h = H) => {
     const c = document.createElement('canvas')
@@ -224,13 +202,13 @@ const share = (() => {
     k.box(0, 540, W, 8, '#23243f')
     // 이번 주의 집은 판이 바뀌면 다른 집이 되니 게임 판 번호를 같이 적는다. 둘이 같아야 견줄 수 있다.
     const weekly = r.origin?.weekly
-    pill(g, k, weekly ? `${weekly.n}주째 집${weekly.version ? ` (${weekly.version} 버전)` : ''}` : bare ? `우리 집 ${r.short ? '고3 한 해' : '8년'}` : tell(z, `{아이}네 ${r.short ? '고3 한 해' : '8년'}`), 32, 30)
+    // 처음 보는 사람이 진짜 우리 집 일로 읽지 않게, 게임에서 나온 결과라고 맨 위에 적는다.
+    pill(g, k, '게임 결과: ' + (weekly ? `${weekly.n}주째 집${weekly.version ? ` (${weekly.version} 버전)` : ''}` : bare ? `우리 집 ${r.short ? '고3 한 해' : '8년'}` : tell(z, `{아이}네 ${r.short ? '고3 한 해' : '8년'}`)), 32, 30)
 
     // 졸업식 그림 가운데의 뒷모습은 여학생이다. 아들이면 강당에 셋을 세운다(결말 첫 장과 같다).
     const grad = last && (await drawn(z, { place: last.place === 'graduation' && !z.family.girl ? 'hall' : last.place, who: last.who || 'family', face: last.face || (far ? 'quiet' : 'cheer'), turn: last.turn }))
     const side = grad ? 590 : W - 260
     if (grad) k.snapshot(grad, 668, 424, 364, 362, 4.5, hide(last.title))
-    k.stampMark(stopWord(r), grad ? 652 : W - 150, grad ? 772 : 650, stopWord(r) === '합격' ? rose : pine)
 
     // 결말 이름과 한 줄
     let y = 582
@@ -240,16 +218,21 @@ const share = (() => {
     y = k.write(row[0], 48, y + 40, { size, bold: true, width: side, most: 2, gap: 1.24 }) + 12
     k.write(row[2], 48, y, { size: 29, face: plain, color: dim, width: grad ? 540 : side, most: 3, gap: 1.42 })
 
-    // 간 길과 별명, 그 옆에 상장 하나
+    // 아이가 부르는 나. 받은 사람이 제일 먼저 웃는 줄이라 한 줄에 들어가는 가장 큰 글씨로 쓴다. 간 길은 그 밑에 작게 둔다.
     const alias = hide(r.style?.alias || ''),
-      award = r.awards?.[0]?.name || '',
-      room = award ? 590 : W - 136
-    y = 834
-    k.chip(40, y, W - 80, 158, '#ffe9bd', 8)
-    k.write(hide(r.title || ''), 68, y + 20, { size: 38, bold: true, color: pine, width: room, most: 1 })
-    if (r.headline) k.write(`몇 년 뒤: ${hide(r.headline)}`, 68, y + 70, { size: 28, face: plain, color: ink, width: room, most: 1 })
-    if (alias) k.write(`아이가 부르는 나: “${alias}”`, 68, y + 112, { size: 28, face: plain, color: ink, width: room, most: 1 })
-    if (award) k.diploma(award, 690, y - 10, 316, 148)
+      full = W - 136,
+      way = [hide(r.title || ''), r.headline && `몇 년 뒤 ${hide(r.headline)}`].filter(Boolean).join(', ')
+    y = 812
+    k.chip(40, y, W - 80, 182, '#ffe9bd', 8)
+    if (alias) {
+      k.write('아이가 부르는 나', 68, y + 17, { size: 26, color: dim })
+      const big = [66, 60, 54, 48, 42].find((n) => (k.font(n, true), k.lines(`“${alias}”`, full).length < 2)) || 42
+      k.write(`“${alias}”`, 68, y + 52 + (66 - big) / 2, { size: big, bold: true, color: rose, width: full, most: 1 })
+    }
+    k.write(way, 68, y + (alias ? 136 : 62), { size: alias ? 27 : 34, bold: true, color: pine, width: full, most: 1 })
+
+    // 도장은 별명 띠를 다 그린 뒤에 찍는다. 먼저 찍으면 띠에 가려 반이 잘린다.
+    k.stampMark(stopWord(r), grad ? 652 : W - 150, grad ? 758 : 650, stopWord(r) === '합격' ? rose : pine)
 
     // 큰일 셋
     if (moments) {
@@ -274,7 +257,7 @@ const share = (() => {
 
   // ── 큰일 하나 ──
   async function drawDay(row, bare) {
-    const z = { ...recordFamily({ origin: { name: row.child, seed: row.seed, area: row.area, family: row.family } }), turn: row.turn },
+    const z = { ...recordFamily({ origin: { name: row.child, seed: row.seed, area: row.area, family: row.family, elder: row.elder } }), turn: row.turn },
       hide = (t) => (bare ? hideName(t, row.child) : t)
     await fonts()
     const c = canvasOf(),

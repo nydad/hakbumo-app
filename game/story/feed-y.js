@@ -10,6 +10,11 @@ const linesY = (() => {
     split = (s) => my(s).tie === 'twohomes',
     both = (s) => !split(s),
     sib = (s) => !!my(s).sib,
+    // 앞 회차에서도 재수를 한 집. 재수한 해까지 치면 아홉 살 터울이다(heir.js 의 gap).
+    retook = (s) => my(s).gap === 9,
+    // 두 번째 수능을 보기 전. 기숙 학원에 간 아이하고는 집에서 얘기하지 않는다.
+    again = (s) => !s.sat,
+    againHome = (s) => !s.sat && s.repeatMode !== 3,
     here = (s) => !grewElsewhere(s) && s.area !== 5
   const rows = [
     // 나를 키운 분은 지금도 그대로시다
@@ -43,7 +48,7 @@ const linesY = (() => {
         묻기: '{아이}한테 오늘 어땠냐고 물었더니 “{나}, 지금 다섯 번째 물어봤어.” 한다. 내가 {내부모}한테 자주 하던 말이다.',
         정보: '{아이} 학원을 비교하느라 식탁에 종이를 가득 펴 놨다. {내부모} 식탁도 늘 이랬다. {아이}은/는 과자만 집어 갔다.',
         맡기기: '{아이}이/가 뭘 입을지 묻길래 알아서 입으라고 했다. 나는 그 말을 듣고 한겨울에 반바지로 나간 적이 있다. 잠바를 챙겨 줬다.',
-      }, '{아이}한테 잔소리를 하다가 중간에 멈췄다. {내부모}이/가 나한테 하던 말을 한 글자도 안 틀리고 똑같이 하고 있었다.') },
+      }, '{아이}한테 잔소리를 하다가 중간에 멈췄다. {내부모}이/가 나한테 하시던 말을 한 글자도 안 틀리고 똑같이 하고 있었다.') },
     // 손주한테는 다르시다
     { act: 'weekend', place: 'grandma', who: 'elder', face: 'giggle', run: 'talk', emote: '♥',
       t: byStyle({
@@ -75,7 +80,7 @@ const linesY = (() => {
     { act: 'grandma', if: both, place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀',
       t: '{동네어른}하고 {다른어른}이/가 텔레비전 소리 때문에 또 다투셨다. 번갈아 나한테 전화해서 이르신다. {아이}이/가 “애들 같아” 하고 웃었다.' },
     { act: 'grandma', if: split, place: 'kitchen', who: 'me', face: 'home', run: 'rest', emote: '♪',
-      t: '우리 {내부모}하고 {다른어른}은/는 따로 사신다. 생신이 일주일 차이라 케이크를 두 번 산다. {아이}은/는 두 번 먹으니 신났다.' },
+      t: '우리 엄마하고 아빠는 따로 사신다. 생신이 일주일 차이라 케이크를 두 번 산다. {아이}은/는 두 번 먹으니 신났다.' },
     { act: 'grandma', st: [1, 2], place: 'grandma', who: 'elder', face: 'giggle', run: 'cheer', emote: '♪',
       t: '{아이}이/가 {동네어른} 댁 옷장에서 내 고등학교 교복을 찾아 입고 나왔다. {집어른}이/가 사진을 찍자며 나까지 옆에 세우셨다.' },
     { act: 'grandma', st: [0, 1], place: 'grandma', who: 'elder', face: 'proud', run: 'talk', emote: '반짝',
@@ -85,13 +90,13 @@ const linesY = (() => {
 
     // 집에서
     { act: 'morning', st: [0, 1, 2], months: [11, 12, 1, 2], place: 'room', who: 'me', face: 'sleepy', run: 'sleep', emote: 'zzz',
-      t: '“해가 중천이다!” 하고 {아이}을/를 깨웠다. {내부모}이/가 나를 깨우던 말이다. {아이}이/가 창문을 보더니 “아직 깜깜한데?” 했다.' },
+      t: '“해가 중천이다!” 하고 {아이}을/를 깨웠다. {내부모}이/가 나를 깨우시던 말이다. {아이}이/가 창문을 보더니 “아직 깜깜한데?” 했다.' },
     { act: 'morning', lean: '-order', st: [0, 1], place: 'door', who: 'child', face: 'uneasy', run: 'walk', emote: '땀',
       t: '{아이}이/가 아침마다 양말 한 짝을 못 찾는다. {동네어른}께 말씀드렸더니 나도 그랬다며 똑같은 양말을 열 켤레 보내셨다.' },
     { act: 'sleep', st: [0, 1, 2], place: 'room', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night',
       t: '{아이}이/가 이불을 다 걷어차고 잔다. {내부모}한테 ‘나도 이불 찼어?’ 하고 문자를 보냈더니 ‘지금도 찰걸’ 하고 답이 왔다.' },
     { act: 'sleep', st: [1, 2], place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night',
-      t: '{아이}이/가 안 들어와서 식탁에 앉아 기다렸다. 내가 늦던 날 {내부모}은/는 늘 안 자고 있었으면서 자다 깬 척을 하셨다.' },
+      t: '{아이}이/가 안 들어와서 식탁에 앉아 기다렸다. 내가 늦던 날 {내부모}은/는 늘 안 주무셨으면서 자다 깬 척을 하셨다.' },
     { act: 'rest', st: [0, 1, 2], if: near, place: 'living', who: 'elder', face: 'home', run: 'rest', emote: '♪',
       t: '{아이}한테 누워서 과자 먹지 말라고 하려는데, {동네어른}이/가 그 옆에 똑같이 누워서 드시고 계셨다. 청소기를 가져왔다.' },
     { act: 'family', st: [0, 1, 2], if: near, place: 'places:4', who: 'elder', face: 'shy', run: 'walk', emote: '돈',
@@ -121,7 +126,7 @@ const linesY = (() => {
     { act: 'academy', st: [0, 1, 2], if: here, place: 'street', who: 'me', face: 'home', run: 'walk', emote: '♪',
       t: '{아이}이/가 다니는 학원은 옛날에 내가 다니던 그 건물이다. 간판은 여러 번 바뀌었는데 2층 화장실 문은 아직도 안 잠긴다.' },
     { act: 'ride-me', st: [1, 2], place: 'carBack', who: 'child', face: 'sleepy', run: 'doze', emote: 'zzz', light: 'night',
-      t: '{아이}이/가 차에서 자길래 동네를 한 바퀴 더 돌았다. {내부모}이/가 밤마다 길을 잘못 들었다고 하던 게 이거였다.' },
+      t: '{아이}이/가 차에서 자길래 동네를 한 바퀴 더 돌았다. {내부모}이/가 밤마다 길을 잘못 들었다고 하시던 게 이거였다.' },
     { act: 'exam', st: [1, 2], when: -1, place: 'kitchen', who: 'me', face: 'home', run: 'rest', emote: '♪',
       t: '{아이} 시험 전날이라고 {동네어른}이/가 찹쌀떡을 보내셨다. 내 시험 때도 이 떡이었다. {아이}은/는 하나 먹고 나는 네 개를 먹었다.' },
     { act: 'exam', st: [1, 2], when: 0, place: 'living', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...',
@@ -156,13 +161,13 @@ const linesY = (() => {
       t: '{아이}이/가 내 고등학교 졸업 앨범을 보다가 {나}은/는 왜 사진마다 졸려 보이냐고 묻는다. 고3이라 그랬다니까 앨범을 덮었다.' },
 
     // 멀어진 집
-    { act: 'me', if: far, place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', light: 'night',
+    { act: 'me', if: far, known: 1, place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', light: 'night',
       t: '{동네어른}한테서 ‘감기 조심해라’ 하고 문자가 왔다. 길게 썼다가 지우고 ‘네’만 보냈다. {아이}한테 ‘ㅇㅇ’을 받고 서운해하던 게 어제다.' },
-    { act: 'me', if: far, place: 'chat', who: 'meOnly', face: 'home', run: 'phone', emote: '♥',
+    { act: 'me', if: far, known: 1, place: 'chat', who: 'meOnly', face: 'home', run: 'phone', emote: '♥',
       t: '{아이} 사진을 {내부모}한테 보냈다. 바로 읽으셨는데 답이 없다. 저녁에 보니 {내부모} 프로필 사진이 그 사진으로 바뀌어 있었다.' },
-    { act: 'weekend', if: far, place: 'living', who: 'me', face: 'quiet', run: 'phone', emote: '...',
+    { act: 'weekend', if: far, known: 1, place: 'living', who: 'me', face: 'quiet', run: 'phone', emote: '...',
       t: '명절도 아닌데 {동네어른}께 전화를 드렸다. 2분을 통화했다. 끊고 나니 {아이}이/가 {나}은/는 왜 회사 전화 받듯이 하냐고 묻는다.' },
-    { act: 'grandma', if: (s) => far(s) && on(s, 'yWent'), place: 'living', who: 'me', face: 'home', run: 'phone', emote: '...',
+    { act: 'grandma', known: 1, if: (s) => far(s) && on(s, 'yWent'), place: 'living', who: 'me', face: 'home', run: 'phone', emote: '...',
       t: '{아이}이/가 {동네어른}하고 영상 통화를 한다. 나는 화면에 안 나오게 앉아 있었다. {집어른}이/가 “네 {나}도 거기 있지?” 하셨다.' },
 
     // 같이 자란 형제
@@ -180,7 +185,37 @@ const linesY = (() => {
       t: '내 공책 끝에 {아이} 글씨로 ‘양말 이제 안 뒤집음’이라고 쓰여 있다. 언제 읽었는지 모르겠다. 오늘 빨래에도 뒤집힌 양말이 나왔다.' },
     { act: 'weekend', if: (s) => on(s, 'yAsk'), place: 'dinner', who: 'me', face: 'home', run: 'talk', emote: '땀',
       t: '{아이}한테 미안했던 일을 하나 말해 줬다. 유치원 재롱 잔치에 늦어서 노래를 못 들은 일이다. {아이}은/는 그건 잊었다며 다른 일을 세 개 말했다.' },
+
+    // 앞 회차의 결말에서 하던 일. 지금은 회사에 다닌다(base.js 의 hadJob).
+    { late: 1, act: 'school', st: [0], if: hadJob, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '?',
+      t: '부모님 직업을 적는 숙제에 {아이}이/가 줄을 두 개 그었다. 하나는 회사원이고 하나는 ‘{첫일}’이다. 위에 있는 게 더 멋있단다. 위가 옛날 거다.' },
+    { late: 1, act: 'me', st: [1, 2], if: hadJob, place: 'living', who: 'meOnly', face: 'home', run: 'phone', emote: '...',
+      t: '전에 같이 일하던 사람한테서 안부 문자가 왔다. 아직 그 일을 한다고 한다. 재미있냐고 썼다가 지우고 건강하냐고 보냈다.' },
+    { late: 1, act: 'family', st: [2], if: hadJob, place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', emote: '?',
+      t: '{아이}이/가 {나}은/는 전에 하던 일을 왜 그만뒀냐고 물었다. 너 낳고 그랬다는 말은 빼고 회사가 가까워서 옮겼다고 했다. {아이}은/는 다 아는 얼굴이다.' },
+
+    // 우리 아이가 재수하는 해
+    { late: 1, act: 'grandma', st: [3], if: (s) => again(s) && retook(s), place: 'living', who: 'meOnly', face: 'giggle', run: 'phone', emote: '땀',
+      t: '{동네어른}이/가 전화해서 {아이}한테 잔소리하지 말라고 하신다. 나 재수할 때 하루에 세 번은 참으셨단다. 내 기억에는 세 번 빼고 다 하셨다.' },
+    { late: 1, act: 'family', st: [3], if: (s) => againHome(s) && retook(s), place: 'kitchenNight', who: 'me', face: 'quiet', run: 'talk', emote: '...',
+      t: '{아이}이/가 {나}은/는 재수할 때 언제가 제일 싫었냐고 물었다. 점심을 혼자 먹던 날들이라고 했다. {아이}은/는 자기만 그런 줄 알았다고 한다.' },
+    { late: 1, act: 'me', st: [3], if: (s) => again(s) && retook(s), place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...',
+      t: '{아이} 책상에 ‘올해가 끝’이라고 적힌 쪽지가 붙어 있다. 나도 재수할 때 벽에 똑같은 말을 써 붙였다. 못 본 척하고 문을 닫았다.' },
+    { late: 1, act: 'grandma', st: [3], if: (s) => againHome(s) && !retook(s), place: 'living', who: 'meOnly', face: 'home', run: 'phone', emote: '땀',
+      t: '재수하는 애한테 뭘 해 줘야 하냐고 {내부모}한테 여쭤봤다. “밥은 먹니? 잠은 자니? 그럼 됐다.” 그러고 끊으셨다. 저녁에 {아이}한테 두 개 다 물어봤다.' },
+    { late: 1, act: 'family', st: [3], if: (s) => againHome(s) && !my(s).college, place: 'living', who: 'me', face: 'home', run: 'talk', emote: '?',
+      t: '{아이}이/가 {나}은/는 대학에 안 갔으면서 재수를 왜 안 말렸냐고 묻는다. 나는 안 가기로 한 거고 너는 가고 싶어 하니까 그랬다고 했다. {아이}은/는 그렇네 하고 들어갔다.' },
+    { late: 1, act: 'me', st: [3], if: again, place: 'chat', who: 'meOnly', face: 'home', run: 'phone', emote: '♥',
+      t: '{동네어른}이/가 {아이} 갖다주라며 장조림을 두 통 보내셨다. 한 통에는 내 이름이 적혀 있다. 재수생 {나}도 먹어야 한다고 하신다.' },
+
+    // 멀어진 집에서 두 분이 다시 오가기 전
+    { late: 1, act: 'grandma', st: [0, 1], if: (s) => far(s) && !on(s, 'separate'), known: 1, place: 'door', who: 'me', face: 'quiet', run: 'walk', emote: '...',
+      t: '할머니 댁에 가자고 했더니 {아이}이/가 어느 할머니냐고 물었다. {짝}네라고 하니까 알았다며 신발을 신었다. 우리 부모님 얘기는 더 안 물어본다.' },
+    { late: 1, act: 'me', if: far, known: 1, place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...',
+      t: '{아이} 밥을 넘치게 푸다가 멈췄다. {내부모}이/가 늘 이렇게 푸셨다. 전화를 해 볼까 하다가 설거지부터 했다. 설거지가 끝나니 열 시가 넘었다.' },
   ]
+  // 멀어진 집에서는 전화하고 반찬이 오가는 줄을 두 분이 다시 오가기 시작한 뒤(stories-y.js 의 y-far2)에 내보낸다. 멀어진 집에만 나오는 줄은 알고 쓴 줄이다.
+  const inTouch = /\{(동네어른|집어른|다른어른)\}|\{내부모\}한테 (전화|문자|여쭤|‘)/
   // 방식마다 한 줄, 할머니와 할아버지마다 한 줄로 펼친다. 흐르는 줄의 글과 배역은 글자여야 한다.
   const pair = { elder: ['grandma', 'grandpa'], elderMe: ['grandmaMe', 'grandpaMe'] },
     also = (r, test) => ({ ...r, if: (s) => (!r.if || r.if(s)) && test(s) })
@@ -194,6 +229,9 @@ const linesY = (() => {
       pair[r.who] ? [also({ ...r, who: pair[r.who][0] }, raisedByMom), also({ ...r, who: pair[r.who][1] }, (s) => !raisedByMom(s))] : [r],
     )
     // own 은 이 집에서만 나오는 줄이 먼저 뽑히게 하는 몫이다(feed-n.js 와 같다).
-    .map((r) => ({ ...r, own: 0.3, if: (s) => nextKid(s) && (!r.if || r.if(s)) }))
+    .map((r) => {
+      const wait = !r.known && inTouch.test(r.t)
+      return { ...r, own: 0.3, if: (s) => nextKid(s) && (!r.if || r.if(s)) && !(wait && far(s) && s.seen['y-far2'] == null) }
+    })
 })()
-feedLines.push(...linesY)
+feedLines.push(...linesY.filter((r) => !r.late))

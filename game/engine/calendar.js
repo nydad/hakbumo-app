@@ -1340,6 +1340,14 @@ function hideMood(s, p, raw) {
     chips = p.chips.filter((c) => !gone(c))
   return { ...p, chips, hidden: { key: '신뢰', chips: p.chips.filter(gone), say: tell(s, '{아이}이/가 어떻게 받아들일지 아직 몰라요') } }
 }
+// 아이 성격을 모르는 보기는 어느 쪽이든 똑같이 움직이는 것만, 덜 움직이는 만큼 화면에 적는다(flow.js 의 sureChips). 자동 부모는 chips 를 보고 어림한다.
+const eitherChips = (s, p) => {
+  const other = effectChips(s, p.miss.fx ?? p.fx)
+  return effectChips(s, p.fx).flatMap((c) => {
+    const o = other.find((x) => x.key === c.key && x.n * c.n > 0)
+    return o ? [Math.abs(o.n) < Math.abs(c.n) ? o : c] : []
+  })
+}
 function openStory(s, item) {
   const e = storyOf(item.id)
   if (!e) return null
@@ -1356,7 +1364,8 @@ function openStory(s, item) {
     known = !!s.affair?.known || clear,
     veil = veiled(s, e, list)
   const picks = list
-    .map((raw) => [raw, known || (raw.miss && s.known[raw.mark]) ? pickNow(s, e, raw) : raw])
+    // 아이 성격에 갈리는 보기는 속사정을 다 알아도 그 성격을 알기 전에는 앞일을 안 보여 준다.
+    .map((raw) => [raw, (raw.miss ? s.known[raw.mark] : known) ? pickNow(s, e, raw) : raw])
     .map(([raw, p], i) => ({
       i,
       // 속사정에 따라 결과가 갈리는데 아직 그 사정을 모르는 보기. kid 는 아이 성격에 따라 갈리는 보기다.
@@ -1366,6 +1375,7 @@ function openStory(s, item) {
       say: tell(s, p.say),
       mark: p.mark,
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
+      ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5) } : {}),
       why: pickReason(s, p),
       risk: riskOf(s, p) > 0.02 && lossOf(s, p.risk, p.fx),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
@@ -1386,7 +1396,7 @@ function openStory(s, item) {
       // 큰일이 될 이야기에서는 이름을 밝히지 않고 커질 일인지만 알려 준다.
       heat: s.affair || affairByOpen(e.id) ? p.heat || 0 : 0,
       // 까닭을 알기 전에는 커질지 잦아들지를 화면에도, 자동 부모에게도 안 알려 준다. 도와주는 곳에 알리는 보기만은 처음부터 표시한다.
-      heatShown: known && form !== 'clock',
+      heatShown: known && form !== 'clock' && !(p.miss && !s.known[p.mark]),
       form: raw === e.pick[i] ? bigForms.pickSays(s, e.id, i) : null,
       safe: (!known || clear) && raw === e.pick[i] && !!safePicks[e.id]?.includes(i),
       like: (childCares(s, e, p) && s.known[p.mark]) || 0,

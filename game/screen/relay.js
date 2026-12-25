@@ -1,7 +1,9 @@
 'use strict'
 // 결말에서 다음 회차로 넘어가는 장면. 졸업 사진을 뒤집으면 사진을 찍은 아이가 있다.
+//   relay.next(r)            졸업한 다음에 고르는 자리. 새로운 집에서 시작하거나 이 집 이야기를 잇는다
 //   relay.open(r, 어디부터)  졸업 기록 r 을 잇는다. 'name' 이면 이미 본 장면은 건너뛰고 이름부터 짓는다
-//   relay.card()             첫 화면에 놓을 단추. 이어 갈 집이 없으면 빈 글
+//   relay.card()             첫 화면에 놓을, 이 집을 잇는 단추. 이어 갈 집이 없으면 빈 글
+//   relay.waiting()          이름까지 지어 놓고 나중에 하겠다고 한 집이 있나
 //   relay.deed(r)            졸업 앨범 한 권에 놓을 단추, relay.label(r) 결말 마지막 장의 단추에 쓸 말
 //   relay.tale(z, 짧게)      이어받은 집의 초5 첫날. start.js 의 prologue 가 읽는다
 //   relay.opening(z)         두 번째 집부터 첫 주에 나오는 한 줄. 처음 하는 사람의 안내 자리다(flow.js)
@@ -9,7 +11,13 @@
 const relayKey = 'hakbumo-heir'
 const relay = (() => {
   // 적어 두는 것: 이 장면을 본 적이 있나(second, next), 나중에 하겠다고 한 기록과 지어 둔 이름
-  const memo = () => read(relayKey, {}) || {},
+  // 기록에 번호가 없던 때에 지어 둔 이름은 번호 없는 기록이 하나뿐일 때만 그 집의 것으로 본다.
+  const memo = () => {
+      const m = read(relayKey, {}) || {},
+        olds = m.name && !m.runId ? read(archiveKey, []).filter((o) => !o.runId && heir.kindOf(o)) : []
+      if (olds.length === 1) put(relayKey, { ...m, runId: heir.idOf(olds[0]) })
+      return olds.length === 1 ? { ...m, runId: heir.idOf(olds[0]) } : m
+    },
     keep = (v) => put(relayKey, { ...memo(), ...v })
   const childOf = (r) => recordFamily(r)
   const say = (r, text) => tell(childOf(r), text)
@@ -55,6 +63,30 @@ const relay = (() => {
     return el
   }
   const put1 = (box, shot) => shot.then((c) => box.isConnected && box.replaceChildren(c)).catch(() => {})
+
+  // ── 다음 회차 ──
+  // 새로운 집이 먼저다. 이 집을 잇는 것은 손주까지고, 그다음에는 늘 새로운 집이다.
+  function next(r) {
+    const kind = heir.kindOf(r),
+      e = r.origin.elder,
+      // 넷째까지 이어지던 때의 집은 가계도에 있는 이름을 다 적는다.
+      told = kind ? [] : vowCard.kin(r),
+      line = kind || told.length > 3 ? told : [e.sib?.name || e.own, e.name, childOf(r).name].filter(Boolean),
+      fresh = btn(`<b>새로운 집에서 시작하기</b><small>성격이 다른 아이를 키워요</small>`, () => startKit.fresh(r), 'st-go rl-way'),
+      on = {
+        '': () => btn('<b>가계도 보기</b><small>키운 아이들이 한 장에 있어요</small>', () => familyTree(r), 'st-go rl-way rl-stay'),
+        second: () => btn(`<b>이 집 이야기 이어 가기</b><small>${known(r) ? say(r, '{아이} 동생을 키워요') : '그런데 이 사진, 누가 찍어 줬을까?'}</small>`, () => resume(r), 'st-go rl-way rl-stay'),
+        next: () => btn(`<b>이 집 이야기 이어 가기</b><small>${say(r, '{아이}이/가 커서 부모가 돼요')}</small>`, () => resume(r), 'st-go rl-way rl-stay'),
+      }[kind]
+    const el = sheet(
+      'rl-next',
+      `<div class="rl-pic"><div class="rl-face"><i></i><p>${say(r, '{아이} 졸업식 날')}</p></div></div>
+      <div class="rl-form"><h1>${kind ? `${roundNo()}회차는 어느 집에서 할까요?` : '이 집 이야기는 여기까지예요'}</h1>
+        ${kind ? '' : `<p>${moments.plain(line.join(', '))}.<br>${told.length === 3 && vowCard.whole(r) ? '졸업식을 세 번 치렀어요.' : '모두 졸업했어요.'}</p>`}
+        <div class="rl-ways">${fresh}${on()}</div></div>`,
+    )
+    put1(el.querySelector('.rl-face i'), gradShot(r))
+  }
 
   // 한 번 누르면 글이 하나 넘어간다. turn 이 있는 줄에서 사진이 뒤집힌다.
   function open(r, from = '') {
@@ -128,14 +160,14 @@ const relay = (() => {
   // ── 이름 ──
   const girlOf = (r) => {
     const m = memo()
-    return m.runId === r.runId && m.girl != null ? +m.girl : +(randomAt(r.origin.seed, 'heir/girl') > 0.5)
+    return m.runId === heir.idOf(r) && m.girl != null ? +m.girl : +(randomAt(r.origin.seed, 'heir/girl') > 0.5)
   }
   const roundNo = () => roundOf(null)
   function naming(r) {
     const e = heirOf(r),
       young = e.kind === 'second',
       m = memo(),
-      mine = m.runId === r.runId ? m : {}
+      mine = m.runId === heir.idOf(r) ? m : {}
     let girl = girlOf(r),
       dice = 0
     const ask = young ? '둘째 이름을 지어 주세요' : say(r, `이번에는 {아이}이/가 ${e.girl ? '엄마' : '아빠'}예요. 아이 이름을 지어 주세요`)
@@ -147,7 +179,7 @@ const relay = (() => {
           <button type="button" class="rl-dice">다른 이름</button></div>
         <div class="st-pair" role="group" aria-label="아이는"><i>아이는</i><button type="button" data-girl="1">딸</button><button type="button" data-girl="0">아들</button></div>
         ${btn(`<b>자식농사 ${roundNo()}회차 시작하기</b>`, () => go(), 'st-go st-next')}
-        <div class="rl-row">${btn('나중에 할게요', () => wait(), 'rl-soft')}${btn('다른 집에서 처음부터', () => startKit.fresh(), 'rl-soft')}</div></div>`,
+        <div class="rl-row">${btn('나중에 할게요', () => wait(), 'rl-soft')}${btn('새로운 집에서 시작', () => startKit.fresh(r), 'rl-soft')}</div></div>`,
     )
     const input = el.querySelector('input'),
       box = el.querySelector('.rl-face i')
@@ -159,7 +191,7 @@ const relay = (() => {
       put1(box, kidShot(girl, young ? 'gate' : 'door', young ? 2 : 0))
     }
     const wait = () => {
-      keep({ runId: r.runId, ...chosen() })
+      keep({ runId: heir.idOf(r), ...chosen() })
       home(true)
     }
     const go = () => {
@@ -170,7 +202,7 @@ const relay = (() => {
         el.querySelector('h1').textContent = `${calledName(c.name)}${particle(calledName(c.name), '은/는')} ${c.name === (young ? e.own : e.name) ? '부모 이름이에요' : '벌써 우리 집에 있어요'}. 다른 이름으로 지어 주세요`
         return
       }
-      keep({ runId: r.runId, ...c })
+      keep({ runId: heir.idOf(r), ...c })
       ledger(r, c)
     }
     if (mine.name) input.value = mine.name
@@ -205,7 +237,7 @@ const relay = (() => {
     if (e.kind === 'next')
       return [
         ['사는 곳', ...place],
-        [t('{나}가 하는 일'), e.job, ''],
+        hadJob(z) ? [t('{나}가 전에 하던 일'), e.job, t('{아이}이/가 태어난 뒤로는 회사에 다닌다')] : [t('{나}가 하는 일'), e.job, ''],
         ['통장', won(z.현금), ''],
         [e.mom ? '할머니' : '할아버지', `${towns[e.area][0]}에 사신다`, e.far ? '명절에만 뵙는다' : '전화를 자주 하신다'],
       ]
@@ -254,29 +286,32 @@ const relay = (() => {
       m = memo(),
       // 이름을 지어 둔 집이라도 이미 이어서 졸업까지 시켰으면 또 권하지 않는다. 그 아이의 졸업 기록이 다음 차례다.
       done = new Set(books.map((r) => r.origin?.elder?.runId))
-    return books.find((r) => r.runId === m.runId && m.name && !done.has(r.runId) && heir.kindOf(r)) || (heir.kindOf(books[0]) ? books[0] : null)
+    return books.find((r) => m.name && heir.kindOf(r) && heir.idOf(r) === m.runId && !done.has(m.runId)) || (heir.kindOf(books[0]) ? books[0] : null)
   }
   // 장면을 본 적이 있으면 바로 이름부터 짓는다.
   const known = (r) => !!memo()[heir.kindOf(r)]
   const resume = (r) => open(r, known(r) ? 'name' : '')
   // 결말 마지막 장의 단추
-  const label = (r) => (!heir.kindOf(r) ? '' : known(r) ? `${roundNo()}회차로 이어 하기` : '이 사진, 누가 찍어 줬을까?')
+  const label = (r) => (heir.kindOf(r) || heir.ended(r) ? `${roundNo()}회차 하러 가기` : '')
+  const waiting = () => {
+    const r = heirRecord(),
+      m = memo()
+    return !!r && m.runId === heir.idOf(r) && !!m.name
+  }
   function card() {
     const r = heirRecord()
     if (!r) return ''
-    const m = memo(),
-      named = m.runId === r.runId && m.name
-    const [title, line] = named
-      ? [`${roundNo()}회차 시작하기`, `${calledName(m.name)}${particle(calledName(m.name), '이/가')} 기다려요`]
-      : known(r)
-        ? [`${roundNo()}회차 시작하기`, say(r, heir.kindOf(r) === 'second' ? '성격이 다른 {아이} 동생을 키워요' : '{아이}이/가 부모가 됐어요')]
-        : ['이 사진, 누가 찍어 줬을까?', say(r, '{아이}네 이야기가 이어져요')]
-    // 다음 판에서 달라지는 것 한 줄. 무엇이 남았는지는 앨범과 같은 수로 적는다.
-    const { ends, trials } = leftOver(),
-      more = [trials && `안 겪은 큰일 ${trials}`, ends && `못 본 결말 ${ends}`].filter(Boolean).join(', ')
-    const girl = girlOf(r)
+    if (!waiting())
+      return btn(
+        `<span><b>이 집 이어서<span> 키우기</span></b><small>${
+          !known(r) ? '졸업 사진, 누가 찍어 줬을까?' : say(r, heir.kindOf(r) === 'second' ? '{아이} 동생을 키워요' : '{아이}이/가 부모가 됐어요')
+        }</small></span>`,
+        () => resume(r),
+        'st-go',
+      )
+    const name = calledName(memo().name)
     return btn(
-      `${named || known(r) ? avatar({ ...makeFamily({ girl, mom: 1 }, 7), turn: 24 }, 'child', 'cheer', 52) : icon('album', 40)}<span><b>${title}</b><small>${line}</small>${more ? `<small>${more}</small>` : ''}</span>`,
+      `${avatar({ ...makeFamily({ girl: girlOf(r), mom: 1 }, 7), turn: 24 }, 'child', 'cheer', 52)}<span><b>${roundNo()}회차 시작하기</b><small>${name}${particle(name, '이/가')} 기다려요</small></span>`,
       () => resume(r),
       'st-go st-resume rl-card',
     )
@@ -294,8 +329,9 @@ const relay = (() => {
       t = (text) => tell(z, text),
       old = e.mom ? '할머니' : '할아버지',
       hope = e.hope || '건강하게만',
+      // 다음 세대의 나는 앞 회차에 키운 그 아이의 얼굴이다.
       cast = [
-        ['years', 'me', 'left'],
+        [young ? 'family' : 'elder', 'me', 'left'],
         ['family', 'partner', 'right'],
       ],
       tidyKid = z.temper.order
@@ -311,10 +347,14 @@ const relay = (() => {
           : '신발 한 짝이 거실까지 날아왔다. {첫째}은/는 이날 신발을 나란히 벗어 놨었다.'
       : tidyKid
         ? same
-          ? `신발 두 짝이 가지런했다. ${old}한테 전화로 말했더니 나도 어릴 때 그랬다고 하신다.`
+          ? e.far
+            ? '신발 두 짝이 가지런했다. 나도 5학년 되던 날 저렇게 벗어 놨다. {내부모}한테 전화할까 하다가 말았다.'
+            : `신발 두 짝이 가지런했다. ${old}한테 전화로 말했더니 나도 어릴 때 그랬다고 하신다.`
           : `신발 두 짝이 가지런했다. 나는 5학년 되던 날 신발을 거실까지 날렸다. 누구를 닮았는지 모르겠다.`
         : same
-          ? `신발 한 짝이 거실까지 날아왔다. ${old}한테 전화로 말했더니 나도 어릴 때 그랬다고 하신다.`
+          ? e.far
+            ? '신발 한 짝이 거실까지 날아왔다. 나도 5학년 되던 날 저렇게 날렸다. {내부모}한테 전화할까 하다가 말았다.'
+            : `신발 한 짝이 거실까지 날아왔다. ${old}한테 전화로 말했더니 나도 어릴 때 그랬다고 하신다.`
           : '신발 한 짝이 거실까지 날아왔다. 나는 5학년 때도 신발을 나란히 벗었다. 누구를 닮았는지 모르겠다.'
     const past = !young
       ? `내가 5학년 때 ${old}는 이 칸에 ‘${hope}’${particle(hope, '이라고/라고')} 쓰셨다.`
@@ -365,7 +405,7 @@ const relay = (() => {
         turns: ['left', 'right', 'left'],
         text: young
           ? '“여보, {첫째} 풀던 문제집 {아이} 줄까?”\n“어디까지 풀었는데?” “…세 장.”'
-          : `“여보, 이제 우리가 학부모야.”\n“${e.mom ? '어머니' : '아버지'}한테 좀 물어볼까?” “벌써 세 번 전화했어.”`,
+          : `“여보, 이제 우리가 학부모야.”\n“${e.mom ? '어머니' : '아버지'}한테 좀 물어볼까?” “${e.far ? '…나중에.' : '벌써 세 번 전화했어.'}”`,
       },
     ]
     if (brief) return rows
@@ -395,8 +435,9 @@ const relay = (() => {
     const e = z.elder
     if (e?.kind === 'second')
       return tell(z, '아침 식탁에 수저를 넷 놓았다가 한 벌을 도로 넣었다. 방을 얻어 나간 {첫째} 자리에 {아이}이/가 옮겨 앉았다.')
+    if (e?.far) return tell(z, '5학년 첫 주에 {내부모} 전화번호를 눌렀다가 끊었다. 무슨 말부터 해야 할지 모르겠다. {아이}은/는 벌써 새 반 친구 이름을 셋이나 외워 왔다.')
     if (e) return tell(z, e.mom ? '5학년 첫 주부터 {내부모}한테서 전화가 왔다. 아침은 먹여 보냈냐고 물으신다. {나}이/가 되고 나니 그 말이 무슨 뜻인지 알겠다.' : '5학년 첫 주부터 {내부모}한테서 전화가 왔다. 학교까지 몇 분 걸리냐고 물으신다. 벌써 세 번째다.')
     return tell(z, '{아이}은/는 이번 주부터 5학년이다. 냉장고에 새 시간표를 붙였다.')
   }
-  return { open, card, deed, label, tale, opening }
+  return { next, open, card, waiting, deed, label, tale, opening }
 })()

@@ -10,9 +10,7 @@
 //     dorm 은 아이가 기숙사에 있을 때만, apart 는 {짝}과 따로 살 때만 나온다
 // 아픈 큰일(따돌림, 할머니 병)에서 나온 물건은 만들지 않는다. 동물이 죽는 줄도 쓰지 않는다. 늙어 가는 데까지만 적는다.
 const { thingList, petKinds, petLines, storiesPet } = (() => {
-  const E = [0],
-    M = [1],
-    H = [2],
+  const H = [2],
     pair = (s) => !on(s, 'separate'),
     likes = (n) => (s) => mainTrack(s) === n,
     calm = (s) => !shunned(s)
@@ -180,7 +178,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'quilt', name: '할머니 댁 이불', at: ['bed'], from: ['trip:5'],
-      got: '여름에 할머니 댁에서 일주일을 자고 온 {아이}한테 할머니가 보내 주신 이불이다. 그 더위에 {아이}을/를 세 겹이나 덮어 주셨다고 한다.',
+      got: '여름에 할머니 댁에서 일주일을 자고 온 {아이}한테 할머니가 보내 주신 이불이다. 그 더위에 {아이}한테 세 겹이나 덮어 주셨다고 한다.',
       come: { place: 'room', who: 'child', face: 'home', run: 'rest', t: '할머니가 택배로 이불을 한 채 보내셨다. 여름에 그 더위에도 {아이}한테 세 겹씩 덮어 주시던 이불이다. 겨울에 덮으라고 하신다.' },
       later: { after: 6, place: 'room', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', t: '{아이}이/가 새 이불을 놔두고 할머니 댁 이불을 덮고 잔다. 꽃무늬가 촌스럽다더니 이게 제일 따뜻하단다.' },
     },
@@ -231,7 +229,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'keyring', name: '열쇠고리', at: ['hook', 'shelf'],
       got: '전학 간 옆자리 짝이 마지막 날 {아이}한테 주고 간 열쇠고리다. 둘이 하나씩 나눠 가졌다.',
       come: { from: '초6-5', to: '중1-12', odds: 0.45, if: calm, place: 'wayHome', who: 'child', face: 'quiet', run: 'walk', emote: '...', light: 'dusk', t: '{아이} 옆자리에 앉던 애가 오늘 전학을 갔다. 똑같은 열쇠고리를 하나씩 나눠 가졌다고 한다. {아이}은/는 저녁 내내 그걸 만졌다.' },
-      later: { after: 21, place: 'room', who: 'child', face: 'cheer', run: 'phone', emote: '♪', fx: '친구+1', t: '전학 간 짝한테서 {아이}한테 사진이 왔다. 똑같은 열쇠고리가 다 벗겨져서 고리만 남았다. {아이} 것은 방에 걸려 있어서 새것 같다.' },
+      later: { after: 21, place: 'room', who: 'child', face: 'cheer', run: 'phone', emote: '♪', fx: '친구+1', t: '전학 간 짝이 {아이}한테 사진을 보냈다. 똑같은 열쇠고리가 다 벗겨져서 고리만 남았다. {아이} 것은 방에 걸려 있어서 새것 같다.' },
     },
     {
       id: 'novel', name: '소설 공책', at: ['shelf', 'desk'],
@@ -291,7 +289,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'fourcut', name: '네 컷 사진', at: ['hook', 'wall'],
       got: '{아이}과/와 {친구}이/가 시험 끝난 날 찍은 사진이다. 넷째 칸에서는 둘 다 가발을 거꾸로 썼다.',
       come: { from: '중2-5', to: '고1-12', odds: 0.6, if: calm, place: 'room', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪', fx: '친구+1', t: '{아이}이/가 {친구}과/와 찍은 사진을 벽에 꽂았다. 가발을 거꾸로 쓰고 있어서 누가 누군지 모르겠다. 내가 가리킨 건 {친구}이었다.' },
-      later: { after: 15, place: 'room', who: 'child', face: 'home', run: 'rest', t: '{아이}이/가 네 컷 사진이 바랬다고 해 안 드는 쪽으로 옮겨 꽂았다. 요즘은 바빠서 새로 찍으러 갈 시간이 없다고 한다.' },
+      later: { after: 15, place: 'room', who: 'child', face: 'home', run: 'rest', t: '{아이}이/가 네 컷 사진이 바랬다고 햇빛 안 드는 쪽으로 옮겨 꽂았다. 요즘은 바빠서 새로 찍으러 갈 시간이 없다고 한다.' },
     },
     {
       id: 'clock', name: '수능 시간표 시계', at: ['desk', 'shelf'],
@@ -422,7 +420,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       pick: [
         {
           say: '10번에 “나도 보고 싶다”라고 적고 사러 간다', mark: '함께', fx: '의욕+7 신뢰+4 현금-14 짜증+3', flag: 'turtle', next: 't-turtle-tank:20',
-          then: '수족관에서 손바닥 반만 한 거북이를 데려왔다. 어항에 등에 돌까지 14만 원이다. 밥을 넣자 갑자기 빨라져서 이름이 번개가 됐다. 물비린내가 나는데 {아이}은/는 안 난다고 우긴다.',
+          then: '수족관에서 손바닥 반만 한 거북이를 데려왔다. 어항에 조명에 돌까지 14만 원이다. 밥을 넣자 갑자기 빨라져서 이름이 번개가 됐다. 물비린내가 나는데 {아이}은/는 안 난다고 우긴다.',
         },
         {
           say: '9번이 제일 걱정이라고 말한다', mark: '묻기', fx: '스스로+5 신뢰+3 의욕-4',

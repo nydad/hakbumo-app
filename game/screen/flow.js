@@ -510,6 +510,8 @@ function stepNow() {
 }
 // 이야기가 다 끝나는 날 세기가 이 아래면 고비를 넘긴 것이다(affairs.js 의 affairWeek 와 같은 값)
 const affairPass = 46
+// 옆에 있어 주면 마음이 풀리는 아이인 것을 이미 아는 집. 그 아이 옆에 있는데 도움이 안 된다고만 하면 알아낸 것과 어긋난다.
+const soothedBy = (s) => s.role === 'near' && s.known['함께'] > 0
 function affairSheet() {
   const a = affairNote(s, flow.counted)
   if (!a) return
@@ -521,7 +523,7 @@ function affairSheet() {
       ['role', s.role, meRoles[s.role].name],
       // ‘이번 계절에만’ 카드를 고른 집은 그 카드 이름으로 보여 준다.
       ['dir', s.dir, (typeof onceNow === 'function' && onceNow(s)?.name) || childDirs[s.dir].name],
-    ].map(([kind, key, name]) => ({ name, on: !!a.help[kind]?.includes(key) })),
+    ].map(([kind, key, name]) => ({ name, on: !!a.help[kind]?.includes(key), soft: kind === 'role' && soothedBy(s) })),
     // 이 일이 가장 세게 깎는 것 셋. 친구 사이처럼 판에 안 보이는 수치도 여기서는 보인다.
     hurt = Object.entries(e.push || {})
       .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))
@@ -544,7 +546,7 @@ function affairSheet() {
         : '') +
       (a.look.form === 'clock' ? '' : `<p class="af-word"><b>${{ hot: '지금이 제일 힘들 때예요', mid: '아직 안 끝났어요', ease: '많이 가라앉았어요' }[a.phase]}</b><span>이 일이 끝나는 날 막대가 흰 줄보다 왼쪽에 있으면 잘 넘긴 거예요.</span></p>`) +
       (hurt.length ? `<p class="af-sub">이 일 때문에 매주 나빠지는 것</p><ul class="af-hurt">${hurt.join('')}</ul>` : '') +
-      (a.look.form === 'clock' ? '' : `<h3>지금 하고 있는 것</h3><ul class="af-cards">${cards.map((c) => `<li${c.on ? ' class="on"' : ''}><b>${c.name}</b><span>${c.on ? '이 일에 도움이 돼요' : '도움이 안 돼요'}</span></li>`).join('')}</ul>`) +
+      (a.look.form === 'clock' ? '' : `<h3>지금 하고 있는 것</h3><ul class="af-cards">${cards.map((c) => `<li${c.on ? ' class="on"' : ''}><b>${c.name}</b><span>${c.on ? '이 일에 도움이 돼요' : c.soft ? tell(s, '{아이} 마음은 풀리지만, 이 일은 그대로예요') : '이 일에는 도움이 안 돼요'}</span></li>`).join('')}</ul>`) +
       (a.look.form === 'clock' ? '' : `<p class="af-drift ${drift < 0 ? 'good' : 'bad'}">${drift < 0 ? '▼ 이대로면 매주 조금씩 잦아들어요' : '▲ 이대로면 매주 조금씩 심해져요'}</p>`) +
       `<h3>할 수 있는 것</h3><p>${a.look.form === 'clock' ? '이야기에서 할 일이 끝나는 보기를 고르세요. 날이 다 가기 전에 셋을 다 해야 해요.' : a.aid} ${a.look.form === 'clock' ? '' : a.known || !a.deep ? '이야기에서 ▼ 표시가 붙은 쪽을 고르면 훨씬 빨리 나아져요.' : '왜 이렇게 됐는지 알게 되면, 이 일이 커질지 잦아들지 고르기 전에 ▲와 ▼로 보여요.'}</p>` +
       (role && view === 'flow' && s.repeatMode !== 3 && !finished(s) ? btn(`시간표에서 ‘${meRoles[role].name}’로 바꾸기`, () => seasonSheet(), 'wide') : '') +
@@ -1306,7 +1308,8 @@ function moveWords(c, past = false) {
 const plainToMe = ['현금', '대학통장', '체력', '예민', '부부', '배우자', '정보']
 // 큰일과 고비에서는 아이가 어떻게 받아들일지를 보기에 적지 않는다. 수첩에 적힌 아이의 버릇을 보고 플레이어가 짐작한다(noteLine).
 // 드는 돈, 내 체력, 되돌릴 수 없는 것은 그대로 적는다.
-const openChips = (p) => (p.heavy ? (p.chips || []).filter((c) => plainToMe.includes(c.key)) : p.chips)
+const sureChips = (p) => (p.either ? (p.chips || []).flatMap((c) => p.either.find((x) => x.key === c.key) ?? []) : p.chips)
+const openChips = (p) => (p.heavy ? (sureChips(p) || []).filter((c) => plainToMe.includes(c.key)) : sureChips(p))
 // 보기에는 글이 먼저다. 부모가 아는 것 하나와, 아이가 좋아할지 싫어할지 하나만 말로 붙는다.
 // 큰일이나 큰돈, 원서처럼 되돌리기 어려운 이야기(p.heavy)에서는 가장 크게 얻는 것과 잃는 것을 말로 적는다.
 // 나머지와 수치는 보기 밑의 ‘자세히’를 누르면 다 보인다.
@@ -1332,7 +1335,10 @@ function topMarks(p) {
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
     fits = (v) => markWide(v) + 10 <= room,
     html = fits(draw()) ? draw() : draw(true)
-  return { html, two: !fits(html), hid: !!openChips(p)?.length || marks.length > shown.length || !!p.unsure || !!p.rule || (!!p.like && !p.heavy) }
+  const hid = !!openChips(p)?.length || marks.length > shown.length || !!p.unsure || !!p.rule || (!!p.like && !p.heavy)
+  // 바뀌는 것이 있는데 아무 말도 안 붙으면 아무 일도 없는 보기로 읽힌다. 아이가 어떻게 받아들일지는 알려 주지 않는다.
+  if (!html && (hid || p.chips?.length)) return { html: '<span class="fl-tag dim">고르면 달라지는 게 있어요</span>', two: false, hid }
+  return { html, two: !fits(html), hid }
 }
 // 한 이야기의 보기들을 견줘서, 어느 보기에나 똑같이 붙는 말은 뺀다. 고르는 데 도움이 안 된다.
 function weighPicks(picks, heavy) {
@@ -1363,7 +1369,7 @@ function marksOf(p) {
         .replace(/[이가] (?:일주일에|(.요일)에) 하루 늘어요 \(달마다 (\d+만 원)\)/, (_, day, won) => ` ${day ? day + ' ' : ''}하루 더, 달마다 ${won}`)
         .replace(/ \((?!달마다)[^)]*\)/, ''),
     // 이걸 고르면 내가 앓아누울 만큼 지친다. 화살표만으로는 지금 몇인지를 모르고 고른다.
-    spent = (p.chips || []).find((c) => c.key === '체력' && c.n < 0 && s.체력 + c.n < 25)
+    spent = (sureChips(p) || []).find((c) => c.key === '체력' && c.n < 0 && s.체력 + c.n < 25)
   if (spent) add(costs, 100, tag('warn', `${alarm} 내 체력이 ${Math.max(0, Math.round(s.체력 + spent.n))}까지 떨어져요`), tag('warn', `${alarm} 내 체력이 바닥나요`))
   if (p.slip) add(costs, 97, slipTag(p.slip))
   // 다른 길이 닫히거나 달마다 돈이 나가는 약속이 그다음이다.
@@ -1377,6 +1383,8 @@ function marksOf(p) {
   if (p.clue) add(gets, 82, tag('clue', `${icon('bookmark', 16)} 까닭을 알 수 있어요`))
   if (p.risk) add(costs, 75, tag('warn', `${alarm} 탈이 날 수 있어요`))
   const kid = { kid: true }
+  // 큰일에서 아이 성격에 갈리는 보기는 커질지 잦아들지가 안 적힌다. 빈칸으로 두면 아무 일도 없는 보기처럼 보인다.
+  if (p.heavy && p.unsure === 'kid') add(gets, 86, askTag(tell(s, '{아이} 성격에 달렸어요')))
   if (p.heavy) mood = null
   else if (mood && mood !== likeFace[0]) {
     const good = mood[2] !== 'bad'
@@ -1476,7 +1484,7 @@ function pickButton(p, fn, n, past = '') {
     (p.heat && p.heatShown ? heatTag(p.heat, affairNote(s)) : '') +
     (p.safe ? safeTag : '') +
     (p.hidden && !p.heavy ? askTag(p.hidden.say) : '') +
-    (p.unsure && !p.hidden ? `<span class="fl-tag dim">${icon('chat', 16)} ${p.unsure === 'kid' ? tell(s, '결과는 {아이} 성격에 따라 달라요') : (/^hx-/.test(current(s)?.id) ? '골라 봐야 알아요' : '결과는 속사정에 따라 달라요')}</span>` : '') +
+    (p.unsure && (!p.hidden || p.heavy) ? `<span class="fl-tag dim">${icon('chat', 16)} ${p.unsure === 'kid' ? tell(s, '결과는 {아이} 성격에 따라 달라요') : (/^hx-/.test(current(s)?.id) ? '골라 봐야 알아요' : '결과는 속사정에 따라 달라요')}</span>` : '') +
     (p.clue ? `<span class="fl-tag clue">${icon('bookmark', 16)} 까닭을 알 수 있어요</span>` : '') +
     (p.board ? `<span class="fl-tag">${icon('calendar', 16)} ${p.board}</span>` : '') +
     (p.risk ? `<span class="fl-tag warn">${icon('alert', 16)} ${p.slips ? p.slips + '. ' : ''}${p.risk}</span>` : '') +
@@ -1749,13 +1757,16 @@ function passing(item, way) {
 const metKey = 'hakbumo-met'
 function metStories() {
   const met = read(metKey, []),
-    pool = storyBook().pool.map(({ e }) => e.id)
-  if (pool.filter((id) => !met.includes(id)).length >= pool.length * 0.15) return met
+    pool = storyBook().pool.map(({ e }) => e.id),
+    gifts = pastGifts()
+  if (pool.filter((id) => !met.includes(id)).length >= pool.length * 0.15) return [...met, ...gifts]
   // 거의 다 겪었으면 처음부터 다시 센다.
   if (met.length) put(metKey, [])
-  return []
+  return gifts
 }
 function meetStory(id) {
+  // 카드로 내밀 집을 혼자 굴리는 동안의 일은 내가 본 것이 아니다.
+  if (lastYear.rolling) return
   const met = read(metKey, [])
   if (!preview && !met.includes(id)) put(metKey, [...met, id])
 }
@@ -2442,7 +2453,7 @@ function resultView(r, next = render) {
   // 성향이 드러나는 것은 여덟 해에 많아야 열 번이다. 휴대폰에서는 막대 밑에 깔리지 않게 ‘확인’ 다음 한 화면을 따로 준다.
   const found = r.learned?.nature,
     nature = found
-      ? `<div class="fl-extra nature">${natureStamp(s, found)}<p>${found.line}</p><p><b>앞으로는</b> ${found.tip}</p><small>아이를 아는 만큼 공부도 조금 더 잘되고 사이도 덜 멀어진다.</small></div>`
+      ? `<div class="fl-extra nature">${natureStamp(s, found)}<p>${found.line}</p><p><b>앞으로는</b> ${found.tip}</p><small>아이를 아는 만큼 공부도 조금 더 잘되고 사이도 덜 멀어져요.</small></div>`
       : '',
     // 낮은 PC 창에서도 막대와 성향을 한 장에 놓으면 ‘확인’ 밑에 깔린다.
     apart = !!nature && !ended && (handset() || document.documentElement.classList.contains('low'))

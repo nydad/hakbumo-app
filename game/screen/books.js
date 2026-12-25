@@ -16,6 +16,7 @@ const {
   leftOver,
   roundOf,
   albumView,
+  familyTree,
   canMakeCopy,
   bookmarks,
   returnTo,
@@ -304,7 +305,7 @@ const {
 
   // ── 겪은 큰일 ──
   const gradeOf = (turn) => grades[Math.floor(turn / 12)] || ''
-  const placeOf = (row) => photoWithUs(row, recordFamily({ origin: { name: row.child, seed: row.seed, area: row.area, family: row.family } }))
+  const placeOf = (row) => photoWithUs(row, recordFamily({ origin: { name: row.child, seed: row.seed, area: row.area, family: row.family, elder: row.elder } }))
   const homesOf = (all, id) => Object.values(all.affairs[id] || {}).reverse()
   function trialWall(n = 0) {
     const all = gatherLived()
@@ -351,7 +352,7 @@ const {
   // ── 첫사랑 ── 줄거리는 집마다 하나씩 온다(hearts.js). 못 만난 것은 어떻게 시작되는지와 언제쯤인지만 그림자로 건다.
   const loveBook = {
     eraser: ['짝꿍이 잘라 준 지우개', '필통에 반쪽짜리 지우개가 있는데 못 버리게 한다', '초6'],
-    silent: ['합창 연습을 안 빠지는 까닭', '노래를 싫어하던 아이가 합창 연습을 하루도 안 빠진다', '중1'],
+    silent: ['합창 연습을 안 빠지는 이유', '노래를 싫어하던 아이가 합창 연습을 하루도 안 빠진다', '중1'],
     pal: ['셋이 찍은 사진', '셋이 찍은 사진을 크게 키워서 보여 준다', '중1~중2'],
     refuse: ['고백 편지에 답을 못 한 4일', '편지를 받고 나서 4일째 누구를 피해 다닌다', '중2'],
     gloves: ['한 짝씩 나눠 낀 장갑', '새로 산 샴푸가 열흘 만에 없어진다', '중2~중3'],
@@ -497,6 +498,8 @@ const {
         .join('')}${awards?.found ? btn(`${icon('행운', 26)}<b>아이가 준 상장</b><small>${awards.found} / ${awards.all}</small>`, () => leaf('아이가 준 상장', awardRow(), { back: albumView })) : ''}</div>`,
     )
   }
+  // 손주까지 졸업한 자리에서 바로 여는 가계도(relay.js)
+  const familyTree = (r) => (shelves(), vowCard.tree(Math.max(0, vowCard.lineAt(r)), r))
 
   // ── 저장해 두는 자리 ──
   // 놀이를 하는 중에는 화면에만 있는 값이 있어 저장하지 않는다.
@@ -802,11 +805,12 @@ const {
     leftOver,
     roundOf,
     albumView,
+    familyTree,
     canMakeCopy,
     bookmarks,
     returnTo,
     compareLetters,
-      moveInto,
+    moveInto,
     openBook,
   }
 })()

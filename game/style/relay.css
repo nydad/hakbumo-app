@@ -26,6 +26,7 @@ header:has(~ #shell .rl) {
 }
 /* 인화한 사진 한 장. 높이가 모자라면 그만큼 줄어든다. */
 .rl-flip,
+.rl-next .rl-face,
 .rl-name .rl-face {
   position: relative;
   width: min(100%, 860px);
@@ -193,6 +194,48 @@ header:has(~ #shell .rl) {
 }
 .rl .st-next:after {
   margin-left: 0;
+}
+/* 다음 회차 고르기. 두 단추를 같은 크기로 나란히 둔다. */
+.rl-form p {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  color: #eadcf4;
+}
+.rl-next .rl-face {
+  rotate: -1.2deg;
+}
+.rl-next .rl-form {
+  width: min(100%, 640px);
+}
+.rl-ways {
+  display: grid;
+  gap: 14px;
+}
+.rl-ways .rl-way {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 9px 14px 12px;
+  text-align: center;
+  background: var(--sun);
+}
+.rl-ways .rl-way:after {
+  content: none;
+}
+.rl-ways .rl-way small {
+  word-break: keep-all;
+}
+.rl-ways .rl-stay {
+  background: #fff6df;
+}
+@media (min-width: 600px) {
+  .rl-ways {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 /* 물려받은 살림. 가계부 한 쪽 */
 .st.rl-book {
