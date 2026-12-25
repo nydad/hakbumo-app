@@ -1,4 +1,4 @@
-# 학부모 1회차 재미 검수표
+# 자식농사 1회차 재미 검수표
 
 [비교작 조사와 기준의 한계](PEERS.md) · [최근 빌드의 변경과 검증](https://github.com/nydad/play-land/blob/e52c8025f5a5414d4c7c3125876db3f01d09417b/docs/release/5.0.0-qa/NEXT.md)
 
