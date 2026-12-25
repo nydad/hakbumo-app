@@ -97,6 +97,6 @@ SHEET: 3 columns x 3 rows of full-bleed 16:9 pixel-art scenes, no gaps and no bo
 
 코덱스의 그림 도구로 만들고, 바탕을 지우고 자리를 맞춘 것은 손으로 정했다. 참고 그림은 게임의 `momdad4.webp` 첫 칸과 그 전의 `feature.webp` 다.
 
-- `store/art/icon-front.webp`: 싹이 난 책가방을 안고 걱정하는 엄마. 화분을 든 안은 식물 앱으로, 삿갓을 쓴 안은 농장 게임으로 보여서 버렸다. 바탕은 `tools/icons.mjs` 가 깐다.
+- `store/art/icon-front.webp`: 지쳐서 고개를 돌린 엄마와 혼자 신난 아이. 새로 뽑지 않고 게임의 `momdad1`(아랫줄 첫 칸, 좌우로 뒤집음)과 `cheer`(아랫줄 둘째 칸)를 겹쳤다. 처음에 쓴 ‘싹이 난 책가방을 안은 엄마’는 한 칸에 물건이 너무 많고 만들어 낸 그림 티가 나서 버렸다. 둘의 얼굴이 닿으면 뽀뽀하는 것처럼 보이니 떼어 놓는다. 바탕은 `tools/icons.mjs` 가 노란색 하나로 깐다.
 - `store/art/feature.webp`: 베란다에서 저마다 다르게 자란 화분 셋을 돌보는 부모. 왼쪽은 로고 자리다.
 - 첫 화면의 로고 네 글자와 싹은 그림 파일이 아니라 `game/screen/start.js` 가 점으로 그린다.

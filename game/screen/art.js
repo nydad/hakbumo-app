@@ -6639,7 +6639,12 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     for (const [text, size, space] of [[full, 15, clear], [full, 13, clear], [full, 13, room], [near.name, 13, room]]) {
       g.font = `700 ${Math.round(size * dpr)}px Gal, sans-serif`
       const w = g.measureText(text).width
-      if (w <= space) return write2(g, text, right ? kidX + kidW + gap : kidX - gap - w, Math.round(ground / 2 + size * 0.36 * dpr), dpr, '#ffe9a8')
+      if (w > space) continue
+      const left = right ? kidX + kidW + gap : kidX - gap - w,
+        base = Math.round(ground / 2 + size * 0.36 * dpr)
+      // 깃발이 글자 사이로 비치지 않게 뒤를 하늘보다 어두운 판으로 덮는다.
+      box(Math.round(left - 4 * dpr), Math.round(base - size * dpr), Math.round(w + 8 * dpr), Math.round(size * 1.3 * dpr), '#3b3264')
+      return write2(g, text, left, base, dpr, '#ffe9a8')
     }
   }
   // 가장 가까운 일 하나(visit.js). 사진 고르기와 신청서 쓰기는 다른 일이 있으면 건너뛴다. 주가 바뀔 때만 다시 셈한다.

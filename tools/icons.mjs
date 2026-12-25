@@ -1,5 +1,5 @@
-// 홈 화면과 앱의 아이콘을 만든다. 싹이 난 책가방을 안고 걱정하는 엄마(store/art/icon-front.webp) 뒤에 노란 빛을 도트로 깐다.
-// 아이 얼굴만 크게 두면 구글이 어린이용 앱으로 볼 수 있어서 어른을 세웠다.
+// 홈 화면과 앱의 아이콘을 만든다. 지쳐서 고개를 돌린 엄마와 혼자 신난 아이(store/art/icon-front.webp) 뒤에 노란색 하나를 깐다.
+// 아이 얼굴만 크게 두면 구글이 어린이용 앱으로 볼 수 있어서 어른을 크게 세웠다.
 //   node tools/icons.mjs [저장할 폴더=game/icons]
 //     icon-48.png, icon-192.png, icon-512.png  모서리를 둥글린 판. 48 은 브라우저 탭에 쓴다
 //     maskable-192.png, maskable-512.png    안드로이드가 제 모양으로 오려 쓰는 판. 볼 것은 가운데 80% 안에 둔다
@@ -26,27 +26,17 @@ const list = forApp ? [['full.png', 512, 'full'], ['mask.png', 512, 'mask'], ['f
   ['maskable-192.png', 192, 'mask'],
   ['apple-touch-icon.png', 180, 'full'],
 ]
-// 페이지 안에서 돈다. 512 로 한 번 그리고 줄인다. 도트 하나는 4px 이다.
+// 페이지 안에서 돈다. 512 로 한 번 그리고 줄인다.
 async function draw([list, look, front]) {
   const S = 512,
-    D = 4,
     make = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h })
   const people = new Image()
   people.src = front
   await people.decode()
+  // 바탕은 한 가지 색이다. 빛이나 무늬를 깔면 작은 크기에서 얼굴이 묻힌다.
   function sky(g) {
-    const n = S / D,
-      c = make(n),
-      p = c.getContext('2d'),
-      bands = ['#f2a93b', '#f7b84c', '#fbc864', '#fdd985', '#feeab0']
-    for (let y = 0; y < n; y++)
-      for (let x = 0; x < n; x++) {
-        const t = Math.min(3.99, Math.max(0, (1 - Math.hypot(x - n / 2, y - n * 0.56) / (n * 0.66)) * 4.4)),
-          i = Math.floor(t)
-        p.fillStyle = bands[t - i > ((x + y) % 2) * 0.5 + 0.25 ? i + 1 : i]
-        p.fillRect(x, y, 1, 1)
-      }
-    g.drawImage(c, 0, 0, S, S)
+    g.fillStyle = '#ffcf4a'
+    g.fillRect(0, 0, S, S)
   }
   // 그림은 안드로이드의 108dp 판에 맞춰 두었고 볼 것은 가운데 3분의 2에 있다. 판마다 그림을 놓는 너비를 적는다.
   const looks = { round: 768, full: 768, mask: 614, front: 512 }

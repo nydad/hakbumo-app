@@ -283,12 +283,14 @@ function putLine(line) {
   flow.lines = line.with ? [...flow.lines, line] : cut ? [...flow.lines.slice(-1).map((l) => ({ ...l, with: false })), line] : [line]
 }
 const clueKey = 'hakbumo-clue-told'
+// 처음 한 번은 이 줄을 어디에 쓰는지 알려 준다.
+function teachClue(line) {
+  if (!line.clue || line.why || read(clueKey, false)) return line
+  put(clueKey, true)
+  return { ...line, why: tell(s, '{아이}이/가 어떤 아이인지 알 수 있는 일이에요. 나중에 고를 때 떠올려 보세요.') }
+}
 function showLine(line) {
-  // 처음 한 번은 이 줄을 어디에 쓰는지 알려 준다.
-  if (line.clue && !line.why && !read(clueKey, false)) {
-    put(clueKey, true)
-    line = { ...line, why: tell(s, '{아이}이/가 어떤 아이인지 알 수 있는 일이에요. 나중에 고를 때 떠올려 보세요.') }
-  }
+  line = teachClue(line)
   putLine(line)
   runScene(line)
   showWhy(line)
@@ -402,12 +404,14 @@ function quietLine(label = stamp(s) + ' ' + weekNames[s.week]) {
 function glide(trail, then) {
   // 일곱 번 넘게 넘기면 눈이 못 따라간다. 처음과 끝은 꼭 보인다.
   const list = trail.length < 8 ? trail : [0, 1, 2, 3, 4, 5, 6].map((n) => trail[Math.round((n * (trail.length - 1)) / 6)]),
-    gap = calm() ? 60 : Math.min(200, 600 / list.length)
+    gap = calm() ? 60 : Math.min(240, 700 / list.length),
+    // 마지막 날짜는 읽고 나서 넘어간다.
+    rest = calm() ? 60 : 450
   let at = 0
   const turn = () => {
     quietLine(list[at])
     $('time').textContent = list[at++]
-    flowWait(gap, at < list.length ? turn : then)
+    flowWait(at < list.length ? gap : rest, at < list.length ? turn : then)
   }
   turn()
 }
@@ -727,7 +731,7 @@ function showSlips(then) {
     drawLines({ month: '한 달 동안 들어온 돈과 나간 돈이에요.', exam: '시험 점수가 나왔어요.', report: '성적표를 받아 왔어요.', height: tell(s, '벽에 {아이} 키를 표시했어요.'), vow: '냉장고에 붙인 다짐이에요.' }[slip.kind] || '쪽지를 읽어 보세요.')
   }
   // 한 줄짜리 가계부는 눌러서 넘길 때도 따로 누르게 하지 않는다.
-  if (slip.small && tapOn()) flowWait(1500, next)
+  if (slip.small && tapOn()) flowWait(2400, next)
   else flowPause(stay, next, { ready: 450 + late, hold: 350 })
 }
 // 다 읽은 줄을 치운다.
@@ -773,6 +777,9 @@ function joins(was, line) {
 }
 // out 은 마지막 줄까지 다 나왔을 때 한 번 부른다. slip 을 주면 마지막 줄을 읽는 동안 그 종이가 그림 위에 같이 뜬다.
 function playScene(lines, done, { out, slip } = {}) {
+  // 알려 주는 말은 장면을 나누기 전에 붙인다. 이어 붙은 뒤에 붙이면 휴대폰에서는 앞줄이, 넓은 화면에서는 이 말이 1~2초 만에 지워진다.
+  const first = lines.findIndex((l) => l.clue)
+  if (first >= 0) lines[first] = teachClue(lines[first])
   let at = 0
   const show = (joined) => {
       const line = lines[at++]
@@ -1205,7 +1212,8 @@ function arrive(item) {
   $('stamp').innerHTML = `<div class="fl-alarm${e?.crisis || e?.big ? ' hot' : ''}">${icon(pic, 34)}<b>${text}</b></div>`
   sfx(noise)
   if (typeof Sound !== 'undefined') Sound.duck(900)
-  flowWait(Math.max(380 * autoHurry(0.6), (autoOn() ? 320 : 700) * pace()), () => {
+  // 누가 왜 부르는지 읽고 나서 화면이 바뀐다. 글자 수에 맞추고, 바쁘면 눌러서 바로 연다.
+  flowWait(Math.max(380 * autoHurry(0.6), autoOn() ? 320 * pace() : (600 + text.length * 70) * pace()), () => {
     // 넘기던 손이 막 뜬 화면의 ‘확인’이나 보기까지 누르지 않게 여기서부터 다시 센다.
     flow.skipped = performance.now()
     render()

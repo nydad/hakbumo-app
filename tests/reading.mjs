@@ -1,0 +1,96 @@
+// 읽기 전에 글이 사라지지 않는지, 말풍선 꼬리가 말한 사람을 가리키는지 본다.
+//   node tests/reading.mjs
+import assert from 'node:assert/strict'
+import { launch, serve } from './browser.mjs'
+
+const server = await serve(),
+  browser = await launch()
+async function home(width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, isMobile: width <= 810, hasTouch: width <= 810 })
+  page.setDefaultTimeout(20000)
+  await page.goto(server.url)
+  await page.waitForFunction(() => typeof view !== 'undefined' && view === 'start')
+  await page.evaluate(() => {
+    s = startFamily({ name: '한결', girl: 0, mom: 0 }, 20260301)
+    s.board = planBoard(s, 'balance')
+    flow.tap = true
+  })
+  return page
+}
+// 앞줄에 이어 처음으로 단서가 나오는 때. 알려 주는 말이 뒤늦게 붙으면 앞줄이나 그 말이 1~2초 만에 지워졌다.
+async function clue(width, height) {
+  const page = await home(width, height)
+  for (const order of ['뒤', '앞']) {
+    const seen = await page.evaluate(async (order) => {
+      localStorage.removeItem('hakbumo-clue-told')
+      view = 'game'
+      flowView()
+      flowClear()
+      s.unsaid = null
+      const plain = { text: '황사 때문에 셋 다 마스크를 쓰고 나갔다.' },
+        hint = { text: '친구가 두고 간 우산을 들고 뛰어갔다.', clue: true },
+        lines = order === '뒤' ? [plain, hint] : [hint, plain],
+        first = lines[0].text
+      playScene(lines, () => {})
+      const look = () => [$('caption').textContent.includes(first), !!document.querySelector('.fl-narr')]
+      const before = look()
+      await new Promise((ok) => setTimeout(ok, 3500))
+      return { before, after: look() }
+    }, order)
+    assert.deepEqual(seen.after, seen.before, `${width}px, 단서가 ${order}: 누르지 않았는데 글이나 알려 주는 말이 사라졌다`)
+    assert(seen.after[0], `${width}px, 단서가 ${order}: 첫 줄이 안 보인다`)
+  }
+  await page.close()
+}
+// 아이가 보낸 문자는 한마디가 길수록 오래 떠 있어야 한다.
+async function chat() {
+  const page = await home(1280, 800)
+  const long = '체육복 놓고 왔는데 지금 갖다줄 수 있어'
+  const ms = await page.evaluate(async (long) => {
+    view = 'game'
+    flowView()
+    flowClear()
+    buzzbox.arrive({ id: 'x', from: s.name, turn: s.turn, week: 0, at: '오후 1:10', said: [[0, long], [0, '아니다 됐어']], sent: 2 })
+    const from = performance.now(),
+      words = () => document.querySelector('#buzz-note em')?.textContent
+    while (words() === long && performance.now() - from < 9000) await new Promise((ok) => setTimeout(ok, 30))
+    return performance.now() - from
+  }, long)
+  assert(ms >= long.length * 90, `${long.length}자 문자가 ${Math.round(ms)}ms 만에 바뀌었다`)
+  await page.close()
+}
+// 계절을 정하면 짝은 왼쪽, 아이는 오른쪽에 선다. 아이 말풍선의 꼬리는 그림의 오른쪽 절반에서 아래로 나와야 한다.
+async function tail(width, height) {
+  const page = await home(width, height)
+  await page.evaluate(() => {
+    view = 'game'
+    render()
+  })
+  for (let i = 0; i < 24 && !(await page.locator('.sn-bubble[data-pair]').count()); i++) {
+    await page.evaluate((i) => {
+      const seen = (q) => [...document.querySelectorAll(q)].filter((n) => n.offsetWidth && !n.disabled),
+        cards = seen('.sn-row[data-open="1"] .sn-card')
+      ;(cards[i % (cards.length || 1)] || seen('.sn-main')[0])?.click()
+    }, i)
+    await page.waitForTimeout(500)
+  }
+  const spot = await page.evaluate(() => {
+    const n = document.querySelector('.sn-bubble[data-pair]')
+    if (!n) return null
+    const look = getComputedStyle(n, ':before'),
+      box = n.getBoundingClientRect(),
+      frame = document.querySelector('.frame').getBoundingClientRect(),
+      zoom = box.width / n.offsetWidth
+    return { x: (box.right - parseFloat(look.right) * zoom - frame.left) / frame.width, down: parseFloat(look.bottom) < 0 }
+  })
+  assert(spot, `${width}px: 아이와 짝이 대답하는 화면까지 못 갔다`)
+  assert(spot.down && spot.x > 0.58 && spot.x < 0.85, `${width}px: 꼬리가 아이 쪽이 아니다 ${JSON.stringify(spot)}`)
+  await page.close()
+}
+try {
+  await Promise.all([clue(390, 664), clue(1280, 800), chat(), tail(1000, 657), tail(1280, 800)])
+  console.log('글이 읽기 전에 사라지지 않고, 꼬리가 말한 사람을 가리킨다.')
+} finally {
+  await browser.close()
+  server.close()
+}

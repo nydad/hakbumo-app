@@ -3280,6 +3280,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   }
   function answers(child, partner, mood) {
     childSays(child)
+    // 짝과 나란히 서면 아이는 오른쪽이다. 꼬리를 그쪽으로 낸다.
+    if (!away() && !boarding()) $('stamp').firstElementChild.dataset.pair = 1
     $('week').innerHTML += `<div class="sn-bubble sn-reply" data-who="${away() || boarding() ? 'mail' : 'partner'}"><small>${partnerName()}</small><p>${partner}</p></div>`
     setScene(s, stand(both(mood)))
     if (!calm()) setTimeout(() => v?.step === 'react' && sfx('pop'), 620)

@@ -4514,6 +4514,33 @@ dialog:has(.sn-none) {
   border-width: 0 7px 11px 3px;
   border-color: transparent transparent #fffdf1;
 }
+/* 짝은 왼쪽, 아이는 오른쪽에 선다. 말풍선을 오른쪽 위에 붙이고 꼬리는 둘 사이로 내려 아이 얼굴 쪽으로 기울인다. */
+@media (min-width: 811px) {
+  #book[data-sn='react'] #stamp:has([data-pair]) {
+    container-type: inline-size;
+  }
+  #book[data-sn='react'] #stamp .sn-bubble[data-pair] {
+    left: auto;
+    right: 12px;
+    top: 10px;
+    min-width: 48%;
+    max-width: 66%;
+  }
+  #book[data-sn='react'] #stamp .sn-bubble[data-pair]:before {
+    left: auto;
+    right: calc(33cqw - 12px);
+    bottom: -21px;
+    border-width: 21px 3px 0 15px;
+    border-color: var(--ink) transparent transparent;
+  }
+  #book[data-sn='react'] #stamp .sn-bubble[data-pair]:after {
+    left: auto;
+    right: calc(33cqw - 8px);
+    bottom: -12px;
+    border-width: 13px 2px 0 9px;
+    border-color: #fffdf1 transparent transparent;
+  }
+}
 /* 휴대폰은 무대가 낮아 말풍선이 얼굴을 덮는다. 아이 말도 무대 밑으로 내려 둘이 차례로 말한다. */
 #week .sn-said {
   display: none;

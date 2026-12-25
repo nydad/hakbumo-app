@@ -647,7 +647,7 @@ const admitKit = (() => {
         c.title +
         '</h2><div class="ad-load"><p id="ad-wait" aria-live="off"></p><div class="ad-gauge"></div></div>' +
         btn('바로 보기', reveal, 'text')
-      suspense(item, dear ? [...lines, '확인하고 있어요'] : [...lines, '확인하고 있어요', '곧 나와요'], quick ? 190 : 290, dear ? () => breath(item, c, reveal) : reveal)
+      suspense(item, dear ? [...lines, '확인하고 있어요'] : [...lines, '확인하고 있어요', '곧 나와요'], quick ? 250 : 420, dear ? () => breath(item, c, reveal) : reveal)
     }
     return screenBox(
       c.school + ' 합격자 조회',
