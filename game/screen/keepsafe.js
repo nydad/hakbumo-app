@@ -196,12 +196,12 @@ const keepsafe = (() => {
   }
 
   // 지금 이어서 할 집
-  const living = () => {
-    const z = read(slot)
-    return z?.version === 3 ? z : null
+  const living = savedHouse,
+    worth = houseWorth
+  const pinsOf = () => {
+    const pins = read(bookmarkKey, [])
+    return [0, 1, 2].map((i) => pins?.[i] || null)
   }
-  const worth = (z) => (!z ? 0 : z.end ? 1 : z.turn > START || z.week > 0 ? 2 : 0)
-  const pinsOf = () => [0, 1, 2].map((i) => read(bookmarkKey, [])?.[i] || null)
   function gather() {
     const all = { [slot]: living() }
     for (const k of [previousKey, bookmarkKey, archiveKey, noteKey, livedKey1, readKey1, heirKey1, picksKey1, diaryKey1, vowKey1, weekKey1, ...Object.values(shelves), ...habits]) all[k] = read(k)
@@ -210,9 +210,8 @@ const keepsafe = (() => {
   }
   const nothing = (all) => !all[slot] && !all[previousKey] && !all[bookmarkKey]?.some(Boolean) && !all[archiveKey]?.length
   const dateText = (at) => `${at.getMonth() + 1}월 ${at.getDate()}일`
-  async function pack() {
-    const all = gather(),
-      z = all[slot],
+  async function pack(all = gather()) {
+    const z = all[slot],
       now = new Date(),
       bytes = new TextEncoder().encode(JSON.stringify({ game: 'hakbumo', form: 1, made: now.getTime(), version: gameVersion, all }))
     let kind = 'b',
@@ -295,6 +294,22 @@ const keepsafe = (() => {
       .replace(/[^가-힣a-zA-Z]/g, '')
       .slice(0, 6)
   const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
+  // 결말은 마지막 장들이 쓰는 칸이 모두 있어야 이어서 볼 수 있다. 하나라도 없으면 그 장에서 멈춘다.
+  const endNeeds = {
+    string: ['title', 'scene', 'homePlace', 'quote', 'signature', 'grownWords'],
+    list: ['call', 'awards', 'memories', 'years', 'voices', 'heights', 'keepsakes', 'told'],
+    object: ['metrics', 'origin', 'temper', 'letter', 'style', 'credits', 'money', 'counts'],
+  }
+  const endWhole = (r) =>
+    !!r &&
+    Object.hasOwn(endings, r.tie) &&
+    Object.entries(endNeeds).every(([kind, keys]) => keys.every((k) => kindOf(r[k]) === kind)) &&
+    // 일터를 따로 적지 않는 앞날도 있다.
+    (r.job == null || Array.isArray(r.job)) &&
+    (r.asks == null || (Array.isArray(r.asks) && r.asks.every((y) => isRow(y) && Array.isArray(y.list) && y.list.every(isRow)))) &&
+    r.letter.lines?.every?.((v) => typeof v === 'string') &&
+    typeof r.money.line === 'string' &&
+    r.call.length > 1
   // 집 한 채. 새로 만든 집과 칸마다 견주어, 수가 있어야 할 자리에 다른 것이 있으면 새 집의 값으로 둔다.
   function house(raw) {
     if (!isRow(raw) || !isRow(raw.family)) return null
@@ -324,6 +339,12 @@ const keepsafe = (() => {
     z.askLog = (Array.isArray(z.askLog) ? z.askLog : []).filter((r) => isRow(r) && Array.isArray(r.list) && r.list.every(knownAsk))
     for (const k of ['queue', 'due']) z[k] = z[k].filter((q) => isRow(q) && (k === 'due' || typeof q.kind === 'string'))
     for (const k of ['log', 'album', 'history', 'record', 'keepsakes', 'heights', 'residences']) z[k] = z[k].filter(isRow)
+    // 졸업한 집이면 결말도 앨범에 넣는 기록과 똑같이 본다. 편지가 없으면 마지막 장들을 그릴 수 없다.
+    if (z.end) {
+      z.end = book(z.end)
+      if (!endWhole(z.end)) return null
+    }
+    moments.mend(z)
     try {
       mendSave(structuredClone(z))
       tell(z, '{아이} {나} {짝} {동네}')
@@ -342,6 +363,15 @@ const keepsafe = (() => {
       if (r.origin.elder) r.origin.elder = heir.check(r.origin.elder)
     } else delete r.origin
     if (r.years != null && !(Array.isArray(r.years) && r.years.every(isRow))) return null
+    if (r.style && !(Array.isArray(r.style.top) && r.style.top.every(Array.isArray))) delete r.style
+    moments.mendEnd(r)
+    // 칸을 하나씩 다 볼 수는 없다. 앨범에서 펴 보고 다음 집을 이어 봐서 멈추는 기록이면 받지 않는다.
+    try {
+      endingBook(r)
+      heirOf(r)
+    } catch {
+      return null
+    }
     return r
   }
   // 그림 이름처럼 태그 속에 그대로 들어가는 칸은 글자와 숫자만 받는다.
@@ -462,7 +492,7 @@ const keepsafe = (() => {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   const sameRun = (a, b) => !!a && !!b && a.seed === b.seed && a.name === b.name && (a.edition || '') === (b.edition || '')
   const later = (a, b) => a.turn * 9 + a.week > b.turn * 9 + b.week
-  const calledHouse = (z) => `${tell(z, '{아이}네')}(${stamp(z)})`
+  const calledHouse = houseCalled
   function mix(got) {
     const mine = living(),
       before = read(previousKey),
@@ -505,11 +535,19 @@ const keepsafe = (() => {
     if (lost) left.push(`함께 꺼낸 다른 저장 ${lost}개는 넣을 칸이 없어서 빠져요.`)
     if (previous && !same(previous, before)) out.set(previousKey, previous)
     if (!same(pins, pinsOf())) out.set(bookmarkKey, pins)
+    // 졸업까지 마친 집만 들어오면 앨범에도 꽂는다. 안 그러면 그 집을 치우는 날 아이도 함께 사라진다.
+    const ended = got.now?.end,
+      came12 = ended && !got.books.some((r) => r.runId === ended.runId) ? [ended, ...got.books] : got.books
+    if (ended) got.rounds = Math.max(got.rounds || 0, ended.round || 1)
     const books = read(archiveKey, []),
-      fresh = got.books.filter((r) => !books.some((o) => (r.runId ? o.runId === r.runId : same(o, r))))
+      fresh = came12.filter((r) => !books.some((o) => (r.runId ? o.runId === r.runId : same(o, r))))
     if (fresh.length) {
-      out.set(archiveKey, [...fresh, ...books].slice(0, 12))
-      told.push(`졸업 앨범 ${fresh.length}권도 함께 들어가요.`)
+      const all = [...fresh, ...books],
+        over = all.slice(12).map((r) => `${r.origin?.name || '이름 모를 아이'}(${r.title})`)
+      out.set(archiveKey, all.slice(0, 12))
+      told.push(`졸업 앨범 ${fresh.length - Math.max(0, over.length - books.length)}권도 함께 들어가요.`)
+      // 졸업시킨 아이가 말없이 사라지면 안 된다. 누가 빠지는지 넣기 전에 알린다.
+      if (over.length) left.push(`졸업 앨범에는 열두 명까지 남아요. 넣으면 가장 오래된 ${over.join(', ')}의 앨범이 지워져요. 먼저 ‘저장 꺼내기’로 꺼내 두세요.`)
     }
     const wall = read(shelves.frames, {}),
       shelf = read(shelves.awards, {}),
@@ -593,7 +631,7 @@ const keepsafe = (() => {
       more = [before && tell(before, `‘바로 전 저장’에 있는 {아이}네(${stamp(before)})`), books && `졸업 앨범 ${books}권`, pins && `따로 저장해 둔 것 ${pins}개`].filter(Boolean).join(', ')
     // 누른 다음에 눌러 담으면 사파리가 ‘사람이 누른 것이 아니다’라며 막는다. 창을 열 때 미리 담아 둔다.
     packed = null
-    const job = pack()
+    const job = pack(all)
     job.then((v) => (packed = v))
     open(
       '저장 꺼내기와 넣기',

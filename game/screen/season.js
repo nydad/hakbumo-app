@@ -480,47 +480,21 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   function tip(dir) {
     const board = usable(v.o.dirs.find((d) => d.key === dir)?.board || [])
     if (!board.length || !allDay()) return board
-    const [a, b] = weakOrder(s),
-      play = 'hobby:' + favoriteHobby(s)
-    const ends = {
-      study: ['academy:' + a, 'self:' + b],
-      balance: ['self:' + a, 'family'],
-      like: [play, play],
-      easy: ['rest', 'family'],
-      save: ['self:' + a, 'self:' + b],
-    }
-    return usable([...board.slice(0, 5), ...ends[dir]])
+    return usable([...board.slice(0, 5), ...repeatWeekend(s, dir)])
   }
   // 학원비가 밀려 끊긴 저녁은 내가 비운 게 아니다. 같은 방향을 다시 고르면 빈 칸을 채워서 내민다.
   // 내 손으로 비운 저녁(ownBoard)은 그대로 둔다.
-  const blank = (board) => board.filter((k) => k === 'rest').length
   function refill() {
     if (!repeats() || v.sheet || passed() || s.flags.ownBoard || v.o.now.dir === 'easy') return 0
-    const more = blank(usable(v.o.now.board)) - blank(tip(v.o.now.dir))
+    const more = restNights(usable(v.o.now.board)) - restNights(tip(v.o.now.dir))
     return more > 1 ? more : 0
-  }
-  function filled(board, plan) {
-    const left = [...plan].filter((k) => k !== 'rest'),
-      take = (i) => (i < 0 ? '' : left.splice(i, 1)[0])
-    board.forEach((k) => take(left.indexOf(k)))
-    // 이미 배우는 과목보다 빠진 과목을 먼저 넣는다.
-    const had = board.map(slotSubject),
-      fits = (k, d) => !slotReason(s, k, d, s.board)
-    let n = blank(board) - blank(plan)
-    return board.map((k, d) => {
-      if (k !== 'rest' || n < 1) return k
-      const at = left.findIndex((x) => fits(x, d) && !had.includes(slotSubject(x))),
-        got = take(at < 0 ? left.findIndex((x) => fits(x, d)) : at)
-      if (got) n--
-      return got || k
-    })
   }
   // 카드마다 내미는 시간표. 지난 계절과 같은 방향이면 다니던 저녁을 이어 간다.
   function boardOf(dir, once) {
     if (once) return withNight(usable(onceCard(once).board))
     if (!repeats() || dir !== v.o.now.dir) return dressed(withHobby(withNight(tip(dir))))
     const old = usable(v.o.now.board)
-    return dressed(withNight(refill() ? vows.board(s, filled(old, tip(dir))) : old))
+    return dressed(withNight(refill() ? vows.board(s, refillBoard(s, old, tip(dir))) : old))
   }
   // ── 취미 저녁 ──
   // 이 시간표에서 가장 많이 하는 취미의 번호. 아이가 정한 저녁은 빼고 센다. 없으면 0 이다.
@@ -593,7 +567,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const onceWord = () => (onceCards().length > 1 ? '두 장' : '한 장')
   // 추천보다 저녁을 더 비워 두었으면 내가 일부러 비운 것이다. 다음 계절에도 채우지 않는다.
   function keepBlank(board, plan, turned) {
-    if (blank(board) > blank(plan)) s.flags.ownBoard = true
+    if (restNights(board) > restNights(plan)) s.flags.ownBoard = true
     else if (turned) delete s.flags.ownBoard
   }
 
@@ -2626,7 +2600,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const frame = $('left').querySelector('.frame')
     delete $('book').dataset.nopic
     fitPage()
-    if ($('book').offsetHeight > innerHeight + 1 || frame.offsetHeight < 130) {
+    // 그림이 이보다 낮으면 말풍선이 아이 눈을 가린다.
+    if ($('book').offsetHeight > innerHeight + 1 || frame.offsetHeight < 210) {
       $('book').dataset.nopic = 1
       fitPage()
     }
@@ -2981,9 +2956,12 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     }
     rows.push({ key: '현금', name: '통장, 한 달 평균', text: `${sizeOf(f.net)}만 원`, mark: f.net < 0 ? '모자라요' : f.net ? '남아요' : '그대로', good: f.net < 0 ? 'bad' : f.net ? 'good' : '', big: f.net < 0 ? 80 : Math.min(9, f.net / 10) })
     // ‘자세히’가 열리기 전에는 늘 같은 셋을 보인다. 무엇이 얼마나 느는지, 얼마나 지치는지, 돈은 얼마나 드는지.
-    if (locks('more')) return [rows.at(-2), rows[0], rows.at(-1)]
     const held = star && rows.find((r) => r.key === ({ tired: '피로', stress: '스트레스', drive: '열정', bond: '부부', us: '부부', subject: 'subject', black: '현금', even: '현금', save: '현금' })[star.key])
     if (held) Object.assign(held, { name: '★ ' + held.name, big: held.big + 200 })
+    // 별을 붙인 부탁이 있으면 셋 가운데 하나는 꼭 그것이다.
+    // 처음에는 아이만 보다가 내가 쓰러진다. 내 체력이 많이 빠지면 처음부터 그것을 보인다.
+    const drained = f.change.체력 <= -9 && rows.find((r) => r.key === '체력')
+    if (locks('more')) return [...new Set([held, drained, rows.at(-2), rows.find((r) => r.key === '피로') || rows[0], rows.at(-1), ...rows].filter(Boolean))].slice(0, 3)
     return rows.sort((a, b) => b.big - a.big).slice(0, 3)
   }
   const threeHtml = (f, left = '') =>

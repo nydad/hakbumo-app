@@ -113,7 +113,11 @@ try {
         const line = page.locator('#book .ad-small').filter({ hasText: value.text }).first()
         await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))))
         const next = page.getByRole('button', { name: '다음', exact: true })
-        for (let i = 0; i < 3 && !(await line.isVisible()) && (await next.isVisible()); i++) await next.click()
+        // 누른 바로 뒤에는 단추가 잠깐 잠기거나 사라진다. 조금 기다렸다가 다시 본다.
+        for (let i = 0; i < 12 && !(await line.isVisible()); i++) {
+          if (await next.isVisible()) await next.click()
+          await page.waitForTimeout(250)
+        }
         await line.waitFor({ state: 'visible', timeout: 15000 })
         const visible = await line.evaluate((n) => {
           const b = n.getBoundingClientRect()

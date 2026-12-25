@@ -73,7 +73,7 @@ function lineOf(source, name) {
 const joinNames = (list) => list.join(', ')
 function checkScripts(scripts) {
   const problems = [],
-    owners = new Map([['packedArt', ['빌드가 만드는 그림 묶음']]])
+    owners = new Map([['packedArt', [{ file: '빌드가 만드는 그림 묶음' }]]])
   for (const { file, body } of scripts) {
     try {
       new Script(body, { filename: file })
@@ -82,7 +82,7 @@ function checkScripts(scripts) {
       problems.push(`${file} ${line ? line + '번째 줄' : ''} 문법 오류: ${e.message}`)
       continue
     }
-    for (const name of globalNames(body)) owners.set(name, [...(owners.get(name) || []), `${file}:${lineOf(body, name)}`])
+    for (const name of globalNames(body)) owners.set(name, [...(owners.get(name) || []), { file, body }])
     // 내용 보안 규칙(CSP) 때문에 태그 안에 적은 onclick 은 올린 뒤에만 조용히 죽는다.
     body.split('\n').forEach((line, i) => {
       if (/[\s"'`]on[a-z]+=\\?["']/.test(line))
@@ -93,9 +93,11 @@ function checkScripts(scripts) {
     })
   }
   for (const [name, files] of owners) {
-    if (files.length > 1) problems.push(`전역 이름 '${name}' 이 겹친다: ${joinNames(files)}`)
+    // 몇째 줄인지는 오래 걸리는 셈이라 알릴 때만 찾는다.
+    const seats = () => joinNames(files.map(({ file, body }) => (body ? `${file}:${lineOf(body, name)}` : file)))
+    if (files.length > 1) problems.push(`전역 이름 '${name}' 이 겹친다: ${seats()}`)
     if (['window', 'document', 'location', 'top'].includes(name))
-      problems.push(`전역 이름 '${name}' 은 브라우저가 이미 쓰고 있어 새로 만들 수 없다: ${joinNames(files)}`)
+      problems.push(`전역 이름 '${name}' 은 브라우저가 이미 쓰고 있어 새로 만들 수 없다: ${seats()}`)
   }
   return problems
 }
@@ -165,7 +167,7 @@ export function gather(dir = root) {
   const art = listArt(dir, problems)
   // 낱개로는 멀쩡해도 합쳤을 때 깨지는 경우까지 마지막으로 확인한다.
   if (!problems.length) new Script("'use strict';\nconst packedArt={}\n;\n" + scripts.map((v) => v.body).join('\n;\n'))
-  const spare = readdirSync(dir, { recursive: true }).filter((file) => /\.(js|css)$/.test(file) && !file.startsWith('dist') && !listed.includes(file))
+  const spare = readdirSync(dir, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => /\.(js|css)$/.test(file) && !file.startsWith('dist') && !listed.includes(file))
   return { page, sheets, scripts, art, problems, missing, spare }
 }
 // 태그를 걷어 낸 껍데기. 다른 모양으로 적힌 태그가 남으면 빌드가 놓친 파일이 있다는 뜻이다.

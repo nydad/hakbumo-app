@@ -1093,6 +1093,8 @@
 }
 #under .ed-pick.ed-goal.ed-goal {
   display: grid;
+  /* 보기 단추의 두 칸(번호, 글)을 물려받으면 글이 두 글자 폭으로 선다. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: start;
   gap: 5px;

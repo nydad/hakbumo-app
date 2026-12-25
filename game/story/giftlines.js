@@ -1,5 +1,6 @@
 'use strict'
 // 몸에 붙은 힘의 글. 셈은 engine/gifts.js, 멈추는 날의 화면은 screen/giftday.js 가 한다.
+//   first  열두 번쯤 했을 때 아이가 먼저 해 보이는 날. 도장은 없다
 //   up     1단계와 3단계가 된 날의 줄(도장이 찍힌다)
 //   shown  2단계가 넘은 뒤 몇 달에 한 번 그 힘이 보이는 날
 //   last   고3 가을에 돌아오는 줄
@@ -8,6 +9,10 @@
 // 이름표: {언제} 그 취미를 저녁에 처음 한 학년, {번} 지금까지 한 저녁 수
 const giftLines = {
   run: {
+    first: [
+      { t: '{아이}이/가 양말을 신은 채로 거실 끝에서 끝까지 뛰었다. “어제보다 두 걸음 줄었어.” 바닥에 테이프로 줄까지 그어 놨다.', place: 'living', run: 'cheer', face: 'proud', home: 1 },
+      { t: '저녁을 먹던 {아이}이/가 의자에서 내려와 한 발로 섰다. 내가 밥을 다 먹을 때까지 안 내려놓겠다고 해서 나는 일부러 천천히 먹었다.', place: 'dinner', run: 'cheer', face: 'giggle', home: 1 },
+    ],
     up: {
       1: [
         { t: '{아이}이/가 학교 운동장 열 바퀴를 안 쉬고 뛰었다. 작년 여름에는 두 바퀴에 주저앉던 애다.', place: 'field', run: 'walk', face: 'proud', light: 'dusk' },
@@ -55,6 +60,10 @@ const giftLines = {
     },
   },
   read: {
+    first: [
+      { t: '{아이}이/가 읽던 책을 들고 부엌으로 왔다. “여기만 들어 봐.” 한 쪽만 읽어 준다더니 국이 다 끓을 때까지 읽었다.', place: 'kitchen', run: 'talk', face: 'home', home: 1 },
+      { t: '자는 줄 알았던 {아이}이/가 이불 속에서 웃었다. 들춰 보니 책이 있었다. 뭐가 웃기냐고 물었더니 처음부터 얘기해 줬다.', place: 'room', run: 'talk', face: 'giggle', light: 'night', home: 1 },
+    ],
     up: {
       1: [
         { t: '{아이}이/가 읽던 책을 화장실까지 들고 갔다. 밖에서 세 번을 불러도 “이 쪽만” 하고 안 나온다.', place: 'house:8', run: 'write', face: 'focus', home: 1 },
@@ -102,6 +111,10 @@ const giftLines = {
     },
   },
   dig: {
+    first: [
+      { t: '{아이}이/가 컵 세 개에 물을 다르게 붓고 젓가락으로 두드렸다. 어느 컵에서 제일 높은 소리가 나는지 나한테 먼저 맞혀 보라고 했다.', place: 'kitchen', run: 'talk', face: 'focus', home: 1 },
+      { t: '냉동실에서 이름표가 붙은 그릇이 나왔다. ‘소금물, 열지 마.’ {아이}이/가 언제 어는지 보는 중이라고 했다.', place: 'kitchen', run: 'talk', face: 'proud', home: 1 },
+    ],
     up: {
       1: [
         { t: '{아이}이/가 달걀을 식초에 담가 놓고 3일 동안 들여다봤다. 껍데기가 없어진 달걀을 나한테 만져 보라고 했다.', place: 'kitchen', run: 'write', face: 'giggle', home: 1 },
@@ -149,6 +162,10 @@ const giftLines = {
     },
   },
   make: {
+    first: [
+      { t: '현관에 못 보던 문패가 걸렸다. {아이}이/가 상자를 잘라 만든 것이다. 우리 식구 이름 옆에 작은 얼굴이 하나씩 있었다.', place: 'door', run: 'talk', face: 'proud', home: 1 },
+      { t: '{아이}이/가 내 손을 잡아당겨 종이에 대고 그렸다. 손가락마다 다른 옷을 입혀 놓고 누가 누구인지 설명해 줬다.', place: 'living', run: 'write', face: 'giggle', home: 1 },
+    ],
     up: {
       1: [
         { t: '{아이}이/가 만든 15초짜리 영상을 할머니한테 보냈다. 할머니가 끄는 법을 몰라서 하루 종일 보셨단다.', place: 'living', run: 'phone', face: 'giggle' },
@@ -196,6 +213,10 @@ const giftLines = {
     },
   },
   mix: {
+    first: [
+      { t: '놀다 들어온 {아이}이/가 내일 몇 시에 어디서 만나는지 벌써 다 정해 왔다. 간식은 두 봉지가 필요하다고 한다.', place: 'door', run: 'talk', face: 'cheer', home: 1 },
+      { t: '{아이}이/가 밥을 먹다가 혼자 웃었다. 낮에 {친구}이/가 한 말이 이제야 웃기단다. 들어 보니 나는 하나도 안 웃겼다.', place: 'dinner', run: 'talk', face: 'giggle', home: 1 },
+    ],
     up: {
       1: [
         { t: '놀이터에 처음 보는 애가 있었는데 10분 뒤에 {아이}이/가 그 애 자전거를 타고 있었다.', place: 'playground', run: 'cheer', face: 'cheer', light: 'day', st: [0] },

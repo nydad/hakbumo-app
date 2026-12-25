@@ -3,7 +3,7 @@
 //   three  셋 중에 남은 한 명   세 명이 다니다가 둘씩 짝을 지을 때마다 한 명이 남는다. 초5 여름방학 끝부터 고1 가을까지
 //   leak   소문난 짝사랑     좋아하는 애가 누군지 반에 다 알려졌다. 초6 봄부터 중3 가을까지
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     little = (s) => s.turn < 48,
     high = (s) => s.turn >= 84,
     phone = (s) => on(s, 'phone')

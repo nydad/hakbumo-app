@@ -7,7 +7,7 @@
 //   given  같이 다니고 싶어서 {아이}이/가 먼저 사 주고 있었다
 {
   const why = (s) => truthOf(s, 'lend'),
-    atSchool = (s) => !isVacation(s) && !schoolOut(s)
+    atSchool = classWeek
 
   affairs.lend = {
     name: '못 받은 돈',

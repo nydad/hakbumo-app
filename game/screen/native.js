@@ -79,16 +79,37 @@ html.app :is(input, textarea) { -webkit-user-select: text; user-select: text }`
   // 앱을 켤 때 한 번. 잃은 저장이 있으면 도로 넣고 화면을 다시 연다. 저장을 다시 쓰지 못하면 다시 열지도 않는다.
   async function restore() {
     const mine = +localStorage.getItem(countKey) || 0
+    // 글이 깨진 저장은 잃은 것과 같다. 그대로 두면 깨진 것을 새 사본으로 덮어쓴다.
+    const sound = (text) => {
+        try {
+          JSON.parse(text)
+          return true
+        } catch {
+          return false
+        }
+      },
+      torn = kept().filter((k) => !sound(localStorage.getItem(k)))
+    let mended = 0
     for (const found of await newest()) {
       if (found.n <= mine) {
-        list = found
+        // 사본이 지금 저장보다 새것이 아니면 깨진 칸만 되살린다. 나머지까지 되돌리면 그 뒤에 한 것이 사라진다.
+        for (const k of torn.splice(0)) {
+          const [name, size] = found.files[k] || [],
+            text = name ? await readText('save/' + name).catch(() => '') : ''
+          if (text && text.length === size && sound(text)) {
+            raw.set.call(localStorage, k, text)
+            mended++
+          } else torn.push(k)
+        }
+        if (!list.n) list = found
+        if (torn.length) continue
         break
       }
       const back = new Map()
       try {
         for (const [k, [name, size]] of Object.entries(found.files)) {
           const text = await readText('save/' + name)
-          if (text.length !== size) throw Error('덜 쓰인 파일 ' + name)
+          if (text.length !== size || !sound(text)) throw Error('덜 쓰인 파일 ' + name)
           back.set(k, text)
         }
         mute = true
@@ -102,6 +123,10 @@ html.app :is(input, textarea) { -webkit-user-select: text; user-select: text }`
         mute = false
         console.warn('저장 사본을 되살리지 못했다', e)
       }
+    }
+    if (mended) {
+      location.reload()
+      return new Promise(() => {})
     }
     // 번호는 되돌아가지 않는다.
     list.n = Math.max(list.n, mine)
@@ -156,7 +181,7 @@ html.app :is(input, textarea) { -webkit-user-select: text; user-select: text }`
     const mid = read('hakbumo-diaries')
     ask(
       '게임을 끝낼까요?',
-      mid && !mid.end ? '하던 데까지 저장해 뒀어요. 다시 켜면 이어서 할 수 있어요.' : '앱을 닫아요.',
+      homeNote() ? '저장할 자리가 없어서 마지막에 한 것이 남지 않을 수 있어요. ‘저장 꺼내기’로 먼저 꺼내 두세요.' : mid && !mid.end ? '하던 데까지 저장해 뒀어요. 다시 켜면 이어서 할 수 있어요.' : '앱을 닫아요.',
       () => flush().finally(() => App.exitApp()),
       '끝내기',
     )

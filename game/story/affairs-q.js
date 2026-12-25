@@ -3,7 +3,7 @@
 // 규격은 affairs.js 맨 위에 있다. 넷 다 첫 이야기에서는 어느 속사정이든 똑같이 보인다.
 {
   // 방학과 2월 말에는 학교가 나오는 글을 부르지 않는다.
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     little = (s) => s.turn < 48
 
   // ── 하나. 혼자 다 한 모둠 과제 ──

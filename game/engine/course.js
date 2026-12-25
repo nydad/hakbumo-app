@@ -133,8 +133,8 @@ function slotLoad(s, key, day = 6) {
   }
   return load
 }
-const lessonKind = (key) => ['academy', 'tutor', 'live'].includes(key.split(':')[0])
-const lessonCount = (board) => board.filter(lessonKind).length
+// 새 학교에 막 들어간 두 달. 중1과 고1의 봄이거나 전학을 간 뒤다.
+const newPlace = (s) => +((([48, 49, 84, 85].includes(s.turn)) || (s.flags?.newSchool != null && s.turn - s.flags.newSchool >= 0 && s.turn - s.flags.newSchool < 2)))
 // 이 아이가 무리 없이 다닐 수 있는 학원·과외 저녁 수
 const comfort = (s) => [3, 4, 4, 4][stage(s)] + (s.temper.resilient ? 1 : 0) - (s.temper.sensitive ? 1 : 0)
 // 여름방학은 7월 넷째 주부터 8월 셋째 주까지, 겨울방학은 1월 한 달. 주를 모르고 묻는 자리에서는 8월을 통째로 친다.
@@ -281,9 +281,12 @@ function pressure(s) {
       (s.신뢰 - 50) * 0.17 -
       (s.부부 - 50) * 0.14 +
       (s.예민 - 30) * 0.1 +
-      (t.sensitive ? 4 : 0) -
+      (t.sensitive ? 4 : 0) +
+      // 속마음을 돌려 말하는 아이는 혼자 안고 있고, 새 학교에서는 익숙해질 시간이 필요한 아이가 더 힘들다.
+      (t.candor ? -1.5 : 1.5) +
+      newPlace(s) * (t.fresh ? -2 : 4) -
       (typeof homeThings === 'undefined' ? 0 : homeThings.petCalm(s)) -
-      natureCount(s) * 0.7 +
+      natureKnow(s) * 0.7 +
       gift('스트레스') +
       ({ study: 2, balance: -2, easy: -4 }[s.dir] || 0) +
       home.hope[st] +
@@ -299,7 +302,8 @@ function pressure(s) {
       gift('열정') +
       n('family') * 2 +
       (board.some((k) => tasteOf(k) === s.affinity) ? 3 : 0) +
-      ({ like: 4, balance: 2, study: -2 }[s.dir] || 0) -
+      ({ like: 4, balance: 2, study: -2 }[s.dir] || 0) +
+      newPlace(s) * (t.fresh ? 4 : -1) -
       Math.max(0, s.피로 - 57) * 0.55 -
       Math.max(0, s.스트레스 - 50) * 0.5 -
       over * 4 -
@@ -328,7 +332,7 @@ function pressure(s) {
       Math.max(0, s.스트레스 - 58) * 0.25 -
       Math.max(0, s.예민 - 30) * 0.2 +
       // 자기를 아는 부모한테서는 덜 멀어진다.
-      natureCount(s) * 1.7 -
+      natureKnow(s) * 1.7 -
       (on(s, 'closed') ? 8 : 0) +
       // 수능이 끝나면 아이도 나도 말이 부드러워진다.
       (done ? 11 : 0) +
@@ -479,7 +483,7 @@ function learningPower(s) {
   return (
     limit(power, 0.15, 1.55) *
     // 어떤 아이인지 아는 집은 아이에게 맞게 시킨다. 성향을 다 알아낸 집은 같은 저녁에 열에 하나쯤 더 배운다.
-    (1 + 0.02 * natureCount(s)) *
+    (1 + 0.02 * natureKnow(s)) *
     (on(s, 'burnout') ? 0.5 : 1) *
     (numb(s) ? 0.88 : 1) *
     (typeof greedOf === 'function' ? greedPower[greedOf(s) + 2] : 1)
@@ -1463,6 +1467,9 @@ function otherLines(s, nights, must) {
     const unseen = s.omen && !s.omen.used?.length
     if (unseen || lineGap(s) > (early(s) ? 3 : 1)) put(affairLine(s))
     if (!lines.length && lineGap(s) > (early(s) ? 3 : 1)) put(afterLine(s))
+    // 쉬는 주에는 아이를 본다. 맨 뒤에 두면 다른 줄에 밀려 여덟 해에 한두 번밖에 안 나온다.
+    // 큰일이 걸려 있는 동안에는 그 일에 자리를 내준다.
+    if (!lines.length && !s.affair && !s.omen) put(clueLine(s))
     if (s.hush > 0) s.hush--
     return lines
   }
@@ -1815,9 +1822,6 @@ function weekTick(s) {
       heir.month(s)
     }
   } else backToDorm(s)
-  // 그 주의 다른 줄과 월말 셈까지 끝난 값으로 적는다. 가족 판의 수와 글의 수가 다르면 안 된다.
-  for (const l of beat.lines) if (l.slide) slideSettle(s, l)
-  sameWhy(s, beat.lines)
   if (beat.slips.marks) {
     // 기숙사에 있는 아이의 시험지는 집에 오는 주에 같이 편다.
     const task = { kind: 'marks', week: dormWeek(s) ? s.week + 1 : s.week, slip: beat.slips.marks }
@@ -1827,6 +1831,9 @@ function weekTick(s) {
     beat.slips = [...beat.slips]
   }
   affairWeek(s)
+  // 그 주의 다른 줄과 월말 셈, 이번 주에 끝난 큰일까지 친 값으로 적는다. 가족 판의 수와 글의 수가 다르면 안 된다.
+  for (const l of beat.lines) if (l.slide) slideSettle(s, l)
+  sameWhy(s, beat.lines)
   if (absentNow(s) && s.queue.some((q) => q.kind === 'stageday' && q.week <= s.week)) {
     s.queue = s.queue.filter((q) => q.kind !== 'stageday')
     s.flags.stageOff = weekNo(s)
@@ -2117,6 +2124,36 @@ function yieldOf(s, plan, dir = 'study') {
     passWeek(z, false)
   }
   return sum(five.map((k) => z[k] - s[k]))
+}
+// 종합반에 다니는 아이의 주말 이틀. 방향에 따라 갈린다.
+function repeatWeekend(s, dir) {
+  const [a, b] = weakOrder(s),
+    play = 'hobby:' + favoriteHobby(s)
+  return {
+    study: ['academy:' + a, 'self:' + b],
+    balance: ['self:' + a, 'family'],
+    like: [play, play],
+    easy: ['rest', 'family'],
+    save: ['self:' + a, 'self:' + b],
+  }[dir]
+}
+const restNights = (board) => board.filter((k) => k === 'rest').length
+// 학원비가 밀려 끊긴 저녁을 추천 시간표(plan)에서 모자란 만큼 채운다. 화면(season.js)과 자동 부모(mind.js)가 함께 쓴다.
+function refillBoard(s, old, plan) {
+  const left = plan.filter((k) => k !== 'rest'),
+    take = (i) => (i < 0 ? '' : left.splice(i, 1)[0])
+  old.forEach((k) => take(left.indexOf(k)))
+  // 이미 배우는 과목보다 빠진 과목을 먼저 넣는다.
+  const had = old.map(slotSubject),
+    fits = (k, d) => !slotReason(s, k, d, s.board)
+  let n = restNights(old) - restNights(plan)
+  return old.map((k, d) => {
+    if (k !== 'rest' || n < 1) return k
+    const at = left.findIndex((x) => fits(x, d) && !had.includes(slotSubject(x))),
+      got = take(at < 0 ? left.findIndex((x) => fits(x, d)) : at)
+    if (got) n--
+    return got || k
+  })
 }
 // 세 달마다 내가 정한 취미가 먼저다(season.js). 안 정한 집은 아이가 바라는 것으로 한다.
 const favoriteHobby = (s) =>
@@ -2692,7 +2729,7 @@ function seasonReport(s) {
       ...fit,
       text: tell(
         s,
-        '{아이}은/는 ' +
+        '공부 방법으로는 ' +
           fixParticles(acts[fit.type].name + '이/가 ') +
           (fit.good ? '잘 맞는다.' : '잘 안 맞는 것 같다.'),
       ),

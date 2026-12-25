@@ -2271,7 +2271,7 @@ button.fp-next:hover:enabled {
   color: #8a3d22;
 }
 
-/* 타고난 성향 일곱 가지 */
+/* 타고난 성향 열 가지 */
 .fp-natures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

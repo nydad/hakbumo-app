@@ -39,8 +39,8 @@ export function planOf(source = codeOf('shop.js')) {
 const plan = planOf(),
   sellsAds = plan.way === 'ads',
   testing = 'ca-app-pub-3940256099942544'
-for (const [name, { app: id, unit }] of Object.entries(plan.ads))
-  if (!/^ca-app-pub-\d{16}~\d{10}$/.test(id) || !/^ca-app-pub-\d{16}\/\d{10}$/.test(unit)) stop(`shopPlan.ads.${name} 의 번호 꼴이 다르다. 앱 번호에는 ~ 가, 광고 자리 번호에는 / 가 들어간다.`)
+for (const [name, { app: id, unit, reward }] of Object.entries(plan.ads))
+  if (!/^ca-app-pub-\d{16}~\d{10}$/.test(id) || ![unit, reward].every((n) => /^ca-app-pub-\d{16}\/\d{10}$/.test(n))) stop(`shopPlan.ads.${name} 의 번호 꼴이 다르다. 앱 번호에는 ~ 가, 광고 자리 번호에는 / 가 들어간다.`)
 
 const plugins = Object.keys(dependencies).filter((name) => !/^@capacitor\/(android|ios|core)$/.test(name) && (sellsAds || !/admob/.test(name)))
 const config = {
@@ -202,8 +202,9 @@ function preflight(platform) {
     if (!['android', 'ios'].includes(target)) stop('android 또는 ios 를 적는다.')
     if (!sellsAds) continue
     const ad = plan.ads[target]
-    if (!ad?.app || !ad.unit || ad.app.startsWith(testing) || ad.unit.startsWith(testing))
-      errors.push(`${target} 광고 앱 ID와 전면 광고 단위 ID를 실서비스 번호로 확인한다.`)
+    if (![ad?.app, ad?.unit, ad?.reward].every((n) => n && !n.startsWith(testing)))
+      errors.push(`${target} 광고 앱 ID와 전면 광고, 보상형 광고 단위 ID를 실서비스 번호로 확인한다.`)
+    else if (ad.unit === ad.reward) errors.push(`${target} 전면 광고와 보상형 광고의 단위 ID가 같다. 자리를 따로 만든다.`)
   }
   console.log(`${about.name} ${about.version} (${about.code}) · ${targets.join(', ')} · ${plan.way} · ${plan.items[plan.way]}`)
   if (errors.length) stop(errors.join('\n✕ ') + '\nstore/정할것.md 를 참고한다.')
@@ -213,7 +214,7 @@ function preflight(platform) {
 function left() {
   const list = []
   if (!signed()) list.push('서명 키가 없다. 스토어에는 서명한 파일만 올라간다.')
-  if (sellsAds) for (const [name, { app: id, unit }] of Object.entries(plan.ads)) if (`${id} ${unit}`.includes(testing)) list.push(`${name === 'ios' ? '아이폰' : '안드로이드'} 광고 번호가 시험용이다. 이대로 올리면 광고로 버는 돈이 없다.`)
+  if (sellsAds) for (const [name, { app: id, unit, reward }] of Object.entries(plan.ads)) if (`${id} ${unit} ${reward}`.includes(testing)) list.push(`${name === 'ios' ? '아이폰' : '안드로이드'} 광고 번호가 시험용이다. 이대로 올리면 광고로 버는 돈이 없다.`)
   if (!plan.seller.name || !plan.seller.mail) list.push('파는 사람 이름과 이메일(shopPlan.seller)이 비어 있다.')
   if (list.length) console.log('\n! 스토어에 올리기 전에 할 일이 남았다. 하는 법은 store/정할것.md 에 있다.\n  ' + list.join('\n  '))
 }

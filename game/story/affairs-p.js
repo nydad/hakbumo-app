@@ -5,7 +5,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
 {
   const often = (s, id, months) => s.turn - (s.seen[id] ?? -99) < months,
     apart = (s) => on(s, 'separate'),
-    atSchool = (s) => !isVacation(s) && !schoolOut(s)
+    atSchool = classWeek
 
   // ── 같은 말을 하시는 할머니 ──
   // 할머니는 댁에서 혼자 지내신다. 큰집과 막내네가 있고 우리 집이 제일 가깝다.

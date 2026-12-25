@@ -54,7 +54,10 @@ const recall = (() => {
         ...rounds.map((n) => () => Object.values(book).forEach(([row]) => row[0] === n && row.splice(3))),
         ...rounds.map((n) => () => Object.keys(book).forEach((id) => book[id][0][0] === n && delete book[id])),
       ]
-    for (const step of steps) if (big()) step()
+    for (const step of steps) {
+      if (!big()) break
+      step()
+    }
     return book
   }
   function keep(s, id, i, fresh, r) {
@@ -259,5 +262,5 @@ const recall = (() => {
     for (const d of days()) open.add(d.key)
     return [open.size, diaryKeys().length]
   }
-  return { picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
+  return { sentences, picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
 })()

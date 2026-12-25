@@ -143,10 +143,12 @@ const homeThings = (() => {
         taken[slot] = row.id
         left--
       }
+    // 다른 방에 놓인 것은 물어볼 때 한 번만 셈한다. 방은 둘뿐이다.
+    let away = null
     // 제 방에 있을 물건부터 놓고, 자리가 남으면 다른 방 물건도 놓는다.
     for (const row of [...list.filter((r) => roomOf(r) === room), ...list.filter((r) => roomOf(r) !== room && !r.pin)]) {
       if (left <= 0) break
-      if (roomOf(row) !== room && placed(s, roomOf(row)).includes(row.id)) continue
+      if (roomOf(row) !== room && (away ??= placed(s, roomOf(row))).includes(row.id)) continue
       const slot = row.at.find((a) => open.includes(a) && !taken[a])
       if (slot) put(row, slot)
     }

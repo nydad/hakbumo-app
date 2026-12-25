@@ -129,8 +129,9 @@ const homeShelf = (() => {
       pen.drawImage(pic, 0, 0, Math.round(w * unit), Math.round(h * unit))
       pen.restore()
     }
-    const pet = homeThings.petOf(s),
-      things = lay(s, scene),
+    const pet = homeThings.petOf(s)
+    if (near && (!pet || close !== near)) return
+    const things = lay(s, scene),
       cage = things.find((o) => o.pet)
     for (const o of near ? [] : things)
       if (o !== cage) {

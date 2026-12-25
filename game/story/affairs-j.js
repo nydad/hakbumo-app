@@ -12,7 +12,7 @@
 {
   const why = (s) => truthOf(s, 'boss'),
     // 방학과 졸업 뒤에는 교실이 나오는 글을 쓰지 않는다.
-    atSchool = (s) => !isVacation(s) && !schoolOut(s),
+    atSchool = classWeek,
     offSchool = (s) => !atSchool(s)
 
   affairs.boss = {
@@ -883,7 +883,7 @@
 //   sold    {아이}이/가 삼만 원을 받고 넘겼다. 막상 없으니 아까워서 빌려줬다고 말한다
 {
   const why = (s) => truthOf(s, 'account'),
-    atSchool = (s) => !isVacation(s) && !schoolOut(s)
+    atSchool = classWeek
 
   affairs.account = {
     name: '빌려준 게임 계정',
@@ -1140,7 +1140,7 @@
           place: 'screen',
           who: 'child',
           face: 'quiet',
-          then: '육만 원짜리 게임 계정을 받은 {아이}은/는 그날 신나서 열 시까지 게임을 했다. 그런데 3일 뒤에 그 계정도 막혔다. 원래 주인이 도로 찾아간 거라고 한다. 판 사람은 연락이 안 된다. 게임 계정은 사고팔면 안 된다는 걸 나도 그때 알았다.',
+          then: '{아이}은/는 그날 신나서 열 시까지 게임을 했다. 그런데 3일 뒤에 그 계정도 막혔다. 원래 주인이 도로 찾아간 거라고 한다. 판 사람은 연락이 안 된다. 게임 계정은 사고팔면 안 된다는 걸 나도 그때 알았다.',
         },
         {
           say: '“새로 시작하자. 나도 같이 해 볼게”',

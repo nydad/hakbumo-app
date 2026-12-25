@@ -48,6 +48,8 @@ const { heirOf, heir } = (() => {
   const kindOf = (r) => (!r?.origin?.family || !Number.isFinite(r.origin.seed) ? '' : r.origin.elder?.kind === 'second' ? 'next' : 'second')
   // 졸업한 아이의 성격. 예전 기록에는 없어서 그 집의 씨앗으로 다시 만든다.
   const bornAs = (r) => (r.temper && r.affinity != null ? r : makeFamily({ ...r.origin.family, random: false, area: r.origin.area }, r.origin.seed))
+  // 나중에 생긴 성향은 졸업 기록에 없을 수 있다. 그 집의 씨앗으로 채운다.
+  const temperOf = (r, born) => ({ ...makeFamily(r.origin.family, r.origin.seed).temper, ...born.temper })
   const made = (r) => r.made ?? r.id >= 0
   const whole = (v, or) => (Number.isFinite(v) ? Math.round(v) : or)
 
@@ -104,7 +106,7 @@ const { heirOf, heir } = (() => {
     if (!kind) return null
     const { origin } = r,
       born = bornAs(r),
-      temper = { ...born.temper },
+      temper = temperOf(r, born),
       last = r.keepsakes?.at(-1),
       college = made(r) ? String(r.title || '').replace(/ 입학$/, '') : ''
     return {
@@ -148,7 +150,7 @@ const { heirOf, heir } = (() => {
   const unlike = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]).length
   function seedOf(r, elder, girl) {
     const from = Math.floor(randomAt(r.origin.seed, 'heir/' + elder.runId + elder.kind + girl) * 2 ** 30),
-      fits = elder.kind === 'second' ? (n) => n >= 4 : (n) => n > 1 && n < 4
+      fits = elder.kind === 'second' ? (n) => n >= 5 : (n) => n > 1 && n < 5
     for (let i = 0; i < 400; i++) {
       const seed = from + i * 7919,
         z = makeFamily({ girl, mom: 1, diff: elder.diff }, seed)
@@ -220,6 +222,8 @@ const { heirOf, heir } = (() => {
     const num = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi,
       word = (v) => typeof v === 'string'
     if (!e || typeof e !== 'object' || !['second', 'next'].includes(e.kind) || !word(e.name) || !e.name) return null
+    // 성향이 일곱 가지이던 때의 저장. 모르는 셋은 그 아이의 성격에서 읽는다.
+    if (e.temper && e.natures) e = { ...e, natures: { ...Object.fromEntries(natures.filter((n) => n.key !== 'love').map((n) => [n.key, +!!n.is(e)])), ...e.natures } }
     const ok =
       Object.hasOwn(endings, e.tie) &&
       ['college', 'major', 'job', 'style', 'runId', 'hope', 'from'].every((k) => word(e[k] ?? '')) &&

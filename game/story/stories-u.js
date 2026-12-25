@@ -10,11 +10,7 @@ const storiesU = (() => {
   const tale = (id, from, to, topic, more) => ({ id: 'u-' + id, mine: true, odds: 0.8, from, to, topic, ...more })
   const back = (id, topic, more) => ({ id: 'u-' + id, mine: true, chain: true, topic, ...more })
   const cram = (s) => lessonsOf(s) > 0,
-    // 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
-    grade = (s) => {
-      const bands = (s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean))
-      return bands.length ? bands.reduce((a, b) => a + b, 0) / bands.length : 0
-    },
+    grade = recordedGrade,
     // 고3 9월에 원서를 쓸 때까지 몇 달이 남았나
     left = (s) => ['', '한 달', '두 달', '세 달', '네 달', '다섯 달', '여섯 달', '일곱 달', '여덟 달', '아홉 달', '열 달'][114 - s.turn] || '열 달'
   // 고1 봄에 책상 앞에 붙인 대학을 못 쓰게 된 집(engine/senior.js). 엔진 없이 글만 볼 때는 견본을 쓴다.
@@ -603,14 +599,14 @@ const storiesU = (() => {
       tone: 'listen',
       alarm: 'talk',
       light: 'night',
-      title: '밤 열한 시, 학원 앞 차 안',
+      title: '밤 열 시, 학원 앞 차 안',
       text: '학원 앞에서 {아이}을/를 태웠다. 시동을 거는데 {아이}이/가 안전띠를 만지면서 말했다. “나 공부 못하면 뭐가 남아?” 이런 말을 나한테 한 건 처음이다. 뒤차가 빵빵거린다.',
       pick: [
         {
           say: '옆 골목에 차를 대고 말을 기다린다',
           mark: '기다리기',
           fx: '신뢰+10 스트레스-8 피로+6 체력-5',
-          then: '10분쯤 있으니까 말이 나왔다. 중학교 때 잘 본 성적표를 아직 지갑에 넣고 다닌단다. 그 뒤로는 그만큼 받은 적이 없어서 친척들 만나는 것도 싫다고 했다. 집에 오니 열두 시 반이었다.',
+          then: '10분쯤 있으니까 말이 나왔다. 중학교 때 잘 본 성적표를 아직 지갑에 넣고 다닌단다. 그 뒤로는 그만큼 받은 적이 없어서 친척들 만나는 것도 싫다고 했다. 집에 오니 열한 시 반이었다.',
           face: 'uneasy',
           miss: {
             fx: '신뢰-4 스트레스+5 피로+4',

@@ -165,7 +165,7 @@ const vowCard = (() => {
       '냉장고에 붙인 다짐',
       `<ul class="vw-list">${vows
         .mine(s)
-        .map((v) => `<li class="${v.broke ? 'broke' : ''}">${note(v.key)}<div><p class="vw-now">${tell(s, vows.state(s, v))}</p>${paid(v)}<p>${v.broke ? tell(s, v.broke.why) : book[v.key].rule}</p></div></li>`)
+        .map((v) => `<li class="${v.broke ? 'broke' : ''}">${note(v.key)}<div><p class="vw-now">${tell(s, vows.state(s, v))}</p>${paid(v)}<p>${v.broke ? tell(s, v.broke.why) : v.key === 'know' && !v.need ? book.know.rule.replace('일곱', '다섯') : book[v.key].rule}</p></div></li>`)
         .join('')}</ul>`,
     )
   }
@@ -337,8 +337,8 @@ const vowCard = (() => {
       .filter(([n]) => +n !== w.n)
       .sort((a, b) => b[0] - a[0])[0]
     // 키우던 집이 없어지는 줄 알고 못 누르지 않게, 어디에 남는지 적는다.
-    const old = read(slot),
-      kept = old?.version === 3 && !old.end && (old.turn > START || old.week > 0)
+    const old = savedHouse(),
+      kept = houseWorth(old) === 2
     const words = `<p class="vw-week-say">월요일마다 다른 집이 나와요. 이번 주에는 이 게임을 하는 사람 모두 같은 집을 키워요. ${kept ? tell(old, '하던 {아이}네는 ‘바로 전 저장’에 남아요.') : '안 해도 괜찮아요.'}</p>`
     const page = (body, foot) => desk('st-past st-week', () => startKit.stepYear(), `이번 주의 집, ${w.n}주째`, words + body, foot)
     if (grown?.n !== w.n) {

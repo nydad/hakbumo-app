@@ -15,6 +15,8 @@
 8. **부가세는 만든 사람이 직접 낸다.** 한국에 사는 개발자가 한국 손님에게 판 것은 구글이 대신 내 주지 않는다 [G9·12/24](https://support.google.com/googleplay/android-developer/answer/138000).
 9. **학년 사이 광고는 자리를 잘 골라야 한다.** 새 학년이 시작되는 순간에 뜨는 전면 광고는 금지다. 학년 결과 화면을 다 본 뒤에 나오는 것은 괜찮은 예로 적혀 있다 [G10·12/24](https://support.google.com/googleplay/android-developer/answer/9857753).
 
+> 값과 파는 방식은 2026-12-25 에 [수익설정.md](수익설정.md) 로 다시 정했다. 아래의 2,200원은 그 전의 셈이다.
+
 **추천 한 줄:** 무료 앱으로 올리고, 앱 안에서 2,200원을 한 번 내면 광고가 없어지고 모두 열리게 한다. 까닭은 8장에 있다.
 
 ## 1. 개발자 계정
@@ -99,7 +101,7 @@
 우리 게임에서 할 일(추천):
 
 1. 대상 나이는 **‘만 18세 이상’ 하나만** 고른다. 같은 화면에 있는 ‘미성년자 막기’ 칸은 비워 둔다. 켜면 18세 미만은 검색도 설치도 못 한다 [G4·12/24](https://support.google.com/googleplay/android-developer/answer/9867159). 이 게임에 그렇게까지 막을 내용은 없다.
-2. **아이콘은 새로 그렸다**(`store/icon-512.png`). 엄마와 아빠가 학사모를 함께 받쳐 든 그림이다. 구글은 네모 가득 채운 그림을 달라고 하고 모서리는 구글이 깎아서, 테두리와 둥근 모서리는 뺐다 [G33·12/24](https://developer.android.com/distribute/google-play/resources/icon-design-specifications).
+2. **아이콘은 새로 그렸다**(`store/icon-512.png`). 고지서를 보며 턱을 괸 엄마 그림이다. 구글은 네모 가득 채운 그림을 달라고 하고 모서리는 구글이 깎아서, 테두리와 둥근 모서리는 뺐다 [G33·12/24](https://developer.android.com/distribute/google-play/resources/icon-design-specifications).
 3. 가로 그림도 만들었다(`store/feature.jpg`). 부모 둘이 밤에 식탁에 앉은 그림이고, 왼쪽에 게임 이름이 있다.
 4. 화면 그림 첫 세 장은 돈, 부부, 원서처럼 부모가 고민하는 장면으로 고른다.
 5. 짧은 설명 첫 낱말을 ‘학부모’로 시작한다. ‘아이와 함께’, ‘어린이’, ‘교육용’은 쓰지 않는다. 분류는 ‘게임, 시뮬레이션’으로 한다.

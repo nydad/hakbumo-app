@@ -7,16 +7,16 @@
 // 4. 성향    그렇게 알게 된 것이 모이면 성향 하나가 드러난다. (seeNature)
 //            그때부터 아이에게 맞춰 말하는 집이 되어 공부도 조금 더 잘되고 사이도 덜 벌어진다.
 //
-// 단서는 clues-a.js … clues-e.js 가 clueBook 에 넣는다.
+// 단서는 clues-a.js … clues-f.js 가 clueBook 에 넣는다.
 //   { mark, like, st, t, say, if, place, who, face, run, emote, light }
-//   mark  보기의 방식(tastes 의 이름) 또는 '좋아하는것'
+//   mark  보기의 방식(tastes 의 이름) 또는 보기만 해도 아는 것(seenMarks 의 이름)
 //   like  1 이면 좋아하는 아이에게, -1 이면 싫어하는 아이에게 나온다. '좋아하는것'은 0~5(국어 수학 영어 사회 과학 표현)
 //   st    나올 수 있는 때 [0 초등, 1 중학교, 2 고등학교, 3 재수]
 //   t     흐르는 줄. 부모가 아닌 사람이나 다른 일에 아이가 어떻게 했는지 본 대로 적는다.
 //   say   고르는 화면에 다시 떠오르는 짧은 한 문장
 const clueBook = []
 
-// 성향 일곱 가지. is 는 어느 쪽 아이인지, marks 는 이 성향에서 갈리는 방식, fits 는 이 성향에서 갈리는 공부 방법이다.
+// 성향 열 가지. is 는 어느 쪽 아이인지, marks 는 이 성향에서 갈리는 방식, fits 는 이 성향에서 갈리는 공부 방법이다.
 const natures = [
   { key: 'people', ask: '힘은 어디서 나나', is: (s) => s.temper.social, marks: ['함께', '나서기'], fits: ['academy', 'tutor', 'study'] },
   { key: 'heart', ask: '서운한 일이 오래 가나', is: (s) => s.temper.sensitive, marks: ['기다리기'], fits: [] },
@@ -25,7 +25,17 @@ const natures = [
   { key: 'reason', ask: '무엇에 마음이 움직이나', is: (s) => s.temper.reason, marks: ['묻기', '웃기'], fits: ['online'] },
   { key: 'detail', ask: '고를 때 어떻게 하나', is: (s) => s.temper.detail, marks: ['정보', '돈', '아끼기'], fits: [] },
   { key: 'love', ask: '뭘 할 때 제일 신나나', is: (s) => s.affinity, marks: ['좋아하는것'], fits: [] },
+  { key: 'bounce', ask: '잘 안된 날 어떻게 하나', is: (s) => s.temper.resilient, marks: ['넘어진날'], fits: [] },
+  { key: 'fresh', ask: '처음 보는 것 앞에서 어떤가', is: (s) => s.temper.fresh, marks: ['낯선것'], fits: [] },
+  { key: 'candor', ask: '하고 싶은 말을 어떻게 하나', is: (s) => s.temper.candor, marks: ['속마음'], fits: [] },
 ]
+// 고르는 방식과 이어지지 않아 보기만 해도 아는 것 { 단서의 mark: 성향의 key }. 두 번 보면 드러난다.
+const seenMarks = Object.fromEntries(natures.filter((n) => ['love', 'bounce', 'fresh', 'candor'].includes(n.key)).map((n) => [n.marks[0], n.key])),
+  // 이 단서에서 아이가 어느 쪽인가. clueBook 의 like 와 같은 값이다.
+  clueSide = (s, mark) => {
+    const key = seenMarks[mark]
+    return !key ? likes(s, mark) : key === 'love' ? s.affinity : natureOf(key).is(s) ? 1 : -1
+  }
 // 드러난 성향의 이름과 뜻. clues-e.js 가 natureWords[key] = [아닌 쪽, 맞는 쪽] 으로 채운다. love 는 여섯 가지다.
 //   { name: 여덟 자 안팎의 이름, line: 어떤 아이인지, tip: 앞으로 어떻게 하면 되는지 }
 const natureWords = {
@@ -70,12 +80,14 @@ const natureCard = (s, key) => {
   return { key, name: w.name, line: tell(s, w.line), tip: tell(s, w.tip || '') }
 }
 // 알아낸 성향이 몇 가지인가. 배우는 힘과 스트레스, 아이와 내 사이를 셈할 때 쓴다.
-const natureCount = (s) => Object.keys(s.natures || {}).length
+const natureCount = (s) => Object.keys(s.natures || {}).length,
+  // 셈에 쓰는 크기. 전에는 여덟 해에 세 가지쯤 알았고 이제 여덟아홉 가지를 안다. 공부와 사이에 주는 도움은 전과 같게 둔다.
+  natureKnow = (s) => natureCount(s) * 0.4
 
 // 어느 성향인지 얼마나 감이 왔나. 골라 봐서 알게 된 것은 둘, 눈으로 본 단서와 공부 방법은 하나로 센다. 다섯이면 드러난다.
 const natureNeed = 5
 function natureSense(s, n) {
-  if (n.key === 'love') return (s.clues?.좋아하는것?.n || 0) * 2.5
+  if (seenMarks[n.marks[0]]) return (s.clues?.[n.marks[0]]?.n || 0) * (natureNeed / 2)
   const seen = n.marks.map((m) => (s.known[m] ? 2 : 0) + (s.clues?.[m] ? 1 : 0))
   // 볼 데가 한 군데뿐인 성향(서운한 일이 오래 가나)은 그만큼 크게 친다.
   return sum(seen) * (n.marks.length > 1 ? 1 : 1.75) + n.fits.filter((k) => s.known['fit:' + k]).length
@@ -92,7 +104,7 @@ function seeNature(s) {
 // ── 기울기 ──
 // 같은 일도 그런 아이에게 조금 더 자주 온다. 아예 안 오는 일은 없다.
 // 말은 story/leans.js 의 두 표와 흐르는 줄, 계절 카드의 lean 칸에 적는다. 'social', '-social', 'love1' 처럼 하나나 둘이다.
-const leanNature = { social: 'people', sensitive: 'heart', competitive: 'drive', resilient: 'drive', order: 'order', reason: 'reason', detail: 'detail' }
+const leanNature = { social: 'people', sensitive: 'heart', competitive: 'drive', resilient: 'bounce', order: 'order', reason: 'reason', detail: 'detail', fresh: 'fresh', candor: 'candor' }
 // 흐르는 줄은 때와 조건에 맞는 몫이 따로 더해져서 같은 세기로는 덜 느껴진다. 이야기보다 조금 세게 둔다.
 const leanStory = [1.6, 0.7],
   leanLine = [1.8, 0.65],
@@ -125,7 +137,7 @@ function leanOf(s, words, [up, down] = leanStory) {
 
 // 이 이야기에서 아이마다 갈리는 방식들
 const marksIn = (s, e) => [...new Set(e.pick.filter((p) => childCares(s, e, p) && likes(s, p.mark)).map((p) => p.mark))]
-const clueGap = [1, 2, 3, 3]
+const clueGap = [2, 4, 5, 5]
 const blankLine = { act: 'clue', out: null, day: null, key: '', place: 'living', who: 'child', face: '', run: 'walk', emote: '', light: '', moved: [] }
 // 단서 한 줄. 이번 달에 곧 올 이야기에서 쓸 단서가 먼저고, 없으면 몇 달에 한 번 아직 모르는 것을 보여 준다.
 function clueLine(s, soonOnly = false) {
@@ -134,19 +146,21 @@ function clueLine(s, soonOnly = false) {
   const late = soonOnly ? null : seeNature(s)
   if (late) return { ...blankLine, text: natureSay(s, late.key), nature: late, moved: applyEffects(s, natureGift) }
   const clues = (s.clues ||= {}),
-    open = (m) => (m === '좋아하는것' ? !s.natures?.love : !s.known[m]) && (clues[m]?.n || 0) < 2 && s.turn - (clues[m]?.turn ?? -99) >= 5
+    open = (m) => (seenMarks[m] ? !s.natures?.[seenMarks[m]] : !s.known[m]) && (clues[m]?.n || 0) < 2 && s.turn - (clues[m]?.turn ?? -99) >= 5
   const soon = s.queue
     .filter((q) => q.kind === 'story' && (q.week ?? 0) > s.week)
     .flatMap((q) => (storyOf(q.id) ? marksIn(s, storyOf(q.id)) : []))
     .filter((m) => open(m) && !clues[m])
   let mark = soon.length ? pickOne(s, 'clue/soon', soon) : null
+  // 처음 두 달 안에 아이가 어떤 아이인지 꼭 한 번은 보인다. 그다음에는 속마음을 바로 말하는 아이가 더 자주 보여 준다.
+  const firstClue = s.clueAt == null && s.turn <= START + 1
   if (!mark) {
-    if (soonOnly || s.turn - (s.clueAt ?? s.turn - 9) < clueGap[stage(s)] || roll(s, 'clue/' + s.week) > 0.6) return null
-    const rest = [...Object.keys(tastes), '좋아하는것'].filter((m) => open(m) && (m === '좋아하는것' || likes(s, m)))
+    if (soonOnly || s.turn - (s.clueAt ?? s.turn - 9) < clueGap[stage(s)] || (!firstClue && roll(s, 'clue/' + s.week) > (s.temper.candor ? 0.75 : 0.6))) return null
+    const rest = [...Object.keys(tastes), ...Object.keys(seenMarks)].filter((m) => open(m) && (seenMarks[m] || likes(s, m)))
     if (!rest.length) return null
     mark = pickOne(s, 'clue/any', rest)
   }
-  const like = mark === '좋아하는것' ? s.affinity : likes(s, mark),
+  const like = clueSide(s, mark),
     told = (s.cluesTold ||= []),
     // 큰일이 벌어진 동안에는 그 사람이 나오는 단서와 신난 단서를 미뤄 둔다. 흐르는 줄을 고를 때와 같다.
     mutes = affairMutes(s),
@@ -170,7 +184,7 @@ function clueLine(s, soonOnly = false) {
     emote: r.emote || '',
     light: r.light || '',
   }
-  // 좋아하는 것은 고를 일 없이 보기만 해도 안다. 두 번 보면 드러난다.
+  // seenMarks 의 것은 고를 일 없이 보기만 해도 안다. 두 번 보면 드러난다.
   const found = seeNature(s)
   if (found) {
     line.nature = found

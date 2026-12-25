@@ -5,7 +5,7 @@ const linesL = (() => {
   // 줄거리 id 를 겪는 집에서, 상태가 states 가운데 하나고, more 도 맞을 때
   const on1 = (id, states, more) => (s) => s.heart?.id === id && (!states || states.split(' ').includes(s.heart.state)) && (!more || !!more(s)),
     seen = (s, id) => s.seen?.[id] != null,
-    school = (s) => !isVacation(s) && !schoolOut(s),
+    school = classWeek,
     open = (s) => hearts.tells(s),
     shut = (s) => !hearts.tells(s),
     // 아직 아무 일도 없던 때의 조짐(hearts.js 의 omen). 어느 줄거리에나 맞게 쓴다.

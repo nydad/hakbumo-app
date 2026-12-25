@@ -322,7 +322,7 @@ function showLine(line) {
 // 성향 하나가 드러난 날. 결과 화면과 흐르는 화면에 같은 이름표가 붙는다.
 const natureStamp = (s, n) =>
   `<div class="fl-nature">${icon(natureIcons[n.key], 36)}<span><small>${tell(s, '{아이}의 성향을 알아냈다')} <i>${natureCount(s)}/${natures.length}</i></small><b>${n.name}</b></span></div>`
-const natureIcons = { people: '친구', heart: 'heart', drive: 'fast', order: '성실', reason: 'ask', detail: '정보', love: '의욕' }
+const natureIcons = { people: '친구', heart: 'heart', drive: 'fast', order: '성실', reason: 'ask', detail: '정보', love: '의욕', bounce: 'redo', fresh: 'flag', candor: 'letter' }
 // 눌러서 넘길 때는 글이 0.6초 동안 낱말마다 나온다. 무엇이 새 글인지 눈이 따라간다.
 const unrolled = (text) => (tapOn() ? revealed(quoted(text), Math.min(30, 480 / text.length), 0).html : quoted(text))
 // 처음 하는 사람에게 한 번씩만 알려 주는 것 둘. 요일 위의 표시와 ‘끼어들기’다.
@@ -1195,7 +1195,8 @@ function arrive(item) {
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   if ($('caption').classList.contains('idle')) quietLine()
   // 작은 일은 부르지 않는다. 흐르던 자리에서 그대로 한 장면이 된다.
-  if (passNow(item)) return passing(item)
+  const way = passNow(item)
+  if (way) return passing(item, way)
   flow.small = weekNo(s)
   // 알림이 내레이션 밑에 깔리지 않게 먼저 비운다.
   showWhy(null)
@@ -1597,16 +1598,16 @@ function flowFits() {
   fitStage()
   return false
 }
-function passing(item) {
-  const way = passNow(item)
-  if (!way) return render()
+// 되돌릴 자리는 하나만 둔다. 단추의 할 일(H)은 비우지 않아서, 그 안에 담으면 지난 일의 것까지 끝까지 남는다.
+let passBefore = null
+function passing(item, way) {
   const e = item.kind === 'story' ? openStory(s, item) : null,
     what = tell(s, way.what),
     [pic, noise] = e ? alarmWords[e.alarm] || alarmWords.talk : [{ term: 'letter', notice: 'chat', photo: 'album', summer: 'album' }[item.kind] || 'calendar', 'page'],
     open = way.open ?? (e ? '내가 정하기' : ''),
     scene = way.scene || { ...e, who: way.who === 'partner' ? 'partner' : e.who },
     // 내가 정하겠다고 하면 이 자리로 되돌린다.
-    before = structuredClone(s),
+    before = open ? structuredClone(s) : null,
     r = takePass(s, item, way)
   if (!r) {
     item.mine = true
@@ -1616,7 +1617,7 @@ function passing(item) {
   if (way.who === 'partner') s.flags.handed = (s.flags.handed || 0) + 1
   const mine = () => {
     flowClear()
-    s = before
+    s = passBefore
     current(s).mine = true
     render()
   }
@@ -1649,6 +1650,8 @@ function passing(item) {
     if (typeof panelMoved === 'function') panelMoved(r.moved)
     return leave()
   }
+  // 띠의 단추가 새로 놓이는 여기서 바꾼다. 말없이 넘어간 일은 아직 떠 있는 앞의 단추를 건드리지 않는다.
+  passBefore = before
   if (e) s.passAt = weekNo(s)
   // 방학 사진이나 성적표처럼 한 줄이면 되는 일
   if (!r.then) {
@@ -1940,7 +1943,7 @@ function storyView(item) {
       // 휴대폰의 이야기 그림은 낮아서 이름표가 얼굴을 덮는다. 그 일의 이야기일 때 제목 옆에 붙인다.
       item.affair || (s.crux && item.id?.startsWith('hx-')) ? affairBadge(s) : ''
     }</div>` +
-    (again ? `<small class="fl-again">${quoted((typeof recall !== 'undefined' && recall.onTop(v)) || '지난번에 키운 아이도 겪은 일')}</small>` : '') +
+    (again ? `<small class="fl-again">${quoted((typeof recall !== 'undefined' && recall.onTop(v)) || '지난 회차에도 있던 일')}</small>` : '') +
     `<p class="fl-last">${lastSaying(v)} </p>` +
     (box ? '<div class="fl-two"><div>' : '') +
     `<p class="fl-text" style="--wait:${Math.round(text.ms)}ms">${text.html}</p>` +
@@ -2011,8 +2014,14 @@ function pickStory(item, v, i) {
   // 큰일이 끝나는 이야기면 얼마나 오래 겪었는지 여기서 세어 둔다. 고르고 나면 그 일은 치워진다.
   const a = affairNote(s),
     says = s.affair?.says,
+    // 고르고 나면 집이 달라져서, 다르게 골랐을 때의 일은 먼저 봐 둔다.
+    others = autoOn() || v.only ? [] : moments.others(s, item, i, v),
     r = choose(s, item, i)
   if (!r) return
+  if (!autoOn() && !v.only) moments.keep(s, item.id, { ...r, title: v.title })
+  // 눈물이 난 이야기, 큰일이 끝난 날, 약속을 붙인 날에는 묻지 않는다.
+  const heavy = v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || v.big || r.affair || r.rule
+  if (others.length && !heavy && !r.slipped && !r.learned?.nature) r.others = others
   // 자동 플레이가 고른 것은 내가 고른 것으로 치지 않는다.
   // 승부수와 아이가 나서는 보기는 다음 집에 없을 수 있어서 적지 않는다.
   if (typeof recall !== 'undefined' && !autoOn() && !v.only && !r.dare && !r.gift) recall.keep(s, item.id, i, !!v.picks.find((p) => p.i === i)?.again, r)
@@ -2045,7 +2054,7 @@ const bestDeed = (says) => {
 }
 // 큰일이 끝난 날. 그 일을 겪은 사람의 마지막 한마디가 먼저고, 내가 해 준 일 하나가 그다음이다. 바뀐 수치는 맨 밑에 작게 놓인다.
 function endRows(r) {
-  const { id, over, weeks, deed } = r.affair,
+  const { id, over, weeks, deed, why } = r.affair,
     word = typeof endWords === 'undefined' ? null : endWords.of(s, id, over),
     month = deed && `${stamp({ ...s, turn: deed.turn })}에 내가 해 준 일`,
     left = over === 'bad' ? affairLeft(s) : ''
@@ -2053,7 +2062,9 @@ function endRows(r) {
     `<p class="fl-endtext">${quoted(r.then)}</p>` +
     (word ? `<p class="fl-endword"><small>${word.who === 'child' ? s.name : tell(s, '{짝}')}</small><b>${word.text}</b></p>` : '') +
     (deed ? `<p class="fl-enddeed"><small>${month}</small><b>${quoted(/^“[^“”]*”$/.test(deed.say) ? deed.say : `‘${deed.say}’`)}</b></p>` : '') +
-    `<p class="fl-endname"><b>${bigName(id)}</b> ${endedIn(over, weeks)}${left && `. ${left}`}</p>`
+    `<p class="fl-endname"><b>${bigName(id)}</b> ${endedIn(over, weeks)}${left && `. ${left}`}</p>` +
+    // 막지 못했는데 까닭을 모르면 운이 나빴다고 느낀다. 다음에 무엇을 달리할지 한 줄만 적는다.
+    (over === 'bad' && why ? `<p class="fl-endwhy">${quoted(tell(s, why))}</p>` : '')
   )
 }
 const endedIn = (over, weeks) => (over === 'moved' ? '이사 오면서 끝났어요' : over === 'good' ? (weeks > 1 ? `${weeks}주 만에 끝났어요` : '이제 끝났어요') : '막지 못했어요')
@@ -2368,6 +2379,64 @@ function loudly({ then: text, who = '' }) {
   if (at < 0) return quoted(text)
   return parts.map((one, i) => (i === at ? quoted(cut(one)[1] || '') + quoted(cut(one)[2]).replace('class="fl-q"', 'class="fl-q fl-loud"') : quoted(one))).join('')
 }
+// ── 다르게 했다면 ──
+// 결과를 다 읽은 뒤에만 ‘확인’ 밑에 작게 놓는다. 한 학년에 한 번은 그냥 보고, 두 번은 광고를 보고 본다. 안 봐도 게임은 똑같다.
+// 여기서 본 일로는 수치도 돈도 이야기도 바뀌지 않는다.
+function elseRow(r, spot) {
+  const how = r.others?.length && spot && shop.offer(s)
+  if (!how) return
+  const note = { free: '올해 한 번은 그냥 볼 수 있어요', ad: '광고를 끝까지 보면 볼 수 있어요', owned: '' }[how]
+  spot.innerHTML = btn(`<b>다르게 했다면?</b>${note ? `<small>${note}</small>` : ''}`, () => elseView(r), 'fl-elseGo')
+}
+function elseView(r) {
+  const how = shop.offer(s)
+  if (!how) return elseRow(r, $('under').querySelector('.fl-else'))
+  modal(
+    '다르게 했다면?',
+    `<div class="fl-elseBox"><p>${tell(s, '그때 다른 말을 했다면 {아이}이/가 어떻게 했을까요?')} 하나를 고르면 보여 줘요. 이미 지나간 일이라 수치는 바뀌지 않아요.</p>` +
+      `<p class="fl-elseMine"><small>내가 한 것</small>${quoted(r.say)}</p>` +
+      r.others.map((o) => btn(`${quoted(o.say)}${how === 'ad' ? '<small>광고 보고 이쪽 보기</small>' : ''}`, () => elseOpen(r, o, how), 'fl-elsePick wide')).join('') +
+      btn('안 볼래요', () => setClose(), 'text wide') +
+      '</div>',
+  )
+}
+let elseBusy = false
+async function elseOpen(r, o, how) {
+  if (elseBusy) return
+  elseBusy = true
+  // 창은 늘 맨 위에 뜬다. 열어 둔 채 광고를 틀면 그사이의 손을 막는 가림막이 창 뒤에 깔린다.
+  if (how === 'ad') setClose()
+  const home = s,
+    // 광고가 달을 넘겨 끝나도 물어본 그달의 것으로 친다.
+    asked = s.turn
+  let told = false,
+    seen = false
+  const spot = () => $('under').querySelector('.fl-else')
+  const keep = () => {
+    seen = true
+    const row = { title: r.title, mine: r.say, ...o }
+    // 첫 화면에 나갔거나 다른 집을 열었으면 저장 칸은 건드리지 않는다. 따로 두었다가 그 집을 다시 열 때 넣는다.
+    if (s !== home || view === 'start') return moments.owe(home, row, asked)
+    moments.saw(home, row, asked)
+    delete r.others
+    save()
+    // 놓아준 뒤에 늦게 온 보상이다. 하던 화면을 덮지 않게 앨범에만 넣어 두고 알린다.
+    if (told) spot()?.replaceChildren(document.createTextNode('광고를 다 봐서 열렸어요. 졸업 앨범의 ‘가 보지 않은 길’에 넣어 뒀어요.'))
+  }
+  if (how === 'ad') await shop.reward(keep)
+  else keep()
+  elseBusy = false
+  told = true
+  if (s !== home || view === 'start') return
+  if (!seen) return spot()?.replaceChildren(document.createTextNode('광고를 끝까지 보지 못해서 이번에는 안 열렸어요.'))
+  spot()?.replaceChildren()
+  modal(
+    '다르게 했다면?',
+    `<div class="fl-elseBox"><section><small>내가 한 것</small><b>${quoted(r.say)}</b><p>${quoted(r.then)}</p></section>` +
+      `<section class="else"><small>가 보지 않은 길</small><b>${quoted(o.say)}</b><p>${quoted(o.then)}</p></section>` +
+      `<p class="small">${tell(s, '{아이}이/가 졸업하면 앨범에서 다시 볼 수 있어요.')}</p>${btn('알겠어요', () => setClose(), 'gold wide')}</div>`,
+  )
+}
 // 고른 뒤에 벌어진 일. 빠르기와 상관없이 ‘확인’을 눌러야 넘어간다. 자동으로 볼 때만 읽을 만큼 머물렀다가 넘어간다.
 // 크기가 셋이다(calendar.js 의 resultSize). 작은 일은 칩만 톡 붙고, 보통은 막대가 움직이고, 큰 것은 글이 다 나온 다음 막대 하나가 차오른다. 모두 한 장이고 ‘확인’은 한 번이다.
 // 잘됐는지 못됐는지는 글을 읽기 전에 색이나 소리로 알려 주지 않는다.
@@ -2397,7 +2466,7 @@ function resultView(r, next = render) {
   $('caption').innerHTML =
     (r.say ? `<div class="fl-said">${quoted(r.say)}</div>` : `<div class="capHead">${r.title}</div>`) +
     `<p class="fl-text">${text.html}</p>`
-  // 성향이 드러나는 것은 여덟 해에 일곱 번뿐이다. 휴대폰에서는 막대 밑에 깔리지 않게 ‘확인’ 다음 한 화면을 따로 준다.
+  // 성향이 드러나는 것은 여덟 해에 많아야 열 번이다. 휴대폰에서는 막대 밑에 깔리지 않게 ‘확인’ 다음 한 화면을 따로 준다.
   const found = r.learned?.nature,
     nature = found
       ? `<div class="fl-extra nature">${natureStamp(s, found)}<p>${found.line}</p><p><b>앞으로는</b> ${found.tip}</p><small>아이를 아는 만큼 공부도 조금 더 잘되고 사이도 덜 멀어진다.</small></div>`
@@ -2415,6 +2484,7 @@ function resultView(r, next = render) {
     (found && ended
       ? `<p class="fl-extra learn ${r.learned.like > 0 ? 'yes' : 'no'}">${icon(natureIcons[found.key], 24)} <span><b>${found.name}</b> <small class="fl-count">알아낸 성향 ${natureCount(s)}/${natures.length}</small><br>${r.learned.text} <b>앞으로는</b> ${found.tip}</span></p>`
       : apart ? '' : nature) +
+    (r.learned && ended && !found ? `<p class="fl-extra learn ${r.learned.like > 0 ? 'yes' : 'no'}">${learnedRow(s, r)}</p>` : '') +
     (r.thing ? homeShelf.chip(r.thing) : '') +
     (r.near && !ended ? `<p class="fl-extra">${icon('hand', 18)} <span>${r.near}</span></p>` : '') +
     (r.tip && !ended ? `<p class="fl-extra learn">${icon('hand', 18)} ${r.tip}</p>` : '') +
@@ -2446,7 +2516,7 @@ function resultView(r, next = render) {
     extra +
     fold +
     btn('확인', () => tap(), 'gold wide fl-next') +
-    '</div>'
+    '<div class="fl-else"></div></div>'
   const box = $('under').querySelector('.fl-result'),
     button = box.querySelector('.fl-next')
   // 막대 끝의 숫자는 글이 다 나온 뒤에 막대와 같이 센다.
@@ -2476,6 +2546,7 @@ function resultView(r, next = render) {
     if (known) flowWait(big ? 700 : 320, () => sfx('heart'), true)
     if (goes) flowWait(Math.max(900 * slow, wait - text.ms * slow), next).page = true
     else requestAnimationFrame(() => button.isConnected && bringUp(button))
+    elseRow(r, box.querySelector('.fl-else'))
   }
   // 글이 다 나온 때
   const land = () => {

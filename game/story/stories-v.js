@@ -11,10 +11,7 @@ const storiesV = (() => {
   // 뒷이야기도 must 다. 큰일에 밀려 몇 달 늦게 오면 ‘두 달 만에’ 같은 말이 틀린다.
   const back = (id, topic, more) => ({ id: 'v-' + id, mine: true, chain: true, must: true, topic, ...more })
   const dorm = (s) => !!highs[highKind(s)].dorm,
-    grade = (s) => {
-      const bands = (s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean))
-      return bands.length ? bands.reduce((a, b) => a + b, 0) / bands.length : 0
-    }
+    grade = recordedGrade
   // 시 대회 100미터의 결과. 놀이가 없던 때의 저장에는 기록이 없다. 그런 집에는 old 의 글이 나온다.
   const raceOf = (s) => matches.of(s, 'sprint'),
     raced = (old, now) => (s) => (raceOf(s) ? (typeof now === 'function' ? now(s) : now) : old),
@@ -1660,7 +1657,7 @@ const storiesV = (() => {
 
 // ── 고른 일이 돌아오는 줄 ── 보기 차례대로 한 줄. w 는 몇 주 뒤인지다. 뒷이야기(next)가 있는 보기는 비워 둔다.
 {
-  const school = (s) => !isVacation(s) && !schoolOut(s)
+  const school = classWeek
   Object.assign(afterBook, {
     'v-lastday': [
       { w: 4, t: '{아이}이/가 놀이공원 표를 필통에 넣고 다닌다. ‘어린이’라고 적힌 표는 이제 못 산다며 반 애들한테 보여 준단다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },

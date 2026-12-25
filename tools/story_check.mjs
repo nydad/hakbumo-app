@@ -255,25 +255,20 @@ function livedState(turn, i, { seen, flags }) {
 }
 // 역할과 방향 카드의 이름은 course.js 에 적힌 그대로 읽는다.
 const cardTable = (name) => new RegExp(`\\nconst ${name} = \\{[\\s\\S]*?\\n\\}\\n`).exec(codeOf('course.js'))?.[0] || `const ${name} = {}\n`
-const prelude = `${cardTable('meRoles')}${cardTable('childDirs')}
+// 달력과 어림과 씨앗 난수는 base.js 의 것을 그대로 쓴다. 나머지 이름은 아래에서 견본으로 바꾸므로 함수 안에서 따로 읽는다.
+const baseNames = 'limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack'
+const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
+return { ${baseNames} } })()
+${cardTable('meRoles')}${cardTable('childDirs')}
 const jasaSchool = '별마루고', recordLocation = () => {}, artOf = (s) => s.seed % 3
 const towns = Array.from({ length: 11 }, () => [0, 0, 0, 0, '', ['은평한빛고', '은평누리고']]), vacancyOf = () => '은평누리고'
-const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0), sum = (list) => list.reduce((a, b) => a + b, 0)
 const gradeNorm = [26, 31, 36, 42, 47, 52, 56, 60, 64, 68, 72], normOf = (s) => gradeNorm[year(s)]
 const standing = (s, sub) => { const gap = s[skills[sub]] - normOf(s), level = gap < -13 ? 0 : gap < -5 ? 1 : gap < 6 ? 2 : gap < 15 ? 3 : 4; return { level, gap, word: ['많이 처졌어요', '조금 처졌어요', '보통이에요', '꽤 잘해요', '아주 잘해요'][level] } }
 const natures = [{ key: 'people', is: (s) => s.temper.social }, { key: 'drive', is: (s) => s.temper.competitive && !s.temper.sensitive }, { key: 'detail', is: (s) => s.temper.detail }]
 const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.kind === 'next', finished = (s) => year(s) >= 9 && !!s.sat, awayNow = () => false, numb = (s) => (s.streak.numb || 0) >= 12, weekNo = (s) => s.turn * 4 + s.week
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
-const year = (s) => Math.floor(s.turn / 12), month = (s) => ((s.turn + 2) % 12) + 1, monthInSchool = (s) => s.turn % 12
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
-const stage = (s) => (year(s) < 4 ? 0 : year(s) < 7 ? 1 : year(s) < 10 ? 2 : 3)
-const limit = (x, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, x))
-const round = (v) => Math.round(10 * v) / 10
-const mainTrack = (s) => s.interests.indexOf(Math.max(...s.interests))
-function randomAt(seed, key) { let h = seed | 0; for (const ch of String(key)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h = Math.imul(h ^ (h >>> 15), 0x846ca68b); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
-const roll = (s, key, t = s.turn) => randomAt(s.seed, t + '/' + key)
-const pickOne = (s, key, pool, t = s.turn) => pool[Math.floor(roll(s, key, t) * pool.length)]
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
@@ -325,8 +320,11 @@ for (const file of Object.keys(known).filter((f) => existsSync(join(root, seatOf
 const allStories = Object.entries(loaded)
   .filter(([f]) => !isLines(f))
   .flatMap(([f, list]) => (Array.isArray(list) ? list.map((e) => ({ f, e })) : []))
-const ids = new Map()
+const ids = new Map(),
+  storyById = new Map()
 for (const { f, e } of allStories) {
+  // 같은 id 가 둘이면 먼저 나온 것을 쓴다.
+  if (!storyById.has(e.id)) storyById.set(e.id, e)
   if (ids.has(e.id)) errors.push(`${f} ${e.id}: 같은 id가 ${ids.get(e.id)}에도 있다`)
   ids.set(e.id, f)
 }
@@ -406,6 +404,10 @@ function checkKey(where, name, value, optional = true) {
   if (name === 'place' && /^(moments[2-9]|works|regions|house|places|outside):[1-9]$/.test(value)) return
   if (!keys[name].has(value)) errors.push(`${where}: ${name} 열쇠말이 아니다 '${value}'`)
 }
+// 어느 보기에서 이어지는 이야기의 id 들
+const followIds = new Set(allStories.flatMap(({ e }) => (e.pick || []).flatMap((p) => [p.next, p.risk?.next].filter(Boolean).map((n) => n.split(':')[0]))))
+// 계절 한정 카드(once.js)를 고르면 오는 뒷이야기는 카드가 부모다.
+const backLines = codeOf('once.js').split('\n').filter((l) => /^\s*back: /.test(l))
 let quoted = 0,
   total = 0,
   costless = 0,
@@ -442,15 +444,8 @@ for (const file of files.filter((f) => !isLines(f))) {
       if (!turns.length) errors.push(`${at}: 일어날 수 있는 달이 없다`)
     } else if (!e.chain) errors.push(`${at}: at, from/to, chain 중 하나가 필요하다`)
     if (e.chain) {
-      const parent = allStories.find((x) =>
-        x.e.pick?.some((p) => [p.next, p.risk?.next].some((n) => n && n.split(':')[0] === e.id)),
-      )
-      // 계절 한정 카드(once.js)를 고르면 오는 뒷이야기는 카드가 부모다.
-      const card = codeOf('once.js').split('\n').some((l) => /^\s*back: /.test(l) && l.includes(`'${e.id}'`))
-      const beat = Object.values(affairsIn)
-        .flat()
-        .some(([, a]) => [a.open, a.good, a.bad, a.away, ...(a.extra || []), ...(a.beats || []).map((b) => b.id), ...Object.values(a.later || {}).map((l) => l?.[0])].includes(e.id))
-      if (!parent && !card && !beat) warns.push(`${at}: 이 사건으로 이어지는 선택이 없다`)
+      const card = backLines.some((l) => l.includes(`'${e.id}'`))
+      if (!followIds.has(e.id) && !card && !homeOf.has(e.id)) warns.push(`${at}: 이 사건으로 이어지는 선택이 없다`)
       turns = turns.length ? turns : [30, 60, 95, 112, 124]
     }
     if (e.if && typeof e.if !== 'function') errors.push(`${at}: if는 함수여야 한다`)
@@ -698,7 +693,7 @@ function checkLine(w, r, seen) {
         break
       }
 }
-const storyAt = (id) => allStories.find((x) => x.e.id === id)?.e
+const storyAt = (id) => storyById.get(id)
 // 여럿을 적는 자리. 모자라면 아직 덜 쓴 것이다.
 function enough(where, list, least, most = 99) {
   const n = Array.isArray(list) ? list.length : 0

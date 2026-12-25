@@ -131,11 +131,13 @@
   }
 
   // ── 한 학년 끝 ────────────────────────────────────────
-  const pages = (z = s) => ['year', ...(z.asks?.y === year(z) ? ['stamps'] : []), ...(typeof klass !== 'undefined' && klass.dealt.includes(year(z)) ? ['klass'] : [])]
+  // 올해 알게 된 아이. 알아낸 것도 떠오르는 일도 없는 해와, 큰일로 집이 무거운 해에는 건너뛴다.
+  const kidDay = (z) => year(z) <= 8 && !gloomy(z) && (natureCount(z) > 0 || moments.yearOf(z).length > 0)
+  const pages = (z = s) => ['year', ...(kidDay(z) ? ['kid'] : []), ...(z.asks?.y === year(z) ? ['stamps'] : []), ...(typeof klass !== 'undefined' && klass.dealt.includes(year(z)) ? ['klass'] : [])]
   function foot(item) {
     if ((item.page || 0) < pages().length - 1)
       return btn(
-        { stamps: '부탁 쪽지 보기', klass: '반 배정 보기' }[pages()[(item.page || 0) + 1]],
+        { kid: tell(s, '올해의 {아이} 보기'), stamps: '부탁 쪽지 보기', klass: '반 배정 보기' }[pages()[(item.page || 0) + 1]],
         () => {
           item.page = (item.page || 0) + 1
           render()
@@ -195,6 +197,31 @@
     music('warm')
   }
   const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}">${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span>`
+  function kidPage(item) {
+    const y = year(s),
+      cards = moments.yearOf(s),
+      found = natures.filter((n) => s.natures?.[n.key] != null && year({ turn: s.natures[n.key] }) === y).map((n) => natureCard(s, n.key).name),
+      // 아직 모르는 것 가운데 단서가 가장 많이 모인 것
+      near = natures.filter((n) => s.natures?.[n.key] == null).sort((a, b) => natureSense(s, b) - natureSense(s, a))[0],
+      soon = visit.nextUp(s, 4).find((v) => v.months > 0),
+      count = natureCount(s)
+    enter('end', { place: 'living', who: 'none' })
+    write(
+      `<div class="ye-end ye-kid"><span class="ye-me">${face('child', cards.at(-1)?.fit < 0 ? 'home' : 'cheer', 88)}</span><h1>${grades[y]}의 ${tell(s, '{아이}')}</h1>` +
+        `<p class="ye-know">${tell(s, '알아낸 {아이} 성향')} <b>${count}</b>/${natures.length}<span class="ye-dots" aria-hidden="true">${natures.map((_, i) => `<i${i < count ? ' class="on"' : ''}></i>`).join('')}</span></p>` +
+        (found.length ? `<p class="ye-found">올해 새로 알았다. <b>${found.join(', ')}</b></p>` : '') +
+        (cards.length
+          ? `<ul class="ye-that">${cards.map((c) => `<li class="${c.fit > 0 ? 'fit' : 'miss'}"><small>${month({ turn: c.t })}월, ${c.title}</small><b>${quote(c.say)}</b><p>${quote(c.got)}</p><p class="ye-else">${c.else}</p></li>`).join('')}</ul>`
+          : '') +
+        (near ? `<p class="ye-ask">아직 모르는 것: ${near.ask}?</p>` : '') +
+        (soon ? `<p class="ye-soon">${soon.line}</p>` : '') +
+        // 다음 판이 있다는 것을 여기서 처음 비친다. 누구인지는 졸업하는 날까지 말하지 않는다.
+        ([3, 6].includes(y) && !s.elder ? `<p class="ye-more">${tell(s, '{아이}이/가 졸업해도 이 집 이야기는 끝나지 않는다.')}</p>` : '') +
+        `<div class="ye-foot yr-two">${foot(item)}</div></div>`,
+    )
+    music('warm')
+    sound('page')
+  }
   function stampPage(item) {
     const list = asks.settle(s),
       good = list.filter((r) => r.ok).length
@@ -240,6 +267,7 @@
   }
   function page(item) {
     const now = pages()[item.page]
+    if (now === 'kid') return kidPage(item)
     if (now === 'stamps') return stampPage(item)
     if (now === 'klass') return klassPage(item)
     done()

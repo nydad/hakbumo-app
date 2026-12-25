@@ -4442,3 +4442,75 @@
     animation: none !important;
   }
 }
+/* 다르게 했다면. ‘확인’ 밑에 작게 놓고, 다 읽기 전에는 자리만 비운다. */
+.fl-else:empty {
+  display: none;
+}
+.fl-else {
+  text-align: center;
+  font-size: 14px;
+}
+#book button.fl-elseGo {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 16px;
+  background: none;
+  border: 2px dashed #a58a72;
+  box-shadow: none;
+  color: inherit;
+}
+.fl-elseGo small,
+.fl-elsePick small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.fl-elseBox p {
+  word-break: keep-all;
+}
+.fl-elseBox section,
+.fl-elseMine {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  background: #fff6df;
+  border-left: 4px solid #c9a27a;
+}
+.fl-elseBox section.else {
+  background: #eef3ea;
+  border-color: #7fa58a;
+}
+.fl-elseBox section small,
+.fl-elseMine small {
+  display: block;
+}
+.fl-elseBox section p {
+  margin: 4px 0 0;
+}
+button.fl-elsePick {
+  min-height: 52px;
+  margin: 0 0 8px;
+}
+/* 밝은 종이 위에서는 따온 말의 금빛이 안 읽힌다. */
+.fl-elseBox :is(q, em, i, span) {
+  color: #8a4b1f;
+}
+
+/* 막지 못한 날의 까닭 한 줄과 의견 보내기 */
+.fl-endwhy {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+.mn-tell {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  font: 15px/1.5 sans-serif;
+  color: #2c2233;
+  background: #fffdf4;
+  border: 2px solid #7a5b4a;
+  resize: vertical;
+}

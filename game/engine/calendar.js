@@ -473,6 +473,9 @@ const everyHome = [
   'p-name',
 ]
 // 처음 키우는 부모라면 웬만하면 겪는 날. 교복을 맞추고, 첫 성적표를 받는다.
+// 스토어 소개의 첫 그림이다. 처음 온 사람은 그 일을 겪어 봐야 한다. 이야기 자리는 다른 것과 똑같이 하나를 쓴다.
+const promised = 'a-game-pay',
+  owedFirst = (s, id) => id === promised && !s.flags.met?.length
 const firstTime = [
   'b-uniform',
   'b-report',
@@ -530,7 +533,7 @@ function comesTo(s, e) {
     by = (n) => (lean === 1 ? n : Math.min(Math.max(n, 0.92), n * lean))
   if (outbid(s, e)) return false
   // odds 는 이 집에 올 확률이다. 앞에 키운 아이와 겪은 일은 그 넷에 하나만 온다.
-  if (e.odds != null && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
+  if (e.odds != null && (met.length || e.id !== promised) && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
   if (guides.includes(e.id) && met.includes(e.id)) return roll(s, 'comes/' + e.id, 0) < (e.odds != null ? 0.4 : 0.1)
   if (e.arc) {
     // 여러 해 이어지는 갈래는 통째로 오거나 통째로 빠진다. 넷 가운데 하나가 빠지고, 셋에 한 집과 다 겪어 본 집은 둘이 빠진다.
@@ -755,7 +758,11 @@ function issueMonth(s) {
     .concat(
       storyBook()
         .roam.filter((r) => inSeason(s, r) && s.turn >= ownTurn(s, r) && !s.due.some((d) => d.id === r.e.id))
-        .map((r) => ({ e: r.e, first: r.e.must ? (r.e.id.startsWith('w-love-') ? 7 + roll(s, 'plan/first/' + r.e.id, 0) * 0.9 : 8) : followsUp(r.e) ? 5 : monthsLeft(s, r) ? -monthsLeft(s, r) : 6, late: s.turn > ownTurn(s, r) + 1 || !monthsLeft(s, r), last: !monthsLeft(s, r) })),
+        .map((r) => {
+          const own = ownTurn(s, r),
+            left = monthsLeft(s, r)
+          return { e: r.e, first: r.e.must ? (r.e.id.startsWith('w-love-') ? 7 + roll(s, 'plan/first/' + r.e.id, 0) * 0.9 : 8) : followsUp(r.e) || owedFirst(s, r.e.id) ? 5 : left ? -left : 6, late: s.turn > own + 1 || !left, last: !left }
+        }),
     )
     .sort((a, b) => b.first - a.first)
   // 두세 달 안에 나온 소재는 달이 정해진 이야기라도 셋에 둘은 거른다.
@@ -780,12 +787,12 @@ function issueMonth(s) {
       fits(s, e) &&
       around(e) &&
       // 달을 옮길 수 있는 이야기가 앞의 것들과 닮았으면 다음 달로 미룬다. 이달의 빈자리는 아래에서 다른 이야기가 채운다.
-      !(late === false && !e.must && alike(s, e, taken) >= 1) &&
+      !(late === false && !e.must && !owedFirst(s, e.id) && alike(s, e, taken) >= 1) &&
       // 초등과 중학교는 달마다 정해 둔 이야기만으로 꽉 찬다. 절반 넘게 거른다. 못 본 이야기는 다음 판에서 만난다.
       // 저절로 지나갈 작은 일은 한 달에 하나까지 덜 거른다.
       // 달을 옮길 수 있는 이야기는 벌써 일이 있는 달을 비켜 간다. 꼭 와야 하는 이야기와 앞을 겪은 이야기는 두 달까지만 비킨다.
       (late != null
-        ? !(canPass(e) ? s.queue.some((q) => q.kind === 'story' && passesBy(s, q)) : crowded(+(late && (last || !thick)))) || (late && (e.must || followsUp(e) || kinTale(e)) && (last || !crowded(y === 9 ? 1 : 2)))
+        ? !(canPass(e) ? s.queue.some((q) => q.kind === 'story' && passesBy(s, q)) : crowded(+(late && (last || !thick)))) || (late && (e.must || followsUp(e) || kinTale(e) || owedFirst(s, e.id)) && (last || !crowded(y === 9 ? 1 : 2)))
         : (e.big && !(playday && !firstTime.includes(e.id) && !everyHome.includes(e.id) && e.topic !== '입시' && !e.pick.some((p) => p.next || p.risk?.next || p.high))) ||
         e.must ||
         followsUp(e) ||
@@ -800,7 +807,7 @@ function issueMonth(s) {
         ((y <= 7 && roll(s, 'plan/other/' + e.id) < 0.5) || alike(s, e, taken) >= 1) && poolPick(s, taken, 'other', (x) => around(x) && !canPass(x))
       const came = other || e
       // 고등학교 이야기가 새로 온 수만큼 중학교 때의 보통 이야기를 한 편씩 건너뛴다. 그래야 목표가 있는 집만 자꾸 멈추지 않는다.
-      if ((early(s) || s.elder) && !(came.big || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.gaveSeats || 0) < highSeats(s) + kinSeats(s)) {
+      if ((early(s) || s.elder) && !(owedFirst(s, came.id) || came.big || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.gaveSeats || 0) < highSeats(s) + kinSeats(s)) {
         s.flags.gaveSeats = (s.flags.gaveSeats || 0) + 1
         continue
       }
@@ -808,14 +815,16 @@ function issueMonth(s) {
       // 비킬지 말지는 집마다 이야기 하나에 한 번만 정한다(gives). 달마다 다시 정하면 여러 달 안에 아무 때나 오는 이야기는 달마다 걸려서 끝내 못 온다.
       // 졸업식처럼 어느 집이든 겪는 날과 친구 넷의 이야기(r-)는 안 비킨다. 못 본 것은 다음 판에서 만난다.
       // 벌써 붐비는 9월과 12월에는 예전처럼 거의 다 비킨다.
-      const steady = /^r-/.test(came.id) || everyHome.includes(came.id) || !gives(s, came, thick && !last) || (came.big && (came.topic === '입시' || came.pick.some((p) => p.next || p.risk?.next || p.high)))
+      const steady = /^r-/.test(came.id) || owedFirst(s, came.id) || everyHome.includes(came.id) || !gives(s, came, thick && !last) || (came.big && (came.topic === '입시' || came.pick.some((p) => p.next || p.risk?.next || p.high)))
       if (!other && !(steady || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.smallSeats || 0) < owedSeats(s)) {
         s.flags.smallSeats = (s.flags.smallSeats || 0) + 1
         gave++
         continue
       }
       // 큰 이야기라도 뒤가 안 이어지면 비킨다. 졸업식처럼 어느 집이나 겪는 날은 온다.
-      if (heavy && !(came.must || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
+      if (heavy && !(came.must || owedFirst(s, came.id) || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
+      // 꼭 보여 주기로 한 것이 온 만큼 보통 이야기 한 편이 비켜 준다. 멈추는 횟수는 그대로다.
+      if (owedFirst(s, came.id)) s.flags.smallSeats = (s.flags.smallSeats || 0) - 1
       taken.push(came.id)
       add({ kind: 'story', id: came.id, week: storyWeek(s, came) })
     }
@@ -1998,6 +2007,7 @@ function choose(s, item, i, by = '') {
     moved,
     speak: !!e.speak,
     like,
+    mark: p.mark,
     learned,
     slipped,
     board,
@@ -2159,10 +2169,12 @@ function stageChance(s, act) {
     : 0
   return base + Math.min(24, practice) + yearDays.autumnHelp(s) + (typeof gifts === 'undefined' ? 0 : gifts.stage(s)) + (s.열정 - 50) * 0.2 - Math.max(0, s.피로 - 50) * 0.3
 }
-const stageHint = (s, act) => {
+// 얼마나 준비됐나. 0 떨고 있다, 1 해 볼 만하다, 2 자신 있다.
+const stageReady = (s, act) => {
   const v = stageChance(s, act) + 20
-  return v >= 44 ? '자신 있어 보여요' : v >= 28 ? '해 볼 만해요' : '많이 떨고 있어요'
+  return v >= 44 ? 2 : v >= 28 ? 1 : 0
 }
+const stageHint = (s, act) => ['많이 떨고 있어요', '해 볼 만해요', '자신 있어 보여요'][stageReady(s, act)]
 // hand 는 객석에서 내가 한 일이 무대에 닿은 만큼이다. 중1 발표에서 할 말을 알려 주는 자리에만 있다(1, 0, -1).
 function playStage(s, key, hand = 0) {
   const day = stageDayOf(s),
@@ -2429,11 +2441,10 @@ function endHoliday(s) {
 const plainPolicy = {
   season: (s) => ({
     dir: roll(s, 'auto/dir') < 0.5 ? s.wishDir : 'balance',
-    role: ['near', 'us', 'info'][Math.floor(roll(s, 'auto/role') * 3)],
+    role: pickOne(s, 'auto/role', ['near', 'us', 'info']),
   }),
   pick: (s, view) => {
-    const open = view.picks.filter((p) => !p.why)
-    return open[Math.floor(roll(s, 'auto/' + view.id) * open.length)].i
+    return pickOne(s, 'auto/' + view.id, view.picks.filter((p) => !p.why)).i
   },
 }
 function autoItem(s, item, policy = plainPolicy) {
@@ -2461,7 +2472,7 @@ function autoItem(s, item, policy = plainPolicy) {
       return gifts.auto(s, item)
     case 'holiday': {
       const open = holidayChoices(s).filter((h) => !h.why)
-      takeHoliday(s, (policy.holiday?.(s, open) ?? open[Math.floor(roll(s, 'auto/holiday') * open.length)]).i)
+      takeHoliday(s, (policy.holiday?.(s, open) ?? pickOne(s, 'auto/holiday', open)).i)
       break
     }
     case 'summer':
@@ -2477,7 +2488,7 @@ function autoItem(s, item, policy = plainPolicy) {
     case 'stageday': {
       const day = stageDayOf(s)
       if (day) {
-        playStage(s, day.acts[Math.floor(roll(s, 'auto/stage') * day.acts.length)].key)
+        playStage(s, pickOne(s, 'auto/stage', day.acts).key)
       }
       break
     }

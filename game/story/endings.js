@@ -241,6 +241,23 @@ const {
     const part = (sign) => home.share(...Object.keys(tastes).filter((k) => Math.sign(likes(s, k)) === sign))
     return part(-1) >= 0.28 && part(-1) >= part(1) - 0.02
   }
+  // 고3에 들어 다시 가까워진 집인가. 마지막 반년이 그 앞 반년보다 뚜렷이 나아야 한다.
+  function mendedLate(s) {
+    // 이번 달은 아직 기록에 없다. 고3 한 해만 한 집도 이 달까지 치면 열두 달이다.
+    const rows = [...s.record.map((r) => r.trust), s.신뢰].slice(-12)
+    return rows.length === 12 && mean(rows.slice(6)) >= 42 && mean(rows.slice(6)) - mean(rows.slice(0, 6)) >= 8
+  }
+  // 합격은 했는데 사이가 먼 집. 같이 밀어붙였어도 아이마다 남는 것이 다르다.
+  // 밀어 줄 때 달리던 아이는 나중에라도 풀렸으면 다시 말을 하고, 속마음을 돌려 말하는 아이는 따지지 않고 멀어진다.
+  function pushedTie(s, home, hated, other) {
+    const t = s.temper,
+      pressed = home.push > 0.3 || home.share('밀기') > 0.3
+    if (!pressed && !other) return 'distance'
+    if (driven(t) && !hated && mendedLate(s)) return 'repair'
+    if (other && t.social) return 'uneven'
+    if (!t.candor) return 'distance'
+    return pressed ? 'trophy' : 'distance'
+  }
   // 세 번째 인자를 안 주면 등록한 학교로 합격 여부를 본다.
   function relationshipEnding(s, m, id = s.registered ?? -1) {
     const made = !!schoolOf(s, id),
@@ -262,11 +279,11 @@ const {
     // 나와는 멀어도 짝과 가까우면 아이는 짝에게 전화한다. 공부로 밀어붙이느라 멀어진 집은 다르다.
     // 아직 말은 하는 사이면 성적 말고 할 얘기를 다시 찾고, 그것도 안 되면 합격 소식이나 반찬통만 오간다.
     if (gap > 16 && m.partner >= 56) {
-      if (pushy) return m.self >= 38 ? 'repair' : made ? 'trophy' : 'distance'
+      if (pushy) return m.self >= 38 ? 'repair' : !made ? 'distance' : pushedTie(s, home, hated, true)
       // 알아서 하게 두었고 아이도 혼자 잘 컸으면 멀어진 게 아니라 일찍 독립한 것이다.
       return m.self >= 36 && s.자율 >= 70 && together < 0.34 ? 'separate' : 'uneven'
     }
-    if (warmth < 46 || Math.max(m.self, m.partner) < 42) return made && m.self < 38 ? 'trophy' : 'distance'
+    if (warmth < 46 || Math.max(m.self, m.partner) < 42) return made && m.self < 38 ? pushedTie(s, home, hated, false) : 'distance'
     if (home.ran) return 'comeback'
     // 아이와는 잘 지내도 부부끼리는 말을 안 하는 집. 갈림길에서 {짝}을/를 안 붙잡은 집이 이렇게 된다.
     if (m.bond < (on(s, 'rooms') ? 34 : Object.keys(s.flags || {}).some((k) => /^(past_)?(drift|letgo)/.test(k)) ? 20 : 12)) return 'sameroof'
@@ -279,14 +296,16 @@ const {
     // 싸운 적은 없는데 내가 옆에 없던 집. 아이는 옆에 있던 사람한테 먼저 말한다.
     if (gap >= 2 && home.near < 0.15 && together < 0.27 && warmth < 64) return pushy ? 'repair' : 'uneven'
     if (warmth < 61) {
-      if (m.steady >= 58 && s.자율 >= 52 && home.share('묻기', '웃기') < 0.2) return 'quiet'
+      if (m.steady >= 58 && s.자율 >= 52 && home.share('묻기', '웃기') < 0.2 && !s.temper.candor) return 'quiet'
       if (pushy || warmth < 54) return 'repair'
       return m.bond >= 72 ? 'couple' : 'separate'
     }
     // 회사에 먼저 뽑힌 아이는 대학에 떨어진 집이 아니다.
     if (!made && !on(s, 'hired')) return 'table'
     if (m.bond >= 56 && home.share('맡기기', '쉬게', '웃기', '아끼기') >= 0.26) return 'couple'
-    if (home.near > 0.34 && home.share('함께', '기다리기', '묻기') >= 0.4) return 'listener'
+    if (home.near > 0.34 && home.share('함께', '기다리기', '묻기') >= 0.4)
+      // 똑같이 옆에 있어 줬어도 아이마다 다르게 자란다. 혼자 서는 아이는 일찍 나가고, 서운함을 안 담아 두는 아이는 금요일마다 온다.
+      return !s.temper.social && s.자율 >= 74 ? 'separate' : !s.temper.sensitive && (s.temper.social || s.temper.candor) ? 'home' : 'listener'
     if (s.자율 >= 74 && together < 0.37) return 'separate'
     return 'home'
   }
@@ -2484,7 +2503,7 @@ const {
   // 성향을 넷 넘게 알아낸 집에는 아이가 그 가운데 하나를 고마워한다(clues-e.js 의 natureThanks). 부모가 아이에게 맞춰 자주 해 준 것 셋 가운데서 고른다.
   function thanksOf(s, before = Infinity) {
     if (typeof natureThanks === 'undefined' || natureCount(s) < 5) return null
-    const fit = (n) => (n.key === 'love' ? 3 : sum(n.marks.map((k) => (s.style?.[k] || 0) * Math.sign(likes(s, k)))))
+    const fit = (n) => (n.key === 'love' ? 3 : seenMarks[n.marks[0]] ? 1 : sum(n.marks.map((k) => (s.style?.[k] || 0) * Math.sign(likes(s, k)))))
     const list = natures.filter((n) => natureThanks[n.key] && s.natures[n.key] < before && fit(n) > 0).sort((a, b) => fit(b) - fit(a)),
       n = list.length && pickOne(s, 'ending/thanks', list.slice(0, 3))
     return n ? { name: natureCard(s, n.key).name, say: tell(s, natureThanks[n.key][+n.is(s)]) } : null
@@ -3277,7 +3296,9 @@ const {
                 '전화를 하면 뒤가 늘 시끄럽다. 누구랑 있냐고 물으면 매번 모르는 이름이 나온다.',
               ]
             : [
-                '말수는 여전히 적다. 서운한 게 있으면 그 자리에서 말 안 하고 다음 날 긴 문자로 보낸다.',
+                t.candor
+                  ? '말수는 여전히 적다. 그래도 서운한 게 있으면 그날 바로 전화해서 한마디로 말한다.'
+                  : '말수는 여전히 적다. 서운한 게 있으면 그 자리에서 말 안 하고 다음 날 긴 문자로 보낸다.',
                 '모임에 가면 한 시간만 있다가 나온다고 한다. 그래도 오래 보는 친구가 몇 명 있어서 걱정은 안 한다.',
                 '전화는 늘 짧다. 그래도 끊기 전에 밥은 먹었냐고 꼭 물어봐 준다.',
               ],
@@ -3413,6 +3434,10 @@ const {
       // 초5 때 받은, 직업 칸이 빈 명함
       // 성향을 넷 넘게 알아낸 집에서 아이가 마지막에 하는 말. 멀어진 집에서는 서랍 속 편지에 들어간다.
       thanks: cold(tie, metrics) ? null : thanksOf(s),
+      // 이 아이라서 그렇게 된 일 셋과, 알아낸 성향, 가 보지 않은 길(moments.js)
+      because: moments.pick(s),
+      natures: natures.filter((n) => s.natures?.[n.key] != null).map((n) => ({ key: n.key, name: natureCard(s, n.key).name })),
+      roads: s.roads || [],
       card: once(s, 'blank-card')
         ? tell(
             s,
@@ -3867,7 +3892,7 @@ const {
 
   // ── 휴대폰에서 한 장을 한 화면씩 ──
   // 그림과 단추는 제자리에 두고 가운데 글만 바뀐다. 글자를 줄이는 대신 들어가는 만큼 담고 나머지는 다음 화면으로 넘긴다.
-  const holders = '.finLetter, .finBill, .finVoices, .finOwed, .finSnaps, .finAwards, .finSide, .bookPages, .bookPages > div, .bookPages section'
+  const holders = '.finLetter, .finBecause, .finBill, .finVoices, .finOwed, .finSnaps, .finAwards, .finSide, .bookPages, .bookPages > div, .bookPages section'
   // 정해진 높이의 자리(body)에 들어가는 만큼씩 글 덩어리를 나눈다. before(몇 번째) 는 재기 전에 자리를 맞추는 일이다.
   // 앨범에서 한 권을 넘겨 볼 때도 쓴다. 돌려주는 lay(i) 는 i 번째 화면만 보여 준다.
   // skip 은 세지 않고 지나칠 덩어리다(시상식에서는 앞에서 이미 본 상장).
@@ -4353,6 +4378,23 @@ const {
         '</ul></section>'
       : ''
   // 여덟 해의 끝은 표가 아니라 졸업 사진 한 장, 아이가 붙인 별명, 그리고 아이의 한마디다.
+  // 이 아이라서 그렇게 된 일. 고른 날에 적어 둔 것(moments.js)만 보여 준다. 성향 이름은 알아낸 것만 부른다.
+  const becauseList = (r) =>
+    `<ul class="finBecause">${(r.because || [])
+      .map(
+        (m) =>
+          `<li class="${m.fit > 0 ? 'fit' : 'miss'}"><small>${stamp({ turn: m.t })}, ${m.title}${m.turned ? ' · 이번에는 다르게' : ''}</small><b>${m.say}</b><p>${m.got}</p>` +
+          `<p class="why">${m.name ? `<i>${m.name}</i> ` : ''}${m.why}</p><p class="else">${m.else}</p></li>`,
+      )
+      .join('')}</ul>`
+  endingBook.because = becauseList
+  function becausePart(r, z) {
+    if (!r.because?.length) return ''
+    const next = preview ? '' : heir.kindOf(r),
+      bridge = { second: '동생은 성격이 많이 다른 아이예요. 똑같이 해도 다르게 자라요.', next: '이 아이가 부모가 되면, 그 집에는 또 다른 아이가 태어나요.' }[next] || ''
+    const who = calledName(z.name)
+    return `<h3>${who + particle(who, '이라서/라서')} 그랬던 일</h3>${becauseList(r)}${bridge ? `<p class="small">${bridge}</p>` : ''}${cut}`
+  }
   function lastPage(r, z, part) {
     const home = endings[r.tie],
       wall = wallCount(),
@@ -4413,6 +4455,7 @@ const {
       header(tell(z, '다시 봄　/　{아이} 방'), '나는 어떤 부모였나') +
         // 그림 없이 여는 휴대폰에서는 그림 밑의 말을 여기서 읽는다.
         (brief ? `<p>${tell(z, room)}</p>` : '') +
+        becausePart(r, z) +
         styleStory(r.style) +
         // 별명은 맨 끝 화면에 남긴다.
         (brief ? missedList(r) : '') +

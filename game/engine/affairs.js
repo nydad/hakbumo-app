@@ -352,7 +352,7 @@ function planAffairs(s) {
     first = Math.max(START + 2, s.turn) + Math.floor(chance('first') * 3),
     plan = []
   // 앞뒤로 비워 두는 달. 고등학교는 조금 촘촘하다.
-  const room = (id, turn) => (affairs[id].short ? 1 : 0) + Math.ceil((affairs[id].max ?? 28) / 4) + (turn >= 84 ? 2 : 3) - (affairs[id].short ? 1 : 0),
+  const room = (id, turn) => Math.ceil((affairs[id].max ?? 28) / 4) + (turn >= 84 ? 2 : 3),
     order = Object.keys(affairs)
       .filter((id) => !affairs[id].senior && !affairBarred(s, id))
       .map((id) => {
@@ -558,6 +558,8 @@ function openTale(s, id, from) {
   s.lastStory = s.turn
   return true
 }
+// 막 끝난 큰일과 어긋나는 이야기는 그 일이 가라앉을 때까지 기다린다.
+const taleFits = (s, id) => fits(s, storyOf(id)) && !affairHushes(s, storyOf(id))
 // 이번 주에 다른 일이 있거나 시험 주면 다음 주로 미룬다.
 const weekTaken = (s) => examWeek(s) === s.week || awayNow(s) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
 // 벌어지고 있는 줄기가 있으면 다음 걸음을 줄에 세우고 true 를 준다.
@@ -574,7 +576,7 @@ function yarnWeek(s) {
     s.yarn = null
     return false
   }
-  if (wait >= 0 && fits(s, page) && !awayNow(s) && examWeek(s) !== s.week && (wait > 2 || !weekTaken(s))) openTale(s, page.id, y.told)
+  if (wait >= 0 && taleFits(s, page.id) && !awayNow(s) && examWeek(s) !== s.week && (wait > 2 || !weekTaken(s))) openTale(s, page.id, y.told)
   return true
 }
 function startYarn(s) {
@@ -589,7 +591,7 @@ function startYarn(s) {
     [id] = Object.keys(yarnKeys)
       .filter((id) => s.yarns?.[id] == null && yarnKeys[id](s) && s.seen[`z2-${id}-1`] == null)
       .sort((a, b) => rank(a) - rank(b))
-  if (!id || !fits(s, storyOf(`z2-${id}-1`))) return false
+  if (!id || !taleFits(s, `z2-${id}-1`)) return false
   s.yarn = { id, step: 1, at: weekNo(s), how: [], told: null }
   return openTale(s, `z2-${id}-1`)
 }
@@ -600,14 +602,14 @@ function purseWeek(s) {
   if (year(s) > 8 || s.sat || s.week > 2 || typeof storiesZ2 === 'undefined' || s.queue.some((q) => isYarn(q) || q.crisis) || weekTaken(s)) return false
   const met = purseTales.filter((id) => s.seen[id] != null),
     last = Math.max(-99, ...met.map((id) => s.seen[id]))
-  if (!s.streak.red) return met.length > 0 && s.현금 >= 10 && s.turn > last && s.seen['z2-black'] == null && !dormTerm(s) ? openTale(s, 'z2-black') : false
+  if (!s.streak.red) return met.length > 0 && s.현금 >= 10 && s.turn > last && s.seen['z2-black'] == null && !dormTerm(s) && taleFits(s, 'z2-black') ? openTale(s, 'z2-black') : false
   // 한도가 차거나 월급날에 싸운 고비가 막 지나간 집에는 돈 얘기를 바로 또 하지 않는다.
   const sore = ['h-broke', 'h-broke-again', 'h-limit', 'h-ring'].some((id) => s.turn - (s.seen[id] ?? -99) < 4)
   if (s.streak.red <= 3 || s.현금 > -30 || s.turn - last < 8 || sore) return false
   // 학원에 다니는 동안에만 오는 장면은 조금 앞에 세운다.
   const rank = (id) => roll(s, 'purse/' + id, 0) * (id === 'z2-red-fee' ? 0.5 : 1)
   const [id] = purseTales
-    .filter((id) => !met.includes(id) && fits(s, storyOf(id)) && (id === 'z2-red-mate' ? !on(s, 'moonlight') : !dormTerm(s)))
+    .filter((id) => !met.includes(id) && taleFits(s, id) && (id === 'z2-red-mate' ? !on(s, 'moonlight') : !dormTerm(s)))
     .sort((a, b) => rank(a) - rank(b))
   return id ? openTale(s, id) : false
 }

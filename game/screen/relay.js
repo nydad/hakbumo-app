@@ -260,7 +260,7 @@ const relay = (() => {
   const known = (r) => !!memo()[heir.kindOf(r)]
   const resume = (r) => open(r, known(r) ? 'name' : '')
   // 결말 마지막 장의 단추
-  const label = (r) => (!heir.kindOf(r) ? '' : known(r) ? `${roundNo()}회차로 이어 하기` : '졸업 사진 다시 보기')
+  const label = (r) => (!heir.kindOf(r) ? '' : known(r) ? `${roundNo()}회차로 이어 하기` : '이 사진, 누가 찍어 줬을까?')
   function card() {
     const r = heirRecord()
     if (!r) return ''
@@ -270,7 +270,7 @@ const relay = (() => {
       ? [`${roundNo()}회차 시작하기`, `${calledName(m.name)}${particle(calledName(m.name), '이/가')} 기다려요`]
       : known(r)
         ? [`${roundNo()}회차 시작하기`, say(r, heir.kindOf(r) === 'second' ? '성격이 다른 {아이} 동생을 키워요' : '{아이}이/가 부모가 됐어요')]
-        : ['졸업 사진 다시 보기', say(r, '{아이}네 이야기가 더 있어요')]
+        : ['이 사진, 누가 찍어 줬을까?', say(r, '{아이}네 이야기가 이어져요')]
     // 다음 판에서 달라지는 것 한 줄. 무엇이 남았는지는 앨범과 같은 수로 적는다.
     const { ends, trials } = leftOver(),
       more = [trials && `안 겪은 큰일 ${trials}`, ends && `못 본 결말 ${ends}`].filter(Boolean).join(', ')

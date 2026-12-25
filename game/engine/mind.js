@@ -464,6 +464,8 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       dir: best.base,
       role: roleFor(s, way, t, helps, best.r.net),
       once: best.r.only ? best.r.only.key : '',
+      // 이번 계절에만 있는 카드의 시간표. boardFor 가 다시 셈하지 않게 함께 넘긴다.
+      onlyBoard: best.r.only ? best.r.board : null,
       card: best.r.key,
       bet: t.스트레스 < 0.7 && roll(s, 'mind/bet') < { study: 0.95, balance: 0.85, like: 1, easy: 0.5, save: 0.85 }[way],
       why,
@@ -471,37 +473,17 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
   }
   // 화면은 지난 계절과 같은 방향이면 다니던 저녁을 그대로 이어 간다(season.js 의 boardOf).
   // 화면 없이 돌릴 때도 같은 저녁을 넣어야 두 집이 똑같이 자란다.
-  function boardFor(s, { dir, once }) {
+  function boardFor(s, { dir, once, onlyBoard }) {
     if (finished(s)) return undefined
     const allDay = s.repeatMode === 2 && year(s) >= 10,
-      usable = (board) => board.map((k, d) => (allDay && d < 5 ? 'self:' + [1, 2, 0, 3, 4][d] : slotReason(s, k, d, s.board) ? 'rest' : k)),
-      blank = (board) => board.filter((k) => k === 'rest').length
-    if (once) return usable(seasonDirs(s).find((r) => r.only?.key === once)?.board || planBoard(s, dir))
+      usable = (board) => board.map((k, d) => (allDay && d < 5 ? 'self:' + [1, 2, 0, 3, 4][d] : slotReason(s, k, d, s.board) ? 'rest' : k))
+    if (once) return usable(onlyBoard || planBoard(s, dir))
     let plan = usable(planBoard(s, dir))
-    if (allDay) {
-      const [a, b] = weakOrder(s),
-        play = 'hobby:' + favoriteHobby(s)
-      const ends = { study: ['academy:' + a, 'self:' + b], balance: ['self:' + a, 'family'], like: [play, play], easy: ['rest', 'family'], save: ['self:' + a, 'self:' + b] }
-      plan = usable([...plan.slice(0, 5), ...ends[dir]])
-    }
+    if (allDay) plan = usable([...plan.slice(0, 5), ...repeatWeekend(s, dir)])
     if (!s.since || s.turn === 120 || dir !== s.dir) return plan
     const old = usable(s.board)
-    let n = blank(old) - blank(plan)
-    if (n < 2 || s.flags.ownBoard || dir === 'easy') return old
-    // 학원비가 밀려 끊긴 저녁은 빠진 과목부터 다시 채운다.
-    const left = plan.filter((k) => k !== 'rest'),
-      take = (i) => (i < 0 ? '' : left.splice(i, 1)[0]),
-      had = old.map(slotSubject),
-      fits = (k, d) => !slotReason(s, k, d, s.board)
-    old.forEach((k) => take(left.indexOf(k)))
-    const filled = old.map((k, d) => {
-      if (k !== 'rest' || n < 1) return k
-      const at = left.findIndex((x) => fits(x, d) && !had.includes(slotSubject(x))),
-        got = take(at < 0 ? left.findIndex((x) => fits(x, d)) : at)
-      if (got) n--
-      return got || k
-    })
-    return vows.board(s, filled)
+    if (restNights(old) - restNights(plan) < 2 || s.flags.ownBoard || dir === 'easy') return old
+    return vows.board(s, refillBoard(s, old, plan))
   }
   // 세 달 동안 내가 할 일. 급한 데로 가고, 오래 못 챙긴 일을 돌아가며 챙긴다.
   function roleFor(s, way, t, helps, net) {
@@ -545,8 +527,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const way = wayNow(s, asked, 'stage'),
       love = favoriteHobby(s)
     const rows = day.acts.map((a, n) => {
-      const hint = stageHint(s, a),
-        sure = hint.startsWith('자신') ? 2 : hint.startsWith('해') ? 1 : 0,
+      const sure = stageReady(s, a),
         fond = a.hob === love || a.stat === skills[s.affinity] ? 1 : 0,
         fresh = (s.flags.stages || []).some((r) => r.act === a.name) ? 0 : 1
       const [x, y, z] = { study: [1.4, 0.3, 0.2], balance: [0.8, 0.7, 0.6], like: [0.3, 2.2, 0.3], easy: [0.9, 0.8, 0.2], save: [0.7, 0.7, 0.3] }[way]
@@ -853,10 +834,6 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       rank = (r) => (r.level ? 0 : 14 - r.delta) + placeRank(s, way, r.c, r, [])
     const best = rows.sort((a, b) => rank(a) - rank(b))[0]
     return best ? { id: best.c.id, why: '추천을 받아 두면 든든해서' } : { id: null, why: '원서 낼 만한 곳이 없어서' }
-  }
-  const sameDayPair = (s) => {
-    const pair = ['종합', '논술'].map((k) => s.picks.find((id) => colleges[id].kind === k && eligibleForTest(s, id)))
-    return s.flags.forgone == null && pair.every((id) => id != null) ? pair : null
   }
   function clash(s, asked) {
     const pair = sameDayPair(s)
@@ -1202,13 +1179,10 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     s.현금 -= spent
     s.costs.학비 += spent
     const said = resolveApplicationTalk(s, isRegular, entries)
+    freezePapers(s, isRegular)
     if (isRegular) {
-      s.admission = '정시'
-      s.winterFreeze = freezeRegular(s)
       if (entries.some((id) => s.winterFreeze[id]?.type === '단계형')) later(s, { kind: 'winterStage' }, 3)
     } else {
-      s.scoreFreeze = freezeApplication(s)
-      s.flags.autumn = colleges.map((c) => earlyScore(s, c))
       const way = wayNow(s, asked, 'near')
       if (juniorTime(s) && roll(s, 'mind/junior') < { study: 0.1, balance: 0.35, like: 0.3, easy: 0.5, save: 0.6 }[way]) {
         const list = juniorPlaces(s),

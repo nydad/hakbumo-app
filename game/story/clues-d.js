@@ -3,7 +3,7 @@
 // 여기에는 정보, 돈, 아끼기가 있다. 셋은 한 성향(detail)에서 갈리므로 한 집에서는
 // 정보 1 · 돈 -1 · 아끼기 1 이 함께 나오거나, 정보 -1 · 돈 1 · 아끼기 -1 이 함께 나온다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     together = (s) => !on(s, 'separate'),
     atAcademy = (s) => has(s, 'academy'),
     withTutor = (s) => has(s, 'tutor'),

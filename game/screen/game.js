@@ -528,7 +528,7 @@ function menuView(at) {
       '',
     )}</div><p class="mn-tip">${
       now ? '이 빠르기로 저절로 넘어가요.' : '다 읽고 글이나 그림을 누르면 다음으로 넘어가요.'
-    }${now && !autoOn() ? ' 고른 뒤의 결과는 ‘확인’을 눌러야 넘어가요.' : ''}</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${typeof shop === 'undefined' ? '' : shop.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
+    }${now && !autoOn() ? ' 고른 뒤의 결과는 ‘확인’을 눌러야 넘어가요.' : ''}</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${typeof shop === 'undefined' ? '' : shop.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
       gameVersion ? ' 지금 하는 게임은 ' + gameVersion + ' 버전이에요.' : ''
     }</p></div>`,
   )
@@ -645,6 +645,25 @@ const viewTable = () => ({
   eve: typeof eveView === 'function' ? eveView : undefined,
   marks: typeof marksView === 'function' ? marksView : undefined,
 })
+// 흐르는 화면이 안 열리면 시간표를 새로 짜서 한 번만 더 열어 본다. 그래도 안 되면 저장은 그대로 두고 첫 화면으로 간다.
+function safeFlow() {
+  try {
+    return flowView()
+  } catch (error) {
+    fault(error)
+  }
+  try {
+    if (!s.board?.length) s.board = planBoard(s, 'balance')
+    return flowView()
+  } catch (error) {
+    fault(error)
+    home(true)
+    modal(
+      '화면을 열지 못했어요',
+      '<p>하던 데까지는 저장돼 있어요. 앱을 껐다가 다시 켜 주세요. 또 그러면 아래 단추로 알려 주세요.</p>' + btn('의견 보내기', () => tellMaker(), 'gold wide'),
+    )
+  }
+}
 function render() {
   if (view === 'start') view = 'game'
   save()
@@ -660,7 +679,13 @@ function render() {
   // 저절로 지나갈 작은 일은 어느 길로 왔든 흐르는 화면으로 간다. 내가 보겠다고 한 일만 바로 연다.
   // 덜 읽은 줄이 남아 있으면 그 줄부터 읽고 나서 다음 일을 만난다.
   // 깨진 다짐은 그 자리에서 알려 준다.
-  if (!item || s.unsaid || passNow(item) || s.papers?.some((p) => p.kind === 'vow')) return flowView()
+  let pass = null
+  try {
+    pass = item && !s.unsaid && passNow(item)
+  } catch (error) {
+    return rescue(error, item)
+  }
+  if (!item || s.unsaid || pass || s.papers?.some((p) => p.kind === 'vow')) return safeFlow()
   const open = viewTable()[item.kind]
   if (!open) {
     // 모르는 일이 남아 있어도 게임이 멈추지는 않게 한다.
@@ -692,8 +717,55 @@ const bornWith = [
   'play',
 ]
 let retried = null
+// ── 의견 보내기 ── 오류는 휴대폰 안에만 적어 두고, 이용자가 스스로 보낼 때만 나간다. 아이 이름은 넣지 않는다.
+const faultKey = 'hakbumo-faults'
+const whereNow = () => (s ? `${stamp(s)} ${current(s)?.id || current(s)?.kind || $('book').dataset.view || ''}`.trim() : '첫 화면')
+function fault(error) {
+  try {
+    const text = String(error?.stack || error?.message || error).slice(0, 400),
+      list = read(faultKey, []) || []
+    if (list.at(-1)?.text !== text) put(faultKey, [...list, { at: whereNow(), text, version: gameVersion }].slice(-5))
+  } catch {}
+}
+addEventListener('error', (e) => e.error && fault(e.error))
+addEventListener('unhandledrejection', (e) => e.reason?.name !== 'AbortError' && fault(e.reason))
+function tellMaker() {
+  const build = document.querySelector('meta[name="app-build"]')?.content,
+    mail = typeof shop !== 'undefined' && shopPlan.seller.mail,
+    name = s?.name,
+    faults = (read(faultKey, []) || []).map((f) => `- ${f.at} (${f.version})\n${f.text}`).join('\n'),
+    text = `[학부모 1회차 의견]\n\n어떤 점이 이상했나요? 좋았던 점도 적어 주세요.\n\n\n---\n게임 ${gameVersion}${build ? ` (${build})` : ''}\n하던 곳: ${whereNow()}\n휴대폰: ${navigator.userAgent}, ${innerWidth}x${innerHeight}${faults ? '\n최근 오류\n' + faults : ''}`,
+    safe = name ? text.replaceAll(name, '아이') : text
+  modal(
+    '의견 보내기',
+    '<p>이상한 글이나 멈춘 화면을 알려 주세요. 하던 달과 휴대폰 종류, 최근 오류가 함께 적혀요. 아이 이름은 빼고, 보내기 전에 고칠 수 있어요.</p>' +
+      '<textarea class="mn-tell" rows="9" aria-label="보낼 글"></textarea><p class="small mn-sent" role="status"></p>' +
+      btn(mail ? '메일로 보내기' : '보내기', async () => {
+        const body = $('inside').querySelector('.mn-tell').value
+        if (mail) return void (location.href = `mailto:${mail}?subject=${encodeURIComponent('학부모 1회차 의견')}&body=${encodeURIComponent(body)}`)
+        try {
+          await navigator.share({ title: '학부모 1회차 의견', text: body })
+        } catch (e) {
+          if (e?.name !== 'AbortError') copyTell(body)
+        }
+      }, 'gold wide') +
+      btn('글 복사하기', () => copyTell($('inside').querySelector('.mn-tell').value), 'wide'),
+  )
+  $('inside').querySelector('.mn-tell').value = safe
+}
+async function copyTell(body) {
+  const said = $('inside').querySelector('.mn-sent')
+  try {
+    await navigator.clipboard.writeText(body)
+    said.textContent = '복사했어요. 알려 줄 곳에 붙여 넣어 주세요.'
+  } catch {
+    $('inside').querySelector('.mn-tell').select()
+    said.textContent = '글을 골라 뒀어요. 길게 눌러 복사해 주세요.'
+  }
+}
 function rescue(error, item) {
   console.error(error)
+  fault(error)
   miniRun = null
   if (retried !== item) {
     retried = item
@@ -709,6 +781,7 @@ function rescue(error, item) {
   modal(
     '장면 하나를 건너뛰었어요',
     `<p>문제가 생겨서 ‘${dayName(item) || item.title || '이번 일'}’ 화면을 열지 못했어요. 그동안 한 것은 그대로 있어요.</p>` +
+      btn('의견 보내기', () => tellMaker(), 'wide') +
       btn('알겠어요', () => setClose(), 'gold wide'),
   )
 }

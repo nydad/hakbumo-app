@@ -23,8 +23,9 @@ const tailIsRieul = (text) => {
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 === 8
   return /[178]$/.test(word) || (/[A-Za-z]$/.test(word) && /l$/i.test(word))
 }
+// 짝이 하나뿐이면('이') 받침이 있을 때만 붙인다.
 function particle(word, pair) {
-  const [closed, open] = pair.split('/')
+  const [closed, open = ''] = pair.split('/')
   if (closed === '으로') return hasTail(word) && !tailIsRieul(word) ? closed : open
   return hasTail(word) ? closed : open
 }
@@ -179,7 +180,13 @@ function tell(s, text, extra = null) {
 // 이야기의 조건과 글에서 함께 쓰는 짧은 물음
 const has = (s, slot) =>
   (s.board || []).some((k) => k === slot || (!slot.includes(':') && k.split(':')[0] === slot))
-const lessonsOf = (s) => (s.board || []).filter((k) => ['academy', 'tutor', 'live'].includes(k.split(':')[0])).length
+const lessonKind = (key) => ['academy', 'tutor', 'live'].includes(key.split(':')[0])
+const lessonCount = (board) => board.filter(lessonKind).length
+const lessonsOf = (s) => lessonCount(s.board || [])
+// 학교에 나가는 주인가. 학교에서 벌어지는 줄은 방학에 나오지 않는다.
+const classWeek = (s) => !isVacation(s) && !schoolOut(s)
+// 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
+const recordedGrade = (s) => mean((s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean)))
 const on = (s, flag) => {
   const v = s.flags?.[flag]
   return v === true || (typeof v === 'number' && v >= s.turn)

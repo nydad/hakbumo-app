@@ -76,7 +76,7 @@ async function saving() {
   await shoot(page, '꺼내기')
   await tap(page, /^글자로 복사하기/)
   const text = await page.evaluate(() => navigator.clipboard.readText())
-  check('복사한 글자에 사람이 읽을 첫 줄이 있다', /^학부모 1회차 저장: 하린이네 초6 7월 \(\d+년 \d+월 \d+일에 꺼냄\)\nHAKBUMO1z\./.test(text), text.slice(0, 80))
+  check('복사한 글자에 사람이 읽을 첫 줄이 있다', /^학부모 1회차 저장: 하린이네 초6 7월 \(\d+년 \d+월 \d+일에 꺼냄\)\r?\nHAKBUMO1z\./.test(text), text.slice(0, 80))
   await shoot(page, '복사했다')
   // 크로미움은 파일 보내기 창이 없어 내려받는다.
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, /^파일로 꺼내기/).click()])
@@ -306,6 +306,8 @@ async function asking() {
       view = 'game'
       render()
     })
+    // 학년 끝 화면은 여러 장이다. 마지막 장에 ‘오늘은 여기까지’가 있다.
+    for (let i = 0; i < 4 && !(await page.locator('#paper .yr-alt').count()); i++) await page.locator('#paper .yr-go').click()
     await page.locator('#paper .yr-alt').click()
     // 아이가 문 앞에서 말을 꺼낸 날이면 내일 듣기로 하고 나온다.
     const half = page.locator('.vs-half .vs-go')

@@ -545,7 +545,7 @@ const soonLines = (() => {
       ['{아이} 서랍에 등산 양말이 세 켤레나 생겼다. 누가 줬냐고 물으니 “회장님”이란다.', 'door|child|proud'],
     ],
     'z-dae-spot2': [
-      ['밤 열한 시에 보니 검은 차가 아직 학원 앞에 있다. {이웃}이/가 고개를 숙이고 뒷자리에 탔다.', 'carsNight|me|quiet|night'],
+      ['밤 열 시가 넘었는데 검은 차가 아직 학원 앞에 있다. {이웃}이/가 고개를 숙이고 뒷자리에 탔다.', 'carsNight|me|quiet|night'],
       ['학원 앞에서 {이웃}이/가 검은 차 문을 세게 닫는 걸 봤다. {이웃} 아빠는 창문만 내렸다가 도로 올렸다.', 'carsNight|me|uneasy|night'],
     ],
     'z-dae-elevator2': [

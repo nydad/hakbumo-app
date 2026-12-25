@@ -796,7 +796,7 @@
   const fresh = (s) => cut(s) && s.seen['w-sick-work'] == null,
     resting = (s) => fresh(s) || on(s, 'sickRest'),
     working = (s) => cut(s) && (on(s, 'sickHalf') || on(s, 'sickBack'))
-  const schoolDay = (s) => !isVacation(s) && !schoolOut(s)
+  const schoolDay = classWeek
   // 계절 화면의 첫 글. 아직 {짝}한테 말을 못 한 집, 혹을 떼기 전, 떼고 난 뒤가 다르다.
   // sored 는 혹이 아니라 위가 헐었던 집이 입원하고 온 뒤에 읽는다.
   const ailing = (first, then, sored) => (s) =>

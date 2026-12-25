@@ -96,6 +96,32 @@ function fake({ platform, sdk, account = [], ads = 'ok', net = true, price = '�
     showConsentForm: log('showConsentForm', () => ({ canRequestAds: true })),
     initialize: log('initialize', () => {}),
     prepareInterstitial: log('prepareInterstitial', (o) => (phone.net && phone.ads !== 'none' ? { adUnitId: o.adId } : fail('No fill.'))),
+    prepareRewardVideoAd: log('prepareRewardVideoAd', (o) => (phone.net && phone.ads !== 'none' ? { adUnitId: o.adId } : fail('No fill.'))),
+    // reward 가 false 면 중간에 닫은 것, late 면 닫힌 다음에 보상 소식이 온 것이다.
+    showRewardVideoAd: log('showRewardVideoAd', () => {
+      if (phone.ads === 'expired') fail('The ad has expired', 'AD_EXPIRED')
+      if (phone.ads === 'silent') return new Promise(() => {})
+      // 진짜 도구처럼 보상을 받은 때에만 대답하고, 중간에 닫으면 거절한다.
+      let paid, shut
+      const answer = new Promise((ok, no) => ((paid = ok), (shut = no)))
+      // slow 는 게임이 기다리기를 그만둔 뒤에야 뜨는 휴대폰이다.
+      setTimeout(() => {
+        fire('onRewardedVideoAdShowed', {})
+        const el = document.createElement('div')
+        el.id = 'fake-ad'
+        el.style = 'position:fixed;inset:0;z-index:99;background:#232;color:#fff'
+        el.onclick = () => {
+          el.remove()
+          const pay = () => phone.reward !== false && (fire('onRewardedVideoAdReward', { type: 'peek', amount: 1 }), paid({ type: 'peek', amount: 1 }))
+          if (phone.reward !== 'late') pay()
+          fire('onRewardedVideoAdDismissed', {})
+          if (phone.reward === 'late') setTimeout(pay, phone.lag || 200)
+          if (phone.reward === false) shut(Error('Ad dismissed'))
+        }
+        document.body.append(el)
+      }, phone.slow || 60)
+      return answer
+    }),
     showInterstitial: log('showInterstitial', (o) => {
       if (phone.ads === 'expired') fail('The ad has expired', 'AD_EXPIRED')
       if (phone.ads === 'silent') return new Promise(() => {})
@@ -167,7 +193,10 @@ export async function phone(name, { app = true, inset = 0, size = { width: 412, 
     errors = []
   page.on('pageerror', (e) => errors.push(String(e.stack).split('\n').slice(0, 2).join(' ')))
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()))
-  if (fix) await context.route(/\/game-[^/]*\.js$/, async (route) => route.fulfill({ response: await route.fetch(), body: fix(await (await route.fetch()).text()) }))
+  if (fix) await context.route(/\/game-[^/]*\.js$/, async (route) => {
+    const response = await route.fetch()
+    return route.fulfill({ response, body: fix(await response.text()) })
+  })
   if (inset) await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset, bottomMax: inset } })
   if (app) await page.addInitScript({ content: `(${fake})(${JSON.stringify({ ...how, platform, sdk })});\n${bridge[platform]};\n(${exportPlugins})()` })
   await page.goto(server.url, { timeout: boot || 30000 })

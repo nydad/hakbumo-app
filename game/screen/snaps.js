@@ -410,7 +410,9 @@ const snapDay = (() => {
     const data = JSON.stringify({ v: r.shot, girl: z.family?.girl ? 1 : 0, turn: r.turn }).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
     return photo(r.place, then).replace('class="photo', 'class="sp-own photo').replace(/<\/span>$/, `<canvas class="sp-ink" width="480" height="270" data-snap="${data}"></canvas></span>`)
   }
+  let retry = 0
   function develop() {
+    clearTimeout(retry)
     let late = false
     for (const c of document.querySelectorAll('canvas[data-snap]')) {
       const { v, girl, turn } = JSON.parse(c.dataset.snap),
@@ -422,7 +424,7 @@ const snapDay = (() => {
         if (v.u) c.closest('.photo')?.classList.add('sp-blurred')
       } else late = true
     }
-    if (late) setTimeout(develop, 250)
+    if (late) retry = setTimeout(develop, 250)
   }
   let waiting = false
   new MutationObserver(() => {

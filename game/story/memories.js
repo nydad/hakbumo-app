@@ -247,7 +247,7 @@ const {
       )
       parts.forEach((part, i) => part.length && add(pickOne(s, 'photo/' + list.length + i, part)))
       for (let n = 0; n < rows.length && list.length < 3; n++)
-        add(rows[Math.floor(roll(s, 'photo/more' + n) * rows.length)])
+        add(pickOne(s, 'photo/more' + n, rows))
       rows.forEach(add)
     }
     for (const [n, title, body, place, who, face] of plainDays)
@@ -262,7 +262,7 @@ const {
       // 아이는 자기가 나온 사진을 고른다. 부부 둘이 방문 틈으로 들여다본 날 같은 사진을 들고 오지 않는다.
       mine = glad.filter((i) => inFrame[list[i].who]?.includes('child')),
       from = mine.length ? mine : glad.length ? glad : all
-    return from[Math.floor(roll(s, 'photo/wish') * from.length)]
+    return pickOne(s, 'photo/wish', from)
   }
 
   function lineFor(s, item, wished) {

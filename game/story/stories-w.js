@@ -379,7 +379,7 @@ const storiesW = (() => {
           leave: lean(1),
           then: (s) =>
             (plotIs(s, 'eraser') ? '“초6 때는 나보다 잘했어.” ' : '“걔는 스무 개 다 맞아.” ') +
-            '{아이}이/가 대답해 놓고 저도 웃었다. 이 점수로는 창피하다며 단어장을 챙겨 갔다. 다음 시험은 열세 개였다. 이제 자랑해도 되겠다고 하니 아직 멀었단다.',
+            '{아이}이/가 대답해 놓고 저도 웃었다. 이 점수로는 창피하다며 단어장을 챙겨 갔다. 다음 시험은 열세 개였다. {그애}한테 보여 줘도 되겠다고 하니 스무 개 맞으면 보여 준단다.',
           place: 'moments5:6',
           face: 'giggle',
           miss: {
@@ -965,7 +965,7 @@ function tripTale(s) {
 
 // ── 고른 일이 돌아오는 줄 ── 보기 차례대로 한 줄. w 는 몇 주 뒤인지다.
 {
-  const school = (s) => !isVacation(s) && !schoolOut(s),
+  const school = classWeek,
     silent = (s) => s.heart?.id === 'silent',
     dating = (s) => s.heart?.state === 'dating'
   Object.assign(afterBook, {

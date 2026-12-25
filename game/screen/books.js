@@ -1,7 +1,15 @@
 'use strict'
-// 졸업 앨범, 저장해 두는 자리, 두 이야기 견주기, 고등학생부터 시작하기.
+// 졸업 앨범, 저장해 두는 자리, 두 이야기 견주기.
 const bookmarkKey = 'hakbumo-bookmarks',
   previousKey = 'hakbumo-previous'
+// 지금 이어서 할 집과 남겨 둘 값어치. 하던 집은 2, 졸업까지 마친 집은 1, 막 만들고 만 집은 0 이다.
+// 저장을 덮어써도 되는지를 이것으로 정한다. start.js, keepsafe.js, vowcard.js 도 함께 쓴다.
+const savedHouse = () => {
+    const z = read(slot)
+    return z?.version === 3 ? z : null
+  },
+  houseWorth = (z) => (!z ? 0 : z.end ? 1 : z.turn > START || z.week > 0 ? 2 : 0),
+  houseCalled = (z) => `${tell(z, '{아이}네')}(${stamp(z)})`
 const {
   keepRecord,
   wallCount,
@@ -12,7 +20,6 @@ const {
   bookmarks,
   returnTo,
   compareLetters,
-  jumpIntro,
   moveInto,
   openBook,
 } = (() => {
@@ -164,15 +171,39 @@ const {
         (entries.length > 1 ? btn('다른 이야기와 견줘 보기', () => pickPair(entries, i), 'mint') : '') +
         (r.origin ? btn('같은 아이 다시 키우기', () => returnTo(r.origin, true)) : '') +
         '</div>'
-    if (!handy()) return leaf(title, `<p class="small bookWide">${lineage(r)}</p>` + endingBook(r) + '<hr>' + deeds, { back: albumView, tab: 'ends' })
+    if (!handy()) return leaf(title, `<p class="small bookWide">${lineage(r)}</p>` + btn(tell(recordFamily(r), '{아이}은/는 이런 아이였어요'), () => kidPage(entries, i), 'mint wide') + endingBook(r) + '<hr>' + deeds, { back: albumView, tab: 'ends' })
     leaf(
       title,
       `<div class="bookCover">${endingBook.workShot(r)}<h3>${(endings[r.tie] || endings.repair)[0]}</h3>` +
         `<p>${r.title}<small>${lineage(r)}</small></p>${typeof vowCard !== 'undefined' ? vowCard.stamps(r) : ''}</div>` +
-        btn('처음부터 읽기', () => readBook(entries, i), 'primary wide') +
+        `<div class="bookTwo">${btn('이런 아이였어요', () => kidPage(entries, i), 'mint')}${btn('처음부터 읽기', () => readBook(entries, i), 'primary')}</div>` +
         deeds,
       { back: albumView, tab: 'ends' },
     )
+  }
+  // ── 이런 아이였어요 ──
+  // 졸업시킨 아이를 다시 만나는 장. 자란 사진, 알아낸 성향, 이 아이라서 그렇게 된 일, 편지 한 줄, 가 보지 않은 길이 있다.
+  // 다 그 아이의 졸업 기록에 든 것만 쓴다. 이 칸이 없던 때의 기록은 있는 것만 보인다.
+  function kidPage(entries, i, n = 0) {
+    const r = entries[i],
+      z = recordFamily(r),
+      shots = r.keepsakes || [],
+      line = moments.plain(r.thanks?.say || r.dayWords || ''),
+      parts = [
+        shots.length && `<h3>자란 사진</h3><div class="kidStrip">${shots.map((k) => `<figure>${photoWithUs(k, z)}<figcaption>${gradeOf(k.turn)}</figcaption></figure>`).join('')}</div>`,
+        r.natures?.length && `<h3>알아낸 성향 ${r.natures.length}가지</h3><ul class="kidNatures">${r.natures.filter((v) => natureIcons[v.key]).map((v) => `<li>${icon(natureIcons[v.key], 20)}${v.name}</li>`).join('')}</ul>`,
+        r.because?.length && `<h3>이 아이라서</h3>${endingBook.because(r)}`,
+        r.roads?.length && `<h3>가 보지 않은 길</h3>${r.roads.map((v) => `<div class="kidRoad"><small>${stamp({ turn: v.t })}, ${v.title}</small><p>${v.other}</p><p>${v.got}</p></div>`).join('')}`,
+        line && `<h3>${tell(z, '{아이}이/가 남긴 말')}</h3><p class="kidLine">${line}</p>`,
+      ].filter(Boolean),
+      page = Math.min(n, Math.max(0, parts.length - 1))
+    leaf(tell(z, '{아이}은/는 이런 아이였어요'), `<div class="kidPage">${(handy() ? parts.slice(page, page + 1) : parts).join('') || '<p>이 아이의 기록은 졸업 앨범에만 남아 있어요.</p>'}</div>`, {
+      n: page,
+      all: handy() ? Math.max(1, parts.length) : 1,
+      go: (to) => kidPage(entries, i, to),
+      back: () => openBook(entries, i),
+      tab: 'ends',
+    })
   }
   // 휴대폰에서 한 권을 한 화면씩 읽는다. 결말 화면과 같은 방법으로 나눈다.
   function readBook(entries, i) {
@@ -471,15 +502,10 @@ const {
   // 놀이를 하는 중에는 화면에만 있는 값이 있어 저장하지 않는다.
   const canMakeCopy = () => !preview && view !== 'start' && !!s && !s.end && !miniRun
   const summaryOf = (z) => `${tell(z, '{아이}네, {동네}')}. 통장에 ${wonText(z.현금)}`
-  // 시작 화면이 마지막으로 고른 집을 기억한다. 다른 가족으로 옮겨 갈 때 함께 바꿔 둔다.
-  const planOf = () => (typeof setup === 'undefined' ? {} : setup)
-  // ‘바로 전 저장’에는 한 집만 남는다. 막 만들고 만 집이나 졸업한 집이 한창 키우던 집을 밀어내면 안 된다(start.js 와 같은 규칙).
-  function living() {
-    const z = read(slot)
-    return z?.version === 3 ? z : null
-  }
-  const worth = (z) => (!z ? 0 : z.end ? 1 : z.turn > START || z.week > 0 ? 2 : 0)
-  const houseOf = (z) => `${tell(z, '{아이}네')}(${stamp(z)})`
+  // ‘바로 전 저장’에는 한 집만 남는다. 막 만들고 만 집이나 졸업한 집이 한창 키우던 집을 밀어내면 안 된다.
+  const living = savedHouse,
+    worth = houseWorth,
+    houseOf = houseCalled
   // 다른 집으로 옮겨 가면 영영 지워지는 집
   function lostHouse() {
     const before = read(previousKey)
@@ -513,9 +539,13 @@ const {
     const old = living(),
       lost = swap ? null : lostHouse()
     const enter = (copy) => {
+      // 판 번호가 바뀌면 늦게 온 보상의 임자를 못 찾는다. 바꾸기 전에 넣는다.
+      moments.claim(copy)
+      const from = { ...copy }
       copy.edition = String(freshNumber())
       copy.rewind = fromStart ? '' : stamp(copy)
       moveInto(copy, true)
+      if (!problem) moments.settled(read(slot), from)
     }
     const resume = () => {
       if (!fromStart) return enter(structuredClone(z))
@@ -770,75 +800,6 @@ const {
       b.setAttribute('aria-pressed', b.classList.contains('on'))
   }
 
-  // ── 고등학생부터 시작하기 ──
-  // 앞의 몇 해는 엔진이 저절로 흘려보낸다. 그동안의 사진과 성적과 통장을 그대로 물려받는다.
-  const jumps = [
-    [84, '고1 3월부터', '졸업까지 3년이에요. 첫 내신 시험과 과목 고르기부터 함께해요.'],
-    [96, '고2 3월부터', '졸업까지 2년이에요. 원서 쓰는 날까지 1년 반 남았어요.'],
-  ]
-  const gauges = ['신뢰', '열정', '성실', '피로', '스트레스']
-  function grownFamily(plan, turn) {
-    const z = startFamily({ girl: 1, mom: 1, diff: 1, area: 0, ...plan, random: false }, freshNumber())
-    fastForward(z, turn)
-    // 저절로 고른 것을 내가 골랐다고 하지 않게 지난 표시를 지운다(lastyear.js).
-    lastYear.settle(z)
-    z.edition = String(freshNumber())
-    return z
-  }
-  function jumpReady(plan, turn) {
-    const z = grownFamily(plan, turn),
-      old = living(),
-      poor = (k) => (badWhenHigh.includes(k) ? z[k] >= 55 : z[k] < 42)
-    modal(
-      tell(z, `{아이}의 지난 ${['', '한', '두', '세', '네', '다섯', '여섯', '일곱'][year(z) - 2]} 해`),
-      `<div class="film bookWide" style="--n:${z.keepsakes.length}">${keepsakesPanel(z.keepsakes, z)}</div>` +
-        `<div class="jumpInfo"><div><p>${tell(
-          z,
-          `{아이}은/는 이제 ${grades[year(z)]}이고 {학교}에 다녀요. {강한과목}은/는 자신 있어 하고 {약한과목}은/는 책을 펴기까지 오래 걸려요. `,
-        )}${
-          z.현금 < 0 ? `통장은 ${wonText(-z.현금)} 마이너스예요.` : `통장에는 ${wonText(z.현금)}이 있어요.`
-        }</p>` +
-        `<p>${tell(z, '{아이}은/는 {나}을/를 이렇게 불러요.')}<br><b>‘${parentStyle(z).alias}’</b></p></div>` +
-        '<ul class="finWays gauge">' +
-        gauges
-          .map(
-            (k) =>
-              `<li><span>${statName(z, k)}</span>` +
-              `<i><b class="${poor(k) ? 'bad' : ''}" style="width:${Math.round(z[k])}%"></b></i>` +
-              `<em>${Math.round(z[k])}</em></li>`,
-          )
-          .join('') +
-        '</ul></div>' +
-        '<div class="bookDeeds">' +
-        btn('지난 이야기 다시 뽑기', () => jumpReady(plan, turn)) +
-        btn('여기서부터 시작하기', () => moveInto(z), 'gold primary') +
-        '</div>' +
-        (worth(old) > 1
-          ? `<p class="sub">하던 ${tell(old, '{아이}네')} 이야기(${stamp(old)})는 ‘바로 전 저장’에 남아요.</p>`
-          : '') +
-        btn('학년 다시 고르기', () => jumpIntro(plan), 'text wide'),
-    )
-  }
-  function jumpIntro(plan = planOf()) {
-    const z = recordFamily({ origin: { family: { girl: 1, mom: 1, diff: 1, ...plan } } })
-    modal(
-      '고등학생부터 시작하기',
-      `<p>${tell(
-        { ...z, name: plan.name || '아이' },
-        plan.name
-          ? '초등학교와 중학교는 저절로 지나가요. {아이}이/가 그동안 어떻게 지냈는지는 사진으로 보여 드릴게요.'
-          : '초등학교와 중학교는 저절로 지나가요. 아이가 그동안 어떻게 지냈는지는 사진으로 보여 드릴게요.',
-      )}</p>` +
-        stack(
-          jumps
-            .map(([turn, name, info]) =>
-              btn(`<b>${name}</b><small>${info}</small>`, () => jumpReady(plan, turn), 'jumpCard'),
-            )
-            .join(''),
-        ),
-    )
-  }
-
   return {
     keepRecord,
     wallCount,
@@ -849,8 +810,7 @@ const {
     bookmarks,
     returnTo,
     compareLetters,
-    jumpIntro,
-    moveInto,
+      moveInto,
     openBook,
   }
 })()

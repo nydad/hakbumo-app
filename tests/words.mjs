@@ -156,7 +156,7 @@ const book = e.storyBook()
 const unmet = []
 // 큰일의 이야기는 속사정에 따라 글이 갈린다. 그 이야기가 어느 큰일의 것인지, 큰일이 끝난 뒤에 오는 것인지 안다.
 const affairIn = new Map()
-for (const [id, a] of Object.entries(e.affairs)) for (const story of [a.open, a.good, a.bad, a.away, ...(a.extra || []), ...a.beats.map((b) => b.id)]) if (story) affairIn.set(story, id)
+for (const [id, a] of Object.entries(e.affairs)) for (const story of e.pagesOfAffair(a)) affairIn.set(story, id)
 function turnsOf(story) {
   if (story.at) return [story.at].flat().map(e.turnOf)
   if (story.from) {

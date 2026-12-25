@@ -94,6 +94,18 @@ const texts = (page) => page.evaluate(() => Object.fromEntries(Object.keys(local
   await page.reload()
   await page.waitForTimeout(2500)
   check('쓰다가 꺼진 목록이 있어도 앞의 것으로 되살린다', await page.locator('.st-resume').isVisible())
+  // 소리 설정 한 칸만 깨졌으면 그 칸만 되살린다. 그 뒤에 한 것까지 되돌리면 안 된다.
+  await page.evaluate(async () => {
+    localStorage.setItem('hakbumo-tap', 'true')
+    await nativeApp.flush()
+    const z = read(slot)
+    z.현금 = 4321
+    Object.getPrototypeOf(localStorage).setItem.call(localStorage, 'hakbumo-diaries', JSON.stringify(z))
+    localStorage.setItem('hakbumo-tap', '{깨짐')
+  })
+  await page.reload()
+  await page.waitForTimeout(2500)
+  check('한 칸이 깨져도 나머지는 그대로다', await page.evaluate(() => read(slot).현금 === 4321))
   // 기기에 자리가 없어도 게임은 돈다.
   await page.evaluate(() => (phone.full = true))
   await raise(page)

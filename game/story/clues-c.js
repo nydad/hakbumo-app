@@ -2,7 +2,7 @@
 // 아이의 성향을 알려 주는 단서. 쓰는 법은 nature.js 맨 위에 있다.
 // 이 파일은 맡기기, 묻기, 웃기. 차례는 초등 셋, 중학교 셋, 고등학교 셋이다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s)
+  const atSchool = classWeek
   const together = (s) => !on(s, 'separate')
   // 친구들과 틀어진 동안에는 친구와 어울린 얘기를 꺼내지 않는다.
   const withPals = (s) => !shunned(s) && !affairMutes(s).some((m) => m.test('{친구}') || m.test('반 애들'))

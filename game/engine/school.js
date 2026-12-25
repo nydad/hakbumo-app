@@ -581,10 +581,7 @@ const pctOf = (point) => along(pctCurve, point),
   // 전 과목 1등급은 전국에서 백 명에 한 명이다. 그 안에서는 점수로 갈린다.
   recordOf = (grade) => Math.min(93, along(gradeCurve, grade, 1, 0))
 // 성적표에 찍힌 등급의 평균. 성적표가 아직 없으면 실력으로 어림한다.
-const gradeNow = (s) => {
-  const bands = (s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean))
-  return bands.length ? mean(bands) : gradeOf(averageRecords(s))
-}
+const gradeNow = (s) => recordedGrade(s) || gradeOf(averageRecords(s))
 // 고3 9월에 낸 수시 원서에는 3학년 1학기 성적까지만 들어간다. 12월에 조용히 적히는 2학기 성적을 섞으면 원서를 쓸 때 본 등급과 발표 때의 등급이 달라진다.
 const gradeSent = (s) => {
   const sent = year(s) === 9 ? (s.academic || []).filter((r) => r.turn <= 114) : []
@@ -1443,6 +1440,17 @@ function freezeApplication(s) {
   for (const i of s.picks) card[i] = earlyScore(s, colleges[i])
   return card
 }
+// 원서를 낸 날의 점수를 적어 둔다. 화면에서 낼 때와 자동 부모가 낼 때가 같다.
+function freezePapers(s, regular) {
+  if (regular) {
+    s.admission = '정시'
+    s.winterFreeze = freezeRegular(s)
+  } else {
+    s.scoreFreeze = freezeApplication(s)
+    // 안 낸 곳의 셈도 이날 것으로 남긴다. 2월 마지막 밤에 다시 돌려 볼 때 쓴다(endChoice).
+    s.flags.autumn = colleges.map((c) => earlyScore(s, c))
+  }
+}
 
 function listFinalists(s) {
   return s.picks.filter((i) => {
@@ -1459,6 +1467,11 @@ function eligibleForTest(s, i) {
     (colleges[i].kind !== '종합' ||
       (hasInterview(colleges[i]) && (!s.flags.finalists || s.flags.finalists.includes(i))))
   )
+}
+// 면접과 글 시험이 같은 날에 잡힌 두 곳
+function sameDayPair(s) {
+  const pair = ['종합', '논술'].map((k) => s.picks.find((id) => colleges[id].kind === k && eligibleForTest(s, id)))
+  return s.flags.forgone == null && pair.every((id) => id != null) ? pair : null
 }
 function canJoinExtra(s) {
   return s.admission === '정시' && s.registered == null && s.credits >= 192

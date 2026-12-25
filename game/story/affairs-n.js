@@ -14,7 +14,7 @@
 //   길은 사과를 어떻게 했느냐로 갈린다. insultSettle(학교에서 끝남) -> 약속 · 조 짜기, insultCourt(교육지원청 심의) -> 맞신고 권유 · 심의 날
 //   절차는 2026년 사안처리 가이드북과 기재요령을 따랐다. 변호사를 써도 결과가 좋아지지는 않는다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     offSchool = (s) => !atSchool(s)
   // 속사정을 짐작하게 된 뒤에만 흐르는 줄
   const knows = (s, id, key) => !!s.affair?.known && truthOf(s, id) === key

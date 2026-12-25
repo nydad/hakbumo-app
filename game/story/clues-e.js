@@ -4,7 +4,7 @@
 // 성향을 알아준 부모에게 스무 살이 되는 아이가 하는 말(natureThanks)이 있다.
 // 좋아하는것은 고르는 단서가 아니다. 두 번 보면 무엇을 좋아하는 아이인지 드러난다. 과목 이름은 적지 않는다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     together = (s) => !on(s, 'separate'),
     // 단짝과 틀어졌거나 할머니가 편찮으신 동안처럼, 벌어진 큰일이 막는 사람은 나오지 않는다.
     clear = (s, who) => !affairMutes(s).some((m) => m.test(who)),

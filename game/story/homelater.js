@@ -239,7 +239,7 @@ const homeLater = (() => {
     [() => true, '나는 회사 정년이 1년 남았다. 휴가가 23일이나 남았는데 갈 데가 없어서 월요일마다 하나씩 쓴다. 월요일 목욕탕은 한가해서 좋다.'],
     [() => true, '나는 회사 정년이 2년 남았다. 출근길 버스에 교복 입은 애들이 타면 자리를 비켜 준다. 가방이 무거워 보여서 그런다.'],
   ]
-  const share = (s, role) => (s.history || []).filter((h) => h.role === role).length / Math.max(1, (s.history || []).length)
+  const share = (s, role) => paths.share(s, role)
 
   const pick = (s, key, list, textOf) => pickOne(s, 'later/' + key, fresh(list, textOf), 0)
   // 이 집에 맞는 ‘있던 일’을 모은다. [글, 무게]

@@ -348,13 +348,17 @@ def main():
             missing[SPEC[name][3]].append(name)
             continue
         im, faults = check(name, path)
-        found.append((name, im))
         bad += bool(faults)
         if not faults and SPEC[name][0] not in OUTSIDE:
             passed.append(name)
         print(('통과  ' if not faults else '고칠 것') + f' {name}.webp {im.width}×{im.height}')
         for line in faults:
             print('        -', line)
+        # 미리보기를 만들 때만 그림을 들고 있는다.
+        if args.preview:
+            found.append((name, im))
+        else:
+            im.close()
     for step, rest in missing.items():
         if rest:
             print(f'{GROUPS[step - 1]} 가운데 아직 없는 그림 {len(rest)}장:', ', '.join(rest))

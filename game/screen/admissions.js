@@ -1104,11 +1104,7 @@ const admitKit = (() => {
   }
   const costMost = (c) => offerCosts(s, c).either?.room ?? offerCosts(s, c).total
   // 면접과 글 시험이 같은 날에 잡힌 두 곳
-  const sameDay = () => {
-    const find = (k) => s.picks.find((id) => colleges[id].kind === k && eligibleForTest(s, id))
-    const pair = ['종합', '논술'].map(find)
-    return s.flags.forgone == null && pair.every((id) => id != null) ? pair : null
-  }
+  const sameDay = () => sameDayPair(s)
   // 잠깐 따로 지내는 달에도 큰일이 있는 날에는 셋이 앉는다.
   const visit = () => (on(s, 'separate') ? small(T('{시댁}에 가 있는 {짝}도 오늘은 집에 왔어요.')) : '')
   const seal = { win: '합격', wait: '예비', fail: '불합격', out: '끝' }
@@ -2998,6 +2994,24 @@ function applicationDesk(regular) {
         (got || p.know < 2 ? '' : K.small(K.meaning([kid], regular))) +
         answers(),
     )
+    // 아이 말대로 쓴다.
+    function kidsWay() {
+      slip(kid, 0)
+      discussApplication(s, regular, true)
+      if (mine) applyEffects(s, '부부-2')
+    }
+    function bothWays() {
+      slip(kid, 0)
+      slip(mine, 1)
+      discussApplication(s, regular, true)
+      applyEffects(s, '부부+2 스트레스+2')
+    }
+    // {짝}이 내민 곳만 쓴다. 안 들어준 말도 남겨 둔다. 몇 년 뒤에 아이가 꺼내는 얘기가 된다.
+    function turnDown() {
+      slip(mine, 1)
+      ;(s.conversations ??= []).push({ year: year(s), regular, id: kid.id, promise: false, turnedDown: true, when: stamp(s) })
+      applyEffects(s, '부부+4 신뢰-5 열정-2')
+    }
     function answers() {
       return got
         ? K.words(item, 'table', [], next)
@@ -3010,9 +3024,7 @@ function applicationDesk(regular) {
                   '꼭 내기로 약속해요.',
                   mine ? '열정+2 부부-2' : '열정+2',
                   () => {
-                    slip(kid, 0)
-                    discussApplication(s, regular, true)
-                    if (mine) applyEffects(s, '부부-2')
+                    kidsWay()
                     return (
                       '“진짜? 나중에 딴말하기 없기.” {아이}은/는 봉투에 학교 이름부터 썼다.' +
                       (mine ? ' {짝}은/는 애써 찾아 놓은 학교가 아까운지 조금 서운해했다.' : ' 저렇게 좋아하는 걸 보니 잘했다 싶다.')
@@ -3025,10 +3037,7 @@ function applicationDesk(regular) {
                   }) +
                   (mine
                     ? say('“둘 다 넣자.”', '여섯 장 중 두 장을 써요.', '열정+2 부부+2 스트레스+2', () => {
-                        slip(kid, 0)
-                        slip(mine, 1)
-                        discussApplication(s, regular, true)
-                        applyEffects(s, '부부+2 스트레스+2')
+                        bothWays()
                         return '“그럼 되겠네.” {짝}과/와 내가 동시에 말했다. {아이}만 준비할 게 두 배가 됐다고 투덜댔다.'
                       }) +
                       say(
@@ -3036,17 +3045,7 @@ function applicationDesk(regular) {
                         T('{짝}이/가 내민 곳만 넣어요.'),
                         '부부+4 신뢰-5 열정-2',
                         () => {
-                          slip(mine, 1)
-                          // 안 들어준 말도 남겨 둔다. 몇 년 뒤에 아이가 꺼내는 얘기가 된다.
-                          ;(s.conversations ??= []).push({
-                            year: year(s),
-                            regular,
-                            id: kid.id,
-                            promise: false,
-                            turnedDown: true,
-                            when: stamp(s),
-                          })
-                          applyEffects(s, '부부+4 신뢰-5 열정-2')
+                          turnDown()
                           return again
                             ? '“나 민증도 나왔는데 내 말은 아직도 참고만 해?” {아이}이/가 젓가락을 내려놓았다. 다 큰 애를 아직 어린애 취급한 것 같아 미안했다.'
                             : '“내 얘기 듣긴 들었어?” {아이}이/가 젓가락을 내려놓았다. ' + (q.delta < p.delta ? '더 높은 데도 써 볼 만해서' : '떨어질까 봐') + ' 그랬다고 했지만 {아이}은/는 아직도 화가 나 있다.'
@@ -3062,9 +3061,7 @@ function applicationDesk(regular) {
       const safer = mine && q.delta >= p.delta
       return (
         say('“네가 받은 점수니까 ' + seat + '은 네가 정해.”', seat + '에 꼭 내기로 약속해요.', mine ? '열정+2 부부-2' : '열정+2', () => {
-          slip(kid, 0)
-          discussApplication(s, regular, true)
-          if (mine) applyEffects(s, '부부-2')
+          kidsWay()
           return (
             '“진짜지? 이제 못 바꿔.” {아이}이/가 원서 접수 화면을 열고 {대학}부터 찾아서 눌러 놓았다.'.replace('{대학}', kid.school) +
             (mine ? ' {짝}은/는 밤새 찾아서 적어 온 대학 이름을 도로 접었다. 조금 서운한 얼굴이다.' : '')
@@ -3079,10 +3076,7 @@ function applicationDesk(regular) {
         }) +
         (mine
           ? say('“' + seat + '이랑 ' + seat2 + '이니까 둘 다 쓰자.”', '남는 건 ' + groups.find((g) => g !== kid.group && g !== mine.group) + '군 한 장이에요.', '열정+2 부부+2 스트레스+2', () => {
-              slip(kid, 0)
-              slip(mine, 1)
-              discussApplication(s, regular, true)
-              applyEffects(s, '부부+2 스트레스+2')
+              bothWays()
               return '{짝}이/가 성적표 뒷면에 두 곳을 나란히 적었다. {아이}은/는 좋다고 하더니, 발표를 하나 더 기다려야 하니까 벌써 배가 아프다고 했다.'
             }) +
             say(
@@ -3090,9 +3084,7 @@ function applicationDesk(regular) {
               T('{짝}이/가 찾아 온 ' + seat2 + '만 넣고 ' + seat + '은 다시 골라요.'),
               '부부+4 신뢰-5 열정-2',
               () => {
-                slip(mine, 1)
-                ;(s.conversations ??= []).push({ year: year(s), regular, id: kid.id, promise: false, turnedDown: true, when: stamp(s) })
-                applyEffects(s, '부부+4 신뢰-5 열정-2')
+                turnDown()
                 return safer
                   ? '“내가 본 시험이잖아.” {아이}이/가 성적표를 챙겨서 방으로 들어갔다. ' + (again ? '또 1년을 시키기 싫어서' : '재수를 시키기 싫어서') + ' 그런다고 문 앞에서 말했는데 대답이 없었다.'
                   : '“점수 남는다고 가기 싫은 데를 가?” {아이}이/가 성적표를 챙겨서 방으로 들어갔다. 아까워서 그런다고 문 앞에서 말했는데 대답이 없었다.'
@@ -4032,14 +4024,7 @@ function applicationDesk(regular) {
       s.costs.학비 += cost + extra
       return resolveApplicationTalk(s, regular, entries)
     })
-    if (regular) {
-      s.admission = '정시'
-      s.winterFreeze = freezeRegular(s)
-    } else {
-      s.scoreFreeze = freezeApplication(s)
-      // 안 낸 곳의 셈도 이날 것으로 남긴다. 2월 마지막 밤에 다시 돌려 볼 때 쓴다(endChoice).
-      s.flags.autumn = colleges.map((c) => earlyScore(s, c))
-    }
+    freezePapers(s, regular)
     if (item.out != null) (s.flags.swaps ??= []).push({ year: year(s), regular, from: item.out, to: item.in })
     note(
       s,

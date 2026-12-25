@@ -49,9 +49,9 @@
       if (like < 0) (n -= 20), says.push([-20, why[p.mark]?.[0]])
       if (!like) says.push([12, '{아이}이/가 이런 걸 좋아하는지 아직 몰라요'])
       // 성향을 알아낸 집은 그 방식을 좋아하는지 몰라도 어림이 맞는다.
-      const known = natureCount(s)
-      if (known > 4) (n += 10), says.push([13, '{아이}이/가 어떤 아이인지 이제 잘 알아요'])
-      else if (known > 2) (n += 5), says.push([5, '{아이}이/가 어떤 아이인지 조금 알아요'])
+      const known = natureKnow(s)
+      if (known > 3) (n += 10), says.push([13, '{아이}이/가 어떤 아이인지 이제 잘 알아요'])
+      else if (known > 1.5) (n += 5), says.push([5, '{아이}이/가 어떤 아이인지 조금 알아요'])
       if (s.신뢰 >= 65) (n += 10), says.push([10, '{아이}과/와 나 사이가 좋아요'])
       if (s.신뢰 < 40) (n -= 10), says.push([-14, '{아이}과/와 나 사이가 서먹해요'])
     }

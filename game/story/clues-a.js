@@ -2,7 +2,7 @@
 // 아이의 성향을 알려 주는 단서. 쓰는 법은 nature.js 맨 위에 있다.
 // 여기 있는 것은 함께(옆에 있어 준다), 나서기(대신 나서 준다), 기다리기(말없이 기다린다)다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     // 숙제가 있는 공부 학원. 미술이나 운동 학원(academy:5)은 아니다.
     cram = (s) => (s.board || []).some((k) => /^academy:[0-4]/.test(k)),
     // 부부가 따로 지내는 동안에는 {짝}이/가 집에 없다.

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { engine as e, familyOf, leaveSchool, policyOf, sayMissing, ways } from './engine.mjs'
-import { countArg, suite } from './kit.mjs'
+import { at, countArg, suite } from './kit.mjs'
 
 const { test: run, finish } = suite('고등학교 입시')
 sayMissing()
@@ -19,8 +19,7 @@ const long = process.argv.includes('--long'),
   keys = ['gift', 'sci', 'lang', 'jasa', 'art', 'work', 'job'],
   kinds = ['local', 'jasa', 'sci', 'lang', 'art', 'work'],
   copy = (s) => structuredClone(s),
-  mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0),
-  at = (l, p) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * p))],
+  { mean } = e,
   mid = (l) => at(l, 0.5),
   pct = (n) => Math.round(100 * n) + '%'
 let skipped = 0

@@ -282,10 +282,26 @@ function applyEffects(s, text) {
   }
   return moved
 }
+// 이름 주사위에 나오는 이름. 2015년에 태어난 아이 이름 1~200위를 순위대로 적었다(namechart.kr/chart/2015, 2026-12-25 확인).
+// 글에서 다른 말로 읽히는 산, 봄, 사랑, 하나, 가을, 별은 뺐다. 직접 쓰면 이 이름도 된다.
 const givenNames = [
-  ['지호', '도현', '우진', '하준', '유찬', '재윤', '건우', '시윤', '은찬', '태민'],
-  ['서윤', '지우', '하은', '수아', '예린', '다은', '윤서', '채은', '가온', '소민'],
-]
+  `민준 서준 하준 도윤 주원 예준 준우 지호 지후 준서 시우 도현 현우 서진 연우 우진 선우 지훈 수현 건우 유준 시윤 정우 윤우 현준
+  민재 승우 승현 지환 유찬 승민 진우 지우 민성 은우 재윤 시원 준영 지원 우빈 준혁 시현 태윤 윤호 한결 시후 민우 시온 은찬 민찬
+  지완 지한 지안 이안 민호 재민 태양 지율 재원 수호 지성 서우 하진 성준 주안 현서 태민 승준 은호 하율 윤성 윤재 하람 준호 재현
+  율 이준 태현 시완 준수 준 예성 성민 성현 민규 건 민혁 주호 우현 준희 은성 정민 시율 도훈 태준 승호 동현 가온 규민 성빈
+  하랑 예찬 주환 시환 세현 민석 승원 지오 다온 강민 하민 주완 현수 재준 온유 준성 서후 원준 서율 승윤 호준 정후 찬영 윤 민서
+  시훈 태율 우주 범준 준후 도영 우성 세준 정현 수혁 윤찬 건희 라온 도율 연준 지혁 도원 현 도준 현성 지민 승찬 승빈 동하 주한
+  재하 지운 성윤 하윤 이현 민수 윤후 유건 민건 현승 재희 승후 현민 민기 주현 찬 도진 경민 주혁 태경 찬우 연호 태영 시호 정훈
+  강우 정원 주영 우찬 태훈 지용 서원 수민 찬희 서윤 현진 상현 유현 찬율 영준 시헌 이든 한율 동윤 효준 건호 은준 단우 여준`,
+  `서윤 서연 지우 지유 하윤 서현 민서 하은 지아 다은 채원 윤서 수아 지윤 지민 소윤 은서 소율 예린 지안 예원 수빈 예은 시은 지원
+  하린 주아 연서 채은 유나 윤아 지율 하율 서은 예나 서아 예서 수연 서영 채윤 유진 서율 예진 아인 연우 민지 다인 수민 시연 소은
+  가은 수현 시아 유주 나윤 하연 서하 예지 다연 세아 아린 다윤 아윤 현서 서진 주하 서우 유빈 소민 승아 채아 다온 민아 시현 서희
+  윤하 다현 나은 소연 세은 예빈 가온 지은 세연 지현 시윤 윤지 민주 은채 아영 나연 라희 소현 가윤 민채 채린 지온 혜원 하영 도연
+  유정 유하 연아 지수 은솔 아현 윤슬 하늘 예슬 보민 설아 채민 예림 하랑 정원 수진 주은 수인 지연 나현 한별 예주 소희 다솜 태희
+  민정 은유 재인 다희 소이 시온 지효 다빈 채연 아라 현아 현지 라엘 태은 민하 하진 규리 수지 리아 예솔 가현 유라 은별 가연 유림
+  효주 다율 유리 은우 은지 하람 세인 승연 주연 혜린 태린 태연 라윤 연재 라임 보미 나율 주원 유민 슬아 리원 서원 민경 서인 율
+  고은 지호 루아 은재 다혜 세빈 다원 소영 도희 지혜 재이 세영 정윤 수정 나경 채율 서빈 은수 소원 도은`,
+].map((names) => names.split(/\s+/))
 // 새 칸이 생기기 전에 저장한 집도 빠진 칸 없이 이어서 한다.
 function mendSave(z) {
   const fresh = makeFamily({ ...z.family, name: z.name, area: z.area }, z.seed),
@@ -293,6 +309,10 @@ function mendSave(z) {
     before31 = z.clues === undefined,
     beforeHighs = z.high === undefined
   for (const k of Object.keys(fresh)) if (z[k] === undefined) z[k] = fresh[k]
+  // 나중에 생긴 성향은 그 집의 씨앗으로 정한다. 언제 열어도 같은 아이다.
+  z.temper = { ...fresh.temper, ...z.temper }
+  // 새 판에서 없어진 이야기가 차례를 기다리고 있으면 ‘이어하기’가 열리지 않는다. 그것만 뺀다.
+  if (typeof storyOf === 'function' && Array.isArray(z.queue)) z.queue = z.queue.filter((q) => q?.kind !== 'story' || storyOf(q.id))
   if (before21 && typeof adoptAffairs === 'function') adoptAffairs(z)
   // 옛 저장에서 알아낸 것은 지금 기준으로 고쳐 적는다.
   if (before31 && typeof likes === 'function') for (const k of Object.keys(z.known)) if (!k.includes(':')) z.known[k] = likes(z, k)
@@ -322,7 +342,7 @@ function makeFamily(options, seed) {
     version: 3,
     family: { girl: +cfg.girl, mom: +cfg.mom, diff: +cfg.diff },
     seed,
-    name: given || givenNames[+cfg.girl][cfg.random ? Math.floor(r('name') * 10) : 0],
+    name: given || givenNames[+cfg.girl][cfg.random ? Math.floor(r('name') * givenNames[+cfg.girl].length) : 0],
     // 아이의 성격. 화면에는 처음부터 다 보여 주지 않는다. 겪으면서 알게 된다.
     temper: {
       social: r('e') > 0.5,
@@ -332,6 +352,8 @@ function makeFamily(options, seed) {
       sensitive: r('sensitive') > 0.58,
       competitive: r('match') > 0.5,
       resilient: r('rest') > 0.55,
+      fresh: r('fresh') > 0.5,
+      candor: r('candor') > 0.5,
     },
     aptitude: limit(1 + (r(1) - r(2)) * 0.09, 0.92, 1.08),
     affinity: Math.floor(r(3) * 6),

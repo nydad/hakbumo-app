@@ -878,19 +878,15 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
 
   // 만들고 있는 우리 집. 걸음마다 여기에 적어 두고 마지막에 한 번에 시작한다.
-  let plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: [0, 0], seed: 1, goal: '', trade: '' }
+  let plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: [0, 0], seed: 1, trade: '' }
   if (typeof setup === 'undefined') globalThis.setup = {}
   function remember() {
     const { girl, mom, diff, area } = plan
     setup = { girl, mom, diff, area, name: calling(), random: false }
   }
   // 이어서 할 가족
-  function kept() {
-    const z = read(slot)
-    return z?.version === 3 ? z : null
-  }
-  // 남겨 둘 값어치. 하던 집은 2, 졸업까지 마친 집은 1, 막 만들고 만 집은 0 이다.
-  const worth = (z) => (!z ? 0 : z.end ? 1 : +(z.turn > START || z.week > 0) * 2)
+  const kept = savedHouse,
+    worth = houseWorth
   // 흐르는 화면은 가족 번호가 바뀔 때만 지난 줄을 비운다. 같은 집을 다른 때로 돌아가 열어도 비우게 한다.
   const clearFlow = () => typeof flow !== 'undefined' && (flow.seed = null)
   const paint = (html) => {
@@ -941,14 +937,17 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const left = z ? 10 - year(z) : 8
     return left > 0 ? [String(left), '년'] : ['1', '년 더']
   }
-  // 걸리는 시간. 1초에 8자에서 12자를 읽는 사람으로 어림한 값이다(한 학년 13분에서 30분, 고3 한 해 20분에서 30분).
-  const gradeTime = '20~30분',
-    shortTime = '30분쯤'
+  // 걸리는 시간. 한 사람이 1초에 열 자를 읽는 것으로 어림했다.
+  // 사람 속도로 셈한 값: 초등과 중학교 25~31분, 고등학교 41~50분, 처음부터 끝까지 네 시간 반(docs/release/플레이시간.md).
+  const gradeTime = '30분 안팎',
+    shortTime = '50분쯤'
   function home(again) {
     resetView('start', !again)
     $('book').dataset.view = 'start'
     unfence()
+    // 결말부터 보면 여덟 해가 싱거워진다. 고3 한 해와 이번 주의 집은 한 아이를 졸업시킨 다음에 열린다.
     const old = kept(),
+      shortOpen = roundOf(null) > 1 || !!old?.end,
       round = roundOf(old?.end ? null : old),
       pins =
         typeof bookmarks === 'function' && typeof bookmarkKey !== 'undefined' ? read(bookmarkKey, []) : [],
@@ -971,11 +970,13 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     ]
     const go = () => {
       clearFlow()
-      s = mendSave(kept() || old)
+      s = moments.claim(mendSave(kept() || old))
       preview = false
       miniRun = null
       view = 'game'
       render()
+      // 저장이 막힌 동안에는 적은 것이 앱을 끄면 사라진다. 받은 것을 지우지 않는다.
+      if (!problem) moments.settled(read(slot))
       fence()
     }
     // 졸업시킨 집이 있으면 맨 위 단추는 그 집을 잇는 단추이고, 졸업 편지는 아랫줄에서 다시 본다.
@@ -1007,9 +1008,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
                   ? `이번에는 ${round}회차 학부모예요`
                   : '초5 학부모로 8년을 살아 봐요'
             }</small></span>`,
-            () => wipe(() => stepName('')),
+            () => wipe(() => stepName(true)),
             'st-go' + (old ? '' : ' st-first'),
-          )}${btn(
+          )}${!shortOpen ? '' : btn(
             `<span><b>고3 한 해만<span> 하기</span></b><small>${shortTime}<span>, 3월부터 졸업까지</span></small></span>`,
             () => (typeof shop !== 'undefined' && shop.stop()) || wipe(() => stepYear()),
             'st-go st-short',
@@ -1017,8 +1018,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           <p class="st-free">${
             // 이어하기가 있으면 단추가 좁아 고3 한 해의 시간이 안 들어간다. 여기에 적는다.
             resume
-              ? `한 학년에 ${gradeTime}, 고3 한 해만 하면 ${shortTime} 걸려요.`
-              : `${nativeApp.on ? '' : '설치, 로그인, 광고 없이 바로 해요. '}한 학년에 ${gradeTime} 걸려요.`
+              ? `한 학년에 ${gradeTime}${shortOpen ? `, 고3 한 해만 하면 ${shortTime}` : ''} 걸려요. ${shortOpen ? '' : '언제 꺼도 이어서 해요.'}`
+              : `${nativeApp.on ? '' : '설치, 로그인, 광고 없이 바로 해요. '}한 학년에 ${gradeTime}, 언제 꺼도 이어서 해요.`
           }</p></div>
         </div>
       </div>`,
@@ -1116,10 +1117,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   const tidy = (v) => v.replace(/[^가-힣a-zA-Z]/g, '').slice(0, 6)
   const calling = () => plan.name || givenNames[plan.girl][plan.pick[plan.girl]]
-  const high = () => plan.goal === 'jump'
   // 휴대폰에서는 이름만 정하면 바로 시작한다. 형편과 동네는 골라 두고 한 줄로 보여 준다. PC 는 세 걸음을 다 걷는다.
   const phone = () => innerWidth <= 810
-  const fast = () => !!plan.fast && !high()
+  const fast = () => !!plan.fast
   // 처음이면 은평구 맞벌이 집이고, 두 번째 아이부터는 지난번에 안 살아 본 동네 가운데 학원비가 남는 곳이다.
   function luckyTown() {
     const home = presets[plan.diff].area,
@@ -1143,7 +1143,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     [/일등|전교|수석|만점|천재|영재|우등|모범/, () => '이름부터 부담스러워…'],
     [
       /대학|의대|합격|수능|입시|정시|수시/,
-      () => (high() ? '집에서까지 그 말 들어야 돼?' : '나 아직 5학년인데?'),
+      () => '나 아직 5학년인데?',
     ],
     [/공부|학원|숙제|시험|문제집|수학|국어|영어|과외/, () => '이름 부를 때마다 하기 싫어지겠다.'],
     [/게임|유튜브|핸드폰|휴대폰|스마트폰|아이돌/, () => '나는 찬성.'],
@@ -1174,24 +1174,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     [/./u, '한글이나 영어로 써 줘.'],
   ]
   // 대답과 그때의 얼굴
-  const answers = {
-    child: [
-      ['왜~', 'kids'],
-      ['나 아무것도 안 했어!', 'startled'],
-      ['응, 왜?', 'home'],
-      ['숙제 다 했어!', 'proud'],
-      ['지금 끄려고 했어!', 'uneasy'],
-      ['잠깐만, 이것만 하고.', 'homefocus'],
-    ],
-    teen: [
-      ['왜.', 'home'],
-      ['어.', 'homefocus'],
-      ['노크 좀.', 'startled'],
-      ['이따가.', 'sleepy'],
-      ['왜 또.', 'sulky'],
-      ['밥이야?', 'giggle'],
-    ],
-  }
+  const replies = [
+    ['왜~', 'kids'],
+    ['나 아무것도 안 했어!', 'startled'],
+    ['응, 왜?', 'home'],
+    ['숙제 다 했어!', 'proud'],
+    ['지금 끄려고 했어!', 'uneasy'],
+    ['잠깐만, 이것만 하고.', 'homefocus'],
+  ]
   // 이름을 자꾸 다시 뽑으면 아이도 할 말이 있다.
   const tired = {
     4: '또 바꿔?',
@@ -1200,12 +1190,13 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     14: '작명소에 돈 냈어?',
     19: '나 그냥 12번이라고 불러.',
   }
-  function stepName(goal) {
+  // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
+  function stepName(anew) {
     // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
     ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
-    if (typeof goal === 'string')
+    if (anew)
 {
-      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: [0, 0], seed: Date.now(), goal, fast: phone() }
+      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: Date.now(), fast: phone() }
       if (fast()) plan.area = luckyTown()
     }
     const pair = (key, tag, names) =>
@@ -1222,9 +1213,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       `<div class="st-den" aria-hidden="true"><canvas></canvas></div><i class="st-edge"></i>
       ${seat('me', pair('mom', '나는', rows('1,엄마 0,아빠')))}
       ${seat('kid', pair('girl', '아이는', rows('1,딸 0,아들')))}
-      <div class="st-book${high() ? ' high' : ''}"><canvas class="st-cover" aria-hidden="true"></canvas>
-        <p class="st-subject" aria-hidden="true"><b>국어</b><i>${high() ? '고1' : '5-1'}</i></p>
-        <label class="st-label"><span>${high() ? '고등학교 1학년' : '5학년'} 3반 12번</span>
+      <div class="st-book"><canvas class="st-cover" aria-hidden="true"></canvas>
+        <p class="st-subject" aria-hidden="true"><b>국어</b><i>5-1</i></p>
+        <label class="st-label"><span>5학년 3반 12번</span>
           <span class="st-line"><i>이름</i>
           <input type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
             enterkeyhint="done" aria-label="아이 이름" /></span></label>
@@ -1241,8 +1232,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     })
     const input = el.querySelector('input'),
       [mine, kids] = el.querySelectorAll('.st-seat'),
-      nextText = el.querySelector('.st-next b'),
-      replies = answers[high() ? 'teen' : 'child']
+      nextText = el.querySelector('.st-next b')
     let asked = 0,
       rolls = 0
     const draw = (box, sheet, i) =>
@@ -1251,11 +1241,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         g.clearRect(0, 0, SPRITE, SPRITE)
         g.drawImage(sprite(sheet, i), 0, 0)
       })
-    const mother = () => draw(mine, 'family', parentCell(plan.mom, high()))
+    const mother = () => draw(mine, 'family', parentCell(plan.mom, false))
     // 그 얼굴이 아직 안 왔으면 웃는 얼굴로 둔다.
     const child = (mood) => {
       const sheet = fresh(mood) ? mood : 'kids'
-      draw(kids, sheet, kidCell(sheet, plan.girl, high()))
+      draw(kids, sheet, kidCell(sheet, plan.girl, false))
     }
     const replay = (n, name) => {
       n.classList.remove(name)
@@ -1364,9 +1354,15 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       rolls++
       dice.classList.add('roll')
       noise('knock')
-      const pool = givenNames[plan.girl]
+      const { girl } = plan,
+        size = givenNames[girl].length,
+        from = plan.pick[girl],
+        // 지금 이름이 아닌 것 가운데 하나를 고르게 뽑는다.
+        other = () => (from + 1 + Math.floor(Math.random() * (size - 1))) % size
       const spin = (i) => {
-        plan.pick[plan.girl] = (plan.pick[plan.girl] + 1) % pool.length
+        plan.pick[girl] = other()
+        // 구르는 사이에 딸과 아들을 바꿨으면 그만 굴린다.
+        if (plan.girl !== girl) i = 0
         suggest()
         drawDice(dots, 1 + ((i * 2 + plan.pick[plan.girl]) % 6))
         if (i) {
@@ -1427,11 +1423,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const g = c.getContext('2d'),
       p = plot(g, 0, 0)
     // 바탕, 무늬, 구름, 앞뒤 언덕, 책등 셋
-    const [base, dots, cloud, far, near, spine, edge, shine] = (
-      high()
-        ? '#5b3a66 #6e4a7a #cdb6da #8a6aa0 #6b4d86 #3f2549 #2c1834 #7f5a8c'
-        : '#2f7f79 #3b9189 #d9f0e6 #5fb58a #3f9a6f #1f5e5a #174a47 #4aa39a'
-    ).split(' ')
+    const [base, dots, cloud, far, near, spine, edge, shine] = '#2f7f79 #3b9189 #d9f0e6 #5fb58a #3f9a6f #1f5e5a #174a47 #4aa39a'.split(' ')
     p(base, 0, 0, 150, 96)
     for (let y = 0; y < 34; y++) for (let x = (y % 2) + 9; x < 150; x += 2) p(dots, x, y)
     p('#ffd873', 104, 9, 16, 16)
@@ -1462,7 +1454,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   // 셋이 함께 있는 거실, 혼자 숙제하는 방, 영수증을 들여다보는 부엌
   const evenings = () => [
     ['#e9b894', ['town', 0], rows('family,0.02,0.92 cheer,0.4,1')],
-    ['#4a4270', ['rooms', (plan.girl ? 0 : 3) + (high() ? 2 : 0)], rows('homefocus,0.32,1')],
+    ['#4a4270', ['rooms', plan.girl ? 0 : 3], rows('homefocus,0.32,1')],
     ['#8a5f4a', ['daily', 1], rows('momdad4,0.26,1')],
   ]
   function snap(c, i) {
@@ -1477,10 +1469,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       g.drawImage(scenery(...back), -40, 0, 400, 224)
       g.imageSmoothingEnabled = true
       for (const [sheet, x, k] of cast) {
-        const grown = high(),
-          i = /^(family|momdad4)$/.test(sheet)
-            ? parentCell(plan.mom, grown)
-            : kidCell(sheet, plan.girl, grown)
+        const i = /^(family|momdad4)$/.test(sheet) ? parentCell(plan.mom, false) : kidCell(sheet, plan.girl, false)
         g.drawImage(sprite(sheet, i), x * 320, 230 - 208 * k, 208 * k, 208 * k)
       }
       c.classList.add('on')
@@ -1507,18 +1496,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     }
   }
   // 고른 집의 아이가 사진 위에서 한마디 한다. 숫자보다 이 말이 어떤 집인지 먼저 알려 준다.
-  const homeWords = () =>
-    high()
-      ? [
-          '이모는 아직도 나 의대 가는 줄 알아.',
-          '저녁은 알아서 먹었어. 컵라면도 저녁이야.',
-          '치킨은 25일에만 시켜. 그날이 월급날이야.',
-        ]
-      : [
-          '이모가 나 의대 갈 거래. 나한테는 안 물어봤어.',
-          '나 혼자 라면 끓여 먹어. 이제 잘해.',
-          '치킨은 25일에만 먹어. 월급날이거든.',
-        ]
+  const homeWords = ['이모가 나 의대 갈 거래. 나한테는 안 물어봤어.', '나 혼자 라면 끓여 먹어. 이제 잘해.', '치킨은 25일에만 먹어. 월급날이거든.']
   function stepHome() {
     remember()
     const sum = (n) => `<b>${digits(n)}<small>만 원</small></b>`
@@ -1526,7 +1504,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       (v, i) =>
         `<button type="button" class="st-home" data-home="${i}"><span class="st-photo"><canvas></canvas>${
           i === 1 ? '<em>처음이면 여기</em>' : ''
-        }<q class="st-quip">${homeWords()[i].replace('. ', '. <br>')}</q></span>
+        }<q class="st-quip">${homeWords[i].replace('. ', '. <br>')}</q></span>
           <span class="st-words"><b>${v.name}</b><span class="st-tag">${v.tag}</span>
           <span class="st-purse"><span><i>월급</i>${sum(v.salary[0] + v.salary[1])}</span>
             <span><i>통장</i>${sum(v.bank)}<canvas aria-hidden="true"></canvas></span></span>
@@ -1684,7 +1662,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     p('#6d2f2a', 71, 83, 9, 1)
     p('#d9f0e2', 65, 84, 20)
   }
-  // 한 달 월급이 어디로 가는지. 초5 때 돈이다. 고1부터 시작하는 집도 초5 때 이 동네에 살기 시작한다.
+  // 한 달 월급이 어디로 가는지. 초5 때 돈이다.
   // 첫 가계부와 같은 숫자가 나오게 셈은 monthMoney 에 맡긴다. 저녁을 다 쉬는 집을 하나 세워 물어본다.
   const lesson = () => acts.academy.fee[0]
   function budget(area) {
@@ -1716,7 +1694,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   const times = ['', '한', '두', '세', '네', '다섯', '여섯']
   function verdict({ left, nights, dry }) {
-    if (left < 0 && high()) return '고1이면 벌써 마이너스 통장이에요.'
     if (left < 0) return dry ? `이대로면 ${dry}에 통장이 비어요.` : '학원에 안 보내도 다달이 돈이 모자라요.'
     if (!nights) return `학원은 일주일에 한 번만 가도 한 달에 ${lesson()}만 원이에요.`
     return nights > 6 ? '날마다 학원에 보내도 돈이 남아요.' : `학원은 일주일에 ${times[nights]} 번까지 보낼 수 있어요.`
@@ -1732,7 +1709,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const costs = towns.map((_, i) => budget(i))
     const el = table(
       2,
-      high() ? '초5 때부터 어디에 살았나요?' : '어디에 살까요?',
+      '어디에 살까요?',
       `<div class="st-map"><canvas aria-hidden="true"></canvas>
         ${towns.map((v, i) => pin(v[0], pins[i], costs[i], i)).join('')}
         <p class="st-key"><b>월세 (만 원)</b>${[
@@ -1759,7 +1736,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const token = el.querySelector('.st-token'),
       spots = el.querySelectorAll('.st-pin'),
       $$ = (q) => el.querySelector(q)
-    face(token, 'kids', kidCell('kids', plan.girl, high()))
+    face(token, 'kids', kidCell('kids', plan.girl, false))
     const refresh = (first) => {
       const i = plan.area,
         v = towns[i],
@@ -1802,7 +1779,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       $$('.st-ride canvas').replaceWith(road)
       drawRide(road, v[3])
       $$('.st-next b').textContent =
-        v[0] + (high() ? '에 살았어요' : offered() ? '에서 살게요' : '에서 시작하기')
+        v[0] + (offered() ? '에서 살게요' : '에서 시작하기')
     }
     spots.forEach((b, i) =>
       b.addEventListener('click', () => {
@@ -1956,8 +1933,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     did = (r, way) => r.style?.top?.find(([name]) => name === (wayNames[way] || way))?.[1] || 0,
     stat = (r, key) => r.metrics?.[key] ?? 55
   const lastBook = () => (typeof archiveKey === 'undefined' ? null : read(archiveKey, [])[0])
-  // 1회차에는 아무것도 안 보인다. 고1부터 시작하는 집은 앞의 다섯 해가 저절로 지나가서 덤을 주지 않는다.
-  const offered = () => !high() && roundOf(null) > 1 && !!lastBook()
+  // 1회차에는 아무것도 안 보인다.
+  const offered = () => roundOf(null) > 1 && !!lastBook()
   // 지난 판에 맞는 것부터 셋. 같은 칸을 올리는 것은 하나만 넣고, 비슷하게 맞으면 그 판의 번호로 섞는다.
   function tradesFor(r) {
     const seed = r.origin?.seed || 1,
@@ -2047,7 +2024,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 이어받은 집은 물려받은 살림이 있어서 경력을 따로 안 고른다. 처음과 똑같은 살림으로 시작한다.
     if (z.elder) return done(startFamily({ ...z.family, name: z.name, area: z.area, elder: z.elder }, z.seed))
     const old = plan
-    plan = { ...plan, ...z.family, area: z.area, name: z.name, seed: z.seed, goal: '', trade: '' }
+    plan = { ...plan, ...z.family, area: z.area, name: z.name, seed: z.seed, trade: '' }
     if (!offered()) {
       const house = familyOf()
       plan = old
@@ -2110,11 +2087,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
               <span class="st-wait"><b>초5</b><i></i><small>고3까지 키우는 중이에요</small></span></button>`,
         )
         .join('')}</div>`,
-      `<div class="st-under">${typeof vowCard !== 'undefined' ? vowCard.weekButton() : ''}${btn('다른 집 보기', () => stepYear(true), 'st-again')}${btn(
-        '고1, 고2부터 하기',
-        () => wipe(() => stepName('jump')),
-        'st-longer',
-      )}</div>`,
+      `<div class="st-under">${typeof vowCard !== 'undefined' ? vowCard.weekButton() : ''}${btn('다른 집 보기', () => stepYear(true), 'st-again')}</div>`,
     )
     const cards = [...el.querySelectorAll('.st-house')]
     const show = (i) => {
@@ -3030,7 +3003,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function begin() {
     remember()
-    if (high()) return jumpIntro()
     firstDay(() => (fast() ? openDay(familyOf()) : familyOf()), fast())
   }
   // 새 집을 저장하고 초5 첫날을 연다. make 는 그 집을 만든다.
@@ -3188,6 +3160,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       .forEach((c, i) => lessons3[i][2](plot(c.getContext('2d'), 0, 0)))
   }
   // 이어 가는 장면(relay.js)도 첫 화면과 같은 종이와 시계를 쓴다.
-  const startKit = { paint, fence, ready, sprite, firstDay, fresh: () => wipe(() => stepName('')), desk, growing, stepYear }
+  const startKit = { paint, fence, ready, sprite, firstDay, fresh: () => wipe(() => stepName(true)), desk, growing, stepYear }
   return { home, prologue, help, careerStep, startKit }
 })()

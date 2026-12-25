@@ -161,7 +161,8 @@ const share = (() => {
     k.box(0, H - 78, W, 78, '#23243f')
     k.box(0, H - 84, W, 6, '#ffce72')
     k.write('학부모 1회차', 48, H - 56, { size: 32, bold: true, color: '#ffe3ad' })
-    k.write(address(), W - 48, H - 53, { size: 26, color: '#dfcfee', align: 'right', width: 640, most: 1 })
+    // 앱에서 보낸 그림을 받은 사람이 무엇인지 알고 찾아볼 수 있게 한다.
+    k.write(address() || '휴대폰 게임. 스토어에서 ‘학부모 1회차’', W - 48, H - 53, { size: 26, color: '#dfcfee', align: 'right', width: 640, most: 1 })
   }
   const pill = (g, k, text, x, y) => {
     k.font(28, true)
@@ -334,7 +335,7 @@ const share = (() => {
       if (!file) return
       if (!canSend()) return keep()
       try {
-        await navigator.share({ files: [file], title: '학부모 1회차', text: name })
+        await navigator.share({ files: [file], title: '학부모 1회차', text: `${name}. 휴대폰 게임 ‘학부모 1회차’에서` })
       } catch (error) {
         // 보내기 창을 그냥 닫은 것은 잘못이 아니다.
         if (error?.name !== 'AbortError') keep()

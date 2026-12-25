@@ -5,7 +5,7 @@
 {
   const why = (s) => truthOf(s, 'punch'),
     out = (s) => truthOf(s, 'team'),
-    atSchool = (s) => !isVacation(s) && !schoolOut(s),
+    atSchool = classWeek,
     met = (s, id) => s.seen[id] != null
 
   // ── 친구를 때린 일 ──

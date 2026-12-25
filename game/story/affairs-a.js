@@ -34,7 +34,7 @@ const leftFrom = (s) => month({ turn: leftAt(s) - 1 })
 // 이사를 갔으면 그 애를 다시 만날 수 없다.
 const leftSameTown = (s) => (s.flags.moved ?? 0) < leftAt(s)
 // 끝난 뒤의 줄. 학교에 나가는 주인지, 못 막고 옆 동네 학교로 옮긴 집인지에 따라 다른 줄이 온다.
-const leftOnDays = (s) => !isVacation(s) && !schoolOut(s)
+const leftOnDays = classWeek
 const leftMoved = (s) => on(s, 'leftMoved')
 // 졸업앨범을 찍는 초6 가을과 졸업을 앞둔 1, 2월. 졸업을 앞두고 옮기기로 한 집은 3월부터 새 학교에 간다.
 const leftAlbum = (s) => leftLast(s) && leftSame(s) && month(s) > 8

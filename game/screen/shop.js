@@ -1,16 +1,17 @@
 'use strict'
-// 앱에서 돈이 오가는 일. 학년 끝의 광고와 한 번 사는 상품을 맡는다. 웹 브라우저에서는 아무것도 보이지 않고 아무 일도 하지 않는다.
+// 앱에서 돈이 오가는 일. 학년 끝의 광고, 스스로 눌러서 보는 광고, 한 번 사는 상품을 맡는다. 웹 브라우저에는 광고도 상품도 없다.
 // 파는 방식은 바로 아래 way 한 칸으로 바꾼다. 상품과 광고 번호를 스토어에서 받는 법은 store/정할것.md 에 있다.
-//   'ads'     앱은 무료이고 한 학년이 끝날 때 광고가 한 번 나온다. 한 번 사면 광고가 없어진다
+//   'ads'     앱은 무료이고 한 학년이 끝날 때 광고가 한 번 나온다. ‘다르게 했다면’은 스스로 눌러 광고를 보고 연다. 한 번 사면 광고가 다 없어진다
 //   'unlock'  초5와 초6은 무료이고 중1부터는 한 번 사야 한다. 광고는 없다
 // build/app.mjs 도 이 표를 읽어 안드로이드와 아이폰 설정에 넣는다. 글자와 숫자만 적는다.
 const shopPlan = {
   way: 'ads',
   items: { ads: 'remove_ads', unlock: 'full_game' },
-  // 지금 번호는 구글이 공개한 시험용이다. 돈이 들어오지 않는 광고만 나온다.
+  // 안드로이드의 app 만 진짜 번호다. 3940256099942544 가 든 나머지는 구글이 공개한 시험용이라 돈이 들어오지 않는다.
+  // unit 은 학년 끝의 전면 광고, reward 는 ‘다르게 했다면’의 보상형 광고 자리다. 자리마다 따로 만들어야 어느 쪽이 얼마를 버는지 보인다.
   ads: {
-    android: { app: 'ca-app-pub-3940256099942544~3347511713', unit: 'ca-app-pub-3940256099942544/1033173712' },
-    ios: { app: 'ca-app-pub-3940256099942544~1458002511', unit: 'ca-app-pub-3940256099942544/4411468910' },
+    android: { app: 'ca-app-pub-2015975338841897~7347805577', unit: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' },
+    ios: { app: 'ca-app-pub-3940256099942544~1458002511', unit: 'ca-app-pub-3940256099942544/4411468910', reward: 'ca-app-pub-3940256099942544/1712485313' },
   },
   // 앱 정보에 나오는 파는 사람. 비워 두면 그 줄이 나오지 않는다.
   seller: { name: '', mail: '', phone: '', address: '', number: '' },
@@ -23,6 +24,8 @@ const shopPlan = {
 //   shop.yearEnd()          학년 끝 화면 바로 앞. 광고 알림을 띄웠으면 true
 //   shop.gate(s)            끝까지 열기를 사야 하는 학년이면 그 화면을 띄우고 true
 //   shop.stop()             고3 한 해만 하기를 막아야 하면 창을 띄우고 true
+//   shop.offer(s)           ‘다르게 했다면’을 지금 볼 수 있나. free 그냥, owned 산 사람, ad 광고를 보고, 빈 글이면 단추를 안 놓는다
+//   shop.reward()           스스로 누른 광고를 튼다. 끝까지 봐서 보상을 받았으면 true
 //   shop.calm(s)            이 집이 지금 광고를 봐도 되는 형편인가. 화면 없이도 셀 수 있다
 const shop = (() => {
   const ads = shopPlan.way === 'ads',
@@ -48,6 +51,9 @@ const shop = (() => {
     yearEnd: () => false,
     gate: () => false,
     stop: () => false,
+    // 웹에는 광고가 없다. 한 학년에 볼 수 있는 수는 앱과 같다.
+    offer: (s) => (typeof autoOn === 'function' && autoOn() ? '' : moments.state(s, true)),
+    reward: async () => false,
     calm,
   }
   const native = typeof nativeApp !== 'undefined' && nativeApp.on,
@@ -57,7 +63,7 @@ const shop = (() => {
   const apple = globalThis.Capacitor.getPlatform() === 'ios',
     store = apple ? '앱스토어' : '구글 플레이',
     item = shopPlan.items[shopPlan.way],
-    unit = shopPlan.ads[apple ? 'ios' : 'android'].unit,
+    { unit, reward: rewardUnit } = shopPlan.ads[apple ? 'ios' : 'android'],
     keptKey = 'hakbumo-shop',
     shownKey = 'hakbumo-ad',
     // 자동 플레이 파일은 이 파일보다 나중에 읽힌다. 그래서 부를 때 찾는다.
@@ -226,7 +232,7 @@ const shop = (() => {
           ? `<p>${ads ? '광고 없애기를 샀어요. 광고가 나오지 않아요.' : '끝까지 열기를 샀어요. 졸업까지 할 수 있어요.'}</p>${answer()}`
           : `<p>${
               ads
-                ? '광고는 한 학년이 끝날 때 한 번만 나와요. 고3 때는 안 나와요. 이걸 사면 다른 학년에서도 광고가 안 나와요.'
+                ? '광고는 한 학년이 끝날 때 한 번만 나와요. 고3 때는 안 나와요. 이걸 사면 그 광고가 없어지고, ‘다르게 했다면’도 광고 없이 바로 봐요.'
                 : '초5와 초6은 무료예요. 이걸 사면 중1부터 졸업까지 하고, 다음 아이도 계속 키울 수 있어요.'
             }</p>${buyButton()}${answer()}${rules}`) +
         `<div class="shop-row">${backButton()}${btn('앱 정보 보기', about, 'shop-back')}</div>` +
@@ -256,6 +262,7 @@ const shop = (() => {
         (ads && !paid() ? '<h3>광고</h3><p>광고는 구글이 보내요. 보기 불편한 광고가 나오면 광고 구석의 작은 표시를 눌러 신고할 수 있어요.</p>' : '') +
         `<div class="shop-row">${btn('개인정보 처리방침', () => paper('개인정보 처리방침', 'privacy.html'), 'shop-back')}${btn('오픈소스', () => paper('오픈소스', 'notices.txt'), 'shop-back')}</div>` +
         (consent?.privacyOptionsRequirementStatus === 'REQUIRED' ? btn('광고 동의 바꾸기', changeConsent, 'shop-back wide') : '') +
+        btn('의견 보내기', () => tellMaker(), 'shop-back wide') +
         `${btn('뒤로', () => sheet(), 'text wide')}</div>`,
     )
   }
@@ -280,18 +287,25 @@ const shop = (() => {
     changing = false,
     begun = false,
     loading = false,
-    loadedAt = 0,
-    nextTry = 0,
-    wait = minute,
     covering = null
-  const fresh = () => consent?.canRequestAds === true && loadedAt > 0 && Date.now() - loadedAt < 55 * minute
+  // 광고 자리 둘. at 은 받아 둔 때이고 0 이면 없다. 못 받으면 next 까지 기다렸다가 다시 받는다.
+  const spot = (load, show) => ({ load, show, at: 0, next: 0, wait: minute, job: null }),
+    ending = spot(
+      () => AdMob.prepareInterstitial({ adId: unit, npa: true }),
+      () => AdMob.showInterstitial({ adId: unit }),
+    ),
+    extra = spot(
+      () => AdMob.prepareRewardVideoAd({ adId: rewardUnit, npa: true }),
+      () => AdMob.showRewardVideoAd(),
+    )
+  const fresh = (ad = ending) => consent?.canRequestAds === true && ad.at > 0 && Date.now() - ad.at < 55 * minute
   // 인터넷이 없거나 켤 때 물어본 구매 내역이 아직 안 왔으면 이번 광고는 건너뛴다.
   const wants = () => ads && !!AdMob && checked && !paid() && !buying && !changing && !hand()
   async function changeConsent() {
     if (changing) return
     changing = true
     revision++
-    loadedAt = 0
+    ending.at = extra.at = 0
     consent = { ...consent, canRequestAds: false }
     try {
       await AdMob.showPrivacyOptionsForm()
@@ -302,8 +316,8 @@ const shop = (() => {
       redraw()
     }
   }
-  async function fetchAd() {
-    if (!wants() || loading || fresh() || Date.now() < nextTry) return
+  async function fetchAd(ad) {
+    if (!wants() || loading || ad.job || fresh(ad) || Date.now() < ad.next) return
     const seen = revision,
       valid = () => seen === revision && wants()
     loading = true
@@ -324,29 +338,40 @@ const shop = (() => {
         AdMob.addListener('interstitialAdShowed', () => covering?.shown())
         AdMob.addListener('interstitialAdFailedToShow', () => covering?.over())
         AdMob.addListener('interstitialAdDismissed', () => covering?.over())
+        AdMob.addListener('onRewardedVideoAdShowed', () => covering?.shown())
+        AdMob.addListener('onRewardedVideoAdReward', () => covering?.earned?.())
+        AdMob.addListener('onRewardedVideoAdFailedToShow', () => covering?.over())
+        AdMob.addListener('onRewardedVideoAdDismissed', () => covering?.over())
         begun = true
       }
       if (!valid()) return
-      await within(AdMob.prepareInterstitial({ adId: unit, npa: true }), 30000)
+      // 기다리기를 그만둬도 광고 도구는 계속 받는다. 그것이 끝나기 전에 또 부르면 동의를 거두기 전의 광고가 새 광고를 덮는다.
+      const job = (ad.job = ad.load())
+      const clear = () => ad.job === job && (ad.job = null)
+      job.then(clear, clear)
+      await within(job, 30000)
       if (!valid()) return
-      loadedAt = Date.now()
-      wait = minute
+      ad.at = Date.now()
+      ad.wait = minute
     } catch {
-      nextTry = Date.now() + wait
-      wait = Math.min(wait * 2, 10 * minute)
+      ad.next = Date.now() + ad.wait
+      ad.wait = Math.min(ad.wait * 2, 10 * minute)
     } finally {
       loading = false
     }
   }
   function tick(s) {
-    if (!ads || !s || s.end || paid() || s.turn % 12 < 10 || year(s) > 8) return
-    fetchAd()
+    if (!ads || !s || s.end || paid() || year(s) > 8) return
+    // 보상형은 올해 그냥 보는 한 번을 쓴 집에만 받아 둔다. 안 누를 사람 것까지 받으면 버리는 광고가 는다.
+    if (moments.state(s, false) === 'ad' && calm(s)) fetchAd(extra)
+    if (s.turn % 12 < 10) return
+    fetchAd(ending)
     ask4price()
   }
   const last = () => read(shownKey, null) || {}
   function yearEnd() {
     const now = current(s)
-    if (now?.kind !== 'yearend' || now.ad || !wants() || !fresh() || !calm(s)) return false
+    if (now?.kind !== 'yearend' || now.ad || covering || !wants() || !fresh() || !calm(s)) return false
     const was = last()
     if ((was.seed === s.seed && was.turn === s.turn) || Date.now() - (was.at || 0) < 10 * minute) return false
     page = { view: 'yr-ad', draw: notice }
@@ -369,7 +394,7 @@ const shop = (() => {
         btn(offer ? '광고 보기' : '계속하기', () => watch(offer), 'yr-go shop-watch', !!busy) +
         buyButton() +
         answer() +
-        '<p class="shop-tip">광고는 한 학년에 한 번, 학년이 끝날 때만 나와요.</p>' +
+        '<p class="shop-tip">저절로 나오는 광고는 한 학년에 한 번, 학년이 끝날 때만 있어요.</p>' +
         rules +
         btn('산 것 되찾기', restore, 'text shop-lost', !!busy) +
         '</div>',
@@ -378,44 +403,113 @@ const shop = (() => {
   }
   function watch(offer) {
     const now = current(s)
-    if (busy || covering || !now) return
+    if (busy || !now) return
     now.ad = true
     // 화면에 '계속하기'를 보여 줬으면 그 사이 광고 준비가 끝나도 틀지 않는다.
-    const ready = offer && wants() && fresh()
+    // 앞서 튼 광고가 아직 안 끝났어도 게임은 이어진다.
+    const ready = offer && !covering && wants() && fresh()
     if (ready) put(shownKey, { seed: s.seed, turn: s.turn, at: Date.now() })
     page = null
     save()
     // 광고 밑에 학년 끝 화면을 미리 그려 둔다. 광고가 안 떠도 그대로 이어진다.
     render()
     if (!ready || !wants() || !fresh()) return
-    loadedAt = 0
+    play(ending, {
+      // 키가 자라는 그림을 광고가 가렸다. 돌아오면 처음부터 다시 보여 준다.
+      after: (up) => up && current(s) === now && $('book').dataset.view === 'yr-end' && !$('pop').open && render(),
+    })
+  }
+  // 스스로 누른 광고. 끝까지 봤다는 소식을 받아야 보상이 있다. 닫힌 것만으로는 주지 않는다.
+  const spaced = () => Date.now() - (last().at || 0) >= 10 * minute
+  function offer(s) {
+    if (hand()) return ''
+    const how = moments.state(s, paid())
+    return how !== 'ad' ? how : !covering && wants() && fresh(extra) && calm(s) && spaced() ? 'ad' : ''
+  }
+  // onEarned 는 보상 소식이 온 그 자리에서 부른다. 광고를 닫기 전에 앱이 꺼져도 본 것이 남게 거기서 저장한다.
+  function reward(onEarned) {
+    if (busy || covering || !wants() || !fresh(extra)) return Promise.resolve(false)
+    return new Promise((done) => {
+      let got = false
+      play(extra, {
+        patience: 3000,
+        earned: () => {
+          if (got) return
+          got = true
+          onEarned?.()
+        },
+        after: () => done(got),
+        got: () => got,
+      })
+    })
+  }
+  // 받아 둔 광고 하나를 튼다. after 는 게임을 놓아줄 때 꼭 한 번 부른다.
+  // 놓아주는 것과 광고가 끝나는 것은 다르다. 늦게 뜨는 광고가 있어서, 정말 끝났다는 소식이 올 때까지 다른 광고는 안 튼다.
+  // 그래야 앞 광고의 보상이 뒤 광고에 붙지 않는다.
+  function play(ad, { after, earned, got = () => true, patience = 1500 }) {
+    ad.at = 0
     const cloth = document.createElement('div')
+    // 끄고 켜는 짝이 어긋나지 않게 바뀔 때만 부른다.
+    let hushed = false
+    const quiet = (on) => {
+      if (hushed === on) return
+      hushed = on
+      if (typeof Sound !== 'undefined') Sound.rest(on)
+    }
     cloth.className = 'shop-cloth'
     document.body.append(cloth)
-    typeof Sound !== 'undefined' && Sound.rest(true)
-    let up = false
-    const lift = () => {
+    quiet(true)
+    let up = false,
+      freed = false
+    const free = () => {
+      if (freed) return
+      freed = true
       clearTimeout(clock)
+      document.removeEventListener('visibilitychange', back)
       cloth.remove()
+      quiet(false)
+      after(up)
     }
-    const over = () => {
-      if (!covering) return
+    const end = () => {
+      if (covering !== mine) return
       covering = null
-      lift()
-      typeof Sound !== 'undefined' && Sound.rest(false)
-      // 키가 자라는 그림을 광고가 가렸다. 돌아오면 처음부터 다시 보여 준다.
-      if (up && current(s) === now && $('book').dataset.view === 'yr-end' && !$('pop').open) render()
+      clearTimeout(late)
+      free()
+      quiet(false)
     }
-    // 1.5초 안에 안 뜨면 기다리게 하지 않는다.
-    const clock = setTimeout(() => !up && over(), 1500)
-    covering = {
+    const mine = {
       shown: () => {
         up = true
-        lift()
+        clearTimeout(clock)
+        put(shownKey, { ...last(), at: Date.now() })
+        if (freed) quiet(true)
       },
-      over,
+      earned: () => {
+        earned?.()
+        // 닫힌 다음에 온 보상 소식이면 기다리던 것을 끝낸다.
+        if (closed) end()
+      },
+      // 보상 소식이 닫힌 소식보다 늦게 오는 휴대폰이 있다. 게임은 놓아주되, 광고 도구의 마지막 대답이 올 때까지 자리는 비우지 않는다.
+      // 자리를 먼저 비우면 늦은 보상이 다음 광고에 붙는다.
+      over: () => {
+        closed = true
+        got() ? end() : setTimeout(free, 1500)
+      },
     }
-    AdMob.showInterstitial({ adId: unit }).catch(over)
+    let closed = false
+    const clock = setTimeout(free, patience),
+      // 떴는데 닫혔다는 소식이 끝내 안 오면 게임만 놓아준다. 자리는 안 비운다. 이번에 켠 동안 광고가 더 안 나올 뿐, 보상이 엇갈리지는 않는다.
+      late = setTimeout(() => (free(), quiet(false)), 5 * minute)
+    // 광고 화면에서 게임으로 돌아왔는데 닫혔다는 소식이 없으면 조금만 기다렸다가 놓아준다.
+    const back = () => document.visibilityState === 'visible' && up && setTimeout(free, 3000)
+    document.addEventListener('visibilitychange', back)
+    covering = mine
+    // 보상형은 보상을 받은 때에만 대답이 온다. 소식을 놓쳐도 이 대답으로 안다.
+    ad.show().then(
+      () => earned && covering === mine && mine.earned(),
+      // 거절은 안 떴거나 끝까지 안 봤다는 뜻이다. 더 기다릴 것이 없다.
+      end,
+    )
   }
 
   // ── 끝까지 열기 ───────────────────────────────────────
@@ -462,6 +556,8 @@ const shop = (() => {
     yearEnd,
     gate,
     stop,
+    offer,
+    reward,
     calm,
   }
 })()

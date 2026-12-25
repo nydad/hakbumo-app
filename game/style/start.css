@@ -1026,12 +1026,6 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   color: #fffdf3;
   text-shadow: 0 3px #174a47;
 }
-.high .st-subject {
-  text-shadow: 0 3px #2c1834;
-}
-.high .st-subject i {
-  color: #3f2549;
-}
 .st-subject i {
   padding: 4px 8px;
   font:
@@ -4030,16 +4024,6 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
     -3px 0 #2a1b33,
     3px 0 #2a1b33;
 }
-.st-under .st-longer {
-  color: #fff4d7;
-  background: #3a3058;
-  box-shadow:
-    inset 0 2px #6b5a94,
-    0 -3px #2a1b33,
-    0 3px #2a1b33,
-    -3px 0 #2a1b33,
-    3px 0 #2a1b33;
-}
 /* 고른 집의 지난 일곱 해 */
 .st-past .st-set {
   width: min(620px, 100%);
@@ -4673,4 +4657,8 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
     flex-basis: auto;
     margin-bottom: 0;
   }
+}
+/* 첫 아이를 졸업시키기 전에는 갈래가 하나다. */
+.st-two .st-go:only-child {
+  grid-column: 1 / -1;
 }

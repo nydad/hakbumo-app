@@ -46,14 +46,14 @@ const scenes = review ? [
   ['한 해가 지나면', '이만큼 자랐어요', 'yearend'],
   ['초5부터 함께한 8년', '아이는 뭘 기억할까요?', 'ending'],
 ] : [
-  ['할머니 전화가 왔어요', '어떻게 할지는 내가 골라요', 'story:a-game-pay'],
-  ['세 달 뒤에', '무엇이 달라졌는지 봐요', 'recap'],
-  ['세 달에 한 번,', '어떻게 키울지 정해요', 'season'],
-  ['평범한 날은', '한 줄씩 지나가요', 'flow'],
-  ['고3 가을,', '대학 원서를 써요', 'apply'],
-  ['시험 점수는', '한 과목씩 확인해요', 'marks'],
-  ['한 학년이 끝나면', '아이 키부터 재 봐요', 'yearend'],
-  ['8년이 지나면', '졸업하는 날이 와요', 'ending'],
+  ['할머니 카드로', '28만 원을 썼대요', 'story:a-game-pay'],
+  ['똑같이 키워도', '아이마다 달라요', 'nature'],
+  ['이번 석 달은', '어디에 힘을 줄까요?', 'season'],
+  ['첫째를 졸업시키면', '다음은 둘째 차례예요', 'second:n-relatives'],
+  ['시험지를 뒤집기 전', '이때가 제일 떨려요', 'marks'],
+  ['고3 9월, 수시 원서', '이 대학에 써 볼까요?', 'apply'],
+  ['일 년 만에', '이만큼 컸어요', 'yearend'],
+  ['8년 뒤 졸업식 날', '아이가 뭐라고 할까요?', 'ending'],
 ]
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',').map(Number) : scenes.map((_, i) => i + 1),
   out = join(home, review ? 'build/out/review' : 'build/out/store')
@@ -77,6 +77,8 @@ function collect() {
         spots.season ||= structuredClone(z)
         // 두 번째부터는 지난 세 달의 결과가 먼저 나온다.
         if (y === 5) spots.recap ||= structuredClone(z)
+        // 아는 성향과 모르는 성향이 섞여 있는 집
+        if (natureCount(z) >= 4) spots.nature ||= structuredClone(z)
       }
       if (item.kind === 'marks' && y === 6) spots.marks ||= structuredClone(z)
       if (item.kind === 'yearend' && y === 3) spots.yearend ||= structuredClone(z)
@@ -97,7 +99,10 @@ function collect() {
       if (item.kind === 'end') {
         if (z.registered == null) break
         z.queue.shift()
-        if (enroll(z, z.registered)) spots.ending ||= structuredClone(z)
+        if (enroll(z, z.registered)) {
+          spots.ending ||= structuredClone(z)
+          spots.second ||= heir.family(z.end, { name: '하윤', girl: 1 })
+        }
         break
       }
       autoItem(z, item, plainPolicy)
@@ -121,8 +126,8 @@ async function stage(what) {
     // 작은 일을 맡겨 두는 설정에서도 ‘내가 볼게’로 여는 실제 선택 화면을 찍는다.
     s.queue = [{ kind: 'story', id, week: s.week, mine: true }]
   } else if (id) {
-    s = structuredClone(spots.season)
-    s.turn = 40
+    s = structuredClone(kind === 'second' ? spots.second : spots.season)
+    s.turn = kind === 'second' ? 42 : 40
     s.현금 = 620
     s.queue = [{ kind: 'story', id, week: s.week }]
   } else s = structuredClone(spots[kind])
@@ -131,8 +136,16 @@ async function stage(what) {
   // 처음 하는 사람에게만 나오는 설명 대신 평범한 한 주를 찍는다.
   if (kind === 'flow') put(lessonKey, 2)
   view = 'game'
+  // 수첩은 지금 화면 위에 연다. 앞 그림에서 열어 둔 것은 닫는다.
+  setClose()
   if (kind === 'ending') endingView()
   else render()
+  if (kind === 'nature') {
+    notebook('아이')
+    ;[...document.querySelectorAll('#pop .fp-part-go')].find((b) => /어떤 아이/.test(b.innerText))?.click()
+    // 닫기 단추에 초점 테두리가 남지 않게 한다.
+    document.activeElement?.blur()
+  }
   return ''
 }
 const { page, errors } = await phone('store', { account: ['remove_ads', 'full_game'], size: { width: 400, height: 720 }, scale: 2.5 })
@@ -151,12 +164,13 @@ for (const [size, view] of [
   await page.waitForTimeout(500)
   for (const n of only.filter(Boolean)) {
     const [top, low, what] = scenes[n - 1]
+    if (!review) await page.setViewportSize(what.startsWith('second') ? { width: 400, height: 880 } : view)
     if (review && size === 'google') await page.setViewportSize(what.startsWith('story') ? { width: 400, height: 880 } : view)
     const wrong = await page.evaluate(stage, what)
     if (wrong) throw Error(`${n}번 그림: ${wrong}. 모은 자리: ${got.join(', ')}`)
     await page.waitForTimeout(1800)
     // 긴 이야기는 다 읽고 한 번 눌러야 보기가 올라온다.
-    if (what.startsWith('story')) await page.evaluate(() => flow.step === 'read' && storyTap(true))
+    if (/^(story|second)/.test(what)) await page.evaluate(() => flow.step === 'read' && storyTap(true))
     if (review && what.startsWith('story')) {
       const choices = page.locator('#under .fl-pick')
       await choices.first().waitFor({ state: 'visible' })

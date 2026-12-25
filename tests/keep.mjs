@@ -114,7 +114,8 @@ try {
   )
   // 4. 한 주에 줄이 둘일 때 첫 줄만 읽고 닫아도 둘째 줄부터 다시 나온다.
   await page.evaluate(() => put(handKey, false))
-  await settle(page, 52, 's.week = 1; put("hakbumo-tap", true)')
+  // 초등과 중학교는 짧은 줄을 몇 주 모았다가 한 번에 보인다. 바로 보이는 고등학교에서 본다. 처음 한 번 나오는 안내도 끈다.
+  await settle(page, 88, 's.week = 1; put("hakbumo-tap", true); put("hakbumo-week-told", 2)')
   await page.reload()
   await page.evaluate(() => {
     const real = weekTick

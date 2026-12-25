@@ -35,7 +35,8 @@ function prepare(only) {
   const months = {},
     kinds = {},
     terms = {},
-    z = startFamily({ name: '하람', girl: 1, mom: 1 }, 20260302)
+    // 다른 시험의 아이는 모두 받침 있는 이름이다. 여기서는 받침 없는 이름으로 토씨까지 본다.
+    z = startFamily({ name: '지우', girl: 1, mom: 1 }, 20260302)
   while (z.turn < 120 && !z.end) {
     const item = current(z)
     months[z.turn] ||= structuredClone(z)
@@ -116,6 +117,15 @@ function open(list) {
   })
 }
 
+// 어느 화면에나 있으면 안 되는 흠 다섯
+function checkLayout(w, r) {
+  for (const flaw of flaws(r.text || '-')) w.wrong('화면에 ' + flaw)
+  if (r.over > 1) w.wrong(`가로로 ${r.over}px 넘친다. 밀고 나간 것: ${r.push.join(' ') || '알 수 없다'}`)
+  if (r.wide.length) w.wrong(`화면 밖으로 나간 글이나 단추: ${r.wide.slice(0, 2).join(' ')}`)
+  for (const n of r.fallen) w.wrong('한 글자씩 세로로 떨어진 글 ' + n)
+  for (const n of r.piled) w.wrong('딱지가 겹쳤다 ' + n)
+}
+
 // 계절 화면은 카드를 고르고 줄을 펼쳐야 다 보인다. 학년마다 처음 온 계절을 걸음마다 잰다.
 // 카드마다 꼬리표가 붙게, 별 붙인 부탁을 통장 부탁으로 바꾸고 다달이 모자라게 만든다. 꼬리표가 가장 많이 붙는 때다.
 async function terms(w) {
@@ -124,11 +134,7 @@ async function terms(w) {
     look = async (what) => {
       w.at(what)
       const r = await page.evaluate(() => window['시험 눈'](innerWidth))
-      for (const flaw of flaws(r.text || '-')) w.wrong('화면에 ' + flaw)
-      if (r.over > 1) w.wrong(`가로로 ${r.over}px 넘친다. 밀고 나간 것: ${r.push.join(' ') || '알 수 없다'}`)
-      if (r.wide.length) w.wrong(`화면 밖으로 나간 글이나 단추: ${r.wide.slice(0, 2).join(' ')}`)
-      for (const n of r.fallen) w.wrong('한 글자씩 세로로 떨어진 글 ' + n)
-      for (const n of r.piled) w.wrong('딱지가 겹쳤다 ' + n)
+      checkLayout(w, r)
       if (shots) await w.shoot(what)
     },
     press = (find) => page.evaluate(find).then((hit) => hit && page.waitForTimeout(350))
@@ -201,11 +207,7 @@ async function sweep(name) {
         w.wrong('화면을 펴다 오류: ' + r.error.replaceAll(server.url, ''))
         continue
       }
-      for (const flaw of flaws(r.text || '-')) w.wrong('화면에 ' + flaw)
-      if (r.over > 1) w.wrong(`가로로 ${r.over}px 넘친다. 밀고 나간 것: ${r.push.join(' ') || '알 수 없다'}`)
-      if (r.wide.length) w.wrong(`화면 밖으로 나간 글이나 단추: ${r.wide.slice(0, 2).join(' ')}`)
-      for (const n of r.fallen) w.wrong('한 글자씩 세로로 떨어진 글 ' + n)
-      for (const n of r.piled) w.wrong('딱지가 겹쳤다 ' + n)
+      checkLayout(w, r)
       for (const b of r.cut) w.hint('글이 잘린 단추 ' + b)
       // 같은 모양의 단추는 한 번만 적는다.
       if (!name.endsWith('PC')) for (const b of r.small) w.hint('손가락으로 누르기에 작은 단추 ' + b.replace(/ '.*' /, ' '), ` ${b}`)

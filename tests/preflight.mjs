@@ -23,11 +23,11 @@ try {
     copyFileSync(join(home, path), join(dir, path))
   }
   const src = readFileSync(join(dir, shop), 'utf8')
-  function plan(way, seller, fake, item = 'example') {
+  function plan(way, seller, fake, item = 'example', same = false) {
     // 예시 값은 형식만 시험한다. 광고 SDK는 실행하지 않는다.
     const make = (n) => {
       const id = 'ca-app-pub-' + (fake.includes(n) ? '3940256099942544' : '0000000000000000')
-      return { app: id + '~0000000000', unit: id + '/0000000000' }
+      return { app: id + '~0000000000', unit: id + '/0000000000', reward: id + '/000000000' + (same ? 0 : 1) }
     }
     const mock = {
       way,
@@ -61,6 +61,8 @@ try {
   check('지원하지 않는 판매 방식', ['preflight'], false, /판매 방식/)
   plan('ads', true, [])
   check('두 플랫폼 설정 형식', ['preflight'], true, /소스 설정만/)
+  plan('ads', true, [], 'example', true)
+  check('전면과 보상형이 같은 자리', ['preflight'], false, /단위 ID가 같다/)
   console.log('출시 전 검사 도구 ' + count + '개 통과')
 } finally {
   rmSync(dir, { recursive: true, force: true })

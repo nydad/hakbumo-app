@@ -1,8 +1,6 @@
 'use strict'
 // 이어지는 일 둘. ‘새벽까지 보는 폰’(중1~중3)과 ‘친구를 놀린 일’(중2~고2, 우리 아이가 단톡방에서 놀린 쪽인 일). 규격은 affairs.js 맨 위에 있다.
 
-// 학교에 나가는 주인가. 학교에서 벌어지는 줄은 방학에 나오지 않는다.
-const classWeek = (s) => !isVacation(s) && !schoolOut(s)
 // 새벽 폰을 말리다 아이 폰을 맡아 둔 동안인가
 const phoneKept = (s) => on(s, 'nightTook')
 const phoneFree = (s) => !phoneKept(s)

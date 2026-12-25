@@ -12,6 +12,7 @@
 // 저장은 s.gifts(2단계에서 고른 쪽)와 s.giftSeen(보여 준 단계)뿐이다. 단계는 s.history 의 저녁을 세면 나오므로 옛 저장도 된다.
 {
   const steps = [36, 96, 168],
+    firstSign = 12,
     // 표의 차례가 화면에 놓이는 차례다. hobby 는 base.js 의 hobbies 번호, did 는 ‘운동 저녁 41번’에 쓰는 말이다.
     kinds = {
       mix: { hobby: 1, name: '친구 사귀는 힘', did: '친구랑 논 저녁' },
@@ -167,7 +168,7 @@
     const told = ((s.giftSeen ||= {}).said ||= []),
       open = list.map((r, i) => ({ r, id: tag + i })).filter(({ r, id }) => !told.includes(id) && suits(s, r))
     if (!open.length) return null
-    const got = open[Math.floor(roll(s, 'giftline/' + tag, 0) * open.length)]
+    const got = pickOne(s, 'giftline/' + tag, open, 0)
     told.push(got.id)
     return got.r
   }
@@ -175,6 +176,13 @@
   function line(s) {
     if (finished(s) || s.turn > lastTurnIn || s.hush > 0 || affairLow(s)) return null
     const seen = (s.giftSeen ||= {})
+    // 열두 번째 저녁. 아직 힘은 아니지만 아이가 먼저 해 보인다. 셈은 움직이지 않는다.
+    const budding = keys.find((key) => !level(s, key) && !seen[key + 'First'] && count(s, kinds[key].hobby) >= firstSign && !quiet(s, key)),
+      bud = budding && choose(s, giftLines[budding].first, budding + 'first')
+    if (bud) {
+      seen[budding + 'First'] = 1
+      return { ...lineOf(s, budding, bud), act: 'child' }
+    }
     for (const key of keys) {
       const lv = level(s, key)
       if (lv <= (seen[key] || 0) || quiet(s, key)) continue

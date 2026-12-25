@@ -2,7 +2,7 @@
 // 아이의 성향을 알려 주는 단서. 쓰는 법은 nature.js 맨 위에 있다.
 // 밀기와 쉬게는 이기고 싶어서 더 하는 아이인지, 규칙은 미리 정해 두면 마음을 놓는 아이인지를 알려 준다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = classWeek,
     together = (s) => !on(s, 'separate'),
     // 큰일로 학교에서 혼자인 동안에는 단짝이 나오지 않는다.
     withFriend = (s) => !shunned(s),

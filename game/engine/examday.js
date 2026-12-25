@@ -1191,7 +1191,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   // ── 점수를 보기 전의 얼굴과 한마디 ────────────────────
   const roseOf = (slip) => (freshStart(slip) ? slip.mean >= slip.avg : slip.diff > 0)
   // 입시 정보를 많이 알고 아이를 많이 알아낸 집일수록 짐작이 덜 빗나간다. 가장 좋아야 위아래 4점, 나쁘면 8점이다.
-  const guessWide = (s) => Math.round(limit(9 - s.정보 / 22 - natureCount(s) * 0.55, 4, 8))
+  const guessWide = (s) => Math.round(limit(9 - s.정보 / 22 - natureKnow(s) * 0.55, 4, 8))
   const guessHits = (s) => Math.round((7 / (guessWide(s) * 2 + 1)) * 10)
   function meetSlip(s, slip) {
     const day = dayOf(s, slip)

@@ -580,18 +580,18 @@ const {
       'cheer',
     ],
   }
-  // stageHint 는 말로만 알려 주므로 그 말에서 얼굴과 자신감 칸을 고른다.
-  const nerves = {
-    '자신 있어 보여요': [3, 'cheer', ['이건 눈 감고도 해.', '나 이거 잘하는 거 알지?', '연습 안 해도 될걸?']],
-    '해 볼 만해요': [2, 'school', ['연습하면 될 것 같은데.', '망해도 놀리지 마.', '이거면 뭐, 해 볼게.']],
-    '많이 떨고 있어요': [1, 'uneasy', ['벌써 배 아파.', '이거 하면 {나}은/는 오지 마.', '…나 진짜 이거 해?']],
-  }
+  // 얼마나 준비됐는지(stageReady)에 따라 자신감 칸과 얼굴과 말을 고른다. 떨고 있을 때부터 차례로 적는다.
+  const nerves = [
+    [1, 'uneasy', ['벌써 배 아파.', '이거 하면 {나}은/는 오지 마.', '…나 진짜 이거 해?']],
+    [2, 'school', ['연습하면 될 것 같은데.', '망해도 놀리지 마.', '이거면 뭐, 해 볼게.']],
+    [3, 'cheer', ['이건 눈 감고도 해.', '나 이거 잘하는 거 알지?', '연습 안 해도 될걸?']],
+  ]
   // 학교에서 힘든 일을 겪는 아이가 무대를 앞두고 하는 말
-  const hushNerves = {
-    '자신 있어 보여요': ['이건 할 수 있어.', '이거면 할게.', '이건 혼자 연습해도 되니까.'],
-    '해 볼 만해요': ['이거 하면 되지?', '이거면 그냥 할게.', '이거는 그래도 해 볼게.'],
-    '많이 떨고 있어요': ['나 안 나가면 안 돼?', '사람들이 다 나만 볼 텐데.', '…나 진짜 이거 해?'],
-  }
+  const hushNerves = [
+    ['나 안 나가면 안 돼?', '사람들이 다 나만 볼 텐데.', '…나 진짜 이거 해?'],
+    ['이거 하면 되지?', '이거면 그냥 할게.', '이거는 그래도 해 볼게.'],
+    ['이건 할 수 있어.', '이거면 할게.', '이건 혼자 연습해도 되니까.'],
+  ]
   // 신청서는 9월 첫째 주에 오고 무대는 10월에 선다. 그 사이 저녁에 무엇을 시켰는지가 그대로 연습이 된다.
   const signedAct = (day) => {
     const kept = s.flags.stagePick
@@ -678,8 +678,9 @@ const {
   }
   function actCard(act, k, fn) {
     const hint = stageHint(s, act),
-      [n, mood, plain] = nerves[hint] || nerves['해 볼 만해요'],
-      lines = (heavy() && aching(s) && hushNerves[hint]) || plain,
+      ready = stageReady(s, act),
+      [n, mood, plain] = nerves[ready],
+      lines = heavy() && aching(s) ? hushNerves[ready] : plain,
       // 셋이 같은 표정이어도 같은 말을 두 번 하지는 않는다.
       said = lines[(Math.floor(roll(s, 'yr/act') * lines.length) + k) % lines.length],
       [what, have, most, word] = prepOf(act)
@@ -1054,9 +1055,9 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       by = (n) => ['나는', tell(s, '{짝}은/는'), tell(s, '{아이}은/는')][n],
       pal = shunned(s) ? '같은 반 아이' : tell(s, '{친구}'),
       // 늘 ‘셋’에 감는 사람과, 웃으면 감는 사람.
-      first = who[Math.floor(roll(s, 'three/first') * who.length)],
+      first = pickOne(s, 'three/first', who),
       rest = who.filter((n) => n !== first),
-      second = rest[Math.floor(roll(s, 'three/second') * rest.length)]
+      second = pickOne(s, 'three/second', rest)
     const again = () => {
       save()
       threeView(item, day, then)

@@ -638,8 +638,7 @@ const {
   // 게임을 열기 전에는 방금 고른 아이를, 아직 안 골랐으면 하던 집의 아이를 본다.
   function kidSheet(ahead = 0) {
     const picked = typeof setup === 'undefined' ? null : setup.girl,
-      old = picked == null && typeof read === 'function' ? read(slot) : null,
-      home = (typeof s !== 'undefined' && s) || old,
+      home = (typeof s !== 'undefined' && s) || (picked == null && typeof read === 'function' ? read(slot) : null),
       girl = home?.family?.girl ?? picked ?? true
     return miniSheet('child', facts({ turn: (home?.turn ?? 24) + ahead, family: { girl } }))
   }
@@ -6643,7 +6642,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     v.near = it && {
       turn: s.turn + it.months,
       when: it.when,
-      name: it.name.replace(/^태어나서 처음 보는 /, '첫 ').replace(/^[12]학기 /, '').replace(/^3월부터 다닐 고등학교$/, '고등학교 배정').replace(/^중학교 (?=교복)/, '').replace(/ 찍는 날$/, ''),
+      name: it.name.replace(/^태어나서 처음 보는 /, '첫 ').replace(/^[12]학기 /, '').replace(/^3월부터 다닐 고등학교$/, '고등학교 배정').replace(/^여름방학 계획 세우기$/, '여름방학 계획').replace(/^중학교 (?=교복)/, '').replace(/ 찍는 날$/, ''),
     }
     return v.near
   }

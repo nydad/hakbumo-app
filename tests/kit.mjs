@@ -3,6 +3,8 @@ export function stop(text) {
   console.error('✕ ' + text)
   process.exit(1)
 }
+// 작은 것부터 세워 p(0~1) 자리에 있는 값
+export const at = (list, p) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * p))]
 // 화면에 나간 글에서 사람 눈에 바로 띄는 흠을 찾는다.
 const pairs = '이에요/예요 이랑/랑 으로/로 이네/네 이야/야 이라/라 이다/다 이/가 은/는 을/를 과/와 아/야'.split(' ')
 const looseParticle = /(?:이\(가\)|은\(는\)|을\(를\)|과\(와\)|\(으\)로|\(이\)랑)/

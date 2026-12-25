@@ -20,7 +20,10 @@ const vows = (() => {
   const most = 2,
     tiredMost = 65,
     pushMost = 1,
-    knowNeed = 5,
+    // ‘아이를 잘 알기’에 드는 가짓수. 성향이 일곱이던 때에 붙인 다짐은 그때의 다섯 그대로다.
+    knowNeed = 7,
+    needOf = (s) => (s.vows || []).find((v) => v.key === 'know')?.need || ((s.vows || []).some((v) => v.key === 'know') ? 5 : knowNeed),
+    countWords = ['한', '두', '세', '네', '다섯', '여섯', '일곱'],
     yearOf = (turn) => Math.floor(turn / 12),
     count = (board) => lessonCount(board || []),
     // 그 학년에 그런 달이 있었나. 지금 보내는 계절도 친다.
@@ -230,16 +233,16 @@ const vows = (() => {
       name: '중학교 졸업까지 아이를 잘 알기',
       hard: 3,
       icon: 'bookmark',
-      rule: `중3 2월까지 아이 성향 일곱 가지 가운데 다섯 가지를 알아내야 해요.`,
+      rule: `중3 2월까지 아이 성향 열 가지 가운데 일곱 가지를 알아내야 해요.`,
       life: '아이를 늘 똑같이 대하면 모르는 것이 그대로 남아요. 여러 방식으로 골라 봐야 해요.',
-      closed: (s) => s.turn === 83 && natureCount(s) < knowNeed && `중3이 끝났는데 아이 성향을 ${['한 가지도 몰라요', '한 가지밖에 몰라요', '두 가지밖에 몰라요', '세 가지밖에 몰라요', '네 가지밖에 몰라요'][natureCount(s)]}.`,
-      state: (s) => (natureCount(s) >= knowNeed ? '다섯 가지를 다 알아냈어요' : `지금 ${natureCount(s)}가지, ${knowNeed - natureCount(s)}가지 남았어요`),
+      closed: (s) => s.turn === 83 && natureCount(s) < needOf(s) && `중3이 끝났는데 아이 성향을 ${['한 가지도 몰라요', '한 가지밖에 몰라요', '두 가지밖에 몰라요', '세 가지밖에 몰라요', '네 가지밖에 몰라요', '다섯 가지밖에 몰라요', '여섯 가지밖에 몰라요'][natureCount(s)]}.`,
+      state: (s) => (natureCount(s) >= needOf(s) ? `${countWords[needOf(s) - 1]} 가지를 다 알아냈어요` : `지금 ${natureCount(s)}가지, ${needOf(s) - natureCount(s)}가지 남았어요`),
       says: [
         { place: 'desk', who: 'me', t: '수첩에 {아이}이/가 뭘 하면 웃고 뭘 하면 입을 다무는지 적기 시작했다. 11년을 같이 살았는데 첫 장을 채우는 데 며칠이 걸렸다.', if: (s) => year(s) === 2 },
         { place: 'kitchen', who: 'child', face: 'giggle', if: (s) => year(s) < 7, t: '{아이}한테 요즘 제일 싫은 게 뭐냐고 물었다. “{나}이/가 지금처럼 수첩 들고 물어보는 거.” 그것도 적었다.' },
         { place: 'kitchenNight', who: 'couple', if: (s) => !on(s, 'separate'), t: '{짝}이/가 {아이}이/가 왜 화났는지 모르겠다고 했다. 나는 짐작이 갔다. 전에 적어 둔 수첩을 보여 줬더니 {짝}이/가 사진으로 찍어 갔다.' },
       ],
-      last: '중학교를 졸업하기 전에 {아이} 성향을 다섯 가지 넘게 알아냈다. 그 수첩을 {아이}한테 보여 줬더니 다 맞는데 하나는 틀렸다고 한다. 뭐가 틀렸는지는 안 알려 준다.',
+      last: '중학교를 졸업하기 전에 {아이} 성향을 약속한 만큼 다 알아냈다. 그 수첩을 {아이}한테 보여 줬더니 다 맞는데 하나는 틀렸다고 한다. 뭐가 틀렸는지는 안 알려 준다.',
     },
   }
   // 해마다 받는 상이 어디로 가나. 다짐과 닿는 것으로 준다.
@@ -292,7 +295,7 @@ const vows = (() => {
   }
   function start(s, keys = []) {
     s.vows = []
-    for (const key of keys) if (book[key] && s.vows.length < most && !shut(s, key, s.vows.map((v) => v.key))) s.vows.push({ key, from: s.turn, broke: null, n: 0, years: 0, told: [] })
+    for (const key of keys) if (book[key] && s.vows.length < most && !shut(s, key, s.vows.map((v) => v.key))) s.vows.push({ key, ...(key === 'know' && { need: knowNeed }), from: s.turn, broke: null, n: 0, years: 0, told: [] })
     s.flags.vowed = s.turn
     // 첫 계절을 정하기 전이다. 처음부터 짜여 있던 저녁 때문에 붙이자마자 찢어지지 않게 한다.
     if (s.vows.length) s.board = allowed(s, planBoard(s))

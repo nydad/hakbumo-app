@@ -713,3 +713,70 @@
     animation: none;
   }
 }
+
+/* 올해의 아이 */
+#paper .ye-kid p {
+  margin: 0;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.ye-kid h1 {
+  text-align: center;
+}
+#paper .ye-know {
+  font-size: 16px;
+  text-align: center;
+}
+.ye-dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ye-dots i {
+  width: 14px;
+  height: 14px;
+  background: #e6d6bb;
+  border: 2px solid #7a5b4a;
+}
+.ye-dots .on {
+  background: #ffce72;
+}
+#paper :is(.ye-found, .ye-ask, .ye-soon, .ye-more) {
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+.ye-that {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ye-that li {
+  padding: 10px 12px;
+  background: #f3f8ee;
+  border-left: 4px solid #5d9a63;
+}
+.ye-that .miss {
+  background: #fbf0ea;
+  border-color: #c9705a;
+}
+.ye-that :is(small, b) {
+  display: block;
+}
+#paper .ye-that p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#paper .ye-that .ye-else,
+#paper .ye-more {
+  color: #6d5a66;
+}
+
+.ye-me {
+  justify-self: center;
+  line-height: 0;
+}

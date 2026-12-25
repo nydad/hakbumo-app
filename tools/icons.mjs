@@ -1,4 +1,5 @@
-// 홈 화면과 앱의 아이콘을 만든다. 책가방을 멘 초등학생 그림(store/art/icon-front.webp, 게임의 cheer.webp 첫 칸) 뒤에 하늘을 도트로 깐다.
+// 홈 화면과 앱의 아이콘을 만든다. 고지서를 보며 턱을 괸 엄마(store/art/icon-front.webp, 게임의 momdad4.webp 첫 칸) 뒤에 노란 빛을 도트로 깐다.
+// 아이 얼굴만 크게 두면 구글이 어린이용 앱으로 볼 수 있어서 어른을 세웠다.
 //   node tools/icons.mjs [저장할 폴더=game/icons]
 //     icon-48.png, icon-192.png, icon-512.png  모서리를 둥글린 판. 48 은 브라우저 탭에 쓴다
 //     maskable-192.png, maskable-512.png    안드로이드가 제 모양으로 오려 쓰는 판. 볼 것은 가운데 80% 안에 둔다
@@ -37,7 +38,7 @@ async function draw([list, look, front]) {
     const n = S / D,
       c = make(n),
       p = c.getContext('2d'),
-      bands = ['#4fb4ee', '#68c3f3', '#86d3f7', '#a9e2fa', '#cdf0fc']
+      bands = ['#f2a93b', '#f7b84c', '#fbc864', '#fdd985', '#feeab0']
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
         const t = Math.min(3.99, Math.max(0, (1 - Math.hypot(x - n / 2, y - n * 0.56) / (n * 0.66)) * 4.4)),
