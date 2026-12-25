@@ -1,6 +1,6 @@
 {
   "appId": "io.github.nydad.hakbumo",
-  "appName": "학부모 1회차",
+  "appName": "자식농사 1회차",
   "webDir": "build/out/www",
   "backgroundColor": "#262340",
   "loggingBehavior": "debug",

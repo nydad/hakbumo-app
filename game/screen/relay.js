@@ -146,7 +146,7 @@ const relay = (() => {
         <div class="rl-line"><input type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="아이 이름" />
           <button type="button" class="rl-dice">다른 이름</button></div>
         <div class="st-pair" role="group" aria-label="아이는"><i>아이는</i><button type="button" data-girl="1">딸</button><button type="button" data-girl="0">아들</button></div>
-        ${btn(`<b>학부모 ${roundNo()}회차 시작하기</b>`, () => go(), 'st-go st-next')}
+        ${btn(`<b>자식농사 ${roundNo()}회차 시작하기</b>`, () => go(), 'st-go st-next')}
         <div class="rl-row">${btn('나중에 할게요', () => wait(), 'rl-soft')}${btn('다른 집에서 처음부터', () => startKit.fresh(), 'rl-soft')}</div></div>`,
     )
     const input = el.querySelector('input'),
@@ -231,7 +231,7 @@ const relay = (() => {
       drive = natureWords.drive[e.natures.drive].name
     const el = sheet(
       'rl-book',
-      `<div class="rl-paper"><h1>학부모 <span class="rl-roll" aria-label="${n}"><i>${n - 1}</i><i>${n}</i></span>회차</h1>
+      `<div class="rl-paper"><h1>자식농사 <span class="rl-roll" aria-label="${n}"><i>${n - 1}</i><i>${n}</i></span>회차</h1>
         <h2>${e.kind === 'next' ? '새로 시작하는 살림' : '물려받은 살림'}</h2>
         <ul>${rowsOf(z)
           .map(([k, v, why]) => `<li><span>${k}</span><b>${v}</b>${why ? `<small>${why}</small>` : ''}</li>`)

@@ -1,10 +1,10 @@
 {
   "name": "hakbumo",
-  "description": "학부모 1회차. 초5 봄부터 대학 원서까지, 한국 학부모로 사는 육성 게임",
+  "description": "자식농사 1회차. 초5 봄부터 대학 원서까지, 한국 학부모로 사는 육성 게임",
   "version": "1.0.0",
   "app": {
     "id": "io.github.nydad.hakbumo",
-    "name": "학부모 1회차",
+    "name": "자식농사 1회차",
     "build": 0
   },
   "type": "module",

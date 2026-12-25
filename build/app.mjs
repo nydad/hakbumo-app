@@ -61,7 +61,7 @@ const config = {
 
 function run(command, args, cwd = home) {
   console.log(`\n▶ ${relative(home, cwd) || '.'}: ${command.split(/[\\/]/).at(-1)} ${args.join(' ')}`)
-  if (spawnSync(command, args, { cwd, stdio: 'inherit', shell: windows }).status !== 0) stop('여기서 멈췄다.')
+  if (spawnSync(command, args, { cwd, stdio: 'inherit', shell: windows && command !== process.execPath }).status !== 0) stop('여기서 멈췄다.')
 }
 
 // ── 앱에 들어갈 파일 ────────────────────────────────────
@@ -156,7 +156,7 @@ function tools() {
   return join(all, readdirSync(all).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0])
 }
 const ask = (command, args) => {
-  const { stdout, stderr, status } = spawnSync(command, args, { encoding: 'utf8', shell: windows, maxBuffer: 1e8 })
+  const { stdout, stderr, status } = spawnSync(command, args, { encoding: 'utf8', shell: windows && command !== process.execPath, maxBuffer: 1e8 })
   return { ok: status === 0, text: (stdout || '') + (status ? stderr || '' : '') }
 }
 function check(file, strict = false) {

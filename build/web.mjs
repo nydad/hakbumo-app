@@ -17,7 +17,7 @@ const seats = new Map(listedIn(readFileSync(resolve(root, 'index.html'), 'utf8')
 export const seatOf = (file) => seats.get(basename(file)) || file
 export const codeOf = (file) => readFileSync(resolve(root, seatOf(file)), 'utf8')
 export const gameFiles = (end = '.js') => [...seats.keys()].filter((file) => file.endsWith(end))
-export const title = '학부모 1회차 · 대학 가는 길 8년'
+export const title = '자식농사 1회차 · 대학 가는 길 8년'
 export const description =
   '초등학교 5학년부터 대학 원서를 쓸 때까지, 한국 학부모가 되어 아이를 키우는 게임. 세 달마다 방향을 정하면 그사이에 여러 일이 생겨요.'
 

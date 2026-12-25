@@ -251,8 +251,10 @@ async function frame([size, top, low, shot]) {
   return c.toDataURL('image/jpeg', 0.94).split(',')[1]
 }
 for (const [name, ...v] of shots) writeFileSync(join(out, name), Buffer.from(await page.evaluate(frame, v), 'base64'))
-// 가로 그림. 부모가 식탁에 앉은 그림(store/art/feature.webp)을 반으로 줄이고, 비워 둔 왼쪽에 첫 화면의 로고를 놓는다.
+// 가로 그림. 부모가 화분 셋을 돌보는 그림(store/art/feature.webp)을 반으로 줄이고, 비워 둔 왼쪽에 첫 화면의 로고를 놓는다.
 await page.setViewportSize({ width: 1280, height: 800 })
+// 앞에서 졸업시킨 집이 앨범에 남아 있으면 로고가 ‘2회차’로 나온다.
+await page.evaluate(() => localStorage.clear())
 await page.reload()
 await page.waitForSelector('.st-logo canvas')
 await page.waitForTimeout(3500)
@@ -267,9 +269,9 @@ const feature = await page.evaluate(
     i.src = drawn
     await i.decode()
     g.imageSmoothingQuality = 'high'
-    g.drawImage(i, 0, 0, 1024, 500)
+    g.drawImage(i, 0, i.height * 0.012, i.width, i.height * 0.976, 0, 0, 1024, 500)
     // 식탁 위, 창 높이의 한가운데에 둔다.
-    g.drawImage(logo, 48, 186 - h / 2, w, h)
+    g.drawImage(logo, 48, 210 - h / 2, w, h)
     return c.toDataURL('image/jpeg', 0.94).split(',')[1]
   },
   'data:image/webp;base64,' + readFileSync(join(home, 'store/art/feature.webp')).toString('base64'),

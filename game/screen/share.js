@@ -160,9 +160,9 @@ const share = (() => {
     for (let y = 26; y < H; y += 34) for (let x = 26 + ((y / 34) % 2) * 17; x < W; x += 34) g.fillRect(x, y, 4, 4)
     k.box(0, H - 78, W, 78, '#23243f')
     k.box(0, H - 84, W, 6, '#ffce72')
-    k.write('학부모 1회차', 48, H - 56, { size: 32, bold: true, color: '#ffe3ad' })
+    k.write('자식농사 1회차', 48, H - 56, { size: 32, bold: true, color: '#ffe3ad' })
     // 앱에서 보낸 그림을 받은 사람이 무엇인지 알고 찾아볼 수 있게 한다.
-    k.write(address() || '휴대폰 게임. 스토어에서 ‘학부모 1회차’', W - 48, H - 53, { size: 26, color: '#dfcfee', align: 'right', width: 640, most: 1 })
+    k.write(address() || '휴대폰 게임. 스토어에서 ‘자식농사 1회차’', W - 48, H - 53, { size: 26, color: '#dfcfee', align: 'right', width: 640, most: 1 })
   }
   const pill = (g, k, text, x, y) => {
     k.font(28, true)
@@ -335,7 +335,7 @@ const share = (() => {
       if (!file) return
       if (!canSend()) return keep()
       try {
-        await navigator.share({ files: [file], title: '학부모 1회차', text: `${name}. 휴대폰 게임 ‘학부모 1회차’에서` })
+        await navigator.share({ files: [file], title: '자식농사 1회차', text: `${name}. 휴대폰 게임 ‘자식농사 1회차’에서` })
       } catch (error) {
         // 보내기 창을 그냥 닫은 것은 잘못이 아니다.
         if (error?.name !== 'AbortError') keep()
@@ -350,7 +350,7 @@ const share = (() => {
         c = await draw(at)
         const blob = await new Promise((done) => c.toBlob(done, 'image/png'))
         if (!box()) return
-        file = new File([blob], `학부모1회차-${name.replace(/[^가-힣0-9A-Za-z]/g, '')}.png`, { type: 'image/png' })
+        file = new File([blob], `자식농사1회차-${name.replace(/[^가-힣0-9A-Za-z]/g, '')}.png`, { type: 'image/png' })
         if (link) URL.revokeObjectURL(link)
         link = URL.createObjectURL(file)
         const img = new Image()

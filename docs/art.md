@@ -92,3 +92,11 @@ SHEET: 3 columns x 3 rows of full-bleed 16:9 pixel-art scenes, no gaps and no bo
 - 크기를 바꿀 때는 점을 그대로 늘리거나 줄이는 방식(nearest neighbour)만 쓴다. 흐리게 늘리면 도트가 뭉개진다.
 - 한 번에 여덟 칸이나 아홉 칸이 잘 안 나오면 한 줄이나 한 칸씩 뽑아 정해진 크기의 판에 붙여도 된다. 그때는 칸끼리 점의 크기, 선의 굵기, 얼굴 크기를 맞춘다.
 - `house2` 와 `outside`, `noodles` 는 게임이 사람을 왼쪽 아래와 오른쪽 아래에 세운다. 그 두 자리에는 중요한 물건을 두지 않는다.
+
+## 2026-12-25 이름을 ‘자식농사 1회차’로 바꾸며 새로 만든 것
+
+코덱스의 그림 도구로 만들고, 바탕을 지우고 자리를 맞춘 것은 손으로 정했다. 참고 그림은 게임의 `momdad4.webp` 첫 칸과 그 전의 `feature.webp` 다.
+
+- `store/art/icon-front.webp`: 싹이 난 책가방을 안고 걱정하는 엄마. 화분을 든 안은 식물 앱으로, 삿갓을 쓴 안은 농장 게임으로 보여서 버렸다. 바탕은 `tools/icons.mjs` 가 깐다.
+- `store/art/feature.webp`: 베란다에서 저마다 다르게 자란 화분 셋을 돌보는 부모. 왼쪽은 로고 자리다.
+- 첫 화면의 로고 네 글자와 싹은 그림 파일이 아니라 `game/screen/start.js` 가 점으로 그린다.

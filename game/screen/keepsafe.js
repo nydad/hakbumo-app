@@ -223,8 +223,8 @@ const keepsafe = (() => {
       } catch {}
     const who = z ? `${tell(z, '{아이}네')} ${stamp(z)}` : '졸업 앨범'
     return {
-      name: `학부모1회차-${z ? `${z.name}-${stamp(z).replace(' ', '-')}` : '앨범'}.txt`,
-      text: `학부모 1회차 저장: ${who} (${now.getFullYear()}년 ${dateText(now)}에 꺼냄)\n${mark}${kind}.${toText(body)}.${checksum(body)}\n`,
+      name: `자식농사1회차-${z ? `${z.name}-${stamp(z).replace(' ', '-')}` : '앨범'}.txt`,
+      text: `자식농사 1회차 저장: ${who} (${now.getFullYear()}년 ${dateText(now)}에 꺼냄)\n${mark}${kind}.${toText(body)}.${checksum(body)}\n`,
     }
   }
 
@@ -261,7 +261,7 @@ const keepsafe = (() => {
       data.game = 'hakbumo'
       data.all = Object.fromEntries(Object.entries(data.all).map(([k, v]) => [k.replace(/^kipsi-(.+?)(-\d)?$/, 'hakbumo-$1'), v]))
     }
-    if (data?.game !== 'hakbumo' || !isRow(data.all)) throw refuse('이 게임에서 꺼낸 저장이 아니에요. ‘학부모 1회차 저장’으로 시작하는 파일이나 글자를 넣어 주세요.')
+    if (data?.game !== 'hakbumo' || !isRow(data.all)) throw refuse('이 게임에서 꺼낸 저장이 아니에요. ‘자식농사 1회차 저장’으로 시작하는 파일이나 글자를 넣어 주세요.')
     if (data.form !== 1) throw refuse('게임이 새로 바뀐 뒤에 꺼낸 저장이에요. 이 화면을 새로 고친 다음 다시 넣어 주세요.')
     return { made: Number.isFinite(data.made) ? new Date(data.made) : null, ...sift(data.all) }
   }

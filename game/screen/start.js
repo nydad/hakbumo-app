@@ -122,7 +122,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
 
   // ── 로고 ──────────────────────────────────────────────
   // 조각마다 한 번만 그려 두고 겹친다. 그래야 글자를 하나씩 떨어뜨려도 휴대폰이 버벅이지 않는다.
-  const LW = 260,
+  const LW = 270,
     LH = 168
   const plot =
     (g, x, y) =>
@@ -169,50 +169,60 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     return c
   }
   const RIM = 6
-  // 학의 ㅎ은 학사모를 쓴 머리다. 모의 가로획은 연필이다.
+  // 네 글자가 나란히 선다. 자는 학사모를 쓰고, 사의 기둥 위에는 싹이 난다.
+  const legs = (g, x, top, wide, foot) => {
+    const mid = x + wide / 2
+    shape(g, rows(`${mid - 5},${top} ${mid + 6},${top} ${mid + 5},${top + (foot - top) * 0.45} ${x + 12},${foot} ${x + 1},${foot - 4} ${mid - 6},${top + (foot - top) * 0.45}`), 4)
+    shape(g, rows(`${mid - 2},${top + (foot - top) * 0.36} ${mid + 6},${top + (foot - top) * 0.3} ${x + wide - 1},${foot - 4} ${x + wide - 12},${foot}`), 4)
+  }
   const strokes = {
-    학: [
+    자: [
+      62,
       78,
-      78,
-      '4,13,3,4 57,4,3,14 57,21,3,3 14,57,14,3',
+      '3,9,10,3 44,4,3,14 44,21,3,3',
       (g) => {
+        slab(g, 0, 6, 38, 13, 4)
+        legs(g, 0, 16, 38, 64)
+        slab(g, 41, 0, 14, 78)
+        slab(g, 50, 28, 12, 14, 4)
+      },
+    ],
+    식: [
+      56,
+      78,
+      '45,4,3,12 12,54,14,3',
+      (g) => {
+        legs(g, 0, 1, 38, 45)
+        slab(g, 42, 0, 14, 45)
+        slab(g, 7, 50, 49, 13)
+        slab(g, 42, 50, 14, 28)
+      },
+    ],
+    농: [
+      60,
+      78,
+      '11,3,3,9 5,39,14,3',
+      (g) => {
+        slab(g, 8, 0, 13, 24)
+        slab(g, 8, 13, 44, 12, 4)
+        slab(g, 24, 23, 12, 14, 3)
+        slab(g, 0, 34, 60, 12)
         g.beginPath()
-        g.ellipse(24, 37, 19, 14, 0, 0, 7)
+        g.ellipse(30, 64, 22, 14, 0, 0, 7)
         g.closePath()
-        g.moveTo(31, 37)
-        g.ellipse(24, 37, 7, 4.5, 0, 0, 7)
+        g.moveTo(39, 64)
+        g.ellipse(30, 64, 9, 4.5, 0, 0, 7)
         g.fill('evenodd')
-        slab(g, 16, 2, 16, 12)
-        slab(g, 0, 10, 48, 11, 4)
-        slab(g, 52, 0, 17, 50)
-        slab(g, 60, 17, 18, 14, 4)
-        slab(g, 8, 53, 61, 15)
-        slab(g, 52, 53, 17, 25)
       },
     ],
-    부: [
-      74,
+    사: [
+      62,
       78,
-      '12,4,3,14 12,21,3,3 5,51,14,3',
+      '44,4,3,14 44,21,3,3',
       (g) => {
-        slab(g, 8, 0, 17, 43)
-        slab(g, 49, 0, 17, 43)
-        slab(g, 12, 11, 50, 8, 1)
-        slab(g, 12, 28, 50, 15, 4)
-        slab(g, 0, 47, 74, 15)
-        slab(g, 28, 50, 18, 28)
-      },
-    ],
-    모: [
-      74,
-      78,
-      '13,4,14,3 13,10,3,6',
-      (g) => {
-        g.beginPath()
-        g.roundRect(8, 0, 58, 42, 5)
-        g.roundRect(25, 14, 24, 13, 1)
-        g.fill('evenodd')
-        slab(g, 28, 38, 18, 24)
+        legs(g, 0, 4, 40, 64)
+        slab(g, 41, 0, 14, 78)
+        slab(g, 50, 28, 12, 14, 4)
       },
     ],
   }
@@ -286,24 +296,20 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     b('#d9702a', '6.4,28 7.6,28 7.6,32 6.4,32')
     return rim(c)
   }
-  // K와 입 사이의 줄표는 연필이다.
-  function drawPencil() {
-    const c = make(88, 26),
-      p = plot(c.getContext('2d'), 4, 4)
-    // 지우개, 쇠 띠, 몸통
-    for (const [col, ...at] of rows(
-      '#e8718b,0,1,9,16 #f79bb0,0,1,9,6 #ffd0da,2,2,4,2 #b9c1d6,9,0,7,18 #eef2fa,9,0,7,5 #8a93ad,11,0,1,18 #8a93ad,14,0,1,18 ' +
-        '#ffcf43,16,0,48,18 #fff0a0,16,0,48,5 #f0a52e,16,11,48,7 #d98624,16,15,48,3 #ffe38a,16,5,48,1',
-    ))
-      p(col, ...at)
-    ;[18, 18, 16, 14, 12, 12, 10, 8, 8, 6, 4, 4, 2].forEach((h, i) => {
-      const dark = Math.max(1, Math.round(h / 4))
-      p('#ffe3bd', 64 + i, 9 - h / 2, 1, h)
-      p('#e9bd8c', 64 + i, 9 + h / 2 - dark, 1, dark)
-    })
-    p('#ffcf43', 64, 4, 1, 3)
-    p('#ffcf43', 64, 11, 2, 4)
-    ;[8, 6, 4, 4, 2].forEach((h, i) => p('#3a2b48', 72 + i, 9 - h / 2, 1, h))
+  // 사 위에 돋는 싹. 농사가 이제 시작이라는 뜻이다.
+  function drawSprout() {
+    const c = make(40, 30),
+      b = (col, x, y, a, r, spin) =>
+        blob(c, col, (g) => {
+          g.beginPath()
+          g.ellipse(x, y, a, r, spin, 0, 7)
+          g.fill()
+        })
+    blob(c, '#3f8a45', (g) => slab(g, 18, 12, 4, 17, 1))
+    b('#4f9d4f', 11, 12, 8.5, 5, 0.5)
+    b('#7cc763', 11.5, 10.5, 6.5, 3, 0.5)
+    b('#4f9d4f', 29, 9, 8.5, 5, -0.5)
+    b('#8fd672', 28.5, 7.6, 6.5, 3, -0.5)
     return rim(c)
   }
   function drawBlossom() {
@@ -381,8 +387,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   let pieces = null
   // 떨어지는 때와 자리. 뒤에 적은 것이 앞에 놓인다.
-  const landing = { 학: [2, 21, 0], 부: [86, 21, 120], 모: [166, 21, 240] }
-  // 글자가 쿵쿵 떨어지고, 연필이 날아와 꽂히고, 표지판이 매달려 흔들리고, 누가 던진 학사모가 ㅎ 에 걸린다.
+  const landing = { 자: [1, 21, 0], 식: [68, 21, 110], 농: [129, 21, 220], 사: [195, 21, 330] }
+  // 글자가 쿵쿵 떨어지고, 싹이 돋고, 표지판이 매달려 흔들리고, 누가 던진 학사모가 자 에 걸린다.
   function drawLogo(c, t, shine) {
     const g = c.getContext('2d'),
       k = c.width / LW,
@@ -401,11 +407,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     }
     const swing = span(620, 1500)
     if (t > 620)
-      put(pieces.sign, 23, 109 - (1 - span(620, 160)) * 30, {
+      put(pieces.sign, 28, 109 - (1 - span(620, 160)) * 30, {
         spin: Math.sin(swing * 15) * 0.07 * (1 - swing) ** 2,
         ay: 0,
       })
-    const stab = span(500, 170)
+    const grow = span(760, 420)
 
     // 모자가 얹히는 순간 K 가 한 번 눌린다.
     const capAt = 1330,
@@ -414,7 +420,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       const [x, y, from] = landing[name],
         fall = span(from, 260)
       if (!fall) continue
-      const squash = Math.sin(span(from + 260, 200) * Math.PI) * 0.13 + (name === '학' ? bump : 0),
+      const squash = Math.sin(span(from + 260, 200) * Math.PI) * 0.13 + (name === '자' ? bump : 0),
         pose = { wide: 1 + squash * 0.6, tall: 1 - squash }
       const drop = (1 - fall ** 2) * -130
       put(pieces[name][0], x, y + drop, pose)
@@ -429,11 +435,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       shape(s, rows(`${at},0 ${at + 13},0 ${at - 39},100 ${at - 52},100`))
       put(m, x, y + drop, pose)
     }
-    if (stab) put(pieces.pencil, 168 + (1 - stab) ** 2 * 190, 74)
+    if (grow) {
+      const tall = grow + Math.sin(grow * Math.PI) * 0.3
+      put(pieces.sprout, 229, -2, { wide: Math.min(1, 0.4 + grow * 0.6), tall })
+    }
     const bloom = span(430, 260)
     if (bloom) {
       const size = bloom + Math.sin(bloom * Math.PI) * 0.35
-      put(pieces.blossom, 77, 84, { wide: size, tall: size, ay: 0.5, spin: (1 - bloom) * -2 })
+      put(pieces.blossom, 118, 86, { wide: size, tall: size, ay: 0.5, spin: (1 - bloom) * -2 })
     }
     const fly = span(capAt - 480, 480)
     if (fly)
@@ -444,12 +453,12 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function playLogo(c, intro, far, round) {
     if (!pieces) {
-      pieces = { cap: drawCap(), pencil: drawPencil(), blossom: drawBlossom() }
+      pieces = { cap: drawCap(), sprout: drawSprout(), blossom: drawBlossom() }
       for (const name in strokes) pieces[name] = letter(name)
     }
     pieces.sign = drawSign(far, round)
     const done = 2300,
-      thud = (i) => later([260, 380, 500, 1330][i], () => noise(i < 3 ? 'knock' : 'good'))
+      thud = (i) => later([260, 370, 480, 590, 1330][i], () => noise(i < 4 ? 'knock' : 'good'))
     let born = performance.now() - (intro && !still() ? 0 : done),
       stale = true
     const redraw = () => {
@@ -469,7 +478,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     c.parentNode.addEventListener('click', () => {
       if (performance.now() - born < done) return
       born = performance.now()
-      ;[0, 1, 2, 3].forEach(thud)
+      ;[0, 1, 2, 3, 4].forEach(thud)
     })
     every((now) => {
       const t = Math.max(0, now - born),
@@ -939,7 +948,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   // 걸리는 시간. 한 사람이 1초에 열 자를 읽는 것으로 어림했다.
   // 사람 속도로 셈한 값: 초등과 중학교 25~31분, 고등학교 41~50분, 처음부터 끝까지 네 시간 반(docs/release/플레이시간.md).
-  const gradeTime = '30분 안팎',
+  const gradeTime = '30분, 고등학교는 45분쯤',
     shortTime = '50분쯤'
   function home(again) {
     resetView('start', !again)
@@ -997,7 +1006,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           <canvas class="st-dawn"></canvas><canvas class="st-air"></canvas>
           <ol class="st-stops">${journey.map((y) => `<li><i>${y.when}</i></li>`).join('')}</ol></div>
         <div class="st-front">
-          <h1 class="st-logo"><canvas role="img" aria-label="학부모 ${round}회차, 대학 가는 길 8년"></canvas></h1>
+          <h1 class="st-logo"><canvas role="img" aria-label="자식농사 ${round}회차, 대학 가는 길 8년"></canvas></h1>
           <div class="st-menu">${resume}<div class="st-two">${btn(
             `<span><b>처음부터<span> 시작하기</span></b><small>${
               worth(old) > 1
@@ -1018,7 +1027,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           <p class="st-free">${
             // 이어하기가 있으면 단추가 좁아 고3 한 해의 시간이 안 들어간다. 여기에 적는다.
             resume
-              ? `한 학년에 ${gradeTime}${shortOpen ? `, 고3 한 해만 하면 ${shortTime}` : ''} 걸려요. ${shortOpen ? '' : '언제 꺼도 이어서 해요.'}`
+              ? `한 학년에 ${gradeTime} 걸려요.${shortOpen ? ` 고3 한 해만 하면 ${shortTime}이에요.` : ''} ${shortOpen ? '' : '언제 꺼도 이어서 해요.'}`
               : `${nativeApp.on ? '' : '설치, 로그인, 광고 없이 바로 해요. '}한 학년에 ${gradeTime}, 언제 꺼도 이어서 해요.`
           }</p></div>
         </div>
@@ -2951,7 +2960,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       const end = document.createElement('div')
       end.className = 'st-last'
       end.innerHTML =
-        `<div><small>초5 3월 2일${s.flags.veteran ? ', 경력직 학부모' : s.elder ? `, 학부모 ${roundOf(s)}회차` : ''}</small>` +
+        `<div><small>초5 3월 2일${s.flags.veteran ? ', 경력직 학부모' : s.elder ? `, 자식농사 ${roundOf(s)}회차` : ''}</small>` +
         '<h1>이제 5학년.<br />졸업까지 8년 남았다.</h1></div>' +
         '<button type="button" class="st-go st-next"><b>초5 봄 시작하기</b></button>'
       el.append(end)

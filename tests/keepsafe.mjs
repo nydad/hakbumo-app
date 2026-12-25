@@ -76,11 +76,11 @@ async function saving() {
   await shoot(page, '꺼내기')
   await tap(page, /^글자로 복사하기/)
   const text = await page.evaluate(() => navigator.clipboard.readText())
-  check('복사한 글자에 사람이 읽을 첫 줄이 있다', /^학부모 1회차 저장: 하린이네 초6 7월 \(\d+년 \d+월 \d+일에 꺼냄\)\r?\nHAKBUMO1z\./.test(text), text.slice(0, 80))
+  check('복사한 글자에 사람이 읽을 첫 줄이 있다', /^자식농사 1회차 저장: 하린이네 초6 7월 \(\d+년 \d+월 \d+일에 꺼냄\)\r?\nHAKBUMO1z\./.test(text), text.slice(0, 80))
   await shoot(page, '복사했다')
   // 크로미움은 파일 보내기 창이 없어 내려받는다.
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, /^파일로 꺼내기/).click()])
-  check('파일 이름으로 누구인지 안다', file.suggestedFilename() === '학부모1회차-하린-초6-7월.txt', file.suggestedFilename())
+  check('파일 이름으로 누구인지 안다', file.suggestedFilename() === '자식농사1회차-하린-초6-7월.txt', file.suggestedFilename())
   const mine = had['hakbumo-diaries'],
     saved = readFileSync(await file.path(), 'utf8')
   check(

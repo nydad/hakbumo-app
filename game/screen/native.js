@@ -210,8 +210,8 @@ html.app :is(input, textarea) { -webkit-user-select: text; user-select: text }`
       r.onerror = () => fail(r.error)
       r.readAsDataURL(file)
     })
-  const clean = (name) => (name || '학부모1회차').replace(/[\\/:*?"<>|#%\s]+/g, '-')
-  async function share({ files = [], title = '학부모 1회차', text, url } = {}) {
+  const clean = (name) => (name || '자식농사1회차').replace(/[\\/:*?"<>|#%\s]+/g, '-')
+  async function share({ files = [], title = '자식농사 1회차', text, url } = {}) {
     const uris = []
     for (const file of files) {
       const put = await Filesystem.writeFile({ path: 'share/' + clean(file.name), data: await base64(file), directory: 'CACHE', recursive: true })
@@ -234,7 +234,7 @@ html.app :is(input, textarea) { -webkit-user-select: text; user-select: text }`
     if (Gallery)
       try {
         await Gallery.save({ name: clean(file.name), type: file.type || 'image/png', data: await base64(file) })
-        return '사진첩의 ‘학부모 1회차’ 앨범에 저장했어요.'
+        return '사진첩의 ‘자식농사 1회차’ 앨범에 저장했어요.'
       } catch (e) {
         console.warn('사진첩에 바로 넣지 못했다', e)
       }

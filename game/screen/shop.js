@@ -253,7 +253,7 @@ const shop = (() => {
       build = document.querySelector('meta[name="app-build"]')?.content
     modal(
       '앱 정보',
-      `<div class="shop"><p>학부모 1회차 ${gameVersion}${build ? ` (${build})` : ''}</p>` +
+      `<div class="shop"><p>자식농사 1회차 ${gameVersion}${build ? ` (${build})` : ''}</p>` +
         (lines.length ? `<dl class="shop-who">${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '') +
         `<h3>환불</h3><p>환불은 ${store}에서 신청해요. ${link(
           apple ? 'https://reportaproblem.apple.com' : 'https://play.google.com/store/account/orderhistory',

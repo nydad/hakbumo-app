@@ -101,8 +101,8 @@
 우리 게임에서 할 일(추천):
 
 1. 대상 나이는 **‘만 18세 이상’ 하나만** 고른다. 같은 화면에 있는 ‘미성년자 막기’ 칸은 비워 둔다. 켜면 18세 미만은 검색도 설치도 못 한다 [G4·12/24](https://support.google.com/googleplay/android-developer/answer/9867159). 이 게임에 그렇게까지 막을 내용은 없다.
-2. **아이콘은 새로 그렸다**(`store/icon-512.png`). 고지서를 보며 턱을 괸 엄마 그림이다. 구글은 네모 가득 채운 그림을 달라고 하고 모서리는 구글이 깎아서, 테두리와 둥근 모서리는 뺐다 [G33·12/24](https://developer.android.com/distribute/google-play/resources/icon-design-specifications).
-3. 가로 그림도 만들었다(`store/feature.jpg`). 부모 둘이 밤에 식탁에 앉은 그림이고, 왼쪽에 게임 이름이 있다.
+2. **아이콘은 새로 그렸다**(`store/icon-512.png`). 싹이 난 책가방을 안은 엄마 그림이다. 구글은 네모 가득 채운 그림을 달라고 하고 모서리는 구글이 깎아서, 테두리와 둥근 모서리는 뺐다 [G33·12/24](https://developer.android.com/distribute/google-play/resources/icon-design-specifications).
+3. 가로 그림도 만들었다(`store/feature.jpg`). 부모 둘이 베란다에서 저마다 다르게 자란 화분 셋을 돌보는 그림이고, 왼쪽에 게임 이름이 있다.
 4. 화면 그림 첫 세 장은 돈, 부부, 원서처럼 부모가 고민하는 장면으로 고른다.
 5. 짧은 설명 첫 낱말을 ‘학부모’로 시작한다. ‘아이와 함께’, ‘어린이’, ‘교육용’은 쓰지 않는다. 분류는 ‘게임, 시뮬레이션’으로 한다.
 
@@ -197,7 +197,7 @@ IARC는 여러 나라 등급 기관이 함께 쓰는 설문이다. Play Console 
 
 | 올릴 것 | 규격 | 출처 |
 |---|---|---|
-| 앱 이름 | 30자까지. ‘학부모 1회차 · 대학 가는 길 8년’이 들어간다(띄어쓰기까지 20자) | [G19·12/24](https://support.google.com/googleplay/android-developer/answer/9859152) |
+| 앱 이름 | 30자까지. ‘자식농사 1회차 · 대학 가는 길 8년’이 들어간다(띄어쓰기까지 20자) | [G19·12/24](https://support.google.com/googleplay/android-developer/answer/9859152) |
 | 짧은 설명 | 80자까지 | [G19·12/24](https://support.google.com/googleplay/android-developer/answer/9859152) |
 | 자세한 설명 | 4,000자까지 | [G19·12/24](https://support.google.com/googleplay/android-developer/answer/9859152) |
 | 아이콘 | 512×512, 32비트 PNG, 1,024KB까지. 네모로 꽉 채우고 둥근 모서리와 그림자를 넣지 않는다 | [G49·12/24](https://support.google.com/googleplay/android-developer/answer/9866151) [G33·12/24](https://developer.android.com/distribute/google-play/resources/icon-design-specifications) |

@@ -28,7 +28,7 @@ const page = `<!doctype html>
     <link rel="stylesheet" href="two.css" />
   </head>
   <body>
-    <main id="book"><header><b>학부모 1회차</b></header><section id="paper" tabindex="-1"></section></main>
+    <main id="book"><header><b>자식농사 1회차</b></header><section id="paper" tabindex="-1"></section></main>
     <script src="words.js"></script>
     <script src="artlist.js"></script>
     <script src="art.js"></script>

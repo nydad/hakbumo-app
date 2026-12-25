@@ -1,4 +1,4 @@
-// 홈 화면과 앱의 아이콘을 만든다. 고지서를 보며 턱을 괸 엄마(store/art/icon-front.webp, 게임의 momdad4.webp 첫 칸) 뒤에 노란 빛을 도트로 깐다.
+// 홈 화면과 앱의 아이콘을 만든다. 싹이 난 책가방을 안고 걱정하는 엄마(store/art/icon-front.webp) 뒤에 노란 빛을 도트로 깐다.
 // 아이 얼굴만 크게 두면 구글이 어린이용 앱으로 볼 수 있어서 어른을 세웠다.
 //   node tools/icons.mjs [저장할 폴더=game/icons]
 //     icon-48.png, icon-192.png, icon-512.png  모서리를 둥글린 판. 48 은 브라우저 탭에 쓴다

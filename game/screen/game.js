@@ -734,7 +734,7 @@ function tellMaker() {
     mail = typeof shop !== 'undefined' && shopPlan.seller.mail,
     name = s?.name,
     faults = (read(faultKey, []) || []).map((f) => `- ${f.at} (${f.version})\n${f.text}`).join('\n'),
-    text = `[학부모 1회차 의견]\n\n어떤 점이 이상했나요? 좋았던 점도 적어 주세요.\n\n\n---\n게임 ${gameVersion}${build ? ` (${build})` : ''}\n하던 곳: ${whereNow()}\n휴대폰: ${navigator.userAgent}, ${innerWidth}x${innerHeight}${faults ? '\n최근 오류\n' + faults : ''}`,
+    text = `[자식농사 1회차 의견]\n\n어떤 점이 이상했나요? 좋았던 점도 적어 주세요.\n\n\n---\n게임 ${gameVersion}${build ? ` (${build})` : ''}\n하던 곳: ${whereNow()}\n휴대폰: ${navigator.userAgent}, ${innerWidth}x${innerHeight}${faults ? '\n최근 오류\n' + faults : ''}`,
     safe = name ? text.replaceAll(name, '아이') : text
   modal(
     '의견 보내기',
@@ -742,9 +742,9 @@ function tellMaker() {
       '<textarea class="mn-tell" rows="9" aria-label="보낼 글"></textarea><p class="small mn-sent" role="status"></p>' +
       btn(mail ? '메일로 보내기' : '보내기', async () => {
         const body = $('inside').querySelector('.mn-tell').value
-        if (mail) return void (location.href = `mailto:${mail}?subject=${encodeURIComponent('학부모 1회차 의견')}&body=${encodeURIComponent(body)}`)
+        if (mail) return void (location.href = `mailto:${mail}?subject=${encodeURIComponent('자식농사 1회차 의견')}&body=${encodeURIComponent(body)}`)
         try {
-          await navigator.share({ title: '학부모 1회차 의견', text: body })
+          await navigator.share({ title: '자식농사 1회차 의견', text: body })
         } catch (e) {
           if (e?.name !== 'AbortError') copyTell(body)
         }
