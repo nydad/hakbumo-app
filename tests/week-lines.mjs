@@ -24,8 +24,7 @@ try {
       s = startFamily({ name: '하람', girl: 1, mom: 1 }, 20260302)
       s.board = planBoard(s, 'balance')
       view = 'game'
-      flow.tap = true
-      flowView()
+        flowView()
       flowClear()
       const a = { text: '지난달 소식', week: '4월 넷째 주', with: false },
         b = { text: '새달 소식', week: '5월 첫째 주', with: true },

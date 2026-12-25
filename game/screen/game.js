@@ -462,15 +462,9 @@ function setPace(n) {
 function menuView(at) {
   const lent = !!handed(),
     flows = passes(),
-    now = turnNow()
-  // 자동 플레이가 대신 눌러 주는 동안에는 ‘눌러서’를 고를 일이 없다.
+    now = flow.speed
   const speeds = turnNames.map((name, n) =>
-    n || !autoOn()
-      ? btn(n ? name : '눌러서 넘기기', () => setPace(n), n === now ? 'on' : '').replace(
-          '>',
-          ` data-turn="${n}" role="radio" aria-checked="${n === now}">`,
-        )
-      : '',
+    btn(name, () => setPace(n), n === now ? 'on' : '').replace('>', ` data-turn="${n}" role="radio" aria-checked="${n === now}">`),
   )
   const pass = btn(
     `<span><b>작은 일은 저절로 지나가기</b><small>${
@@ -523,11 +517,11 @@ function menuView(at) {
       : ''
   modal(
     '메뉴',
-    `<div class="mn"><p id="mn-pace">글 넘기기</p><div class="mn-pace" role="radiogroup" aria-labelledby="mn-pace">${speeds.join(
+    `<div class="mn"><p id="mn-pace">${autoOn() ? '저절로 넘어가는 빠르기' : '날짜가 지나가는 빠르기'}</p><div class="mn-pace" role="radiogroup" aria-labelledby="mn-pace">${speeds.join(
       '',
     )}</div><p class="mn-tip">${
-      now ? '이 빠르기로 저절로 넘어가요.' : '다 읽고 글이나 그림을 누르면 다음으로 넘어가요.'
-    }${now && !autoOn() ? ' 고른 뒤의 결과는 ‘확인’을 눌러야 넘어가요.' : ''}</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${appInfo.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
+      autoOn() ? '이 빠르기로 글도 저절로 넘어가요.' : '별일 없는 날에만 이 빠르기로 지나가요. 읽을 글이 나오면 늘 멈춰서, 다 읽고 누를 때까지 기다려요.'
+    }</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${appInfo.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
       gameVersion ? ' 지금 하는 게임은 ' + gameVersion + ' 버전이에요.' : ''
     }</p></div>`,
   )

@@ -4,7 +4,6 @@ const flow = {
   playing: true, // 부모가 일부러 멈추지 않았나
   speed: 1,
   held: false,
-  tap: true, // 눌러서 넘기나. 자동 플레이를 켠 동안에는 tapOn() 이 거짓이다
   scene: null, // 이어 나오는 중인 장면. 누르면 남은 줄이 한꺼번에 나온다
   gate: null, // 누를 때까지 기다리는 자리 { fn, base, ready, hold }
   grip: false, // 자동으로 볼 때 결과를 읽느라 화면을 짚고 있나
@@ -57,8 +56,10 @@ function flowArm(job) {
     job.fn()
   }, job.left)
 }
-const tapOn = () => flow.tap && !autoOn()
-// 읽고 넘어가는 자리. 눌러서 넘길 때는 누를 때까지 서 있고, 저절로 넘길 때는 ms 만큼 기다린다.
+// 읽을 것이 있으면 어떤 빠르기에서도 누를 때까지 서 있는다. 드라마처럼 읽어 가는 게임이라 빠르기는 별일 없는 날짜가 지나는 데만 듣는다.
+// 대신 눌러 주는 자동 플레이에서만 글도 저절로 넘어간다.
+const tapOn = () => !autoOn()
+// 읽고 넘어가는 자리. 누를 때까지 서 있고, 자동 플레이일 때만 ms 만큼 기다렸다가 넘어간다.
 // ready 는 글이나 종이가 다 나오는 데 걸리는 시간, hold 는 그 전에 눌러 재촉한 뒤에도 꼭 보여 주는 시간이다.
 function flowPause(ms, fn, { ready = 600, hold = 0 } = {}) {
   const base = ms / pace()
@@ -141,6 +142,8 @@ function flowSync() {
 }
 
 // 눌러서 넘길 때는 읽는 시간을 재지 않으므로 도장과 알림만 ‘보통’으로 움직인다.
+// 별일 없는 날짜가 달력으로 넘어가는 빠르기
+const datePace = () => [1.8, 1, 0.5, 0.25][flow.speed]
 const pace = () => (tapOn() ? 1 : [2.3, 1, 0.45, 0.2][flow.speed]) * autoHurry(0.36)
 // 저절로 넘길 때 글을 읽을 시간. ‘보통’은 소리 내지 않고 편히 읽는 빠르기(한 글자에 0.13초쯤)에 맞춘다. 글이 없는 주의 빠르기는 pace 를 따른다.
 const dwell = () => (tapOn() ? 1 : [2.6, 1.65, 0.9, 0.32][flow.speed]) * autoHurry(0.36)
@@ -169,23 +172,17 @@ function autoLine(l) {
   if (heavyActs.includes(l.act) || tailActs.includes(l.act)) return smallRoom(young ? 4 : 2)
   return smallRoom(young ? 5 : 4)
 }
-// 넘기는 방법 다섯. 0은 눌러서 넘기는 것이고, 1부터는 저절로 넘어가는 빠르기다.
-const turnNames = ['눌러서', '천천히', '보통', '빠르게', '아주 빠르게']
-const turnNow = () => (tapOn() ? 0 : flow.speed + 1)
+const turnNames = ['천천히', '보통', '빠르게', '아주 빠르게']
 function setTurn(n) {
   const was = pace()
-  // ‘눌러서’로 돌아오면 빠르기도 처음 값으로 둔다. 한 바퀴 돌려 본 사람의 자동 플레이가 아주 빠르게로 켜지지 않게 한다.
-  flow.speed = n ? n - 1 : 1
-  put('hakbumo-speed', flow.speed)
-  if (!autoOn()) {
-    flow.tap = !n
-    put('hakbumo-tap', flow.tap)
-    if (flow.tap) flow.playing = true
-  }
+  flow.speed = n
+  put('hakbumo-speed', n)
   flowTurn(was)
 }
-// 넘기는 방법이 바뀌면(자동 플레이를 켜고 끌 때도) 지금 읽던 자리도 새 방법을 따른다.
+// 빠르기를 바꾸거나 자동 플레이를 켜고 끄면 지금 읽던 자리도 새 방법을 따른다.
 function flowTurn(was = pace()) {
+  // 멈춤은 자동 플레이에만 있다. 멈춘 채로 자동을 끄면 눌러도 안 넘어가므로 푼다.
+  if (tapOn()) flow.playing = true
   const by = pace() / was,
     page = flow.jobs.find((j) => j.page)
   if (by !== 1)
@@ -197,7 +194,7 @@ function flowTurn(was = pace()) {
         flowArm(j)
       }
     }
-  const still = page && (view === 'flow' ? tapOn() : !autoOn())
+  const still = page && tapOn()
   if (still) {
     clearTimeout(page.id)
     flow.jobs = flow.jobs.filter((j) => j !== page)
@@ -404,9 +401,9 @@ function quietLine(label = stamp(s) + ' ' + weekNames[s.week]) {
 function glide(trail, then) {
   // 일곱 번 넘게 넘기면 눈이 못 따라간다. 처음과 끝은 꼭 보인다.
   const list = trail.length < 8 ? trail : [0, 1, 2, 3, 4, 5, 6].map((n) => trail[Math.round((n * (trail.length - 1)) / 6)]),
-    gap = calm() ? 60 : Math.min(240, 700 / list.length),
+    gap = calm() ? 60 : Math.min(240, 700 / list.length) * datePace(),
     // 마지막 날짜는 읽고 나서 넘어간다.
-    rest = calm() ? 60 : 450
+    rest = calm() ? 60 : Math.max(200, 450 * datePace())
   let at = 0
   const turn = () => {
     quietLine(list[at])
@@ -612,9 +609,8 @@ const quoted = (text) =>
 function flowButtons() {
   const can = nudgeList(s).length > 0,
     tap = tapOn(),
-    turn = turnNow(),
-    names = turnNames.map((name) => `‘${name}’`),
-    next = autoOn() ? (turn % 4) + 1 : (turn + 1) % 5,
+    turn = flow.speed,
+    next = (turn + 1) % 4,
     // 단추를 새로 그려도 키보드로 고른 자리는 그대로 둔다.
     at = [...$('under').querySelectorAll('.fl-bar button')].indexOf(document.activeElement)
   $('book').classList.toggle('by-tap', tap)
@@ -632,15 +628,14 @@ function flowButtons() {
         )) +
     // 지금 얼마나 빠른지를 불 켜진 화살표 수로 보여 준다. 이름만 적으면 누르면 그렇게 되는 단추로 읽힌다.
     btn(
-      `<i class="fl-gear" aria-hidden="true">${turnNames.slice(1).map((_, n) => `<u${n < turn ? ' class="lit"' : ''}></u>`).join('')}</i>` +
-        `<span class="fl-pace"><small>넘기기</small> <b>${turnNames[turn]}</b></span>`,
+      `<span class="fl-pace"><small>${tap ? '날짜' : '넘기기'}<i class="fl-gear" aria-hidden="true">${turnNames.map((_, n) => `<u${n <= turn ? ' class="lit"' : ''}></u>`).join('')}</i></small> <b>${turnNames[turn]}</b></span>`,
       () => {
         sfx('tick')
         setTurn(next)
       },
       'speed' + turn,
       false,
-      `${tap ? '지금은 눌러야 다음으로 넘어가요' : `지금은 ${names[turn]} 빠르기로 저절로 넘어가요`}. 누르면 ${names[next]}${particle(turnNames[next], '으로/로')} 바뀌어요`,
+      `${tap ? '별일 없는 날짜가 지나가는 빠르기예요. 글이 나오면 늘 멈춰요' : '저절로 넘어가는 빠르기예요'}. 누르면 ‘${turnNames[next]}’${particle(turnNames[next], '으로/로')} 바뀌어요`,
     ) +
     btn(icon('hand', 22) + '<span>내가<br>나서기</span>', nudgeSheet, can ? 'fl-can' : '', !can, can ? '한 달에 한 번 할 수 있어요' : '다음 달에 다시 할 수 있어요') +
     btn(icon('compass', 22) + '<span>시간표 바꾸기</span>', () => seasonSheet(), '', s.repeatMode === 3 || finished(s) || weekLocked(), weekLocked() ? '초5 여름부터 바꿀 수 있어요' : '') +
@@ -664,7 +659,7 @@ function flowView() {
   resetView('flow', false)
   flow.since = performance.now()
   navBar()
-  // 저절로 넘길 때의 빠르기를 고른 적이 없는 사람은 ‘보통’으로 시작한다. 첫 세 달을 ‘천천히’로 두었더니 처음부터 지루했다.
+  // 빠르기를 고른 적이 없는 사람은 ‘보통’으로 시작한다. 첫 세 달을 ‘천천히’로 두었더니 처음부터 지루했다.
   const kept = read('hakbumo-speed', null)
   flow.speed = [0, 1, 2, 3].includes(kept) ? kept : 1
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
@@ -871,9 +866,9 @@ function dropSlip(slip) {
   s.papers = s.papers.filter((p) => p !== slip)
   save()
 }
-// 한 줄짜리 가계부는 마지막 글 옆에 같이 띄운다. 글이 넘어가면 함께 치운다. 저절로 넘기기만 켠 사람에게는 글 다음에 따로 보여 준다.
+// 한 줄짜리 가계부는 마지막 글 옆에 같이 띄운다. 글이 넘어가면 함께 치운다.
 function pinSmall(ms) {
-  const slip = (tapOn() || autoOn()) && !$('stamp').firstElementChild && s.papers?.find((p) => p.small)
+  const slip = !$('stamp').firstElementChild && s.papers?.find((p) => p.small)
   if (slip) flowWait(ms, () => safely(() => showSlip(slip, 0)), true)
   return slip
 }
@@ -2712,7 +2707,6 @@ function nudgeSheet() {
 // 눌러서 넘길 때는 엔터, 스페이스, 오른쪽 화살표가 모두 다음으로 넘긴다. 저절로 넘길 때 스페이스는 멈춤과 계속 가기,
 // 오른쪽 화살표는 다음 줄이다. 숫자는 선택, 결과에서 엔터는 확인. game.js 가 화면을 다 갖춘 뒤에 부른다.
 function flowBoot() {
-  flow.tap = read('hakbumo-tap', true) !== false
   document.addEventListener('visibilitychange', flowSync)
   document.addEventListener('keydown', flowKeys)
   // 그림과 요일 칸, 글 칸 어디를 눌러도 된다. 그 위에 놓인 이름표나 ‘내가 할게’는 제 일을 한다.

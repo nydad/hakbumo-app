@@ -51,10 +51,8 @@ const stand = (page) =>
       id: item?.id || '',
       stamp: stamp(s),
       end: !!s.end,
-      playing: flow.playing,
       // 누르기를 기다리며 서 있나
       gate: !!flow.gate,
-      tap: tapOn(),
       line: document.querySelector('.fl-lines .now')?.textContent || '',
     }
   })
@@ -100,7 +98,7 @@ async function until(page, ready, limit) {
   }
   return false
 }
-// 흐르는 날의 단추가 제 일을 하는지. 안 누르면 서 있고 누르면 넘어가는지, 저절로 넘기기로 바꾸고 멈추면 정말 멈추는지,
+// 흐르는 날의 단추가 제 일을 하는지. 안 누르면 서 있고 누르면 넘어가는지, 아주 빠르게로 바꿔도 글에서는 서 있는지,
 // 수첩과 저녁표를 열었다 닫을 수 있는지 본다.
 // 누르려는 사이에 일이 먼저 찾아왔으면 false 를 돌려주고 다음 기회를 기다린다.
 async function controls(w, p) {
@@ -138,24 +136,15 @@ async function controls(w, p) {
     if (to.view === 'flow' && to.turn === from.turn && to.week === from.week) w.wrong('글을 눌러도 다음 주로 넘어가지 않는다')
     if (to.view !== 'flow') return false
   }
-  // 저절로 넘어가게 바꾸면 ‘다음’ 자리에 ‘멈춤’이 온다.
-  if ((await stand(page)).tap) {
-    w.at('저절로 넘기기')
-    for (let i = 0; i < 2; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
-  }
-  // 단추를 막 바꿔 그리는 참이면 한 번 더 누른다.
-  const tapped = (await p.tapOn('멈춤')) || (await page.waitForTimeout(600), await p.tapOn('멈춤')),
-    one = await stand(page)
+  // 가장 빠르게 해도 글이 있으면 누를 때까지 서 있어야 한다.
+  w.at('날짜 빠르기')
+  for (let i = 0; i < 4 && (await page.evaluate(() => flow.speed)) !== 3; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
+  await until(page, () => view !== 'flow' || !!flow.gate, 15000)
+  const one = await stand(page)
   if (one.view !== 'flow') return false
-  if (!tapped) return w.wrong('흐르는 날에 멈춤 단추가 없다') || true
-  await page.waitForTimeout(500)
-  // 그림이 늦게 떠서 단추가 밀려난 참이었을 수 있다. 사람처럼 한 번 더 누른다.
-  if ((await stand(page)).playing) await p.tapOn('멈춤')
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(3500)
   const two = await stand(page)
-  if (two.view !== 'flow') return false
-  if (two.playing) w.wrong('멈춤을 두 번 눌러도 멈추지 않는다')
-  else if (one.turn !== two.turn || one.week !== two.week || one.view !== two.view) w.wrong('멈춤을 눌렀는데 날짜가 계속 흐른다')
+  if (!two.gate || one.line !== two.line || one.turn !== two.turn || one.week !== two.week) w.wrong('아주 빠르게로 바꾸니 누르지 않았는데 글이 넘어간다')
   await w.inspect()
   await w.shoot('흐르는-날')
   for (const name of ['수첩', '시간표 바꾸기']) {
@@ -181,11 +170,8 @@ async function controls(w, p) {
     await page.waitForTimeout(100)
     if (await opened()) w.wrong(`'${name}' 이 닫히지 않는다`)
   }
-  w.at('다시 계속 가기')
-  if (!(await p.tapOn('계속 가기'))) w.wrong('멈춘 뒤에 다시 흐르게 하는 단추가 없다')
-  else if (!(await stand(page)).playing) w.wrong('계속 가기를 눌러도 다시 흐르지 않는다')
-  // 한 바퀴 돌려 처음처럼 눌러서 넘기기로 되돌리고, 남은 날은 그대로 눌러 가며 산다.
-  for (let i = 0; i < 4 && !(await stand(page)).tap; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
+  // 남은 날은 처음 빠르기로 산다.
+  for (let i = 0; i < 4 && (await page.evaluate(() => flow.speed)) !== 1; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
   return true
 }
 // 마지막 가족회의에서 누를 단추. 못 붙은 집에는 대학에 가는 단추가 없으니 남은 길로 간다.

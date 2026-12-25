@@ -13,7 +13,6 @@ async function home(width, height) {
   await page.evaluate(() => {
     s = startFamily({ name: '한결', girl: 0, mom: 0 }, 20260301)
     s.board = planBoard(s, 'balance')
-    flow.tap = true
   })
   return page
 }
@@ -40,6 +39,33 @@ async function clue(width, height) {
     assert.deepEqual(seen.after, seen.before, `${width}px, 단서가 ${order}: 누르지 않았는데 글이나 알려 주는 말이 사라졌다`)
     assert(seen.after[0], `${width}px, 단서가 ${order}: 첫 줄이 안 보인다`)
   }
+  await page.close()
+}
+// 예전에 ‘저절로 넘기기’와 ‘아주 빠르게’를 골라 둔 사람도, 글이 나오면 누를 때까지 서 있어야 한다. 누르면 넘어간다.
+async function fast(width, height) {
+  const page = await home(width, height)
+  await page.evaluate(() => {
+    localStorage.setItem('hakbumo-tap', 'false')
+    localStorage.setItem('hakbumo-speed', '3')
+    view = 'game'
+    flowView()
+    flowClear()
+    s.unsaid = null
+    window['넘어감'] = 0
+    playScene([{ text: '아이가 현관에서 신발을 벗다 말고 한참 서 있었다.' }], () => window['넘어감']++)
+  })
+  await page.waitForTimeout(5000)
+  assert.equal(await page.evaluate(() => window['넘어감']), 0, `${width}px: 아주 빠르게에서 읽기 전에 글이 넘어갔다`)
+  assert.equal(await page.evaluate(() => flow.speed), 3)
+  await page.locator('.fl-go').click()
+  await page.waitForTimeout(200)
+  assert.equal(await page.evaluate(() => window['넘어감']), 1, `${width}px: 눌러도 안 넘어간다`)
+  // 멈춘 자동 플레이를 꺼도 눌러서 넘어가야 한다.
+  await page.evaluate(() => {
+    flow.playing = false
+    flowTurn()
+  })
+  assert.equal(await page.evaluate(() => flow.playing && !flow.held), true, '멈춘 채로 서 있다')
   await page.close()
 }
 // 아이가 보낸 문자는 한마디가 길수록 오래 떠 있어야 한다.
@@ -88,7 +114,7 @@ async function tail(width, height) {
   await page.close()
 }
 try {
-  await Promise.all([clue(390, 664), clue(1280, 800), chat(), tail(1000, 657), tail(1280, 800)])
+  await Promise.all([clue(390, 664), clue(1280, 800), fast(390, 664), fast(1280, 800), chat(), tail(1000, 657), tail(1280, 800)])
   console.log('글이 읽기 전에 사라지지 않고, 꼬리가 말한 사람을 가리킨다.')
 } finally {
   await browser.close()

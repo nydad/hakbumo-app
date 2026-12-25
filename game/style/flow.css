@@ -620,8 +620,8 @@
   gap: 3px;
 }
 .fl-gear u {
-  width: 8px;
-  height: 14px;
+  width: 5px;
+  height: 9px;
   background: #6d6390;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
@@ -633,7 +633,11 @@
   justify-items: center;
   line-height: 1.15;
 }
+/* 화살표는 이름 옆에 둔다. 값과 나란히 두면 ‘아주 빠르게’가 단추 밖으로 나간다. */
 #under .fl-pace small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin: 0;
   font-size: max(11px, var(--least));
   color: #cbc2e2;
@@ -1391,11 +1395,7 @@
     display: none;
   }
   .fl-gear {
-    margin-bottom: 3px;
-  }
-  .fl-gear u {
-    width: 7px;
-    height: 12px;
+    gap: 2px;
   }
   /* 짝이 봐 준 일은 띠를 낮추고 그만큼 글 자리를 키운다 */
   .fl-pass.over {
@@ -3039,9 +3039,6 @@
 }
 
 /* 메뉴의 글 넘기기. ‘눌러서’가 한 줄을 다 쓰고, 저절로 넘어가는 빠르기 넷이 그 밑에 놓인다. */
-.mn-pace button[data-turn='0'] {
-  grid-column: 1 / -1;
-}
 .mn .mn-tip {
   margin: 8px 0 0;
   font-size: 13px;
