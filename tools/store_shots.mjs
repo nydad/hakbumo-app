@@ -254,10 +254,16 @@ for (const [name, ...v] of shots) writeFileSync(join(out, name), Buffer.from(awa
 // 가로 그림. 부모가 화분 셋을 돌보는 그림(store/art/feature.webp)을 반으로 줄이고, 비워 둔 왼쪽에 첫 화면의 로고를 놓는다.
 await page.setViewportSize({ width: 1280, height: 800 })
 // 앞에서 졸업시킨 집이 앨범에 남아 있으면 로고가 ‘2회차’로 나온다.
-await page.evaluate(() => localStorage.clear())
+await page.evaluate(async () => {
+  localStorage.clear()
+  // 앱의 저장 사본도 비운다. 안 그러면 켤 때 되살아난다.
+  await nativeApp.flush()
+})
 await page.reload()
 await page.waitForSelector('.st-logo canvas')
-await page.waitForTimeout(3500)
+// 글자가 다 내려앉은 뒤, 빛이 스치기 전에 찍는다.
+await page.waitForTimeout(2500)
+if (!/자식농사 1회차/.test(await page.locator('.st-logo canvas').getAttribute('aria-label'))) throw Error('가로 그림의 로고가 1회차가 아니다')
 const feature = await page.evaluate(
   async (drawn) => {
     const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 500 }),
