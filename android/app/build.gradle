@@ -47,9 +47,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            // 스토어 판과 나란히 깔 수 있게 ID 와 이름을 다르게 둔다.
+            // 스토어 판과 나란히 깔 수 있게 ID 만 다르게 둔다. 이름은 같다.
             applicationIdSuffix = '.dev'
-            resValue 'string', 'app_name', about.name + ' 시험'
         }
     }
     bundle {

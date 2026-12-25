@@ -97,7 +97,7 @@ npm run test:app    다리 파일, 떨림, 글자 크게, 광고, 결제 시험 
 npm run app:check   만든 파일의 크기, 권한, 정렬, 서명을 다시 본다
 ```
 
-휴대폰에 까는 법: 휴대폰의 ‘개발자 옵션’ 에서 ‘USB 디버깅’ 을 켜고 선으로 이은 뒤 `adb -d install app-debug.apk` ([안내](https://developer.android.com/build/building-cmdline)). 시험용 앱은 이름이 ‘자식농사 1회차 시험’ 이고 ID 도 달라서 스토어 앱과 나란히 깔린다.
+휴대폰에 까는 법: 휴대폰의 ‘개발자 옵션’ 에서 ‘USB 디버깅’ 을 켜고 선으로 이은 뒤 `adb -d install app-debug.apk` ([안내](https://developer.android.com/build/building-cmdline)). 시험용 앱은 이름이 ‘자식농사 1회차’ 이고 ID 도 달라서 스토어 앱과 나란히 깔린다.
 
 여기서 받을 때 자바 부품 저장소가 ‘너무 자주 받는다’(429)며 거절한 적이 있다. 다시 돌리면 이어서 받는다.
 
