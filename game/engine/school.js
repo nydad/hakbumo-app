@@ -968,6 +968,12 @@ function drillMonths(s) {
 }
 // 원서를 내는 9월부터 논술을 보는 11월까지 두 달 더 써 보며 오르는 몫. 3.1 까지는 길 찾기 놀이가 0~2점을 줬다. 그 평균이다.
 const essayGain = 1.6
+// 논술 지문을 읽는 힘은 원서를 쓰기 전까지 천천히 쌓인다. 같은 달에 책을 여러 칸 넣어도 한 달이다.
+// 학교와 전공에 관계없이 세 해에 걸쳐 최대 2.5점. 원서를 낸 뒤 책을 더 읽어도 이미 낸 원서는 그대로다.
+function readingForEssay(s) {
+  const months = (s.history || []).filter((r) => r.turn < 114 && (r.board ? r.board.includes('hobby:4') : r.hobby === 4)).length
+  return round(Math.min(36, months) * 2.5 / 36)
+}
 function earlyScore(s, c) {
   const profile = roadmap(s),
     t = patterns[c.field],
@@ -997,8 +1003,11 @@ function earlyScore(s, c) {
         (drilled(s, c) ? 0 : Math.min(14, (100 - s.표현) * 0.6)),
       84,
     )
-  if (c.kind === '논술')
-    return placed(s.국어 * 0.35 + s.표현 * 0.28 + field * 0.37 + cold + (s.sat ? essayGain : 0), 70)
+  if (c.kind === '논술') {
+    // evaluateOffers 에서 원서 점수에 더하는 연습 몫도 같은 단위다. 환산하기 전에 더하면 1.7배가 된다.
+    const base = placed(s.국어 * 0.35 + s.표현 * 0.28 + field * 0.37 + cold, 70)
+    return round(base + readingForEssay(s) + (s.sat ? essayGain : 0))
+  }
   return placed(profile.학종 * 0.8 + field * 0.2 + fit + taught + (hasInterview(c) ? s.flags.interview || 0 : 0) + (typeof seniorYear === 'undefined' ? 0 : seniorYear.bonus(s, c)), 76)
 }
 const subjectWeights = [
@@ -1134,7 +1143,7 @@ const ourWords = (s, c, regular, value = null) => (regular ? pctText(scoreAsPct(
 // 등급만으로는 다 말 못 하는 것. 종합은 활동 기록, 실기와 논술은 그날의 시험이 가른다.
 function besideGrade(s, c, value = null) {
   if (c.kind === '실기') return '실기가 더 중요해요'
-  if (c.kind === '논술') return '논술 시험이 더 중요해요'
+  if (c.kind === '논술') return readingForEssay(s) >= 1 ? '꾸준히 책을 읽어서 논술에 유리해요' : '논술 시험이 더 중요해요'
   if (c.kind !== '종합') return ''
   const plain = placed(recordOf(gradeSent(s)), 74.7),
     more = (value ?? earlyScore(s, c)) - plain

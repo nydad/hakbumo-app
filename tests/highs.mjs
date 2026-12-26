@@ -305,6 +305,33 @@ when(wait('시간표'), `중1 겨울에 목표를 붙이고 추천 시간표만 
 })
 
 // ── 4~7. 같은 아이를 여섯 학교에 넣어 고3 9월까지 ──
+// 고1 3월에는 이미 다른 학교에 붙어 있을 수 있다. 일반고 칸에 외고 학생을 넣거나,
+// 과학고 등록금을 내며 자사고에 다니는 일이 없게 한다. 입학한 뒤의 전학은 실제 선택대로 둔다.
+function beginAt(start, kind) {
+  const s = copy(start)
+  if (kind !== 'local' || e.wentTo(s) !== 'local') {
+    s.school = ''
+    s.high.sent = {}
+    s.high.fee = null
+    s.high.low = false
+    delete s.flags.jasago
+    if (kind === 'local') assert(e.assignSchool(s, e.schoolOptions(s).map((pair) => pair.slice(0, 2))))
+    else assert(e.enterHigh(s, kind))
+  }
+  assert.equal(e.wentTo(s), kind)
+  assert.equal(e.highOf(s).fee, e.highs[kind].fee)
+  return s
+}
+test('같은 아이 비교: 이미 붙은 학교와 등록금이 다음 비교에 따라오지 않는다', () => {
+  const z = pupil('sci', 84)
+  z.high.sent.sci = { turn: 77, in: true }
+  for (const kind of kinds) {
+    const t = beginAt(z, kind)
+    if (kind === 'local') assert(e.schoolLists(z).flat().includes(t.school))
+  }
+  assert.equal(e.wentTo(z), 'sci')
+  assert(z.high.sent.sci.in)
+})
 const kid = process.argv.find((a, i) => process.argv[i - 1] === '--kid') || '',
   raised = Object.fromEntries(
     Object.entries({ 고루: ways['읽는 공부'], 이과: focus('sci', 48), 외국어: focus('lang', 48), 예체능: focus('art', 48) }).filter(([k]) => !kid || k === kid),
@@ -318,8 +345,7 @@ const sameChild = () =>
         const start = smart(season)(started(i), 84)
         return Object.fromEntries(
           kinds.map((kind) => {
-            const s = copy(start)
-            if (kind !== 'local') e.enterHigh(s, kind)
+            const s = beginAt(start, kind)
             smart(season)(s, 114)
             const open = e.colleges.filter((c) => !e.eligibility(s, c) && !e.highBars(s, c)),
               sat = e.csat(s),
@@ -380,9 +406,7 @@ slow(heavy('돈'), '돈: 다달이 70만 원 학교에 보내고 학원 하나�
     const base = e.fastForward(started(i), 84, plan)
     assert.equal(base.family.diff, 1)
     for (const name of Object.keys(cash)) {
-      const s = copy(base)
-      if (name === '일반고') Object.assign(s, { school: e.towns[s.area][5][0], high: { ...s.high, fee: null } })
-      else e.enterHigh(s, i % 2 ? 'jasa' : 'lang')
+      const s = beginAt(base, name === '일반고' ? 'local' : i % 2 ? 'jasa' : 'lang')
       cash[name].push(e.fastForward(s, 114, name.endsWith('끊음') ? { ...plan, season: less } : plan).현금)
     }
   }

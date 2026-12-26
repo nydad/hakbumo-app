@@ -1756,6 +1756,35 @@ test('내리막: 바닥인 채로 두면 크게 싸우고 갈림길이 온다. �
   assert(left >= 2, `놓아 버린 여섯 집 가운데 ${left}집만 나갔다`)
 })
 
+test('논술: 꾸준히 책 읽은 달은 어느 학교든 한 번씩만 보태고 예상 점수와 발표 때 점수가 같다', () => {
+  const c = e.colleges.find((r) => r.kind === '논술' && r.field === 0),
+    months = (n) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, board: ['hobby:4', 'hobby:4'] }))
+  for (const kind of ['local', 'lang', 'art', 'sci']) {
+    const z = graduate()
+    z.turn = 114
+    z.sat = null
+    z.school = e.towns[z.area][5][0]
+    if (kind !== 'local') e.enterHigh(z, kind)
+    const initial = e.earlyScore(z, c)
+    z.history = months(18)
+    near(e.readingForEssay(z), 1.3)
+    z.history = months(36)
+    near(e.earlyScore(z, c) - initial, 2.5)
+    assert(e.besideGrade(z, c).includes('책'))
+    z.history = months(64)
+    near(e.earlyScore(z, c) - initial, 2.5)
+    z.history = months(12)
+    z.picks = [c.id]
+    e.freezePapers(z, false)
+    z.turn = 116
+    z.history.push({ turn: 114, board: ['hobby:4'] }, { turn: 115, board: ['hobby:4'] })
+    z.sat = e.csat(z)
+    const offer = e.evaluateOffers(z)[0]
+    assert.equal(offer.score, e.earlyScore(z, c))
+    near(offer.score - z.scoreFreeze[c.id], e.essayGain)
+  }
+})
+
 // ── 결말 ──
 test('결말의 기억: 아이 곁에서 직접 고른 보기를 달마다 한 번만 세고, 미리 보거나 맡긴 일은 남기지 않는다', () => {
   const s = e.startFamily({ name: '하람' }, 22)
