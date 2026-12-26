@@ -983,3 +983,44 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   assert.equal(calls.size, 4)
   console.log('통과 · 태블릿으로 온 톡 네 편, 저녁 약속 셋과 다음 식탁')
 }
+
+// 비밀을 털어놓는 아이가 겪은 일과 어른을 대하는 태도가 다음 학기에도 이어진다.
+{
+  const first = [
+    ['ho-w-reasons', 2, /창밖 사진/, [/창문/, /커튼/, /코를/]],
+    ['ho-w-rice', 2, /밥그릇에 이름/, [/다리야/, /범인이/, /이불/]],
+    ['ho-w-reasons', 0, /깜깜한/, [/거실 불/, /작은 전등/, /화장실/]],
+    ['ho-w-rice', 1, /달리기/, [/열림 단추/, /층수/, /횡단보도/]],
+    [null, 0, /인사 연습/, [/대답/, /인사/, /전화/]],
+  ]
+  for (const [k, [id, p, word, reactions]] of first.entries()) for (let i = 0; i < 3; i++) {
+    let s = family(771 + k, i % 2, k % 2)
+    if (id) scene(s, 25, id, p)
+    s = resume(s)
+    Object.assign(s.temper, { competitive: k === 3, social: k === 2 })
+    const one = scene(s, 33, 'h-secret', i)
+    assert.match(one.text, word)
+    assert.doesNotMatch(one.text, /저번에도|이번엔 진짜|차례야/)
+    assert.match(one.result.then, reactions[i])
+    s = resume(s)
+    const next = scene(s, 69, 'h-secret', (i + 1) % 3)
+    assert.match(next.text, [/저번에도/, /이번엔 진짜/, /차례야/][i])
+    assert.match(next.text, /운동장/)
+    const teen = scene(resume(s), 105, 'h-secret', i)
+    assert.match(teen.text, [/저번에도/, /이번엔 진짜/, /차례야/][(i + 1) % 3])
+    assert.doesNotMatch(teen.text + teen.result.then, /지어낸|지금 회사|시험 시간/)
+    const again = scene(resume(s), 126, 'h-secret', i)
+    assert.doesNotMatch(again.text + again.result.then, /점수가 왜|못 봤|망했/)
+  }
+  const s = family()
+  Object.assign(s, { 신뢰: 90, turn: 30 })
+  s.streak.good = 5
+  const fits = e.storyOf('h-secret').crisis
+  assert(fits(s))
+  s.flags.separate = true
+  assert(!fits(s))
+  delete s.flags.separate
+  Object.assign(s, { turn: 124, repeatMode: 3 })
+  assert(!fits(s))
+}
+console.log('통과 · 아이가 털어놓은 비밀 다섯 가지와 지난 약속, 중학교·고등학교·재수 때의 말')
