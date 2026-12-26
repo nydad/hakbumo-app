@@ -197,7 +197,13 @@ const afterYears = (() => {
   const years = (months) => new Set(months.map((t) => Math.floor(t / 12))).size
   const hasHobby = (h, n) => h.board ? h.board.includes('hobby:' + n) : h.hobby === n
   const lighter = (h) => h.dir !== 'study' && (h.board?.includes('rest') || h.board?.includes('family')) && lessonCount(h.board) <= 3
-  const strain = (s) => Math.min(s.seen?.['h-collapse'] ?? Infinity, s.seen?.['h-burnout'] ?? Infinity)
+  // seen 에는 다시 겪은 날짜가 덮어써진다. 졸업 때는 처음 답한 날부터 바뀐 생활을 본다.
+  // 첫 장면을 보관하지 않던 집에서도 확인할 수 있는 날짜까지는 거슬러 올라간다.
+  const strain = (s) => Math.min(
+    s.seen?.['h-collapse'] ?? Infinity,
+    s.seen?.['h-burnout'] ?? Infinity,
+    ...(s.familyScenes || []).filter((r) => subject.get(r.id) === 'health').map((r) => r.t),
+  )
   function branch(s, m, home, base) {
     const h = s.history
     if (s.short || s.jumped != null || h.length < 24) return base
@@ -219,7 +225,7 @@ const afterYears = (() => {
     }
     const at = strain(s)
     if (base === 'breath') {
-      const since = h.filter((r) => r.turn > at)
+      const since = h.filter((r) => !r.auto && r.turn > at)
       if (since.length < 9) return base
       if (since.filter((r) => r.dir === 'study').length >= since.length * 0.75 && home.heard < 0.3) return 'wednesday'
       if (since.filter(lighter).length >= Math.max(6, since.length / 2) && monthsOf(s, '쉬게', '기다리기').filter((t) => t > at).length >= 3) return 'dayoff'

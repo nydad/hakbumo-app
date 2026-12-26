@@ -1834,6 +1834,28 @@ test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 �
   assert(!z.familyScenes)
 })
 const tieOf = (s, id) => e.epilogue(s, id).tie
+test('결말 누적: 다시 지쳤어도 처음 버티자고 한 날과 그 뒤의 시간표를 기억한다', () => {
+  const s = ready({})
+  // 중2 10월에 처음 번아웃을 겪고, 중3 9월에 쓰러졌다가 고2 11월에 다시 지친 집.
+  const first = 67
+  Object.assign(s.seen, { 'h-burnout': 104, 'h-collapse': 78 })
+  s.familyScenes = [{ id: 'h-burnout', t: first, title: '글자가 눈에 안 들어온다고 한다', say: '“이번 시험까지만 버티자”' }]
+  for (const r of s.history) r.dir = 'study'
+  const z = e.moments.mend(e.mendSave(copy(s)))
+  const book = e.epilogue(z, 3)
+  assert.equal(book.tie, 'wednesday')
+  assert.match(book.choiceNote, /51개월$/)
+  same(book.choices.map((r) => r.t), [67, 68])
+  assert.equal(book.choices[0].say, s.familyScenes[0].say)
+  // 맡긴 기간만 길면 내가 계속 밀어붙였다고 쓰지 않는다.
+  for (const r of z.history) if (r.turn > 75) r.auto = true
+  assert.equal(tieOf(z, 3), 'breath')
+  // 옛 저장은 남아 있는 날짜로 센다. 모르는 대답을 대신 쓰지 않는다.
+  delete s.familyScenes
+  const old = e.epilogue(s, 3)
+  assert.match(old.choiceNote, /40개월$/)
+  same(old.choices.map((r) => r.t), [79])
+})
 test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
   const school = 3
   const cases = [...familyLives({}, school)]
