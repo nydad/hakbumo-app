@@ -2351,7 +2351,11 @@ function applicationDesk(regular) {
       if (!seats.includes(id)) seats[seats.indexOf(seats.includes(null) ? null : -1)] = id
   }
   const fee = regular ? 4 : 5,
-    cost = fee * entries.length
+    cost = fee * entries.length,
+    four = !regular && seniorYear.letters(s) === 4,
+    packet = regular ? '원서 세 장' : four ? '원서 네 장' : '원서 여섯 장'
+  // 여섯 자리 중 맨 뒤의 빈 봉투 두 장을 남긴다. 옛 저장에서 다섯째, 여섯째를 직접 채웠다면 그대로 둔다.
+  const reserved = (i) => four && !filled(seats[i]) && seats.slice(i).filter((v) => !filled(v)).length <= 2
   const talk = currentApplicationTalk(s, regular),
     kid = childCard(s, regular)
   const has = (id) => entries.includes(id)
@@ -2417,7 +2421,9 @@ function applicationDesk(regular) {
             ? '“네, 제가 한번 짜 볼게요. 끊지 말고 계세요.” 자판 두드리는 소리가 들렸다.'
             : regular
               ? '원서 세 장을 식탁에 폈다. {아이}이/가 수능 성적표를 그 옆에 놓았다.'
-              : '원서 봉투 여섯 장을 식탁에 폈다. 다들 한마디씩 하고 싶은지 전화까지 온다.',
+              : four
+                ? '달력에 적어 둔 대로 봉투 두 장은 비워 뒀다. {아이}이/가 남은 네 장을 식탁에 폈다.'
+                : '원서 봉투 여섯 장을 식탁에 폈다. 다들 한마디씩 하고 싶은지 전화까지 온다.',
       ),
       '',
       K.stay(item),
@@ -2426,7 +2432,7 @@ function applicationDesk(regular) {
     // 휴대폰에서는 봉투를 놓는 사람의 말이 그림 아래 말칸에 나오고, 다 놓이면 봉투 → 이렇게 내면 어떨지 두 장으로 본다.
     if (K.phone()) {
       write(
-        K.head(regular ? '1월, 정시 원서' : '9월, 수시 원서', regular ? '원서 세 장' : '원서 여섯 장', laying ? 'solo' : 'low', { help: laying ? '' : helpBody() }) +
+        K.head(regular ? '1월, 정시 원서' : '9월, 수시 원서', packet, laying ? 'solo' : 'low', { help: laying ? '' : helpBody() }) +
           '<div class="ad-envs ad-lay" id="ad-lay">' +
           envelopes(regular ? slots(-1) : seatRow(-1), laying ? null : change, true) +
           '</div>' +
@@ -2455,7 +2461,7 @@ function applicationDesk(regular) {
       return
     }
     write(
-      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), regular ? '원서 세 장' : '원서 여섯 장') +
+      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), packet) +
         '<div class="ad-envs ad-lay" id="ad-lay">' +
         envelopes(regular ? slots(-1) : seatRow(-1), laying ? null : change, true) +
         '</div>' +
@@ -2564,6 +2570,10 @@ function applicationDesk(regular) {
         : { who: 'teacher', line: teacherSays(c.id) }
     }
     if (seats[i] != null) return null
+    if (reserved(i)) {
+      put(i, -1)
+      return null
+    }
     if (item.deal) {
       const id = item.deal.shift()
       put(i, id ?? -1, 2)
@@ -2811,7 +2821,7 @@ function applicationDesk(regular) {
       regular
         ? btn('원서 세 장을 펼친다', () => K.go(item, 'spread'), 'gold primary wide')
         : btn(
-            has(kid.id) ? '남은 원서를 펼친다' : '원서 여섯 장을 펼친다',
+            has(kid.id) ? '남은 원서를 펼친다' : packet + '을 펼친다',
             () => K.go(item, 'spread', { at: null }),
             'gold primary wide',
           )
@@ -2931,7 +2941,7 @@ function applicationDesk(regular) {
             ? '“어차피 높이 쓸 거면 집에서 다닐 수 있는 데가 낫지 않아?”'
             : '“어차피 높이 쓸 거면 여기는 어때? 나는 여기가 더 끌리는데.”'
         : q.fit[0] !== p.fit[0] && q.delta < p.delta
-          ? '“거기는 붙겠지. 여섯 장이니까 한 장은 더 높이 써 보자.”'
+          ? '“거기는 붙겠지. 한 장은 더 높이 써 보자.”'
         : q.near && !p.near
           ? '“거기도 좋은데 방을 얻어야 하잖아. 여기는 집에서 다닐 수 있어.”'
         : K.costMost(mine) < K.costMost(kid) - 100
@@ -3036,7 +3046,7 @@ function applicationDesk(regular) {
                     return why
                   }) +
                   (mine
-                    ? say('“둘 다 넣자.”', '여섯 장 중 두 장을 써요.', '열정+2 부부+2 스트레스+2', () => {
+                    ? say('“둘 다 넣자.”', (four ? '네' : '여섯') + ' 장 중 두 장을 써요.', '열정+2 부부+2 스트레스+2', () => {
                         bothWays()
                         return '“그럼 되겠네.” {짝}과/와 내가 동시에 말했다. {아이}만 준비할 게 두 배가 됐다고 투덜댔다.'
                       }) +
@@ -3098,8 +3108,8 @@ function applicationDesk(regular) {
   // 책상 위에 놓인 봉투. 넓은 화면에서는 왼쪽에, 휴대폰에서는 화면 위에 붙어 늘 보인다.
   function envelopes(slots, onPick, mood = false) {
     return slots
-      .map(({ id, label, now, blank }, i) => {
-        const run = onPick && (() => onPick(i, id))
+      .map(({ id, label, now, blank, locked }, i) => {
+        const run = onPick && !locked && (() => onPick(i, id))
         if (id == null) {
           const cls = 'ad-env ' + (blank ? 'blank' : 'empty') + (now ? ' now' : '')
           return run
@@ -3152,12 +3162,16 @@ function applicationDesk(regular) {
     return s.flags.missedMail?.year === year(s) && s.flags.missedMail.regular === !!regular
   }
   function seatRow(at) {
-    return seats.map((id, i) => ({
-      id: filled(id) ? id : null,
-      label: id === -1 ? '안 씀' : id == null && lostMail() ? '못 냄' : order[i],
-      blank: id === -1,
-      now: i === at,
-    }))
+    return seats.map((id, i) => {
+      const locked = reserved(i)
+      return {
+        id: filled(id) ? id : null,
+        label: locked ? '약속대로 비움' : id === -1 ? '안 씀' : id == null && lostMail() ? '못 냄' : order[i],
+        blank: id === -1 || locked,
+        locked,
+        now: i === at,
+      }
+    })
   }
   function lineup(at) {
     return '<div class="ad-envs ad-slim">' + envelopes(seatRow(at)) + '</div>'
@@ -3464,7 +3478,7 @@ function applicationDesk(regular) {
       T(who),
       T(line),
       '<div class="ad-table ad-seats"><p>' +
-        (again ? '원서 여섯 장, 올해도 한 장에 5만 원' : '원서 여섯 장, 한 장에 5만 원') +
+        (again ? '원서 여섯 장, 올해도 한 장에 5만 원' : packet + ', 한 장에 5만 원') +
         '</p><div class="ad-envs ad-six">' +
         envelopes(seatRow(i), (n) => K.go(item, 'desk', { at: n, redo: item.redo || seats[n] != null })) +
         '</div></div>',
@@ -3680,6 +3694,7 @@ function applicationDesk(regular) {
           K.pctMeans() +
           ' 영어 등급이 낮으면 거기서 조금 깎여요. 학교마다 중요하게 보는 과목이 달라서 우리 백분위도 학교마다 조금씩 달라요.</p>'
         : '<p>수시는 수능을 보기 전에 내는 원서예요. 여섯 장까지 쓸 수 있어요. ' +
+          (four ? '우리 집은 아이와 네 장만 쓰기로 했어요. ' : '') +
           '<b>한 곳이라도 붙으면, 거기에 안 가더라도 정시는 쓸 수 없어요.</b></p>' +
           '<p>내신으로 뽑는 곳(교과), 학교생활 기록을 보는 곳(종합), 글 시험을 보는 곳(논술), 실기 시험을 보는 곳이 있어요. ' +
           '내신 등급은 1이 가장 좋고 5까지 있어요.</p>' +
@@ -3700,7 +3715,7 @@ function applicationDesk(regular) {
 
   // 여섯 장이 다 찼는데 안정이 없으면 한 장을 빼야 한다. 아이가 말한 곳과 추천받은 곳은 안 건드린다.
   function spare() {
-    if (entries.length < 6) return null
+    if (entries.length < seniorYear.letters(s)) return null
     const like = (id) => (/별로|굳이/.test(K.feel(colleges[id], false)[1]) ? 0 : 1)
     return (
       entries
@@ -3784,7 +3799,7 @@ function applicationDesk(regular) {
       T(
         got
           ? '선생님이 달력에 발표 날을 적어 줬다. 4년제 수시 발표와 같은 12월이다.'
-          : '“전문대는 여섯 장에 안 들어가요. 이건 따로 하나 더 넣어요.” 선생님이 노란 봉투와 학과 안내지 세 장을 꺼내서 보여 줬다.',
+          : '“전문대는 4년제 원서에 안 들어가요. 이건 따로 하나 더 넣어요.” 선생님이 노란 봉투와 학과 안내지 세 장을 꺼내서 보여 줬다.',
       ),
       '',
       K.stay(item),
@@ -3831,7 +3846,7 @@ function applicationDesk(regular) {
         '"><i></i><b>' +
         (picked ? item.near.school : '전문대 수시') +
         '</b><span>' +
-        (picked ? item.near.major : '여섯 장과 따로 한 장') +
+        (picked ? item.near.major : '4년제와 따로 한 장') +
         '</span></div>' +
         K.small(
           '원서값은 3만 원이에요. 여기에 붙으면 4년제 정시는 쓸 수 없어요. 떨어지면 2월에 한 번 더 낼 수 있어요.',
@@ -3926,7 +3941,7 @@ function applicationDesk(regular) {
               : unused
                 ? '“추천받은 데는 안 써?” {아이}이/가 5월에 찍어 둔 도장 사진을 보여 줬다. 어렵게 받은 추천이라 아까운 모양이다.'
                 : few
-                  ? '“여섯 장까지 쓸 수 있는데 이게 다야?” {짝}이/가 물었다. {아이}은/는 됐다는데 나는 빈 봉투가 자꾸 아깝다.'
+                  ? (four ? '“네 장까지 쓰기로 했잖아. 더 넣고 싶은 데 없어?” ' : '“여섯 장까지 쓸 수 있는데 이게 다야?” ') + '{짝}이/가 물었다. {아이}은/는 됐다는데 나는 빈 봉투가 자꾸 아깝다.'
                   : tone('내기', [
                       '“누르면 진짜 못 바꾸는 거지?” {아이}이/가 물었다. 그 말을 들으니 겁이 나서 셋이 처음부터 다시 봤다.',
                       '“손에서 땀 나. 마우스 미끄러워.” {아이}이/가 바지에 손을 닦았다. 옆에서 보고만 있는데 나까지 손에 땀이 난다.',

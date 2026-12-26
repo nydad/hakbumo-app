@@ -108,3 +108,35 @@ for (const [turn, week, atSchool] of [[52, 2, true], [52, 3, false], [53, 2, fal
   assert.doesNotMatch(text + result.then, /학교에 갔|올랐네|급식|제육 나왔/)
 }
 console.log('통과 · 방학과 개학, 등교 거부와 졸업, 별명이 붙는 때, 학원 유무에 따른 점수표 대화')
+
+// 여름에 아이와 약속한 원서 수를 9월 예고, 세탁기에서 나온 종이, 실제로 낼 수 있는 장수와 맞춘다.
+for (const [decision, count] of [[0, 4], [1, 6]]) {
+  let s = family()
+  e.fastForward(s, 111)
+  s.affair = null
+  delete s.affairs.susi
+  s.truths = { ...s.truths, susi: 'fear' }
+  scene(s, 111, 'w-susi-open', 1)
+  scene(s, 113, 'w-susi-bad', decision)
+  s = resume(s)
+  Object.assign(s, { turn: 114, week: 0, queue: [{ kind: 'apply', week: 2 }], picks: [] })
+  assert.equal(e.seniorYear.letters(s), count)
+  const notice = e.soonLines.days.find((v) => v.id === 'y9-9')
+  const words = typeof notice.t === 'function' ? notice.t(s) : notice.t
+  assert.match(words, count === 4 ? /네 장/ : /여섯 장/)
+  for (const i of [0, 1, 2]) {
+    const { text, result } = scene(resume(s), 114, 'd-laundry', i)
+    if (count === 4) {
+      assert.match(text, /네 곳/)
+      assert.doesNotMatch(text + result.then, /여섯|다섯 줄/)
+    } else assert.match(text, /여섯 곳/)
+  }
+  for (const way of e.autoWays) {
+    const { ids } = e.autoOther(s, s.queue[0], way.key)
+    assert(ids.length <= count, way.key)
+    ids.forEach((id, i) => assert(!e.canApply(s, id, ids.slice(0, i)), way.key))
+  }
+  s.turn = 126
+  assert.equal(e.seniorYear.letters(s), 6, '재수한 해')
+}
+console.log('통과 · 아이가 부탁한 네 장과 부모가 정한 여섯 장, 9월 대화와 원서, 재수한 해')
