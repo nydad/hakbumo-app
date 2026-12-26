@@ -1,14 +1,66 @@
 {
-  "hosting": {
-    "site": "jasiknongsa",
-    "public": "build/out/site",
-    "ignore": ["**/.*"],
-    "headers": [
-      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },
-      {
-        "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2)$",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "site": "jasiknongsa",
+      "public": "build/out/site",
+      "ignore": [
+        "**/.*"
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
+        },
+        {
+          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2)$",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "site": "jasiknongsa-beta",
+      "public": "build/out/beta",
+      "ignore": [
+        "**/.*"
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
+        },
+        {
+          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2)$",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

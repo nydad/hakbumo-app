@@ -1,16 +1,18 @@
-// 웹판을 https://jasiknongsa.web.app 에 올릴 꼴로 만든다. 올리는 설정은 firebase.json 에 있다.
-//   node build/site.mjs     build/out/site 에 만든다
-// 게임은 build/web.mjs 가 만든 그대로다. 여기서는 이 주소에서만 필요한 것을 붙인다.
+// 웹판을 Firebase 에 올릴 꼴로 만든다. 올리는 설정은 firebase.json 에 있다.
+//   node build/site.mjs          https://jasiknongsa.web.app 에 올릴 것을 build/out/site 에 만든다
+//   node build/site.mjs --beta   https://jasiknongsa-beta.web.app 에 올릴 것을 build/out/beta 에 만든다
+// 게임은 build/web.mjs 가 만든 그대로다. 여기서는 그 주소에서만 필요한 것을 붙인다. 저장은 주소마다 따로다.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { build, description, direct, home, run, swap, title } from './web.mjs'
 
-const site = 'https://jasiknongsa.web.app'
-const out = join(home, 'build/out/site')
+const beta = process.argv.includes('--beta'),
+  site = beta ? 'https://jasiknongsa-beta.web.app' : 'https://jasiknongsa.web.app',
+  out = join(home, beta ? 'build/out/beta' : 'build/out/site')
 function buildSite() {
   // 예전 빌드의 파일은 build 가 확인하고 지운다.
   build({ out })
-  // Firebase 는 같은 것을 firebaseapp.com 에서도 연다. 저장은 주소마다 따로라, 한 주소로 모은다.
+  // Firebase 는 같은 것을 firebaseapp.com 에서도 연다. 저장이 갈리지 않게 한 주소로 모은다.
   writeFileSync(
     join(out, 'move.js'),
     `if (/\\.firebaseapp\\.com$/.test(location.hostname)) location.replace('${site}' + location.pathname + location.search + location.hash)\n`,
@@ -22,8 +24,10 @@ function buildSite() {
     swap(
       readFileSync(page, 'utf8'),
       / *<\/head>/,
-      `    <script src="move.js"></script>\n    <link rel="canonical" href="${site}/" />\n` +
-        tag('type', 'website') + tag('url', site + '/') + tag('title', title) + tag('description', description) + tag('image', site + '/card.webp') +
+      `    <script src="move.js"></script>\n` +
+        // 베타는 검색에 나오지 않게 한다.
+        (beta ? '    <meta name="robots" content="noindex" />\n' : `    <link rel="canonical" href="${site}/" />\n`) +
+        tag('type', 'website') + tag('url', site + '/') + tag('title', title + (beta ? ' (베타)' : '')) + tag('description', description) + tag('image', site + '/card.webp') +
         '  </head>',
     ),
   )
