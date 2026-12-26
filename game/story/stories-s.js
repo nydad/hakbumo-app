@@ -8,6 +8,30 @@ const storiesS = (() => {
   const small = (id, from, to, topic, more) => ({ id: 's-' + id, small: true, mine: true, from, to, topic, ...more })
   // 학교에 다니는 달. 급식이나 교실이 나오는 이야기는 방학에 오지 않는다.
   const term = [3, 4, 5, 6, 9, 10, 11, 12]
+  // 감기 든 날의 하트 세 개는 졸업식 쪽지와 한 쌍이다. 빨간 펜을 반긴 아이와 종이를 구긴 아이를 구별한다.
+  function getWell(s) {
+    const intro = '감기약 먹을 물을 꺼내려다 냉장고 문에 붙은 쪽지를 읽었다. ‘{나}, 빨리 낳아.’ 하트가 세 개다. '
+    if (s.temper.detail) return intro + '하나에는 목도리까지 그려 놨다. 글자 하나가 자꾸 눈에 밟힌다.'
+    if (s.temper.order) return intro + '밑에 ‘아침, 점심, 저녁’이라고 써 있다. 하트도 한 번에 하나씩이란다.'
+    return intro + (s.temper.candor ? '뒤에서 {아이}이/가 물었다. “감기 걸렸다며. 왜 웃어?”' : '간신히 웃음을 참았는데 기침이 터졌다. 방문 틈으로 눈 두 개가 보인다.')
+  }
+  function readNote(s) {
+    const time = '한 달 동안 냉장고에 그대로 붙여 뒀다. '
+    if (palSoreNow(s) || s.flags.parted != null || s.temper.detail)
+      return time + '국어 숙제를 하던 {아이}이/가 부엌으로 뛰어왔다. 쪽지랑 공책을 대 보더니 기가 막힌 얼굴이다. “{나}, 이걸 한 달이나 보고도 말 안 해 줬어?”'
+    return time + '놀러 온 {친구}이/가 크게 웃는 바람에 {아이}이/가 알게 됐다. “나만 모르고 있었잖아.” 왜 말 안 해 줬냐고 나한테 화를 냈다.'
+  }
+  function redPen(s) {
+    const mark = '이튿날 {아이}이/가 내 장보기 쪽지에서 ‘육계장’을 ‘육개장’으로 고쳐 놨다. '
+    return mark + (s.temper.competitive ? '밑에는 빨간 동그라미가 두 개다. “이제 일 대 일이야. 다음에 틀린 사람이 설거지.”' :
+      s.temper.reason ? '“근데 닭개장은 닭이잖아. 이건 왜 개야?” 저녁 먹다 말고 둘이 사전을 찾았다.' :
+      '둘이 서로 틀린 글자를 찾느라 냉장고가 빨갛다. 이제는 약봉지에 적힌 글자까지 본다.')
+  }
+  function baby(s) {
+    const start = '{아이}이/가 쪽지를 다시 읽더니 바닥을 구르며 웃었다. '
+    if (!s.family.mom) return start + '“아빠가 어떻게 낳아!” ‘낳아’를 지우고 ‘나아’라고 고치더니 내 얼굴을 살핀다. “됐어? 동생 없어졌어?”'
+    return start + '‘낫다’와 ‘낳다’는 이제 안 틀리겠단다. 감기는 3일 더 갔는데 그동안 매일 내 배를 만져 보고 갔다.'
+  }
   const busCard = (s) => {
     const i = pastChoice(s, 's-fare')
     if (i === 0) return '초등학교 때 잔액이 모자라 정류장까지 데리러 간 적이 있다. 또 그 소리가 났는데도 이번엔 버스에서 내리지 않고 왔단다. '
@@ -538,7 +562,7 @@ const storiesS = (() => {
       face: 'home',
       tone: 'smile',
       title: '맞춤법이 틀린 쪽지',
-      text: '냉장고에 {아이}이/가 쓴 쪽지가 붙어 있다. ‘{나} 빨리 낳아’라고 적혀 있다. 감기에 걸린 나한테 쓴 말인데 한 글자가 틀려서 아기를 낳으라는 말이 됐다. 옆에 하트도 세 개 있다.',
+      text: getWell,
       pick: [
         {
           say: '고맙다고 하고 그대로 둔다',
@@ -546,7 +570,7 @@ const storiesS = (() => {
           mark: '기다리기',
           plain: true,
           fx: '신뢰+5 의욕+2 국어-1',
-          then: '쪽지는 한 달 동안 붙어 있었다. 놀러 온 {친구}이/가 보고 크게 웃는 바람에 {아이}이/가 알게 됐다. 왜 말 안 해 줬냐고 나한테 화를 냈다.',
+          then: readNote,
           face: 'startled',
         },
         {
@@ -554,10 +578,11 @@ const storiesS = (() => {
           thought: '다음에도 쪽지를 써 줄까?',
           mark: '정보',
           fx: '국어+2 꾸준+3 의욕+1 짜증+1',
-          then: '{아이}이/가 이튿날 내 장보기 쪽지에서 ‘육계장’을 ‘육개장’으로 고쳐 놨다. 둘이 서로 틀린 글자를 찾느라 냉장고가 빨갛다. 약봉지에 적힌 글자까지 본다.',
+          then: redPen,
           face: 'giggle',
           miss: {
             fx: '신뢰-4 의욕-3 국어+1',
+            flag: 'fridgeShy',
             then: '{아이}이/가 제 쪽지를 떼서 구겼다. 아프다고 써 준 편지를 채점했으니 그럴 만하다. 그 뒤로 냉장고에 쪽지가 안 붙는다.',
             who: 'child',
             face: 'sulky',
@@ -568,7 +593,7 @@ const storiesS = (() => {
           thought: '민망해하려나?',
           mark: '웃기',
           fx: '신뢰+4 국어+1 스트레스-2 집중-2',
-          then: '{아이}이/가 쪽지를 다시 읽더니 바닥을 구르며 웃었다. ‘낫다’와 ‘낳다’는 이제 안 틀리겠단다. 감기는 3일 더 갔는데 그동안 매일 배를 만져 보고 갔다.',
+          then: baby,
           face: 'giggle',
           miss: {
             fx: '스트레스+4 신뢰-3 국어+1',

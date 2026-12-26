@@ -1644,3 +1644,73 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.doesNotMatch(scene(old, 28, 'z-eun-hiker2').text, /제일 말|천천히|오이|할아버지/)
   console.log('통과 · 북한산 버스 네 아이와 산악회 공지 48집, 교통카드와 중학교 버스비 144건')
 }
+
+// 문을 잠근 학교, 단짝과의 냉전, 휴대폰을 빌려야 하는 날. 같은 아이가 다음 문장에서도 같은 사정이어야 한다.
+{
+  const calls = new Set(), referee = new Set(), kiosks = new Set(), praises = new Set(), notes = new Set(), pens = new Set()
+  for (let n = 0; n < 64; n++) {
+    const s = family(1317 + n * 9007, n % 2, (n >> 1) % 2)
+    s.area = 0
+    s.현금 = 900
+    if (n % 4 === 1) { s.yarn = { id: 'meal', how: [] }; scene(s, 26, 'z2-meal-1', 0) }
+    if (n % 4 === 2) scene(s, 25, 'ho-w-reasons', 0)
+    if (n % 4 === 3) scene(s, 25, 'ho-w-reasons', 2)
+    const base = resume(s)
+    for (const i of [0, 1, 2]) {
+      const home = resume(base)
+      home.flags.phone = !!(n & 1)
+      home.flags.folder = !!(n & 4)
+      home.flags.tvSold = !!(n & 8)
+      if (n & 16) home.palSore = 200
+      const old = home.현금
+      const { lines, result } = scene(home, 35, 'h-info-1', i)
+      const words = JSON.stringify(lines)
+      assert.equal(words.includes('전화 빌렸어'), !e.hasCell(home))
+      calls.add(lines[2][1])
+      if (!i) {
+        referee.add(result.then)
+        assert.match(result.then, /심판/)
+      }
+      if (i === 1) {
+        if (home.flags.tvSold) assert.doesNotMatch(result.then, /텔레비전/)
+        if (!e.hasCell(home) || (n & 16)) assert.doesNotMatch(result.then, /한테 전화/)
+        assert.equal(result.then.includes('창밖 사진'), n % 4 === 3)
+      }
+      if (i === 2) {
+        assert.match(result.then, /수족관.*5만 원.*학교 일정표/)
+        assert.equal(home.현금, old - 5)
+      }
+      const after = home.after.find((q) => q.id === 'h-info-1')
+      home.turn = Math.floor(after.at / 4)
+      home.week = after.at % 4
+      const follow = e.afterLine(home, (x) => x.id === after.id)
+      assert.match(follow?.text, [/심판/, /달력/, /학교 알림/][i])
+      const lessons = resume(base)
+      const k = scene(lessons, 36, 'h-teach', i)
+      if (!i) kiosks.add(k.result.then)
+      const paper = resume(base)
+      paper.palSore = 400
+      const { text, result: r } = scene(paper, 36, 's-spelling', i)
+      notes.add(e.storyOf('s-spelling').text(paper))
+      assert.match(text, /빨리 낳아.*하트/)
+      if (!i) assert.doesNotMatch(r.then, /놀러 온/)
+      if (i === 1) {
+        const missed = r.then.includes('구겼다')
+        pens.add(missed)
+        const graduation = scene(resume(paper), 47, 'a-graduation', 2, 1)
+        assert.equal(graduation.result.then.includes('빨간 펜은 금지'), missed)
+      }
+      if (i < 2) {
+        const z = resume(base)
+        const h = scene(z, 39, 'h-elevator', i)
+        const food = h.text.match(/(불고기|김밥|달걀말이|라면)/)?.[1]
+        assert(food && h.result.then.includes(food), h.text + h.result.then)
+        if (n % 4 === 1) assert.equal(food, '불고기')
+        praises.add(food)
+      }
+    }
+  }
+  for (const variants of [calls, referee, kiosks, praises, notes]) assert(variants.size >= 4, [...variants].join(' / '))
+  assert.equal(pens.size, 2)
+  console.log('통과 · 64집의 쉬는 날 대화와 다음 주, 주문 기계, 음식 자랑, 빨간 펜과 졸업식')
+}

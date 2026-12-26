@@ -318,7 +318,12 @@ const gradWalk = (() => {
   }
   const way = (s) => Object.hasOwn(scenes, s.flags.gradWalk) ? s.flags.gradWalk : 'rabbit'
   const leave = (s) => { s.flags.gradWalk = choose(s) }
-  const then = (s) => scenes[s.flags.gradWalk ? way(s) : choose(s)].then
+  function then(s) {
+    const key = s.flags.gradWalk ? way(s) : choose(s)
+    if (key === 'note' && on(s, 'fridgeShy'))
+      return '친구들이랑 놀다 온 {아이}이/가 모처럼 냉장고에 쪽지를 붙였다. ‘{나}도 졸업 축하해.’ 하트가 세 개다. 그 밑에 한 줄이 더 있다. ‘빨간 펜은 금지.’ 나는 펜 대신 손가락으로 하트를 만들었다.'
+    return scenes[key].then
+  }
   function later(s) {
     const line = scenes[way(s)].later
     return typeof line === 'function' ? line(s) : line
