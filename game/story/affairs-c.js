@@ -962,7 +962,7 @@
       bad: [
         { t: '자다가 눈을 떠 보니 {짝}이/가 숨소리가 안 들려서 그런다며 나를 보고 있었다. 내가 쓰러진 뒤로 밤마다 잠을 설친다.', place: 'living', who: 'couple', face: 'uneasy', run: 'sleep', light: 'night' },
         { t: '{아이} 휴대폰을 보니 내 회사하고 병원 번호가 맨 위에 있다. 내가 또 쓰러질까 봐 저장해 뒀단다. 이제 안 쓰러진다고 해도 지우지는 않겠다고 한다.', place: 'chat', who: 'me', face: 'quiet', run: 'phone' },
-        { t: '버스에서 속이 쓰려 중간에 내렸다. 정류장에 앉아서 좀 쉬었다가 다시 탔다. 회사에 늦는다고 전화하는데 눈치가 보였다.', place: 'busStop', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀' },
+        { t: '버스에서 속이 쓰려 중간에 내렸다. 정류장에 앉아서 좀 쉬었다가 다시 탔다. 회사에 늦는다고 전화하는데 눈치가 보였다.', place: 'busStop', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀', if: (s) => !on(s, 'onLeave') },
         { t: '씻느라 {짝} 전화를 못 받았더니 열한 통이 와 있었다. 다시 걸었더니 놀라서 집으로 뛰어오는 중이라고 했다.', place: 'living', who: 'meOnly', face: 'startled', run: 'phone' },
         { t: '병원에 {아이}이/가 따라왔다. 피 수치가 아직 낮으니 밥을 꼭 챙기라고 하는데 {아이}이/가 나보다 더 열심히 들었다.', place: 'hospital', who: 'me', face: 'quiet', run: 'write' },
       ],
@@ -1376,6 +1376,9 @@
           say: '회사에 세 달 휴직을 낸다',
           mark: '쉬게', plain: true,
           fx: '현금-450 체력+5 신뢰+2',
+          // 쉬는 세 달 동안 회사에 나가는 줄(course.js 의 amissBook)과 회사 이야기(calendar.js 의 leaveMisses)를 쉰다.
+          flag: 'onLeave@3',
+          leave: (s) => (s.queue = s.queue.filter((q) => q.kind !== 'story' || q.affair || !leaveMisses(s, storyOf(q.id)))),
           then: '박 부장은 알았다고만 하고, 내 자리에는 바로 다른 사람이 앉았다고 한다. 몸만 생각하자고 마음먹었는데도 서운했다. 세 달 치 월급도 걱정이다. {아이}은/는 집에 오면 내가 있으니까 좋은지 말이 많아졌다.',
           place: 'living',
           who: 'family',

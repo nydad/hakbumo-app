@@ -354,7 +354,7 @@ const storiesW = (() => {
       tone: 'nag',
       alarm: 'letter',
       title: '단어 시험지 뒷장의 이름',
-      text: '{아이}이/가 영어 단어 시험에서 스무 개 가운데 여덟 개를 맞혔다. 지난달에는 열여섯 개였다. 시험지를 뒤집으니 {그애} 이름이 네 번 적혀 있다. {아이}이/가 뛰어와서 뒷장부터 손으로 가렸다.',
+      text: '{아이}이/가 영어 단어 시험에서 스무 개 가운데 여덟 개를 맞혔다. 지난번에는 열여섯 개였다. 시험지를 뒤집으니 {그애} 이름이 네 번 적혀 있다. {아이}이/가 뛰어와서 뒷장부터 손으로 가렸다.',
       pick: [
         {
           say: '못 본 척하고 틀린 단어를 같이 외운다',
@@ -492,7 +492,8 @@ const storiesW = (() => {
     }),
     // ── 거절한 애가 준 생일 선물 ──
     love('return', '중3-4', '고1-2', ['refuse'], {
-      also: (s) => s.seen?.['l-refuse-letter'] != null,
+      // 인사도 안 하는 사이(l-refuse-after)가 과자보다 먼저다. 그 이야기가 못 온 집에는 중3 여름이 지나면 온다.
+      also: (s) => s.seen?.['l-refuse-letter'] != null && (s.seen?.['l-refuse-after'] != null || s.turn > 76),
       place: 'moments5:2',
       who: 'child',
       face: 'uneasy',

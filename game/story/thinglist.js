@@ -41,7 +41,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'rose', name: '맥주잔에 꽂은 장미', at: ['dining', 'coffee'], from: ['a-search:0'],
       got: '아침에 내가 소리를 지른 날 {아이}이/가 4천 원을 주고 사 온 장미다. 꽃병이 없어서 맥주잔에 꽂았다.',
-      later: { after: 14, alone: true, place: 'dinner', who: 'couple', face: 'home', run: 'talk', emote: '?', if: pair, t: '{짝}이/가 손님 온다고 맥주잔을 찾는데 하나가 모자란다. {아이}이/가 사 온 장미가 말라서 그 잔에 꽂혀 있다. 나는 머그컵을 꺼내 줬다.' },
+      later: { after: 14, alone: true, place: 'dinner', who: 'couple', face: 'home', run: 'talk', emote: '?', if: pair, t: '{짝}이/가 손님 온다고 맥주잔을 찾는데 하나가 모자란다. 내가 소리 지른 날 {아이}이/가 사 온 장미가 바싹 마른 채 여태 그 잔에 꽂혀 있다. 버리기는 싫어서 머그컵을 꺼내 줬다.' },
     },
     {
       id: 'album', name: '똑같은 앨범', at: ['shelf', 'desk'], from: ['a-album:*'],
@@ -284,7 +284,10 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       got: '비 오는 날 {아이}이/가 빌려 온 우산이다. 누가 빌려줬는지 잊어버려서 아직 못 돌려줬다.',
       come: { from: '중1-6', to: '중3-9', months: [6, 7, 8, 9], odds: 0.45, if: (s) => schoolToday(s), place: 'door', who: 'child', face: 'startled', run: 'walk', emote: '?', light: 'rain', t: '{아이}이/가 남의 우산을 쓰고 왔다. 학교에서 누가 빌려줬다는데 누군지 기억이 안 난단다. 같은 반인 건 맞냐고 물으니 그것도 모르겠단다.' },
       // 그 뒤에 전학을 갔으면 주인을 만날 수가 없다.
-      later: { after: 16, if: (s) => !(s.flags.newSchool >= s.things?.find((r) => r.id === 'lostumbrella')?.turn), place: 'door', who: 'child', face: 'giggle', run: 'walk', emote: '!', light: 'rain', t: '드디어 우산 주인을 찾았다. 1년 넘게 옆 반에 있던 애다. 돌려주려고 했더니 새로 샀다고 가지라고 했단다. 이제 진짜 우리 우산이다.' },
+      later: { after: 16, if: (s) => !(s.flags.newSchool >= s.things?.find((r) => r.id === 'lostumbrella')?.turn), place: 'door', who: 'child', face: 'giggle', run: 'walk', emote: '!', light: 'rain', t: (s) =>
+        s.turn >= 84
+          ? '드디어 우산 주인을 찾았다. {아이}이/가 버스에서 중학교 때 옆 반이던 애를 만났는데, 그 애가 우산을 한눈에 알아봤단다. 돌려주려고 했더니 벌써 새로 샀다고 가지라고 했다. 이제 진짜 우리 우산이다.'
+          : '드디어 우산 주인을 찾았다. 1년 넘게 옆 반에 있던 애다. 돌려주려고 했더니 새로 샀다고 가지라고 했단다. 이제 진짜 우리 우산이다.' },
     },
     {
       id: 'fourcut', name: '네 컷 사진', at: ['hook', 'wall'],
@@ -294,8 +297,9 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'clock', name: '수능 시간표 시계', at: ['desk', 'shelf'],
-      got: '고3 가을에 사 준 탁상시계다. {아이}은/는 수능이랑 똑같이 아침 8시 40분에 국어를 풀기 시작한다.',
-      come: { from: '고3-8', to: '고3-10', odds: 0.75, place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 바늘 달린 시계를 사 달라고 했다. 수능 시험장에 전자시계는 못 들고 간다고 한다. 똑딱 소리가 안 나는 걸로 골랐다.' },
+      got: '고3 가을에 사 준 바늘 시계다. {아이}은/는 책상에 놓고 수능이랑 똑같이 아침 8시 40분에 국어를 풀기 시작한다.',
+      // 시계를 벌써 사 왔거나 이달에 사 올 집(stories-d.js 의 d-clock)에서는 또 사 달라고 하지 않는다.
+      come: { from: '고3-8', to: '고3-10', odds: 0.75, if: (s) => s.seen['d-clock'] == null && !s.queue.some((q) => q.id === 'd-clock'), place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 바늘 달린 시계를 사 달라고 했다. 수능 시험장에 전자시계는 못 들고 간다고 한다. 똑딱 소리가 안 나는 걸로 골랐다.' },
     },
   ]
 

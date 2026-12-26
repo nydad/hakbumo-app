@@ -431,6 +431,17 @@ Object.assign(afterBook, {
     { t: '적금을 들어 준 {아이}이/가 퇴근길에 붕어빵 세 봉지를 사 왔다. 이건 돌려주지 말고 먹으란다. 세 봉지를 앉은자리에서 다 먹었다.', place: 'living', who: 'me', face: 'proud', run: 'talk', emote: '♥' },
     { t: '첫 월급으로 소고기를 산 {아이}이/가 통장에 남은 돈을 보고 놀랐다. 다음 달에는 삼겹살로 하잔다. 그래도 사기는 사겠단다.', place: 'chat', who: 'me', face: 'startled', run: 'phone', emote: '돈' },
   ],
+  // ── r. 회사와 {짝}네 부모님 ──
+  'r-branch': [
+    null,
+    { w: 14, t: (s) => '지사에 내려간 후배가 벌써 승진 명단에 올랐다. ' + (s.flags.riseWin && s.flags.riseDone ? '이제 나랑 같은 차장이다.' : '이제 과장이다.') + ' 회식 자리에서 다들 축하하는데 나도 박수를 쳤다.', place: 'office', who: 'boss', run: 'rest', emote: '...' },
+    null,
+  ],
+  'r-stairs': [
+    { w: 4, t: '{짝아버지}이/가 우리 우편함에 요구르트를 넣어 두고 가신다. 우리 식구가 셋이니까 세 개다.', place: 'elevator', who: 'meOnly', face: 'home', run: 'rest' },
+    { w: 4, t: '토요일에 내가 장을 봐 드리고 오니 {짝}이/가 파스를 두 장 꺼내 놨다. 한 장은 제가 붙일 거란다. 지난주에 쌀을 들고 올라간 어깨가 아직 아픈 모양이다.', place: 'living', who: 'couple', face: 'home', run: 'talk' },
+    { w: 3, t: '토요일 새벽에 {짝}이/가 일어나는 소리에 나도 일어났다. 물을 한 통씩 들고 4층까지 올라갔다. 내려오면서 {짝}이/가 “지난번에 안 잤지?” 했다.', place: 'house:9', who: 'couple', face: 'quiet', run: 'talk', light: 'night' },
+  ],
 })
 // 그 학교에 다닐 때의 줄은 일반고로 옮긴 집에 보내지 않는다. 옮기기로 한 보기의 줄은 옮긴 집에만 보낸다.
 for (const [id, rows] of Object.entries(afterBook)) {

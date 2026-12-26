@@ -104,7 +104,11 @@ const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-c
 // 아이가 학교에 다니는 날이어야 말이 되는 이야기. 방학이거나 학교에 못 가는 동안에는 미룬다.
 const classTales = new Set('b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
 const classMisses = (s, e) => classTales.has(e.id) && !schoolToday(s)
-const fits = (s, e) => !classMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
+// 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad)에는 회사에서 벌어지는 이야기를 미룬다.
+// 앞에서 고른 일의 뒷이야기와 이어지는 큰일은 미루면 끊기므로 그대로 온다.
+const tellsOfDesk = (e) => (e.deskTold ??= e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|퇴근길|퇴근하니|박 부장/.test(String(e.text)))
+const leaveMisses = (s, e) => on(s, 'onLeave') && !e.chain && tellsOfDesk(e)
+const fits = (s, e) => !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
 function queueKey(s, id, delay = 0, from = null) {
   if (!storyOf(id)) return false
@@ -2186,7 +2190,7 @@ function findCrisis(s) {
     // 무거운 일이 막 지나갔는데 반가운 일이 끼어들면 앞의 일이 없던 일이 된다.
     if (((e.level || 1) < 2 || warmOnes.has(e.id)) && (s.hush > 0 || affairHeavy(s))) return false
     if ((e.level || 1) < 3 && affairHushes(s, e)) return false
-    if (crux.clashes(s, e.id) || affairSkips(s, e) || twinMet(s, e) || highMisses(s, e) || jobMisses(s, e)) return false
+    if (crux.clashes(s, e.id) || affairSkips(s, e) || twinMet(s, e) || highMisses(s, e) || jobMisses(s, e) || leaveMisses(s, e)) return false
     // 고3 10월은 원서 뒤 할 일과 기도만으로도 바쁘다. 급하지 않은 고비는 미룬다.
     if (year(s) === 9 && monthInSchool(s) === 7 && (e.level || 1) < 2) return false
     return !!e.crisis(s)

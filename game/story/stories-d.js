@@ -43,7 +43,8 @@ const storiesD = (() => {
       ['d-chicken-car', 3, warm],
       ['d-goodnight', 2, (s) => together(s) && !broken(s)],
       ['d-banner', 2, warm],
-      ['d-clock', 1, (s) => together(s) && !broken(s)],
+      // 벌써 바늘 시계를 사 준 집(thinglist.js 의 clock)에는 안 온다. 그런 집이 많아서 나머지 집에 무게를 싣는다.
+      ['d-clock', 4, (s) => together(s) && !broken(s) && !(s.things || []).some((t) => t.id === 'clock')],
       ['d-bucket', 2, (s) => !broken(s)],
     ],
   }
@@ -671,7 +672,10 @@ const storiesD = (() => {
       face: 'sulky',
       alarm: 'calendar',
       title: '“이제 네가 고3이야”',
-      text: '올해 수능이 끝나자마자 어른들이 이제 {아이} 차례라며 고3이라고 부른다. {아이}은/는 아직 고2라며 들을 때마다 짜증을 낸다. 내년에는 여행도 모임도 줄여야 한다. 그래도 무슨 일이 있어도 지킬 것 하나는 지금 셋이 정해 두려고 한다.',
+      text: (s) =>
+        '올해 수능이 끝나자마자 어른들이 이제 {아이} 차례라며 고3이라고 부른다. ' +
+        (s.seen['v-sigh'] === s.turn ? '{아이}은/는 냉장고에 ‘고3 부모’라고 써 붙인 게 저면서, 남이 고3이라고 부르면 아직 고2라며 짜증을 낸다.' : '{아이}은/는 아직 고2라며 들을 때마다 짜증을 낸다.') +
+        ' 내년에는 여행도 모임도 줄여야 한다. 그래도 무슨 일이 있어도 지킬 것 하나는 지금 셋이 정해 두려고 한다.',
       pick: [
         {
           say: '“일요일 저녁은 무조건 셋이 먹자”',

@@ -28,6 +28,11 @@ const storiesR = (() => {
       const last = s.flags.rise > 1
       queueKey(s, s.flags.riseWin ? (last ? 'r-rise-late' : 'r-rise-win') : last ? 'r-rise-end' : 'r-rise-miss', Math.max(1, 12 - month(s)), from)
     }
+  // 바로 앞 학교 시험에서 망쳤다고 할 만한 과목. 제일 낮은 점수도 80점이 넘으면 없다.
+  const worst = (s) => {
+    const low = ((s.marksLog || []).at(-1)?.rows || []).filter((r) => r.score != null).sort((a, b) => a.score - b.score)[0]
+    return low?.score < 80 ? low.sub : ''
+  }
   // 초5 때 {아이}이/가 사진 뒤에 적어 온 한 줄
   const notes = {
     swim: '{수영친구}: 수영 선수반. 급식 세 번 받음',
@@ -1036,7 +1041,7 @@ const storiesR = (() => {
           say: '못 가겠다고 하고 후배를 추천한다',
           mark: '기다리기', plain: true,
           fx: '신뢰+5 부부+4 짜증+8',
-          then: (s) => '박 부장이 한숨을 쉬면서 알겠다고 했다. 내려간 후배는 반년 만에 ' + (s.flags.riseWin ? '나랑 같은 차장' : '과장') + '이 됐다. 회식 자리에서 다들 축하하는데 나도 박수를 쳤다. 월요일 저녁에 {아이}과/와 두부조림을 먹으면서 그 생각을 했다.',
+          then: '박 부장이 한숨을 쉬면서 알겠다고 했다. 이튿날 후배가 가겠다고 나섰다. 다녀오면 승진이 빨라진다는 말은 그때 처음 들었다. 월요일 저녁에 {아이}과/와 두부조림을 먹으면서 그 생각을 했다.',
           place: 'dinner',
           who: 'me',
           face: 'home',
@@ -1068,7 +1073,8 @@ const storiesR = (() => {
       to: '고1-11',
       odds: 0.36,
       must: true,
-      if: (s) => !on(s, 'separate') && !(nextKid(s) && s.seen['m-land'] != null),
+      // 할머니가 길을 잃고 큰집에 가 계시는 동안(affairs-p.js) 할아버지는 한 번도 안 나온다. 그 뒤에 갑자기 나타나시지 않게 한다.
+      if: (s) => !on(s, 'separate') && !(nextKid(s) && s.seen['m-land'] != null) && s.affairs?.granny == null && s.affair?.id !== 'granny' && s.omen?.id !== 'granny',
       topic: '가족',
       place: 'carFront',
       who: 'couple',
@@ -1107,14 +1113,20 @@ const storiesR = (() => {
       from: '고1-12',
       to: '고3-7',
       must: true,
-      if: (s) => s.seen['r-licence'] != null && s.turn - s.seen['r-licence'] >= 9 && !on(s, 'separate'),
+      // 할머니가 우리 집이나 큰집에 와 계신 동안에는 두 분이 4층에 같이 안 계신다.
+      if: (s) => s.seen['r-licence'] != null && s.turn - s.seen['r-licence'] >= 9 && !on(s, 'separate') && s.affair?.id !== 'granny' && s.omen?.id !== 'granny' && !(s.turn - s.seen['w-granny-bad'] < 3),
       topic: '가족',
       place: 'house:9',
       who: 'couple',
       tone: 'awkward',
       light: 'night',
       title: '4층에 사시는 두 분',
-      text: '{짝아버지}이/가 계단에서 넘어지셨다. 다친 데는 없는데, 엘리베이터 없는 4층이라 두 분이 일주일째 밖에 안 나오셨다고 한다. 이제 차도 없으시다. {짝}이/가 말은 안 하고 휴대폰으로 우리 동네 전세를 찾아보고 있다.',
+      text: (s) =>
+        '{짝아버지}이/가 계단에서 넘어지셨다. ' +
+        (grannyIll(s)
+          ? '할머니만 두고 병원에 갈 수가 없어서 4일을 참으셨단다. 엘리베이터 없는 4층이고 이제 차도 없으시다. '
+          : '다친 데는 없는데, 엘리베이터 없는 4층이라 두 분이 일주일째 밖에 안 나오셨다고 한다. 이제 차도 없으시다. ') +
+        '{짝}이/가 말은 안 하고 휴대폰으로 우리 동네 전세를 찾아보고 있다.',
       pick: [
         {
           say: '우리 동네로 모셔 오자고 한다',
@@ -1128,7 +1140,10 @@ const storiesR = (() => {
           say: '토요일마다 번갈아 장을 봐 드린다',
           mark: '규칙', plain: true,
           fx: '부부+6 체력-10 현금-6',
-          then: '한 주는 {짝}, 한 주는 내가 쌀과 물을 들고 4층을 오른다. 내가 가는 날은 두 분이 나를 붙잡고 세 시간씩 말씀하신다. 토요일 오후가 없어졌다. {짝}은/는 고맙다는 말은 안 하고, 내가 다녀온 날이면 파스를 식탁에 꺼내 놓는다.',
+          then: (s) =>
+            '한 주는 {짝}, 한 주는 내가 쌀과 물을 들고 4층을 오른다. ' +
+            (grannyIll(s) ? '내가 가면 할머니는 언제 왔냐고 두 번 물으시고, {짝아버지}은/는 더 있다 가라며 과일을 또 깎으신다. ' : '내가 가는 날은 두 분이 나를 붙잡고 세 시간씩 말씀하신다. ') +
+            '토요일 오후가 없어졌다. {짝}은/는 고맙다는 말은 안 하고, 내가 다녀온 날이면 파스를 식탁에 꺼내 놓는다.',
           place: 'grandma',
           who: 'couple',
         },
@@ -1264,7 +1279,10 @@ const storiesR = (() => {
           mark: '나서기', plain: true,
           next: 'r-rise-again:9',
           fx: '신뢰+7 부부+3 짜증-3',
-          then: '떨어졌다는 말은 처음 해 본다. {아이}이/가 숟가락을 놓더니 “나도 저번에 수학 망했잖아. 다음에 잘 보면 되지” 했다. 내가 {아이}한테 하던 말이다. 들어 보니 꽤 괜찮은 말이었다.',
+          then: (s) =>
+            '떨어졌다는 말은 처음 해 본다. {아이}이/가 숟가락을 놓더니 “' +
+            (worst(s) ? `나도 저번에 ${worst(s)} 망했잖아.` : '나도 시험 볼 때마다 하나씩은 꼭 틀려.') +
+            ' 다음에 잘 보면 되지” 했다. 내가 {아이}한테 하던 말이다. 들어 보니 꽤 괜찮은 말이었다.',
           place: 'dinner',
           who: 'family',
           face: 'home',

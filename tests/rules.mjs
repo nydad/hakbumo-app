@@ -7166,4 +7166,41 @@ test('꼭 오는 날: 앞의 아이 때 본 사람에게는 첫머리가 다르�
     assert.deepEqual([flaws(text([id])), flaws(text([]))], [[], []], id)
   }
 })
+test('이어짐: 휴직한 세 달에는 회사에 안 나가고, 바늘 시계는 한 번만 사고, 할머니가 와 계신 동안 할아버지 댁 이야기는 기다린다', () => {
+  const s = at(66, 7),
+    sick = e.storyOf('w-sick-bad'),
+    desk = '일요일 밤 아홉 시가 되니 셋 다 월요일이 싫다고 누워 있다. 나는 내일 입을 셔츠도 다려야 한다.'
+  Object.assign(s, { affair: null, omen: null, queue: [{ kind: 'story', id: 'w-sick-bad', week: 0, affair: 'sick' }, { kind: 'story', id: 'r-rise', week: 2 }] })
+  sick.pick[0].flag.split(' ').forEach((f) => e.putFlags(s, f))
+  sick.pick[0].leave(s)
+  assert.deepEqual(s.queue.map((q) => q.id), ['w-sick-bad'])
+  for (let n = 0; n < 4; n++, s.turn++) {
+    assert.equal(e.amiss(s, desk), n < 3, n + '달')
+    assert.equal(e.leaveMisses(s, e.storyOf('r-branch')), n < 3)
+    assert(!e.amiss(s, '{짝}이/가 회사에서 화분을 얻어 왔다. 물은 결국 내가 준다.') && !e.leaveMisses(s, sick))
+  }
+  // 물건으로 산 시계와 이야기로 산 시계는 서로를 안다.
+  const z = at(e.turnOf('고3-10'), 7),
+    clock = e.thingList.find((t) => t.id === 'clock')
+  Object.assign(z, { queue: [], things: [] })
+  delete z.seen['d-clock']
+  assert(clock.come.if(z))
+  z.queue = [{ kind: 'story', id: 'd-clock', week: 1 }]
+  assert(!clock.come.if(z))
+  z.things = [{ id: 'clock', turn: z.turn - 1, say: '' }]
+  delete z.flags.met
+  for (let seed = 1; seed < 60; seed++) assert(!e.storyOf('d-clock').if({ ...z, seed }), '시계를 또 산다')
+  let bought = 0
+  for (let seed = 1; seed < 60; seed++) bought += !!e.storyOf('d-clock').if({ ...z, seed, things: [], 부부: 70 })
+  assert(bought > 5, '시계 이야기가 거의 안 온다 ' + bought)
+  // {짝}네 부모님
+  const p = at(92, 7),
+    stairs = e.storyOf('r-stairs')
+  Object.assign(p, { affair: null, omen: null, affairs: {} })
+  p.seen['r-licence'] = 80
+  assert(stairs.if(p) && e.tell(p, stairs.text).includes('두 분이 일주일째'))
+  assert(!stairs.if({ ...p, affair: { id: 'granny' } }) && !e.storyOf('r-licence').if({ ...p, affairs: { granny: 'good' } }))
+  p.affairs.granny = 'good'
+  assert.equal(/할머니만 두고/.test(e.tell(p, stairs.text)), e.grannyIll(p))
+})
 finish()

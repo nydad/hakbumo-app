@@ -200,6 +200,8 @@ const storiesP = (() => {
           say: '“아직 2년 남았어. 중3 때 다시 얘기하자”',
           mark: '기다리기', plain: true,
           fx: '스트레스-3 의욕-2',
+          // 중3 가을(c-fork)에 그때 말한 학교를 다시 부른다.
+          leave: (s) => s.high && (s.high.told = want(s) || 'none'),
           then: laterOn,
           face: 'home',
         },
