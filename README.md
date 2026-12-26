@@ -115,6 +115,7 @@ npm run test:balance     # 방식별 성적, 사이, 통장 표
 node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종
 node tests/endings.mjs --long  # 졸업 198판, 대사와 시간표 대조, 저장 전후 결말 비교
 node tests/endings.mjs --pairs # 아이 16명, 첫봄의 두 대답과 저녁 취미 다섯 가지로 112판 비교
+node tests/endings.mjs --family # 12가족의 앨범으로 첫째, 둘째, 손주까지 키워 부모가 된 아이의 회상 확인
 node tests/rules.mjs --only '등록한 밤' # 대학 등록 대화 다섯 갈래와 2월의 대답 세 가지, 저장 후 회상까지 확인
 ```
 

@@ -1,6 +1,7 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
 // node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판
 // node tests/endings.mjs --pairs  같은 아이로 두 대답, 다섯 취미를 따로 끝까지 키워 본다
+// node tests/endings.mjs --family 첫째를 졸업시키고 그 앨범으로 둘째, 손주까지 키워 본다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
 import assert from 'node:assert/strict'
 import { engine as e, familyOf, leaveSchool, policyOf } from './engine.mjs'
@@ -45,11 +46,11 @@ function inPlan(s, r) {
 }
 const seen = new Map(), byWay = new Map()
 let games = 0, scenes = 0, exact = 0, echoes = 0, answers = 0
-function play(n, way, { answer, hobby } = {}) {
+function play(n, way, { answer, hobby, child } = {}) {
   const { options, seed } = familyOf(n)
   if (way === '절약') options.diff = 2
   const wanted = hobby ? focus.운동 : focus[way],
-    s = e.startFamily(options, seed + (focus[way] ? 234 : 1337)),
+    s = child ?? e.startFamily(options, seed + (focus[way] ? 234 : 1337)),
     policy = policyOf(wanted ? '골고루' : way),
     { pick, season } = policy,
     log = []
@@ -75,7 +76,7 @@ function play(n, way, { answer, hobby } = {}) {
   const saved = e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
   assert(leaveSchool(s, n) && leaveSchool(saved, n), where)
   const { tie, choices, choiceNote, ten } = s.end
-  for (const key of ['tie', 'choices', 'choiceNote', 'scene', 'ten']) assert.deepEqual(s.end[key], saved.end[key], where + ' ' + key)
+  for (const key of ['tie', 'choices', 'choiceNote', 'scene', 'before', 'ten']) assert.deepEqual(s.end[key], saved.end[key], where + ' ' + key)
   assert(choices.length >= 1 && choices.length <= 3, where)
   for (const [i, r] of choices.entries()) {
     assert(!i || r.t > choices[i - 1].t, where)
@@ -119,7 +120,48 @@ function play(n, way, { answer, hobby } = {}) {
 }
 const summary = () => console.log(games + '판 · 가족 결말 ' + seen.size + '종 · 선택 ' + scenes + '개(대사와 행동 ' + exact + '개) · 십 년 뒤 회상 ' + echoes + '판 · 취미에 얽힌 대답 ' + answers + '판')
 if (process.argv.includes('--pairs')) pairedGames()
+else if (process.argv.includes('--family')) families()
 else ordinaryGames()
+
+// 앞 아이의 결말을 물려받아도 이번 아이의 '그때 우리 집의 선택'에는 이번에 실제로 고른 말만 있어야 한다.
+function families() {
+  const read = globalThis.read, parents = new Set()
+  const album = (r) => e.moments.mendEnd(JSON.parse(JSON.stringify(r)))
+  globalThis.archiveKey = 'hakbumo-album'
+  try {
+    for (let i = 0; i < 12; i++) {
+      const shelf = []
+      globalThis.read = (key, fallback) => key === globalThis.archiveKey ? structuredClone(shelf) : fallback
+      const first = album(play(i, ways[i % ways.length]))
+      assert.equal(e.heir.kindOf(first), 'second')
+      shelf.push(first)
+      const sibling = e.heir.family(first, { name: i % 2 ? '하람' : '가온', girl: i % 2 })
+      assert.equal(sibling.elder.tie, first.tie)
+      assert.equal(sibling.elder.name, first.origin.name)
+      const second = album(play(i, '골고루', { child: sibling, hobby: 1 + i % 5 }))
+      assert.equal(e.heir.kindOf(second), 'next')
+      assert.equal(second.before, '')
+      shelf.unshift(second)
+      const grandchild = e.heir.family(second, { name: '하늘', girl: (i >> 1) % 2 })
+      assert.equal(grandchild.elder.sib.name, first.origin.name)
+      assert.equal(grandchild.elder.name, second.origin.name)
+      assert.equal(grandchild.elder.tie, second.tie)
+      assert.equal(grandchild.family.mom, second.origin.family.girl)
+      const last = album(play(i, ways[(i + 1) % ways.length], { child: grandchild }))
+      assert.equal(e.heir.kindOf(last), '')
+      const text = e.homeLater.grownUp[second.tie]
+      const other = e.tell(grandchild, '{내부모}') === '엄마' ? '아빠' : '엄마'
+      assert.equal(last.before, e.tell(grandchild, text, { 내다른부모: other }))
+      assert(last.before && !flaws(last.before).length, last.before)
+      parents.add(second.tie)
+    }
+  } finally {
+    globalThis.read = read
+    delete globalThis.archiveKey
+  }
+  summary()
+  console.log('12가족에서 첫째부터 손주까지 진행 · 부모가 된 둘째의 서로 다른 회상 ' + parents.size + '종')
+}
 
 function pairedGames() {
   let same = 0, different = 0, sameJob = 0, sameCollege = 0, changedAtCollege = 0, sameCareerAtCollege = 0
