@@ -6760,4 +6760,16 @@ test('이어짐: 대학 통장 없이 받은 돈으로도 졸업하고, 못 쓴 
   assert(e.weekLines(z, []).some((l) => l.text.includes('여섯 장이잖아')))
   assert.equal(e.seniorYear.turnLine(z), null)
 })
+test('위기: 다른 큰일이 끝나고 두 달은 쉬었다가 오고, 때를 놓칠 달에는 세 주만 쉬고 온다', () => {
+  const home = (turn, ago) => {
+    const s = e.startFamily({ girl: 1, mom: 1, diff: 1, area: 0 }, 5)
+    Object.assign(s, { turn, week: 0, queue: [], affair: null, omen: null, cruxPlan: [{ y: 7, id: 'quit', from: 90, to: 91 }] })
+    s.affairEnd = e.weekNo(s) - ago
+    return s
+  }
+  assert(!e.crux.start(home(90, 5)))
+  assert(e.crux.start(home(90, 9)))
+  assert(e.crux.start(home(91, 5)))
+  assert(!e.crux.start(home(91, 2)))
+})
 finish()

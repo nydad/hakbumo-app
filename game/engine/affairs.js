@@ -494,7 +494,7 @@ function startAffair(s) {
     ready = (id) => affairMay(s, id) && !dormMisses(s, storyOf(affairs[id].open)) && (!affairs[id].when || affairs[id].when(s)),
     // 고3 봄과 여름의 큰일은 달력에 없다(senior.js). 9월 전에 끝나야 해서 앞일이 끝나고 오래 못 쉰다.
     senior = typeof seniorYear !== 'undefined' && rest >= 5 ? seniorYear.pick(s, ready) : ''
-  const long = !senior && rest >= 5 && longDue(s) ? pickLong(s, ready) : ''
+  const long = !senior && rest >= (s.turn < 101 ? 9 : 5) && longDue(s) ? pickLong(s, ready) : ''
   if (!senior && !long && rest < (s.affairRest ?? (early(s) ? 16 : 12))) return
   const plan = (s.affairPlan ||= planAffairs(s))
   while (plan.length && (!affairs[plan[0].id] || s.affairs?.[plan[0].id] != null)) plan.shift()

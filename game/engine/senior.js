@@ -244,10 +244,11 @@ const crux = (() => {
       five = (r, key) => mean(r.rows.slice(0, 5).map((q) => q[key] ?? 3))
     return !now || five(now, 'band') >= 2.8 || (!!was && five(now, 'score') <= five(was, 'score') - 4)
   }
+  // 다른 큰일이 끝났으면 두 달은 쉬고 시작한다. 더 미루면 때를 놓치는 달에만 세 주로 줄인다.
   function start(s) {
     if (year(s) < 7 || year(s) > 9 || s.sat || s.week > 2 || s.crux || awaySchool(s)) return false
     const row = due(s)
-    if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < 3 || weekTaken(s)) return false
+    if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < (s.turn < row.to ? 8 : 3) || weekTaken(s)) return false
     const { id } = row,
       page = storyOf(`hx-${id}-1`)
     if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s))) return false
@@ -311,7 +312,7 @@ const crux = (() => {
     ;(s.cruxes ||= {})[id] = { end, turn: s.turn, from: Math.floor(s.crux.from / 4), k: s.crux.k }
     s.crux = null
     s.affairEnd = weekNo(s)
-    s.affairRest = 8
+    s.affairRest = 10
     // 절교한 집은 새로 사귄 아이의 이름이 다른 글에 나오기 전에 바로 다음 주부터 말한다.
     s.cruxWake = { id, end, at: weekNo(s) + (id === 'pair' && end === 'lost' ? 1 : 2), used: 0, met: true }
     hushQueue(s, `hx-${id}-${end}`)

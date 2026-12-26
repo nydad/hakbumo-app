@@ -37,6 +37,8 @@
     "test:whatif": "node tests/whatif.mjs",
     "test:naming": "node tests/naming.mjs",
     "test:camp": "node tests/camp-story.mjs",
+    "test:pacing": "node tests/pacing.mjs",
+    "test:look": "node tests/appearance.mjs && node tests/release-art.mjs",
     "app:icons": "node tools/app_icons.mjs",
     "app:shots": "node tools/store_shots.mjs",
     "test:app": "node tests/app.mjs"
