@@ -300,8 +300,9 @@ test(`키운 대로 열린다: 수학·과학에 몰아준 집과 고루 키운 
 })
 when(wait('시간표'), `중1 겨울에 목표를 붙이고 추천 시간표만 눌러도 길이 열린다 (${N}집씩)`, () => {
   const n = mid(Array.from({ length: N }, (_, i) => chances(ways['읽는 공부'], i, 'sci').both))
-  console.log('    가운데 집 ' + pct(n))
-  assert(n >= 0.15 && n <= 0.35, pct(n))
+  const measured = (100 * n).toFixed(2) + '%'
+  console.log('    가운데 집 ' + measured)
+  assert(n >= 0.15 && n <= 0.35, measured)
 })
 
 // ── 4~7. 같은 아이를 여섯 학교에 넣어 고3 9월까지 ──
