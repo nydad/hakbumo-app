@@ -238,11 +238,13 @@ const crux = (() => {
     const rows = (s.marksLog || []).filter((r) => r.turn >= 84).at(-1)?.rows
     return rows ? rows.reduce((a, r, k) => ((r.band ?? 0) > (rows[a].band ?? 0) || (r.band === rows[a].band && r.score < rows[a].score) ? k : a), 0) : Math.max(0, skills.slice(0, 5).reduce((a, n, k) => (s[n] < s[skills[a]] ? k : a), 0))
   }
-  // 고등학교 성적이 낮거나 지난 시험보다 뚝 떨어졌나. 아직 시험을 안 봤으면 그렇다고 친다.
+  // 등급이 나쁘거나 원점수와 등급이 함께 떨어졌을 때만 성적 탓을 한다.
+  // 어려운 시험에서 계속 전 과목 1등급인 아이에게 원점수만 보고 실패했다고 하지 않는다.
   const slump = (s) => {
-    const [was, now] = [null, ...(s.marksLog || []).filter((r) => r.turn >= 84)].slice(-2),
-      five = (r, key) => mean(r.rows.slice(0, 5).map((q) => q[key] ?? 3))
-    return !now || five(now, 'band') >= 2.8 || (!!was && five(now, 'score') <= five(was, 'score') - 4)
+    const [was, now] = [null, ...(s.marksLog || []).filter((r) => r.turn >= 84 && r.rows?.length >= 5 && r.rows.slice(0, 5).every((q) => q.band > 0))].slice(-2),
+      five = (r, key) => mean(r.rows.slice(0, 5).map((q) => q[key]))
+    if (!now) return false
+    return five(now, 'band') >= 2.8 || (!!was && five(now, 'band') > five(was, 'band') && five(now, 'score') <= five(was, 'score') - 4)
   }
   // 다른 큰일이 끝났으면 두 달은 쉬고 시작한다. 더 미루면 때를 놓치는 달에만 세 주로 줄인다.
   function start(s) {

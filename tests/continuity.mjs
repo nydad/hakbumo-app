@@ -140,3 +140,29 @@ for (const [decision, count] of [[0, 4], [1, 6]]) {
   assert.equal(e.seniorYear.letters(s), 6, '재수한 해')
 }
 console.log('통과 · 아이가 부탁한 네 장과 부모가 정한 여섯 장, 9월 대화와 원서, 재수한 해')
+
+// 같은 16집에 성적표만 달리 넣는다. 문제가 어려워진 것과 등급이 떨어진 것을 구별한다.
+{
+  const exam = (turn, score, band) => ({ turn, rows: Array.from({ length: 5 }, () => ({ score, band })) })
+  let low = 0
+  for (const [score, band] of [[94, 1], [63, 4]]) for (let seed = 40; seed < 56; seed++) {
+    const s = e.makeFamily({}, seed)
+    Object.assign(s, { turn: 102, week: 0, queue: [], cruxPlan: [{ y: 8, id: 'quit', from: 102, to: 103 }] })
+    s.marksLog = [exam(97, 99, 1), exam(100, score, band)]
+    assert(e.crux.start(s))
+    const mind = e.crux.side(s, 'quit')
+    const { text } = scene(s, 102, 'hx-quit-2')
+    if (band === 1) {
+      assert.equal(mind, 0)
+      assert.doesNotMatch(text, /망했어|이 성적을 달고/)
+    } else if (mind) low++
+    // 이야기가 시작된 뒤에는 새 시험을 봐도 아이가 그만두려던 이유가 바뀌지 않는다.
+    s.marksLog.push(exam(103, band === 1 ? 63 : 94, band === 1 ? 4 : 1))
+    s.turn = 103
+    assert.equal(e.crux.side(resume(s), 'quit'), mind)
+  }
+  assert(low > 0)
+  assert(!e.crux.slump({ marksLog: [] }))
+  assert(!e.crux.slump({ marksLog: [exam(100, 74, null)] }))
+}
+console.log('통과 · 원점수만 내려간 전 과목 1등급, 등급 하락, 성적표 없는 집과 저장 후 속마음')
