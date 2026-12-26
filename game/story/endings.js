@@ -2729,6 +2729,7 @@ const {
       cast: cast.map(([job, who]) => [job, tell(s, who)]),
       evenings: eveningsOf(s),
       words: wordsOf(s),
+      firstGate: gateOf(s, afterYears.firstExam(s)),
       gate: gateOf(s),
       cookie: cookieOf(s, m, tie, c),
     }
@@ -2745,10 +2746,10 @@ const {
     ].filter(Boolean)
   }
   // 수능 날 아침 교문 앞에서 한 말과, 저녁에 만나서 한 일
-  function gateOf(s) {
-    const day = s.flags.examDay
+  function gateOf(s, day = s.flags.examDay) {
     if (!day) return null
-    const again = year(s) === 10
+    const grade = day.turn === 116 ? 9 : year(s),
+      again = grade === 10
     const word = {
       slip: again ? '“이번이 진짜 마지막이다.”' : '“실수만 하지 마.”',
       check: '“수험표 챙겼지? 신분증은?”',
@@ -2758,10 +2759,10 @@ const {
     }[day.word]
     const end = {
       listen: '그날 저녁에는 붕어빵을 사 들고 얘기를 들었다.',
-      bag: '그날 저녁에는 고생했다고 하고 가방만 받아 들었다.',
+      bag: '그날 저녁에는 말없이 가방을 받아 들었다.',
       ask: '그날 저녁 첫마디는 “수학은 몇 번까지 풀었어?”였다.',
     }[day.end]
-    return { grade: year(s), word: word || '말은 못 하고 손만 흔들었다.', end: end || '' }
+    return { grade, word: word || '말은 못 하고 손만 흔들었다.', end: end || '' }
   }
   // 자막이 다 올라간 뒤에 나오는 짧은 장면 하나
   function cookieOf(s, m, tie, c) {
@@ -2780,6 +2781,8 @@ const {
           : '스무 살 생일 아침에 {아이}이/가 쌍꺼풀 약속 안 잊었지 하고 물었다. 물가가 오르면 더 내기로 해서 231만 원이 들었다. ' +
               '두 달 뒤에 만난 할머니는 수술한 줄도 모르고 {아이} 눈이 커졌다며 “너 요새 잠을 잘 자는구나” 하셨다.',
       )
+    const walk = afterYears.secondWalk(s, cold(tie, m))
+    if (walk) return walk
     return speak(s, 'cookie', [
       [
         once(s, 'gradTears'),
@@ -3626,11 +3629,12 @@ const {
     )
   }
   function creditRoll(r) {
-    const { cast, evenings, cookie, gate } = r.credits,
+    const { cast, evenings, cookie, gate, firstGate } = r.credits,
+      exams = [firstGate, gate].filter(Boolean),
       words = r.credits.words.filter(([, , said]) => said.search(theirs) < 0),
       z = recordFamily(r)
     // 안 한 것은 한 해에 하나만 올린다. 다 올리면 자막이 후회로 가득 찬다.
-    const years = [...new Set([...(r.keepsakes || []).map((k) => k.grade), ...words.map(([g]) => g)])].sort(
+    const years = [...new Set([...(r.keepsakes || []).map((k) => k.grade), ...words.map(([g]) => g), ...exams.map((v) => v.grade)])].sort(
       (a, b) => a - b,
     )
     return (
@@ -3638,7 +3642,8 @@ const {
       `<dl>${cast.map(([job, who]) => `<div><dt>${job}</dt><dd>${who}</dd></div>`).join('')}</dl>` +
       years
         .map((grade) => {
-          const kept = (r.keepsakes || []).find((k) => k.grade === grade),
+          const exam = exams.find((v) => v.grade === grade),
+            kept = (r.keepsakes || []).find((k) => k.grade === grade),
             said = words.filter(([g]) => g === grade),
             skips = (r.passed || []).filter((v) => v.grade === grade).slice(0, r.short ? 3 : 1)
           return (
@@ -3647,8 +3652,8 @@ const {
             (kept?.line ? `<p>${kept.line}</p>` : '') +
             skips.map((v) => `<p class="skipped"><small>${v.when}, 안 한 것</small>${v.text}</p>`).join('') +
             said.map((v) => `<p class="mine"><small>${tell(z, '{나}')}, ${v[1]}</small>“${v[2]}”</p>`).join('') +
-            (gate?.grade === grade
-              ? `<p class="mine"><small>${tell(z, '{나}')}, 수능 날 교문 앞</small>${gate.word}<br>${gate.end}</p>`
+            (exam
+              ? `<p class="mine"><small>${tell(z, '{나}')}, 수능 날 교문 앞</small>${moments.plain(exam.word)}<br>${moments.plain(exam.end)}</p>`
               : '') +
             '</section>'
           )
