@@ -3317,8 +3317,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const r = setSeason(s, { ...choice, mine, hobby, hid })
     // 보기에 적힌 만큼은 계절을 정한 뒤에 움직인다. 그래야 세 달 뒤 결과에 이번 계절의 일로 잡힌다.
     if (straight && fork) forks.take(s, fork, chosen || { i: -1 })
-    // 고민을 읽고 나서 시간표를 직접 고친 집도 그 고민은 본 것이다.
-    else if (v.item.fork) meetStory('fork:' + v.item.fork)
+    // 고민을 읽고 나서 시간표를 직접 고친 집도 그 고민은 본 것이다. 안 적으면 형편이 그대로인 다음 계절에 똑같이 또 묻는다.
+    else if (v.item.fork) forks.take(s, { id: v.item.fork }, { i: -1 })
     if (hushed()) r.child = hushSaid(r.heard)
     if (passed()) r.child = r.heard ? '“진짜지? 녹음할게. 다시 말해 봐.”' : say('“수능도 끝났는데 아직도 {나}이/가 정해?”')
     // 대답을 읽다가 껐다 켜도 같은 대답부터 나오게 적어 둔다.

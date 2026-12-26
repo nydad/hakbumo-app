@@ -2401,6 +2401,8 @@ const storiesS = (() => {
       ],
     }),
     small('glasses', '중1-3', '고3-8', '몸', {
+      // 시험지 글씨가 안 보이던 일(c-reading)을 겪은 집은 벌써 안다.
+      if: (s) => s.seen['c-reading'] == null,
       own: true,
       every: true,
       place: 'pharmacy',

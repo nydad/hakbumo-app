@@ -4385,6 +4385,8 @@ const storiesC = (() => {
       id: 'c-reading',
       from: '중3-3',
       to: '중3-2',
+      // 가까운 글씨가 안 보이는 것을 처음 아는 날은 한 번뿐이다(s-glasses).
+      if: (s) => s.seen['s-glasses'] == null,
       weight: 1.3,
       topic: '몸',
       place: 'paper',

@@ -7356,7 +7356,7 @@ const feedLines = [
     emote: '돈', fx: '현금-5',
     t: '문제집 세 권에 5만 4천 원이 나왔다. 비싸다고 한마디 했더니 {아이}이/가 전에 책값은 안 아깝다고 하지 않았냐고 따진다.' },
   { act: 'money', if: (s) => s.repeatMode !== 3 || s.sat, place: 'store', who: 'meOnly', run: 'walk', emote: '돈',
-    t: '하나 사면 하나 더 준다고 해서 두부를 여섯 모나 샀다. 4일째 두부만 먹었더니 {아이}이/가 그만 좀 하란다.' },
+    t: '하나 사면 하나 더 준다고 해서 식빵을 네 봉지나 샀다. 4일째 토스트만 먹었더니 {아이}이/가 그만 좀 하란다.' },
   { act: 'money', place: 'kitchenNight', who: 'couple', run: 'talk', emote: '돈',
     t: '이번 달 치킨은 이걸로 마지막이라고 {짝}과/와 정했다. 지난달에도 그렇게 정하고 두 번을 더 시켰다.' },
   { act: 'money', place: 'moments4:3', who: 'couple', run: 'write', emote: '돈', light: 'night',
@@ -7465,7 +7465,8 @@ const feedLines = [
     if: (s) => !s.sat && s.repeatMode !== 3 && s.seen['e-enlist'] == null, place: 'street', who: 'friend',
     face: 'home', run: 'talk', emote: '♪', light: 'day', fx: '친구+1 스트레스-1',
     t: '{친구}이/가 시험 기간이라 답답하다고 전화했다. {아이}이/가 잠깐 나갔다 온다고 하고 열 시에 들어왔다.' },
-  { act: 'friend', st: [3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'chat', face: 'home', run: 'phone',
+  // 3월에 내가 단톡방을 꺼 두라고 한 집(e-campus)에서는 알림을 끈 까닭을 벌써 안다.
+  { act: 'friend', st: [3], if: (s) => (s.repeatMode !== 3 || s.sat) && ![...(s.log || []), ...(s.album || [])].some((r) => /그 자리에서 알림을 껐다/.test(r.body)), place: 'chat', face: 'home', run: 'phone',
     emote: '♪',
     t: '고3 때 반 단톡방에 대학 얘기가 자꾸 올라온다. {아이}은/는 나가지는 않고 알림만 꺼 놨다.' },
   { act: 'friend', st: [3], if: (s) => (s.repeatMode !== 3 || s.sat) && s.seen['e-enlist'] == null,
@@ -8204,7 +8205,8 @@ const feedLines = [
     t: '방학인데 {아이}이/가 친구를 하나도 안 만나서 걱정했다. 알고 보니 하루 종일 방에서 넷이 통화를 하고 있다.' },
   { act: 'vacation', st: [1], months: [8], place: 'library', face: 'sleepy', run: 'doze', emote: '♪',
     t: '집이 덥다고 도서관에 간 지 세 시간 만에 {아이}이/가 돌아왔다. 만화책 보고 자다 왔다고 한다. 전기세는 굳었다.' },
-  { act: 'vacation', st: [1, 2], if: (s) => !s.sat && s.board.some((k) => k.startsWith('academy')),
+  // 그달에 주말 강의를 안 듣기로 한 집에서 특강을 신청했다고 하면 어느 쪽인지 헷갈린다.
+  { act: 'vacation', st: [1, 2], if: (s) => !s.sat && s.board.some((k) => k.startsWith('academy')) && !(s.log || []).some((r) => r.turn === s.turn && r.title === '주말 강의는 안 듣기로 했다'),
     place: 'academy', face: 'sleepy', run: 'rest', emote: '땀', light: 'day', fx: '피로+1',
     t: '방학 특강 시간표가 학교 시간표보다 빽빽하다. {아이}이/가 방학인데 왜 더 힘드냐고 한다. 신청한 게 나라서 뜨끔했다.' },
   { act: 'vacation', st: [1, 2], place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'day',

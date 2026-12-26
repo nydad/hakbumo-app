@@ -1364,6 +1364,8 @@ function afterLine(s, only = null) {
     if (on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t)) continue
     s.after.splice(s.after.indexOf(x), 1)
     s.count['after/' + x.id + x.i] = 1
+    // 다음 아이 때 뒤로 미룰 줄은 읽은 때에 적어 둔다(parentdays.js).
+    if (r.met && typeof meetStory === 'function') meetStory(r.met)
     // 몇 달을 건너 돌아오는 줄(교복)은 그때를 적어 둔 대로 부른다.
     const ago = x.ago || agoWords(now - x.from)
     return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: tell(s, storyOf(x.id)?.pick?.[x.i]?.say || '') })

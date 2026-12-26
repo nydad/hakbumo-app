@@ -1219,6 +1219,14 @@ const feedMark = (r) => {
   for (let i = 0; i < text.length; i++) n = (Math.imul(n, 33) ^ text.charCodeAt(i)) >>> 0
   return n.toString(36)
 }
+// 앞의 아이 때 본 줄. 이야기와 같은 자리(flags.met)에 'line:이름' 으로 적힌다. 줄마다 목록을 훑으면 느려서 한 번만 옮겨 담는다.
+const metLines = new WeakMap()
+const lineMet = (s, mark) => {
+  const met = s.flags?.met
+  if (!met?.length) return false
+  if (!metLines.has(met)) metLines.set(met, new Set(met.filter((id) => id.startsWith('line:'))))
+  return metLines.get(met).has('line:' + mark)
+}
 // 흐르는 화면의 한 줄. 이미 본 줄은 되도록 다시 쓰지 않는다.
 function feedLine(s, act, extra = {}) {
   if (typeof feedLines === 'undefined') return null
@@ -1267,7 +1275,9 @@ function feedLine(s, act, extra = {}) {
     const score =
       // 아이 성향에 맞는 줄은 조금 더 자주 뽑힌다(nature.js).
       roll(s, 'feed/' + s.week + '/' + act + i) ** (1 / leanOf(s, r.lean, leanLine)) +
-      (last == null ? 2 : 0) +
+      (last == null ? 2 : 0) -
+      // 앞의 아이 때 본 줄은 처음 보는 줄이 없을 때만 나온다.
+      (lineMet(s, odd.mark) ? 1.2 : 0) +
       (r.sub != null ? 0.25 : 0) +
       (r.if || r.months ? 0.35 : 0) +
       // 앞 회차에서 이어진 집에만 나오는 줄(feed-n.js)
@@ -1284,6 +1294,7 @@ function feedLine(s, act, extra = {}) {
   const { r, i } = best
   s.feed[i] = s.turn
   said[best.odd.mark] = s.turn
+  if (typeof meetStory === 'function') meetStory('line:' + best.odd.mark)
   noteStuff(s, best.odd.stuff)
   s.grain = best.odd.grain
   noteHabit(s, best.odd.habit)
@@ -2681,17 +2692,19 @@ function setSeason(s, choice = {}) {
               talkRow(s, 'no', (r) => r.dir === s.dir),
             )?.t || '“…알았어. 어차피 정해 놓고 물어본 거잖아.”',
           )
-  const partner = remember(
-    s,
-    'partner',
-    talkRow(s, 'partner', (r) => r.role === s.role),
-  )
+  // 하루만 할 일을 고른 계절에는 짝이 그 얘기를 한다. 그 일에 할 말을 다 했으면 여느 계절처럼 대답한다.
+  const dayWord = day && (!on(s, 'separate') || day.role === 'us') ? parentDays.answer(s, day) : '',
+    partner = dayWord ? null : remember(
+      s,
+      'partner',
+      talkRow(s, 'partner', (r) => r.role === s.role),
+    )
   // 바라던 것을 들어준 계절에는 아이가 조건을 하나 걸기도 한다. 화면이 받아 주거나 거절한다.
   const offer = heard && !only && typeof betOffer === 'function' ? betOffer(s) : null
   if (offer && choice.bet != null) answerBet(s, offer, !!choice.bet)
   return {
     ...{ heard, twice, moved, child, offer, only: only?.key || '' },
-    partner: tell(s, day && (!on(s, 'separate') || day.role === 'us') ? day.reply : partner?.t || '“그래, 그렇게 해 보자.”'),
+    partner: tell(s, dayWord || partner?.t || '“그래, 그렇게 해 보자.”'),
   }
 }
 // 같은 수치가 두 번 움직였으면 하나로 더해서 보여 준다.

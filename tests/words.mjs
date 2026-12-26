@@ -330,8 +330,8 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
   }
   const parent = id.startsWith('only-parent-') && e.parentDays.book[id.slice('only-parent-'.length)]
   if (parent) {
-    for (const text of [parent.name, parent.say, parent.line, parent.reply, ...rows.map((r) => r.t)])
-      each(`부모가 따로 한 일 ${parent.key}`, text, { turn: (h) => [24, 45, 57, 75, 99, 113, 120][h % 7] })
+    for (const [text, only] of [...[parent.name, parent.say, parent.line, ...parent.reply.map((r) => r.t)].map((t) => [t]), ...rows.map((r) => [r.t, r.if])])
+      each(`부모가 따로 한 일 ${parent.key}`, text, { turn: (h) => [24, 45, 57, 75, 99, 113, 120][h % 7], if: only })
     continue
   }
   const story = e.storyOf(id),

@@ -918,6 +918,20 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const seen = new Set(s.log.map((r) => r.body))
     return list.find((text) => !seen.has(tell(s, text))) || list[0]
   }
+  // 주말 강의를 건너뛴 날의 글. 여덟 해에 두세 번 오는데 글이 하나면 앞의 일을 잊어버린 집이 된다.
+  function skipped(s, dorm) {
+    const before = [...s.log, ...s.album].filter((r) => r.turn < s.turn && r.title === '주말 강의는 안 듣기로 했다')
+    if (dorm) return '전화로 이번에는 하지 말자고 했더니 {아이}이/가 그럼 밀린 빨래나 하겠다고 했다. 섭섭한 건지 좋은 건지 목소리만 들어서는 모르겠다.'
+    if (year(s) > 9)
+      return before.length && !on(s, 'separate')
+        ? '접수가 열리는 시간에 셋 다 다른 일을 하고 있었다. 이번에도 안 하기로 했으니 마음이 편했다. 토요일에 {아이}은/는 열 시까지 잤다.'
+        : '“주말까지 학원에 있으면 나 일주일 내내 재수생이야.” {아이}이/가 주말은 쉬게 해 달라고 해서 신청하지 않았다. 토요일에는 늦잠을 자고 일어나 식탁에 문제집을 폈다.'
+    if (before.some((r) => r.body?.includes('토요일 아침에는 집에서 풀겠다고')))
+      return '이번에도 신청 화면을 닫았다. {아이}이/가 지난번에 집에서 풀겠다던 문제집을 꺼내 왔다. 앞의 열 장만 까맣다. 이번에는 뒤에서부터 풀겠단다.'
+    return year(s) > 8
+      ? '하지 말자고 했더니 {아이}이/가 바로 “그럼 주말에 늦잠 자도 돼?” 했다. 토요일에 열한 시까지 자고 일어나서 식탁에 문제집을 폈다.'
+      : '이번에는 신청하지 말자고 했다. {아이}은/는 그럼 토요일 아침에는 집에서 풀겠다고 했다. 얼마나 갈지는 두고 봐야 한다.'
+  }
   const plays = {
     exam(s) {
       const again = year(s) > 9
@@ -997,7 +1011,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
             }
           : {
               title: '주말 강의는 안 듣기로 했다',
-              body: '이번에는 신청하지 말자고 했다. {아이}은/는 그럼 토요일 아침에는 집에서 풀겠다고 했다. 얼마나 갈지는 두고 봐야 한다.',
+              body: skipped(s, dorm),
               fx: '자율+2 피로-2',
               scene: { place: dorm ? 'dorm' : 'room', who: 'child', face: 'home' },
             },
