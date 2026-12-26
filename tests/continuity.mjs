@@ -817,3 +817,64 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   assert.doesNotMatch(scene(family(), 118, 'r-four').text, /이름 다 맞힌|피자 세 판|냉장고/)
   console.log('통과 · 반 사진 속 친구 열 명과 고3 단체 대화로 이어지는 선택 세 가지씩')
 }
+
+// 절교는 단짝의 속사정, 부모가 직접 본 일과 전해 들은 일, 아이가 꺼낸 말이 각각 달라진다.
+{
+  let count = 0
+  const openings = new Set()
+  const marks = {
+    band: [/실팔찌/, /손목/, /팔찌/, /팔찌/],
+    sign: [/손등/, /주먹/, /손등/, /손등/],
+    phone: [/폰/, /폰/, /폰/, /폰/],
+    half: [/아이스크림/, /아이스크림/, /아이스크림/, /아이스크림/],
+  }
+  for (const truth of ['held', 'tease', 'relay']) for (const first of [0, 1, 2]) for (const follow of [0, 1, 2]) for (const letter of [0, 1, 2]) {
+    const s = family(71 + count, 1, count % 2)
+    const second = count % 4
+    s.temper = { ...s.temper, detail: second === 0, competitive: second === 1 }
+    if (second === 2) s.flags.phone = true
+    s.truths = { cut: truth }
+    const opening = scene(s, 28, 'w-cut-open', first)
+    const key = s.flags.cutKeepsake
+    openings.add(key)
+    const pattern = marks[key]
+    assert(pattern, String(key))
+    assert.match(opening.text, pattern[0])
+    const u = resume(s)
+    const next = scene(u, 29, first === 2 ? 'w-cut-mom' : 'w-cut-mart', follow)
+    if (first !== 2) assert.match(next.text, first === 0 ? /옆에만 있어/ : /놀지 말라며/)
+    else assert.doesNotMatch(next.result.then, /또 싸웠어/)
+    assert.match(scene(u, 29, 'w-trip-rain', undefined, 1).text, pattern[1])
+    const z = resume(u)
+    const writing = scene(z, 29, 'w-cut-note', letter, 2)
+    assert.match(writing.text, first === 2
+      ? [/엘리베이터/, /말하지 말랬잖아/, /전화하지 말고/][follow]
+      : [/장난이래|다 들었어|아니라고/, /지나갔잖아/, /악수/][follow])
+    const sent = letter === 1 || (letter === 0 && truth !== 'tease')
+    assert.equal(!!z.flags.cutSent, sent)
+    for (const last of [0, 1, 2]) {
+      const w = resume(z)
+      scene(w, 30, sent ? 'w-cut-answer' : 'w-cut-move', last)
+      for (const end of ['good', 'bad']) {
+        const view = scene(resume(w), 31, 'w-cut-' + end, 0)
+        assert.match(view.text, pattern[end === 'good' ? 2 : 3])
+        if (end === 'good') {
+          assert.equal(view.text.includes('못 가게'), sent && last === 2)
+          if (truth === 'relay') assert.equal(view.text.includes('놀이터에서 전화'), sent && last === 0)
+          if (truth === 'tease') assert.equal(view.text.includes('네 목소리 따라'), !sent)
+        } else if (truth === 'tease') {
+          assert.equal(view.text.includes('끝내 미안하다는 말을 못'), !sent)
+        } else if (truth === 'relay') {
+          assert.equal(view.text.includes('답까지 받고도'), sent && last === 2)
+        }
+      }
+      count++
+    }
+  }
+  assert.equal(openings.size, 4)
+  const old = family()
+  old.affair = { id: 'cut', heat: 60, from: 112 }
+  assert.doesNotMatch(scene(old, 29, 'w-trip-rain').text, /팔찌|주먹|아이스크림|걔한테/)
+  assert.doesNotMatch(scene(old, 30, 'w-cut-bad').text, /팔찌|주먹|아이스크림|폰/)
+  console.log('통과 · 절교하던 날의 네 가지 모습, 부모 대응과 편지 ' + count + '가지, 화해·멀어짐과 예전 저장')
+}
