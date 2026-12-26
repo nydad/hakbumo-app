@@ -1757,6 +1757,46 @@ test('내리막: 바닥인 채로 두면 크게 싸우고 갈림길이 온다. �
 })
 
 // ── 결말 ──
+test('결말의 기억: 아이 곁에서 직접 고른 보기를 달마다 한 번만 세고, 미리 보거나 맡긴 일은 남기지 않는다', () => {
+  const s = e.startFamily({ name: '하람' }, 22)
+  const ask = (z, by = '') => {
+    const item = { kind: 'story', id: 'ho-back-r-desk', week: 0 }
+    z.queue = [item]
+    return e.choose(z, item, 1, by)
+  }
+  const other = copy(s)
+  assert(ask(other, 'partner'))
+  assert(!other.familyDays?.length)
+  const item = { kind: 'story', id: 'ho-back-r-desk', week: 0 }
+  s.queue = [item]
+  const view = e.openStory(s, item)
+  assert(!s.familyDays?.length)
+  assert(ask(s))
+  assert.equal(s.familyDays[0].say, view.picks.find((p) => p.i === 1).say)
+  assert(ask(s))
+  same(s.familyDays[0].months, [24])
+  const z = { ...copy(s), familyDays: s.familyDays, turn: 36 }
+  assert(ask(z))
+  same(z.familyDays[0].months, [24, 36])
+  same(s.familyDays[0].months, [24])
+  z.turn = 48
+  assert(ask(z))
+  same(z.familyDays.map((r) => r.months), [[24, 36], [48]])
+  const loaded = e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(z))))
+  same(loaded.familyDays, z.familyDays)
+  loaded.familyDays[0].months.push(-1, 24, 56, 999)
+  loaded.familyDays.push(null, { mark: '묻기', id: 'bad', t: 53 })
+  same(e.moments.mend(loaded).familyDays, z.familyDays)
+  e.lastYear.settle(z)
+  assert(!z.familyDays?.length)
+})
+test('결말의 기억: 계절을 정한 달에만 아이가 바란 것과 정해 준 것을 나란히 적는다', () => {
+  const s = e.startFamily({}, 22)
+  const dir = s.wishDir
+  e.autoItem(s, e.current(s), policyOf('아이 말대로'))
+  e.fastForward(s, 27, policyOf('아이 말대로'))
+  same(s.history.filter((r) => r.asked).map((r) => [r.turn, r.asked, r.chosen, r.agreed]), [[24, dir, dir, true]])
+})
 const memory = (n, row) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, trust: 80, other: 80, stress: 25, bond: 75, drive: 70, diligence: 65, tired: 30, ...row }))
 function ready(row, more = {}) {
   const s = graduate()

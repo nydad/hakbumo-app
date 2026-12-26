@@ -41,6 +41,22 @@ const moments = (() => {
     while (list.length && out.length + list[0].length < cutTo) out += ' ' + list.shift()
     return out
   }
+  // 졸업할 때 돌아볼 선택. 같은 방식을 한 달에 여러 번 골라도 한 달로 친다.
+  // 초등학교, 중학교, 고등학교, 재수 때 하나씩만 글까지 남긴다. 대사가 있는 날을 먼저 고른다.
+  // 성향을 이미 알아냈어도 남기되, 맡긴 일과 구경만 한 장면을 내가 고른 것으로 적지 않는다.
+  const era = (turn) => stage({ turn })
+  function rememberChoice(s, e, p, view, say) {
+    if (view.only || p.gift || p.dare || !say || !Object.hasOwn(elsewhere, p.mark) ||
+        (typeof autoOn === 'function' && autoOn()) || !childThere(s, e, p) ||
+        adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
+    const rows = s.familyDays || [],
+      old = rows.find((r) => era(r.t) === stage(s) && r.mark === p.mark),
+      months = old?.months || [],
+      entry = old && (old.say.includes('“') || !say.includes('“')) ? old :
+        { id: e.id, t: s.turn, title: view.title, say, mark: p.mark }
+    // 다른 보기를 미리 보는 사본에서 원본 기록까지 바뀌지 않게 한다.
+    s.familyDays = [...rows.filter((r) => r !== old), { ...entry, months: months.includes(s.turn) ? months : [...months, s.turn] }]
+  }
   function keep(s, id, r) {
     const cause = r?.causes?.find((c) => c.by === 'like' || c.by === 'dislike'),
       mark = r?.mark
@@ -127,6 +143,14 @@ const moments = (() => {
     roadRows = (list) => rowsOf(list, roadMost).filter((r) => turnOk(r.t)).map((r) => ({ t: r.t, title: plain(r.title), say: plain(r.say), other: plain(r.other), got: plain(r.got) }))
   // 하던 집
   function mend(z) {
+    if ('familyDays' in z)
+      z.familyDays = rowsOf(z.familyDays, 4 * Object.keys(elsewhere).length)
+        .filter((m) => turnOk(m.t) && m.t <= z.turn && Object.hasOwn(elsewhere, m.mark) && /^[\w-]{1,80}$/.test(m.id))
+        .map((m) => ({
+          id: m.id, t: m.t, title: plain(m.title, 120), say: plain(m.say, 180), mark: m.mark,
+          months: [...new Set([...(Array.isArray(m.months) ? m.months : []), m.t].filter((t) => turnOk(t) && t <= z.turn && era(t) === era(m.t)))].sort((a, b) => a - b),
+        }))
+        .filter((m) => m.title && m.say)
     if ('moments' in z)
       z.moments = rowsOf(z.moments, most)
         .filter((m) => turnOk(m.t) && Object.hasOwn(elsewhere, m.mark) && Math.abs(m.fit) === 1 && /^[\w-]{1,60}$/.test(m.id))
@@ -150,5 +174,5 @@ const moments = (() => {
     if ('roads' in r) r.roads = roadRows(r.roads)
     return r
   }
-  return { keep, pick, yearOf, others, left, saw, mend, mendEnd, plain, elsewhere, yearly }
+  return { keep, rememberChoice, pick, yearOf, others, left, saw, mend, mendEnd, plain, elsewhere, yearly }
 })()

@@ -345,6 +345,7 @@ const lastYear = (() => {
     z.after = []
     // 나는 어떤 부모였나는 내가 고른 것만으로 센다.
     z.style = {}
+    delete z.familyDays
     for (const v of [...z.due, ...z.queue]) if (v.from) v.from = { ...v.from, say: '', sign: false }
     // 이번 주의 집은 모두에게 똑같아야 해서 이 기기에서 겪은 이야기를 적어 넣지 않는다.
     if (z.weekly) z.flags.met = []

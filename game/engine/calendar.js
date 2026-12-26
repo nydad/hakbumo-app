@@ -1937,7 +1937,10 @@ function choose(s, item, i, by = '') {
   if (high) board.push(...high.said)
   const say = told ? '' : tell(s, p.say),
     then = tell(s, told ? told.did : r.then)
-  if (!by) vows.chose(s, e, p, { title: view.title, say })
+  if (!by) {
+    vows.chose(s, e, p, { title: view.title, say })
+    if (!slipped) moments.rememberChoice(s, e, p, view, say)
+  }
   noteStuff(s, stuffIn(view.title + ' ' + view.text + ' ' + then))
   if (typeof klass !== 'undefined') klass.spoke(s, view.title + ' ' + view.text + ' ' + then)
   const affair = affairChoice(s, e, slipped ? { heat: p.risk.heat ?? p.heat } : p, view.title, say, !!by, swapped ? -1 : i)
