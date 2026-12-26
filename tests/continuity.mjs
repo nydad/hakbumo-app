@@ -543,3 +543,39 @@ for (const mode of [0, 1, 2, 3]) {
   assert.doesNotMatch(body(true), /메달|결승선|10\.02/)
 }
 console.log('통과 · 대회와 설명회, 새벽에 혼자 뛴 날과 아이와 완주한 날의 메달')
+
+// 같은 진로 희망서에 대해 상담하는 동안 흥미가 바뀐다. 분리수거 날의 책은 다음 장면과 편지까지 추적한다.
+for (const end of ['good', 'scar', 'lost']) for (const books of [0, 1, 2]) for (const reply of [0, 1]) {
+  let s = family(330 + books, books % 2, reply)
+  const right = (books + reply) % 2, warm = end === 'good'
+  s.turn = 102
+  s.interests = [1, 2, 50, 4]
+  s.신뢰 = warm ? 88 : 55
+  s.crux = { id: 'paper', step: 1, from: e.weekNo(s), at: e.weekNo(s), how: [], score: 0, k: 1, side: right }
+  assert.match(scene(s, 102, 'hx-paper-1', warm ? 1 : 2).text, /동물자원학과/)
+  s.interests = [80, 1, 2, 3]
+  assert.match(scene(s, 102, 'hx-paper-2', warm ? 1 : 0, 2).text, /약학과/)
+  assert.match(scene(s, 103, 'hx-paper-3', books).text, /동물자원학과/)
+  s = resume(s)
+  assert.match(scene(s, 103, 'hx-paper-4', warm ? 1 : 0, 2).text, /약학과/)
+  scene(s, 104, 'hx-paper-5', end === 'lost' ? 1 - right : right)
+  assert.equal(s.crux.end, end)
+  s = resume(s)
+  const { text, result } = scene(s, 104, 'hx-paper-' + end, reply, 2)
+  const z = resume(s), letter = e.crux.echo(z, false)
+  assert.equal(z.cruxes.paper.major, '동물자원학과')
+  assert.doesNotMatch(text + result.then, /사학과|경영학과/)
+  if (end === 'good') {
+    assert.equal(text.includes('공책'), books === 2, text)
+    assert.equal(letter.includes('책 열한 권'), books !== 2, letter)
+    if (books === 2) assert.doesNotMatch(text + result.then, /책 열한 권|책을 찾아서/)
+    delete z.cruxes.paper.how
+    assert.doesNotMatch(e.crux.echo(z, false), /공책|열한 권/)
+  }
+  if (end === 'scar' && reply === 0) assert.match(result.then, [/밑줄/, /책등/, /도서관/][books])
+  if (end === 'lost') {
+    assert.equal(letter.includes('쪽지'), !!reply, letter)
+    assert.equal(letter.includes('잘 자라고'), !reply, letter)
+  }
+}
+console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 대화와 쪽지, 저장 뒤 편지 18가지')

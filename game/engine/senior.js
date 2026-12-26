@@ -302,6 +302,7 @@ const crux = (() => {
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
+    if (id === 'paper') s.crux.track = mainTrack(s)
     return open(s, page.id)
   }
   // 벌어지고 있는 위기의 한 주. 때가 되면 다음 장면을 줄에 세운다. 위기가 있으면 true
@@ -336,7 +337,13 @@ const crux = (() => {
   function chose(s, id, step, i, n, title, say) {
     const c = s.crux
     if (c?.id !== id) return
-    if (typeof step === 'string') return finish(s, id, step)
+    // 처음 희망서를 본 뒤 흥미가 바뀌어도, 이미 적혀 있던 학과는 그대로다.
+    if (id === 'paper') c.track ??= mainTrack(s)
+    if (typeof step === 'string') {
+      finish(s, id, step)
+      if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i })
+      return
+    }
     c.how[step - 1] = i
     c.score += n
     c.step = step + 1
@@ -356,7 +363,7 @@ const crux = (() => {
     c.end = fits5(s, id, i) ? (total >= 2 ? 'good' : 'scar') : total >= 1.5 ? 'scar' : 'lost'
   }
   function finish(s, id, end) {
-    ;(s.cruxes ||= {})[id] = { end, turn: s.turn, from: Math.floor(s.crux.from / 4), k: s.crux.k }
+    ;(s.cruxes ||= {})[id] = { end, turn: s.turn, from: Math.floor(s.crux.from / 4), k: s.crux.k, how: s.crux.how, ...(id === 'paper' && { major: cruxText.majors(s)[0] }) }
     s.crux = null
     s.affairEnd = weekNo(s)
     s.affairRest = 10
@@ -491,7 +498,9 @@ const crux = (() => {
     const rows = Object.entries(s.cruxes || {}).filter(([id, r]) => book()[id] && (!sad || (r.turn < 105 && r.end !== 'good')))
     for (const end of sad ? ['lost', 'scar'] : ['lost', 'good', 'scar']) {
       const row = rows.find(([, r]) => r.end === end)
-      if (row) return book()[row[0]].letter[end]
+      const said = row && book()[row[0]].letter[end]
+      // 고른 말에 따라 갈리는 편지는 함수로 적혀 있다.
+      if (said) return typeof said === 'function' ? said(s) : said
     }
     return ''
   }
