@@ -21,6 +21,61 @@ function scene(s, turn, id, i, week = 0) {
   return { ...view, result }
 }
 
+// 초5 때 같은 숙제가 밀려도 꺼내는 말은 달라진다. 붙는 상장에는 같은 여든네 장이 남는다.
+{
+  const worksheets = new Set(), pants = new Set(), notebooks = new Set()
+  for (const bits of [0, 1, 2, 3]) {
+    const s = family(77)
+    s.temper.detail = !!(bits & 1)
+    s.temper.reason = !!(bits & 1)
+    s.temper.candor = !!(bits & 2)
+    const page = scene(s, 24, 'a-worksheet')
+    assert.match(page.text, /여든네 장/)
+    const copybook = scene(s, 35, 'z2-desk-1').text
+    assert.doesNotMatch(copybook, /짝꿍|괴롭히/)
+    worksheets.add(page.text)
+    notebooks.add(copybook)
+    pants.add(scene(s, 54, 'b-pants').text)
+  }
+  assert.deepEqual([worksheets.size, notebooks.size, pants.size], [3, 2, 2])
+  for (const [flag, action] of [['kidsRide', /한 번 더/], ['kidsOut', /이번엔 나랑/], ['kidsHouse', /이불집/], ['', /어린이날/]]) {
+    const s = family()
+    if (flag) s.flags[flag] = true
+    const a = scene(s, 118, 'v-box', 2)
+    assert.match(a.result.say, action)
+    assert.match(a.result.say, /놀이공원/)
+    assert.match(a.result.then, /놀이공원/)
+    assert.equal(a.result.then.includes('이불집'), flag === 'kidsHouse')
+  }
+}
+// 매트리스에 숨긴 건 사실이지만 누가 어떻게 꺼냈는지, 그다음 날 왜 말이 줄었는지는 바로 앞의 선택으로 정한다.
+{
+  let cases = 0
+  for (const side of [0, 1]) for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) for (const action of [0, 1, 2]) {
+    let s = family(192 + i, j % 2, action % 2)
+    s.turn = 89
+    s.crux = { id: 'report', step: 1, from: e.weekNo(s), at: e.weekNo(s), how: [], score: 0, k: 1, side }
+    scene(s, 89, 'hx-report-1', i)
+    s = resume(s)
+    const page = scene(s, 90, 'hx-report-2', j)
+    assert.match(page.text, [/기다렸더니/, /또 전화할까 봐/, /우리 반만 늦게/][i])
+    assert.match(page.text, /매트리스 밑에서 구겨진 점수표를 꺼냈다/)
+    assert.match(page.text, side ? /학원/ : /할머니/)
+    s = resume(s)
+    const next = scene(s, 90, 'hx-report-3', action, 2)
+    assert.match(next.text, [/따진 날부터/, /밤에 얘기하자고/, /선생님 문자/][j])
+    assert.match(next.text, /내 눈앞에서.*쓰레기통에 던졌다/)
+    assert.doesNotMatch(next.text, /쓰레기통에서.*나왔다|회사에서 열한 시/)
+    assert.deepEqual(s.crux.how, [i, j, action])
+    cases++
+  }
+  const old = family()
+  old.crux = { id: 'report', step: 2, side: 0 }
+  assert.doesNotMatch(scene(old, 90, 'hx-report-2').text, /기다렸더니|또 전화할까 봐|우리 반만 늦게/)
+  assert.doesNotMatch(scene(old, 90, 'hx-report-3').text, /따진 날부터|밤에 얘기하자고|선생님 문자/)
+  console.log('통과 · 학습지와 남의 공책, 교복 바지, 어린이날 네 가지와 점수표를 내민 앞뒤 ' + cases + '가지, 답이 없는 저장')
+}
+
 // 공책만 본 날에는 아직 누구 숙제를 누가 썼는지 짝꿍이나 선생님한테 듣지 못했다.
 for (const steps of [0, 1, 2, 4]) for (const i of [0, 1, 2]) {
   const s = family(112 + i, i % 2, steps % 2)
