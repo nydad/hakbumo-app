@@ -4498,6 +4498,11 @@ button.fl-elsePick {
   min-height: 52px;
   margin: 0 0 8px;
 }
+/* 창의 높이는 그대로 두고 ‘안 볼래요’ 위의 여백을 누를 수 있는 자리로 쓴다. */
+.fl-elseBox > button.text.wide {
+  min-height: 44px;
+  margin-top: 2px;
+}
 /* 밝은 종이 위에서는 따온 말의 금빛이 안 읽힌다. */
 .fl-elseBox :is(q, em, i, span) {
   color: #8a4b1f;

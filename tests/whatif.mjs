@@ -47,6 +47,8 @@ for (const left of [3, 2, 1]) {
   check(`${left}번 남았다고 적혀 있다`, new RegExp(`올해 ${left}번`).test(await label(page)), await label(page))
   const before = await state(page)
   await page.locator('.fl-elseGo').click()
+  const skip = await page.getByRole('button', { name: '안 볼래요' }).boundingBox()
+  check('다른 선택을 보지 않고 닫는 단추가 충분히 크다', skip?.height >= 44, skip?.height)
   await shot(page, `${left}-choose`)
   await page.locator('.fl-elsePick').first().click()
   check('내가 한 것과 다른 길을 나란히 보여 준다', (await page.locator('#pop[open] .fl-elseBox section').count()) === 2)
