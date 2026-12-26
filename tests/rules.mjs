@@ -534,8 +534,7 @@ test('자사고: 그 학교 이야기가 한 판에 네 개 넘게 오고, 전�
       for (const id of ['g-moms', 'g-friends', 'g-half']) assert(!(s.seen[id] > s.flags.leftJasa), id + ': 전학한 집에 자사고 이야기가 왔다')
     }
   }
-  // 집마다 오는 이야기가 달라서 네 집을 합쳐 본다.
-  assert(sum(met) / met.length > 4 && Math.min(...met) > 2, '자사고 이야기 ' + met.join(' '))
+  assert(met.every((n) => n > 4), '자사고 이야기 ' + met.join(' '))
 })
 test('자사고 내신: 같은 실력이면 일반고보다 석차가 뒤다', () => {
   const s = at(88, 7)
@@ -3058,8 +3057,10 @@ test('둘째 이야기(stories-n, feed-n): 첫 회차와 다음 세대의 집에
   const mine = new Set(e.storiesN.map((x) => x.id)),
     lines = e.feedLines.map((l, i) => (e.linesN.includes(l) ? i : -1)).filter((i) => i >= 0),
     policy = policyOf('읽는 공부')
-  for (const kind of [null, 'next', 'second']) {
-    const s = e.startFamily({ ...familyOf(3).options, elder: kind && { ...secondHome, kind } }, 77)
+  // 둘째 집 하나에 오는 줄은 7줄에서 20줄 넘게까지 흩어진다(48집 평균 13~14줄). 한 집만 보지 않고 네 집의 평균도 본다.
+  const often = []
+  for (const [kind, seed] of [[null, 77], ['next', 77], ['second', 77], ['second', 90], ['second', 103], ['second', 116]]) {
+    const s = e.startFamily({ ...familyOf(3).options, elder: kind && { ...secondHome, kind } }, seed)
     for (let i = 0; i < 9000 && !s.end; i++) {
       const item = e.current(s)
       if (item?.kind === 'end') break
@@ -3067,9 +3068,12 @@ test('둘째 이야기(stories-n, feed-n): 첫 회차와 다음 세대의 집에
     }
     const came = Object.keys(s.seen).filter((id) => mine.has(id)),
       told = lines.filter((i) => s.feed[i] != null)
-    if (kind === 'second') assert(came.includes('n-album') && came.length >= 7 && told.length >= 8, `둘째 집: ${came.length}편 ${told.length}줄`)
-    else assert(!came.length && !told.length, `${kind || '첫 회차'}: ${came} ${told}`)
+    if (kind === 'second') {
+      often.push(told.length)
+      assert(came.includes('n-album') && came.length >= 7 && told.length >= 6, `둘째 집: ${came.length}편 ${told.length}줄`)
+    } else assert(!came.length && !told.length, `${kind || '첫 회차'}: ${came} ${told}`)
   }
+  assert(sum(often) / often.length >= 10, '둘째 집의 줄이 드물다 ' + often.join(' '))
 })
 test('둘째 이야기(stories-n)와 해마다 오는 여덟 편: 첫째의 칸이 비어도 글이 온전하고, 여덟 편은 첫 회차와 글이 다르다', () => {
   const whole = (s, t) => {
@@ -3227,21 +3231,21 @@ test('첫사랑: 집마다 줄거리 하나만 이어지고, 고등학교까지 
   }
   assert.equal(e.hearts.ending(e.makeFamily({}, 3)), '')
 })
-test('소소한 하루: 8년에 열한 번에서 열여덟 번 오고, 같은 것은 두 번 안 오고, 아이 성격에 따라 결과가 갈린다', () => {
+test('소소한 하루: 8년에 열세 번에서 열여덟 번 오고, 같은 것은 두 번 안 오고, 아이 성격에 따라 결과가 갈린다', () => {
   assert(e.storiesS.length >= 60 && e.storiesS.every((x) => x.small && x.mine))
   const often = []
-  for (const seed of [31, 32, 33]) {
+  for (const seed of [31, 32, 33, 34, 35, 36]) {
     const s = e.startFamily({ girl: seed % 2 }, seed)
     e.fastForward(s, 119)
     const met = e.storiesS.filter((x) => s.seen[x.id] != null)
     often.push(met.length)
-    assert(met.length >= 11 && met.length <= 18, '소소한 하루 ' + met.length)
+    assert(met.length >= 13 && met.length <= 18, '소소한 하루 ' + met.length)
     // 온 달을 적은 뒤에 큰일이 그 이야기를 밀어내는 집이 드물게 있다.
     assert(s.small.length >= met.length && s.small.length <= met.length + 1, `${s.small.length} ${met.length}`)
     const own = met.filter((x) => x.own).map((x) => s.seen[x.id]).sort((a, b) => a - b)
     assert(own.length <= 2 && own.every((t, i) => !i || t - own[i - 1] >= 12), '부모의 하루가 아이의 하루를 밀어냈다')
   }
-  assert(sum(often) / often.length >= 12, '소소한 하루가 드물다 ' + often.join(' '))
+  assert(sum(often) / often.length >= 14, '소소한 하루가 드물다 ' + often.join(' '))
   const tale = e.storyOf('s-alarm'),
     i = tale.pick.findIndex((p) => p.mark === '규칙' && p.miss),
     s = e.makeFamily({}, 5)

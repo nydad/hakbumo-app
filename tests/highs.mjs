@@ -297,13 +297,17 @@ when(wait('배정'), '붙은 집은 그 학교에 다닌다', () => {
 })
 
 // ── 3. 키운 대로 열린다 ──
-test(`키운 대로 열린다: 수학·과학에 몰아준 집과 고루 키운 집 (${N}집씩)`, () => {
-  const both = (season) => mid(Array.from({ length: N }, (_, i) => chances(season, i).both)),
-    [hard, even] = [both(focus('sci', 24)), both(ways.골고루)]
-  console.log(`    영재·과학고 두 번 합쳐 가운데 집: 초5부터 몰아준 집 ${pct(hard)}, 고루 키운 집 ${pct(even)}`)
+// 고루 키운 집은 절반이 0%이고 나머지는 흩어져서, 가운데 값은 240집을 재도 0~11%를 오간다. 열두 집으로 재면 같은 게임이 우연히 붙고 떨어진다.
+// 그래서 마흔여덟 집의 평균과, 준비 없이도 반 넘게 붙을 집의 수를 본다. 240집에서 평균은 11~14%, 반 넘게 붙을 집은 백에 한둘이었다.
+const evens = Math.max(N, 48)
+test(`키운 대로 열린다: 수학·과학에 몰아준 집(${N}집)과 고루 키운 집(${evens}집)`, () => {
+  const both = (season, n) => Array.from({ length: n }, (_, i) => chances(season, i).both),
+    [hard, even] = [mid(both(focus('sci', 24), N)), both(ways.골고루, evens)],
+    easy = even.filter((n) => n > 0.5).length / evens
+  console.log(`    영재·과학고 두 번 합쳐 초5부터 몰아준 가운데 집 ${pct(hard)}, 고루 키운 집 평균 ${pct(mean(even))}, 반 넘게 붙을 집 ${pct(easy)}`)
   assert(hard >= 0.4 && hard <= 0.6, pct(hard))
-  // 고루 키운 집은 평균이 11%쯤이고 가운데 값은 이야기가 조금만 달라져도 2~7%를 오간다. 몰아준 집과 멀리 떨어져 있는지만 본다.
-  assert(even < 0.1, pct(even))
+  assert(mean(even) < 0.18, pct(mean(even)))
+  assert(easy <= 0.07, pct(easy))
 })
 when(wait('시간표'), `중1 겨울에 목표를 붙이고 추천 시간표만 눌러도 길이 열린다 (${N}집씩)`, () => {
   const n = mid(Array.from({ length: N }, (_, i) => chances(ways['읽는 공부'], i, 'sci').both))
@@ -479,7 +483,7 @@ test(`멈춤: 고등학교 세 해는 갈래끼리 한 달에 0.3번 안쪽으�
   const gap = (list) => Math.max(...list.map(([, n]) => n)) - Math.min(...list.map(([, n]) => n))
   const usual = rows.filter(([k]) => !['sci', 'work'].includes(k))
   assert(gap(usual) <= 0.3, '일반고, 자사고, 외고, 예고끼리 ' + gap(usual).toFixed(2))
-  for (const [k, n] of rows) assert(n > 2, `${k} 가 너무 조용하다: ${n.toFixed(2)}`)
+  for (const [k, n] of rows) assert(n >= 2.2, `${k} 가 너무 조용하다: ${n.toFixed(2)}`)
   assert(gap(rows) <= 1, '여섯 갈래 모두 ' + gap(rows).toFixed(2))
 })
 

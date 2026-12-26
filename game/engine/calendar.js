@@ -565,11 +565,15 @@ function outbid(s, e) {
 // 일부러 드물게 둔 이야기: 큰일 도중에 이사한 집(-away, z-moved), 겨울 캠프에 보낸 집(f-winter-camp), 먼 자사고에 다니는 집(g-far),
 // 전화가 없는 집(b-parents-borrow), 두 번 바닥난 집(h-broke-again), 이번 계절 카드(o-). 그 집에서만 말이 되므로 넓히지 않는다.
 // 누구에게나 똑같이 오는 이야기가 많으면 두 사람이 만나서 “나는 이랬는데” 할 말이 없다.
-// 어느 집이든 겪는 날(everyHome)과 할 줄 알아야 하는 것(guides)을 빼면, 아무리 자주 오는 이야기도 열 집에 다섯 집을 넘기지 않는다.
+// 어느 집이든 겪는 날(everyHome)과 할 줄 알아야 하는 것(guides)을 빼면, 중학교까지는 아무리 자주 오는 이야기도 열 집에 다섯 집을 넘기지 않는다.
 // 여러 해 이어지는 첫사랑(l-, w-love-)과 친구 넷의 첫 편과 끝 편(r-class, r-four), 둘째 집에만 오는 이야기(n-)는 거르지 않는다. 앞을 거르면 뒤가 통째로 없어진다.
 const oftenest = 0.5
+// 고등학교의 중심 이야기(must)는 넷에 세 집이 겪는다. 절반만 부르면 채울 다른 이야기가 달마다 두세 편뿐이라 고2가 통째로 조용해진다.
+// 기숙사 집은 평일에 집에서 겪는 이야기가 안 와서 열에 아홉 집이 겪는다.
+const highCore = (e) => e.must && turnOf([e.at ?? e.from].flat()[0]) >= START + 60
+const comesOften = (s, e) => (!highCore(e) ? oftenest : s.school && highs[highKind(s)].dorm ? 0.9 : 0.75)
 const steadyTale = (s, e) => everyHome.includes(e.id) || guides.includes(e.id) || firstTime.includes(e.id) || e.big || e.arc || followsUp(e) || /^(l|w-love|n)-/.test(e.id) || e.id === 'r-class' || e.id === 'r-four' || (s.elder && e.id.startsWith('i-'))
-const skipsHome = (s, e) => !steadyTale(s, e) && roll(s, 'mine/' + e.id, 0) >= (s.flags.met?.includes(e.id) ? 0.2 : oftenest)
+const skipsHome = (s, e) => !steadyTale(s, e) && roll(s, 'mine/' + e.id, 0) >= (s.flags.met?.includes(e.id) ? 0.2 : comesOften(s, e))
 function comesTo(s, e) {
   const met = s.flags.met || [],
     // 성향에 맞아도 꼭 오지는 않고, 안 맞아도 아주 안 오지는 않는다.
