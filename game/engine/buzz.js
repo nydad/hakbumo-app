@@ -154,7 +154,7 @@ const buzz = (() => {
       told = (s.buzzTold ||= []),
       late = rows.slice(-2)
     if (late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
-    const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !told.includes('#' + i)))
+    const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && !told.includes('#' + i)))
     if (!row) return null
     // 문자 이름은 이미 말한 문자, #번호는 이미 한 말
     told.push(...late.map((r) => r.id), '#' + buzzWords.lines.indexOf(row))

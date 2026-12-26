@@ -163,7 +163,7 @@ Object.assign(afterBook, {
   'm-roof': [
     { t: '비가 많이 와서 할머니께 전화했더니 새로 고친 지붕이 하나도 안 샌다고 하신다. 들어간 돈이 아깝다가도 이런 날은 고치길 잘했다 싶다.', place: 'grandma', who: 'grandmaMe', run: 'phone', light: 'rain' },
     { t: '할머니 댁에 전기장판을 하나 더 보내 드렸다. 보일러까지 못 바꿔 드린 게 걸린다. 큰집에 다시 말을 꺼내 볼까 한다.', place: 'store', who: 'meOnly', face: 'home', run: 'walk', w: 5 },
-    { t: '할머니가 {아이} 방을 쓰셔서 {아이}은/는 거실에서 공부한다. 할머니는 미안하다며 저녁마다 산책을 나가신다. 할머니 댁을 빨리 고쳐야 한다.', place: 'living', who: 'grandma', face: 'uneasy', run: 'write', fx: '집중-1' },
+    { t: '큰집이 뒤늦게 공사비를 보내 와서 할머니 댁 천장을 새로 했다. 할머니는 그날로 짐을 싸셨다. 제 방을 돌려받은 {아이}이/가 할머니 파스 냄새가 난다면서도 창문은 안 열었다.', place: 'room', who: 'child', face: 'home', run: 'rest', w: 10 },
   ],
   'm-rent': [
     { t: '보증금을 더 맡긴 덕에 월세가 17만 원 줄었다. 다달이 덜 내니 좋기는 한데, 텅 빈 통장을 다시 채우려면 몇 년은 걸리겠다.', place: 'kitchenNight', who: 'couple', run: 'write', w: 4 },

@@ -186,7 +186,7 @@ const crushPlay = (() => {
   // 알아보지 않고 넘어간 집. 건너뛰기와 화면 없이 지나갈 때 함께 쓴다.
   const auto = () => ({
     title: '모르는 척 넘어갔다',
-    body: '궁금했지만 안 물어봤다. 말하고 싶을 때 말하겠지.',
+    body: '누구 때문인지 궁금했지만 안 물어봤다. 말하고 싶을 때 말하겠지.',
     fx: '신뢰+1',
     scene: { place: 'living', who: 'me', face: 'home' },
     keep: { how: 'skip', lean: 0 },

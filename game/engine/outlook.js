@@ -163,15 +163,19 @@ function rungWhy(s, was, up) {
     // 반대로 움직인 과목이 있으면 그것부터 말한다. 수학이 올랐는데 왜 내려갔냐고 묻게 된다.
     other = diffs.indexOf(up ? Math.min(...diffs) : Math.max(...diffs)),
     but = diffs[other] * side < -1 ? `${skills[other]}${particle(skills[other], '은/는')} ${up ? '또래보다 처졌지만' : '또래보다 많이 늘었는데'} ` : ''
+  // 원서까지 몇 해가 남은 집에 원서 쓸 날이 가까워진다고 하지 않는다.
+  const late = year(s) > 7
+    ? '원서 쓸 날은 가까워지는데 점수가 그만큼은 안 올라서'
+    : ['남들도 그사이에 공부를 했는데 {아이} 실력은 그만큼 안 늘어서', '배우는 건 점점 어려워지는데 {아이} 실력은 그만큼 안 늘어서'][(s.count.rungDown || 0) % 2]
   // 고등학교 첫 성적표를 받으면 셈하는 바탕이 바뀐다.
   if (high && was.grade == null) return `고등학교 내신이 처음으로 ${gradeText(now.grade)}이 나와서`
   const rows = [
     [(high ? weigh.ahead : 1.1) * mean(diffs), `${but}${skills[k]} 실력이 또래보다 ${up ? '빨리' : '느리게'} 늘어서`],
-    [high ? 0 : (1.6 * (now.steady - was.steady)) / 10, `{아이} 꾸준함이 ${was.steady}에서 ${now.steady}${particle(String(now.steady), '으로/로')} ${up ? '올라서' : '내려가서'}`],
+    [high ? 0 : (1.6 * (now.steady - was.steady)) / 10, `{아이}이/가 요즘 ${up ? '날마다 책상에 앉아서' : '공부를 하다 말다 해서'}`],
     [(high ? weigh.pace : 1.7) * (now.pace - was.pace), up ? '요즘 시간표로는 실력이 전보다 빨리 늘어서' : '요즘 시간표로는 실력이 전만큼 안 늘어서'],
     [high && was.grade ? weigh.grade * (levelOfGrade(now.grade) - levelOfGrade(was.grade)) : 0, `내신이 ${gradeText(was.grade || 5)}에서 ${gradeText(now.grade || 5)}으로 ${up ? '올라서' : '떨어져서'}`],
     [high && was.pct != null && now.pct != null ? weigh.pct * (levelOfPct(now.pct) - levelOfPct(was.pct)) : 0, `모의고사 백분위가 ${was.pct}에서 ${now.pct}${particle(String(now.pct), '으로/로')} ${up ? '올라서' : '떨어져서'}`],
-    [high ? -0.207 * (now.turn - was.turn) : -0.136 * (now.turn - was.turn), '원서 쓸 날은 가까워지는데 점수가 그만큼은 안 올라서'],
+    [high ? -0.207 * (now.turn - was.turn) : -0.136 * (now.turn - was.turn), late],
   ].filter(([n]) => n * side > 0.15)
   return rows.length ? rows.reduce((a, b) => (b[0] * side > a[0] * side ? b : a))[1] : up ? '다섯 과목이 골고루 조금씩 늘어서' : '또래들이 {아이}보다 조금씩 더 늘어서'
 }
@@ -180,11 +184,15 @@ const rungSays = {
     '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라갔다. {까닭} 그렇다.',
     '{까닭} 냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라갔다. 이대로 가면 고3 때 그쯤에 원서를 쓴다.',
     '{짝}이/가 냉장고 앞에서 나를 불렀다. {까닭} 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라가 있었다.',
+    '저녁을 차리다가 배치표를 봤다. {까닭} {아이} 자리가 ‘{전}’에서 {칸으로} 올라가 있었다. 국이 넘치는 줄도 몰랐다.',
+    '{아이}이/가 배치표에서 제 자리를 손가락으로 짚었다. {까닭} ‘{전}’에서 {칸으로} 올라갔다. “이거 도로 내려갈 수도 있어?” 그럴 수도 있다고 했다.',
   ],
   down: [
     '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 내려갔다. {까닭} 그렇다.',
     '{까닭} 냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 내려갔다. 이대로 가면 고3 때 그쯤에 원서를 쓴다.',
     '{아이}이/가 배치표에서 자기 자리가 왜 ‘{전}’에서 {칸으로} 내려갔냐고 물었다. {까닭} 그렇다고 말해 줬다.',
+    '{짝}이/가 배치표를 한참 보다가 냉장고 문을 살살 닫았다. {까닭} {아이} 자리가 ‘{전}’에서 {칸으로} 내려가 있었다.',
+    '저녁을 차리다가 배치표를 봤다. {까닭} {아이} 자리가 ‘{전}’에서 {칸으로} 내려가 있었다. {아이}이/가 물을 마시러 왔길래 얼른 앞을 가렸다.',
   ],
 }
 function checkRung(s) {
@@ -215,7 +223,7 @@ function rungLine(s) {
   if (s.turn - news.turn > 1) return void (s.rungNews = null)
   const up = news.to > news.from,
     key = up ? 'rungUp' : 'rungDown',
-    list = rungSays[up ? 'up' : 'down'].filter((t) => !(on(s, 'separate') && t.includes('{짝}')) && !(dormTerm(s) && /내려갔냐고/.test(t))),
+    list = rungSays[up ? 'up' : 'down'].filter((t) => !(on(s, 'separate') && t.includes('{짝}')) && !(dormTerm(s) && /내려갔냐고|손가락으로|물을 마시러/.test(t))),
     n = (s.count[key] = (s.count[key] || 0) + 1)
   s.rungNews = null
   // 배치표가 두 가지로 바뀐 달에 같은 말을 두 번 하지 않는다.

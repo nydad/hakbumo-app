@@ -316,7 +316,7 @@ const slides = {
       { t: '{아이}이/가 들어오자마자 오늘 망했다면서 얘기를 시작한다. 다 듣느라 저녁이 늦었지만 나한테 말해 줘서 다행이다.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' },
       { t: '{아이}이/가 내 옆에 와서 누웠다. 뭐 하러 왔냐고 했더니 그냥이란다. 둘이 한 시간을 누워서 휴대폰만 봤다.', place: 'living', who: 'me', face: 'home', run: 'rest', emote: '♪' },
       { t: '자려는데 {아이}이/가 내일 여섯 시에 깨워 달라고 한다. 얼마 전까지는 깨우지 말라고 하던 애라 나도 알람을 맞추고 잤다.', place: 'living', who: 'me', face: 'sleepy', run: 'talk', light: 'night' },
-      { t: '회사에 있는데 {아이}이/가 고래처럼 생긴 구름 사진을 보냈다. 창가에 가서 하늘을 찍어 보냈더니 ‘그건 그냥 구름’이라고 답이 왔다.', place: 'office', who: 'meOnly', face: 'home', run: 'rest', light: 'day', emote: '♪', if: (s) => year(s) > 3 || on(s, 'phone') },
+      { t: '회사에 있는데 {아이}이/가 고래처럼 생긴 구름 사진을 보냈다. 창가에 가서 하늘을 찍어 보냈더니 ‘그건 그냥 구름’이라고 답이 왔다.', place: 'office', who: 'meOnly', face: 'home', run: 'rest', light: 'day', emote: '♪', if: (s) => year(s) > 4 || on(s, 'phone') },
       { t: '{아이}이/가 친구랑 싸운 얘기를 자기가 먼저 꺼냈다. 편을 들어 줬더니 그건 또 아니라고 한다. 그래도 얼마 만에 듣는 얘기인지.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' },
       { t: '저녁에 산책 나가는데 {아이}이/가 따라 나왔다. 아이스크림 때문인 것 같긴 한데 걸으면서 이런저런 얘기를 많이 했다.', place: 'shadows', who: 'me', face: 'home', run: 'walk', light: 'night', emote: '♪' },
       { t: '시험을 못 봤다고 {아이}이/가 전화로 먼저 말했다. 성적표를 보고서야 알게 될 줄 알았는데, 혼낼 마음이 다 없어졌다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'day', if: (s) => slideSchool(s) && year(s) > 3 },

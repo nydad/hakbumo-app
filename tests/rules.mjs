@@ -6329,4 +6329,24 @@ test('이어짐: 수능을 본 고3의 겨울에는 숙제와 다음 시험 줄�
   }
   assert(!e.amiss(s, '찢어진 정시 종이가 {아이} 문제집 사이에 끼워져 있다.'))
 })
+test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 번만 적고, 웃는 글과 우는 글이 나란히 남지 않는다', () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const s = e.startFamily({}, seed * 37)
+    e.fastForward(s, 88)
+    s.week = e.examWeek(s)
+    s.queue = []
+    s.bet = null
+    e.examAims.set(s, e.examAims.offer(s), 'easy')
+    e.weekTick(s)
+    const top = s.log[0]
+    e.autoExamDay(s, s.queue.find((q) => q.kind === 'marks'))
+    const now = s.log.slice(0, s.log.indexOf(top)).filter((r) => /점수 나온 날|목표를 넘은 날|아깝게 놓친 날/.test(r.title))
+    // 아깝게 놓친 날에는 그날 밤에 어떻게 했는지가 한 줄 더 붙는다.
+    assert.equal(now.length, now.some((r) => r.title === '아깝게 놓친 날') ? 2 : 1, now.map((r) => r.body).join(' / '))
+  }
+})
+test('이어짐: 휴대폰이 없는 아이가 제 휴대폰으로 문자를 보냈다고 하지 않는다', () => {
+  for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/친구 폰을 빌려서/.test(r.t), r.t)
+  for (const st of [0, 1]) assert(e.buzzWords.lines.some((r) => r.none && r.st.includes(st)), '폰 없는 집에도 할 말이 있다')
+})
 finish()

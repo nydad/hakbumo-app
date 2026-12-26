@@ -22,7 +22,7 @@ const giftPicks = {
       lv: 1,
       over: 2,
       flag: 'r-run',
-      say: '{아이}이/가 저녁마다 나를 데리고 뛰겠다고 한다',
+      say: '저녁마다 {아이}을/를 따라 같이 뛴다',
       mark: '함께',
       fx: '체력+10 신뢰+5 피로+5',
       place: 'river',
@@ -62,7 +62,7 @@ const giftPicks = {
     run: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 여섯 시에 운동장을 뛰고 오겠다고 한다',
+      say: '여섯 시에 운동장을 뛰고 오라고 한다',
       mark: '맡기기',
       fx: '꾸준+6 의욕+3 스트레스-4 피로+6',
       place: 'door',
@@ -116,7 +116,7 @@ const giftPicks = {
     read: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 읽은 책에서 근거를 대 보라고 한다',
+      say: '읽은 책에서 근거를 대 보라고 한다',
       mark: '묻기',
       fx: '사회+2 스스로+4 신뢰-2',
       place: 'dinner',
@@ -129,7 +129,7 @@ const giftPicks = {
     read: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 소설을 처음부터 다시 읽고 쓰겠다고 한다',
+      say: '소설을 처음부터 다시 읽고 쓰라고 한다',
       mark: '기다리기',
       fx: '국어+2 의욕+5 피로+5',
       place: 'room',
@@ -168,7 +168,7 @@ const giftPicks = {
     read: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 책 소개를 한 장 써서 들고 가겠다고 한다',
+      say: '책 소개를 한 장 써서 들고 가라고 한다',
       mark: '맡기기',
       fx: '국어+2 스스로+4 피로+4',
       place: 'library',
@@ -194,7 +194,7 @@ const giftPicks = {
     read: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 영어 대본을 찾아서 먼저 읽겠다고 한다',
+      say: '영어 대본을 찾아서 먼저 읽어 보라고 한다',
       mark: '기다리기',
       fx: '영어+2 꾸준+3 피로+5',
       place: 'screen',
@@ -207,7 +207,7 @@ const giftPicks = {
     read: {
       lv: 2,
       over: 2,
-      say: '{아이}이/가 대학 여섯 곳의 모집 요강을 직접 읽겠다고 한다',
+      say: '대학 여섯 곳의 모집 요강을 직접 읽어 보라고 한다',
       mark: '맡기기',
       fx: '스스로+8 정보+5 피로+9',
       place: 'desk',
@@ -222,7 +222,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 찬물이 들어간 컵도 끝까지 재 보겠다고 한다',
+      say: '찬물이 들어간 컵도 끝까지 재 보라고 한다',
       mark: '기다리기',
       fx: '과학+2 의욕+4 피로+4',
       place: 'kitchenNight',
@@ -235,7 +235,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 달걀을 몇 분 삶아야 맛있는지 재 보겠다고 한다',
+      say: '달걀을 몇 분 삶아야 맛있는지 재 보라고 한다',
       mark: '맡기기',
       fx: '과학+1 스스로+5 의욕+3 피로+6',
       place: 'kitchenNight',
@@ -248,7 +248,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 시간마다 별이 어디 있는지 그려 보겠다고 한다',
+      say: '시간마다 별이 어디 있는지 그려 보라고 한다',
       mark: '기다리기',
       fx: '과학+2 의욕+6 피로+7',
       place: 'moments4:9',
@@ -261,7 +261,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 깨진 여섯 개를 표로 적어 보겠다고 한다',
+      say: '깨진 여섯 개를 표로 적어 보라고 한다',
       mark: '기다리기',
       fx: '과학+2 꾸준+4 피로+5',
       place: 'desk',
@@ -274,7 +274,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 부엌 저울을 꺼내서 나눠 보겠다고 한다',
+      say: '부엌 저울을 꺼내 주고 나눠 보라고 한다',
       mark: '맡기기',
       fx: '수학+1 과학+1 의욕+5 스트레스+2',
       place: 'dinner',
@@ -300,7 +300,7 @@ const giftPicks = {
     dig: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 남은 두부로 왜 부서지는지 알아보겠다고 한다',
+      say: '남은 두부로 왜 부서지는지 알아보라고 한다',
       mark: '맡기기',
       fx: '과학+1 신뢰+4 의욕+4 체력-4',
       place: 'kitchen',
@@ -328,7 +328,7 @@ const giftPicks = {
     make: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 종이 말고 영상으로 만들어 보겠다고 한다',
+      say: '종이 말고 영상으로 만들어 보라고 한다',
       mark: '맡기기',
       fx: '표현+4 의욕+4 피로+6',
       place: 'classroom',
@@ -341,7 +341,7 @@ const giftPicks = {
     make: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 의자를 뒤집어 놓고 직접 고쳐 보겠다고 한다',
+      say: '의자를 뒤집어 놓고 직접 고쳐 보라고 한다',
       mark: '맡기기',
       fx: '집중+6 스스로+5 피로+4',
       place: 'desk',
@@ -380,7 +380,7 @@ const giftPicks = {
     make: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 드라이버 없이 뜯어 보겠다고 한다',
+      say: '드라이버 없이 뜯어 보라고 한다',
       mark: '맡기기',
       fx: '스스로+5 의욕+2 피로+5',
       place: 'house:7',
@@ -393,7 +393,7 @@ const giftPicks = {
     make: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 밑단을 잘라서 직접 꿰매겠다고 한다',
+      say: '밑단을 잘라서 직접 꿰매 보라고 한다',
       mark: '맡기기',
       fx: '스스로+6 의욕+5 피로+4',
       place: 'roomDay',
@@ -406,7 +406,7 @@ const giftPicks = {
     make: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 부러진 우산을 고쳐 쓰겠다고 한다',
+      say: '부러진 우산을 고쳐 쓰게 한다',
       mark: '맡기기',
       fx: '스스로+6 꾸준+4 피로+3',
       place: 'door',
@@ -434,7 +434,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 기사님께 직접 여쭤보겠다고 한다',
+      say: '기사님께 직접 여쭤보라고 한다',
       mark: '맡기기',
       fx: '스스로+5 친구+2 의욕+2 체력-2',
       place: 'busStop',
@@ -460,7 +460,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 옆 사람한테 먼저 말을 걸어 보겠다고 한다',
+      say: '옆 사람한테 먼저 말을 걸어 보라고 한다',
       mark: '맡기기',
       fx: '스스로+4 친구+4 스트레스-3 집중-4',
       place: 'studyCafe',
@@ -473,7 +473,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 반 애들한테 직접 말해 보겠다고 한다',
+      say: '반 애들한테 직접 말해 보라고 한다',
       mark: '나서기',
       fx: '친구+6 스스로+3 스트레스+6',
       place: 'classroom',
@@ -486,7 +486,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 1,
-      say: '{아이}이/가 역무원 아저씨께 여쭤보겠다고 한다',
+      say: '역무원 아저씨께 여쭤보라고 한다',
       mark: '맡기기',
       fx: '스스로+6 친구+2 스트레스-2 피로+5',
       place: 'subway',
@@ -513,7 +513,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 2,
-      say: '{아이}이/가 짝한테 하루에 하나씩 물어보겠다고 한다',
+      say: '짝한테 하루에 하나씩 물어보라고 한다',
       mark: '맡기기',
       fx: '친구+6 의욕+3 집중-3',
       place: 'classroom',
@@ -526,7 +526,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 0,
-      say: '{아이}이/가 {친구}네 집까지 걸어가 보겠다고 한다',
+      say: '{친구}네 집까지 걸어가 보라고 한다',
       mark: '맡기기',
       fx: '친구+8 스스로+3 짜증+5',
       place: 'playground',
