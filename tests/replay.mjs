@@ -35,7 +35,7 @@ function play({ device, round, through }) {
   if (s.round !== round + 1) throw Error('새 집 기록 누락 ' + seed)
   const form = entryTest.taleOf(s, true), answer = form[1].picks[1]
   if (!round) firstSpring.sign(s, answer[0])
-  const readings = [], visits = [], policy = autoPolicy('balance')
+  const readings = [], visits = [], direct = [], all = [], policy = autoPolicy('balance')
   const kid = { voice: firstSpring.key(s), affinity: s.affinity, temper: s.temper, reply: answer[1] }
   const original = choose
   try {
@@ -43,10 +43,21 @@ function play({ device, round, through }) {
     choose = function (z, item, i, by) {
       if (z !== s) return original(...arguments)
       meetStory(item.id)
-      if (by || z.turn >= 48 || readings.length >= 10) return original(...arguments)
+      if (z.turn >= 48) return original(...arguments)
+      all.push({ id: item.id, t: z.turn, w: z.week })
+      if (by) return original(...arguments)
       const v = openStory(z, item)
+      const record = readings.length < 10 && v.picks.length > 1
+      const names = record && tell(z, '{아이}|{이름}|{친구}|{친구이름}|{단짝}|{반친구}|{상대}|{셋째}|{그애}|{그애이름}|{이웃}|{이웃이름}')
       const out = original(...arguments)
-      if (out && v.picks.length > 1) readings.push({ id: item.id, text: v.text, say: v.picks.find((p) => p.i === i)?.say, then: out.then })
+      if (out && v.picks.length > 1) direct.push(item.id)
+      if (out && record) {
+        const say = v.picks.find((p) => p.i === i)?.say
+        // 받침 있는 이름 뒤의 ‘이’까지 가린다. 이름만 다른 집도 같은 대화로 센다.
+        const words = [...new Set(names.split('|').filter(Boolean))].sort((a, b) => b.length - a.length)
+          .reduce((text, name) => text.replaceAll(name, '○'), JSON.stringify([v.text, say, out.then]))
+        readings.push({ id: item.id, text: v.text, say, then: out.then, words })
+      }
       return out
     }
     for (let step = 0; step < 3600 && !s.end; step++) {
@@ -66,10 +77,38 @@ function play({ device, round, through }) {
       s.end.archived = true
       keepRecord(s.end)
     }
-    return { seed, kid, readings, visits: visits.filter((v) => v.t > 24 && v.t < 48) }
+    return { seed, kid, readings, all, direct, visits: visits.filter((v) => v.t > 24 && v.t < 48) }
   } finally {
     choose = original
     delete globalThis.replaySeason
+  }
+}
+// “단짝과 절교했다”는 다섯 주에 걸쳐도 한 가지다. 다시 나온 약속과 제목만 다른 같은 일도 묶는다.
+// 앞에서 긴 이야기를 만난 집도 다른 집과 똑같이 서로 다른 소재 열 가지를 비교한다.
+const similar = {
+  'a-chongmu': 'a-chonghoe', 'a-tablet-deal': 'a-tablet', 's-recorder': 'a-recorder', 's-holiday': 'h-info-1',
+  'h-big-care': 'f-busy', 'h-skip': 'a-skip', 'z-bong-tv': 'a-skip', 'h-lie': 'b-pc', 'c-flu': 'c-lunch',
+  'm-tax': 'd-yearend', 'h-umbrella': 'd-umbrella', 'h-big-summer': 'h-fridge', 'h-big-loan': 'u-uncle', 'd-quitall': 'r-cram',
+}
+function subject(id) {
+  if (id.startsWith('w-')) return id.split('-').slice(0, 2).join('-')
+  return similar[id] || id.replace(/^ho-back-/, 'ho-').replace(/^(z-eun-hiker)2$/, '$1')
+    .replace(/^(h-flu|h-shoes)-.*$/, '$1').replace(/^(z2-.*)-[1-5]$/, '$1')
+}
+const topics = (home) => [...new Set(home.direct.map(subject))].slice(0, 10)
+function checkStory(row) {
+  const { seed, all } = row
+  assert.equal(topics(row).length, 10, '초6까지 직접 고른 소재가 부족하다 ' + seed)
+  for (const [a, b] of [['s-holiday', 'h-info-1'], ['s-recorder', 'a-recorder']]) {
+    assert(!all.some((r) => r.id === a) || !all.some((r) => r.id === b), seed + ' ' + a + ' 다음에 ' + b)
+  }
+  // 배우자가 대신 고른 날도 석 달 동안은 이미 정한 저녁 약속이 있다.
+  for (const care of all.filter((r) => r.id === 'm-sitter')) {
+    for (const job of all.filter((r) => r.id === 'h-work-1' || r.id === 'f-leader')) {
+      const gap = 4 * (job.t - care.t) + job.w - care.w
+      const enough = gap >= 0 ? gap >= 12 : care.t - job.t >= (job.id === 'h-work-1' ? 6 : 3)
+      assert(enough, seed + ' 저녁 약속 겹침 ' + JSON.stringify([care, job]))
+    }
   }
 }
 const site = await serve(undefined, inject), browser = await launch(), first = [], adjacent = [], errors = []
@@ -84,6 +123,7 @@ try {
     for (let round = 0; round < (device < phones ? 3 : 1); round++) {
       const row = await page.evaluate(play, { device, round, through: device < phones })
       const { seed, readings, visits } = row
+      checkStory(row)
       assert.equal(readings.length, 10, '직접 고를 이야기 부족 ' + seed)
       assert.equal(visits.length, 7, '초등 계절 누락 ' + seed)
       for (const v of visits) {
@@ -92,7 +132,10 @@ try {
         assert.equal(new Set(v.choices).size, v.choices.length, '같은 보기 ' + where)
         assert.doesNotMatch([v.ask, ...v.choices].join(' '), /[{}]|undefined|NaN/, where)
       }
-      for (const r of readings) assert(r.text && r.say && r.then, seed + '/' + r.id)
+      for (const r of readings) {
+        assert(r.text && r.say && r.then, seed + '/' + r.id)
+        assert.doesNotMatch(r.words, /[{}]|undefined|NaN|\[object Object\]/, seed + '/' + r.id)
+      }
       if (prev) {
         assert.notEqual(row.kid.voice, prev.kid.voice)
         const diff = Object.keys(row.kid.temper).filter((k) => row.kid.temper[k] !== prev.kid.temper[k])
@@ -111,24 +154,31 @@ try {
 // 이어지는 장면들도 같은 사건 번호로 있으면 모두 겹친 것으로 센다. 문장까지 같은지도 따로 본다.
 const pairs = first.flatMap((one, i) => first.slice(i + 1).map((two) => [one, two]))
 const events = (v) => v.readings.map((r) => r.id)
-const words = (v) => v.readings.map((r) => JSON.stringify([r.text, r.say, r.then]))
+const words = (v) => v.readings.map((r) => r.words)
 const turns = (v) => v.visits.map((r) => r.id)
-function compare(name, rows, list, limit) {
+function compare(name, rows, list, limit, half = 1) {
   const hits = rows.map(([one, two]) => {
     const seen = new Set(list(one))
-    return list(two).filter((id) => seen.has(id)).length
+    const shared = list(two).filter((id) => seen.has(id))
+    if (list === words && shared.length >= 5) {
+      console.log('같은 대화가 절반 이상', one.seed, two.seed, two.readings.filter((r) => shared.includes(r.words)).map((r) => r.id))
+    }
+    return shared.length
   })
   const avg = hits.reduce((n, x) => n + x, 0) / hits.length
   console.log(name, rows.length + '쌍', '평균', avg.toFixed(2), '최대', Math.max(...hits), '5개 이상', hits.filter((x) => x >= 5).length + '쌍')
   assert(avg < limit, name + ' 겹침이 너무 잦다')
+  assert(hits.filter((x) => x >= 5).length <= rows.length * half, name + ' 절반 이상 같은 집이 너무 많다')
 }
 const total = (key) => new Set(first.map(key)).size
 const dreams = total((v) => v.kid.voice), openings = total((v) => events(v)[0])
 console.log('첫 집', fresh + '곳에서', '아이 첫마디', dreams + '가지', '첫 선택 사건', openings + '가지')
 assert(dreams >= 6 && total((v) => v.kid.reply) >= 6)
 assert(openings >= 8)
+compare('다른 기기, 서로 다른 첫 열 소재', pairs, topics, 2.4, 0.08)
+compare('같은 기기의 다음 집, 서로 다른 첫 열 소재', adjacent, topics, 1.6, 0.08)
 compare('다른 기기, 직접 고른 첫 열 장면', pairs, events, 2.5)
-compare('다른 기기, 대사와 대답과 결과가 같은 장면', pairs, words, 1.3)
+compare('다른 기기, 대사와 대답과 결과가 같은 장면', pairs, words, 1.3, 0.01)
 compare('다른 기기, 초등의 일곱 계절', pairs, turns, 3.1)
 compare('같은 기기의 다음 집, 첫 열 장면', adjacent, events, 1.4)
 compare('같은 기기의 다음 집, 초등의 일곱 계절', adjacent, turns, 2.2)

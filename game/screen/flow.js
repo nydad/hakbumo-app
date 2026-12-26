@@ -2112,9 +2112,11 @@ function surely(chips) {
 // 보기에 붙는 말이 무슨 뜻인지, 처음 만나는 이야기에서 한 번만 알려 준다. 껐다 켜도 그 이야기에서는 그대로 보인다.
 function askLine(v) {
   const told = s.flags.askTold
-  if (told ? told !== v.id : !v.picks.some((p) => p.ask) || Object.values(s.known || {}).filter(Boolean).length > 2) return ''
+  if (told ? told !== v.id : Object.values(s.known || {}).filter(Boolean).length > 2) return ''
+  // 같은 힌트가 두 보기에 겹치거나 비용 경고가 먼저면 실제 버튼에는 물음표가 없을 수 있다.
+  if (!v.picks.some((p) => p.ask && topMarks(p).html.includes('fl-tag ask'))) return ''
   s.flags.askTold = v.id
-  return `<p class="fl-unsure ask">${tell(s, '물음표가 붙은 건 아직 {아이} 마음을 몰라서예요. 골라 보면 다음부터 힌트가 보여요.')}</p>`
+  return `<p class="fl-unsure ask">${tell(s, '물음표는 아직 {아이} 마음을 모른다는 뜻이에요. 반응을 보면 다음에 고를 때 힌트가 돼요.')}</p>`
 }
 function pickStory(item, v, i) {
   // 큰일이 끝나는 이야기면 얼마나 오래 겪었는지 여기서 세어 둔다. 고르고 나면 그 일은 치워진다.
@@ -2398,7 +2400,7 @@ function causeRow(s, r) {
     why = `<p class="fl-why-so ${c.by}">${icon(pic, 20)} <b>${c.nature && end ? `‘${c.nature}’라서 ${end}` : tell(s, text)}</b></p>`
   }
   return (
-    (r.slips ? `<p class="fl-cause">${icon('dice', 16)} <span>열 번에 ${r.slips} 이렇게 탈이 나요.</span></p>` : '') +
+    (r.slips ? `<p class="fl-cause">${icon('dice', 16)} <span>열 번에 ${r.slips} ${r.everyday || '이렇게 탈이 나요'}.</span></p>` : '') +
     why +
     (hit ? `<p class="fl-cause"><span>${shock.why || `${shock.name} 때문에`} ${moveWords(hit, true)}</span></p>` : '')
   )
@@ -2623,8 +2625,10 @@ function resultView(r, next = render) {
   const show = () => {
     $('book').classList.add('fl-all')
     box.classList.remove('hold')
-    $('book').dataset.mood = r.slipped && !r.dare ? 'crisis' : ''
-    if (r.slipped && !r.dare) $('stamp').innerHTML = `<div class="fl-alarm hot done">${icon('alert', 30)}<b>탈이 났다</b></div>`
+    // 개구리를 또 뽑은 날은 창틀에 줄 세운 개구리 이야기가 먼저다.
+    const alarm = r.slipped && !r.dare && !r.everyday
+    $('book').dataset.mood = alarm ? 'crisis' : ''
+    if (alarm) $('stamp').innerHTML = `<div class="fl-alarm hot done">${icon('alert', 30)}<b>탈이 났다</b></div>`
     if (typeof panelMoved === 'function' && !still) panelMoved(r.moved || [])
   }
   const seen = () => {
@@ -2663,7 +2667,7 @@ function resultView(r, next = render) {
     if (size === 'small') sfx('pop')
     else {
       countUp([...box.querySelectorAll('[data-now]')], 600)
-      sfx(r.slipped ? 'fail' : weight > 0 ? 'good' : weight < 0 ? 'bad' : 'page')
+      sfx(r.everyday ? 'page' : r.slipped ? 'fail' : weight > 0 ? 'good' : weight < 0 ? 'bad' : 'page')
       if (weight > 0 && !r.slipped) shake('light')
     }
     seen()
@@ -2688,7 +2692,7 @@ function resultView(r, next = render) {
     hurry ||= countUp([...box.querySelectorAll('.fl-big [data-now]')], 0)
     hurry()
     box.classList.add('go', 'stop')
-    sfx(good ? 'stamp' : 'bad')
+    sfx(r.everyday ? 'page' : good ? 'stamp' : 'bad')
     if (good) {
       sfx('good')
       shake('heavy')

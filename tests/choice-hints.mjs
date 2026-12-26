@@ -53,9 +53,23 @@ try {
         }
         stale.push(...Object.values(visible(v)))
       }
-      return { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      s = home()
+      const signals = ['w-copy-good', 'a-materials', 'a-materials', 's-gacha'].map((id) => {
+        const v = openStory(s, story(id))
+        // 같은 말은 양쪽 모두에서 빠진다. 그러면 안내도 실제 물음표가 처음 보일 때까지 미룬다.
+        if (id === 'w-copy-good') for (const p of v.picks) p.thought = '어떻게 받아들일까?'
+        visible(v)
+        const question = v.picks.some((p) => topMarks(p).html.includes('fl-tag ask'))
+        return { question, text: askLine(v), memory: s.flags.askTold || '' }
+      })
+      return { signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
+    const [shared, first, againHere, later] = result.signals
+    assert(!shared.question && !shared.text && !shared.memory)
+    assert(first.question && first.text.includes('물음표') && first.memory === 'a-materials')
+    assert.deepEqual(first, againHere)
+    assert(!later.text && later.memory === 'a-materials')
     assert.doesNotMatch(hidden[0], /좋아할|싫어할|시큰둥/)
     assert.match(newTo[0], /좋아할/)
     assert(newTo[1].includes('like'))
@@ -79,6 +93,41 @@ try {
     assert.match(teeth[0], /280만 원/)
     console.log('○', width + '×' + height, '처음·익숙함·시들함·다시 좋아함과 선택 비용, 졸업식 대조')
   }
+  // 실제 결과창을 연다. 일상이 꼬여도 확률과 움직인 값은 보이며, 빨간 경보가 표정을 가리지 않는다.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [id, index, turn, phrase] of [
+    ['s-gacha', 0, 24, '또 개구리가 나와요'],
+    ['a-chonghoe', 2, 24, '내가 총무를 맡아요'],
+    ['a-graduation', 1, 47, '친구들이 이렇게 많이 와요'],
+    ['a-phone', 0, 30, '탈이 나요'],
+  ]) {
+    const out = await page.evaluate(({ id, index, turn }) => {
+      for (let k = 0; k < 64; k++) {
+        s = startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, 20280632 + k)
+        s.turn = turn
+        const item = { kind: 'story', id, week: 0 }
+        s.queue = [item]
+        const p = openStory(s, item).picks.find((pick) => pick.i === index)
+        if (!p?.slips || p.why || p.dare) continue
+        const r = choose(s, item, index)
+        if (!r?.slipped) continue
+        const saved = JSON.parse(JSON.stringify(r))
+        resultView(saved, () => {})
+        return {
+          before: p.slips, after: document.querySelector('.fl-cause')?.innerText,
+          mood: document.querySelector('#book').dataset.mood, alarm: document.querySelector('#stamp').innerText,
+          visible: document.body.innerText.includes(saved.say), cost: saved.moved.find(([key]) => key === '현금')?.[1] || 0,
+        }
+      }
+    }, { id, index, turn })
+    assert(out?.visible && out.before.includes(phrase) && out.after.includes(phrase), id + JSON.stringify(out))
+    assert.equal(out.before.split('번은')[0], out.after.split('번은')[0])
+    assert.equal(out.alarm, id === 'a-phone' ? '탈이 났다' : '')
+    assert.equal(out.mood, id === 'a-phone' ? 'crisis' : '')
+    if (id === 's-gacha') assert.equal(out.cost, 0)
+    if (id === 'a-graduation') assert.equal(out.cost, -32)
+  }
+  console.log('○ 개구리, 학부모 총회, 졸업식 고깃값, 휴대폰 고장까지 선택 전후 확률과 경보 대조')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

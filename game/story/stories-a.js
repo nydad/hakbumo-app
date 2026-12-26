@@ -318,7 +318,12 @@ const gradWalk = (() => {
   }
   const way = (s) => Object.hasOwn(scenes, s.flags.gradWalk) ? s.flags.gradWalk : 'rabbit'
   const leave = (s) => { s.flags.gradWalk = choose(s) }
-  const then = (s) => scenes[s.flags.gradWalk ? way(s) : choose(s)].then
+  function then(s) {
+    const key = s.flags.gradWalk ? way(s) : choose(s)
+    if (key === 'note' && on(s, 'fridgeShy'))
+      return '친구들이랑 놀다 온 {아이}이/가 모처럼 냉장고에 쪽지를 붙였다. ‘{나}도 졸업 축하해.’ 하트가 세 개다. 그 밑에 한 줄이 더 있다. ‘빨간 펜은 금지.’ 나는 펜 대신 손가락으로 하트를 만들었다.'
+    return scenes[key].then
+  }
   function later(s) {
     const line = scenes[way(s)].later
     return typeof line === 'function' ? line(s) : line
@@ -545,7 +550,7 @@ const storiesA = [
         fx: '짜증-7 체력-2',
         then: '다 큰 어른들이 교실 뒤에 둘러서서 가위바위보를 했다. {이웃} 엄마가 져서 반 대표가 됐는데, 이런 건 원래 안 진다고 억울해하면서도 그 자리에서 단톡방을 만들었다. 작년보다 훨씬 빨리 끝나서 선생님이 좋아하셨다.',
         risk: {
-          word: '지면',
+          word: '지면', everyday: '내가 총무를 맡아요',
           p: 0.45,
           fx: '체력-5 짜증+4 친구+4',
           flag: 'chongmu',
@@ -1590,7 +1595,7 @@ const storiesA = [
             ? '반 애들 다섯이 상장을 들고 따라왔고 다른 반인 {친구}도 끼었다. {친구}은/는 자기 반은 상장 대신 볼펜을 받았다며 {아이} 상장을 소리 내어 읽었다. 할머니가 남은 고기까지 싸 주셨다. 돈은 좀 나왔지만 애들이 좋아하니 나도 좋았다.'
             : '애들 여섯이 상장을 들고 따라왔다. 급식상을 받은 {친구}이/가 고기를 혼자 두 판 먹었다. 할머니는 {친구}이/가 급식상 받을 만하다고 웃으시며 남은 고기까지 싸 주셨다. 돈은 좀 나왔지만 애들이 좋아하니 나도 좋았다.',
         risk: {
-          word: '친구들이 많이 오면',
+          word: '친구들이 많이 오면', everyday: '친구들이 이렇게 많이 와요',
           p: (s) => (s.affair?.id === 'cut' || ['left', 'punch'].some((id) => s.affair?.id === id || s.scar?.id === id) || lonelySix(s) ? 0 : 0.35),
           fx: '현금-32 친구+7 의욕+2 체력-5',
           place: 'snack',
@@ -3132,7 +3137,7 @@ const storiesA = [
         light: 'night',
         then: '셋이서 밤 열두 시까지 자동차 경주를 했다. 다음 달에 명세서를 보니 그 경품이 6개월 할부였다. 화를 내기에는 나도 너무 재미있게 했다.',
         risk: {
-          word: '한 판으로 안 끝나면',
+          word: '한 판으로 안 끝나면', everyday: '밤늦게까지 게임을 해요',
           p: 0.35,
           fx: '부부+5 현금-42 피로+6 체력-5',
           face: 'sleepy',
@@ -3782,7 +3787,7 @@ const storiesA = [
         fx: '체력+5 신뢰+3 피로+3',
         then: '손힘이 작년하고 달랐다. 진짜로 시원했다. 10분이 되자 {아이}이/가 어깨를 툭 치고 일어나더니 연장은 천 원이라고 했다. 두 번 연장했다. 더 받고 싶었지만 늦어서 재웠다.',
         risk: {
-          word: '안마받다 잠들면',
+          word: '안마받다 잠들면', everyday: '내가 먼저 잠들어요',
           p: 0.35,
           fx: '체력+3 신뢰+2 짜증+4',
           place: 'living',
@@ -4912,7 +4917,7 @@ const storiesA = [
         place: 'kitchenNight',
         then: '두 주 뒤에 알이 깼다. 예순 마리쯤에서 세는 걸 그만뒀다. 상추를 사 오면 달팽이가 다 먹어서 우리는 깻잎에 고기를 싸 먹었다. 징그럽다던 {짝}이/가 요즘은 퇴근하면 통부터 들여다본다.',
         risk: {
-          word: '달팽이가 도망가면',
+          word: '달팽이가 도망가면', everyday: '달팽이가 도망가요',
           p: 0.4,
           fx: '과학+1 스트레스-2 체력-4 짜증+6',
           place: 'living',

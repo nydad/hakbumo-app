@@ -1,5 +1,19 @@
 'use strict'
 // 큰일과 작은 일(부모 2). 같은 말을 자꾸 하시는 할머니(granny)와 아랫집 인터폰(floor). 규격은 affairs.js 맨 위에 있다.
+// 층간 소음의 원인과 그 집이 직접 확인한 사실은 다르다. 예전 기록은 그날 말이 남은 만큼만 쓴다.
+function floorRecord(s) {
+  const choice = (name) => pastAffairChoice(s, 'w-floor-' + name)
+  const open = choice('open'), note = choice('note'), lift = choice('lift')
+  const cause = truthOf(s, 'floor')
+  const below = choice('hurt-them') === 1 || !!s.affair?.turns?.some((r) => r.say?.includes('방 소리를 같이 듣는다'))
+  return {
+    cause, open, note, lift, below, mat: on(s, 'floorMat'), visited: on(s, 'floorVisit'),
+    ten: lift === 1,
+    // 의자 발에 고무를 끼우는 것은 직접 의자 소리를 들은 집뿐이다.
+    rubber: below && cause === 'ours',
+    heard: below || note === 0,
+  }
+}
 // 할머니가 초기 치매로 약을 드시는 집. 뒤에 오는 할머니 이야기(stories-d·f, crises)도 이걸 보고 글을 가른다.
 const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(s, 'granny') !== 'pills'
 {
@@ -692,9 +706,25 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
   const cause = (s) => truthOf(s, 'floor'),
     little = (s) => s.turn < 48,
     byCause = (texts) => (s) => texts[cause(s)],
-    // 아랫집에 내려가 같이 듣고 의자 발에 끼울 고무까지 사 온 집(w-floor-hurt-them). 고른 말은 s.affair.turns 에 남는다.
-    heardBelow = (s) => !!s.affair?.turns?.some((r) => r.say.includes('방 소리를 같이 듣는다'))
+    heardBelow = (s) => floorRecord(s).rubber
 
+  function quietAgain(s) {
+    const { mat, rubber, note, ten, heard } = floorRecord(s)
+    const why = note === 2 || s.affair?.turns?.some((r) => r.say?.includes('자고 있었어요'))
+      ? '쪽지에는 우리도 자고 있었다고 썼는데, 몇 번 더 들어 보니 우리 집에서 나는 소리였다. '
+      : heard ? '아랫집에 내려가 들었던 의자 소리는 이제 안 난다. ' : '밤마다 쿵쿵거리던 건 {아이} 방에서 나는 소리였다. '
+    const fix = rubber ? '의자 발에는 고무를 끼웠고 ' : mat ? '매트를 깔고 의자 발에 천을 댄 데다 ' : '의자 발에 천을 붙이고 '
+    return why + fix + (ten ? '약속대로 열 시 전에 씻는다. ' : '자기 전에 뛰지 않기로 했다. ') +
+      '오늘 아랫집 아주머니가 올라와서 요즘은 잘 잔다고 하셨다.'
+  }
+  function quietBelow(s) {
+    const { visited, heard } = floorRecord(s)
+    const start = visited ? '과일 들고 내려간 날 울음소리만 들었던 아기를 오늘은 아주머니가 안고 올라오셨다. '
+      : heard ? '그날 아랫집에서 아기 울음소리를 들은 게 맞았다. 큰딸이 아기를 낳고 친정에 와 있었다. '
+        : '아랫집 아주머니가 갓난아기를 안고 올라오셨다. 큰딸이 아기를 낳고 친정에서 지낸단다. '
+    return start + (visited ? '문 앞에서 아기가 깰까 봐 둘이 속삭였다. ' : '아기가 작은 소리에도 깨서 그동안 잠을 못 주무셨단다. ') +
+      '앞으로는 낮에 아기가 잘 때는 인터폰 대신 문자를 주고받기로 했다.'
+  }
   affairs.floor = {
     name: '아랫집 인터폰',
     who: 'me',
@@ -781,6 +811,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
   affairStories.push(
     {
       id: 'w-floor-open',
+      keepAnswer: true,
       chain: true,
       topic: '이웃',
       place: 'living',
@@ -848,6 +879,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     },
     {
       id: 'w-floor-note',
+      keepAnswer: true,
       chain: true,
       topic: '집',
       place: 'kitchen',
@@ -895,11 +927,13 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
           by: {
             ours: {
               heat: -9,
-              then: '아랫집에 안 울리게 거실에서 {아이} 방까지 매트를 깔고 의자 발에도 천을 붙였다. 슬리퍼는 두꺼운 걸로 골랐다. {아이}이/가 뛰어 보더니 “어, 소리 안 난다” 했다. 돈은 들었는데 그날 밤에는 아랫집에서 인터폰이 안 왔다.',
+              then: (s) => '거실에서 {아이} 방까지 매트를 깔고 ' +
+                (heardBelow(s) ? '고무를 끼워 둔 의자 밑에도 한 장 더 깔았다. ' : '의자 발에도 천을 붙였다. ') +
+                '슬리퍼는 두꺼운 걸로 골랐다. {아이}이/가 뛰어 보더니 “어, 소리 안 난다” 했다. 그날 밤에는 인터폰이 안 왔다.',
             },
             next: {
               heat: 2,
-              then: '거실에 매트를 깔고 슬리퍼도 신었다. 24만 원이 들었다. 그런데 그날 밤 열 시에 아랫집에서 또 인터폰이 왔다. 나도 {아이}도 매트 위에 앉아서 텔레비전을 보고 있었는데 말이다. 돈까지 쓰고 이러니 억울해서 눈물이 났다.',
+              then: '거실에 매트를 깔고 슬리퍼도 신었다. 24만 원이 들었다. 그런데 그날 밤 열 시에 아랫집에서 또 인터폰이 왔다. 나도 {아이}도 매트 위에 앉아서 카드 놀이를 하고 있었는데 말이다. 돈까지 쓰고 이러니 억울해서 눈물이 났다.',
             },
             baby: {
               heat: -4,
@@ -920,6 +954,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     },
     {
       id: 'w-floor-lift',
+      keepAnswer: true,
       chain: true,
       topic: '이웃',
       place: 'elevator',
@@ -966,7 +1001,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
             },
             baby: {
               heat: -5,
-              then: '아랫집 아주머니가 요즘은 낮에도 잠을 못 잔다고 하시더니, 그래도 열 시 뒤만 조심해 주면 살겠다고 하셨다. 그날부터 {아이}도 나도 일찍 눕는다. 낮에는 우리 집도 조용한데 왜 못 주무시는지 모르겠다.',
+              then: (s) => '아랫집 아주머니가 요즘은 낮에도 잠을 못 잔다고 하시더니, 그래도 열 시 뒤만 조심해 주면 살겠다고 하셨다. ' +
+                (floorRecord(s).heard ? '내려갔을 때 들었던 아기 울음소리가 생각났다. 낮에 누가 오는지 물으려는데 엘리베이터 문이 열렸다.' : '낮에는 우리 집도 조용한데 왜 못 주무시는지 모르겠다.'),
             },
           },
         },
@@ -991,15 +1027,9 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       alarm: 'bell',
       title: '아랫집 아주머니가 올라오셨다',
       text: (s) => ({
-        ours:
-          (heardBelow(s)
-            ? '의자 소리만 잡으면 될 줄 알았는데 {아이}이/가 자기 전에 뛰어다니는 소리도 내려가고 있었다. '
-            : // 우리도 자고 있었다고 답장을 붙인 집은 언제 알게 됐는지부터 적는다.
-              s.affair?.turns?.some((r) => r.say.includes('자고 있었어요'))
-              ? '쪽지에는 우리도 자고 있었다고 썼는데, 며칠 밤 귀를 기울여 보니 쿵쿵 소리는 우리 집 소리가 맞았다. {아이}이/가 자기 전에 의자를 끌고 화장실로 뛰어가는 소리였다. 의자 발에 천을 붙이고 '
-              : '쿵쿵 소리는 우리 집 소리가 맞았다. {아이}이/가 밤마다 의자를 끌고 뛰어다닌 거였다. 의자 발에 천을 붙이고 ') + '열 시 전에 씻게 한 뒤로는 인터폰이 안 온다. 오늘 아랫집 아주머니가 올라와서 요즘은 잘 잔다고 하셨다.',
+        ours: quietAgain(s),
         next: '쿵쿵 소리는 우리 집이 아니라 옆집 소리였다. 옆집에서 밤마다 타는 운동 기구 소리가 벽을 타고 아랫집까지 내려갔다고 한다. 관리실에서 말해서 이제 낮에만 탄다. 아랫집 아주머니가 그동안 우리 집인 줄만 알았다며 사과하러 올라오셨다.',
-        baby: '우리 집이 더 시끄러워진 게 아니라 아랫집에 갓난아기가 와 있었다. 큰딸이 아기를 낳고 친정에서 지내는데 작은 소리에도 아기가 깼다고 한다. 서로 사정을 알고 나니 한결 낫다. 오늘은 아주머니가 그 아기를 안고 인사하러 올라오셨다.',
+        baby: quietBelow(s),
       })[cause(s)],
       pick: [
         {
@@ -1036,8 +1066,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         ({
           ours: '쿵쿵 소리는 {아이}이/가 밤에 의자를 끌고 뛰어다니는 소리가 맞았다. 제때 못 고쳐서 아랫집은 벌써 마음이 상했다. 이제 조심하는데도 아주머니는 우리를 보면 고개를 돌리신다. {아이}은/는 집에서 발끝으로 걷는다.',
           next: '쿵쿵 소리는 우리 집이 아니라 옆집에서 밤마다 타는 운동 기구 소리였다. 관리실에서 그걸 알아냈을 때는 벌써 아랫집이랑 얼굴을 붉힌 뒤였다. 아주머니는 미안하다는 말도 없이 고개만 돌리신다. {아이}이/가 억울해한다.',
-          baby: on(s, 'floorVisit')
-            ? '아랫집에 갓난아기가 와 있어서 작은 소리에도 깬다는 걸 알고도 인터폰은 계속 왔다. 결국 큰딸이 아기를 데리고 일찍 돌아갔다고 한다. 우리 때문인가 싶어 마음이 무겁다. 아주머니는 나를 봐도 인사를 안 받으신다.'
+          baby: on(s, 'floorVisit') || floorRecord(s).heard
+            ? '아랫집에서 울던 아기는 아주머니 외손주였다. 작은 소리에도 아기가 깨니까 큰딸이 아이를 데리고 일찍 돌아갔다고 한다. 우리 때문인가 싶어 마음이 무겁다. 아주머니는 나를 봐도 인사를 안 받으신다.'
             : '아랫집에 갓난아기가 와 있었다는 걸 경비 아저씨한테 들었다. 큰딸이 친정에서 몸조리를 했는데 아기가 자꾸 깨서 일찍 돌아갔다고 한다. 진작 알았으면 우리도 달리 했을 거다. 아주머니는 나를 봐도 인사를 안 받으신다.',
         })[cause(s)],
       pick: [

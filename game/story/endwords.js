@@ -1,6 +1,6 @@
 'use strict'
 // 큰일이 끝나는 날 아이나 배우자가 마지막으로 하는 말. 큰일(affairs)마다 잘 넘긴 끝과 못 막은 끝이 하나씩 있다.
-// 끝 이야기에서 무엇을 골랐든, 속사정이 무엇이었든 맞는 말만 적는다. 새 큰일이 들어왔는데 여기 없으면 그 줄만 빠진다.
+// 마지막 선택이나 속사정에 따라 달라질 때는 실제 기록을 확인한다. 기록이 없으면 어느 쪽에도 맞는 말만 쓴다.
 //   endWords.of(s, 큰일 id, 끝)  { who: 'child' | 'partner', text } 또는 null
 const endWords = (() => {
   const lines = {
@@ -17,7 +17,7 @@ const endWords = (() => {
     three: ['“오늘은 내가 혼자 남았어. 근데 다음에는 딴 애 차례야. 괜찮아.”', '“셋이 찍은 사진, 지우려다가 그냥 뒀어.”'],
     leak: ['“애들이 물어보길래 그렇다고 했어. 그랬더니 재미없대.”', '“좋아한 게 잘못은 아니잖아. 근데 왜 내가 숨어 다녀?”'],
     talk: ['“단톡방에 내가 먼저 밥 먹었냐고 썼어. 답이 둘 다 왔어.”', '“복도에서 누가 소곤거리면 다 내 얘기 같아.”'],
-    copy: ['“걔가 이거 어디서 샀냐고 물어봐서 그냥 알려 줬어.”', '“그 필통 진짜 마음에 들었는데. 이제 꺼내면 또 말 나올 거야.”'],
+    copy: ['“같은 거 좋아하면, 같이 골라도 되잖아.”', '“나 그냥 내 이름으로 불렀으면 좋겠어.”'],
     punch: ['“오늘도 화났는데, 그냥 손을 주머니에 넣었어.”', '“내가 옆에 가면 애들이 조용해져. 이제 안 때리는데.”'],
     team: ['“애들이 나 들어올 때까지 시작 안 하고 기다렸어.”', '“게임 싫어진 거 아니야. 같이 할 애가 없어서 그래.”'],
     boss: ['“전화 안 받았는데 아무 일도 안 생기더라.”', '“안 나가면 나 빼고 놀 거잖아. 나는 그게 더 싫어.”'],
@@ -48,7 +48,17 @@ const endWords = (() => {
   const byPartner = ['debt', 'fee'],
     // 이사로 끝난 일은 아이 일에만 한마디를 붙인다.
     away = '“여기 애들은 그 일 모르잖아. 그래서 좀 편해.”'
+  function lastCase(s, over) {
+    const last = pastAffairChoice(s, 'w-copy-' + over)
+    if (last === 0 && over === 'good') return '“다음 달엔 천 원씩 열 번에 나눠서 쓸 거야. …되는 거지?”'
+    if (last === 0 && over === 'bad') return pastAffairChoice(s, 'w-copy-hurt-me') === 2
+      ? '“볼펜은 놔둬. 고무줄 하나만 더 있으면 돼.”'
+      : '“내일 또 한마디씩 하겠지? 그래도 이 필통 갖고 갈래.”'
+    if (last === 1 && over === 'bad') return '“그냥 구경만 하는 것도 좀 그래. 또 누가 볼까 봐.”'
+    return lines.copy[over === 'good' ? 0 : 1]
+  }
   const of = (s, id, over) => {
+    if (id === 'copy' && (over === 'good' || over === 'bad')) return { who: 'child', text: lastCase(s, over) }
     const text = over === 'moved' ? affairs[id]?.who === 'child' && away : lines[id]?.[over === 'good' ? 0 : 1]
     return text ? { who: byPartner.includes(id) ? 'partner' : 'child', text: tell(s, text) } : null
   }

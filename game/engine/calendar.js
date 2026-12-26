@@ -1462,7 +1462,7 @@ function openStory(s, item) {
       why: pickReason(s, p),
       ...(riskOf(s, p) > 0.02 ? riskDetails(s, p.risk, p.fx) : { risk: false }),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
-      slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} 탈이 나요` : '',
+      slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} ${p.risk.everyday || '탈이 나요'}` : '',
       // 승부수. 통했을 때와 안 통했을 때를 나란히 보여 준다.
       dare: p.dare ? { ...bold.odds(s, p), win: effectChips(s, p.fx), lose: effectChips(s, p.risk.fx) } : null,
       // 아이가 제 힘으로 나서는 보기(gifts.js)
@@ -1641,6 +1641,8 @@ const flatDay = (e) => e.pick.length > 1 && spread(e.pick.map(worthOf)) <= 2 && 
 // 큰일을 잘 넘긴 날 가운데 어느 보기나 다 좋은 이야기는 고르지 않고 보기만 한다. 아이 성향에 맞는 쪽이 저절로 된다. 고를 것이 있으면 -1 이다.
 function shownOnly(s, e) {
   if (affairs[affairIdOf(e.id)]?.good !== e.id || e.pick.length < 2) return -1
+  // 지출이 다르거나 뒤에서 약속을 묻는 날은 둘 다 좋은 결과여도 부모가 고른다.
+  if (e.keepAnswer || e.pick.some((p) => readEffects(p.fx).some(([key, n]) => moneyKeys.includes(key) && n < 0))) return -1
   const list = e.pick.map(worthOf)
   if (Math.min(...list) < 5 || spread(list) > 5 || e.pick.some((p) => p.risk || p.need || p.next || p.board || p.mini || pickReason(s, p))) return -1
   const rank = e.pick.map((p, i) => likes(s, p.mark) * (agrees(p, likes(s, p.mark)) ? 10 : 0) + roll(s, 'end/' + e.id + i, 0))
@@ -1964,7 +1966,9 @@ function choose(s, item, i, by = '') {
     if (typeof meetStory === 'function') meetStory(faceMark(e.id, s.faced[e.id]))
   }
   const times = s.count[e.id] || 0
-  const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < riskOf(s, p)
+  // 결과가 정보나 친구 사이를 바꾸기 전, 고를 때 실제로 쓴 확률을 결과 화면에도 남긴다.
+  const chance = riskOf(s, p)
+  const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < chance
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
     share = his ? hisShare : by === 'child' ? kidShare : (fx) => fx || '',
     fx = share(r.fx)
@@ -2135,7 +2139,8 @@ function choose(s, item, i, by = '') {
     // 결과 화면이 얼마나 크게 보여 줄지(resultSize)
     // 얼굴까지 보고 연 결과는 적어도 보통 크기다.
     size: ((size) => (p.dare && size === 'small' ? 'mid' : size))(resultSize(s, { moved, affair, slipped })),
-    slips: slipped && !p.dare && typeof bold !== 'undefined' ? bold.often(riskOf(s, p) * 100) : '',
+    slips: slipped && !p.dare && typeof bold !== 'undefined' ? bold.often(chance * 100) : '',
+    ...(slipped && !p.dare && p.risk.everyday ? { everyday: p.risk.everyday } : {}),
     dare: p.dare ? { won: !slipped, ask: tell(s, typeof p.ask === 'function' ? p.ask(s) : p.ask || ''), to: p.to || 'child' } : null,
     gift: p.gift || null,
     say,
