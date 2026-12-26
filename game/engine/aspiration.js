@@ -234,7 +234,7 @@ function applicationEcho(s, finalId) {
 }
 
 // ── 붙은 곳이 둘 이상이고 아이와 내 마음이 다른 밤 ──
-// 화면은 admissions.js 의 waitView 가 그린다. s.collegeNight = { year, turn, week, mine, kid, final, how }
+// 화면은 admissions.js 의 waitView 가 그린다. s.collegeNight = { year, turn, week, mine, kid, final, how, held?, reply? }
 //   how  gave 바로 아이 말대로 · agreed 아이가 내 말을 받아들임 · yielded 아이가 버텨서 내가 보내 줌 · forced 내가 정함
 // 아이가 왜 거기에 가고 싶은가. 고1 때 적어 붙인 대학, 직접 고른 원서, 배우고 싶은 과 순서로 본다.
 function kidReason(s, kid, mine) {
@@ -242,6 +242,7 @@ function kidReason(s, kid, mine) {
     m = colleges[mine],
     goal = colleges[s.goal?.id],
     talk = currentApplicationTalk(s, s.admission === '정시')
+  if (c.school === m.school && c.major !== m.major) return `“같은 대학이라도 배우는 게 다르잖아. 난 ${c.major}에 가고 싶어.”`
   if (goal?.id === kid) return `“${c.school}${particle(c.school, '은/는')} 고1 때 내가 책상 앞에 이름 적어서 붙인 데잖아. 3년 동안 가고 싶었는데 이제 붙었어.”`
   if (goal?.school === c.school) return `“${c.school}이잖아. 고1 때부터 가고 싶던 학교야. 그때 적은 과는 아니어도 나는 여기 갈래.”`
   if (talk?.id === kid) return `“${c.title} 원서는 내가 넣자고 한 거잖아. 그냥 넣은 거 아니야. 진짜 다니고 싶어서 넣었어.”`
@@ -254,7 +255,7 @@ function myReason(s, kid, mine) {
     b = offerCosts(s, colleges[kid])
   if (a.local && !b.local) return '집에서 다닐 수 있어서 방값이 안 들어'
   if (b.total - a.total >= 30) return '등록금이 덜 들어'
-  if (colleges[mine].cut > colleges[kid].cut) return '점수가 더 높은 대학이라 나중에 도움이 될 거야'
+  if (colleges[mine].school !== colleges[kid].school && colleges[mine].cut > colleges[kid].cut) return '점수가 더 높은 대학이라 나중에 도움이 될 거야'
   return `${colleges[mine].major} 쪽이 일자리 구하기가 낫대`
 }
 // 까닭을 듣고 아이가 마음을 바꿀까. 꿈꾸던 대학이면 좀처럼 안 바꾼다.
@@ -262,26 +263,54 @@ const kidYields = (s, kid) => s.신뢰 >= (colleges[s.goal?.id]?.school === coll
 function keepNight(s, row) {
   s.collegeNight = { year: year(s), turn: s.turn, week: weekNo(s), ...row }
 }
-function nightEcho(s, finalId) {
+const nightId = (how) => {
+  if (how === 'gave' || how === 'yielded') return 'q2-night-kid'
+  if (how === 'agreed') return 'q2-night-mine'
+  if (how === 'forced') return 'q2-night-forced'
+  return ''
+}
+function waitingForNight(s) {
   const n = s.collegeNight
-  if (!n || n.final !== finalId) return ''
+  return n && n.year === year(s) && s.turn === 119 && weekNo(s) > n.week && s.registered === n.final ? nightId(n.how) : ''
+}
+// 보기 순서가 달라져도 고른 말 그대로 찾아간다. 다른 집의 미리보기나 바뀐 보기는 남기지 않는다.
+function keepNightReply(s, e, say) {
+  if (e.id === waitingForNight(s) && e.pick.some((p) => p.say === say && p.nightLine))
+    s.collegeNight = { ...s.collegeNight, reply: say }
+}
+function nightEcho(s, finalId) {
+  const n = s.collegeNight,
+    id = nightId(n?.how)
+  if (!id || n.year !== year(s) || n.final !== finalId || !colleges[n.kid]?.title || !colleges[n.mine]?.title) return ''
   const kid = colleges[n.kid].title,
-    mine = colleges[n.mine].title
-  return tell(
-    s,
-    {
-      gave: `“둘 다 붙은 날 밤에 {나}는 ${mine} 가라고 하려다가 내 말 듣고 바로 ${kid} 보내 줬잖아. 내가 고른 데라서 힘들 때도 남 탓을 못 했어.”`,
-      agreed: `“나 원래 ${kid} 가고 싶었잖아. 그날 밤에 {나}가 왜 ${mine}인지 얘기해 줘서 마음 바꾼 거야. 가끔 ${kid} 갔으면 어땠을까 하긴 해.”`,
-      yielded: `“{나}는 ${mine} 가라고 했는데 내가 끝까지 버텨서 ${kid} 갔잖아. 그날 밤에 등록 버튼 같이 누른 거 아직도 기억나.”`,
-      forced: `“나 ${kid}도 붙었는데 그날 밤에 {나}가 ${mine}으로/로 정했잖아. 학교는 잘 다녔어. 근데 그 일은 꽤 오래 서운했어.”`,
+    mine = colleges[n.mine].title,
+    then = {
+      gave: `나 ${kid}에 가겠다고 했을 때 {나}가 바로 그러자고 했잖아.`,
+      agreed: `나도 고민 많이 했어. ${kid} 대신 ${mine}에 가기로 한 날 말이야.`,
+      yielded: `내가 두 번이나 ${kid}에 가겠다고 해서 결국 밤 열두 시에 같이 등록했잖아.`,
+      forced: n.held
+        ? `나 ${kid}에 가고 싶다고 두 번이나 말했는데 결국 {나}가 등록 버튼을 눌렀잖아.`
+        : n.held === false
+          ? `나 ${kid}에 가고 싶다고 했을 때, {나}가 돈은 누가 내냐고 했잖아.`
+          : `나 ${kid}에 가고 싶었는데 그날 밤에 {나}가 ${mine}${particle(mine, '으로/로')} 정했잖아.`,
     }[n.how],
-  ).replace(/([가-힣])으로\/로/g, (_, w) => w + particle(w, '으로/로'))
+    reply = n.reply && s.seen?.[id] === 119 && storyOf(id)?.pick.find((p) => p.say === n.reply)?.nightLine
+  // 2월에 다시 만나지 않았거나 그날의 선택을 적어 두지 않던 버전에서는 등록한 밤까지만 돌아본다.
+  const later = reply || {
+    gave: '내가 고른 데라서 힘들 때도 남 탓은 못 하겠더라.',
+    agreed: '가끔은 그때 다른 쪽을 골랐으면 어땠을까 싶어.',
+    yielded: '그날 나 진짜 잘하겠다고 한 거, 기억나?',
+    forced: '학교는 잘 다녔어. 근데 그 일은 꽤 오래 서운했어.',
+  }[n.how]
+  return tell(s, `“${then} ${later}”`)
 }
 // 원서를 두고 따로 한 이야기가 없는 집은 발표 뒤에 이야기한 꿈의 대학이 남는다.
 function dreamEcho(s, finalId) {
   const c = colleges[s.goal?.id]
   if (!c || !['q2-dream-go', 'q2-dream-won', 'q2-dream-lost'].some((id) => s.seen?.[id] != null)) return ''
   if (finalId === c.id) return `“고1 때 책상 앞에 ${c.school} 적어서 붙였잖아. 입학하는 날 그 종이 사진부터 다시 봤어.”`
+  if (colleges[finalId]?.school === c.school)
+    return `“${c.school}에서 ${c.major} 강의실 앞을 지날 때마다 고1 때 책상 앞에 붙인 종이가 생각났어. 나 저기 앉아 있을 줄 알았거든.”`
   if (s.seen['q2-dream-won'] != null) return `“나 ${c.school}도 붙었는데 안 갔잖아. 그 합격 화면 아직도 안 지웠어.”`
   // 같은 학교 다른 과에 간 집은 못 간 것이 학교가 아니라 과다. 그날 내가 뭐라고 했는지는 깃발에 있고, 옛 저장에는 없다.
   const lost = colleges[finalId]?.school === c.school ? c.title : c.school
@@ -304,17 +333,16 @@ function dreamEnd(s) {
 // 발표가 다 난 다음 주부터 한 주에 하나씩 연다. 달력에 없는 이야기라 여기서 줄에 세운다(story/stories-q2.js).
 function collegeNights(s) {
   if (year(s) !== 9 || s.turn < 117 || s.end || s.queue.some((q) => q.kind === 'story' && q.id.startsWith('q2-'))) return
-  const n = s.collegeNight,
-    open = (id) => {
-      if (!storyOf(id) || s.seen[id] != null) return false
-      s.queue.unshift({ kind: 'story', id, week: s.week })
-      if (s.stops?.length) s.stops[s.stops.length - 1]++
-      return true
-    },
-    end = dreamEnd(s),
+  const open = (id) => {
+    if (!storyOf(id) || s.seen[id] != null) return false
+    s.queue.unshift({ kind: 'story', id, week: s.week })
+    if (s.stops?.length) s.stops[s.stops.length - 1]++
+    return true
+  }
+  const end = dreamEnd(s),
     told = ['q2-dream-go', 'q2-dream-won', 'q2-dream-lost'].some((id) => s.seen[id] != null)
   if (end && !told && open({ go: 'q2-dream-go', won: 'q2-dream-won' }[end] || 'q2-dream-lost')) return
   // 그 밤의 일은 2월에 한 번 더 나온다. 정시 발표가 난 집은 그다음 주다.
-  if (n && n.year === year(s) && s.turn === 119 && weekNo(s) > n.week && s.registered === n.final)
-    open({ gave: 'q2-night-kid', yielded: 'q2-night-kid', agreed: 'q2-night-mine', forced: 'q2-night-forced' }[n.how])
+  const night = waitingForNight(s)
+  if (night) open(night)
 }

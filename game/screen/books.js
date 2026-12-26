@@ -622,7 +622,7 @@ const {
       here = entries.findIndex((v) => v?.runId === r.runId)
     if (here < 0) return null
     const last = entries.findIndex((v, i) => i > here && sameBeginning(r, v))
-    return last === -1 ? null : () => compareLetters(entries, last, here)
+    return last === -1 ? null : () => compareLetters(entries, last, here, 'trust', true)
   }
   // 아이가 둘뿐이면 고를 것 없이 바로 나란히 놓는다.
   function pickPair(entries, left = -1) {
@@ -729,12 +729,14 @@ const {
   function sharedScene(a, b, names) {
     if (!sameBeginning(a, b)) return ''
     const x = a.ten?.echo, y = b.ten?.echo
-    let pair
+    let pair, samePractice = false
     if (x && y && x.title === y.title && x.t === y.t && (x.say !== y.say || x.text !== y.text)) pair = [x, y]
     if (!pair && a.tie === b.tie) {
       const one = afterYears.replyDay(a), two = afterYears.replyDay(b)
-      if (one && two && one.t === two.t && one.title === two.title && one.say !== two.say)
+      if (one && two && one.t === two.t && one.title === two.title && one.say !== two.say) {
         pair = [{ ...one, text: a.ten.kid }, { ...two, text: b.ten.kid }]
+        samePractice = !!a.choiceNote && a.choiceNote === b.choiceNote
+      }
     }
     if (!pair) {
       for (const r of a.choices || []) {
@@ -757,7 +759,8 @@ const {
       later = follow[0] && follow[1] && follow[0] !== follow[1],
       title = separate ? (later ? '함께 보낸 시간과 십 년 뒤' : '우리 집이 달라진 이유')
         : first.say === second.say ? '같은 대답, 달라진 십 년 뒤' : later ? '그날의 선택과 십 년 뒤' : '같은 날, 다른 선택'
-    const label = (r) => a.tie === b.tie && a.title !== b.title ? moments.plain(r.title) : (endings[r.tie] || endings.repair)[0]
+    const label = (r) => samePractice ? moments.plain(r.choiceNote)
+      : a.tie === b.tie && a.title !== b.title ? moments.plain(r.title) : (endings[r.tie] || endings.repair)[0]
     const cards = pair.map((r, i) => {
       const record = i ? b : a
       return '<div><small>' + names[i] + ' · ' + label(record) + '</small>' +
@@ -768,7 +771,7 @@ const {
     const day = separate ? '' : '<p class="small">' + stamp({ turn: first.t }) + ' · ' + moments.plain(first.title) + '</p>'
     return '<h3>' + title + '</h3>' + day + '<div class="vs vsDays">' + cards.join('') + '</div>'
   }
-  function compareLetters(entries, left = 0, right = -1, key = 'trust') {
+  function compareLetters(entries, left = 0, right = -1, key = 'trust', previous = false) {
     const a = entries[left]
     if (right === -1) right = entries.findIndex((r, i) => i !== left && sameBeginning(a, r))
     if (right === -1) right = left === 0 ? 1 : 0
@@ -777,12 +780,12 @@ const {
     const both = [a, b],
       same = childOf(a) === childOf(b)
     // 같은 아이를 두 번 키웠으면 이름 대신 순서로 부른다.
-    const names = both.map((r, i) => (same ? ['왼쪽', '오른쪽'][i] : childOf(r)))
+    const names = previous ? ['지난번', '이번'] : both.map((r, i) => (same ? ['왼쪽', '오른쪽'][i] : childOf(r)))
     const together = recordFamily(a).family.mom === recordFamily(b).family.mom
     // 무엇을 볼지만 바꿔도 읽던 자리는 그대로 둔다.
     const redraw = (next) => {
       const at = $('pop').scrollTop
-      compareLetters(entries, left, right, next)
+      compareLetters(entries, left, right, next, previous)
       $('pop').scrollTop = at
       $('inside').querySelector('.chips .on')?.focus({ preventScroll: true })
     }
@@ -813,7 +816,7 @@ const {
         both
           .map(
             (r, i) =>
-              `<div class="vsCard v${i}">${same ? `<em>${names[i]}</em>` : ''}${endingBook.workShot(r)}` +
+              `<div class="vsCard v${i}">${same || previous ? `<em>${names[i]}</em>` : ''}${endingBook.workShot(r)}` +
               `<b>${childOf(r)}, ${r.title}</b>` +
               (r.headline && r.headline !== r.title ? `<span>몇 년 뒤 · ${moments.plain(r.headline)}</span>` : '') +
               `<strong>${(endings[r.tie] || endings.repair)[0]}</strong>` +

@@ -3876,6 +3876,7 @@ const {
           `<div class="entry">${workShot(r)}<div><b>${r.headline}</b><p>${r.body}</p></div></div>` +
           (r.love ? `<p>${r.love}</p>` : '') +
           (r.card ? `<p>${r.card}</p>` : '') +
+          (r.chosen ? noteBox(r.chosen, 'post') : '') +
           `<h3>몇 년 뒤, 우리 집</h3><p><b>${home[0]}</b></p>${whyLine(r)}<p>${r.scene || tell(z, home[1])}</p>` +
           [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') +
           (r.duo ? `<p>${r.duo}</p>` : '') +

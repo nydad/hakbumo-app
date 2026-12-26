@@ -240,13 +240,15 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
       const r = structuredClone(s.end)
       r.tie = 'workbench'
       r.choices = [{ t: turnOf(story.at), title: story.title, say: story.pick[i].say }]
+      r.choiceNote = '과학 실험을 한 저녁 · 92개월'
       r.ten.kid = tell(s, afterYears.replies[id][i])
       return r
     })
     compareLetters(entries)
     const both = [...document.querySelectorAll('#inside .vsDays > div')]
     const linked = both.length === 2 && both.every((el, i) =>
-      el.innerText.includes(entries[i].choices[0].say) && el.innerText.includes(entries[i].ten.kid) && el.scrollWidth <= el.clientWidth + 1)
+      el.innerText.includes(entries[i].choiceNote) && el.innerText.includes(entries[i].choices[0].say) &&
+      el.innerText.includes(entries[i].ten.kid) && el.scrollWidth <= el.clientWidth + 1)
     entries[1].ten.kid = tell(s, afterYears.homes.workbench.ten)
     compareLetters(entries)
     const other = document.querySelector('#inside .vsDays').innerText
@@ -267,7 +269,10 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
       put(archiveKey, [now, other, past])
       compareLetters.previous(now)?.()
       const both = [...document.querySelectorAll('#inside .vsCard')]
-      return both.length === 2 && both[0].innerText.includes(past.headline) && both[1].innerText.includes(now.headline)
+      const order = () => [...document.querySelectorAll('#inside .vsCard em')].map((el) => el.textContent).join('/') === '지난번/이번'
+      if (!order()) return false
+      document.querySelector('#inside .vsWide .chips button:not(.on)')?.click()
+      return order() && both.length === 2 && both[0].textContent.includes(past.headline) && both[1].textContent.includes(now.headline)
     } finally {
       put(archiveKey, books)
       setClose()
