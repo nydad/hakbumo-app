@@ -61,10 +61,31 @@ const scarHeat = (s) => (scarOf(s) ? (50 * (s.scar.until - s.turn)) / 12 : 0)
 const affairHeavy = (s) => (typeof crux !== 'undefined' && crux.heavy(s)) || (affairOf(s) ? s.affair.heat >= 42 : !!scarOf(s) && weekNo(s) - (s.affairEnd ?? -99) < 8)
 // 아이가 겪는 큰일은 조금 잦아들어도 아직 웃을 때가 아니다. 다 풀려 갈 때까지 앞뒤와 상관없는 신난 줄을 쉰다.
 const affairLow = (s) => affairHeavy(s) || (affairOf(s)?.who === 'child' && affairPhase(s) !== 'ease')
+// ── 학교에 안 가는 동안 ──
+// 못 막은 등교 거부(affairs-d.js 의 w-skip-bad) 뒤에 학교 대신 작은 배움터에 다니는 중인가. 7월과 8월에 정하면 2학기, 그 앞이면 여름방학까지, 겨울이면 그 학년 끝까지다.
+const awayTerm = (s) => {
+  const at = s.seen?.['w-skip-bad']
+  if (at == null || Math.floor(at / 12) !== Math.floor(s.turn / 12)) return false
+  const m = month({ turn: at }),
+    late = s.turn % 12 >= 6 || (s.turn % 12 === 5 && s.week > 2)
+  return [7, 8].includes(m) ? late : m < 7 && m > 2 ? !late : true
+}
+const awaySchool = (s) => awayTerm(s) && !isVacation(s) && !schoolOut(s)
+// 교실에 있어야 벌어지는 이야기인가. 첫머리의 글만 본다.
+const classWords = /급식|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사/
+const ofClass = (e) => (e.classTold ??= classWords.test([e.title, e.text, e.lines].map(String).join(' ')))
+// 교실에 안 가는 아이의 집에서는 그런 이야기를 돌아갈 때까지 미룬다. 그 일 자체의 이야기, 달력에 적힌 날, 한 번뿐인 입시와 졸업은 그대로 온다.
+function classWaits(s, e) {
+  const quit = typeof crux !== 'undefined' && crux.away(s)
+  if (!(quit || awaySchool(s)) || !ofClass(e) || e.day || e.crisis || /^(hx-|w-skip-)/.test(e.id) || everyHome.includes(e.id)) return false
+  // 벌어지는 큰일의 다음 이야기는 막지 않는다. 다 끝난 큰일의 뒷얘기와 새로 열릴 큰일만 기다린다.
+  if (affairStories.includes(e)) return !s.affair || affairShut(s, e.id)
+  return quit || !(e.topic === '입시' || aboutHigh(e.id))
+}
 // 큰일이 이어지는 동안에는 말이 안 되는 이야기(clash)를 부르지 않는다.
 // 한창일 때는 신난 이야기도, 아이가 겪는 일이면 친구랑 노는 이야기도 지나갈 때까지 기다린다.
 const affairHushes = (s, e) => {
-  if (typeof crux !== 'undefined' && crux.clashes(s, e.id)) return true
+  if ((typeof crux !== 'undefined' && crux.clashes(s, e.id)) || classWaits(s, e)) return true
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)
@@ -304,6 +325,8 @@ const affairMay = (s, id, turn = s.turn) => {
     s.seen[e.open] == null &&
     !!storyOf(e.open) &&
     !affairFull(s, id) &&
+    // 배움터에 다니는 아이는 교실에서 벌어질 일을 겪지 않는다.
+    !(e.who === 'child' && turn === s.turn && awayTerm(s)) &&
     spansOf(e).some(([a, b]) => turn >= a && turn <= b) &&
     (!e.months || e.months.includes(month({ turn }))) &&
     turn + affairSpan(e) <= wallOf(e, turn)
@@ -497,7 +520,7 @@ function openAffair(s) {
     return
   }
   if (s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))) return
-  if ((e.when && !e.when(s)) || !fits(s, storyOf(e.open)) || (e.senior && now > seniorYear.latest)) {
+  if ((e.when && !e.when(s)) || !fits(s, storyOf(e.open)) || classWaits(s, storyOf(e.open)) || (e.senior && now > seniorYear.latest)) {
     // 여덟 주를 기다려도 때가 안 맞으면 별일 아니었던 것으로 지나간다. 조짐을 본 집에는 그 말도 한 줄 해 준다.
     if (now - o.until > 8 || (e.senior && now > seniorYear.latest)) {
       s.omen = null
@@ -1406,6 +1429,12 @@ function wakeLine(s) {
   if (now < w.at || awayNow(s)) return null
   while (w.used < rows.length) {
     const r = rows[w.used++]
+    // 개학하면 맞는 줄은 버리지 않고 기다린다.
+    if (r.wait?.(s)) {
+      w.used--
+      w.at = now + 1
+      return null
+    }
     if ((r.if && !r.if(s)) || (on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t))) continue
     w.at = now + 3 + Math.floor(roll(s, 'wake/' + w.used) * 2)
     return besides(w.id, () => sceneLine(s, 'wake', r, { affair: true }))

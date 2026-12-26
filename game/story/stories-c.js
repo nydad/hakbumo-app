@@ -19,6 +19,8 @@ const storiesC = (() => {
   const mathLast = (s) => s.수학 < 66 || s.수학 < Math.min(s.국어, s.영어, s.사회, s.과학)
   // 바로 앞 학교 시험의 다섯 과목 평균. 시험을 본 적이 없으면 보통 아이로 친다.
   const lastMean = (s) => (s.marksLog || []).at(-1)?.mean || 70
+  // 가계부에서 미용실 값을 지워(crises.js 의 h-broke) 벌써 {짝}이/가 머리를 잘라 주는 집. 깃발이 없던 저장은 그 뒤에 흐른 줄로 안다.
+  const homeCut = (s) => on(s, 'homecut') || !!s.count['after/h-broke2']
   // 조건(if)에 적힌 'separate' 는 따로 지내는 집에서 읽을 글도 적어 두었다는 표시다. calendar.js 의 tellsOfBoth 가 이 낱말을 찾는다.
   const apart = (s) => on(s, 'separate')
   // ── 고등학교 원서(highs.js) ──
@@ -256,6 +258,7 @@ const storiesC = (() => {
           mark: '맡기기', only: 1,
           fx: '스스로+6 피로-3 부부-6',
           high: 'aim:local',
+          flag: 'nearSchool',
           then: (s) =>
             '“그럼 집 앞. 8시에 일어나도 되는 데.” 벌써 정해 뒀던 거다. ' +
             (apart(s)
@@ -746,9 +749,10 @@ const storiesC = (() => {
     },
     {
       id: 'c-goal',
-      // 원서 쓰는 날에 ‘고1 때 붙인 곳’으로 다시 나온다. 고1을 넘기지 않는다.
+      // 원서 쓰는 날에 ‘고1 때 붙인 곳’으로 다시 나온다. 고1을 넘기지 않는다. 가을에 학교를 그만두겠다고 한 집은 그 일이 끝난 겨울에 본다.
       from: '고1-3',
-      to: '고1-11',
+      to: '고1-2',
+      own: '고1-11',
       week: 2,
       must: true,
       topic: '입시',
@@ -2013,6 +2017,8 @@ const storiesC = (() => {
     {
       id: 'c-club2',
       chain: true,
+      // 큰일에 밀려도 텃밭에 상추가 있는 달까지 기다린다.
+      months: [5, 6, 7, 9, 10],
       if: (s) => !on(s, 'separate'),
       photo: true,
       topic: '놀이',
@@ -2033,7 +2039,7 @@ const storiesC = (() => {
           say: '여섯 장으로 비빔밥 세 그릇을 만든다',
           mark: '아끼기', plain: true,
           fx: '신뢰+4 의욕+3 체력-4',
-          then: '잘게 썰었더니 상추가 어디 있는지 안 보였다. {아이}이/가 밥을 헤집으면서 이거 내 거라고 하나씩 찾아냈다. 다음에는 감자를 심는다고 한다. 네 달 걸린다니 가을에나 먹겠다.',
+          then: '잘게 썰었더니 상추가 어디 있는지 안 보였다. {아이}이/가 밥을 헤집으면서 이거 내 거라고 하나씩 찾아냈다. 다음에는 감자를 심는다고 한다. 네 달이나 걸린다니 한참 기다려야 한다.',
         },
       ],
     },
@@ -2370,8 +2376,10 @@ const storiesC = (() => {
       id: 'c-read33',
       from: '중3-4',
       to: '고1-12',
-      months: [4, 6, 7, 9, 10, 12],
-      weight: 1.8,
+      // 시험을 보기 전이어야 한다. 시험이 첫 주에 있는 7월과 12월에는 안 온다.
+      months: [4, 9, 10],
+      week: 'before',
+      weight: 2.4,
       topic: '이웃',
       place: 'chat',
       who: 'meOnly',
@@ -3233,9 +3241,11 @@ const storiesC = (() => {
       who: 'family',
       face: 'uneasy',
       tone: 'smile',
-      title: '집에서 머리를 잘라 주겠단다',
+      title: (s) => (homeCut(s) ? '이번에도 집에서 자르겠단다' : '집에서 머리를 잘라 주겠단다'),
       text: (s) =>
-        (s.family.girl
+        homeCut(s)
+          ? '미용실 값을 줄인 뒤로 {아이} 머리는 {짝}이/가 잘라 준다. 이번에는 ' + (s.family.girl ? '2만 원짜리 미용 가위' : '3만 9천 원짜리 이발기') + '까지 샀다. 그런데 모레가 {아이} 학생증 사진 찍는 날이다. 그 사진을 3년이나 쓴다는데 이번에도 맡겨도 될지 모르겠다.'
+          : (s.family.girl
           ? '“앞머리만 살짝 자르면 되잖아.” {짝}이/가 2만 원 주고 산 미용 가위를 흔들었다. '
           : '“옆만 살짝 밀면 되잖아.” {짝}이/가 3만 9천 원 주고 산 이발기를 켰다. ') +
         '미용실 두 번만 안 가면 본전이라고 한다. 그런데 모레가 {아이} 학생증 사진 찍는 날이다. 그 사진을 3년이나 쓴다는데 괜찮을지 모르겠다.',
@@ -4768,6 +4778,8 @@ const storiesC = (() => {
     {
       id: 'c-critic2',
       chain: true,
+      // 먼 데로 이사한 집은 그 가게에 못 간다.
+      if: (s) => !(s.flags.movedFar >= s.seen['c-critic']),
       photo: true,
       topic: '놀이',
       place: 'chat',

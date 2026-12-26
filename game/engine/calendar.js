@@ -102,7 +102,7 @@ const dormMisses = (s, e) => highs[highKind(s)].dorm && (affairs[affairByOpen(e.
 // 부부 사이가 바닥인 집에서 둘이 노을을 보러 가거나 극장에 가면 화면의 숫자가 거짓말처럼 보인다.
 const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-chicken-car', 'e-tuesday', 'f-rooftop', 'z-eun-walk'])
 // 아이가 학교에 다니는 날이어야 말이 되는 이야기. 방학이거나 학교에 못 가는 동안에는 미룬다.
-const classTales = new Set('b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat'.split(' '))
+const classTales = new Set('b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
 const classMisses = (s, e) => classTales.has(e.id) && (isVacation(s) || absentNow(s))
 const fits = (s, e) => !classMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
@@ -169,7 +169,8 @@ function scheduledTasks(s, turn = s.turn) {
   // 다녀온 사진은 방학이 끝나는 8월 넷째 주에 앨범에 끼운다.
   if (trip && m === 8 && (turn !== s.turn || s.holiday)) task('summer', 3)
   // 무대 신청서는 9월 첫째 주에 온다. 저녁을 정하기 전에 와야 그 저녁이 연습이 된다.
-  if (show && m === 9) task('stageform', 0)
+  // 학교 대신 배움터에 다니는 아이는 반 무대에 안 선다.
+  if (show && m === 9 && !(turn === s.turn && awaySchool(s))) task('stageform', 0)
   if (show && m === 10) task('stageday', y >= 4 ? 3 : 2)
   // 초6 가을과 겨울은 읽고 고르는 일만 이어진다. 손으로 하는 짧은 일 둘이 그 사이에 온다.
   if (y === 3 && m === 10) task('grad', 2)
@@ -386,8 +387,10 @@ function alike(s, e, taken = []) {
 const followsUp = (e) => /(?:^|[^!\w])s\.seen\['[\w-]+'\](?!\s*[=!]=)/.test(String(e.if || ''))
 // 달을 뽑아 두는 이야기가 이 집에 올 달. 그달이 바쁘거나 형편이 안 맞으면 다음 달로 미루고, b 를 넘기면 오지 않는다.
 function ownTurn(s, { e, a, b }) {
-  const turns = []
-  for (let turn = a; turn <= b; turn++) if (!e.months || e.months.includes(month({ turn }))) turns.push(turn)
+  const turns = [],
+    // own 이 붙은 이야기는 그달까지 가운데서 제 달을 정하고, 그 뒤로 to 까지는 밀린 집만 겪는다.
+    end = e.own ? turnOf(e.own) : b
+  for (let turn = a; turn <= end; turn++) if (!e.months || e.months.includes(month({ turn }))) turns.push(turn)
   // 첫사랑 사이의 일(w-love-)은 세 달씩 띄워 오므로(hearts.side) 제 달을 앞쪽에 둔다. 안 그러면 한 해가 다 가도록 안 온다.
   return turns[Math.floor(roll(s, 'when/' + e.id, 0) * (e.id.startsWith('w-love-') ? Math.min(5, turns.length) : turns.length))]
 }
@@ -1439,8 +1442,8 @@ function openStory(s, item) {
   return {
     id: e.id,
     topic: e.topic,
-    title: tell(s, e.title),
-    text: tell(s, e.text),
+    title: lateWords(s, item, tell(s, e.title)),
+    text: lateWords(s, item, tell(s, e.text)),
     // 전에 본 아이의 모습 가운데 지금 떠오르는 것. 어느 보기 얘기인지는 말하지 않는다.
     hint: (typeof recall !== 'undefined' && recall.hint(s, e)) || hintOf(s, e),
     // 지난번에 고른 것. 처음 겪는 일이면 null 이다.
@@ -1468,6 +1471,28 @@ function openStory(s, item) {
     only: only >= 0,
     echo: item.from ? { ...item.from, when: stamp({ turn: item.from.turn }) } : null,
   }
+}
+// 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다.
+const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
+let tailWaits = null
+function lateWords(s, item, text) {
+  if (!item.from?.turn || !storyOf(item.id)?.chain) return text
+  if (!tailWaits) {
+    tailWaits = new Map()
+    for (const e of storyBook().all.values())
+      for (const next of (e.pick || []).flatMap((p) => [p.next, p.risk?.next])) {
+        const [id, n] = String(next || '').split(':')
+        if (id) tailWaits.set(id, (tailWaits.get(id) || new Set()).add(Number(n || 0)))
+      }
+  }
+  const waits = tailWaits.get(item.id),
+    was = waits?.size === 1 ? [...waits][0] : 0,
+    now = s.turn - item.from.turn
+  if (!was || now <= was) return text
+  const ago = now > 12 ? '일 년' : monthCounts[now] + ' 달'
+  return text
+    .replace(new RegExp(`(^|[^가-힣])${monthCounts[was]} 달(?= ?(전|째|만에))`, 'g'), (_, a) => a + ago)
+    .replace(was === 6 ? /반년(?= 전)/g : was === 1 ? /지난달/g : /$^/, was === 1 ? ago + ' 전' : ago)
 }
 // 원서를 내면 다른 길이 닫히는 보기에는 고르기 전에 그 말을 적는다.
 function highWarn(s, high) {
@@ -2123,7 +2148,7 @@ function findCrisis(s) {
     // 무거운 일이 막 지나갔는데 반가운 일이 끼어들면 앞의 일이 없던 일이 된다.
     if (((e.level || 1) < 2 || warmOnes.has(e.id)) && (s.hush > 0 || affairHeavy(s))) return false
     if ((e.level || 1) < 3 && affairHushes(s, e)) return false
-    if (affairSkips(s, e) || twinMet(s, e) || highMisses(s, e) || jobMisses(s, e)) return false
+    if (crux.clashes(s, e.id) || affairSkips(s, e) || twinMet(s, e) || highMisses(s, e) || jobMisses(s, e)) return false
     // 고3 10월은 원서 뒤 할 일과 기도만으로도 바쁘다. 급하지 않은 고비는 미룬다.
     if (year(s) === 9 && monthInSchool(s) === 7 && (e.level || 1) < 2) return false
     return !!e.crisis(s)

@@ -360,7 +360,7 @@ Object.assign(afterBook, {
   ],
   'c-fork': [
     { t: '{아이}이/가 자사고에 낼 지원 이유를 네 번이나 고쳤다. 도서관 얘기를 쓰더니 결국 도로 급식 얘기다. {짝}은/는 이제 띄어쓰기만 봐준다.', place: 'editRoom', who: 'family', face: 'focus', run: 'write' },
-    { t: '집 앞 고등학교를 고른 {아이}이/가 교문까지 걸어 보고 6분 걸린다고 좋아했다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
+    { t: '{아이}이/가 가고 싶다던 집 앞 고등학교 교문까지 걸어 보고 6분 걸린다고 좋아했다. 배정은 1월에나 나온다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
     { t: '전에 만났던 자사고 학생이 {아이}한테 이번에도 내신을 망쳤다고 문자를 보냈다. {아이}은/는 뭐라고 위로할지 고민하더니 오늘 급식은 뭐였냐고 물었다.', place: 'kitchen', who: 'child', face: 'home', run: 'phone' },
   ],
   'c-fork-lang': [

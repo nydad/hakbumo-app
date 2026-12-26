@@ -208,7 +208,7 @@ const crux = (() => {
   }
   // 곧 위기가 올 집에는 다른 큰일을 새로 시작하지 않는다.
   function hold(s) {
-    if (year(s) < 7 || year(s) > 9 || !ours(s) || s.sat) return false
+    if (year(s) < 7 || year(s) > 9 || !ours(s) || s.sat || awaySchool(s)) return false
     const row = due(s)
     return (!!row && s.turn >= row.from - 3) || (s.turn >= 102 && s.turn < 105 && winter(s))
   }
@@ -230,7 +230,7 @@ const crux = (() => {
     return !now || five(now, 'band') >= 2.8 || (!!was && five(now, 'score') <= five(was, 'score') - 4)
   }
   function start(s) {
-    if (year(s) < 7 || year(s) > 9 || s.sat || s.week > 2 || s.crux) return false
+    if (year(s) < 7 || year(s) > 9 || s.sat || s.week > 2 || s.crux || awaySchool(s)) return false
     const row = due(s)
     if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < 3 || weekTaken(s)) return false
     const { id } = row,
@@ -297,7 +297,8 @@ const crux = (() => {
     s.crux = null
     s.affairEnd = weekNo(s)
     s.affairRest = 8
-    s.cruxWake = { id, end, at: weekNo(s) + 2, used: 0 }
+    // 절교한 집은 새로 사귄 아이의 이름이 다른 글에 나오기 전에 바로 다음 주부터 말한다.
+    s.cruxWake = { id, end, at: weekNo(s) + (id === 'pair' && end === 'lost' ? 1 : 2), used: 0, met: true }
     hushQueue(s, `hx-${id}-${end}`)
     if (end !== 'lost') return
     const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length })
@@ -358,6 +359,7 @@ const crux = (() => {
     // late 는 아이가 다시 말을 거는 날의 줄이다. 세 달이 지나야 나온다.
     if (now < w.at || (r.late && s.cruxMute)) return null
     w.used++
+    if (r.if && !r.if(s)) return null
     w.at = now + 4
     return apart(r) ? null : say(r)
   }

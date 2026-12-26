@@ -1307,8 +1307,8 @@ const atCamp = (s) => s.seen['d-winter-camp'] === s.turn || s.queue.some((q) => 
 const awayNow = (s) => atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn && s.week < 2) || dormWeek(s)
 // 2월은 종업식이 지나면 학교에 안 간다. 이때는 등교하는 줄이 나오지 않는다.
 const schoolOut = (s) => month(s) === 2 && s.week > 1
-// 학교에 못 가는 아침(affairs-d.js)이 한창이라 학교에 거의 못 가는 때. 학교를 그만두겠다며 안 나가는 고등학생(senior.js)도 그렇다.
-const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s)
+// 학교에 못 가는 아침(affairs-d.js)이 한창이라 학교에 거의 못 가는 때. 학교를 그만두겠다며 안 나가는 고등학생(senior.js)도, 학교 대신 배움터에 다니는 아이(affairs.js)도 그렇다.
+const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s) || awaySchool(s)
 // 달력과 어긋나는 글을 거른다. [글에 이런 말이 있으면, 이런 때에는 안 나온다]
 const amissBook = [
   [/급식|조퇴하고|모둠 발표|학교에서 와서|학교에 가서 물어|체육 시간[만을]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장/, (s, t) => (isVacation(s) || schoolOut(s)) && !/방학|윈터스쿨|개학/.test(t)],
@@ -1317,7 +1317,9 @@ const amissBook = [
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망쳤|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
-  [/학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제/, (s, t) => absentNow(s)],
+  [/학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
+  // 배움터에서는 숙제도 수행평가도 없다. 시험 날만 학교에 간다.
+  [/[1-7]교시|등굣길|과제|체험 ?학습|안 깨웠|야자|숙제|수행평가|담임|교복|매점|반 대표|조별|모둠|지각|알림장|(자기|우리|옆|같은) 반|(^|\s)반에 |학교에? ?[간갔]/, (s) => awaySchool(s)],
   // 교실 뒷문도 못 여는 아이가 조금 나아졌다고 바로 무대에 서지는 않는다.
   [/장기 ?자랑|학예회|체육 대회|학교 축제/, (s) => s.affair?.id === 'skip'],
   // 학교를 그만두겠다는 아이가 숙제와 시험 얘기를 전처럼 하지 않는다.
@@ -1465,7 +1467,7 @@ function stageOffLine(s) {
   if (s.flags.stageOff !== weekNo(s)) return null
   delete s.flags.stageOff
   const day = stageDayOf(s)
-  if (year(s) > 6) return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 학교에 안 갔다. 저녁에 담임 선생님이 반 사진을 보내 주셨다. {아이}은/는 사진을 한 번 키워 보더니 아무 말도 안 했다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
+  if (year(s) > 6 || awaySchool(s)) return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 ${awaySchool(s) ? '배움터에 갔다' : '학교에 안 갔다'}. 저녁에 담임 선생님이 반 사진을 보내 주셨다. {아이}은/는 사진을 한 번 키워 보더니 아무 말도 안 했다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
   return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 배가 아파서 학교에 못 갔다. 저녁에 담임 선생님이 반 사진을 보내 주셨다. 맨 뒷줄에 {아이} 자리를 하나 비워 두고 찍으셨다고 한다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
 }
 function otherLines(s, nights, must) {
@@ -1605,11 +1607,11 @@ function otherLines(s, nights, must) {
     return lines
   }
   const others = [
-    year(s) >= 10 ? 'morning' : isVacation(s) ? 'vacation' : schoolOut(s) ? 'weekend' : 'school',
+    year(s) >= 10 ? 'morning' : isVacation(s) ? 'vacation' : schoolOut(s) || absentNow(s) ? 'weekend' : 'school',
     when != null ? 'exam' : 'weather',
     s.board.some((k) => acts[splitSlot(k)[0]].out) && s.repeatMode !== 3
       ? { near: 'ride-me', work: 'ride-partner', info: 'ride-bus', us: 'ride-partner' }[s.role]
-      : schoolOut(s)
+      : schoolOut(s) || crux.away(s)
         ? 'sleep'
         : 'morning',
     'partner',
@@ -1767,6 +1769,9 @@ const examNewsLines = {
   // 학교 시험은 버리고 수능만 보기로 한 집
   csatGlad: ['“버린 시험인데 왜 올랐지?”', '“수능이랑 겹치는 데만 풀었는데 이만큼 나왔어.”', '“찍은 게 맞은 거야. 좋아하지 마.”', '“수능 공부하던 게 나왔어. 따로 본 건 아니야.”'],
   csatSad: ['“버린 시험이라니까. 묻지 마.”', '“수능에 안 나오는 데는 그냥 찍었어.”', '“어차피 안 보기로 한 거잖아. 그래도 좀 심하긴 하다.”'],
+  // 그 가운데 국어와 영어만은 보기로 한 집(stories-u.js 의 u-nosusi-late)
+  twoGlad: ['“본다고 한 국어랑 영어는 올랐잖아. 나머지는 묻지 마.”', '“국어 지문이 읽은 데서 나왔어. 나머지는 그냥 찍었고.”'],
+  twoSad: ['“두 과목만 본다고 했잖아. 나머지는 묻지 마.”', '“국어랑 영어는 보기는 봤어. 늦게 시작해서 별로 티가 안 나.”'],
 }
 // 학교에 안 가던 고등학생이 시험만 보고 온 날. 아이가 자랑하거나 투덜대지 않는다.
 function awayExamLine(s, slip) {
@@ -1793,7 +1798,9 @@ function examNewsLine(s, slip) {
       return list[(n - 1 + Math.floor(roll(s, id, 0) * list.length)) % list.length]
     },
     mood = way === 'up' && (diff >= 4 || gap(up) >= 8) ? 'glad' : way === 'down' && (diff <= -4 || gap(down) <= -8) ? 'sad' : '',
-    said = mood && next(csatOnly(s) ? (mood === 'glad' ? 'csatGlad' : 'csatSad') : mood),
+    // 보기로 한 국어와 영어가 둘 다 올랐나
+    two = csatOnly(s) && on(s, 'csatTwo') && (rows[0].diff > 0 && rows[2].diff > 0 ? 'twoGlad' : mood === 'sad' && 'twoSad'),
+    said = mood && next(two || (csatOnly(s) ? (mood === 'glad' ? 'csatGlad' : 'csatSad') : mood)),
     // 멀어진 집에서는 아이가 먼저 말하지 않는다. 기숙사에 사는 아이는 전화로 말한다.
     tail = !said ? '' : s.신뢰 < 40 ? ` ${dormTerm(s) ? '{아이}한테 전화로 물었더니 한마디만 한다.' : next('cold')} ${said}` : dormTerm(s) ? ` 전화로 {아이}이/가 말했다. ${said}` : ` ${said}`
   return {

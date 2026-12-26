@@ -34,12 +34,10 @@
   // 못 막은 바로 그 학년인가. 새 학년이 되면 배움터 얘기는 끝난다.
   const sameYear = (s) => s.seen['w-skip-bad'] != null && Math.floor(s.seen['w-skip-bad'] / 12) === Math.floor(s.turn / 12),
     secondHalf = (s) => s.turn % 12 >= 6
-  // 지금 작은 배움터에 다니는 중인가. 위의 restOf 와 같은 셈이다.
-  const elsewhere = (s) => {
-    if (!sameYear(s) || offSchool(s)) return false
-    const m = month({ turn: s.seen['w-skip-bad'] })
-    return [7, 8].includes(m) ? secondHalf(s) : m < 7 && m > 2 ? !secondHalf(s) : true
-  }
+  // 지금 작은 배움터에 다니는 중인가. 위의 restOf 와 같은 셈이고, 다른 이야기들도 이것을 보고 비킨다(affairs.js).
+  const elsewhere = awaySchool,
+    // 방학이 끝나면 배움터에 간다. 그때 맞는 줄은 개학을 기다린다.
+    soon = (s) => isVacation(s) && awayTerm({ ...s, turn: s.turn + (month(s) === 7 ? 2 : 1) })
 
   // 여름까지만 배움터에 다니고 2학기에 제 반으로 돌아간 집.
   const backInClass = (s) => sameYear(s) && secondHalf(s) && inSchool(s) && !elsewhere(s)
@@ -225,13 +223,13 @@
       ],
       // 배움터에 다니는 집, 반으로 돌아간 집, 고등학교에 간 집의 줄이 섞여 있다. 저마다 제 줄만 차례대로 본다.
       bad: [
-        { t: '학교 대신 다니는 배움터 앞에 {아이}을/를 내려 줬다. 배를 한 번 문지르기는 했어도 잘 들어갔다. 안 보일 때까지 차에서 기다렸다.', place: 'carFront', who: 'child', face: 'uneasy', run: 'walk', if: elsewhere },
+        { t: '학교 대신 다니는 배움터 앞에 {아이}을/를 내려 줬다. 배를 한 번 문지르기는 했어도 잘 들어갔다. 안 보일 때까지 차에서 기다렸다.', place: 'carFront', who: 'child', face: 'uneasy', run: 'walk', if: elsewhere, wait: soon },
         { t: '세탁소에서 찾아온 교복이 비닐도 안 벗긴 채 옷장에 걸려 있다. {아이}이/가 볼 때마다 속상할 것 같아 안 보이는 데로 옮겨 줬다.', place: 'room', who: 'child', face: 'quiet', run: 'walk', if: (s) => sameYear(s) && (elsewhere(s) || offSchool(s)) },
-        { t: '학교 대신 다니는 배움터는 {아이}까지 모두 아홉 명이다. 오늘은 거기서 빵을 구웠다며 싸 왔다. 좀 탔는데 {아이}이/가 옆에서 쳐다봐서 다 먹었다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', if: elsewhere },
+        { t: '학교 대신 다니는 배움터는 {아이}까지 모두 아홉 명이다. 오늘은 거기서 빵을 구웠다며 싸 왔다. 좀 탔는데 {아이}이/가 옆에서 쳐다봐서 다 먹었다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', if: elsewhere, wait: soon },
         { t: '배움터에 다니던 {아이}이/가 여름방학이 끝나고 원래 학교로 돌아갔다. 첫날은 4교시까지 있다가 왔다. 다 채우지는 못했어도 애썼다고 해 줬다.', place: 'classroom', who: 'child', face: 'uneasy', run: 'rest', if: backInClass },
         { t: '{친구}이/가 반 애들끼리 놀러 간 사진을 보내면서 다음에는 같이 가자고 했단다. {아이}은/는 뭐라고 답할지 저녁 내내 고민했다.', place: 'chat', who: 'child', face: 'quiet', run: 'phone', if: (s) => sameYear(s) && !backInClass(s) },
         { t: '원래 학교로 돌아간 {아이}이/가 점심만 먹고 조퇴했다. 배가 아팠냐고 물으니 아니, 그냥 힘들어서 왔다고 한다. 그렇게 말해 주니 차라리 낫다.', place: 'paper', who: 'child', face: 'home', run: 'rest', if: backInClass },
-        { t: '집 앞에서 만난 {이웃} 엄마가 학교 잘 다니냐고 묻자 {아이}이/가 요즘은 배움터에 다닌다고 먼저 대답했다. 뭐라고 둘러댈지 고민하던 나보다 애가 더 씩씩하다.', place: 'street', who: 'moms', face: 'quiet', run: 'talk', if: elsewhere },
+        { t: '집 앞에서 만난 {이웃} 엄마가 학교 잘 다니냐고 묻자 {아이}이/가 요즘은 배움터에 다닌다고 먼저 대답했다. 뭐라고 둘러댈지 고민하던 나보다 애가 더 씩씩하다.', place: 'street', who: 'moms', face: 'quiet', run: 'talk', if: elsewhere, wait: soon },
         { t: '고등학교에 간 첫 주에 {아이}이/가 하루도 안 빠졌다. 금요일에는 긴장이 풀렸는지 저녁 여섯 시부터 잤다. 밥은 깨면 먹이려고 덮어 뒀다.', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', if: (s) => s.turn === 84 },
         { t: '학교에 못 가던 때부터 {아이}은/는 일요일 밤이면 늦게까지 못 잔다. 내일 어떨지 걱정돼서 나도 같이 못 잔다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night' },
         { t: '새 학년 첫 주에 {아이}이/가 하루도 안 빠졌다. 금요일에는 학교에서 오자마자 교복을 입은 채로 잤다. 깨면 먹이려고 밥을 덮어 뒀다.', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', if: (s) => s.turn % 12 === 0 && s.turn !== 84 && !sameYear(s) },

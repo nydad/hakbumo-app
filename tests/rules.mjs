@@ -6404,4 +6404,24 @@ test('되풀이: 고1 여름부터 시험 하나에 남는 기록은 둘까지�
     assert.equal(!!e.ruleLine(s), told, String(at))
   }
 })
+test('이어짐: 배움터에 다니는 동안 교실 이야기와 고등학교 위기는 기다리고, 돌아오면 다시 온다', () => {
+  const s = at(76, 7)
+  Object.assign(s, { week: 2, turn: 78 })
+  const tale = e.storyOf('d-baby')
+  assert(!e.awaySchool(s) && !e.affairHushes(s, tale), '옛 저장의 이야기를 막는다')
+  s.seen['w-skip-bad'] = 77
+  assert(e.awaySchool(s) && e.affairHushes(s, tale) && !e.affairHushes(s, e.storyOf('r-pal-night')))
+  assert(e.amiss(s, '{아이}이/가 급식에 나온 빵을 싸 왔다.') && !e.amiss(s, '{아이}이/가 라면을 끓여 먹었다.'))
+  assert(!e.crux.start({ ...s, turn: 90, week: 0, seen: { 'w-skip-bad': 89 }, cruxPlan: [{ y: 7, id: 'quit', from: 90, to: 91 }] }))
+  // 8월에 정한 아이는 2학기에만 다닌다.
+  assert(!e.awaySchool({ ...s, turn: 86 }) && !e.affairHushes({ ...s, turn: 86 }, tale))
+})
+test('이어짐: 큰일에 밀려 늦게 온 뒷이야기는 글 속의 달수도 늦은 만큼 적는다', () => {
+  const s = at(76, 7),
+    open = (late) => e.openStory(s, { kind: 'story', id: 'c-mistake', from: { turn: s.turn - 2 - late, i: 0 } })
+  const words = (v) => v.title + ' ' + v.text
+  assert(words(open(0)).includes('두 달') && !words(open(3)).includes('두 달') && words(open(3)).includes('다섯 달'), words(open(3)))
+  // 앞에서 고른 달을 모르는 옛 저장은 적힌 그대로 둔다.
+  assert(words(e.openStory(s, { kind: 'story', id: 'c-mistake' })).includes('두 달'))
+})
 finish()

@@ -72,7 +72,7 @@ const storiesHx = (() => {
         title: '매트리스 밑에서 나왔다',
         text: (s) => `이불을 빨려고 침대를 들췄더니 구겨진 수행평가 점수표가 나왔다. ${sub(s)} 두 칸이 0점이고, 부모 확인 칸에는 내 이름이 {아이} 글씨로 적혀 있다. 문 앞에서 {아이}이/가 소리쳤다. ` + ear('report', '“{나}은/는 또 할머니한테 전화할 거잖아. 우리 애 잘한다고!”', '“보여 주면 학원 또 하나 늘릴 거잖아! 저번에도 그랬잖아!”')(s),
         pick: [
-          { n: -2, say: '“왜 거짓말했어?” 하고 그 자리에서 따진다', mark: '나서기', fx: '스스로+4 짜증-5 신뢰-7', then: '{아이}이/가 “잘못했어요”를 다섯 번 했다. 왜 그랬는지는 한 번도 말 안 했다. 큰소리를 내고 나니 내 속은 조금 풀렸다. 그런데 {아이}은/는 그날부터 내 앞에서 휴대폰을 뒤집어 놓는다.', face: 'quiet' },
+          { n: -2, say: '“왜 거짓말했어?” 하고 그 자리에서 따진다', mark: '나서기', fx: '스스로+4 짜증-5 신뢰-7', then: '{아이}이/가 “잘못했어요”를 다섯 번 했다. 아까 소리친 말은 다시 안 했다. 큰소리를 내고 나니 내 속은 조금 풀렸다. 그런데 {아이}은/는 그날부터 내 앞에서 휴대폰을 뒤집어 놓는다.', face: 'quiet' },
           { n: 1, say: '점수표를 펴서 돌려주고 밤에 얘기하자고 한다', mark: '기다리기', fx: '신뢰+4 짜증+6', then: '구겨진 데를 손으로 펴서 책상에 올려놨다. {아이}이/가 “안 혼내?” 하고 물었다. 밤에 얘기하자고 했다. 문을 닫고 나오는데 안에서 코 푸는 소리가 났다.', face: 'uneasy' },
           { n: -1, say: '선생님께 수행평가를 다시 받아 달라고 한다', mark: '정보', fx: '꾸준+4 신뢰-4 짜증-3', then: '선생님은 기한이 지나서 안 된다고 하셨다. 대신 다음 것부터는 나한테 문자를 주시겠단다. {아이}한테 말했더니 얼굴이 굳었다. “그럼 나 이제 학교에서도 감시받는 거네.”', place: 'chat', face: 'sulky' },
         ],
@@ -80,17 +80,18 @@ const storiesHx = (() => {
       {
         place: 'kitchenNight', who: 'child', face: 'quiet', tone: 'awkward', light: 'night',
         title: '쓰레기통에 버린 안내문',
-        text: (s) => by('report', 2, '따진 날부터 {아이}은/는 뭘 물어도 “잘했어”라고만 한다.', '밤에 얘기하자고 했는데 내가 회사에서 열한 시에 왔다. {아이}은/는 기다리다 잠들었다.', '선생님 문자가 오기 시작하자 {아이}은/는 학교 얘기를 아예 안 한다.')(s) + ` 오늘은 쓰레기통에서 ${sub(s)} 수행평가 안내문이 나왔다. 내일까지 낼 보고서다. {아이}은/는 아직 한 줄도 안 썼다.`,
+        text: (s) => by('report', 2, '따진 날부터 {아이}은/는 뭘 물어도 “잘했어”라고만 한다.', '그날 밤에 얘기하자고 해 놓고 내가 회사에서 열한 시에 왔다. {아이}은/는 기다리다 잠들었고, 그 뒤로 둘 다 그 얘기를 못 꺼냈다.', '선생님 문자가 오기 시작하자 {아이}은/는 학교 얘기를 아예 안 한다.')(s) + ` 오늘은 쓰레기통에서 ${sub(s)} 수행평가 안내문이 나왔다. 내일까지 낼 보고서다. {아이}은/는 아직 한 줄도 안 썼다.`,
         pick: [
           { n: 2, say: '보고서는 두고 왜 버렸는지만 듣는다', mark: '묻기', fx: '신뢰+6 꾸준-4 피로+4', then: '“해 가도 내가 제일 못해. 중학교 때는 내가 제일 잘했는데.” {아이}이/가 식탁에 이마를 대고 말했다. 보고서는 결국 세 줄만 써서 냈다. 그래도 0점은 아니라고 {아이}이/가 먼저 말했다.', place: 'dinner', face: 'quiet' },
           { n: -1, say: '옆에 앉아서 새벽까지 거의 다 써 준다', mark: '함께', fx: '스트레스-6 신뢰+4 스스로-7 체력-6', then: '새벽 두 시에 다섯 장을 채웠다. {아이}은/는 옆에서 졸았다. 점수는 잘 나왔다. 그런데 {아이}이/가 종이를 보고 말했다. “이거 {나} 점수잖아.” 다음 안내문도 쓰레기통에 있었다.', place: 'desk', face: 'sleepy' },
-          { n: -2, say: '다 낼 때까지 휴대폰을 맡아 둔다', mark: '규칙', fx: '꾸준+7 신뢰-6 스트레스+6', then: '{아이}이/가 휴대폰을 던지듯이 줬다. 보고서는 시간 맞춰 냈다. 대신 독서실에 간다고 나가면 언제 오는지 알 길이 없어졌다. 물어보면 “폰이 없어서 말 못 했어”라고 한다.', face: 'sulky' },
+          { n: -2, say: '다 낼 때까지 휴대폰을 맡아 둔다', mark: '규칙', fx: '꾸준+7 신뢰-6 스트레스+6', then: '{아이}이/가 휴대폰을 던지듯이 줬다. 보고서는 시간 맞춰 냈고 휴대폰도 돌려줬다. 그런데 그 뒤로는 독서실에 간다고 나가면 전화를 안 받는다. 물어보면 “무음이었어”라고만 한다.', face: 'sulky' },
         ],
       },
       {
         place: 'playground', who: 'child', face: 'quiet', tone: 'tears', alarm: 'phone', light: 'night',
         title: '독서실에 없는 아이',
-        text: '밤 열한 시에 독서실에서 전화가 왔다. {아이}이/가 일주일째 안 왔단다. 열 번을 걸어서 겨우 연결됐다. 다니던 초등학교 앞 놀이터라고 한다. “집에 가면 공부 얘기 할 거잖아. 여기 있으면 아무도 안 물어봐.”',
+        // 초등학교를 마치고 이사한 집은 그 초등학교가 걸어갈 만한 데 있지 않다.
+        text: (s) => '밤 열한 시에 독서실에서 전화가 왔다. {아이}이/가 일주일째 안 왔단다. 열 번을 걸어서 겨우 연결됐다. ' + (s.flags.moved >= 46 ? '집에서 두 정거장 떨어진' : '다니던 초등학교 앞') + ' 놀이터라고 한다. “집에 가면 공부 얘기 할 거잖아. 여기 있으면 아무도 안 물어봐.”',
         pick: [
           { n: 2, say: '걸어가서 옆 그네에 앉는다', mark: '함께', fx: '신뢰+7 체력-8 스트레스-4', then: '그네가 작아서 둘 다 무릎이 턱까지 올라왔다. 십 분쯤 아무 말도 안 했다. “{나}, 엉덩이 안 아파?” 아프다고 했더니 {아이}이/가 웃었다. 열두 시 반에 둘이 걸어서 돌아왔다.', face: 'home' },
           { n: -2, say: '“지금 당장 들어와” 하고 전화를 끊는다', mark: '밀기', fx: '스스로+3 신뢰-8 짜증-4', then: '{아이}은/는 30분 뒤에 들어왔다. 신발을 벗으면서 “왔어. 됐지?” 하고 문을 닫았다. 다음 날부터는 독서실에서 전화가 안 온다. {아이}이/가 독서실을 끊었기 때문이다.', place: 'door', face: 'sulky' },
@@ -122,7 +123,7 @@ const storiesHx = (() => {
       {
         place: 'door', who: 'child', face: 'giggle', tone: 'smile', alarm: 'bell',
         title: '“나 쪽지 시험 망했어!”',
-        text: (s) => `현관문이 벌컥 열렸다. “{나}! 나 ${sub(s)} 쪽지 시험 열 개 중에 세 개 맞았어!” {아이}이/가 신발도 안 벗고 종이를 흔든다. 두 달 전에는 점수표를 매트리스 밑에 숨기던 애다. 망친 시험지를 이렇게 큰 소리로 자랑하는 사람은 처음 봤다.`,
+        text: (s) => `현관문이 벌컥 열렸다. “{나}! 나 ${sub(s)} 쪽지 시험 열 개 중에 세 개 맞았어!” {아이}이/가 신발도 안 벗고 종이를 흔든다. 얼마 전까지 점수표를 매트리스 밑에 숨기던 애다. 망친 시험지를 이렇게 큰 소리로 자랑하는 사람은 처음 봤다.`,
         pick: [
           { say: '“세 개나 맞았어?” 하고 같이 소리친다', mark: '웃기', fx: '신뢰+13 스트레스-12 의욕+8 체력-4', then: '윗집에서 들었을 것이다. 둘이 현관에 주저앉아 배를 잡고 웃었다. {아이}이/가 웃다가 말했다. “말하니까 별거 아니네. 나 진짜 무서웠거든.” 틀린 일곱 개는 그날 밤 {아이}이/가 먼저 들고 나와서 식탁에서 다 풀었다.', face: 'cheer' },
           { say: '시험지를 냉장고 한가운데에 붙인다', mark: '함께', fx: '신뢰+11 꾸준+9 스트레스-8 집중-3', then: '맨 위에 ‘3/10’이라고 크게 적었다. 다음 주에는 5, 그다음 주에는 8이 됐다. {아이}이/가 종이를 직접 바꿔 붙인다. 구겨졌던 그 점수표도 같이 붙어 있다. {아이}이/가 다리미로 펴서 가져온 거다.', place: 'fridge', face: 'proud' },
@@ -140,7 +141,7 @@ const storiesHx = (() => {
       {
         place: 'counsel', who: 'teacher', face: 'uneasy', tone: 'awkward', alarm: 'phone',
         title: '되돌릴 수 없는 0점',
-        text: (s) => `담임 선생님이 나를 학교로 부르셨다. 이번 학기 ${sub(s)} 수행평가 네 개가 전부 0점이란다. “이제는 받아 줄 수가 없습니다. ${sub(s, '은/는')} 이번 학기와 다음 학기에 한 등급씩 내려갈 거예요. 대학에 내는 기록에 그대로 남습니다.”`,
+        text: (s) => `담임 선생님이 나를 학교로 부르셨다. 이번 학기 ${sub(s)} 수행평가 가운데 네 개가 0점이란다. “이제는 받아 줄 수가 없습니다. ${sub(s, '은/는')} 이번 학기와 다음 학기에 한 등급씩 내려갈 거예요. 대학에 내는 기록에 그대로 남습니다.”`,
         pick: [
           { say: '“남은 거라도 하게 도와주세요” 한다', mark: '나서기', fx: '꾸준+5 신뢰-9 스트레스+9 정보+3', then: '선생님이 다음 학기 날짜를 표로 뽑아 주셨다. {아이}은/는 표를 받아서 접었다. “어차피 늦었잖아.” 내려간 등급은 안 돌아온다. 그래도 고2부터 올리면 뒤의 성적이 더 많이 들어간다고 하셨다.', who: 'child', face: 'quiet' },
           { say: '집에 와서 {아이} 옆에 말없이 앉는다', mark: '기다리기', fx: '신뢰-5 의욕-8 짜증+7', then: '{아이}은/는 벽을 보고 누워 있었다. “대학 기록에 남는대?” 그렇다고 했다. 이불이 한 번 들썩였다. 등을 쓸어 주니 밀어내지는 않았다. 내려간 성적은 어쩔 수 없으니 지금은 {아이}부터 챙겨야겠다.', place: 'room', face: 'quiet' },
@@ -233,7 +234,7 @@ const storiesHx = (() => {
       {
         place: 'counsel', who: 'teacher', face: 'uneasy', tone: 'awkward', alarm: 'phone',
         title: '무단결석 스무 날',
-        text: (s) => by('quit', 3, '숙려제가 끝나고도 {아이}이/가 수업을 들으러 간 날은 하루도 없다.', '차로 데려다준 날 뒤로 {아이}이/가 수업을 들으러 간 날은 하루도 없다.', '바닷가에 다녀온 뒤로 {아이}이/가 수업을 들으러 간 날은 하루도 없다.')(s) + ' 무단결석이 20일이 됐다. 선생님이 서류를 펴 놓고 말씀하셨다. “자퇴는 안 했지만 이 기록은 못 지웁니다. 학교 추천은 안 되고, 이대로면 종합 전형도 쓰기 어렵습니다.”',
+        text: (s) => by('quit', 3, '숙려제는 상담을 받으러 학교에 와야 결석이 아니라고 했는데 {아이}은/는 한 번도 안 갔다. 그 3주가 다 결석이 됐고, 끝난 뒤로도 수업을 들으러 간 날은 하루도 없다.', '차로 데려다준 날 뒤로 {아이}이/가 수업을 들으러 간 날은 하루도 없다.', '바닷가에 다녀온 뒤로 {아이}이/가 수업을 들으러 간 날은 하루도 없다.')(s) + ' 무단결석이 20일이 됐다. 선생님이 서류를 펴 놓고 말씀하셨다. “자퇴는 안 했지만 이 기록은 못 지웁니다. 학교 추천은 안 되고, 이대로면 종합 전형도 쓰기 어렵습니다.”',
         pick: [
           { say: '“어떻게 하면 다시 쓸 수 있어요?” 하고 묻는다', mark: '정보', fx: '정보+5 꾸준+3 신뢰-6 스트레스+8', then: '앞으로 하루도 안 빠지고 꾸준한 모습을 보이면 종합 전형은 다시 해 볼 만하단다. 추천은 끝났다. {아이}은/는 옆에서 신발 끝만 봤다. 돌아오는 길에 내가 알람을 여섯 시로 맞췄다. {아이}도 맞췄다.', who: 'child', face: 'quiet' },
           { say: '{아이} 손을 잡고 먼저 나온다', mark: '함께', fx: '신뢰+3 의욕-9 꾸준-5 체력-6', then: '복도에서 {아이}이/가 물었다. “나 이제 진짜 망한 거지?” 아니라고 바로 말을 못 했다. 학교 추천은 정말로 끝났기 때문이다. 내일부터 빠지지 않고 꾸준히 다니면 종합 전형은 다시 노려 볼 만하다고 했다. {아이}이/가 고개를 끄덕였다.', place: 'hallway', who: 'child', face: 'quiet' },
@@ -386,7 +387,7 @@ const storiesHx = (() => {
           ),
           fork(
             '가고 싶다던 과를 나온 사람을 만나게 한다', '정보',
-            { then: '몇 다리 건너 그 과를 나온 분과 어렵게 약속을 잡았다. 30분만 얘기하기로 했는데 두 시간이 지났다. {아이}이/가 먼저 전화번호를 물어봤다. “거기 가려면 뭐부터 해야 하는지 이제 알겠어.” 돌아오는 길에 {아이} 걸음이 나보다 빨랐다.', place: 'street', face: 'home' },
+            { then: '아는 사람을 몇 명이나 거쳐서 그 과를 나온 분과 약속을 잡았다. 30분만 얘기하기로 했는데 두 시간이 지났다. {아이}이/가 먼저 전화번호를 물어봤다. “거기 가려면 뭐부터 해야 하는지 이제 알겠어.” 돌아오는 길에 {아이} 걸음이 나보다 빨랐다.', place: 'street', face: 'home' },
             { then: '{아이}은/는 그분 앞에서 고개만 끄덕였다. 집에 오는 길에 말했다. “대단한 사람 보니까 더 불안해. 나는 쉬는 것도 무섭다고 했잖아.” 새벽에 들은 말과 반대로 등을 떠민 셈이 됐다.', place: 'wayHome', face: 'quiet' },
           ),
           fork(
@@ -556,7 +557,8 @@ const cruxBook = {
         'c-festival c-supervise c-supervise2 c-breakfast c-peer c-tasks c-wake c-examover c-studycafe c-remark c-flu c-miyeok c-asknot c-pads c-justkids c-nowadays c-twopoints h-nap h-jump h-visit h-answer h-lie c-lockbox ' +
         'd-bet d-bet-july d-grade-lie d-winter d-cat d-gosam d-translate d-seat31 d-cleanup d-upstairs d-baby d-shiny d-notes d-seteuk d-noise d-mydream d-bell d-survey d-elective d-stream d-stream-sleep d-quitall d-quitall-after d-ingang d-sleepcafe d-run ' +
         's-laststop s-menu s-slippers s-coffee s-debate s-phonemath s-ironing s-listening s-walkhome s-nophone s-alarm s-swap s-pen s-legshake g-near g-ride g-far g-lab g-lab-sci s-author d-umbrella d-umbrella-back g-doze g-report z-moved m-consult f-rumor r-late r-race l-library-bet l-refuse-used ' +
-        'u-seat u-dayoff u-report u-report-ask u-nightcar u-major u-ged u-ged-pass u-fake u-fake-true u-switch u-count u-short u-three v-ai v-top v-top-why v-contest v-contest-end v-locked v-tonight v-sigh v-sigh-count').split(' '),
+        'u-seat u-dayoff u-report u-report-ask u-nightcar u-major u-ged u-ged-pass u-fake u-fake-true u-switch u-count u-short u-three v-ai v-top v-top-why v-contest v-contest-end v-locked v-tonight v-sigh v-sigh-count ' +
+        'w-sick-early w-skip-mate w-ai-witness l-breakup-slump r-stairs h-burnout h-us-3 g-friends s-carsong s-chair s-eggs c-burger c-uniform2 d-lie-street d-myplan-june f-question f-twostops z-eun-jam z-mok-park z-hae-fire z-hae-typhoon z-jung-bank z-nam-alone z-dun-novel').split(' '),
     name: '학교를 그만두겠다는 아이', tip: '{아이} 옆에 있어 주는 카드나 쉬엄쉬엄 가는 카드를 고르면 조금 수월해져요.',
     lean: (s) => 1 + (s.스트레스 > 52 ? 0.6 : 0) + (s.temper.resilient ? 0 : 0.4),
     lines: [
@@ -629,7 +631,7 @@ const cruxBook = {
   },
   pair: {
     name: '단짝과 같은 원서', tip: '{아이} 옆에 있어 주는 카드나 쉬엄쉬엄 가는 카드를 고르면 조금 수월해져요.',
-    when: (s) => !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null,
+    when: (s) => !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null && !csatOnly(s),
     lean: (s) => 1 + (s.temper.social ? 0.7 : 0) + (s.temper.competitive ? 0.5 : 0),
     lines: [
       { t: '{아이} 휴대폰에 {친구} 이름이 떴다가 바로 꺼졌다. 잘못 누른 것 같다고 한다. {아이}은/는 화면을 10분 동안 봤다.', place: 'living', face: 'uneasy' },
@@ -639,8 +641,11 @@ const cruxBook = {
       good: [{ t: '{친구}이/가 문제집을 빌리러 왔다가 저녁까지 먹고 갔다. {아이}이/가 “라이벌인데 밥은 왜 줘?” 하면서 제 달걀을 덜어 줬다.', place: 'dinner', who: 'friend', face: 'giggle' }],
       scar: [{ t: '{아이}이/가 편의점에서 음료수를 두 개 집었다가 하나를 도로 놨다. {친구}이/가 늘 먹던 거다.', place: 'store', face: 'quiet' }],
       lost: [
-        { t: '졸업 앨범 사진을 고르라는 안내문이 왔다. {아이}이/가 고른 열 장에는 전에 늘 같이 찍던 단짝이 한 장도 안 나온다.', place: 'desk', face: 'quiet' },
+        // 여기서부터 {친구}은/는 새로 사귄 아이다. 다른 글에 이름이 먼저 나오기 전에 누구인지 알려 준다.
+        { t: '{아이}이/가 요즘 {친구}이랑/랑 밥을 같이 먹는다고 한다. 같은 반인데 말은 이번에 처음 해 봤단다. {멀어진친구} 얘기는 둘 다 안 꺼낸다고 한다.', place: 'snack', who: 'friend', face: 'quiet' },
         { t: '{아이}이/가 떼어 낸 대학 종이가 어디 갔냐고 물었다. 내 지갑에서 꺼내 보여 줬다. “겨울에 한번 볼게.” 도로 넣으란다.', place: 'kitchen', face: 'home' },
+        // 예전 저장은 이 줄을 맨 앞에서 벌써 봤다.
+        { t: '졸업 앨범 사진을 고르라는 안내문이 왔다. {아이}이/가 고른 열 장에는 전에 늘 같이 찍던 단짝이 한 장도 안 나온다.', place: 'desk', face: 'quiet', if: (s) => !!s.cruxWake?.met },
       ],
     },
     left: () => '단짝과 절교했어요. 가고 싶던 대학은 수시로 못 쓰고 겨울 정시에만 쓸 수 있어요.',

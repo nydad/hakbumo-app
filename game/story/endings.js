@@ -993,6 +993,8 @@ const {
       // 일반고로 옮긴 뒤에 사귄 단짝인가. 그 뒤로 또 멀어졌으면 아니다.
       laterFriend = s.high?.left && s.flags.newSchool === s.high.left[0] && s.flags.parted == null,
       // 이사하면서 전학을 가서 사귄 단짝. 방학에 옮긴 집은 첫날을 같이 보냈는지 모르니 뺀다.
+      // 그 일이 있던 때에도 지금 이 단짝이었나. 절교하거나 전학한 뒤에 사귄 아이는 그 일을 모른다.
+      wasThere = (id) => buddyAt(s, s.seen?.[id] ?? s.turn) === buddyName(s),
       movedFriend = s.flags.newSchool != null && s.flags.newSchool === s.flags.moved && s.flags.parted == null && ![1, 2, 8].includes(month({ turn: s.flags.newSchool }))
     const grandma = speak(s, 'grandma', [
       [home.apart, '너희 둘이 따로 살아도 명절에는 다 같이 와라. 밥은 한 상에 차릴 거다.', 1],
@@ -1052,17 +1054,17 @@ const {
           ]
         : [
             [
-              home.ran && trace(s, '말하지 말라고 해서요'),
+              home.ran && wasThere('h-runaway') && trace(s, '말하지 말라고 해서요'),
               '집 나간 날 {아이}이/가 저희 집에서 자고 갔거든요. 그때 바로 말씀 못 드려서 죄송해요. 걔가 {나}한테 미안하다고 했어요.',
               1,
             ],
             [
-              home.ran,
+              home.ran && wasThere('h-runaway'),
               '집 나간 날은 걔가 제 전화도 안 받아서 저도 엄청 걱정했어요. 다음 날 보자마자 화냈어요.',
               1,
             ],
             [
-              home.burnt,
+              home.burnt && wasThere('h-burnout'),
               '걔 힘들어하던 때 제가 매일 급식 사진을 보냈거든요. 답이 없다가 어느 날 ‘돈가스네’ 하고 왔는데 진짜 좋았어요.',
               1,
             ],
