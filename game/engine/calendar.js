@@ -969,8 +969,14 @@ function issueMonth(s) {
 // 고를 일이 몇 주씩 없으면 ‘다음’만 누르게 된다. 세 주(고등학교는 두 주)가 내리 비면 그 주에 하나를 세운다.
 // 방향 정하기, 성적표, 사진처럼 때마다 오거나 보기만 하는 것은 고른 일로 치지 않는다.
 const plainKinds = new Set('season yearend term placement asks photo notice end'.split(' '))
-const stopsHere = (s, q) =>
-  !plainKinds.has(q.kind) && ((typeof passes === 'function' && !passes()) || !passOf(s, q, typeof handed === 'function' ? handed() : null))
+const stopsHere = (s, q) => {
+  if (plainKinds.has(q.kind)) return false
+  if (q.kind === 'stageday') {
+    const day = stageDayOf(s)
+    if (!day || (yearDays.quick(day) && (q.show || yearDays.signedAct(s, day)))) return false
+  }
+  return (typeof passes === 'function' && !passes()) || !passOf(s, q, typeof handed === 'function' ? handed() : null)
+}
 // 이 집을 처음 알아 가는 세 달도 두 주다. 지난 한 해에 많이 고른 집은 고등학교에 가서도 세 주다.
 const emptyWeeks = (s) => ((early(s) && s.turn > START + 2) || yearHeavy(s) ? 3 : 2)
 // 저절로 지나갈 이야기 가운데 멈춰서 고를 맛이 나는 정도. 어느 쪽이나 비슷한 날은 0이다.

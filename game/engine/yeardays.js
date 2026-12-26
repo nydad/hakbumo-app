@@ -229,6 +229,12 @@ const yearDays = (() => {
   }
   const jams = ['그런데 다음 말이 안 나온다. 앞줄에서 누가 기침을 했다.', '말을 하다가 뚝 끊겼다. 종이를 봐도 못 찾겠는지 같은 줄만 본다.', '입은 벌렸는데 소리가 안 나온다. 교실이 조용하다.']
   const talkOn = (y) => y === 4 || y === 7
+  // 신청을 마친 초5·중3은 10월에 다시 고르지 않는다. 보는 날과 고르는 날을 화면과 달력에서 똑같이 센다.
+  const quick = (day) => day.year < 8 && !talkOn(day.year)
+  const signedAct = (s, day) => {
+    const kept = s.flags?.stagePick
+    return kept && Math.floor(kept.turn / 12) === day.year && day.acts.find((a) => a.key === kept.key)
+  }
   function talkScene(s, act) {
     const [text, jam] = pickOne(s, 'talk/big', talkBook[act.key] || talkBook.bake)
     return tell(s, text + ' ' + (jam || pickOne(s, 'talk/tail', jams)))
@@ -412,5 +418,5 @@ const yearDays = (() => {
     return { grade: grades[y], next: grades[y + 1], ...growth(s), things: yearThings(s, few && extra ? 2 : 3), extra: tell(s, extra) }
   }
 
-  return { together, stageOn, tripOn, stagesOf, nextStage, helps, autumnHelp, practiced, rankOf, fieldOf, rivalRow, rivalNews, rivalSays, board, prizeOf, reaction, talkOn, talkScene, cares, careClue, careAuto, careTold, duelLine, grad, uniform, yearEnd }
+  return { together, stageOn, tripOn, stagesOf, nextStage, helps, autumnHelp, practiced, rankOf, fieldOf, rivalRow, rivalNews, rivalSays, board, prizeOf, reaction, quick, signedAct, talkOn, talkScene, cares, careClue, careAuto, careTold, duelLine, grad, uniform, yearEnd }
 })()

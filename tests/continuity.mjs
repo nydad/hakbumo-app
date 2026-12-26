@@ -1769,3 +1769,93 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert(e.yarnKeys.work(leave))
   console.log('통과 · 레고와 할머니 선물, 회사 숙제, 반찬통, 짝꿍의 네 장면 324가지와 선택 기록이 빈 저장 4가지')
 }
+
+// 보건실에서 곧장 병원으로 온 날과, 다른 날 다시 쓰러진 경우. 지난번 결정을 이번에도 했다고 단정하지 않는다.
+for (const girl of [0, 1]) for (const mom of [0, 1]) {
+  const seen = new Set()
+  for (const i of [0, 1, 2]) for (const k of [10, 11]) {
+    const s = family(k, girl, mom)
+    s.부부 = 85
+    s.현금 = 1500
+    const first = scene(s, 34, 'h-collapse', i)
+    assert.match(first.text, /학교 계단/)
+    const last = first.result.slipped ? -1 : i
+    seen.add(last)
+    const next = scene(resume(s), 35, 'h-collapse')
+    assert.match(next.text, /얼마 전 퇴원/)
+    assert.match(next.text, [/저번 기록/, /잠부터 자자고/, /문제집 갖다줄/, /누구 차례/][last + 1])
+    assert.doesNotMatch(next.text, /그때 쉬게 하라고|학교 계단/)
+    if (i === 0) assert.match(scene(resume(s), 35, 'h-collapse', 0).result.then, /내 알람/)
+    delete s.storyAnswers
+    s.log = []
+    s.album = []
+    assert.match(scene(resume(s), 66, 'h-collapse').text, /예전에 입원했던 병원이다. 의사 선생님이 저번 기록/)
+  }
+  assert.equal(seen.size, 4)
+  for (const earlier of [-1, 0, 1, 2]) {
+    let found = false
+    for (let k = 11; k < 60 && !found; k++) {
+      const s = family(k, girl, mom)
+      s.부부 = 85
+      s.현금 = 1500
+      if (earlier >= 0) scene(s, 29, 'h-collapse', earlier)
+      const { result } = scene(s, 30, 'h-early', 2)
+      if (!result.slipped) continue
+      assert.match(result.then, /구급차/)
+      const z = resume(s), q = z.queue.find((q) => q.id === 'h-collapse')
+      assert.equal(q.week, 0)
+      const { text } = e.openStory(z, q)
+      assert.match(text, /보건실에서 부른 구급차/)
+      assert.doesNotMatch(text, /학교 계단|[{}]/)
+      assert.equal(text.includes('점심시간 됐어?'), earlier < 0)
+      found = true
+    }
+    assert(found)
+  }
+}
+console.log('통과 · 지난 입원에서 고른 세 가지와 뜻대로 안 된 날, 구급차로 바로 간 날, 기록이 없는 집')
+
+// 한 차례 조짐만 보이다 지나간 일이 다시 시작해도 예고와 흐르는 화면 모두 처음 읽은 줄을 피한다.
+for (const id of ['notes', 'granny']) {
+  const shown = new Set(), n = e.affairs[id].signs.length
+  let s = family()
+  for (let i = 0; i <= n; i++) {
+    s.turn = 87 + i * 3
+    s.week = 0
+    s.omen = { id, used: [], from: e.weekNo(s), until: e.weekNo(s) + 4, asked: 0 }
+    const preview = globalThis.tease.of(s)
+    const line = e.signLine(s)
+    if (i < n) {
+      assert.equal(preview?.id, id)
+      assert.equal(preview.n, s.omen.used[0])
+      assert(!shown.has(line.text), line.text)
+      shown.add(line.text)
+    } else {
+      assert.notEqual(preview?.id, id)
+      assert(e.signNow(s))
+      s.week = 2
+      assert.equal(e.signLine(s), null)
+    }
+    s = resume(s)
+  }
+  assert.equal(shown.size, n)
+}
+console.log('통과 · 필기와 할머니 조짐은 지난번에 읽지 않은 줄부터, 다 본 뒤에도 물어볼 기회 유지')
+
+// 신청서가 없던 저장은 10월에 직접 고른다. 신청한 집은 집에서 같이 준비하거나 당일에 개입하는 해만 센다.
+for (const y of [2, 4, 6, 7, 8]) {
+  const s = family(32 + y), item = { kind: 'stageday', week: 2 }
+  s.turn = y * 12 + 7
+  s.week = 2
+  const day = e.stageDayOf(s)
+  assert(e.stopsHere(s, item))
+  s.flags.stagePick = { turn: s.turn - 13, key: day.acts[0].key }
+  assert(e.stopsHere(s, item))
+  s.flags.stagePick = { turn: s.turn - 1, key: '옛날 신청서에만 있던 공연' }
+  assert(e.stopsHere(s, item))
+  s.flags.stagePick.key = day.acts[0].key
+  const z = resume(s)
+  assert.equal(e.stopsHere(z, item), ![2, 6].includes(y))
+  assert(e.yearDays.signedAct(z, e.stageDayOf(z)))
+}
+console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예전 저장에 따라 실제 선택 여부 구별')

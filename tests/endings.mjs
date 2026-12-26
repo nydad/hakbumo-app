@@ -1,5 +1,5 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
-// node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판 + 쉬엄쉬엄 키우는 자동 부모 8판 + 못 본 결말이 있으면 120판까지
+// node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 80판 + 쉬엄쉬엄 키우는 자동 부모 8판 + 못 본 결말에 따라 아이 부탁과 공부 위주로 더 진행
 // node tests/endings.mjs --pairs  같은 아이로 두 대답, 다섯 취미를 따로 끝까지 키워 본다
 // node tests/endings.mjs --family 구버전에서 시작한 가족을 졸업까지 진행해 저장 호환성을 확인한다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
@@ -201,6 +201,9 @@ function ordinaryGames() {
     for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) if (goal !== '맡김' || i < 8) play(i + 6, goal)
     // 부부 사이까지 챙기면서 아이를 놓아두는 집. 둘이 남은 식탁은 이런 집에만 온다.
     for (let n = 0; n < 8; n++) play(n, '쉬엄쉬엄')
+    // 따로 산 뒤에도 아이가 두 사람에게 동시에 연락하려면 오랫동안 아이 부탁을 들어줘야 한다.
+    // 공부만 고르면 이 길은 막힌다. 못 만났으면 앞 표본에 이어서 다른 아이들의 부탁을 따라간다.
+    for (let n = 126; n < 200 && !seen.has('groupchat'); n++) play(n, '아이 말대로')
     // 백 집에 한 집꼴로 보는 결말이 있다. 앞의 표본에서 못 본 것이 있으면 그 결말이 자주 나오는 방식으로 더 키워 본다.
     // 1,800판에서 separate 는 11판, trophy 는 13판이었고 거의 이 두 방식에서 나왔다.
     for (let n = 200; n < 320 && seen.size < Object.keys(e.endings).length; n++) play(n, n % 2 ? '읽는 공부' : '다 시키기')
