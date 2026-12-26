@@ -243,16 +243,26 @@ const afterYears = (() => {
     if (s.자율 >= 74 && own.length >= 12 && years(own) >= 5) return 'keys'
     if (home.red >= 18 && home.owes < 100 && (monthsOf(s, '아끼기').length >= 6 || kept((r) => r.dir === 'save', 18))) return 'coinbox'
     // 여러 취미를 오래 했다면 가장 많은 달에 이어 온 일을 고른다.
+    // 친구와 노는 저녁은 수능 뒤에도 기본으로 들어가므로, 초등학교 때부터 꼬박 네 해 분량을 둔 집에서만 본다.
     const practice = Object.entries(interests)
-      .map(([tie, n]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
-      .filter(([, months]) => months.length >= 36 && years(months) >= 4)
+      .map(([tie, n]) => [tie, h.filter((r) => !r.auto && hasHobby(r, n)).map((r) => r.turn)])
+      .filter(([tie, months]) => tie === 'extraChair'
+        ? months.length >= 48 && years(months) >= 5 && months.some((t) => t < 48)
+        : months.length >= 36 && years(months) >= 4)
       .sort((a, b) => b[1].length - a[1].length)
     if (practice.length && monthsOf(s, '함께', '묻기').length >= 12) return practice[0][0]
     if (heard && kept((r) => r.role === 'near', 36, 4)) return 'myturn'
     return base
   }
   // 결말에서 다시 펼칠 장면. 날짜와 말은 그날 기록에서 가져오고, 그 뒤의 성격이나 학교로 재구성하지 않는다.
-  const interests = { bookmark: 4, coach: 3, screening: 5 }
+  const interests = { bookmark: 4, coach: 3, screening: 5, workbench: 2, extraChair: 1 }
+  const evenings = {
+    1: ['친구와 보낸 저녁', '친구와 놀기로 했다.', '친구와 보내는 시간'],
+    2: ['과학 실험을 한 저녁', '과학 실험을 하기로 했다.', '실험 시간'],
+    3: ['운동하는 저녁', '운동하러 가기로 했다.', '운동 시간'],
+    4: ['책 읽는 저녁', '책을 읽기로 했다.', '독서 시간'],
+    5: ['그림과 영상에 쓴 저녁', '그림을 그리거나 영상을 만들기로 했다.', '그림과 영상 시간'],
+  }
   // 큰일은 성향을 알아내는 장면이 아니어도 그날 내가 한 말을 나중에 다시 보여 준다.
   // 예컨대 아이가 쓰러진 날은 ‘쉬게’ 횟수에 넣지 않고, 그 뒤 몇 달을 어떻게 보냈는지와 나란히 놓는다.
   const subjects = {
@@ -264,8 +274,11 @@ const afterYears = (() => {
     bookmark: ['a-essay', 's-author', 'c-ghostbook', 'c-ghostbook2', 'f-villain', 'z-dun-novel', 'z-dun-novel2'],
     screening: ['u-film', 'f-oldcomic', 'f-cover', 'f-samehand', 'f-flipbook', 'b-shorts'],
     coach: ['a-swim', 'r-swim', 's-relay', 'd-mute'],
+    extraChair: ['f-leftover', 'f-informant', 'f-apprentice', 'f-gram'],
+    workbench: ['c-socks', 'g-lab', 'g-sci-paper'],
   }
   const subject = new Map(Object.entries(subjects).flatMap(([key, ids]) => ids.map((id) => [id, key])))
+  const sceneLimit = Object.keys(subjects).length * 4
   const linked = {
     breath: 'health', dayoff: 'health', wednesday: 'health', debt: 'money', coinbox: 'money',
     twohomes: 'parents', groupchat: 'parents', sameroof: 'parents', couple: 'parents',
@@ -283,9 +296,7 @@ const afterYears = (() => {
     const rows = s.history.filter((r) => !r.auto && r.turn >= (s.jumped ?? 0) && r.turn < s.turn),
       count = (ok) => rows.filter(ok).length,
       months = (what, n) => n ? what + ' · ' + n + '개월' : ''
-    if (interests[tie])
-      return months({ bookmark: '책 읽는 저녁', coach: '운동하는 저녁', screening: '그림과 영상에 쓴 저녁' }[tie],
-        count((r) => hasHobby(r, interests[tie])))
+    if (interests[tie]) return months(evenings[interests[tie]][0], count((r) => hasHobby(r, interests[tie])))
     if (tie === 'myturn' || tie === 'groupchat') {
       const heard = count((r) => r.asked && r.agreed && r.chosen === r.asked)
       return heard ? '아이의 부탁을 들어준 계절 · ' + heard + '번' : ''
@@ -335,7 +346,6 @@ const afterYears = (() => {
       add(r.t, r.title, r.say, value)
     }
     // 그 달 시간표에 실제로 있던 요일만 꺼낸다. 계절 소원과 그 대답이 들어오기 전 저장은 소원을 짐작하지 않는다.
-    const liked = { 3: '운동하러 가기로 했다.', 4: '책을 읽기로 했다.', 5: '그림을 그리거나 영상을 만들기로 했다.' }
     for (const h of s.history) {
       if (h.auto) continue
       const t = h.turn,
@@ -344,9 +354,9 @@ const afterYears = (() => {
         when = (day) => weekdays[day] + '요일 저녁',
         season = '새 시간표를 짜던 날'
       if (hobby && slot >= 0) {
-        add(t, '저녁 시간표', when(slot) + '에는 ' + liked[hobby], 35)
+        add(t, '저녁 시간표', when(slot) + '에는 ' + evenings[hobby][1], 35)
         if (h.agreed && h.asked === 'like' && h.chosen === 'like')
-          add(t, '좋아하는 걸 더 하고 싶다던 날', when(slot) + '은 ' + { 3: '운동', 4: '독서', 5: '그림과 영상' }[hobby] + ' 시간으로 남겨 뒀다.', 32)
+          add(t, '좋아하는 걸 더 하고 싶다던 날', when(slot) + '은 ' + evenings[hobby][2] + '으로 남겨 뒀다.', 32)
       }
       if (tie === 'nightshift' && h.role === 'work') add(t, '내가 맡은 일', '야근도 하고 주말 일도 받기로 했다.', 35)
       if (tie === 'coinbox' && h.dir === 'save') add(t, season, '이번에는 교육비를 좀 아껴 보기로 했다.', 35)
@@ -389,6 +399,36 @@ const afterYears = (() => {
       call: ['{아이}한테서 온 전화', '“{나}, 오늘은 물에 떴어? 진짜? 몇 초나? …아, 몇 초인지는 안 물어볼게.”'],
       letter: ['{나}도 해 보고 싶은 거 생각해 놔. 이번에는 내가 알아볼게. 일단 하나만 골라 봐.', '수료식 날 오면 {나} 하고 싶은 거 하나만 말해 줘. 나 휴가 나가서 같이 하게.'],
       ten: '수영장에 갈 때면 {아이}이/가 묻는다. “오늘은 몇 바퀴?” 나는 꼭 한 바퀴 덜 말한다. 애가 수영복 갈아입고 나오길 기다렸다가 마지막 한 바퀴는 같이 돌려고.',
+    },
+    workbench: {
+      home: [
+        '손전등을 드는 사람',
+        '고장 난 벽시계를 내다 놓았더니 {아이}이/가 도로 들고 왔다. 공구함도 있겠다, 혼자 고치겠거니 했는데 나를 부른다. “여기 좀 비춰 줘.” “거기 스탠드 있잖아.” “아, 혼자 하면 재미없단 말이야.” 나는 안경부터 찾아 썼다.',
+        '실험이 잘 안되는 저녁에도 옆에 앉아 있던 사람이 있었다.',
+        'desk', 'visit', 'smile',
+      ],
+      why: '실험을 하기로 한 저녁이면 부엌이 실험실이 됐다. 몇 해를 그렇게 보냈다. 내가 해 준 건 옆에서 같이 들여다본 게 다였다.',
+      again: ['벽시계에서 초침 소리가 났다. 고쳤느냐고 달려갔더니 {아이}이/가 입으로 째깍째깍 소리를 내고 있었다. “이러면 안 버릴 거야?” 나는 손전등을 켰다. 같이 한 번 더 보자고 했다.'],
+      second: ['{아이}이/가 드라이버를 내려놓고 {첫째}한테 전화를 걸었다. “우리 집 시계 고치던 거 기억나? 나사 하나가 없어.” 수화기 너머로 한숨 소리가 났다. “{나}한테 주머니 좀 보라고 해.” 거기 있었다.'],
+      parent: '어릴 때 뭘 만들면 {내부모}이/가 옆에서 손전등을 비춰 주셨다. 나는 {아이} 옆에서 자꾸 손이 먼저 나간다. 그래서 오늘은 아예 양손으로 손전등을 잡았다.',
+      call: ['{아이}한테서 온 전화', '“잠깐만. 들려? 째깍째깍. …응. 드디어 간다.”'],
+      letter: ['내가 맨날 실패하는데도 옆에서 계속 보고 있었잖아. 그래서 한 번 더 해 볼 수 있었어.', '휴가 나가면 벽시계 같이 보자. 새로 사지 마. 나 진짜 어디가 고장인지 알 것 같아.'],
+      ten: '손전등을 든 내 손이 자꾸 떨렸다. {아이}이/가 말없이 내 팔꿈치 밑에 두꺼운 책을 받쳐 줬다. 시곗바늘이 움직이기 시작했다. 아무도 책을 치우지 않았다.',
+    },
+    extraChair: {
+      home: [
+        '의자 하나 더',
+        '저녁 준비를 하는데 {아이}한테서 문자가 왔다. ‘한 명 더 먹어도 돼?’ 몇 인분이든 늘리던 버릇이 있어서 된다고 했다. 현관문이 열리더니 낯익은 목소리가 들렸다. “의자 아직도 냉장고 옆에 있죠?” 인사보다 그 말이 먼저였다.',
+        '친구와 놀고 오는 저녁을 오래도록 지켜 준 집이 있었다.',
+        'kitchen', 'visit', 'smile',
+      ],
+      why: '친구들과 보내는 저녁도 시간표에 남겨 뒀다. {아이}이/가 집에 와서 들려주는 얘기 속에 내가 아는 이름도 하나둘 늘었다.',
+      again: ['접이식 의자를 버리려고 내놨다. 그날 저녁 {아이} 친구가 의자를 들고 초인종을 눌렀다. “제 자리가 밖에 있던데요.” 국 한 그릇을 더 떴다.', 'door'],
+      second: ['{첫째} 친구들이 쓰던 접이식 의자를 꺼내 줬다. {아이}이/가 의자 밑에 적힌 이름을 보고 웃더니 자기도 펜을 가져왔다. 이제 의자를 접어 보면 두 아이 친구들 이름이 한가득이다.'],
+      parent: '우리 집에 친구가 오면 {내부모}은/는 의자부터 하나 더 펴 주셨다. 요즘은 {아이} 친구가 초인종을 누르면 내가 의자를 편다. 냉장고 옆에 두는 것까지 똑같다.',
+      call: ['{아이}한테서 온 전화', '“오늘 한 명 더 먹어도 돼? …누구냐고? 나. 내 친구들은 벌써 거기 있다며.”'],
+      letter: ['친구 한 명 데려가도 되냐고 물으면 누구냐고 안 묻고 밥 먹었냐고 했잖아. 애들이 아직도 그 얘기 해.', '친구들한테 나 휴가 나오면 보자고 했더니 우리 집에서 모이자더라. 이번에는 내가 밥할게.'],
+      ten: '내 생일이라고 {아이}이/가 집으로 불렀다. 먼저 와 있던 친구들이 일제히 일어나 냉장고 옆에서 의자를 하나 꺼냈다. “오늘은 여기 앉아서 드시기만 하세요.”',
     },
     bookmark: {
       home: [
@@ -458,7 +498,7 @@ const afterYears = (() => {
         'living', 'visit', 'smile',
       ],
       why: '그림을 그리고 영상을 만드는 저녁이 몇 해나 이어졌다. 그럴 때마다 나는 다 만들면 보여 달라고 했다.',
-      again: ['{아이}이/가 만든 영상을 다 보고 화면을 껐다가 야단을 맞았다. “끝까지 보라고 했잖아.” 다시 틀었다. 마지막에 내 이름가 올라왔다. 이번엔 {아이}이/가 끄자고 해도 한 번 더 봤다.'],
+      again: ['{아이}이/가 만든 영상을 다 보고 화면을 껐다가 야단을 맞았다. “끝까지 보라고 했잖아.” 다시 틀었다. 마지막에 내 이름이 올라왔다. 이번엔 {아이}이/가 끄자고 해도 한 번 더 봤다.'],
       second: ['{아이}이/가 어릴 때 찍은 영상으로 영화를 만들었다. {첫째} 운동화가 지나가고 내가 빨래를 널었다. 내 얼굴은 한 번도 안 나왔는데 마지막에 주연이라고 내 이름이 올라왔다. 왜냐고 했더니 목소리가 제일 크단다.'],
       parent: '내가 만든 첫 영화 자막에 {내부모} 이름을 넣었다. 그걸 보시고 동네 사람들한테 영화를 돌리실 줄은 몰랐다. 오늘 {아이} 사진을 자랑하려다 그때 생각이 나서 먼저 허락을 받았다.',
       call: ['{아이}한테서 온 전화', '“봤어? 아니, 맨 끝까지. …어, 아무 소리도 안 나는 데까지 봐야 돼.”'],
@@ -557,5 +597,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene }
+  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit }
 })()

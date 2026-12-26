@@ -1,6 +1,6 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
 // node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판
-// node tests/endings.mjs --pairs  같은 아이로 두 대답, 세 취미를 따로 끝까지 키워 본다
+// node tests/endings.mjs --pairs  같은 아이로 두 대답, 다섯 취미를 따로 끝까지 키워 본다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
 import assert from 'node:assert/strict'
 import { engine as e, familyOf, leaveSchool, policyOf } from './engine.mjs'
@@ -24,7 +24,7 @@ function plan(s, goal, ordinary, hobby = 3) {
   return { dir: s.turn < 51 ? 'balance' : 'save', role: s.turn >= 51 && s.현금 < 300 ? 'work' : c.role }
 }
 // 대사가 아닌 회상도 그 달의 시간표, 요일, 아이가 부탁한 일과 실제 선택에 맞아야 한다.
-const hobbies = { coach: 3, bookmark: 4, screening: 5 }
+const hobbies = { extraChair: 1, workbench: 2, coach: 3, bookmark: 4, screening: 5 }
 function inPlan(s, r) {
   const h = s.history.find((h) => h.turn === r.t && !h.auto)
   if (!h) return false
@@ -110,7 +110,7 @@ function pairedGames() {
   for (let n = 0; n < 16; n++) {
     const [a, b] = [0, 1].map((answer) => play(n, '골고루', { answer }).ten.echo)
     assert(a && b && a.title === b.title && a.t === b.t && a.say !== b.say && a.text !== b.text, '봄의 대답 ' + n)
-    const group = [3, 4, 5].map((hobby) => play(n, '골고루', { hobby }))
+    const group = Object.values(hobbies).map((hobby) => play(n, '골고루', { hobby }))
     for (const [i, one] of group.entries()) for (const two of group.slice(i + 1)) {
       if (one.tie !== two.tie) assert.notEqual(one.ten.kid, two.ten.kid)
       if (one.title !== two.title) continue
@@ -122,7 +122,7 @@ function pairedGames() {
     }
   }
   summary()
-  console.log('첫봄의 두 대답 16쌍 · 취미를 달리한 48쌍 중 입시 결과가 같은 ' + same + '쌍, 그중 가족 결말이 다른 ' + different + '쌍, 일까지 같은 ' + sameJob + '쌍')
+  console.log('첫봄의 두 대답 16쌍 · 취미를 달리한 160쌍 중 입시 결과가 같은 ' + same + '쌍, 그중 가족 결말이 다른 ' + different + '쌍, 일까지 같은 ' + sameJob + '쌍')
   assert(different > 0)
 }
 

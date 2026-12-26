@@ -144,7 +144,7 @@ const moments = (() => {
   // 하던 집
   function mend(z) {
     if ('familyScenes' in z)
-      z.familyScenes = rowsOf(z.familyScenes, 32)
+      z.familyScenes = rowsOf(z.familyScenes, afterYears.sceneLimit)
         .filter((v) => turnOk(v.t) && v.t >= (z.jumped ?? 0) && v.t <= z.turn && afterYears.subject.has(v.id))
         .map(({ id, t, title, say }) => ({ id, t, title: plain(title, 120), say: plain(say, 180) }))
         .filter((v) => v.title && v.say)

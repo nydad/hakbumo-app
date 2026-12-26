@@ -1857,7 +1857,7 @@ function ready(row, more = {}) {
   return s
 }
 const tieOf = (s, id) => e.epilogue(s, id).tie
-test('결말 누적: 같은 집과 같은 대학에서 열두 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
+test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
   const choices = (s, mark, ...months) => {
     for (const k of [0, 1, 2]) {
       const list = months.filter((turn) => e.stage({ turn }) === k)
@@ -1888,6 +1888,8 @@ test('결말 누적: 같은 집과 같은 대학에서 열두 가지 생활의 �
     bookmark: hobby(4),
     screening: hobby(5),
     coach: hobby(3),
+    workbench: hobby(2),
+    extraChair: hobby(1),
     coinbox(s) {
       for (const r of s.history.slice(0, 42)) Object.assign(r, { cash: -80, dir: 'save' })
     },
@@ -1961,6 +1963,19 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, seen: { 'h-runaway': 90 } }, 0), 'comeback')
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
+})
+test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 달만 세고 계절을 맡긴 달과 한 달의 여러 칸은 뺀다', () => {
+  const s = ready({})
+  s.familyDays = [{ id: 'a-essay', mark: '함께', title: '책', say: '같이 읽는다', t: 25, months: Array.from({ length: 12 }, (_, i) => 25 + i) }]
+  const put = (h) => { h.board = Array(7).fill('hobby:1') }
+  for (const h of s.history.filter((h) => h.turn >= 60 && h.turn < 108)) put(h)
+  assert.notEqual(tieOf(s, 0), 'extraChair')
+  put(s.history[0])
+  assert.equal(tieOf(s, 0), 'extraChair')
+  assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 49개월')
+  for (const v of s.history.filter((h) => h.turn === 60 || h.turn === 61)) v.auto = true
+  assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 47개월')
+  assert.notEqual(tieOf(s, 0), 'extraChair')
 })
 test('결말 누적: 실제 고른 말과 저녁 시간표를 학년순으로 펼친다. 첫봄은 십 년 뒤에만 쓴다', () => {
   const s = ready({})
