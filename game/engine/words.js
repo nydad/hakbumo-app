@@ -78,9 +78,15 @@ const castNames = [
   ['지호', '현준', '승민', '태윤', '재민', '윤호', '성빈', '건우', '정후'],
   ['예나', '지유', '수아', '민서', '가은', '유진', '서영', '다은', '혜원'],
 ]
+// 이름이 아홉이면 큰일 넷 뒤에 앞에서 친해진 아이 이름이 처음 보는 아이한테 또 붙는다. 새로 시작한 집(flags.names 4부터)은 열셋 가운데 고른다.
+const moreCast = [
+  ['병찬', '경호', '진성', '종민'],
+  ['주희', '세미', '미나', '효정'],
+]
 const castName = (s, n) => {
   // 우리 아이와 첫 글자가 같으면(지우와 지유) 글에서 누가 누구인지 헷갈린다.
-  let names = castNames[s.family.girl ? 1 : 0].filter((x) => x[0] !== s.name[0])
+  const side = s.family.girl ? 1 : 0
+  let names = [...castNames[side], ...(s.flags?.names >= 4 ? moreCast[side] : [])].filter((x) => x[0] !== s.name[0])
   const now = affairNow(s),
     began = (id) => s.seen?.[affairs[id]?.open] ?? Infinity
   if (s.flags?.names >= 2) return freshPair(s, now, names, began)[n]

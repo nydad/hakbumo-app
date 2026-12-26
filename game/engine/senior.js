@@ -381,7 +381,7 @@ const crux = (() => {
     s.cruxWake = { id, end, at: weekNo(s) + (id === 'pair' && end === 'lost' ? 1 : 2), used: 0, met: true }
     hushQueue(s, `hx-${id}-${end}`)
     if (end !== 'lost') return
-    const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length })
+    const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length, why: id })
     if (id === 'report') drop(s.cruxes[id].k, 2)
     if (id === 'empty') {
       drop(s.cruxes[id].k, 1)
@@ -407,6 +407,10 @@ const crux = (() => {
       s.신뢰 = Math.min(s.신뢰, mute.cap)
       if (s.turn >= mute.until) s.cruxMute = null
     }
+    settleDrop(s)
+  }
+  // 깎일 과목을 방금 받은 성적표에서 깎는다. 성적표를 적을 때(school.js 의 recordTerm) 바로 부르고, 그 전에 받아 둔 옛 저장은 tick 이 깎는다.
+  function settleDrop(s) {
     const d = s.cruxDrop,
       r = d && s.academic.length > d.from && s.academic.at(-1)
     if (!r) return
@@ -414,12 +418,27 @@ const crux = (() => {
     if (row) {
       const was = r.score
       row.score = Math.max(20, row.score - 9)
-      if (row.band) row.band = Math.min(5, row.band + 1)
+      if (!row.art) row.level = scoreLetter(row.score)
+      if (row.band && row.band < 5) {
+        row.band++
+        // 등수도 그 등급이 시작하는 자리까지는 내려간다.
+        row.rank = Math.max(row.rank, [1, 21, 69, 133, 181][row.band - 1])
+        // 0점은 다음 학기에도 이어진다. 두 번째 성적표에는 이번에도 못 냈다고 적는다.
+        row.cut = d.why === 'report' && d.left === 1 ? 'late' : d.why || (s.cruxes?.report?.end === 'lost' ? 'report' : 'empty')
+      }
       r.score = round(mean(r.rows.filter((q) => !q.art).map((q) => q.score)))
       const at = s.marks.lastIndexOf(was)
       if (at >= 0) s.marks[at] = r.score
     }
     s.cruxDrop = d.left > 1 ? { ...d, left: d.left - 1, from: s.academic.length } : null
+  }
+  // 성적표에서 등급이 깎인 과목이 있으면 까닭을 한 문장으로 적는다.
+  function cutLine(r) {
+    const row = r?.rows?.find((q) => q.cut)
+    if (!row) return ''
+    const name = row.name + particle(row.name.replace('Ⅰ', '1').replace('Ⅱ', '2'), '은/는')
+    if (row.cut === 'late') return ` ${name} 이번에도 못 낸 수행평가가 있어서 한 등급이 내려갔다.`
+    return row.cut === 'report' ? ` ${name} 0점 받은 수행평가 때문에 한 등급이 내려갔다.` : ` ${name} 쓰러진 뒤로 시험을 제대로 못 봐서 한 등급이 내려갔다.`
   }
   // 다섯 장면 사이와 끝난 뒤에 흐르는 한 줄
   function line(s) {
@@ -520,5 +539,5 @@ const crux = (() => {
   }
   // 고3에 위기가 오는 집인가. 고2에 진로 칸을 두고 싸운 집에는 단짝과 같은 원서(pair)가 안 오므로, 겨울 위기가 없으면 고3의 큰일(위의 셋)에 자리를 내준다.
   const seated = (s) => senior(s) && (!s.cruxes?.paper || !!winter(s) || !!s.crux || !!s.cruxes.pair)
-  return { start, week, hold, early, tick, line, heavy, away, cold, slump, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, settleDrop, cutLine, line, heavy, away, cold, slump, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()

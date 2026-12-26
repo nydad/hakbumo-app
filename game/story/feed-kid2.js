@@ -143,3 +143,21 @@ const linesKid2 = (() => {
 feedLines.push(...linesKid2)
 // 나중에 더한 줄. 앞 파일의 끝에 끼우면 뒤 파일의 줄 번호가 다 밀려서, 하던 집의 다음 줄이 달라진다.
 feedLines.push(...[...linesN, ...linesY].filter((r) => r.late))
+// 파일마다 나중에 더하는 줄은 여기 끝에만 잇는다.
+feedLines.push(
+  { act: 'grew', st: [1], sub: 2, lv: 2, if: (s) => !has(s, 'academy') && schoolToday(s), place: 'room', face: 'startled', run: 'rest', emote: '♪',
+    t: '학교 영어 단어 시험에서 {아이}이/가 처음으로 재시험에 안 걸렸다. 일찍 와서 저녁도 여섯 시 반에 먹었다. 이렇게만 했으면 좋겠다.' },
+  // 집마다 다르게 걸러 낸 줄(feed-r.js 의 안경과 라면, feed.js 의 우체국) 자리를 채운다.
+  { act: 'life', st: [0, 1], place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '!',
+    t: '건강 검진에서 키를 쟀는데 1센티미터가 줄었다. 집에 와서 말했더니 {아이}이/가 제 키를 적는 문틀에 내 키도 적어 놨다.' },
+  { act: 'life', st: [0, 1, 2], if: (s) => !on(s, 'separate') && roll(s, 'life/song', 0) < 0.5, place: 'wayHome', who: 'meOnly', run: 'walk', emote: '♪',
+    t: '퇴근길에 옛날에 좋아하던 노래가 나와서 한 정거장을 더 갔다. 집에 와서 그 얘기를 했더니 {짝}은/는 그 가수가 누구냐고 한다.' },
+  { act: 'life', st: [0, 1, 2], if: (s) => roll(s, 'life/ticket', 0) < 0.5, place: 'room', who: 'meOnly', run: 'rest', emote: '?',
+    t: '안 쓰는 가방 주머니에서 영화표가 나왔다. 날짜를 보니 {아이}이/가 태어나기 전이다. 무슨 영화였는지 하나도 생각이 안 난다.' },
+  { act: 'life', st: [0, 1], place: 'clinic', who: 'meOnly', run: 'rest', emote: '땀', light: 'day', fx: '현금-2',
+    t: '치과에서 입을 벌리고 있는데 의사 선생님이 애는 몇 학년이냐고 물으셨다. 세 번 대답했는데 세 번 다 못 알아들으셨다.' },
+  { act: 'me', st: [0, 1], if: (s) => !on(s, 'onLeave'), place: 'street', who: 'meOnly', run: 'walk', emote: '땀', light: 'day', fx: '현금-1',
+    t: '점심시간에 {아이} 실내화를 사러 뛰어갔다. 발 치수가 생각이 안 나서 가게 앞에 한참 서 있었다. 결국 두 켤레를 사 왔다.' },
+  { act: 'me', st: [0], place: 'office', who: 'boss', run: 'phone', emote: '!', light: 'dusk',
+    t: '회사에서 {아이}한테 전화로 손 씻고 숙제부터 하라고 했다. 끊고 보니 사무실이 조용하다. 박 부장이 손을 씻으러 나갔다.' },
+)

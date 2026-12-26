@@ -609,7 +609,9 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
       const picked = back.after?.find((x) => x.id === id && x.i === i)
       assert(picked, label + ' · ' + result.say)
       assert.equal(picked.missed, missed, label)
-      const t = row.miss && missed ? row.miss.t : row.t
+      // 다른 꼴로 온 날(base.js 의 faceStory)에는 그 꼴에 적힌 줄이 온다.
+      const own = e.faceTale(back, story).worn?.after?.[i] ?? row
+      const t = own.miss && missed ? own.miss.t : own.t
       const r = e.afterRow(back, picked)
       assert.equal(r.t, t, label)
       // 예전 저장도 당시 성향과 보기가 남아 있으면 복원한다.

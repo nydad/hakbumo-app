@@ -107,8 +107,9 @@ const linesL = (() => {
     row(silent('', (s) => year(s) === 5 && school(s)), 'cafeteria', 'child', 'uneasy', 'walk', '{아이}이/가 {그애}이랑/랑 급식 줄에서 앞뒤로 섰단다. 할 말을 생각하다가 {아이} 차례가 와서 “많이 주세요”만 했다고 한다.', { emote: '땀' }),
     row(silent('', (s) => year(s) <= 6 && school(s) && open(s)), 'wayHome', 'me', 'home', 'talk', '“{그애} 오늘 안경 썼더라.” {아이}이/가 차에서 이 말만 하고 창밖을 본다. 그런 얘기를 하는 사람은 나뿐인 모양이다.'),
     row(silent('', (s) => year(s) <= 6 && shut(s)), 'room', 'child', 'quiet', 'phone', '{아이}이/가 책상에 세워 둘 사진으로 제 눈이 감긴 걸 골랐다. 잘 나온 것도 많은데 왜 그거냐고 물으니 그냥이란다. 자세히 보니 뒤에 {그애}이/가 서 있다.'),
-    row(silent('', (s) => year(s) >= 7 && year(s) < 9), 'busStop', 'child', 'shy', 'walk', '{아이}이/가 {그애}이랑/랑 같은 버스를 타려고 십 분 일찍 나간다. 같이 탄 날에도 인사는 못 했다고 한다. 지각은 안 한다.', { fx: '꾸준+1' }),
-    row(silent('', (s) => year(s) >= 7 && open(s) && !seen(s, 'l-silent-other')), 'kitchenNight', 'me', 'giggle', 'talk', '{그애}이/가 {아이} 이름을 잘못 불렀단다. 중1 때부터 봤는데 어떻게 그러냐고 하면서도 웃는다. 이름을 불러 준 게 처음이라고 한다.', { light: 'night', emote: '...' }),
+    // 우리 집에 와서 같이 숙제하거나 공부한 집에는 인사도 못 해 봤다는 줄이 안 온다.
+    row(silent('', (s) => year(s) >= 7 && year(s) < 9 && !onFoot(s) && !seen(s, 'w-love-visit') && !seen(s, 'w-love-study')), 'busStop', 'child', 'shy', 'walk', '{아이}이/가 {그애}이랑/랑 같은 버스를 타려고 십 분 일찍 나간다. 같이 탄 날에도 인사는 못 했다고 한다. 지각은 안 한다.', { fx: '꾸준+1' }),
+    row(silent('', (s) => year(s) >= 7 && open(s) && !seen(s, 'l-silent-other') && !seen(s, 'w-love-visit') && !seen(s, 'w-love-study')), 'kitchenNight', 'me', 'giggle', 'talk', '{그애}이/가 {아이} 이름을 잘못 불렀단다. 중1 때부터 봤는데 어떻게 그러냐고 하면서도 웃는다. 이름을 불러 준 게 처음이라고 한다.', { light: 'night', emote: '...' }),
     row(silent('', (s) => seen(s, 'l-silent-song')), 'wayHome', 'child', 'quiet', 'ride', '라디오에서 {그애}이/가 치던 피아노곡이 나왔다. {아이}이/가 소리를 키웠다. 집 앞에 다 왔는데 끝날 때까지 차에서 안 내렸다.', { light: 'night' }),
     row(silent('', (s) => seen(s, 'l-silent-other')), 'river', 'me', 'quiet', 'walk', '{아이}이/가 저녁에 산책을 같이 가자고 했다. 삼십 분을 걷는 동안 {그애} 얘기는 안 했다. 돌아오는 길에 {아이} 혼자 떡볶이 2인분을 먹었다.', { light: 'dusk' }),
     row(silent('', (s) => seen(s, 'l-silent-other') && year(s) === 9), 'desk', 'child', 'focus', 'write', '{아이} 책상에 붙어 있던 합창 대회 사진이 없어졌다. 그 자리에 수능까지 남은 날짜가 붙었다. 사진은 책 사이에 끼워 놨다.', { fx: '집중+1' }),

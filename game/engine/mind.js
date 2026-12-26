@@ -1451,13 +1451,15 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       const list = s.picks.filter((id) => hasInterview(colleges[id]))
       if (!list.length) return gone(s, item)
       const yes = list.filter((id) => eligibleForTest(s, id)),
+        // 수능 뒤에 따로 보러 가는 시험
+        left = ['논술', '실기'].filter((kind) => s.picks.some((id) => colleges[id].kind === kind)),
         { i } = answers.shortlist(s, item, way)
       if (sameDayPair(s)) later(s, { kind: 'clash' }, s.week)
       return hand(s, item, {
         title: '면접 보러 오라는 곳',
         body: yes.length
           ? titles(yes).join(', ') + '에서 면접을 보러 오라고 한다. ' + ['저녁마다 식탁에서 연습하기로 했다.', '이틀짜리 면접 수업을 끊어 줬다.', '너무 떨지만 말라고 했다. 그런데 나도 벌써 떨린다.'][i]
-          : '면접 명단에 {아이} 이름은 없었다. 전화기 너머로 한숨 소리가 났다. ' + ['이제 수능만 남았다.', '저녁에 고기를 듬뿍 넣고 김치찌개를 끓여 줬다.'][i],
+          : '면접 명단에 {아이} 이름은 없었다. 학교에서 전화한 {아이}이/가 한숨을 쉬었다. ' + [`이제 ${left.length ? `수능하고 ${left[0]}${particle(left[0], '이/가')}` : '수능만'} 남았다.`, '저녁에 고기를 듬뿍 넣고 김치찌개를 끓여 줬다.'][i],
         fx: yes.length ? ['집중+3 신뢰+3 체력-4', '집중+5 정보+2 현금-40', '의욕+2 스트레스+3'][i] : ['의욕+3 스트레스+3', '현금-4 신뢰+3 스트레스-3'][i],
         scene: { place: 'hallway', who: 'child', face: yes.length ? 'cheer' : 'quiet', tone: 'call' },
       })

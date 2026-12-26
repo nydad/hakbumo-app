@@ -83,7 +83,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'mid', t: '길에서 모르는 할머니가 같은 걸 두 번 물으시는데 하나도 안 귀찮았다. 우리 할머니 전화에는 왜 그렇게 짜증을 냈나 싶었다.', place: 'street', who: 'meOnly', face: 'quiet', run: 'walk' },
       { when: 'mid', if: ill, t: '보건소에서 받은 이름표를 할머니 외투 안쪽에 붙였다. 길을 잃으셔도 이걸 보고 식구한테 연락해 준다고 한다. 할머니도 별말씀 없이 입으셨다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'write' },
       { when: 'mid', t: '밤에 {짝}이랑/랑 할머니 병원에 갈 사람을 달력에 나눠 적었다. 다 내 이름만 있던 달력에 {짝} 이름이 들어가니 숨이 좀 트였다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', light: 'night' },
-      { when: 'mid', if: told, t: '큰집에서 이번 달 할머니 병원비라며 15만 원을 보냈다. 못 가 봐서 미안하다는 말도 같이 왔다. 지난주에 욕한 게 좀 찔렸다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '현금+15' },
+      { when: 'mid', if: told, t: '큰집에서 이번 달 할머니 병원비라며 15만 원을 보냈다. 못 가 봐서 미안하다는 말도 같이 왔다. 속으로 서운해하던 참이라 좀 찔렸다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '현금+15' },
       { when: 'mid', if: here, t: '{아이}이/가 할머니랑 텔레비전을 보는데 할머니가 같은 걸 또 물으셨다. {아이}이/가 처음 듣는 것처럼 대답해 드렸다.', place: 'living', who: 'grandma', face: 'home', run: 'rest' },
       { when: 'mid', if: (s) => on(s, 'grannyMeds') && there(s), t: '할머니 약 봉지가 세 개에서 하나로 줄었다. 아침에 전화드리니 목소리는 또렷하신데, 어제 한 얘기를 또 하시기는 한다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone' },
       { when: 'mid', t: '할머니 병원 때문에 이번 달에 반차를 세 번 냈다. 박 부장은 자기 어머니도 그러셨다면서 내일 아침 회의는 빠지라고 했다.', place: 'office', who: 'boss', face: 'home', run: 'talk' },
@@ -316,7 +316,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       alarm: 'phone',
       title: '하루에 네 번 오는 할머니 전화',
       text: (s) =>
-        (s.turn >= 84 && atSchool(s)
+        // 고1 3월에는 이 장면이 입학식보다 먼저 올 수 있어서 야자 얘기를 안 한다.
+        (s.turn > 84 && atSchool(s)
           ? '{아이}이/가 야자를 마치고 오니 할머니 부재중 전화가 네 통 와 있다. 다시 걸면 밥 먹었냐, 학교 재미있냐, 늘 똑같은 걸 물으신다. '
           : on(s, 'phone')
             ? '{아이} 휴대폰이 저녁 내내 울린다. 할머니가 밥 먹었냐, 학교 재미있냐, 똑같은 걸 네 번째 물으신다. '

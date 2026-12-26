@@ -247,7 +247,7 @@ const handedBook = {
   'c-tasks': {
     pick: 0,
     what: '내일부터 금요일까지 수행평가가 세 개다. 배드민턴은 아직 연습도 못 했다.',
-    did: '채 하나는 줄이 끊어져서 {짝}은/는 밤늦게 거실에서 냄비 뚜껑으로 서브를 받아 줬다. 아랫집에 미안하기는 했지만, {아이}이/가 이제 서브는 제대로 넣는다.',
+    did: '채 하나는 줄이 끊어져서 {짝}은/는 밤늦게 거실에서 냄비 뚜껑으로 서브를 받아 줬다. 시끄럽기는 했지만, {아이}이/가 이제 서브는 제대로 넣는다.',
   },
   'c-peer': {
     pick: 2,
@@ -346,8 +346,8 @@ const handedBook = {
   },
   'd-cleanup': {
     pick: 0,
-    what: '내일이 시험인데 {아이}이/가 밤 열두 시에 책장을 다 비우고 방을 치운다.',
-    did: '{짝}이/가 말리러 들어가더니 안 나왔다. 가 보니 둘이 같이 책을 꽂고 있었다. 새벽 두 시에 방만 깨끗해졌는데 내일 시험은 어쩌려는지 걱정이다.',
+    what: '내일이 시험인데 {아이}이/가 밤늦게 책장을 다 비우고 방을 치운다.',
+    did: '{짝}이/가 말리러 들어가더니 안 나왔다. 가 보니 둘이 같이 책을 꽂고 있었다. 새벽에 방만 깨끗해졌는데 시험은 어쩌려는지 걱정이다.',
   },
   'd-upstairs': {
     pick: 2,
@@ -1077,18 +1077,20 @@ const passScreens = (() => {
         here = mean(s.academic.at(-1).turn, s.turn),
         past = mean(s.academic.at(-2)?.turn ?? -99, s.academic.at(-1).turn),
         hard = way === 'up' && here && past && here.my < past.my && here.all < past.all ? ' 시험 점수는 조금 내려갔지만 다들 어려워한 시험이라 등수가 올랐다.' : '',
-        test = termFinal(s, grade)
+        test = termFinal(s, grade),
+        // 0점 받은 수행평가 때문에 등급이 깎인 학기
+        cut = grade == null ? '' : crux.cutLine(r)
       return {
         who: 'child',
         open: '자세히 보기',
-        what: tell(s, `{아이}이/가 ${name}를 가져왔다. ${grade == null ? '다섯 과목 평균이' : '평균'} ${text}으로 ${moved}. ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했고 ${core.at(-1).name}${particle(core.at(-1).name, '이/가')} 제일 아쉽다.${test || hard}`),
+        what: tell(s, `{아이}이/가 ${name}를 가져왔다. ${grade == null ? '다섯 과목 평균이' : '평균'} ${text}으로 ${moved}. ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했고 ${core.at(-1).name}${particle(core.at(-1).name, '이/가')} 제일 아쉽다.${test || hard}${cut}`),
         scene: { place: 'kitchenNight', who: 'child', face: { up: 'cheer', down: 'quiet', same: 'home' }[way], light: 'night' },
         take() {
           recordTerm(s)
           const short = s.academic.at(-1).support,
             was = s.피로
           extraClass(s)
-          note(s, name, tell(s, `평균 ${text}.${test} ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했다.`), 'dinner')
+          note(s, name, tell(s, `평균 ${text}.${test} ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했다.${cut}`), 'dinner')
           return short
             ? { then: tell(s, '점수나 출석이 모자란 수업이 있어서 방학 첫 주에 학교에 나가 보충 수업을 들었다. 졸업에는 문제가 없다고 한다.'), moved: [['피로', round(s.피로 - was)]], scene: { place: 'school', who: 'child', face: 'sleepy' } }
             : {}

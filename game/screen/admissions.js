@@ -1898,7 +1898,7 @@ function termView(item = s.queue[0]) {
               note(
                 s,
                 '고' + (year(s) - 6) + ' ' + (month(s) === 7 ? 1 : 2) + '학기 성적표',
-                T('평균 {평균}.' + termFinal(s, grade) + ' {과목}을/를 제일 잘했다.', { 평균: gifted ? r.score + '점' : gradeText(grade), 과목: best.name }),
+                T('평균 {평균}.' + termFinal(s, grade) + ' {과목}을/를 제일 잘했다.' + (gifted ? '' : crux.cutLine(r)), { 평균: gifted ? r.score + '점' : gradeText(grade), 과목: best.name }),
                 'dinner',
               )
               done()
@@ -4772,7 +4772,8 @@ function shortlistView(item = s.queue[0]) {
       ]
     : [
         {
-          say: '“이제 수능만 보면 되네.”',
+          // 논술이나 실기로 쓴 곳이 있으면 수능 뒤에 그 시험도 보러 간다.
+          say: '“이제 수능' + (['논술', '실기'].filter((kind) => s.picks.some((id) => colleges[id].kind === kind)).map((kind) => '하고 ' + kind)[0] || '') + '만 보면 되네.”',
           fx: '열정+3 스트레스+3',
           then: dorm
             ? '“방금 떨어졌는데 벌써 수능 얘기야?” {아이}이/가 서운해했다. 저녁에 다시 전화해서는 “근데 {나} 말이 맞긴 해” 하고 끊었다.'

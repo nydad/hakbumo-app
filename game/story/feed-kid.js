@@ -6,7 +6,7 @@ const linesKid = [
   // ── 사람이 좋은 아이
   { act: 'school', lean: 'social', st: [0], place: 'gate', face: 'cheer', run: 'talk', emote: '♪', light: 'day', t: '교문에서 우리 차까지 오는 데 {아이}은/는 15분이 걸렸다. 인사할 애가 스무 명쯤 됐다. 마지막은 교장 선생님이었다.' },
   { act: 'weekend', lean: 'social', st: [0], place: 'playground', face: 'giggle', run: 'walk', emote: '?', light: 'day', t: '놀이터에서 {아이}이/가 처음 본 애들과 세 시간을 놀았다. 집에 오는 길에 걔들 이름을 물었더니 하나도 모른단다.' },
-  { act: 'grandma', lean: 'social', st: [0], place: 'living', face: 'cheer', run: 'phone', emote: '♥', t: '할머니가 심심하다고 하신 뒤로 {아이}이/가 저녁마다 전화를 건다. 오늘은 급식 얘기만 20분을 했다. 할머니가 내일은 몇 시에 걸 거냐고 물으신다.' },
+  { act: 'grandma', lean: 'social', st: [0], place: 'living', face: 'cheer', run: 'phone', emote: '♥', t: '할머니가 심심하다고 하셔서 {아이}이/가 전화를 걸었다. 급식 얘기만 20분을 했다. 할머니가 다음에는 언제 걸 거냐고 물으신다.' },
   { act: 'friend', lean: 'social', st: [1], place: 'living', who: 'friend', face: 'giggle', run: 'talk', emote: '땀', t: '셋이 온다더니 여덟 명이 왔다. {아이}이/가 오는 길에 만난 애들까지 데려왔단다. 밥솥을 두 번 돌렸다.' },
   { act: 'morning', lean: 'social', st: [1, 2], place: 'elevator', face: 'giggle', run: 'talk', emote: '!', light: 'day', t: '엘리베이터에서 {아이}이/가 윗집 아저씨와 게임 얘기를 하다가 둘 다 1층에서 못 내렸다. 문이 다시 열렸는데 우리 집 층이다.' },
   { act: 'family', lean: 'social', st: [1], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♥', fx: '신뢰+1', t: '내가 말없이 앉아 있으니 {아이}이/가 옆에 붙어 앉아 반 애들 얘기를 열 개쯤 해 줬다. 일곱 번째에서 웃음이 났다. 그제야 {아이}이/가 씻으러 갔다.' },

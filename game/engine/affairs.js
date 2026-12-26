@@ -428,7 +428,8 @@ function planAffairs(s) {
     spare = order.filter((x) => !lived(x.id)).length >= 12
   // 작은 일이 둘도 못 앉은 집(must)은 꼴이나 갈래가 잇달아도 앉힌다.
   const seat = (id, must = false) => {
-    if (affairFull(s, id, plan.map((p) => p.id))) return false
+    // 첫봄에 먼저 앉힌 일은 다시 앉히지 않는다.
+    if (plan.some((p) => p.id === id) || affairFull(s, id, plan.map((p) => p.id))) return false
     const apart = chance('quarrel/' + id) < 0.7,
       near = (turn) => ({ before: plan.findLast((p) => p.turn <= turn), after: plan.find((p) => p.turn > turn) }),
       spots = Array.from({ length: Math.max(0, lastAffairTurn - first + 1) }, (_, n) => first + n).filter((turn) => {
@@ -453,8 +454,20 @@ function planAffairs(s) {
     plan.sort((a, b) => a.turn - b.turn)
     return true
   }
-  // 큰일부터 앉히고 남은 틈에 작은 일이 들어간다.
   const left = { big: 3 + Math.floor(chance('big') * 3), small: 4 + Math.floor(chance('small') * 3) }
+  // 처음 키우는 집은 첫봄이 비지 않게 하나를 5월이나 6월에 먼저 앉힌다. 여덟 해 치 무게로 뽑으면 거의 다 lend 라서 여기서는 고르게 뽑고, 드문 일은 뺀다.
+  if (!met.length && s.turn === START) {
+    const turn = START + 2 + Math.floor(chance('spring') * 2),
+      [hit] = order
+        .filter(({ id }) => !(id in affairRare) && !affairFull(s, id) && affairMay(s, id, turn))
+        .map(({ id }) => ({ id, at: chance('spring/' + id) ** (1 / (affairLean(s, id) * (kindWeight[affairs[id].kind] ?? 1))) }))
+        .sort((a, b) => b.at - a.at)
+    if (hit) {
+      plan.push({ id: hit.id, turn })
+      left[affairs[hit.id].short ? 'small' : 'big']--
+    }
+  }
+  // 큰일부터 앉히고 남은 틈에 작은 일이 들어간다.
   for (const kind of ['big', 'small'])
     for (const again of [false, true])
       for (const { id } of order)
@@ -606,8 +619,8 @@ function hushQueue(s, now) {
 //   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것 }     s.yarns  { 이름: 끝난 달 }
 const yarnKeys = {
   shoes: (s) => s.affairs?.granny == null,
-  // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다.
-  desk: (s) => month(s) < 11,
+  // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다. 짝꿍이 부산으로 가는 얘기라 부산 집에는 안 온다.
+  desk: (s) => month(s) < 11 && s.area !== 6,
   work: () => true,
   meal: () => true,
 }
@@ -738,7 +751,8 @@ function affairWeek(s) {
     pending = reveal >= 0 && a.step <= reveal && s.seen[e.beats[reveal].id] == null,
     late = weeks >= max || (a.over != null && now - a.over >= 2) || now - a.last >= (a.form === 'clock' ? 2 : e.short ? 3 : pending ? 4 : 6),
     // 이달에 벌써 세 번 고르는 집에서는 다음 이야기가 한두 주 기다린다.
-    busy = (!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
+    // 날짜를 잡아 둔 일(soon)은 다른 일이 있어도 그 주에 온다.
+    busy = !e.beats?.[a.step]?.soon && ((!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q)))
   if ((busy && !late) || examWeek(s) === s.week) return
   // 이야기가 올 수 있는 주에만 날을 센다. 시험이나 다른 일로 못 고른 주까지 세면 손도 못 써 보고 늦는다.
   if (a.form === 'clock' && now > a.from) {

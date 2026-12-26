@@ -12,11 +12,13 @@ const giftLines = {
     first: [
       { t: '{아이}이/가 양말을 신은 채로 거실 끝에서 끝까지 뛰었다. “어제보다 두 걸음 줄었어.” 바닥에 테이프로 줄까지 그어 놨다.', place: 'living', run: 'cheer', face: 'proud', home: 1 },
       { t: '저녁을 먹던 {아이}이/가 의자에서 내려와 한 발로 섰다. 내가 밥을 다 먹을 때까지 발을 안 내리겠다고 해서 나는 일부러 천천히 먹었다.', place: 'dinner', run: 'cheer', face: 'giggle', home: 1 },
+      { t: '{아이}이/가 줄넘기를 백 개 하고 오겠다며 나갔다. 돌아와서는 백 개를 다 했는데 안 걸리고 한 건 서른한 개라고 먼저 말했다.', place: 'playground', run: 'cheer', face: 'proud', home: 1 },
+      { t: '두부를 사러 간 {아이}이/가 7분 만에 왔다. 지난번에는 9분이 걸렸다고 한다. 두부는 한쪽이 찌그러져 있었다.', place: 'door', run: 'cheer', face: 'proud', home: 1 },
     ],
     up: {
       1: [
         { t: '{아이}이/가 학교 운동장 열 바퀴를 안 쉬고 뛰었다. 작년 여름에는 두 바퀴에 주저앉던 애다.', place: 'field', run: 'walk', face: 'proud', light: 'dusk' },
-        { t: '엘리베이터가 고장 난 날 {아이}이/가 내 장바구니까지 들고 계단을 올라갔다. 나는 4층에서 쉬었는데 {아이}은/는 벌써 현관문을 열어 놨다.', place: 'door', run: 'cheer', face: 'giggle', home: 1 },
+        { t: '장을 보고 오는데 {아이}이/가 내 장바구니까지 들고 앞서 갔다. 나는 가다가 한 번 쉬었는데 {아이}은/는 벌써 현관문을 열어 놨다.', place: 'door', run: 'cheer', face: 'giggle', home: 1 },
         { st: [0, 1], t: '체육 시간에 오래달리기를 했는데 {아이}이/가 끝까지 안 걸었단다. 반에서 네 번째로 들어왔다는 말을 저녁 내내 세 번 했다.', place: 'dinner', run: 'talk', face: 'proud', home: 1 },
         { st: [2, 3], t: '{아이}이/가 독서실에서 집까지 뛰어왔다. 버스보다 빨랐다는데 숨도 별로 안 차 한다. 여름에는 반도 못 와서 걷던 길이다.', place: 'door', run: 'cheer', face: 'proud', home: 1 },
       ],
@@ -64,6 +66,8 @@ const giftLines = {
     first: [
       { t: '{아이}이/가 읽던 책을 들고 부엌으로 왔다. “여기만 들어 봐.” 한 쪽만 읽어 준다더니 국이 다 끓을 때까지 읽었다.', place: 'kitchen', run: 'talk', face: 'home', home: 1 },
       { t: '자는 줄 알았던 {아이}이/가 이불 속에서 웃었다. 들춰 보니 책이 있었다. 뭐가 웃기냐고 물었더니 처음부터 얘기해 줬다.', place: 'room', run: 'talk', face: 'giggle', light: 'night', home: 1 },
+      { t: '{아이}이/가 시리얼을 먹으면서 상자 뒤에 적힌 글을 끝까지 읽었다. 다 읽더니 틀린 글자를 하나 찾았다고 보여 준다.', place: 'kitchen', run: 'talk', face: 'proud', home: 1 },
+      { t: '버스에서 내릴 때가 됐는데 {아이}이/가 책을 안 덮는다. 한 정거장을 더 가서 내렸다. 걸어오면서 그 뒤 얘기를 다 해 줬다.', place: 'busStop', who: 'me', run: 'talk', face: 'home', light: 'day', home: 1 },
     ],
     up: {
       1: [
@@ -171,7 +175,7 @@ const giftLines = {
       1: [
         { t: '{아이}이/가 만든 15초짜리 영상을 할머니한테 보냈다. 할머니가 끄는 법을 몰라서 하루 종일 보셨단다.', place: 'living', run: 'phone', face: 'giggle' },
         { t: '{아이}이/가 택배 상자로 만든 집에 창문을 열두 개나 뚫었다. 버리지 말라고 지붕에 크게 적어 놨다.', place: 'living', run: 'write', face: 'focus', home: 1 },
-        { t: '교실 뒤 게시판에 {아이} 그림이 붙었다. 다른 그림은 다 바뀌었는데 {아이} 것은 선생님이 한 달째 안 떼셨다고 한다.', place: 'classroom', run: 'cheer', face: 'shy', light: 'day' },
+        { t: '교실 뒤 게시판에 {아이} 그림이 붙었다. 다른 그림은 다 바뀌었는데 {아이} 것은 선생님이 그대로 두셨다고 한다.', place: 'classroom', run: 'cheer', face: 'shy', light: 'day' },
       ],
       3: [
         { t: '동네 분식집 사장님이 {아이}한테 메뉴판 그림을 부탁했다. 그림값은 2만 원이고 떡볶이는 앞으로 공짜란다.', place: 'snack', run: 'write', face: 'proud', light: 'day' },

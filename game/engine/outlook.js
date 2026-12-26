@@ -184,6 +184,8 @@ const rungSays = {
     ['저녁을 차리다가 보니 배치표의 {아이} 이름표가 ‘{전}’에서 {칸으로} 올라가 있다. {아이}한테 네가 옮겼냐고 물으니 웃기만 한다.'],
     ['{까닭} 배치표에서 {아이} 이름표를 {칸으로} 올려 붙였다. {짝}이/가 너무 이른 거 아니냐고 하면서도 도로 내리지는 않는다.'],
     ['배치표에서 {아이} 이름표를 {칸으로} 올려 붙였다. 9월에 원서를 쓸 때까지 여기 있었으면 좋겠다.', beforeForms],
+    // 새벽 폰 때문에 학교에서 4교시까지 잔 애(w-night-desk)
+    ['배치표의 {아이} 이름표를 ‘{전}’에서 {칸으로} 올려 붙였다. 학교에서 그렇게 자는데 어떻게 올랐는지 모르겠다.', (s) => s.affair?.id === 'night' && s.seen?.['w-night-desk'] != null],
   ],
   down: [
     ['{짝}이/가 냉장고 배치표에서 {아이} 이름표를 ‘{전}’에서 {칸으로} 내려 붙였다. {아이}이/가 보기 전에 도로 올릴까 하다가 그냥 뒀다.'],
@@ -215,6 +217,27 @@ function checkRung(s) {
   s.rung = live
   s.rungAt = { ...rungParts(s), from: was }
 }
+// 붙이는 날(a-chart)을 못 본 집은 초5 7월에 한 줄로 붙인다. 이 줄이 없으면 배치표가 무엇인지 모른 채 이름표 얘기부터 듣는다.
+function hangLine(s) {
+  if (s.flags.chart != null || s.turn !== START + 4 || s.count.hangChart || finished(s) || nextKid(s)) return null
+  s.count.hangChart = 1
+  // 배치표 얘기는 한 달에 하나만 한다.
+  s.lampNews = null
+  return {
+    act: 'lamp',
+    text: tell(s, '학원 앞에서 나눠 주던 대학 배치표를 받아 와 냉장고에 붙였다. 점수별로 갈 만한 대학을 일곱 칸에 나눠 놓은 종이다. 지금대로 하면 갈 만한 칸에는 {아이} 이름표를, 내가 바라는 칸에는 하트 자석을 붙였다. 아직 초5인데 둘이 한참 들여다봤다.'),
+    out: null,
+    day: null,
+    key: '',
+    place: 'kitchen',
+    who: 'me',
+    face: 'home',
+    run: 'talk',
+    emote: '',
+    light: '',
+    moved: [],
+  }
+}
 // 한 줄. 자리가 바뀔 때마다 적으면 점수판처럼 읽힌다. 고등학교 전에는 한 해에 한 번, 고등학교에서는 여섯 달에 한 번까지만 말하고 나머지는 배치표만 바뀐다.
 // 그래서 어디에서 옮겼는지는 지난번에 말한 자리(s.rungTold)와 견준다.
 const rungRest = (s) => (year(s) < 7 ? 12 : 6)
@@ -236,7 +259,9 @@ function rungLine(s) {
   const why = rungWhy(s, told, up),
     key = up ? 'up' : 'down',
     used = ((s.rungUsed ||= {})[key] ||= []),
-    open = rungSays[key].map(([t, ok], i) => [t, i, ok]).filter(([t, i, ok]) => !used.includes(i) && (!ok || ok(s)) && (why || !t.includes('{까닭}')) && !(on(s, 'separate') && t.includes('{짝}'))),
+    // 새벽마다 폰을 하는 동안에는 공부가 늘어서 좋다는 줄을 안 쓴다.
+    glad = why && !(up && s.affair?.id === 'night'),
+    open = rungSays[key].map(([t, ok], i) => [t, i, ok]).filter(([t, i, ok]) => !used.includes(i) && (!ok || ok(s)) && (glad || !t.includes('{까닭}')) && !(on(s, 'separate') && t.includes('{짝}'))),
     // 그때에만 맞는 줄이 먼저고, 성적표나 모의고사가 까닭이면 그것을 적는다. 한 판에 같은 말은 한 번만 한다.
     row = open.find(([, , ok]) => ok) || (/등급|백분위/.test(why) && open.find(([t]) => t.includes('{까닭}'))) || pickOne(s, 'rung/' + key, open)
   if (!row) return null

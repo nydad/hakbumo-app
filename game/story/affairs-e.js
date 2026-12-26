@@ -18,7 +18,8 @@
     span: [['초5-4', '중2-10']],
     months: [4, 5, 6, 9, 10, 11],
     within: 'class',
-    when: atSchool,
+    // 친구들한테 사 주던 일(ho-r-treat)을 겪은 집은 두 해 동안 같은 얘기를 또 듣지 않는다.
+    when: (s) => atSchool(s) && !(s.turn - (s.seen['ho-r-treat'] ?? -99) < 24),
     truths: { owed: 3, mixed: 2, given: 2 },
     heat: 52,
     creep: 2.2,

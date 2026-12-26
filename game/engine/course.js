@@ -1597,6 +1597,7 @@ function otherLines(s, nights, must) {
   // 학교에 안 나가는 동안에는 배치표 얘기를 안 한다. 불은 냉장고에서 볼 수 있다.
   const off = crux.away(s)
   if (off) s.lampNews = null
+  if (!off && typeof hangLine === 'function' && put(hangLine(s))) return lines
   if (!off && typeof rungLine === 'function' && put(rungLine(s))) return lines
   if (typeof lampLine === 'function' && put(lampLine(s))) return lines
   if (awayNow(s) && put(feedLine(s, 'away'))) return lines
@@ -2771,7 +2772,7 @@ function setSeason(s, choice = {}) {
   if (choice.keep) s.flags.keepUntil = s.turn + 11
   else s.flags.keepUntil = undefined
   const child = twice
-    ? forks.hurt(s)
+    ? forks.hurt(s, true)
     : only
     ? tell(s, only.child)
     : heard

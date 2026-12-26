@@ -154,7 +154,7 @@
       { id: 'w-three-early', after: 2 },
       { id: 'w-three-mom', after: 2, if: (s) => !on(s, 'threeTold') },
       { id: 'w-three-group', after: 2, if: (s) => atSchool(s) && !tripped(s) },
-      { id: 'w-three-chat', after: 2, if: (s) => !on(s, 'threeStay') },
+      { id: 'w-three-chat', after: 2, if: (s) => !on(s, 'threeStay') && phone(s) },
     ],
     good: 'w-three-good',
     bad: 'w-three-bad',

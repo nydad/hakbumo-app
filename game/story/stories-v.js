@@ -25,7 +25,9 @@ const storiesV = (() => {
       ['고무줄 비행기 대회', '고무줄 비행기를 열한 대 만들었다. 거실 천장에 자국이 두 군데 났다'],
       ['심폐소생술 대회', '거실에 베개를 놓고 가슴 압박을 날마다 200번씩 했다. 베개 하나가 터졌다'],
       ['청소년 단편 영화제', '4분짜리 영화를 찍었다. 나는 두 번 나오는데 두 번 다 뒷모습이다'],
-    ][mainTrack(s)]
+    ][s.flags.contestKind ?? mainTrack(s)],
+    // 결과가 올 때까지 좋아하는 쪽이 바뀌어도 나간 대회는 그대로다.
+    enter = (s) => (s.flags.contestKind = mainTrack(s))
   // 달력에 적힌 같은 날도 아이가 나를 깨우는 이유는 다르다.
   // 절교가 끝나면 단짝 이름이 바뀐다. 그때 새로 만난 아이를 사진 속 옛 친구로 부르지 않는다.
   const wary = (s) => s.affair?.id === 'cut' || s.omen?.id === 'cut' || s.scar?.id === 'cut'
@@ -42,6 +44,8 @@ const storiesV = (() => {
   const lastMay = (s) => {
     const start = '5월 5일 아침 일곱 시. '
     if (s.affair?.id === 'cut') return start + '{아이}이/가 달력에서 {친구} 이름을 지우고 있다. 너무 세게 문질러서 오늘 칸이 찢어졌다. “같이 놀기로 했었거든. 우리 내년엔 중학생이잖아.” 한참 뒤에 묻는다. “근데 나 오늘 그냥 놀면 안 돼?”'
+    // 앞의 아이 때 이날을 본 부모에게는 달력에 적힌 것이 다르다.
+    if (s.flags.met?.includes('v-lastday')) return start + morning[firstSpring.key(s)] + ' 달력 오늘 칸에는 ‘마지막’이라고 적어 놨다. 중학생부터는 어린이날이 없단다.'
     return start + morning[firstSpring.key(s)] + ' 달력에 동그라미가 세 번이나 쳐져 있다. 내년에는 중학생이라 오늘이 마지막 어린이날이란다.'
   }
   const takePhoto = (s) => { s.flags.kidsPhoto = wary(s) ? 'kindergarten' : buddyName(s) }
@@ -180,6 +184,35 @@ const storiesV = (() => {
       alarm: 'talk',
       light: 'day',
       title: '교문에서 우는 1학년 짝꿍',
+      faces: [
+        {
+          place: 'door',
+          face: 'home',
+          light: null,
+          title: '주머니에서 나온 돌멩이 열한 개',
+          text: '{아이} 잠바를 빨려는데 주머니에서 돌멩이가 열한 개 나왔다. 학교에서 6학년은 봄마다 1학년 한 명을 교실까지 데려다주는데, {아이}이/가 맡은 아이가 날마다 하나씩 준단다. 교문에서 교실까지 개미도 보고 화단에 인사도 하느라 20분이 걸린다. {아이}은/는 이번 달에만 세 번 지각했다.',
+          pick: [
+            {
+              then: '그 애는 아침마다 어제 본 개미를 찾고 있었다. {아이}이/가 개미집 옆에 분필로 동그라미를 그려 줬더니 이튿날부터는 그것만 보고 교실에 들어간다. 나는 그 주에 회사에 두 번 뛰어갔다.',
+              miss: {
+                then: '{아이}은/는 나랑 걷는 걸 반 애들이 볼까 봐 앞에서 뛰어갔다. 1학년은 내가 데리고 갔다. 그 애가 화단 앞에서 나한테도 인사를 시켰다. 내 주머니에도 돌멩이가 두 개 들어왔다.',
+                face: 'shy',
+              },
+            },
+            { say: '“이걸로 데려가 봐” 하고 사탕을 준다', then: '첫날은 교실까지 3분 만에 갔단다. 그런데 이튿날에는 1학년 네 명이 교문에서 {아이}을/를 기다리고 있었다. 그 반 선생님이 사탕은 이제 그만 달라고 하셨단다. 남은 사탕은 {아이}이/가 다 먹었다.' },
+            { then: '짝이 바뀌었고 {아이}은/는 이제 지각을 안 한다. 새로 맡은 6학년은 그 1학년 손을 잡고 뛰어서 간단다. {아이}은/는 저러면 개미를 못 본다고 밥 먹다 말고 두 번 말했다.' },
+          ],
+          // 우는 아이가 아니라서 첫 줄과 끝 줄은 따로 적는다.
+          after: [
+            {
+              w: 6, if: classWeek, t: '1학년 짝꿍이 {아이}한테 돌멩이를 또 하나 줬다. 제일 예쁜 거라서 3일을 들고 다녔단다. {아이}이/가 책상 앞에 올려놨다. 이건 버리면 안 된다고 한다.', place: 'desk', who: 'child', face: 'proud', run: 'write',
+              miss: { t: '{아이}이/가 1학년 짝꿍이 준 돌멩이를 나한테 전해 줬다. 그날 화단에 인사를 잘해서 주는 거란다.', face: 'giggle' },
+            },
+            undefined,
+            { w: 6, if: classWeek, t: '화단 앞에서 그 1학년이 {아이}을/를 불러 세웠단다. 개미집이 두 개가 됐다고 알려 주더란다. {아이}은/는 그거 보느라 또 늦을 뻔했다고 한다.', place: 'gate', who: 'child', face: 'shy', run: 'talk' },
+          ],
+        },
+      ],
       text: '{아이} 학교에서는 6학년이 봄마다 1학년 한 명을 교실까지 데려다준다. {아이}이/가 맡은 아이는 아침마다 교문 앞에서 운다. 오늘은 {아이} 소매를 잡고 안 놔서 둘 다 늦었다. {아이}은/는 이번 달에만 세 번 지각했다.',
       pick: [
         {
@@ -559,7 +592,8 @@ const storiesV = (() => {
     }),
     tale('parrot', '중1-7', '중1-8', '이웃', {
       odds: 0.7,
-      if: (s) => !s.pet && !on(s, 'cat'),
+      // 다른 동까지 있는 아파트 얘기라 남해 집에는 안 온다.
+      if: (s) => s.area !== 5 && !s.pet && !on(s, 'cat'),
       place: 'living',
       who: 'child',
       face: 'startled',
@@ -854,6 +888,7 @@ const storiesV = (() => {
           say: '“해. 시험은 네가 챙기고”',
           mark: '맡기기',
           fx: '의욕+11 스스로+6 집중-8 피로+4',
+          leave: enter,
           next: 'v-contest-end:1',
           then: (s) => `{아이}이/가 ${contest(s)[1]}. 시험공부는 밤 열한 시에 시작한다. 요즘은 깨우기 전에 일어난다. 결과가 나오려면 한참 기다려야 한단다.`,
           place: 'desk',
@@ -879,6 +914,7 @@ const storiesV = (() => {
           mark: '규칙',
           plain: true,
           fx: '의욕+5 꾸준+6 피로+9 스트레스+2',
+          leave: enter,
           next: 'v-contest-end:1',
           then: '평일에는 시험공부만 하고 토요일에는 대회 준비만 했다. {아이}은/는 3주 동안 하루도 못 쉬었다. 대회 준비는 마지막 날까지 다 못 끝냈단다. 결과가 나오려면 한참 기다려야 한단다.',
           place: 'desk',
@@ -1120,7 +1156,7 @@ const storiesV = (() => {
     tale('busan', '고3-1', '고3-1', '친구', {
       odds: 1,
       week: 2,
-      if: (s) => !landed(s) && !on(s, 'hired') && !!s.sat,
+      if: (s) => s.area !== 6 && !landed(s) && !on(s, 'hired') && !!s.sat,
       place: 'chat',
       who: 'child',
       face: 'uneasy',
@@ -1829,7 +1865,18 @@ const storiesV = (() => {
     ],
     'v-contest': [null, { w: 6, t: '{아이} 서랍에서 봄에 못 나간 대회 포스터를 봤다. 날짜 옆에 연필로 ‘내년?’이라고 적혀 있다. 내년이면 고3이다.', place: 'desk', who: 'child', face: 'quiet', run: 'write' }, null],
     'v-contest-end': [
-      { w: 7, t: '7등 쪽지를 붙인 {아이}이/가 밤마다 내년 대회에 낼 것을 한 줄씩 적는다. 다 적으면 보여 주겠다고 한다. 벌써 두 쪽이다.', place: 'desk', who: 'child', face: 'focus', run: 'write' },
+      {
+        // 대회는 contest 의 차례대로 소설, 고무줄 비행기, 심폐소생술, 영화다.
+        w: 7, place: 'room', who: 'child', face: 'focus', run: 'rest',
+        t: (s) =>
+          '7등 쪽지를 붙인 뒤로 {아이}은/는 밤마다 ' +
+          [
+            '내년에 낼 소설을 한 줄씩 적는다. 다 적으면 보여 주겠다고 한다. 벌써 두 쪽이다.',
+            '고무줄 비행기 날개를 다시 깎는다. 오늘은 거실 천장에 자국이 한 군데 더 났다.',
+            '베개를 놓고 가슴 압박을 한다. 이번에는 소리 내서 센다. 자려고 누우면 서른까지 세는 소리가 들린다.',
+            '내년에 찍을 장면을 한 줄씩 적는다. 다 적으면 보여 주겠다고 한다. 벌써 두 쪽이다.',
+          ][s.flags.contestKind ?? mainTrack(s)],
+      },
       { w: 7, t: '{아이}이/가 대회에서 배운 걸 수업 시간에 발표했다. 선생님이 질문을 네 개 하셨는데 네 개 다 대답했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'talk' },
       { w: 7, t: '{아이} 휴대폰 첫 화면이 초 일곱 개 꽂은 케이크다. {친구}이/가 일곱 살이냐고 물었단다. {아이}은/는 7등이라고 자랑했다고 한다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'phone' },
     ],
@@ -1857,11 +1904,11 @@ const storiesV = (() => {
     ],
     'v-busan': [
       {
-        w: 3, t: '부산에 같이 간 친구 넷이 {아이}한테 돌아가며 문자를 한다. 결과를 묻는 애는 없고 다들 밥 먹었냐고만 한단다.', place: 'chat', who: 'friend', face: 'home', run: 'phone',
+        w: 3, t: '부산에 같이 간 친구 넷이 {아이}한테 돌아가며 문자를 한다. 대학 얘기를 꺼내는 애는 없고 다들 밥 먹었냐고만 한단다.', place: 'chat', who: 'friend', face: 'home', run: 'phone',
         miss: { t: '책상 위에 부산에서 혼자 돌아온 날의 기차표가 있다. 옆에는 친구들이 사다 준 어묵 한 봉지. “나 없으니까 심심해서 하루 종일 먹기만 했대.”', face: 'home', who: 'child', place: 'desk', run: 'write' },
       },
       { w: 3, t: '{아이}이/가 할머니 생신이라던 말이 거짓말이었다고 {친구}한테 털어놨다. {친구}은/는 처음부터 알았단다. 과자는 둘이 다 먹었다.', place: 'snack', who: 'friend', face: 'giggle', run: 'talk' },
-      { w: 3, t: '딸기 포장하던 곳에서 {아이}한테 또 나올 수 있냐고 전화가 왔다. 손이 제일 빨랐단다. {아이}은/는 발표가 난 다음에 답하겠다고 했다.', place: 'living', who: 'child', face: 'proud', run: 'phone' },
+      { w: 3, t: '딸기 포장하던 곳에서 {아이}한테 또 나올 수 있냐고 전화가 왔다. 손이 제일 빨랐단다. {아이}은/는 어느 학교에 갈지 정해지면 답하겠다고 했다.', place: 'living', who: 'child', face: 'proud', run: 'phone' },
     ],
     // 기숙사 집. 아이가 집에 온 주에만 나온다. 날마다 집에 있는 것처럼 읽히는 말(course.js 의 weekdayTalk)이 들면 버려진다.
     'v-carpool-ear': [

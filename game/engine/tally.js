@@ -77,6 +77,8 @@ const tally = (() => {
   function mark(s) {
     const y = year(s)
     if (s.tally?.y === y) return
+    // 자동으로 지나갔거나 재수로 넘어가서 학년을 닫는 화면을 안 본 해도 한 줄은 남긴다.
+    keep(s, true)
     const from = { turn: s.turn, ...values(s) }
     s.tally = { y, from, first: s.tally?.first || from, lines: s.tally?.lines || [] }
   }
@@ -91,8 +93,8 @@ const tally = (() => {
     if (Math.abs(whole) >= 4 && Math.abs(top.n) >= 3 && Math.abs(whole) > Math.abs(s.tally[kind]?.whole || 0))
       s.tally[kind] = { turn: s.turn, title, say, key: top.key, whole: Math.round(whole) }
   }
-  function yearOf(s) {
-    if (!s.tally || s.tally.y !== year(s)) return null
+  function yearOf(s, closed = false) {
+    if (!s.tally || (s.tally.y !== year(s) && !closed)) return null
     const all = found(s, s.tally.from, true),
       head = joined(s, all),
       // 위에서 한 말은 사람마다 적는 줄에서 되풀이하지 않는다.
@@ -102,14 +104,15 @@ const tally = (() => {
     return { head, me: row('me'), partner: on(s, 'separate') ? [] : row('partner'), child: row('child'), best: day(s.tally.best), worst: day(s.tally.worst) }
   }
   // 학년이 끝나는 날 그해의 한 줄을 남긴다. 결말에서 여덟 줄을 이어 본다.
-  function keep(s) {
-    const r = yearOf(s)
+  function keep(s, closed = false) {
+    const r = yearOf(s, closed)
     if (!r?.head.length || s.tally.lines.some((v) => v.y === s.tally.y)) return
     s.tally.lines.push({ y: s.tally.y, text: plain(r.head) })
   }
   // 졸업하는 날의 한 문장. 진로가 앞에 오고, 그동안 집이 어떻게 됐는지가 뒤에 온다.
-  function life(s, { made, hired, again }) {
-    const way = { key: 'way', good: made || hired, size: 20, stem: hired ? '취직은 했' : made ? (again ? '한 해를 더 해서 대학에 붙었' : '대학에는 붙었') : again ? '한 해를 더 했는데도 대학은 못 갔' : '대학에는 못 갔' },
+  // chose 는 붙었거나 원서를 안 냈는데 안 가기로 한 집이다. 못 갔다고 하지 않는다.
+  function life(s, { made, hired, again, chose }) {
+    const way = { key: 'way', good: made || hired, size: 20, stem: hired ? '취직은 했' : made ? (again ? '한 해를 더 해서 대학에 붙었' : '대학에는 붙었') : chose ? '대학에는 안 갔' : again ? '한 해를 더 했는데도 대학은 못 갔' : '대학에는 못 갔' },
       list = [],
       add = (good, size, stem) => list.push({ key: stem, good, size, stem: tell(s, stem) }),
       level = (v, key, high, low) => (v >= high[0] ? add(true, v - high[0] + 6, high[1]) : v < low[0] && add(false, low[0] - v + 6, low[1]))
@@ -119,7 +122,9 @@ const tally = (() => {
     level(s.친구, '친구', [72, '{아이} 곁에는 친구가 많이 남았'], [34, '{아이} 친구는 몇 안 남았'])
     if (s.현금 < 0) add(false, 12, '통장은 마이너스로 끝났')
     list.sort((a, b) => b.size - a.size)
-    const other = list.find((v) => v.good !== way.good) || list[0]
+    // 관계가 다 고만고만한 집은 초5 봄과 견주어 가장 달라진 것을 말한다.
+    const far = list.length || !s.tally?.first ? [] : found(s, s.tally.first, true),
+      other = [...list, ...far].find((v) => v.good !== way.good) || list[0] || far[0]
     if (!other) return ''
     return way.stem + (other.good !== way.good ? '지만 ' : '고 ') + other.stem + '다.'
   }

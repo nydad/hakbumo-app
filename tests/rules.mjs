@@ -1428,10 +1428,14 @@ test('큰일 달력: 집마다 다른 일이 다른 달에 오고, 한 가지가
     assert(plan.length - big >= 2, `작은 일 ${plan.length - big}개`)
   }
   assert(firsts.size >= 8, '첫 일의 가짓수 ' + firsts.size)
+  // 처음 키우는 집은 첫봄을 비우지 않는다.
+  assert(calendars.every(({ plan }) => plan[0].turn <= 27), '첫 일이 6월을 넘긴 집이 있다')
+  // 한 해에 두 달만 여는 일(회장 선거)은 마흔 집에 대여섯 번뿐이라 달을 볼 때만 집을 더 센다.
+  const more = Array.from({ length: 80 }, (_, n) => e.planAffairs(e.startFamily({ girl: n % 2, area: n % e.towns.length }, 71000 + n * 137))).flat()
   for (const [id, turns] of Object.entries(came)) {
     const could = calendars.filter(({ s }) => e.affairs[id].girl == null || !!e.affairs[id].girl === !!s.family.girl).length
     assert(turns.length / could <= 0.6, `${e.affairs[id].name}: 올 수 있는 집의 ${Math.round((turns.length / could) * 100)}%에 온다`)
-    if (turns.length > 5) assert(new Set(turns).size >= 3, `${e.affairs[id].name}: 늘 같은 달에 온다 ${turns}`)
+    if (turns.length > 5) assert(new Set([...turns, ...more.filter((p) => p.id === id).map((p) => p.turn)]).size >= 3, `${e.affairs[id].name}: 늘 같은 달에 온다 ${turns}`)
   }
   assert(Object.keys(came).length > Object.keys(e.affairs).length * 0.8, '한 번도 안 오는 일이 많다')
 })
@@ -3003,7 +3007,10 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   }
   // 나중에 더한 줄은 맨 끝에 있다. 가운데에 끼우면 하던 집의 줄 번호가 밀려 첫 회차의 다음 줄까지 달라진다.
   const late = [...e.linesN, ...e.linesY].filter((r) => r.late)
-  same(e.feedLines.slice(-late.length).map((r) => r.t), late.map((r) => r.t))
+  // 그 뒤에 더한 줄은 이 줄들보다도 뒤에 있다.
+  const from = e.feedLines.indexOf(late[0])
+  assert(from > Math.max(...[...e.linesKid2, ...e.linesL].map((r) => e.feedLines.indexOf(r))), '뒤 파일의 줄 번호가 밀린다')
+  same(e.feedLines.slice(from, from + late.length).map((r) => r.t), late.map((r) => r.t))
   // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
   for (const more of [{ sat: {} }, { repeatMode: 3 }]) {
     const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...legacy.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
@@ -6725,6 +6732,42 @@ test('우리 집의 첫 봄: 교육비 신청을 미루다 놓친 날도 이 년
   assert.equal(openings.size, 3)
   assert.equal(memories.size, 2)
 })
+test('큰일: 입원 날짜를 잡은 집은 바쁜 달이어도 다음 주에 병실 장면이 온다', () => {
+  for (const i of [0, 1]) {
+    const s = at(101, 71)
+    s.queue = []
+    s.truths = { sick: 'polyp' }
+    s.affair = { id: 'sick', from: e.weekNo(s) - 4, last: e.weekNo(s) - 2, heat: 50, peak: 50, step: 2, count: 1, says: [], shape: '' }
+    e.choose(s, ask(s, e.storyOf('w-sick-date')), i)
+    s.week++
+    s.stops = [9]
+    s.queue = [{ id: 'r-rise', kind: 'story', week: s.week }]
+    e.affairWeek(s)
+    assert.equal(s.queue[0].id, 'w-sick-ward')
+  }
+})
+test('같은 부탁을 여러 번 넘겨도 아이가 똑같은 말을 되풀이하지 않는다', () => {
+  const s = at(30, 71)
+  s.wishDir = 'like'
+  const said = [0, 1, 2, 3, 4].map((i) => {
+    s.turn = 30 + i * 6
+    // 화면이 미리 읽은 말과 정한 뒤의 말이 같다. 미리 읽는 것은 세지 않는다.
+    const seen = [e.forks.hurt(s), e.forks.hurt(s)],
+      told = e.forks.hurt(s, true)
+    assert.deepEqual(seen, [told, told])
+    return told
+  })
+  assert.equal(new Set(said).size, said.length, said.join())
+})
+test('배치표 붙이는 이야기를 못 본 집에는 초5 7월에 배치표가 무엇인지 한 번 나온다', () => {
+  for (const chart of [undefined, 26]) {
+    const s = at(e.START + 4, 71)
+    s.queue = []
+    if (chart) s.flags.chart = chart
+    const said = [0, 1, 2, 3].flatMap((week) => ((s.week = week), e.otherLines(s, [], false))).filter((l) => /나눠 주던 대학 배치표/.test(l.text))
+    assert.equal(said.length, chart ? 0 : 1)
+  }
+})
 test('큰일: 할머니 검사 결과가 다른 일이나 결말에 밀리지 않는다', () => {
   const s = at(101, 1462)
   s.queue = []
@@ -6839,6 +6882,60 @@ test('이어짐: 큰일에서 끝내 틀어진 아이가 다음 큰일에 처음
       older = { ...s, flags: {} }
     assert(shown(old, 'talk').every(Boolean) && shown(older, 'talk').every(Boolean))
   }
+})
+test('이어짐: 큰일을 다섯 번 겪어도 앞에 나온 아이 이름이 처음 보는 아이한테 다시 붙지 않고, 하던 집의 이름은 그대로다', () => {
+  for (let seed = 0; seed < 60; seed++) {
+    const s = e.makeFamily({ girl: seed % 2 }, 4000 + seed),
+      old = { ...copy(s), flags: { ...s.flags, names: 3 } },
+      seen = [],
+      kept = ['예나', '지유', '수아', '민서', '가은', '유진', '서영', '다은', '혜원', '지호', '현준', '승민', '태윤', '재민', '윤호', '성빈', '건우', '정후']
+    s.affairs = {}
+    old.affairs = {}
+    for (const [i, id] of ['copy', 'talk', 'lost', 'newkid', 'insult'].entries())
+      for (const z of [s, old]) {
+        z.turn = 30 + i * 10
+        z.seen[e.affairs[id].open] = z.turn
+        z.lastAffair = id
+        const pair = [e.castName(z, 0), e.castName(z, 1)]
+        if (z === old) assert(pair.every((n) => kept.includes(n)), id + ' ' + pair)
+        else {
+          assert(!pair.some((n) => seen.includes(n) || n[0] === s.name[0]), id + ' ' + pair)
+          seen.push(...pair)
+        }
+        z.affairs[id] = 'good'
+      }
+  }
+})
+test('이어짐: 단짝과 서먹한 채로 배정된 날에는 둘이 소리를 지르지 않고, 그날 말을 튼다', () => {
+  const page = (put) => {
+    const s = Object.assign(at(46, 7), put)
+    s.week = 3
+    return e.openStory(s, { kind: 'story', id: 'a-assign', week: 3 })
+  }
+  for (let seed = 1; seed < 12; seed++) {
+    const sore = page({ seed, affairs: { leak: 'bad' }, palSore: 46 * 4 + 9 }),
+      still = page({ seed, affair: { id: 'leak', heat: 50, peak: 60, from: 170, last: 180, step: 1, count: 1, got: [], turns: [] } })
+    assert.match(sore.text, /서먹하던 둘인데/)
+    assert.match(still.text, /요즘 둘이 서먹해서/)
+    for (const x of [sore, still]) assert(!/소리를 지르/.test(x.text) && !flaws(x.text).length, x.text)
+  }
+})
+test('부탁: 고3 담임은 수능 전에 1월까지 남은 달을 세지 않고, 수능이 끝나면 재우라고 전화하지 않는다', () => {
+  const { askTalk } = globalThis
+  for (const [key, line] of [['tired', 55], ['rest', 0], ['subject', 0]])
+    for (const kind of ['tight', 'late'])
+      for (let seed = 1; seed < 20; seed++) {
+        const s = at(115, seed),
+          row = { who: 'teacher', key, lv: 2, need: 8, per: 2, sub: 0, line: line || undefined },
+          tell = () => askTalk.near(s, row, { kind, got: 5, more: 3, left: 4, by: 1, can: 4 })
+        s.flags.askNear = {}
+        const text = tell().text
+        assert(/수능 볼 때까지/.test(text) && !/네 달/.test(text) && !flaws(text).length, text)
+        assert.equal(/밤새우게/.test(text), key === 'tired' && kind === 'tight', text)
+        s.flags.askNear = {}
+        s.sat = { type: '수능' }
+        assert.equal(tell(), null)
+      }
 })
 test('이어짐: 앞에서 고른 말과 겪은 장면이 큰일의 끝 글에 남는다', () => {
   const page = (id, kind, truth, turn, put = {}) => {
@@ -7208,7 +7305,7 @@ test('이어짐: 큰일에서 고른 말이 뒤의 글과 편지에 그대로 �
   const meme = { ...s, turn: 57, affair: { id: 'meme', form: 'clock', got: [0, 2], turns: [] } }
   assert(!/담임|선생님/.test(text('w-meme-last', meme)))
   meme.affair.turns = [{ say: pick('w-meme-new', 1).say, n: -5 }]
-  assert(/선생님이 말씀하신 뒤로/.test(text('w-meme-last', meme)) && !/자기는 아니라고/.test(text('w-meme-last', meme)))
+  assert(/선생님이 한 번 더 말씀하셔서/.test(text('w-meme-last', meme)) && !/자기는 아니라고/.test(text('w-meme-last', meme)))
   // 바로 앞의 전날 밤에 재운 집
   assert(!/일찍 재웠는데/.test(text('d-cleanup')) && /일찍 재웠는데/.test(text('d-cleanup', { ...s, eve: { turn: s.turn, pick: 'sleep' } })))
   // 같은 대학을 쓰기로 한 단짝과 화해한 집이 그 대학을 안 썼으면 그 말을 하고, 단짝이 어떻게 됐는지도 적는다.
@@ -7383,10 +7480,13 @@ test('꼭 오는 날: 앞의 아이 때 본 사람에게는 첫머리가 다르�
   }
 })
 test('집마다 다른 첫 장면: 꼴이 고르게 갈리고, 고른 뒤에는 안 바뀌고, 앞 집에서 본 꼴은 뒤로 가고, 옛 저장은 처음 꼴이다', () => {
-  const ids = ['a-chart', 'a-assign', 'p-name', 'e-eve', 'a-bus', 'c-first-day', 'a-phone', 'd-gosam', 'c-grade3', 'a-red', 'c-justkids']
+  const ids = ['a-chart', 'a-assign', 'p-name', 'e-eve', 'a-bus', 'c-first-day', 'a-phone', 'd-gosam', 'c-grade3', 'a-red', 'c-justkids', 'a-basic', 'a-cat', 'a-album', 'i-sample', 'h-hand', 'u-errand', 'v-first', 'w-trip-wave'],
+    // 꼴이 둘뿐인 이야기
+    pair = ['a-album', 'u-errand', 'v-first', 'w-trip-wave']
   for (const id of ids) {
     const raw = e.storyOf(id),
-      seen = [0, 0, 0],
+      all = pair.includes(id) ? [0, 1] : [0, 1, 2],
+      seen = all.map(() => 0),
       item = { kind: 'story', id, week: 0 },
       home = (seed, met) => {
         const s = at(e.turnOf([raw.at || raw.from || '중1-3'].flat()[0]), seed)
@@ -7396,8 +7496,8 @@ test('집마다 다른 첫 장면: 꼴이 고르게 갈리고, 고른 뒤에는 
         s.flags.met = met
         return s
       },
-      face = (s) => [0, 1, 2].find((n) => e.faceStory(raw, n).title === e.faceTale(s, raw).title)
-    assert.equal(raw.faces.length, 2, id)
+      face = (s) => all.find((n) => e.faceStory(raw, n).title === e.faceTale(s, raw).title)
+    assert.equal(raw.faces.length, all.length - 1, id)
     for (let i = 0; i < 90; i++) seen[face(home(700 + i * 31, []))]++
     assert(Math.min(...seen) >= 15, id + ' ' + seen)
     const s = home(731, []),
@@ -7408,8 +7508,8 @@ test('집마다 다른 첫 장면: 꼴이 고르게 갈리고, 고른 뒤에는 
     s.seed += 5
     assert.equal(e.openStory(s, item).title, title, id)
     // 두 꼴을 본 사람에게는 남은 꼴이 온다.
-    for (const left of [0, 1, 2]) {
-      const met = [id, ...[0, 1, 2].filter((k) => k !== left).map((k) => e.faceMark(id, k))]
+    for (const left of all) {
+      const met = [id, ...all.filter((k) => k !== left).map((k) => e.faceMark(id, k))]
       for (let i = 0; i < 4; i++) assert.equal(face(home(700 + i * 31, met)), left, id)
     }
     const old = home(731, [])
@@ -7575,15 +7675,15 @@ test('돌아보는 한 문장: 나빠진 것과 좋아진 것을 이어 말하�
           if (part.length) assert(/다\.$/.test(text), text)
         }
         if (r.head.length) heads.add(e.tally.plain(r.head))
-        e.tally.keep(s)
       }
       item ? e.autoItem(s, item, policy) : e.weekTick(s)
     }
     assert(s.tally.lines.length >= 6, `해마다 한 줄이 ${s.tally.lines.length}개`)
     for (const id of [3, -1]) {
       const r = e.epilogue(s, id)
-      assert.equal(r.yearLines.length, s.tally.lines.length)
-      assert(r.sum === '' || /^(대학|한 해|취직).*(지만|고) .*다\.$/.test(r.sum), r.sum)
+      // 학년을 닫는 화면을 안 본 자동 진행에서도 해마다 한 줄이 남는다.
+      assert(r.yearLines.length >= 7, `결말에 ${r.yearLines.length}줄`)
+      assert( /^(대학|한 해|취직).*(지만|고) .*다\.$/.test(r.sum), r.sum)
     }
   }
   assert(heads.size >= 30, `서로 다른 문장이 ${heads.size}개`)

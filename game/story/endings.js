@@ -634,7 +634,7 @@ const {
       '기다리기',
       '하고 싶은 말을 {번}번 참았다.',
       '내가 기다려 준 건 {아이}이/가 제일 잘 안다.',
-      '기다린다고 말을 안 했더니 {아이}은/는 내가 관심이 없는 줄 알았다.',
+      '나는 기다린다고 한 건데 {아이}은/는 처음 몇 해 동안 내가 화가 난 줄 알았다고 한다.',
     ],
     밀기: [
       '밀어붙이기',
@@ -1123,7 +1123,10 @@ const {
             [made, '{아이}이/가 붙은 날 저한테 전화했어요. 둘이 하도 소리를 질러서 낮잠 자던 저희 할머니가 깨셨어요.'],
             [
               made && !newBuddy(s),
-              `걔 붙고 나서 저한테 떡볶이 샀어요. ${s.short ? '얻어먹은 거' : year(s) - 1 + '년 만에'} 처음이에요. 더 비싼 거 먹을 걸 그랬어요.`,
+              // 외상 장부에 이 아이 몫의 떡꼬치가 열한 개 적혀 있던 집(a-snack-tab)에서는 처음 얻어먹는 게 아니다.
+              met('a-snack-tab') && wasThere('a-snack-tab')
+                ? '걔 붙고 나서 저한테 떡볶이 샀어요. 이번에는 외상 아니고 진짜 자기 돈으로요. 더 비싼 거 먹을 걸 그랬어요.'
+                : `걔 붙고 나서 저한테 떡볶이 샀어요. ${s.short ? '얻어먹은 거' : year(s) - 1 + '년 만에'} 처음이에요. 더 비싼 거 먹을 걸 그랬어요.`,
             ],
             [
               met('f-gram'),
@@ -1892,7 +1895,7 @@ const {
     ],
     [
       '열한 개를 셋이 다 먹었다',
-      '정전된 날 셋이 아이스크림 다 먹은 거 기억나? 녹는다고 막 먹다가 배 아팠잖아. 그런 날이 몇 번 더 있었으면 좋았을 텐데 그때 나 맨날 학원에 있었지.',
+      '정전된 날 셋이 아이스크림 다 먹은 거 기억나? 녹는다고 막 먹다가 배 아팠잖아. 그런 날이 몇 번 더 있었으면 좋았을 텐데. 그때는 저녁마다 다들 바빴잖아.',
       '정전된 날 셋이 아이스크림 다 먹었잖아. 그날이 제일 재밌었어. 불은 왜 이십 분 만에 들어온 거야.',
     ],
     [
@@ -2473,7 +2476,11 @@ const {
 
   // 냉장고 사진을 고르던 날, 아이가 속으로 고른 사진이 따로 있었는지에 따라 할 말이 달라진다.
   function photoTalk(s, sad) {
-    const photoName = (r) => nameInLetter(r, s)
+    const photoName = (r) => nameInLetter(r, s),
+      // ‘우리 부부도 하트를 보냈었네’처럼 내 말로 된 제목은 내가 써 붙인 글이라고 밝힌다.
+      // 편지, 쪽지, 상자처럼 이름으로 끝나는 제목은 그대로 사진 이름이다.
+      myWords = (r) => /(?:[^바수]다|[^촌]네|구나|까|요|[하보가참]자)[?!.…]*’$/.test(photoName(r)),
+      pinned = (r) => (myWords(r) ? `{나}이/가 ${photoName(r)}라고 써 붙인 사진` : `${photoName(r)} 사진`)
     const kept = s.keepsakes.map(photoRecord).filter((r) => r.title && r.grade < 9)
     const kinds = [
       [
@@ -2498,9 +2505,9 @@ const {
       ],
       [
         kept.filter((r) => r.wished),
-        (r) => `냉장고에 ${photoName(r)} 사진이 아직 있어. 그날은 좋았는데. 그날처럼 하면 되는데 왜 안 될까.`,
+        (r) => `냉장고에 ${pinned(r)}이 아직 있어. 그날은 좋았는데. 그날처럼 하면 되는데 왜 안 될까.`,
         (r) =>
-          `냉장고에 ${photoName(r)} 사진 있잖아. ` +
+          `냉장고에 ${pinned(r)} 있잖아. ` +
           pickOne(s, 'letter/matched', [
             '내가 속으로 고른 걸 {나}이/가 딱 골랐어. 그날 좀 놀랐어. 나를 보고 있긴 하구나 싶어서.',
             '{나}이/가 그거 고를 때 나 옆에서 물 마시고 있었거든. 그거 골랐으면 좋겠다고 생각했는데 진짜 그걸 집어서 좀 놀랐어.',
@@ -2512,7 +2519,7 @@ const {
         (r) =>
           `${grades[r.grade]} 때 {나}이/가 “${r.said}”라고 했던 거, 나 아직 기억해. 요즘은 {나}이/가 그런 말도 잘 안 해.`,
         (r) =>
-          `냉장고에 ${photoName(r)} 사진 있잖아. 그날 {나}이/가 “${r.said}”라고 했던 거 기억나? ` +
+          `냉장고에 ${pinned(r)} 있잖아. 그날 {나}이/가 “${r.said}”라고 했던 거 기억나? ` +
           pickOne(s, 'letter/said', [
             '{나}은/는 벌써 잊어버렸지? 나는 가끔 생각나.',
             '그날 집에 와서 {친구}한테도 말했어. 우리 {나}이/가 그랬다고.',
@@ -2523,14 +2530,14 @@ const {
       [
         kept.filter((r) => !r.left && !r.wished && !dull(r)),
         (r) =>
-          `냉장고에 ${photoName(r)} 사진이 아직 있어. 물 마실 때마다 봐. 그날 얘기를 하고 싶은데 물만 마시고 들어와.`,
+          `냉장고에 ${pinned(r)}이 아직 있어. 물 마실 때마다 봐. 그날 얘기를 하고 싶은데 물만 마시고 들어와.`,
         (r, camp) =>
           pickOne(s, 'letter/copy', [
-            `냉장고에 ${photoName(r)} 사진 아직 있어? ` +
+            `냉장고에 ${pinned(r)} 아직 있어? ` +
               (camp
                 ? '관물대 안쪽에 하나 붙이려고. 한 장만 더 뽑아서 보내 줘.'
                 : '나 자취방 냉장고에도 붙이려고. 한 장만 더 뽑아 줘.'),
-            `${grades[r.grade]} 때 냉장고에 붙인 ${photoName(r)} 사진 있잖아. ` +
+            `${grades[r.grade]} 때 냉장고에 ${myWords(r) ? '' : '붙인 '}${pinned(r)} 있잖아. ` +
               '찍을 때는 귀찮다고 했는데 지금 보니까 찍어 두길 잘했어. 휴대폰에도 찍어 왔어.',
             `냉장고에 ${photoName(r)} 하고 써서 붙여 둔 사진은 떼지 말고 그냥 둬. 나 그거 보려고 물 마시러 나간 적도 있어.`,
           ]),
@@ -3401,6 +3408,8 @@ const {
     const s = lastYear.own(run)
     const runId = [s.seed, s.turn, s.family.mom, s.family.girl, s.family.diff, s.edition || ''].join('-')
     homeLater.recall(runId)
+    // 마지막 학년은 닫는 화면이 따로 없다. 졸업하는 날의 값으로 그해의 한 줄을 남긴다.
+    tally.keep(s)
     const c = schoolOf(s, id),
       metrics = endingMetrics(s),
       tie = relationshipEnding(s, metrics, id)
@@ -3586,7 +3595,7 @@ const {
       signature: day,
       trait: tell(s, trait),
       // 여덟 해를 한 문장으로. 해마다 남긴 줄은 ‘해마다 한 줄’에서 펴 본다(tally.js)
-      sum: tally.life(s, { made: !!c, hired: on(s, 'hired'), again: !!s.repeatMode }),
+      sum: tally.life(s, { made: !!c, hired: on(s, 'hired'), again: !!s.repeatMode, chose: !c && (!!s.offers?.length || !applied(s)) }),
       yearLines: s.tally?.lines || [],
       echo: tell(s, habit),
       // 첫사랑이 어떻게 됐는지 한 줄(hearts.js)

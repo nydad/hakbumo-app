@@ -270,6 +270,8 @@ function schoolRank(s, score, sway = 0, sub = 0) {
 const nightWork = (s, k) => sum((s.marksLog || []).filter((r) => s.turn - r.turn < 6).map((r) => r.rows[k]?.plus || 0)) / 2
 // 시험지에 더 나온 힘의 점수도 성적표에 절반은 남는다. 시험은 올랐는데 등급이 그대로면 힘이 헛일로 보인다(gifts.js).
 const giftWork = (s, k) => (typeof gifts === 'undefined' || k > 4 ? 0 : gifts.exam(s, k) / 2)
+// 성적표의 성취도. 예체능은 따로 센다.
+const scoreLetter = (score) => (score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E')
 function recordTerm(s) {
   if (s.academic.some((r) => r.turn === s.turn)) return s.academic.at(-1)
   const first = s.academic.length === 0,
@@ -322,15 +324,7 @@ function recordTerm(s) {
           : score >= 60
             ? 'B'
             : 'C'
-        : score >= 90
-          ? 'A'
-          : score >= 80
-            ? 'B'
-            : score >= 70
-              ? 'C'
-              : score >= 60
-                ? 'D'
-                : 'E'
+        : scoreLetter(score)
     return {
       name: selected ? course.name : list[k],
       score,
@@ -353,6 +347,8 @@ function recordTerm(s) {
   }
   s.academic.push(r)
   s.marks.push(r.score)
+  // 고등학교의 위기로 깎일 과목이 있으면 성적표를 보여 주기 전에 깎는다.
+  crux.settleDrop(s)
   s.credits += r.credits
   if (s.academic.length === 6) s.transcript = completedSchool(s)
   s.flags.schoolMiss = 0

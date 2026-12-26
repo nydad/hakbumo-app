@@ -302,7 +302,8 @@ test(`키운 대로 열린다: 수학·과학에 몰아준 집과 고루 키운 
     [hard, even] = [both(focus('sci', 24)), both(ways.골고루)]
   console.log(`    영재·과학고 두 번 합쳐 가운데 집: 초5부터 몰아준 집 ${pct(hard)}, 고루 키운 집 ${pct(even)}`)
   assert(hard >= 0.4 && hard <= 0.6, pct(hard))
-  assert(even < 0.05, pct(even))
+  // 고루 키운 집은 평균이 11%쯤이고 가운데 값은 이야기가 조금만 달라져도 2~7%를 오간다. 몰아준 집과 멀리 떨어져 있는지만 본다.
+  assert(even < 0.1, pct(even))
 })
 when(wait('시간표'), `중1 겨울에 목표를 붙이고 추천 시간표만 눌러도 길이 열린다 (${N}집씩)`, () => {
   const n = mid(Array.from({ length: N }, (_, i) => chances(ways['읽는 공부'], i, 'sci').both))

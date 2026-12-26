@@ -272,7 +272,7 @@ const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
 const START = 24
-const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false
+const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, pastChoice = () => -1
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
@@ -1100,7 +1100,8 @@ if (!wanted.length && existsSync(join(root, seatOf('again.js')))) {
     // 자리가 하나면 지난번에 바로 그것을 고른 집에서 견줄 것이 없어진다.
     if (e.pick.length > 2 && new Set(p.over).size < 2) errors.push(`${w}: 보기가 셋인 이야기에는 over 를 둘 적는다`)
     checkText(w + ' say', p.say, 6, 28, late)
-    checkText(w + ' then', p.then, 60, 165, late)
+    // 집에 따라 달라지는 글은 초6 봄의 집 하나로 읽는다.
+    checkText(w + ' then', typeof p.then === 'function' ? p.then(sampleState(37, 0)) : p.then, 60, 165, late)
     checkKey(w, 'mark', p.mark, false)
     for (const k of ['place', 'who', 'face', 'tone']) checkKey(w, k, p[k])
     const fx = checkFx(w + ' fx', p.fx)

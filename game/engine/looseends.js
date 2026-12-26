@@ -56,8 +56,8 @@ const looseEnds = (() => {
       }),
     },
     laundry: {
-      // 진로 칸 얘기가 나온 달에 같은 말을 또 하지 않는다.
-      if: (s) => sent(s) && s.looseEnds?.paper !== s.turn && s.looseEnds?.track !== s.turn && s.seen?.['d-fortune'] != null && s.seen?.['d-laundry'] != null && s.turn - s.seen['d-laundry'] <= 2,
+      // 진로 칸 얘기가 나온 달에 같은 말을 또 하지 않는다. 종이에 진짜 원서 이름이 적힌 집(autumnWish)은 접수 날 대화가 따로 매듭짓는다.
+      if: (s) => sent(s) && s.flags?.autumnWish == null && s.looseEnds?.paper !== s.turn && s.looseEnds?.track !== s.turn && s.seen?.['d-fortune'] != null && s.seen?.['d-laundry'] != null && s.turn - s.seen['d-laundry'] <= 2,
       row: (s) => ({ t: washed[mainTrack(s)] || washed[0], place: 'kitchen', who: 'child', face: 'home', run: 'talk' }),
     },
     // 고3 여름에 단짝과 인사만 하는 사이로 남은 집(hx-pair-scar). 결과가 나오면 하겠다던 말을 하고 온다. 졸업식에서 다시 단짝으로 나오기 전에 나와야 한다.
@@ -65,11 +65,18 @@ const looseEnds = (() => {
       if: (s) => crux.cold(s) && (s.turn > 117 || (s.turn === 117 && s.outcomes?.length > 0)) && !s.queue.some((q) => q.kind === 'decisions'),
       row: (s) => ({
         t: '밤에 나간 {아이}이/가 {친구}과/와 둘이 들어왔다. 결과가 나오면 하겠다던 말을 놀이터에서 다 하고 왔단다. ' +
+          // 둘 다 같은 과를 썼고 우리 아이가 확실히 떨어진 집에만 적는다. 원서를 나눠 쓴 집과 예비 번호를 받은 집은 뺀다.
+          (s.cruxes.pair.how?.[4] !== 2 && s.outcomes?.some((r) => r.id === s.goal?.id && !r.win && !r.wait) ? '둘 다 떨어졌으니 비긴 거라고 했단다. ' : '') +
           // 어른끼리 원서를 정해서 {친구}이/가 번호를 지운 집
           (s.cruxes.pair.how?.[4] === 2 ? '{친구}이/가 현관에서 “저 번호 다시 저장했어요” 했다.' : '{친구}이/가 현관에서 “저 라면 먹고 가도 돼요?” 했다.') +
           ' 둘 다 코가 빨갰다.',
         place: 'door', who: 'friend', face: 'home', run: 'talk', light: 'night',
       }),
+    },
+    // 고2 때 7등 쪽지를 받고 내년에도 나가기로 한 집(v-contest-end). 봄에 있던 대회 날이 고3에 어떻게 지나갔는지 적는다.
+    contest: {
+      if: (s) => year(s) === 9 && month(s) >= 4 && month(s) <= 6 && s.count?.['after/v-contest-end0'] != null,
+      row: () => ({ t: '달력에 연필로 적어 둔 대회 날이 지나갔다. {아이}은/는 그날 모의고사 문제지를 풀었다. 7등 쪽지는 안 떼고 그대로 뒀다.', place: 'desk', who: 'child', face: 'focus', run: 'write' }),
     },
   }
   // 진로 칸에 아이가 적었던 과. 옛 저장에는 안 적혀 있어서 지금 좋아하는 쪽으로 찾는다.

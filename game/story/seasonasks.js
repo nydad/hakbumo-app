@@ -4,7 +4,7 @@
 //   forks.plan(s, 시간표, 보기)  추천 시간표에 그 보기의 저녁을 넣는다
 //   forks.take(s, 고민, 몇 번째)  고른 자리에서 움직인 것을 돌려주고, 포기한 일이 돌아올 날을 적어 둔다
 //   forks.took(s, id)           전에 그 고민에서 몇 번째를 골랐나. 안 겪었으면 -1
-//   forks.hurt(s)               같은 부탁을 연달아 두 번 넘겼을 때 아이가 하는 말
+//   forks.hurt(s, 정했나)       같은 부탁을 연달아 두 번 넘겼을 때 아이가 하는 말
 // 고른 것은 s.forks 에 { [id]: { turn, i } } 로 적는다. 옛 저장에는 없다.
 //
 // 고민 한 줄: { id, at: 나오는 계절들, ask, if, w, les: 학원에 다니는 집만, lean, picks }
@@ -785,11 +785,11 @@ const forks = (() => {
   }
   // 같은 부탁을 연달아 두 번 넘긴 날 아이가 하는 말
   const twice = {
-    study: ['“공부하겠다고 두 번이나 말했어. 보통은 좋아하지 않아?”', '“지난번에도 공부해 보겠다고 했잖아. 내 말은 안 믿는 거지?”'],
-    balance: ['“골고루 하고 싶다고 두 번 말했어. 물어보기는 왜 물어봐?”', '“지난번에도 똑같이 말했잖아. 어차피 {나} 마음대로 할 거면서.”'],
-    like: ['“좋아하는 거 하나만 하게 해 달라고 두 번 말했어. 이제 말 안 할래.”', '“좋아하는 건 다음에 하자며. 그 다음이 도대체 언제야?”'],
-    easy: ['“쉬고 싶다고 두 번 말했어. 나 진짜 힘들다고.”', '“지난번에도 힘들다고 했는데 그냥 넘어갔잖아. 내 말 듣고는 있어?”'],
-    save: ['“학원 줄여도 된다고 두 번 말했잖아. 나도 생각해서 말한 거야.”', '“돈 걱정돼서 말한 건데 두 번 다 못 들은 척했잖아.”'],
+    study: ['“공부하겠다고 두 번이나 말했어. 보통은 좋아하지 않아?”', '“지난번에도 공부해 보겠다고 했잖아. 내 말은 안 믿는 거지?”', '“공부한다는데 왜 말려? 딴 집은 반대라던데.”'],
+    balance: ['“골고루 하고 싶다고 두 번 말했어. 물어보기는 왜 물어봐?”', '“지난번에도 똑같이 말했잖아. 어차피 {나} 마음대로 할 거면서.”', '“이번에는 들어줄 줄 알았는데.”'],
+    like: ['“좋아하는 거 하나만 하게 해 달라고 두 번 말했어. 이제 말 안 할래.”', '“좋아하는 건 다음에 하자며. 그 다음이 도대체 언제야?”', '“또 안 된대? 그럴 줄 알았어. 그냥 한번 물어본 거야.”', '“나 이거 하고 싶다고 저번에도 말했는데. 기억은 나?”', '“됐어. 내가 용돈 모아서 할게.”'],
+    easy: ['“쉬고 싶다고 두 번 말했어. 나 진짜 힘들다고.”', '“지난번에도 힘들다고 했는데 그냥 넘어갔잖아. 내 말 듣고는 있어?”', '“알았어. 안 쉬면 되잖아.”'],
+    save: ['“학원 줄여도 된다고 두 번 말했잖아. 나도 생각해서 말한 거야.”', '“돈 걱정돼서 말한 건데 두 번 다 못 들은 척했잖아.”', '“알았어. 돈 얘기는 이제 안 꺼낼게.”'],
   }
   for (const f of book) afterBook['only-fork-' + f.id] = f.picks.map(([, , , , , , , t, fx, place = 'living', face = 'home']) => {
     // 회사와 단톡방, 마트에 있는 줄은 아이 없이 내가 겪은 일이다.
@@ -870,6 +870,15 @@ const forks = (() => {
     ;(s.after ||= []).push({ id: 'only-fork-' + fork.id, i: pick.i, at: weekNo(s) + wait, keep: 26, from: weekNo(s), title: pick.name, ...(last ? {} : { ago: '지난' + seasons[seasonOf(s)] }) })
     return moved
   }
-  const hurt = (s) => tell(s, twice[s.wishDir][Math.floor(roll(s, 'fork/hurt') * 2)])
+  // 앞에서 덜 한 말부터 고른다. 똑같은 말을 잇달아 하지 않는다. 화면은 정하기 전에 같은 말을 미리 읽는다. 그래서 정말 정한 때(done)에만 센다.
+  const hurt = (s, done = false) => {
+    const rows = twice[s.wishDir],
+      times = (i) => s.count['hurt/' + s.wishDir + i] || 0,
+      low = Math.min(...rows.map((_, i) => times(i))),
+      left = rows.map((_, i) => i).filter((i) => times(i) === low),
+      i = left[Math.floor(roll(s, 'fork/hurt') * left.length)]
+    if (done) s.count['hurt/' + s.wishDir + i] = low + 1
+    return tell(s, rows[i])
+  }
   return { book, now, plan, moves, take, took, hurt }
 })()
