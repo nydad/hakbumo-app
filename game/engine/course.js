@@ -2444,7 +2444,7 @@ function arrangeWeek(list) {
 }
 // '+academy:1' '-academy' '-academy:2' 'rest'. 이야기의 선택이 실제 저녁을 바꾼다.
 // 글에 요일이 적힌 보기(boardDay)는 '+academy:2@0'처럼 요일이 붙어 온다(0 월 ~ 6 일). 그날 하던 일은 비우려던 요일로 옮긴다.
-function changeBoard(s, ops) {
+function changeBoard(s, ops, reserved = null) {
   const said = []
   for (const op of String(ops || '')
     .split(/\s+/)
@@ -2474,7 +2474,7 @@ function changeBoard(s, ops) {
       if (key.startsWith('live') && !(s.flags.classUntil >= s.turn)) s.flags.classUntil = s.turn + 5
       const easy = ['rest', 'self', 'online', 'hobby', 'study', 'family', 'academy', 'tutor', 'live']
       const days = [...s.board.keys()]
-        .filter((d) => !key.startsWith('live') || d > 4)
+        .filter((d) => !reserved?.has(d) && (!key.startsWith('live') || d > 4))
         .filter((d) => !slotReason(s, key, d))
         .sort((a, b) => easy.indexOf(splitSlot(s.board[a])[0]) - easy.indexOf(splitSlot(s.board[b])[0]))
       if (days.length && !slotReason(s, key, days[0])) {
