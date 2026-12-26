@@ -1089,13 +1089,28 @@ button.mini-food {
 }
 button.mini-kid {
   position: absolute;
-  width: 76px;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  /* 한 아이의 자리만 누른다. 작은 화면에서 앞줄의 투명한 그림이 옆 가방을 가리지 않게 한다. */
+  box-sizing: border-box;
+  width: min(23%, 99px);
   min-height: 0;
-  padding: 6px 4px;
+  padding: 6px min(1%, 5px);
   border: 0;
   background: none;
   box-shadow: none;
   touch-action: none;
+}
+button.mini-kid.front {
+  top: 70%;
+  width: min(25%, 114px);
+}
+button.mini-kid:active:enabled {
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+}
+button.mini-kid > * {
+  pointer-events: none;
 }
 button.mini-kid:hover:enabled {
   background: none;
@@ -1107,6 +1122,7 @@ button.mini-kid[hidden] {
   animation: mini-bob 0.46s steps(2) infinite;
 }
 .mini-kid.found {
+  opacity: 1;
   filter: drop-shadow(0 0 0 #ffce72) drop-shadow(0 0 7px #ffce72);
 }
 .mini-kid.found .mini-dot {

@@ -3193,7 +3193,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       .filter(({ day, key, was }) => key !== was && !nightAt(day))
     v.free = false
     // 자동 플레이는 아이가 바라는 대로 바꿔 가며 시킨다. 내가 고른 집은 다음 계절에도 그 취미를 잇는다.
-    const hobby = choice.once || passed() || (autoOn() && !v.hobby) ? 0 : hobbyIn(choice.board)
+    const hobby = choice.once || passed() || (moments.delegated() && !v.hobby) ? 0 : hobbyIn(choice.board)
     const hid = onceCards().map((c) => c.only.key).filter((k) => !v.item.saw?.includes(k))
     const r = setSeason(s, { ...choice, mine, hobby, hid })
     // 보기에 적힌 만큼은 계절을 정한 뒤에 움직인다. 그래야 세 달 뒤 결과에 이번 계절의 일로 잡힌다.

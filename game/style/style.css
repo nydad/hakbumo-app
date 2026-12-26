@@ -729,6 +729,8 @@ th {
 }
 .photo {
   display: block;
+  /* :has()를 모르는 브라우저에서도 인물의 기준은 사진 테두리다. */
+  position: relative;
   border: 4px solid #fff9ec;
   box-shadow: 0 1px 4px #643c4a5c;
   width: 100%;

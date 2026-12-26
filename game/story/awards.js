@@ -93,9 +93,31 @@ const { awardsOf, awardPaper, awardShelf, pastGifts } = (() => {
     ['raise', '용돈 인상', () => 0.5, (z) => `위 사람은 ${z.s.short ? '고3인 동안' : z.years + '년 동안'} 제 용돈을 ${z.s.short ? '한 번 올려 줬습니다. 두 번째도' : '세 번 올려 줬습니다. 네 번째도'} 기다리고 있겠습니다.`],
     ['search', '리모컨 찾기상', () => 0.45, () => '위 사람은 엉덩이 밑에 리모컨을 깔고 앉아서 저한테 온 집 안을 뒤지게 했습니다. 한두 번이 아닙니다. 그래도 같이 찾아 줘서 고맙습니다.'],
   ]
+  function gateAward(z) {
+    const day = z.s.flags.examDay
+    const opening = '위 사람은 수능 날 아침에 교문까지 같이 와 줬습니다. '
+    if (!day.said) return opening + '시험장에 들어가는 건 저 혼자였지만, 거기까지 혼자 걸어가지 않아서 좋았습니다.'
+    const again = day.turn === 128
+    switch (day.word) {
+      case 'wave':
+        return opening + '딱 한 번만 돌아봤는데 아직 손을 흔들고 있었습니다. 한 번 더 보면 울 것 같아서 그냥 들어갔습니다.'
+      case 'hand':
+        return opening + '저보다 손이 더 차가웠습니다. 그 손을 잡고 있으니까 제가 덜 떨렸습니다.'
+      case 'check':
+        return opening + '수험표 잘 챙겼냐고 또 물어봤습니다. 아까도 물어봤다고 했지만, 저도 돌아서서 주머니를 한 번 더 만져 봤습니다.'
+      case 'usual':
+        return opening + (again ? '작년 생각은 하지 말라고 해서 기어이 작년 생각이 났습니다. 덕분에 웃으면서 들어갔습니다.' : '평소처럼 하라고 했습니다. 평소가 어땠는지 생각하다가 웃음이 났습니다.')
+      case 'promise':
+        if (day.end === 'listen') return opening + '제 얘기부터 듣겠다고 한 약속을 지켰습니다. 붕어빵을 먹는 동안 저는 1교시부터 다시 시험을 봤습니다.'
+        if (day.end === 'ask') return opening + '제 얘기부터 듣겠다고 해 놓고 수학부터 물어봤습니다. 그래서 이 상은 아침에 받은 걸로 칩니다.'
+        return opening + '제 얘기부터 듣겠다고 했습니다. 저는 일단 붕어빵부터 부탁했습니다.'
+      default:
+        return opening + '제가 먼저 성큼성큼 들어가 버려서 그날 못 한 인사를 이제 합니다. 같이 와 줘서 고맙습니다.'
+    }
+  }
   // 고3 한 해만 한 집에만 주는 상. 그해에 실제로 한 일이 있을 때만 받는다.
   const lastOnes = [
-    ['gate', '교문 앞 상', (z) => (z.s.flags?.examDay ? 2.4 : 0), () => '위 사람은 수능 날 아침에 교문까지 같이 와 줬습니다. 제가 들어간 다음에도 바로 안 가고 서 있었습니다. 돌아보면 울 것 같아서 못 돌아봤습니다.'],
+    ['gate', '교문 앞 상', (z) => (z.s.flags?.examDay ? 2.4 : 0), gateAward],
     ['forms', '원서비 대상', (z) => (z.s.outcomes?.length || z.s.lastOutcomes?.length ? 1.7 : 0), () => '위 사람은 원서를 낼 때 저보다 더 떨었습니다. 접수됐다는 화면을 사진으로도 찍어 뒀습니다. 붙은 데도 떨어진 데도 같이 봐 줘서 고맙습니다.'],
   ]
   // 앞의 아이한테 받은 상장은 뒤로 미룬다. 선반은 졸업하는 날 늘어나므로, 이 집을 시작할 때 적어 둔 것(flags.met)을 본다.

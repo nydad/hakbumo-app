@@ -165,7 +165,11 @@ const storiesHo = (() => {
         ...p,
         // 실제로 고른 보기만 고등학교 때 다시 떠올린다. 그 뒤의 한 줄이 다른 일에 밀려도 선택은 남는다.
         leave(s) {
-          if (s.flags.first) s.flags.first.spring ??= [id, i]
+          const first = s.flags.first
+          if (!first || first.spring) return
+          first.spring = [id, i]
+          // 맡겼어도 아이에게는 있었던 일이다. 고등학교에서 기억하되 졸업 때 내가 고른 말로 보여 주지 않는다.
+          if (moments.delegated()) first.springAuto = true
         },
       })),
     })

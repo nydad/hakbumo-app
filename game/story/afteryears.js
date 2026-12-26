@@ -130,6 +130,43 @@ const afterYears = (() => {
     const d = s.flags?.examDay
     return d?.turn === 128 && d.previous?.turn === 116 && playedDay(s, d) && playedDay(s, d.previous) ? d.previous : null
   }
+  // 아침에 골라 준 도시락 가방. 두 해에 걸쳐 직접 찾았으면 아이가 그 차이까지 기억한다.
+  const bags = ['초록 체크', '파란 줄무늬', '노란 하트']
+  function reunion(s) {
+    const day = s.flags?.examDay
+    if (!playedDay(s, day)) return ''
+    const checked = (r) => Number.isInteger(r?.bag) && bags[r.bag] && ['first', 'other', 'tug'].includes(r.met) ? r : null
+    const now = checked(day.reunion)
+    if (!now) return ''
+    const prev = checked(firstExam(s)?.reunion),
+      bag = bags[now.bag] + ' 가방'
+    if (!prev) {
+      if (now.met === 'tug') return `“${bag} 들고 바로 뒤에 서 있었는데. 나도 한참 같이 찾았어, 나를.”`
+      if (now.met === 'other') return `“다른 애한테 인사하는 거 보고 나도 모르게 ${bag}을 머리 위로 번쩍 들었잖아.”`
+      return `“걸음걸이 보고 알았다며. 근데 왜 내 얼굴보다 ${bag}부터 봤어?”`
+    }
+    const watched = prev.bag === now.bag
+      ? `두 번 다 ${bag}이었잖아.`
+      : `처음엔 ${bags[prev.bag]}, 두 번째는 ${bags[now.bag]}. 아직도 기억나.`
+    const said = {
+      first: {
+        first: '이번에도 한눈에 알아보길래 괜히 좀 뭉클하더라.',
+        other: '첫해엔 나부터 찾더니 두 번째는 모르는 애한테 손을 흔들더라?',
+        tug: '첫해엔 한눈에 알아보더니 이번엔 등 뒤에 있어도 모르더라.',
+      },
+      other: {
+        first: '이번에도 남의 애 부르면 모른 척하려고 했는데, 딱 나만 보더라.',
+        other: '두 번째는 아예 누구한테 먼저 인사하나 구경하다 나왔어.',
+        tug: '이번에도 남의 애한테 인사할까 봐 내가 먼저 옷을 잡아당겼어.',
+      },
+      tug: {
+        first: '또 옷자락 잡으려고 손 내밀었는데, 벌써 나를 보고 있더라.',
+        other: '첫해엔 내가 먼저 찾았고, 다음 해엔 엉뚱한 애한테 인사하느라 바쁘셨지.',
+        tug: '두 번째는 나도 웃으면서 옷자락을 잡았는데, 사실 첫해엔 울 뻔했어.',
+      },
+    }
+    return `“${watched} ${said[prev.met][now.met]}”`
+  }
   const walkHome = {
     ask: {
       ask: [
@@ -180,7 +217,7 @@ const afterYears = (() => {
   }
   function echo(s, far) {
     const pick = s.flags?.first?.spring
-    if (s.short || !Array.isArray(pick)) return gateEcho(s, far)
+    if (s.short || !Array.isArray(pick) || s.flags.first.springAuto) return gateEcho(s, far)
     const [id, i] = pick
     if (!Object.hasOwn(spring, id) || ![0, 1].includes(i)) return null
     const key = 'ho-back-' + id,
@@ -205,14 +242,16 @@ const afterYears = (() => {
     ...(s.familyScenes || []).filter((r) => subject.get(r.id) === 'health').map((r) => r.t),
   )
   function branch(s, m, home, base) {
-    const h = s.history
-    if (s.short || s.jumped != null || h.length < 24) return base
+    if (s.short || s.jumped != null || s.history.length < 24) return base
+    // 이 집에 일어난 일은 그대로 둔다. 그중 부모가 직접 쌓아 온 습관은 졸업식에서 세는 달과 맞춘다.
+    const h = s.history.filter((r) => !r.auto)
     const kept = (ok, need, span = 3) => {
       const months = h.filter(ok).map((v) => v.turn)
       return months.length >= need && years(months) >= span
     }
     // 옛 저장에는 어떤 계절이었는지는 없어도 들어준 계절 수가 있다.
-    const heard = home.heard >= 0.65 && (kept((r) => r.asked && r.agreed, 12, 4) || s.pledges >= 17)
+    const heard = home.heard >= 0.65 && (kept((r) => r.asked && r.agreed && r.chosen === r.asked, 12, 4) ||
+      (h.length === s.history.length && s.pledges >= 17))
     if (base === 'twohomes') return heard && Math.min(m.self, m.partner) >= 57 ? 'groupchat' : base
     if (['table', 'debt', 'comeback', 'myside', 'sameroof', 'trophy', 'listener', 'couple'].includes(base)) return base
     if (base === 'distance') {
@@ -225,7 +264,7 @@ const afterYears = (() => {
     }
     const at = strain(s)
     if (base === 'breath') {
-      const since = h.filter((r) => !r.auto && r.turn > at)
+      const since = h.filter((r) => r.turn > at)
       if (since.length < 9) return base
       if (since.filter((r) => r.dir === 'study').length >= since.length * 0.75 && home.heard < 0.3) return 'wednesday'
       if (since.filter(lighter).length >= Math.max(6, since.length / 2) && monthsOf(s, '쉬게', '기다리기').filter((t) => t > at).length >= 3) return 'dayoff'
@@ -251,7 +290,7 @@ const afterYears = (() => {
     // 여러 취미를 오래 했다면 가장 많은 달에 이어 온 일을 고른다.
     // 친구와 노는 저녁은 수능 뒤에도 기본으로 들어가므로, 초등학교 때부터 꼬박 네 해 분량을 둔 집에서만 본다.
     const practice = Object.entries(interests)
-      .map(([tie, n]) => [tie, h.filter((r) => !r.auto && hasHobby(r, n)).map((r) => r.turn)])
+      .map(([tie, n]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
       .filter(([tie, months]) => tie === 'extraChair'
         ? months.length >= 48 && years(months) >= 5 && months.some((t) => t < 48)
         : months.length >= 36 && years(months) >= 4)
@@ -683,5 +722,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit, replies, extraReplies, keepsake, replyDay }
+  return { spring, echo, firstExam, secondWalk, bags, reunion, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit, replies, extraReplies, keepsake, replyDay }
 })()

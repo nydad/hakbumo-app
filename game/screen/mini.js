@@ -903,9 +903,9 @@ function examView(item) {
 
   // 도시락 가방. 저녁에 까만 패딩 사이에서 이 가방으로 아이를 찾는다. 무늬는 miniKit.weaves.
   const bags = [
-    ['초록 체크', 'check', '#23806c', '#d8f3df'],
-    ['파란 줄무늬', 'line', '#3767b5', '#eaf2ff'],
-    ['노란 하트', 'heart', '#f0b52e', '#d1402c'],
+    [afterYears.bags[0], 'check', '#23806c', '#d8f3df'],
+    [afterYears.bags[1], 'line', '#3767b5', '#eaf2ff'],
+    [afterYears.bags[2], 'heart', '#f0b52e', '#d1402c'],
   ]
   const strangers = [
     ['빨간 체크', 'check', '#b8402a', '#ffe0d4'],
@@ -1064,6 +1064,7 @@ function examView(item) {
           .map((b, i) =>
             btn(bagArt(b) + '<span>' + b[0] + '</span>', () => {
               day.bag = i
+              day.packed = !moments.delegated()
               sfx('pop')
               go('gate')
             })
@@ -1163,7 +1164,7 @@ function examView(item) {
       if (day.word) return
       day.word = w.id
       // 직접 누른 보기만 결말에 남긴다. 하루를 짧게 보내면 이 칸은 없다.
-      if (!autoOn()) day.said = w.id === 'wave' ? '말없이 손을 흔든다' : wordText(w)
+      if (!moments.delegated()) day.said = w.id === 'wave' ? '말없이 손을 흔든다' : wordText(w)
       miniRun = { clock: miniClock() }
       sfx(w.trust < 0 ? 'bad' : 'heart')
       const bubble = el('word')
@@ -1528,6 +1529,8 @@ function examView(item) {
     const end = (how) => {
       day.found = how
       day.wrong = look.wrong
+      // 가방 찾기가 끝났을 때 다른 아이를 다시 부르거나 키보드 초점이 거기에 머물지 않게 한다.
+      for (const b of el('stage').querySelectorAll('.mini-kid')) b.disabled = true
       s.flags.examBonus = bonus()
       s.sat = csat(s)
       keep('evening')
@@ -1571,11 +1574,11 @@ function examView(item) {
         const b = document.createElement('button'),
           own = look.g === home && i === seat
         b.type = 'button'
-        b.className = 'mini-kid'
+        b.className = i % 2 ? 'mini-kid front' : 'mini-kid'
         b.setAttribute('aria-label', bag[0] + ' 가방을 든 아이')
         b.innerHTML = person(own ? 4 + boy : others[(i + look.g) % 3], bag)
         b.firstElementChild.style.animation = 'none'
-        b.style.cssText = 'left:' + (14 + i * 24) + '%;top:' + (i % 2 ? 70 : 60) + '%;transform:translate(-50%,-50%) scale(' + (i % 2 ? 1.5 : 1.3) + ');z-index:' + (i % 2 ? 2 : 1)
+        b.style.left = 12.5 + i * 25 + '%'
         if (look.out.includes(i)) {
           b.disabled = true
           b.style.opacity = 0.45
@@ -1782,12 +1785,17 @@ function examView(item) {
     const total = Math.round(
       trust + (word?.trust || 0) + kept() + (day.cheer === worry ? 2 : 0) + (!day.found ? 0 : day.wrong ? 1 : 2)
     )
-    const manual = day.said && !autoOn()
+    const manual = day.said && !moments.delegated()
+    // 지난 저장을 열 때 정해 주는 기본 가방과 직접 고른 가방을 구별한다.
+    const reunion = manual && day.packed && typeof day.found === 'boolean'
+      ? { bag: day.bag, met: !day.found ? 'tug' : day.wrong ? 'other' : 'first' }
+      : null
     s.flags.examDay = {
       word: day.word, place: day.place, lunch: kept(), end: how,
       ...(manual ? { turn: s.turn, said: day.said } : {}),
+      ...(reunion ? { reunion } : {}),
       ...(manual && before?.turn === 116 && before.said
-        ? { previous: { turn: before.turn, word: before.word, said: before.said, end: before.end } } : {}),
+        ? { previous: { turn: before.turn, word: before.word, said: before.said, end: before.end, ...(before.reunion ? { reunion: before.reunion } : {}) } } : {}),
     }
     award(
       {

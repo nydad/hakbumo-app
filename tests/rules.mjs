@@ -234,6 +234,23 @@ test('보통 실력은 한 해 동안 고르게 오른다. 3월이라고 갑자�
   }
   for (let y = 2; y < 10; y++) assert.equal(e.normOf({ turn: y * 12 + 6 }), e.gradeNorm[y], '9월에는 표에 적힌 그대로')
 })
+test('공부에 힘줄 때: 스트레스와 의욕 저하가 겹쳐야 진도가 버겁고 어느 한쪽만 풀려도 회복한다', () => {
+  const s = at(75)
+  const power = (dir) => e.learningPower({ ...s, dir })
+  Object.assign(s, { dir: 'study', 스트레스: 68, 열정: 38, 피로: 40 })
+  assert.equal(e.studyStrain(s), 18)
+  assert(power('study') < power('balance'))
+  assert.equal(e.studyStrain({ ...s, 스트레스: 100, 열정: 0 }), 20)
+  const was = copy(s)
+  assert(e.forecast(s, {}, 1).warns.some((line) => line.includes('진도만')))
+  assert(!e.forecast(s, { dir: 'balance' }, 1).warns.some((line) => line.includes('진도만')))
+  same(s, was, '예상만 해도 이번 주의 상태가 바뀐다')
+  s.스트레스 = 50
+  assert.equal(power('study'), power('balance'))
+  s.스트레스 = 75
+  s.열정 = 60
+  assert.equal(power('study'), power('balance'))
+})
 test('감당할 수 없이 채우면 배우는 힘이 떨어지고 몸과 마음이 먼저 상한다', () => {
   for (let seed = 0; seed < 12; seed++) {
     const full = at(75, seed),
@@ -1982,6 +1999,21 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, seen: { 'h-runaway': 90 } }, 0), 'comeback')
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
+})
+test('결말 누적: 대신 정한 계절만 오래 이어져도 내가 지켜 온 습관으로 쓰지 않는다', () => {
+  const habits = ['myturn', 'groupchat', 'coinbox', 'nightshift', 'unlisted']
+  for (const { s, tie } of familyLives()) {
+    if (!habits.includes(tie)) continue
+    assert.equal(tieOf(s, 3), tie)
+    for (const row of s.history) row.auto = true
+    const z = e.moments.mend(e.mendSave(copy(s)))
+    assert.notEqual(tieOf(z, 3), tie, tie)
+    assert.equal(e.afterYears.counted(z, tie), '', tie)
+    same(e.afterYears.scenes(z, tie), [], tie)
+    // 직접 정한 계절이 길면 중간에 한 계절쯤 맡겨도 사라지지 않는다.
+    for (const row of z.history) if (row.turn >= 27) delete row.auto
+    assert.equal(tieOf(z, 3), tie)
+  }
 })
 test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 달만 세고 계절을 맡긴 달과 한 달의 여러 칸은 뺀다', () => {
   const s = ready({})
@@ -6102,6 +6134,14 @@ test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤
     const r = e.epilogue(s, 0)
     same(r.ten.echo, e.afterYears.echo(s, trust < 40))
     same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
+    // 자동으로 넘긴 첫봄 대신 직접 골랐던 수능 날의 말을 돌려준다.
+    s.flags.first.springAuto = true
+    assert.equal(e.afterYears.echo(s, false), null)
+    s.flags.examDay = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'bag' }
+    const done = e.epilogue(e.mendSave(copy(s)), 0)
+    assert.equal(done.ten.echo.t, 116)
+    assert.equal(done.ten.echo.say, s.flags.examDay.said)
+    same(e.moments.mendEnd(copy(done)).ten.echo, done.ten.echo)
   }
 })
 test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 지켰는지와 십 년 뒤 사이에 따라 달라진다', () => {
@@ -6136,6 +6176,66 @@ test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 
   assert.match(e.afterYears.echo(e.lastYear.own(s), false).text, /작년/)
   s.flags.examDay = { word: 'wave', end: 'bag' }
   assert(!e.afterYears.echo(e.lastYear.own(s), false))
+  assert.equal(e.epilogue(s, 2).credits.gate, null)
+})
+test('수능 날 교문: 손을 흔든 아이의 상장과 아침 약속의 뒷말이 실제 선택에 맞는다', () => {
+  const s = ready({ trust: 85 }, { name: '민준' })
+  s.turn = 108
+  e.lastYear.settle(s)
+  s.turn = 119
+  const d = s.flags.examDay = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'bag' }
+  const paper = () => e.awardsOf(e.lastYear.own(copy(s))).find((a) => a.id === 'gate').text
+  assert.match(paper(), /돌아봤는데/)
+  assert(!paper().includes('못 돌아봤'))
+  d.said = '“시험 끝나면 네 얘기부터 들을게.”'
+  d.word = 'promise'
+  const all = new Set()
+  for (d.end of ['ask', 'listen', 'bag']) {
+    const t = paper()
+    assert.equal(t.includes('수학부터'), d.end === 'ask')
+    assert.equal(t.includes('약속을 지켰'), d.end === 'listen')
+    all.add(t)
+  }
+  assert.equal(all.size, 3)
+  d.said = ''
+  assert(!paper().includes('붕어빵'))
+})
+test('수능 날 교문: 직접 싼 가방과 두 번의 만남이 졸업할 때 남고, 예전 기록에는 꾸미지 않는다', () => {
+  const s = ready({ trust: 85 }, { name: '하람', turn: 131 })
+  const first = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'ask' }
+  const now = s.flags.examDay = { ...first, turn: 128, end: 'bag', previous: first }
+  const ways = ['first', 'other', 'tug']
+  const texts = new Set()
+  assert(!e.afterYears.reunion(s))
+  for (const [bag, name] of e.afterYears.bags.entries()) {
+    delete first.reunion
+    for (const met of ways) {
+      now.reunion = { bag, met }
+      const text = e.afterYears.reunion(s)
+      assert(text.includes(name) && !flaws(text).length)
+      texts.add(text)
+    }
+    for (const before of ways) for (const met of ways) {
+      now.reunion = { bag, met }
+      for (const other of [bag, (bag + 1) % 3]) {
+        first.reunion = { bag: other, met: before }
+        const text = e.afterYears.reunion(s)
+        assert.equal(text.includes('두 번 다 ' + name), bag === other)
+        assert(text.includes(name) && text.includes(e.afterYears.bags[other]) && !flaws(text).length)
+        texts.add(text)
+      }
+    }
+  }
+  assert.equal(texts.size, 9 + 54)
+  const r = e.epilogue(e.mendSave(copy(s)), 2)
+  assert.equal(r.credits.reunion, e.afterYears.reunion(s))
+  assert.equal(e.moments.mendEnd(copy(r)).credits.reunion, r.credits.reunion)
+  first.said = ''
+  assert(!e.afterYears.reunion(s).includes('처음엔'))
+  for (now.reunion of [null, { bag: -1, met: 'first' }, { bag: 0, met: 'unknown' }, { bag: '2', met: 'tug' }]) assert(!e.afterYears.reunion(s))
+  now.reunion = { bag: 0, met: 'tug' }
+  now.said = ''
+  assert(!e.afterYears.reunion(s))
 })
 test('결말의 기억: 두 번의 수능 날 귀갓길과 그동안 쌓인 사이가 자막 뒤의 장면을 가른다', () => {
   const all = new Set()

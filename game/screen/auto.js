@@ -8,6 +8,7 @@ const autoKey = 'hakbumo-auto',
   stopsAt = (mode) => mode !== 'big' && (read(stopKey, null) ?? mode !== 'all')
 const auto = {
   on: false,
+  picking: false, // 지금 누른 보기를 자동 플레이가 골랐나. ‘방향은 내가’와 ‘내가 고를게’에서는 켜 둔 채로 직접 고른다.
   mode: 'all', // all 끝까지 맡기기, big 큰일만 보기, once 한 계절만 맡기기, mine 방향은 내가
   way: 'balance',
   from: null, // 한 계절만 맡기기를 켠 달. 그 뒤의 세 달 결과에서 꺼진다
@@ -22,6 +23,16 @@ const autoAsks = (s) => roll(s, 'auto/ask/' + s.omen?.id, 0) < ({ study: 0.35, b
 // 아주 빠르게는 자동일 때만 더 줄인다. 손으로 할 때의 빠르기는 그대로다.
 const autoHurry = (by) => (auto.on && flow.speed === 3 ? by : 1)
 const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh } = (() => {
+  // 누른 순간에만 구별한다. 다음 화면을 기다리는 중에 부모가 먼저 누르면 부모의 선택이다.
+  function forParent(run) {
+    const was = auto.picking
+    auto.picking = true
+    try {
+      return run()
+    } finally {
+      auto.picking = was
+    }
+  }
   const wayOf = (key) => autoWays.find((w) => w.key === key) || autoWays[1]
   const wayPics = {
     study: 'study',
@@ -79,7 +90,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
       if (item) {
         if (isBig(item)) break
         try {
-          autoItem(s, item, way)
+          forParent(() => autoItem(s, item, way))
         } catch (error) {
           console.error(error)
         }
@@ -849,7 +860,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     }
     const was = $('pop').open
     p.after?.()
-    p.el.click()
+    forParent(() => p.el.click())
     if (!was && $('pop').open) ownPop = true
     rest = p.quiet ? 120 : 180
   }
@@ -906,7 +917,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (!item) return
     miniRun = null
     try {
-      autoItem(s, item, autoPolicy(wayNow()))
+      forParent(() => autoItem(s, item, autoPolicy(wayNow())))
     } catch (error) {
       console.error(error)
     }
@@ -928,7 +939,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (s.unread) s.unread = null
     // 집을 보다가 막히면 이사만 셈으로 끝낸다. 줄에 남은 다음 일은 건드리지 않는다.
     if (inTown()) {
-      autoItem(s, { kind: 'move' }, autoPolicy(wayNow()))
+      forParent(() => autoItem(s, { kind: 'move' }, autoPolicy(wayNow())))
       return render()
     }
     if (s.end || !at || view === 'flow') return render()
