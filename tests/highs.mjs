@@ -167,6 +167,12 @@ test('표와 함수: 8-2에 적은 이름과 모양', () => {
     for (const k of ['name', 'also', 'stage', 'fee', 'first', 'commute', 'dorm']) assert(k in row, k)
   }
   assert.equal(e.highs.jasa.name, e.jasaSchool)
+  // 초·중학교와 재수 때 highKind가 'local'이라도 일반고 수업 효과는 세지 않는다.
+  for (const turn of [24, 59, 83, 84, 108, 119, 120, 130]) {
+    for (const k of kinds)
+      for (let i = 0; i < 6; i++)
+        assert.equal(e.highPower({ turn, school: e.highs[k].name }, i), turn >= 84 && turn < 120 ? e.highs[k].power[i] : 1)
+  }
   assert.deepEqual([...e.highSkips.jasa].sort(), [...e.jasaSkips].sort(), '자사고에 안 오는 이야기가 두 곳에서 다르다')
   // 중학교 때 이야기에서 목표를 벌써 붙이는 집도 있다. 여기서는 안 붙인 집에서 시작한다.
   let s
