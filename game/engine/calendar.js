@@ -103,7 +103,7 @@ const dormMisses = (s, e) => highs[highKind(s)].dorm && (affairs[affairByOpen(e.
 const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-chicken-car', 'e-tuesday', 'f-rooftop', 'z-eun-walk'])
 // 아이가 학교에 다니는 날이어야 말이 되는 이야기. 방학이거나 학교에 못 가는 동안에는 미룬다.
 const classTales = new Set('b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
-const classMisses = (s, e) => classTales.has(e.id) && (isVacation(s) || absentNow(s))
+const classMisses = (s, e) => classTales.has(e.id) && !schoolToday(s)
 const fits = (s, e) => !classMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
 function queueKey(s, id, delay = 0, from = null) {

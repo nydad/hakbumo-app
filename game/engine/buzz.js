@@ -47,14 +47,13 @@ const buzz = (() => {
   function fits(s, t) {
     const phone = phoneOf(s),
       when = examPhase(s),
-      off = isVacation(s) || schoolOut(s),
       words = wordsOf(t),
-      field = highKind(s) === 'work' && on(s, 'hired') && s.turn >= 114
+      field = onField(s)
     if (silent(s) || !t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
     if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false
     if (t.when != null ? ![t.when].flat().includes(when) : when === 0) return false
-    if ((t.day === 'school' && (off || field || absentNow(s))) || (t.day === 'break' && !isVacation(s))) return false
+    if ((t.day === 'school' && !schoolToday(s)) || (t.day === 'break' && !isVacation(s))) return false
     if (!!t.done !== finished(s) || !!t.work !== field || (dormTerm(s) && !t.dorm)) return false
     if (on(s, 'separate') && /\{(짝|다른부모)\}/.test(words)) return false
     if (palSoreNow(s) && words.includes('{친구')) return false
