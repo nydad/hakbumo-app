@@ -292,6 +292,7 @@ const storiesFund = [
     pick: [
       {
         say: '한 달에 10만 원씩 넣는다',
+        thought: '열두 번 넣으면 120만 원',
         mark: '아끼기',
         fx: '부부+3 짜증+3',
         fund: 10,
@@ -304,6 +305,7 @@ const storiesFund = [
       },
       {
         say: '한 달에 30만 원씩 넣는다',
+        thought: '열두 번 넣으면 360만 원',
         mark: '돈',
         fx: '부부+5 짜증+6',
         fund: 30,
@@ -313,6 +315,7 @@ const storiesFund = [
       },
       {
         say: '통장만 만들고 돈은 나중에 넣는다',
+        thought: '수첩에서 나중에 바꿔요',
         mark: '기다리기',
         fx: '짜증-3 부부-3',
         fund: 0,

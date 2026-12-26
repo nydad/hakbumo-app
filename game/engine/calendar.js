@@ -1311,7 +1311,7 @@ function pickReason(s, p) {
 }
 // 일이 잘못되면 보통 결과보다 가장 크게 나빠지는 것 하나. 어차피 잃는 것을 되풀이하면 두 번 잃는 줄 안다.
 // plain 은 보통 때 바뀌는 값이다. word 는 ‘지면’, ‘떨어지면’처럼 그 일에 맞는 말이고, 없으면 ‘일이 잘못되면’이다.
-function lossOf(s, risk, plain) {
+function riskDetails(s, risk, plain) {
   const was = new Map(effectChips(s, plain).map((c) => [c.key, c])),
     now = new Map(effectChips(s, risk.fx).map((c) => [c.key, c]))
   const worse = []
@@ -1329,7 +1329,7 @@ function lossOf(s, risk, plain) {
       // 화살표 수가 보통 때와 같으면 보는 사람에게는 같은 말이다.
       if (!b.text && a && !a.good && a.level >= b.level) continue
       const also = b.text && a && !a.good ? '까지' : ''
-      worse.push([more + 0.5, size, label + ' ' + (b.text || (b.up ? '▲' : '▼').repeat(b.level)) + also])
+      worse.push([more + 0.5, size, label + ' ' + (b.text || (b.up ? '▲' : '▼').repeat(b.level)) + also, b, !!also])
     } else if (more > 1) {
       const still = label + particle(label, '은/는') + ' 그대로예요',
         less = label + particle(label, '이/가') + ' 덜 ' + (/사이$/.test(label) ? '좋아져요' : up ? '올라요' : '줄어요')
@@ -1337,8 +1337,11 @@ function lossOf(s, risk, plain) {
       worse.push([more, size, (b || a).text ? cash : b ? less : still])
     }
   }
-  if (!worse.length) return '일이 잘못될 수도 있어요'
-  return tell(s, risk.word || '일이 잘못되면') + ' ' + worse.sort((a, b) => b[0] - a[0] || b[1] - a[1])[0][2]
+  if (!worse.length) return { risk: '일이 잘못될 수도 있어요' }
+  const [, , words, chip, cap] = worse.sort((a, b) => b[0] - a[0] || b[1] - a[1])[0],
+    when = tell(s, risk.word || '일이 잘못되면')
+  // 짧은 안내와 자세히를 같은 위험에서 뽑는다. 비용은 추가 금액이 아니라 그때 나가는 총액이다.
+  return { risk: when + ' ' + words, loss: { when, chip, cap, words } }
 }
 const riskOf = (s, p) => {
   if (!p.risk) return 0
@@ -1412,7 +1415,7 @@ function openStory(s, item) {
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
       ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5) } : {}),
       why: pickReason(s, p),
-      risk: riskOf(s, p) > 0.02 && lossOf(s, p.risk, p.fx),
+      ...(riskOf(s, p) > 0.02 ? riskDetails(s, p.risk, p.fx) : { risk: false }),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
       slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} 탈이 나요` : '',
       // 승부수. 통했을 때와 안 통했을 때를 나란히 보여 준다.
@@ -2201,7 +2204,7 @@ function nudgeList(s) {
       hint: tell(s, n.hint),
       chips: effectChips(s, n.fx),
       why: pickReason(s, n),
-      risk: riskOf(s, n) > 0.02 && lossOf(s, n.risk, n.fx),
+      risk: riskOf(s, n) > 0.02 && riskDetails(s, n.risk, n.fx).risk,
       like: (childCares(s, n, n) && s.known[n.mark]) || 0,
       vow: vows.mark(s, n, n),
     }))

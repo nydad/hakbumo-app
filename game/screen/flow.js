@@ -1291,7 +1291,7 @@ const moveTalk = {
   부부: ['우리 부부가 # 가까워져요', '우리 부부가 # 서먹해져요', '우리 부부가 # 가까워졌어요', '우리 부부가 # 서먹해졌어요'],
   스트레스: ['{아이} 스트레스가 # 쌓여요', '{아이} 스트레스가 # 풀려요', '{아이} 스트레스가 # 쌓였어요', '{아이} 스트레스가 # 풀렸어요'],
   피로: ['{아이}이/가 # 피곤해져요', '{아이} 피로가 # 풀려요', '{아이}이/가 # 피곤해졌어요', '{아이} 피로가 # 풀렸어요'],
-  예민: ['내 짜증이 # 늘어요', '내 짜증이 # 가라앉아요', '내 짜증이 # 늘었어요', '내 짜증이 # 가라앉았어요'],
+  예민: ['내가 # 예민해져요', '내 마음이 # 편해져요', '내가 # 예민해졌어요', '내 마음이 # 편해졌어요'],
   열정: ['{아이} 의욕이 # 올라요', '{아이} 의욕이 # 떨어져요', '{아이} 의욕이 # 올랐어요', '{아이} 의욕이 # 떨어졌어요'],
   성실: ['{아이}이/가 # 꾸준해져요', '{아이} 꾸준함이 # 줄어요', '{아이}이/가 # 꾸준해졌어요', '{아이} 꾸준함이 # 줄었어요'],
   집중: ['{아이} 집중력이 # 좋아져요', '{아이} 집중력이 # 떨어져요', '{아이} 집중력이 # 좋아졌어요', '{아이} 집중력이 # 떨어졌어요'],
@@ -1348,16 +1348,32 @@ const choiceThought = {
   아끼기: '여기서 아껴도 괜찮을까?',
   돈: '지금 이 돈을 쓰는 게 좋을까?',
 }
+// 보기 순서가 달라도 같은 기준으로 비교한다. 익숙해진 방식은 새로 좋아하는 방식과 구별한다.
+function setPickHints(v) {
+  const source = storyOf(v.id), raws = picksOf(s, source)
+  const alike = v.picks.every((p) => p.like === v.picks[0].like && p.stale === v.picks[0].stale)
+  for (const p of v.picks) {
+    if (alike) p.like = 0
+    p.ask = notYet(source, raws[p.i])
+    p.sure = p.ask || p.like || p.stale || p.dare || !childThere(s, source, raws[p.i]) ? 0 : surely(p.chips)
+  }
+}
 function topMarks(p) {
   if (p.why) return { html: '', hid: false }
   const marks = marksOf(p).filter((m) => !p.same?.includes(m.k)),
     top = (list) => list.toSorted((a, b) => b.w - a.w)[0],
-    get = top(marks.filter((m) => m.get)),
-    cost = top(marks.filter((m) => !m.get)),
     mine = marks.filter((m) => m.mine),
     kid = marks.find((m) => m.kid),
-    shown = (p.heavy ? (cost?.w >= 90 ? [cost, get] : [get, cost]) : [kid, top(mine.filter((m) => !m.get)) || top(mine)]).filter(Boolean),
-    draw = (brief) => shown.map((m) => (brief ? m.brief : m.full)).join(''),
+    parent = p.heavy ? marks : mine,
+    get = top(parent.filter((m) => m.get)),
+    cost = top(parent.filter((m) => !m.get))
+  // 아직 모르는 마음은 감춘다. 대신 지금 하려는 일과 내가 감당할 것을 함께 보여 준다.
+  // 월 지출과 중요한 경고, 이미 알게 된 아이 반응은 짧은 줄에서도 빼지 않는다.
+  const thought = p.thought && !p.ask && !p.hidden ? { full: '<span class="fl-tag dim">' + p.thought + '</span>' } : null
+  const gain = thought && (!get || get.w < 75) ? thought : get
+  const shown = (kid ? [kid, cost || get]
+    : cost?.w >= 90 ? [cost, gain] : [gain, cost]).filter(Boolean)
+  const draw = (brief) => shown.map((m) => (brief ? m.brief || m.full : m.full)).join(''),
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
     fits = (v) => markWide(v) + 10 <= room,
     html = fits(draw()) ? draw() : draw(true)
@@ -1382,6 +1398,19 @@ function weighPicks(picks, heavy) {
 }
 // 되돌리기 어려운 이야기. 큰일, 고비, 큰돈, 학교나 원서가 바뀌는 보기가 있을 때다.
 const hardPick = (v) => v.big || (v.crisis && !v.warm) || !!v.dig || !!v.look || v.picks.some((p) => p.high || p.safe || (p.heat && p.heatShown) || p.chips.some((c) => moneyKeys.includes(c.key) && Math.abs(c.n) >= 100))
+// 자세히를 열지 않아도, 무슨 일이 생길 때 무엇을 조심해야 하는지는 알 수 있게 한다.
+function riskNote(p) {
+  if (!p.loss) return [p.risk, p.risk]
+  const { when, chip, cap, words } = p.loss
+  if (!chip) return [p.risk, '잘못되면 ' + words]
+  if (chip.key === '현금') {
+    const won = Math.abs(chip.n).toLocaleString('ko-KR') + '만 원'
+    return [when + ' ' + won + (cap ? '까지' : ''), cap ? '최대 ' + won : won + ' 들 수 있어요']
+  }
+  const effect = moveWords(chip)
+  const brief = (when.length <= 7 ? when : '잘못되면') + ' ' + effect.replace(/ (조금|많이) /, ' ')
+  return [when + ' ' + effect, brief]
+}
 // 한 보기에 붙일 수 있는 말을 모두 모은다. mine 은 부모가 고르기 전에 아는 것, kid 는 아이가 어떻게 받아들일지다.
 function marksOf(p) {
   let mood = likeMood(p)
@@ -1411,11 +1440,15 @@ function marksOf(p) {
   if (kind && /form (good|bad)/.test(kind[0])) add(kind[0].includes('form good') ? gets : costs, 89, ...kind)
   if (p.safe) add(gets, 95, safeTag, tag('clue safe', `${shield} 도움을 청해요`))
   if (p.clue) add(gets, 82, tag('clue', `${icon('bookmark', 16)} 까닭을 알 수 있어요`))
-  if (p.risk) add(costs, 75, tag('warn', `${alarm} 탈이 날 수 있어요`))
+  if (p.risk) {
+    const [note, short] = riskNote(p)
+    add(costs, 75, tag('warn', alarm + ' ' + note), tag('warn', alarm + ' ' + short))
+  }
   const kid = { kid: true }
   // 큰일에서 아이 성격에 갈리는 보기는 커질지 잦아들지가 안 적힌다. 빈칸으로 두면 아무 일도 없는 보기처럼 보인다.
   if (p.heavy && p.unsure === 'kid') add(gets, 86, askTag(tell(s, '{아이} 성격에 달렸어요')))
   if (p.heavy) mood = null
+  else if (mood && p.stale) add(gets, 58, tag('dim', '요즘은 좀 시큰둥해요'), undefined, kid)
   else if (mood && mood !== likeFace[0]) {
     const good = mood[2] !== 'bad'
     add(good ? gets : costs, 58, tag(good ? 'good' : 'bad', `${icon(mood[0], 16)} ${tell(s, `{아이}이/가 ${good ? '좋아할' : '싫어할'} 거예요`)}`), undefined, kid)
@@ -1945,16 +1978,8 @@ function storyView(item) {
       },
     )
   // 표시를 지우기 전에 수첩부터 들춰 본다. 무엇을 골라도 똑같이 좋아하면 그 표시는 고르는 데 도움이 안 된다.
-  const hardOne = hardPick(v),
-    alike = v.picks.every((p) => p.like === v.picks[0].like)
-  if (alike) for (const p of v.picks) p.like = 0
-  const from = storyOf(v.id),
-    raws = picksOf(s, from)
-  // 아직 겪어 보지 않아서 아이가 좋아할지 모르는 보기
-  for (const p of v.picks) {
-    p.ask = notYet(from, raws[p.i])
-    p.sure = p.ask || p.like || p.dare || !childThere(s, from, raws[p.i]) ? 0 : surely(p.chips)
-  }
+  const hardOne = hardPick(v)
+  setPickHints(v)
   const notebook = hardOne && !v.only ? noteLine(v) : ''
   weighPicks(v.picks, hardOne)
   const again = readBefore(item, v.id)
@@ -2050,7 +2075,7 @@ function askLine(v) {
   const told = s.flags.askTold
   if (told ? told !== v.id : !v.picks.some((p) => p.ask) || Object.values(s.known || {}).filter(Boolean).length > 2) return ''
   s.flags.askTold = v.id
-  return `<p class="fl-unsure ask">${tell(s, '골라 보면 {아이}이/가 뭘 좋아하는지 알게 돼요. 알게 된 것은 다음부터 보기에 적혀요.')}</p>`
+  return `<p class="fl-unsure ask">${tell(s, '물음표가 붙은 건 아직 {아이} 마음을 몰라서예요. 골라 보면 다음부터 힌트가 보여요.')}</p>`
 }
 function pickStory(item, v, i) {
   // 큰일이 끝나는 이야기면 얼마나 오래 겪었는지 여기서 세어 둔다. 고르고 나면 그 일은 치워진다.
