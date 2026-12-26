@@ -3,6 +3,7 @@
 // 실제 시작 화면과 계절 보기에서 읽을 수 있는 선택을 수집한다. 나머지 진행은 자동이다.
 import assert from 'node:assert/strict'
 import { launch, serve } from './browser.mjs'
+import { sameQuestions } from './parent-questions.mjs'
 
 const fresh = Number(process.argv[2] || 32), phones = Number(process.argv[3] || 8)
 assert(Number.isInteger(fresh) && fresh >= 24 && Number.isInteger(phones) && phones >= 6 && phones <= fresh)
@@ -35,6 +36,12 @@ function play({ device, round, through }) {
   if (s.round !== round + 1) throw Error('새 집 기록 누락 ' + seed)
   const form = entryTest.taleOf(s, true), answer = form[1].picks[1]
   if (!round) firstSpring.sign(s, answer[0])
+  else {
+    // 두 번째부터는 집 소개에서 첫마디만 읽고 ‘바로 시작하기’를 누르는 경로.
+    s.flags.fronted = true
+    s.flags.frontVoice = firstSpring.key(s)
+    vows.start(s, [])
+  }
   const readings = [], visits = [], direct = [], all = [], policy = autoPolicy('balance')
   const kid = { voice: firstSpring.key(s), affinity: s.affinity, temper: s.temper, reply: answer[1] }
   const original = choose
@@ -155,6 +162,25 @@ try {
 
 // 이어지는 장면들도 같은 사건 번호로 있으면 모두 겹친 것으로 센다. 문장까지 같은지도 따로 본다.
 const pairs = first.flatMap((one, i) => first.slice(i + 1).map((two) => [one, two]))
+// 주차, 등장인물, 보상, 대사가 달라도 같은 결정을 시키면 겹친다. 앞 다섯 개는 따로 본다.
+assert.equal(sameQuestions(['s-fare', 'h-info-1'], ['z-eun-loop', 'h-gone']), 1)
+assert.equal(sameQuestions(['s-fare', 'h-info-1'], ['z-eun-loop', 's-doorcode']), 2)
+function byQuestion(label, rows) {
+  for (const count of [5, 10]) {
+    const take = (v) => topics(v).slice(0, count)
+    const hits = rows.map(([one, two]) => sameQuestions(take(one), take(two)))
+    const mean = hits.reduce((sum, n) => sum + n, 0) / hits.length
+    const most = Math.max(...hits)
+    const overlap = hits.filter((n) => n >= count / 2).length
+    const examples = rows[hits.indexOf(most)].map((v) => v.seed)
+    console.log(label, '첫', count + '가지 부모 고민', rows.length + '쌍', '평균', mean.toFixed(2), '절반 이상', overlap + '쌍', '최대', most, examples)
+    // 독립된 첫 집쌍의 절반 이상이 같은 고민을 과반수 겪던 상태로 돌아가지 않게 한다.
+    if (rows.length >= 200) assert(overlap < rows.length / 2, label + ' 평소 고르는 일의 절반 이상이 겹친다')
+  }
+}
+byQuestion('처음 키운 두 집', pairs)
+byQuestion('이어서 키운 두 집', adjacent)
+
 // 같은 사건에서 같은 답을 눌렀다는 이유로 다음 이야기까지 같아지지는 않는지 본다.
 // 절교 이야기처럼 여러 번 이어지는 일은 그 다음 아홉 소재 중 한 번만 센다.
 const nextTopics = new Map(first.map((home) => [home, new Set(topics(home).slice(1))]))
