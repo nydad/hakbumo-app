@@ -108,7 +108,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'homework', st: [0], phone: 'none', from: '{친구} 폰', at: '오후 4:25', late: false,
+      id: 'homework', st: [0], day: 'school', phone: 'none', from: '{친구} 폰', at: '오후 4:25', late: false,
       lines: ['{나} 나 {이름}', '수학책 학교에 놓고 왔어', '{친구} 책 사진 찍어서 보낼게 지우지 마'],
       back: [
         r('잘 받았어. 저녁에 같이 풀자', ['{친구}도 와도 돼?'], '신뢰+1 친구+1'),
@@ -686,8 +686,8 @@ const { buzzTalks, buzzWords } = (() => {
   ]
   const last = [
     {
-      id: 'october', st: [2], if: (s) => year(s) === 9 && !(s.buzz || []).some((r) => r.id === 'pickup' && s.turn - r.turn < 6), months: [9, 10], low: true, soon: true, quick: true, at: '밤 10:03',
-      lines: (s) => buzz.back(s, 'pickup') === 0 && s.buzz.some((r) => r.id === 'pickup' && r.follow != null)
+      id: 'october', st: [2], day: 'school', if: (s) => year(s) === 9 && !(s.buzz || []).some((r) => r.id === 'pickup' && s.turn - r.turn < 6), months: [9, 10], low: true, soon: true, quick: true, at: '밤 10:03',
+      lines: (s) => buzz.back(s, 'pickup') === 0 && s.buzz.some((r) => r.id === 'pickup' && r.follow != null && (s.flags.moved == null || s.flags.moved < r.turn))
         ? ['전에 학교 앞에서 아이스크림 사 놓고 기다렸던 거 기억나?', '오늘도 거기로 와 줄래?', '그냥 같이 가고 싶어서']
         : ['오늘 데리러 와 줘', '이유는 없고'],
       back: [
@@ -806,7 +806,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['{나} 바쁘구나', '심심해서 보낸 거야'],
     },
     {
-      id: 'manual', st: [2], done: true, low: true, at: '오후 4:18',
+      id: 'manual', st: [2], done: true, months: [11, 12], low: true, at: '오후 4:18',
       lines: ['세탁기 어떻게 돌려', '스무 살 되기 전에 배워 두려고'],
       back: [
         r('왼쪽 버튼 누르고 가운데 돌려', ['세제는 얼마나', '넣었다', '많이'], '스스로+2'),
@@ -878,7 +878,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'festival', st: [3], months: [5, 9, 10], low: true, at: '저녁 9:55',
+      id: 'festival', st: [3], if: (s) => s.seen?.['e-enlist'] == null, months: [5, 9, 10], low: true, at: '저녁 9:55',
       lines: ['{친구} 대학교 축제래', '사진 서른 장 올라옴', '보기 싫어서 숨김 눌렀어'],
       back: [
         r('내년에 네 것도 서른 장 올려', ['쉰 장 올릴 거야'], '의욕+3'),

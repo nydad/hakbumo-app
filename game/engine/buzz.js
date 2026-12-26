@@ -32,9 +32,12 @@ const buzz = (() => {
   })()
   // 폰: 0 없다, 1 폴더폰, 2 스마트폰. 중학교 2학년부터는 어느 집이나 스마트폰이 있는 것으로 친다.
   const phoneOf = (s) => (hasSmart(s) ? 2 : on(s, 'folder') ? 1 : 0)
+  // 진로 칸을 두고 다툰 뒤 아이가 먼저 말을 걸지 않는 동안에는 새 톡도, 재촉도 오지 않는다.
+  // 이미 받은 문자는 남겨 둔다.
+  const silent = (s) => s.turn < s.cruxMute?.until
   // 문자가 올 수 있는 때인가. 폰을 맡아 두었거나, 기숙 학원과 캠프와 연수에 가 있으면 안 온다.
   const canText = (s) =>
-    !(on(s, 'nightTook') || atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn) || (year(s) === 10 && s.repeatMode === 3 && !s.sat))
+    !(silent(s) || on(s, 'nightTook') || atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn) || (year(s) === 10 && s.repeatMode === 3 && !s.sat))
   // 학년이 오를수록 자주 온다. 한 판에 서른 번쯤이다.
   const gapOf = (s) => (year(s) >= 9 ? [6, 5] : stage(s) > 1 ? [8, 6] : stage(s) ? [10, 7] : [8, 6])
   // 이만큼 답이 없으면 아이가 재촉하고, 그러고도 네 주가 지나면 그 얘기는 끝난다.
@@ -47,7 +50,7 @@ const buzz = (() => {
       off = isVacation(s) || schoolOut(s),
       words = wordsOf(t),
       field = highKind(s) === 'work' && on(s, 'hired') && s.turn >= 114
-    if (!t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
+    if (silent(s) || !t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
     if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false
     if (t.when != null ? ![t.when].flat().includes(when) : when === 0) return false
@@ -182,7 +185,7 @@ const buzz = (() => {
     const rows = s.buzz || [],
       told = (s.buzzTold ||= []),
       late = rows.slice(-2)
-    if (late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
+    if (silent(s) || late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
     const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && !told.includes('#' + i) && !(on(s, 'separate') && r.t.includes('{다른부모}'))))
     if (!row) return null
     // 문자 이름은 이미 말한 문자, #번호는 이미 한 말
