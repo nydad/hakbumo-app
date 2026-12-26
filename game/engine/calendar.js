@@ -49,6 +49,8 @@ function storyBook() {
     typeof storiesHx === 'undefined' ? [] : storiesHx,
     // ho 는 첫 봄에 그 동네와 그 형편의 집에만 나는 이야기다. 아래 issueMonth 가 homeTale 로 부른다.
     typeof storiesHo === 'undefined' ? [] : storiesHo,
+    // i 는 초5와 초6의 어느 집에나 있을 가벼운 일이다. 다른 이야기와 섞어 뽑는다.
+    typeof storiesI === 'undefined' ? [] : storiesI,
     // 같이 사는 동물(thinglist.js)
     typeof storiesPet === 'undefined' ? [] : storiesPet,
     affairStories,
@@ -137,7 +139,9 @@ const kinSeats = (s) => (s.elder ? Object.keys(s.seen).filter((id) => kinTale({ 
 // 친구 넷과 내 얘기(stories-r.js), 사진과 놀이(playdays.js)가 온 수. 이만큼 보통 이야기가 자리를 비킨다. 갈림길은 덤으로 더 멈추는 날이라 세지 않는다.
 const pathSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('r-') && !paths.roads.has(id) && !canPass(storyOf(id))).length + playDays.seats(s)
 // 소소한 하루, 첫사랑, 내 얘기가 온 만큼 비켜야 할 자리. 온 만큼 다 비키게 했더니 재미있는 옛 이야기까지 안 와서 넷에 셋만 비킨다.
-const owedSeats = (s) => Math.round((hearts.seats(s) + pathSeats(s)) * 0.75)
+// 어느 집에나 있을 가벼운 일(stories-i.js) 가운데 내가 고른 것도 온 만큼 비킨다.
+const lightSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('i-') && storyOf(id)?.mine).length
+const owedSeats = (s) => Math.round((hearts.seats(s) + pathSeats(s)) * 0.75) + lightSeats(s)
 // 이 집에서 자리를 비키는 이야기인가. 고등학교가 본편이라 중학교까지가 더 많이 비킨다.
 const gives = (s, e, full) => roll(s, 'gives/' + e.id, 0) < (full ? 0.9 : early(s) ? 0.5 : 0.3)
 const highSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('p-')).length + Object.values(s.high?.sent || {}).filter((row) => row.open != null).length
@@ -532,6 +536,8 @@ function comesTo(s, e) {
     lean = storyLean(s, e),
     by = (n) => (lean === 1 ? n : Math.min(Math.max(n, 0.92), n * lean))
   if (outbid(s, e)) return false
+  // 앞 회차를 이은 집에는 그 집에만 오는 이야기가 따로 있다. 어느 집에나 있을 가벼운 일은 절반만 와서 자리를 내준다.
+  if (s.elder && e.id.startsWith('i-') && roll(s, 'kin/' + e.id, 0) < 0.5) return false
   // odds 는 이 집에 올 확률이다. 앞에 키운 아이와 겪은 일은 그 넷에 하나만 온다.
   if (e.odds != null && (met.length || e.id !== promised) && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
   if (guides.includes(e.id) && met.includes(e.id)) return roll(s, 'comes/' + e.id, 0) < (e.odds != null ? 0.4 : 0.1)
@@ -2169,8 +2175,24 @@ function nudge(s, id) {
   }
 }
 // 해마다 10월, 남들 앞에 서는 날
-const stageDayOf = (s) =>
-  typeof stageDays === 'undefined' ? null : stageDays.find((d) => d.year === year(s)) || null
+function stageDayOf(s) {
+  const day = typeof stageDays === 'undefined' ? null : stageDays.find((d) => d.year === year(s)) || null
+  return day?.draw ? { ...day, acts: actsDrawn(s, day) } : day
+}
+// 종목이 많은 해에는 집마다 몇 가지만 내민다. 겨루는 솜씨가 서로 다르고, {친구}와 하는 것은 하나를 넘지 않는다.
+// 앞 판의 신청서에서 본 종목은 못 본 것이 다 떨어진 다음에 온다.
+function actsDrawn(s, day) {
+  const kept = s.flags?.stagePick,
+    signed = kept && Math.floor(kept.turn / 12) === day.year ? kept.key : null,
+    met = s.flags?.met || [],
+    rank = (a) => (a.key === signed ? -1 : 0) + (met.includes('stage:' + a.key) ? 1 : 0) + roll(s, 'stage/draw/' + a.key, 0)
+  const list = [...day.acts].sort((a, b) => rank(a) - rank(b)),
+    got = []
+  for (const a of list) if (got.length < day.draw && !got.some((b) => b.stat === a.stat)) got.push(a)
+  // 저녁에 해 온 취미로 설 수 있는 것이 적어도 하나는 있다.
+  if (!got.some((a) => a.hob)) got[got.length - 1] = list.find((a) => a.hob && !got.slice(0, -1).some((b) => b.stat === a.stat))
+  return got.sort((a, b) => day.acts.indexOf(a) - day.acts.indexOf(b))
+}
 function stageChance(s, act) {
   const known = skills.includes(act.stat),
     base = known ? (s[act.stat] - normOf(s)) * 1.3 + 14 : (s[act.stat] - 50) * 0.5 + 14

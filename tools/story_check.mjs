@@ -58,6 +58,7 @@ const known = {
   'stories-z2.js': 'storiesZ2',
   'stories-hx.js': 'storiesHx',
   'stories-ho.js': 'storiesHo',
+  'stories-i.js': 'storiesI',
 }
 // 흐르는 한 줄을 모아 둔 파일
 const isLines = (f) => f.startsWith('feed') || f.startsWith('after') || f === 'slides.js'

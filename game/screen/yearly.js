@@ -358,8 +358,12 @@ const {
   // paper 신청서가 온 날, sheet 순서지(셋째 줄이 우리 아이), just 바로 앞 순서, watch 보는 동안, ends 끝난 직후
   const falls = {
     2: {
-      paper:
+      // 집마다 이 가운데 하나
+      paper: [
         '{아이} 가방 맨 밑에서 젖은 종이가 나왔다. 방학 전에 받은 학예회 신청서인데 내일까지 내야 한다. 왜 이제 말하냐고 했더니 까먹었다고 한다.',
+        '{아이}이/가 저녁을 먹다 말고 학예회 신청서를 내밀었다. 셋 중에 뭘 해야 덜 창피하냐고 묻는다. 안 나가는 칸은 없냐고 뒷장까지 넘겨 봤단다.',
+        '{아이}이/가 소파에 앉아 학예회 신청서를 들고 있다. 연필로 썼다 지운 자국이 칸마다 있다. 하나만 골라 달라고 해서 들여다봤는데 다 처음 듣는 얘기다.',
+      ],
     },
     3: {
       paper:
@@ -420,7 +424,10 @@ const {
   }
   const fallOf = (day) => falls[day.year] || falls[2]
   // 큰일이 벌어진 가을에는 아이가 신청서를 내미는 모습부터 다르다.
-  const paperOf = (day) => affairTalk(s, 'stage') || tell(s, fallOf(day).paper)
+  const paperOf = (day) => {
+    const list = [fallOf(day).paper].flat()
+    return affairTalk(s, 'stage') || tell(s, list[Math.floor(roll(s, 'yr/paper', 0) * list.length)])
+  }
   // 단짝과 둘이 서는 무대는 그 사이가 틀어진 가을에 내밀지 않는다.
   function actsOf(day) {
     const alone = shunned(s) ? day.acts.filter((a) => !/\{친구\}/.test(a.name)) : day.acts
@@ -640,6 +647,8 @@ const {
       },
       grades[year(s)] + ' 9월 첫째 주',
     )
+    // 이번에 본 종목은 다음 아이의 신청서에서 뒤로 간다.
+    if (day.draw && typeof meetStory === 'function') day.acts.forEach((a) => meetStory('stage:' + a.key))
     $('caption').innerHTML = `<p>${quote(paperOf(day))}</p>${narrow() ? '' : wall()}`
     write(
       `<div class="yr-form yr-three"><h1>${tell(s, day.name)} 신청서</h1><p class="yr-rule"><b>하나만 고르세요</b></p>` +

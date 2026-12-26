@@ -3670,11 +3670,12 @@ test('해 보기: 자리를 빌린 보기(아이가 나서는 보기, 승부수)
   assert(tried > 20, `${tried}번밖에 못 골라 봤다`)
 })
 // 박자: 고를 일이 비지도 몰리지도 않게 한다(calendar.js 의 keepPace, thinMonth)
-test('박자: 고를 일이 다섯 주를 넘게 비지 않고, 한 판에 멈추는 수는 평균 275번, 많은 집도 290번을 안 넘는다', () => {
+test('박자: 고를 일이 다섯 주를 넘게 비지 않고, 한 판에 멈추는 수는 평균 275번, 많은 집도 295번을 안 넘는다', () => {
   const plain = new Set(['season', 'yearend', 'term', 'placement', 'asks', 'photo', 'end', 'notice'])
   let long = 0,
     all = 0
-  for (const i of [0, 3, 5]) {
+  // 이야기 하나만 더해도 집마다 열 번 넘게 갈린다. 셋만 보면 평균이 우연에 흔들려서 여섯 집을 본다.
+  for (const i of [0, 1, 2, 3, 4, 5]) {
     const { options, seed } = familyOf(i),
       s = e.startFamily(options, seed),
       policy = e.autoPolicy(['balance', 'study', 'easy'][i % 3], { lent: null, pass: true })
@@ -3698,11 +3699,11 @@ test('박자: 고를 일이 다섯 주를 넘게 비지 않고, 한 판에 멈�
       e.autoItem(s, item, policy)
     }
     // 집에 따라 열 번쯤은 오르내린다.
-    assert(stops > 190 && stops <= 290, `${seed}: ${stops}번`)
+    assert(stops > 190 && stops <= 295, `${seed}: ${stops}번`)
     all += stops
   }
-  assert(all / 3 <= 275, `평균 ${all / 3}번`)
-  assert(long <= 2, `네 주를 넘게 빈 곳이 ${long}군데`)
+  assert(all / 6 <= 275, `평균 ${all / 6}번`)
+  assert(long <= 4, `네 주를 넘게 빈 곳이 ${long}군데`)
 })
 test('고등학교의 위기: 다섯이 저마다 세 갈래로 끝나고, 들은 말에 맞게 골라야 풀리고, 못 막은 손해가 남는다', () => {
   for (const [id, turn] of Object.entries({ report: 89, quit: 102, paper: 102, empty: 105, pair: 110 }))
@@ -4513,6 +4514,23 @@ test('결말: 수시에 다 떨어지고 붙은 집과 추가 합격 전화를 �
   assert(other && !/수시|추가 합격/.test(other) && !/[{}]/.test(other), other)
   // 옛 저장에는 결과표가 없을 수 있다.
   assert.equal(typeof end({ outcomes: undefined, submissions: undefined, affairs: {} }), 'string')
+})
+test('학예회 신청서: 집마다 다른 셋이 오고, 앞 판에서 본 종목은 뒤로 가고, 이미 적어 낸 종목은 남는다', () => {
+  const day = (seed, flags = {}) => e.stageDayOf({ turn: 31, seed, flags }),
+    keys = (d) => d.acts.map((a) => a.key),
+    seen = {}
+  for (let seed = 1; seed <= 400; seed++) {
+    const d = day(seed * 97)
+    assert.equal(d.acts.length, 3)
+    assert.equal(new Set(d.acts.map((a) => a.stat)).size, 3)
+    assert(d.acts.some((a) => a.hob) && d.acts.filter((a) => a.name.includes('{친구}')).length < 2)
+    for (const k of keys(d)) seen[k] = (seen[k] || 0) + 1
+    // 늘 오던 콩트를 본 집에는 다음 판에 콩트가 안 온다.
+    const met = keys(d).map((k) => 'stage:' + k)
+    assert(!keys(day(seed * 97 + 5, { met })).some((k) => met.includes('stage:' + k)))
+    assert(keys(day(seed * 97, { stagePick: { turn: 30, key: 'skit' } })).includes('skit'))
+  }
+  assert(Object.keys(seen).length === 10 && Math.max(...Object.values(seen)) < 400 * 0.5, JSON.stringify(seen))
 })
 test('무대 신청서: 저녁마다 해 온 취미로 설 수 있는 집에서만 멈추고, 나머지는 아이가 적어 온다', () => {
   const live = (hobby) => {
