@@ -7597,6 +7597,7 @@ function waitView(item) {
       mate = s.offers.slice().sort((a, b) => cost(a) - cost(b))[0]
     if (item.night && !item.picked) return night(kid, item.night.mine)
     const one = s.offers.length === 1,
+      label = (id) => s.offers.some((other) => other !== id && school(other) === school(id)) ? title(id) : school(id),
       got = item.picked,
       local = (id) => offerCosts(s, colleges[id]).local,
       home = local(mate),
@@ -7617,9 +7618,9 @@ function waitView(item) {
           ? T('“붙은 데가 하나라서 좋은 점도 있네. 안 골라도 되잖아.”')
           : kid === mate
             ? T('“나 {대학} 갈래. {다른부모}도 거기가 좋대.” 셋이 같은 말을 하는 게 오랜만이다.', {
-                대학: school(kid),
+                대학: label(kid),
               })
-            : T('“나 {대학} 갈래. 붙은 날부터 정했어.”', { 대학: school(kid) }),
+            : T('“나 {대학} 갈래. 붙은 날부터 정했어.”', { 대학: label(kid) }),
       '',
       K.stay(item),
     )
@@ -7673,10 +7674,10 @@ function waitView(item) {
       id === kid ? (id === mate ? '{아이}과/와 {짝}이/가 원해요' : '{아이}이/가 원해요') : id === mate ? '{짝}이/가 원해요' : ''
     const settle = (id) =>
       ask(
-        T('{대학}으로/로 할까요?', { 대학: school(id) }),
+        T('{대학}으로/로 할까요?', { 대학: label(id) }),
         id === kid
           ? '한 곳에만 등록할 수 있어요. 다른 곳은 포기하게 돼요. 정말 입학할지는 2월 말 가족회의에서 정해요.'
-          : T('{아이}은/는 {대학}에 가고 싶어 해요. 등록하기 전에 {아이}과/와 먼저 이야기해요.', { 대학: school(kid) }),
+          : T('{아이}은/는 {대학}에 가고 싶어 해요. 등록하기 전에 {아이}과/와 먼저 이야기해요.', { 대학: label(kid) }),
         () => (id === kid ? take(id) : K.go(item, 'notice', { night: { mine: id, step: 'ask' } })),
         id === kid ? '여기로 한다' : '이야기한다',
       )
@@ -7730,8 +7731,8 @@ function waitView(item) {
                   ? least
                     ? '“{대학}이/가 돈은 제일 덜 들어. 집에서 다니니까 방값도 없고.”'
                     : '“{대학}은/는 집에서 다닐 수 있잖아. 방값은 안 들어.”'
-                  : '“{대학}이/가 {비교}보다 한 학기에 {돈} 덜 들어. 그걸 여덟 번 내는 거야.”',
-                { 대학: school(mate), 비교: school(kid), 돈: K.won(cost(kid) - cost(mate)) },
+                  : '“{대학}이/가 {비교}보다 한 학기에 {돈} 덜 들어. 졸업할 때까지 생각하면 큰돈이야.”',
+                { 대학: label(mate), 비교: label(kid), 돈: K.won(cost(kid) - cost(mate)) },
               ),
             )) +
         // 통장 얘기를 곳마다 되풀이하지 않고 위에서 한 번만 한다.
@@ -7790,15 +7791,16 @@ function waitView(item) {
   // 아이가 바란 곳과 내가 바란 곳이 다른 밤. 아이가 까닭을 말하고, 내가 한마디 하고, 아이가 받아들이거나 한 번 더 버틴다.
   function night(kid, mine) {
     const held = item.night.step === 'held',
-      a = school(mine) === school(kid) ? title(mine) : school(mine),
-      b = school(mine) === school(kid) ? title(kid) : school(kid),
+      same = school(mine) === school(kid),
+      a = same ? title(mine) : school(mine),
+      b = same ? title(kid) : school(kid),
       names = { 내대학: a, 아이대학: b },
       alone = on(s, 'separate')
     show(
       K.mood(item, { place: 'kitchenNight', who: 'child', face: held ? 'sulky' : 'uneasy', tone: 'listen' }),
       T('{이름}'),
       held
-        ? T('“{나} 말은 알겠어. 그래도 나는 {아이대학} 갈래. 내가 4년 다닐 학교잖아. 힘들어도 내가 고른 데서 힘들래.”', names)
+        ? T('“{나} 말은 알겠어. 그래도 나는 {아이대학} 갈래. 공부할 사람은 나잖아. 힘들어도 내가 고른 데서 힘들래.”', names)
         : T(kidReason(s, kid, mine)),
       '',
       K.stay(item),
@@ -7808,7 +7810,7 @@ function waitView(item) {
       const id = how === 'gave' || how === 'yielded' ? kid : mine
       s.registered = id
       applyEffects(s, fx)
-      keepNight(s, { mine, kid, final: id, how })
+      keepNight(s, { mine, kid, final: id, how, held })
       Object.assign(note(s, T('{대학}으로/로 정한 밤', { 대학: title(id) }), T(then, names), how === 'forced' ? 'shutDoor' : 'kitchenNight', true), {
         who: 'child',
         face: how === 'forced' ? 'sulky' : 'home',
@@ -7826,7 +7828,7 @@ function waitView(item) {
       forceFx = '부부+6 신뢰-12 열정-7',
       hardFx = '부부+6 신뢰-15 열정-8 스트레스+6'
     write(
-      K.head(regular ? '2월, 등록하기 전' : '12월, 등록하기 전', held ? T('{아이}이/가 한 번 더 말했다') : '서로 다른 대학을 바란 밤') +
+      K.head(regular ? '2월, 등록하기 전' : '12월, 등록하기 전', held ? T('{아이}이/가 한 번 더 말했다') : same ? '가고 싶은 학과가 달랐던 밤' : '서로 다른 대학을 바란 밤') +
         '<p class="ad-then">' +
         T('나는 {내대학}, {아이}은/는 {아이대학}을/를 바란다. 한 곳만 갈 수 있다.', names) +
         '</p>',
@@ -7849,7 +7851,7 @@ function waitView(item) {
                   '“두 번이나 말했잖아.” {아이}이/가 울면서 방문을 닫았다. {내대학} 등록 버튼은 내가 눌렀다. 새벽에 나와 보니 {아이} 방에 아직 불이 켜져 있었다.',
                 ),
               )
-          : line('“네가 다닐 학교잖아. {아이대학}으로/로 가자.”', '{아이}은/는 좋아하지만 {짝}이/가 서운해해요.', () =>
+          : line('“네가 다닐 곳이잖아. {아이대학}으로/로 가자.”', '{아이}은/는 좋아하지만 {짝}이/가 서운해해요.', () =>
               end(
                 'gave',
                 gaveFx,

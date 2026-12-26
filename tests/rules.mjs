@@ -5513,6 +5513,67 @@ test('꿈꾸던 대학: 추천을 놓치면 다시 꺼내고, 정한 대로 아�
   assert(e.applicationEcho(winter, c.id).includes('정시'))
   assert(e.applicationEcho(winter, -1).includes(c.school))
 })
+test('원하던 대학의 다른 과에 들어가면 합격한 과와 떨어진 과를 구별하고 학교를 못 갔다고 하지 않는다', () => {
+  const goal = e.colleges[12], final = e.colleges[14]
+  for (const won of [true, false]) {
+    const s = ready({}, {
+      queue: [], week: 0, goal: { id: goal.id, turn: 84 }, outcomes: [{ id: goal.id, win: won }],
+      registered: final.id, offers: won ? [goal.id, final.id] : [final.id],
+    })
+    assert.equal(e.dreamEnd(s), won ? 'won' : 'near')
+    e.collegeNights(s)
+    const item = e.current(s)
+    assert.equal(item.id, won ? 'q2-dream-won' : 'q2-dream-lost')
+    const v = e.openStory(s, item)
+    assert(v.text.includes(goal.major) && v.text.includes(final.major), v.text)
+    assert(e.choose(s, item, 0))
+    const line = e.applicationEcho(s, final.id)
+    assert(line.includes(goal.major) && !/못 간 거|안 갔잖아/.test(line), line)
+  }
+})
+test('등록한 밤과 2월의 대답이 함께 남는다. 같은 대학의 두 학과도 구분해 졸업 뒤에 열다섯 가지로 돌아본다', () => {
+  for (const [kid, mine] of [[3, 7], [12, 14]]) {
+    const lines = new Set()
+    for (const [how, held, who] of [
+      ['gave', false, 'kid'], ['yielded', true, 'kid'], ['agreed', false, 'mine'], ['forced', false, 'forced'], ['forced', true, 'forced'],
+    ]) {
+      const final = who === 'kid' ? kid : mine,
+        s = ready({}, { queue: [], week: 0, offers: [kid, mine], registered: final, admission: '정시' }, { mom: +(kid === 12) }),
+        id = 'q2-night-' + who
+      e.keepNight(s, { mine, kid, final, how, held })
+      e.collegeNights(s)
+      assert(!s.queue.length)
+      e.weekTick(s)
+      const item = e.current(s)
+      assert.equal(item?.id, id)
+      const view = e.openStory(s, item)
+      if (e.colleges[kid].school === e.colleges[mine].school) {
+        for (const at of s.offers) assert(view.text.includes(e.colleges[at].title), view.text)
+        assert(e.kidReason(s, kid, mine).includes(e.colleges[kid].major))
+      }
+      const before = e.nightEcho(s, final)
+      assert(before && !e.nightEcho(s, -1))
+      for (const p of view.picks) {
+        const z = copy(s)
+        assert(e.choose(z, item, p.i))
+        assert.equal(z.collegeNight.reply, p.say)
+        const restored = e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(z)))),
+          line = e.epilogue(restored, final).chosen
+        assert(line && line !== before && line.includes(e.tell(z, e.storyOf(id).pick[p.i].nightLine)), line)
+        assert(!/[{}]|undefined|으로\/로/.test(line), line)
+        lines.add(line)
+        // 옛 저장이나 실제로 고르지 않은 말은 등록한 밤까지만 돌아본다.
+        delete z.collegeNight.reply
+        assert.equal(e.nightEcho(z, final), before)
+        z.collegeNight.reply = '고른 적 없는 말'
+        assert.equal(e.nightEcho(z, final), before)
+        assert(!e.nightEcho({ ...restored, turn: 131 }, final))
+      }
+      assert.equal(s.collegeNight.reply, undefined)
+    }
+    assert.equal(lines.size, 15)
+  }
+})
 test('형편: 넉넉한 집은 학원을 셋 다녀도 달마다 남고, 빠듯한 집은 셋이면 모자라고 하나도 아슬아슬하다', () => {
   const net = (diff, turn, board) => {
     const s = e.makeFamily({ diff }, 5)

@@ -49,6 +49,7 @@ const moments = (() => {
     if (view.only || p.dare || !say || (typeof autoOn === 'function' && autoOn())) return
     // 직접 고른 '아이가 나서는' 보기에는 아이 몫의 뒷이야기가 있다. 부모가 그렇게 한 달로는 세지 않는다.
     if (p.gift && !afterYears.extraReplies[e.id]?.[p.gift.key]) return
+    if (p.nightLine && !p.gift && !p.again && !slipped) keepNightReply(s, e, say)
     // “이번 시험까지만 버티자” 했다가 병원에 간 날도 그 말은 남는다. 뜻대로 된 달로 세지는 않는다.
     afterYears.storeScene(s, e.id, view.title, say)
     if (p.gift || slipped || !Object.hasOwn(elsewhere, p.mark) || !childThere(s, e, p) || adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
