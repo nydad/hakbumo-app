@@ -146,7 +146,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'ticket', name: '수능 수험표', at: ['wall', 'desk'], from: ['e-ticket:*!'],
-      got: '{아이}이/가 수능 날 뒷면에 답을 적어 온 수험표다. 미용실이랑 영화관에서 할인받는 데 다 쓰고 여기 붙여 놨다.',
+      got: '{아이}이/가 수능 날 뒷면에 답을 적어 온 수험표다. 할인받을 때 써야 한다며 나한테 맡겼다.',
     },
     {
       id: 'thermos', name: '토끼 보온통', at: ['dining', 'coffee'], from: ['e-eve:2'],
@@ -155,7 +155,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'bigbike', name: '큰 자전거', at: ['glass'], from: ['w-bike-knee:1', 'g-ride:2'],
       got: { 'w-bike-knee:1': '{아이}이/가 넘어져서 무릎이 까진 뒤에 25만 원 주고 새로 사 준 자전거다. 앞뒤로 브레이크가 다 달렸다.', 'g-ride:2': '{아이}이/가 7시 버스를 자꾸 놓쳐서 산 중고 자전거다. 18만 원을 줬다.' },
-      later: { after: 7, place: 'door', who: 'child', face: 'home', run: 'walk', t: '자전거 바퀴에 바람이 없다고 {아이}이/가 아침부터 펌프를 찾았다. 셋이 베란다를 다 뒤져서 찾고 보니 펌프에도 먼지가 가득하다.' },
+      later: { after: 7, place: 'door', who: 'child', face: 'home', run: 'walk', t: '자전거 바퀴에 바람이 없다고 {아이}이/가 아침부터 펌프를 찾았다. 같이 베란다를 다 뒤져서 찾고 보니 펌프에도 먼지가 가득하다.' },
     },
     // ── 여름방학과 가을 무대, 고등학교 원서 ──
     {
@@ -172,7 +172,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'shells', name: '조개껍데기 병', at: ['sill', 'case'], from: ['trip:4'],
-      got: '여름에 셋이 간 바다에서 {아이}이/가 주워 온 조개껍데기다. 차 뒷자리에 모래도 한 줌 딸려 왔다.',
+      got: '여름에 바닷가에서 {아이}이/가 주워 온 조개껍데기다. 바지 주머니에서 모래도 한 줌 나왔다.',
       come: { place: 'house:7', who: 'family', face: 'home', run: 'rest', t: '여름에 바다에서 입은 바지를 이제야 빠는데 {아이} 주머니마다 조개껍데기가 나온다. 세탁기를 돌리기 전에 찾아서 다행이다. 빈 잼 병에 담아 창가에 뒀다.' },
       later: { after: 9, place: 'room', who: 'child', face: 'home', run: 'rest', t: '{아이}이/가 조개껍데기 병 뚜껑을 열더니 아직 바다 냄새가 난다고 했다. 맡아 보니 비린내다. 뚜껑을 꽉 닫아 놨다.' },
     },
@@ -198,7 +198,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'passletter', name: '고등학교 합격 통지서', at: ['wall', 'shelf'], from: ['high:won'],
       got: '{붙은학교}에서 온 합격 통지서다. {아이}이/가 직접 뽑아서 벽에 붙였다.',
       come: { place: 'room', who: 'child', face: 'proud', run: 'rest', emote: '반짝', t: '{붙은학교} 합격 통지서가 왔다. {아이}이/가 안 접히게 두 손으로 들고 가서 방 벽에 붙였다. 테이프를 네 귀퉁이에 두 겹씩 붙였다.' },
-      later: { after: 13, alone: true, place: 'room', who: 'meOnly', face: 'home', run: 'rest', t: '{아이} 방에 붙은 고등학교 합격 통지서 모서리가 말려 올라가서 테이프를 새로 붙였다. 붙던 날 셋이 소리 지른 게 1년도 더 됐다.' },
+      later: { after: 13, alone: true, place: 'room', who: 'meOnly', face: 'home', run: 'rest', t: '{아이} 방에 붙은 고등학교 합격 통지서 모서리가 말려 올라가서 테이프를 새로 붙였다. 붙던 날 {아이}이/가 소리 지른 게 1년도 더 됐다.' },
     },
     {
       id: 'faillet', name: '떨어진 학교의 안내문', at: ['desk', 'shelf'], from: ['high:lost'],
@@ -217,7 +217,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'tomato', name: '방울토마토 화분', at: ['pot', 'sill'],
       got: '과학 시간에 심은 방울토마토를 {아이}이/가 버스에 태워 집까지 들고 왔다. 물은 {아이}이/가 주기로 했는데 요일마다 다른 사람이 준다.',
       come: { from: '초5-6', to: '초5-9', odds: 0.6, place: 'door', who: 'child', face: 'cheer', run: 'walk', emote: '♪', t: '{아이}이/가 과학 시간에 심은 방울토마토를 들고 왔다. 버스에서 흙을 반쯤 쏟았다는데 줄기는 멀쩡하다. 유리문 앞에 두기로 했다.' },
-      later: { after: 13, place: 'house:7', who: 'family', face: 'giggle', run: 'rest', if: pair, t: '올해는 방울토마토가 열한 개 열렸다. 셋이 나눠 먹고 하나가 남아서 가위바위보를 했다. 가위바위보는 {짝}이/가 이겼다.' },
+      later: { after: 13, place: 'house:7', who: 'family', face: 'giggle', run: 'rest', if: pair, t: '올해는 방울토마토가 열 개 열렸다. 세 개씩 나눠 먹고 하나가 남아서 가위바위보를 했다. 가위바위보는 {짝}이/가 이겼다.' },
     },
     {
       id: 'bike', name: '생일에 받은 자전거', at: ['glass'],
@@ -275,7 +275,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'syrup', name: '할머니 매실청', at: ['dining', 'coffee'],
-      got: '할머니가 담가서 보내신 매실청이다. 뚜껑에 100일 뒤에 열라고 써 붙이셨는데 {아이}이/가 40일 만에 열었다.',
+      got: '할머니가 담가서 보내신 매실청이다. 뚜껑에는 100일 뒤에 열라고 적혀 있는데 {아이}이/가 달력에 표시한 날은 고작 40일 뒤였다.',
       come: { from: '중1-6', to: '중3-7', months: [6, 7], odds: 0.5, place: 'kitchen', who: 'family', face: 'home', run: 'walk', if: pair, t: '할머니가 매실청을 한 통 담가 보내셨다. 100일 있다 열라고 써 놓으셨다. {아이}이/가 달력에 동그라미를 쳤는데 날짜가 40일 뒤다.' },
       later: { after: 11, alone: true, place: 'kitchen', who: 'couple', face: 'home', run: 'talk', if: pair, t: '{짝}이/가 배 아프다고 매실청을 두 숟갈 타 마셨다. 낫는 건지는 모르겠는데 이 집에서는 다들 배만 아프면 이 통부터 찾는다.' },
     },

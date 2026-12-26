@@ -2043,8 +2043,12 @@ function choose(s, item, i, by = '') {
   const tag = r.tag || (r.place ? '' : p.tag) || (r.place || p.place ? '' : e.tag)
   if (tag) entry.tag = tell(s, tag)
   // 여름 끝에 같은 사진을 꺼낸다. 비가 쏟아져 방에만 있던 집도 맑은 바다로 돌아가던 것을 막는다.
-  if (s.holiday?.kind === 4 && s.holiday.turn === s.turn && e.id.startsWith('w-trip-'))
+  if (s.holiday?.kind === 4 && s.holiday.turn === s.turn && e.id.startsWith('w-trip-')) {
     s.holiday.tripScene = { id: e.id, place: entry.place }
+    // 몇 달 뒤에 꺼내는 조개껍데기. 비옷을 입고 바닷가까지 나간 날과 방에만 있던 날을 나눈다.
+    const trip = s.holidayHistory?.find((h) => h.kind === 4 && h.turn === s.turn - 1)
+    if (trip && e.id === 'w-trip-rain') trip.shore = i === 0
+  }
   if (e.photo) Object.assign(entry, { who: r.who || castOf(s, e), face: r.face || p.face || e.face || '' })
   if (typeof onceTold === 'function') {
     const photo = onceTold(s, e, view.title, then)
@@ -2338,11 +2342,11 @@ const vacationTypes = [
     lines: [
       [
         '“원어민 선생님이 내 이름을 못 불러서 그냥 ‘제이’가 됐어.”',
-        '“작년 선생님이 또 왔어. 나 보자마자 ‘하이, 제이’ 하더라.”',
+        '“저번에 만난 선생님이 또 왔어. 나 보자마자 ‘하이, 제이’ 하더라.”',
       ],
       [
         '“중학생은 나 하나였어. 애들이 나보고 자꾸 선생님이라고 해.”',
-        '“올해도 중학생은 나 하나야. 그래도 작년보다는 말이 좀 나와.”',
+        '“이번에도 중학생은 나 하나야. 그래도 저번보다 말이 좀 나와.”',
       ],
     ],
   },
@@ -2363,7 +2367,7 @@ const vacationTypes = [
       ],
       [
         '“자습실에 내 자리 생겼어. 방석도 갖다 놨더니 이제 좀 편해.”',
-        '“작년에 놓고 온 방석이 그대로 있더라. 그래서 또 거기 앉았어.”',
+        '“저번에 놓고 온 방석이 그대로 있더라. 그래서 또 거기 앉았어.”',
       ],
     ],
   },
@@ -2407,7 +2411,7 @@ const vacationTypes = [
     effect: '피로-9 신뢰+2 스스로+3 스트레스-6 집중-2',
     hint: '돈이 적게 들고 살이 쪄서 와요.',
     lines: [
-      ['“할머니가 밥을 네 번 줬어. 하루에.”', '“할머니가 작년보다 밥을 더 많이 줘. 내가 커서 그렇대.”'],
+      ['“할머니가 밥을 네 번 줬어. 하루에.”', '“할머니가 저번보다 밥을 더 많이 줘. 내가 커서 그렇대.”'],
       [
         '“이 더위에 이불 세 겹 덮고 잤어. 할머니가 자꾸 덮어 줘.”',
         '“할머니랑 옥상에 고추 널었어. 비 와서 다시 걷느라 힘들었어.”',
@@ -2429,7 +2433,7 @@ const vacationTypes = [
       [
         '“도서관 에어컨이 우리 집보다 세. 나 거기서 살래.”',
         '“수영장 매점 아주머니가 나를 보면 핫바부터 꺼내.”',
-        '“작년에 읽다가 만 책이 그대로 있길래 그거 마저 읽었어.”',
+        '“전에 읽다 만 책이 있길래 그거 마저 읽었어.”',
       ],
       [
         '“열람실 아저씨가 나보고 고생한대. 만화책 보고 있었는데 좀 찔렸어.”',
@@ -2520,7 +2524,7 @@ function endHoliday(s) {
     h.quiet = !!hurt || gloomy(s)
     // 앨범 사진에 그날 있던 사람을 세운다.
     Object.assign(note(s, '여름방학: ' + title, h.text, place, true), {
-      who: h.kind !== 4 ? 'child' : on(s, 'separate') ? 'me' : 'family',
+      who: h.kind !== 4 ? 'child' : h.tripScene?.id === 'w-trip-two' || on(s, 'separate') ? 'me' : 'family',
       face: h.quiet ? 'quiet' : 'giggle',
     })
   }

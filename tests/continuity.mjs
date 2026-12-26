@@ -32,3 +32,39 @@ for (const steps of [0, 1, 2, 4]) for (const i of [0, 1, 2]) {
   assert.match(text, /한국사/)
 }
 console.log('통과 · 친구 공책을 처음 본 집과 예전 일을 한 장면씩 다르게 겪은 집 12가지')
+
+// 7월에 여행을 정하고 8월에 실제로 고른 행동이 9월 물건에 남아야 한다.
+function souvenirs(s) {
+  const again = resume(s)
+  again.turn = 30
+  again.week = 0
+  again.hush = 0
+  again.queue = []
+  const next = e.homeThings.line(again)
+  return next?.thing?.id === 'shells' ? next.thing.got : ''
+}
+for (const i of [0, 1, 2]) {
+  const s = family()
+  s.holiday = { kind: 4, turn: 29, text: '여행', title: '여름 여행' }
+  s.holidayHistory = [{ kind: 4, turn: 28 }]
+  scene(s, 29, 'w-trip-rain', i, 1)
+  e.endHoliday(s)
+  assert.equal(!!souvenirs(s), i === 0, '비 오는 날 ' + i)
+  // 어느 보기를 골랐는지 알 수 없는 예전 저장
+  delete s.holidayHistory[0].shore
+  assert.equal(souvenirs(s), '')
+}
+{
+  const s = family()
+  s.holiday = { kind: 4, turn: 29, text: '여행', title: '여름 여행' }
+  s.holidayHistory = [{ kind: 4, turn: 28 }]
+  s.flags.separate = true
+  scene(s, 29, 'w-trip-two', 1, 1)
+  delete s.flags.separate
+  e.endHoliday(s)
+  assert.equal(s.album.at(-1).who, 'me', '여행을 마치고 다시 같이 살아도 사진에는 둘')
+  const got = souvenirs(s)
+  assert.match(got, /조개껍데기/)
+  assert.doesNotMatch(got, /셋이/)
+}
+console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여행의 사진과 기념품')

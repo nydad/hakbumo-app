@@ -52,7 +52,11 @@ const homeThings = (() => {
     if (!t.come.from)
       return t.from.some((f) => {
         const [what, n] = f.split(':')
-        if (what === 'trip') return (s.holidayHistory || []).some((h) => h.kind === +n && s.turn > h.turn + 1 && s.turn - h.turn < 5) // 8월 끝에 여름 사진을 찍고 나서 온다
+        if (what === 'trip') return (s.holidayHistory || []).some((h) => {
+          if (h.kind !== +n || s.turn <= h.turn + 1 || s.turn - h.turn >= 5) return false
+          // 옛 저장에 비 오는 여행의 선택이 없으면 바닷가에 나갔다고 단정하지 않는다.
+          return h.kind !== 4 || (h.shore ?? s.seen?.['w-trip-rain'] !== h.turn + 1)
+        })
         if (what === 'stage') return (s.flags.stages || []).some((r) => r.grade === n && s.turn - r.turn < 3)
         const key = what === 'high' && highRow(s, n === 'won')
         return !!key && s.turn - s.high.sent[key].open < 4
