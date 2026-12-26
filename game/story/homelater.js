@@ -168,10 +168,13 @@ const homeLater = (() => {
       walks = since != null && (s.history || []).filter((r) => r.turn > since && r.role === 'us').length >= 3
     return { first, next, walks }
   }
+  function walkTogether(s, m = endingMetrics(s), row = bills(s)) {
+    return (!row || row.walks) && m.bond >= 56 && s.부부 >= 46 && !on(s, 'separate')
+  }
   function afterBills(s, m, tie) {
     const row = bills(s)
     if (!row || afterYears.apart(tie) || tie === 'sameroof') return ''
-    if (row.walks && m.bond >= 56 && s.부부 >= 46 && !on(s, 'separate')) {
+    if (walkTogether(s, m, row)) {
       const start = [
         '체험학습비 28만 원을 내가 다 내고도 한동안 돈 얘기는 피했다.',
         '준비물값은 같이 모으면서도 생활비는 한참 따로 썼다.',
@@ -511,5 +514,5 @@ const homeLater = (() => {
     if (v != null) keep(textOf(v))
     return v
   }
-  return { why, bills, afterBills, did, recall, fresh, keep, told, choose, page, again, second, grownUp, ways, hobby, went, road, affair, kid, anotherTen, retired, working }
+  return { why, bills, walkTogether, afterBills, did, recall, fresh, keep, told, choose, page, again, second, grownUp, ways, hobby, went, road, affair, kid, anotherTen, retired, working }
 })()

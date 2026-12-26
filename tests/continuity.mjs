@@ -474,13 +474,16 @@ console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래,
     const z = resume(s)
     assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
     assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
+    assert.doesNotMatch(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     for (const row of z.history.slice(-9)) row.role = 'us'
     const together = e.homeLater.afterBills(z, m, 'couple')
     assert.match(together, /산책/)
+    assert.match(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     assert.match(together, [/28만 원/, /준비물값/, /안내문/][i])
     assert.equal(e.homeLater.afterBills(z, m, 'twohomes'), '')
     assert.equal(e.homeLater.afterBills(z, m, 'sameroof'), '')
     z.부부 = 22
+    assert.doesNotMatch(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
     assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
   }
