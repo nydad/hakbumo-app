@@ -1595,3 +1595,52 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.doesNotMatch(e.endWords.of(old, 'copy', 'bad').text, /고무줄|필통/)
   console.log('통과 · 같은 필통, 세 가지 속사정과 달라지는 네 아이, 두 결말과 버린 뒤의 물건, 꾸밈비와 마지막 말 ' + count + '건')
 }
+
+// 등산을 미룬 집에는 총무 얘기가 없고, 교통카드 충전과 아이가 써 버린 비상금은 중학교 때도 구별한다.
+{
+  const book = new Set(), bus = new Set(), msgs = new Set()
+  const clues = { bird: [/곤줄박이/, /밤 한 알/, /할아버지/], food: [/오이/, /오이/, /오이/],
+    time: [/몇 분/, /기록/, /천천히/], quiet: [/말 안/, /한마디/, /제일 말/] }
+  for (let n = 0; n < 48; n++) {
+    const s = family(454 + n, n % 2, (n >> 1) % 2)
+    s.area = 0
+    const z = resume(s)
+    const shelf = scene(z, 26, 'z-eun-hiker', 1)
+    book.add(e.mountainBus.book(z))
+    assert(shelf.result.then.includes('도서관') && !z.due.some((r) => r.id === 'z-eun-hiker2'))
+    const rise = scene(s, 26, 'z-eun-hiker', 0)
+    const clue = clues[s.flags.hikeStart]
+    assert.match(rise.text, clue[0])
+    assert.match(rise.result.then, clue[1])
+    assert(s.due.some((r) => r.id === 'z-eun-hiker2'))
+    const home = resume(s)
+    home.체력 = 88
+    home.flags.phone = !!(n % 2)
+    home.flags.folder = !(n % 2)
+    const next = scene(home, 28, 'z-eun-hiker2', n % 3)
+    assert.match(next.text, clue[2])
+    assert.equal(next.text.includes('내 휴대폰을 빌려'), !(n % 2))
+    assert.match(JSON.stringify(next.lines), /아홉 시.*만 원/)
+    for (const i of [0, 1, 2]) {
+      const x = family(354 + n)
+      x.현금 = 500
+      const ride = scene(x, 32, 's-fare', i)
+      assert.equal(x.현금, i === 1 ? 500 : 499)
+      if (i === 2) {
+        assert.match(ride.result.then, /8천 원.*천 원짜리 두 장.*떡볶이/)
+        bus.add(ride.result.then)
+      }
+      const middle = resume(x)
+      middle.log = []; middle.album = []
+      const later = scene(middle, 53, 's-buscard')
+      assert.match(later.text, [/데리러/, /걸어온/, /떡볶이/][i])
+      msgs.add(later.text)
+    }
+  }
+  assert.equal(book.size, 4)
+  assert.equal(bus.size, 3)
+  assert.equal(msgs.size, 3)
+  const old = family()
+  assert.doesNotMatch(scene(old, 28, 'z-eun-hiker2').text, /제일 말|천천히|오이|할아버지/)
+  console.log('통과 · 북한산 버스 네 아이와 산악회 공지 48집, 교통카드와 중학교 버스비 144건')
+}
