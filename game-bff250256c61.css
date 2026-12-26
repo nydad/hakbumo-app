@@ -17114,6 +17114,32 @@ dialog:has(.sn-none) {
   font-style: normal;
   color: #ffce72;
 }
+/* 지난 계절 화면에 회상 전체가 들어가지 않아도, 아이와 주고받은 한마디는 ‘자세히’에 남긴다. */
+#book .sf button.sf-past.sf-memory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 6px;
+  padding-block: 3px;
+}
+.sf-facts {
+  display: flex;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+.sf-echo {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 19px;
+  color: #fffef5;
+}
+.sf:has(> .sm-note[data-memory]:not([hidden])) .sf-echo {
+  display: none;
+}
 #book .sf .sm-note {
   margin: 0;
 }
@@ -17400,6 +17426,9 @@ dialog:has(.sn-none) {
   #book button.sf-past:has(.sf-said) {
     display: block;
     line-height: 18px;
+  }
+  #book .sf-past.sf-memory .sf-facts:has(.sf-said) {
+    display: block;
   }
   #book .sf-said {
     display: inline;
