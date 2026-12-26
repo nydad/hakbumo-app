@@ -729,17 +729,21 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
   }
   function apply(s, asked) {
     const way = wayNow(s, asked, 'apply'),
-      wish = childCard(s, false)?.id ?? null,
+      talk = currentApplicationTalk(s, false),
+      refused = talk?.turnedDown ? talk.id : null,
+      wish = refused != null ? null : childCard(s, false)?.id ?? null,
       list = [],
       floor = winterFloor(s),
       // 정시로 갈 수 있는 곳보다 낮은 데는 안 쓴다. 돈부터 보는 집과 마음 편한 게 먼저인 집은 그래도 쓴다.
       all = colleges
-        .filter((c) => c.id === wish || (suits(s, c) && (way === 'easy' || way === 'save' || !wasteful(s, c, floor))))
+        .filter((c) => c.id !== refused && (c.id === wish || (suits(s, c) && (way === 'easy' || way === 'save' || !wasteful(s, c, floor)))))
         .map((c) => ({ c, ...fitAt(s, c) })),
       open = (id) => !list.includes(id) && !canApply(s, id, list),
       level = (id) => all.find((r) => r.c.id === id)?.level
     // 아이가 고른 한 장. 아이 말대로 하는 집은 무리라도 넣고, 공부 먼저인 집은 아주 먼 곳이면 뺀다.
-    const hear = wish != null && open(wish) && (level(wish) > 0 || way === 'like' || roll(s, 'mind/wish') < { study: 0.3, balance: 0.6, easy: 0.7, save: 0.4 }[way])
+    const paper = s.flags.autumnWish,
+      agreed = talk?.promise || seniorYear.pairGoal(s)?.id === wish || (paper?.turn === s.turn && paper.shown && paper.id === wish)
+    const hear = wish != null && open(wish) && (agreed || level(wish) > 0 || way === 'like' || roll(s, 'mind/wish') < { study: 0.3, balance: 0.6, easy: 0.7, save: 0.4 }[way])
     if (hear) list.push(wish)
     const count = (n) => list.filter((id) => level(id) === n).length
     const take = (n) => {
@@ -1199,7 +1203,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
         title: (isRegular ? '정시' : '수시') + ' 원서 ' + entries.length + '장을 냈다',
         body: names.length
           ? names.join(', ') + (near ? '. 전문대는 ' + near.title + '에 따로 한 장을 냈다.' : '.') + ' 원서비는 ' + spent + '만 원이었다. ' + (said || (isRegular ? '발표는 2월에 난다.' : '발표는 수능이 끝나고 12월에 난다.'))
-          : '이번에는 낸 곳이 없다.',
+          : '이번에는 낸 곳이 없다.' + (said ? ' ' + said : ''),
         scene: { place: 'desk', who: 'family', face: 'focus', tone: 'listen' },
         keep: true,
       },

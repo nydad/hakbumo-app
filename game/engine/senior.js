@@ -59,9 +59,38 @@ const seniorYear = (() => {
     return crux.bonus(s) + (has(s, 'selfWrote') ? 2 : 0) + (has(s, 'recSwap') && hasInterview(c) ? 1.5 : 0) - (has(s, 'momWrote') ? 3 : 0)
   }
   const aid = (s) => (has(s, 'feeSet') ? 40 : 0)
+  // 여름에 두 아이가 정한 목표와 부모가 식탁에서 한 약속은 별개다.
+  const pairGoal = (s) => year(s) === 9 && ['good', 'scar'].includes(s.cruxes?.pair?.end) ? dream(s) : null
+  function pairDesk(s) {
+    const c = pairGoal(s)
+    if (!c) return ''
+    const why = canApply(s, c.id, []),
+      talk = currentApplicationTalk(s, false)
+    if (why) return '{친구}과/와 같이 쓰려던 {목표} 원서는 지금 못 내요. ' + why + '.'
+    if (talk?.id === c.id && talk.turnedDown && !s.picks.includes(c.id))
+      return '{친구}과/와 같이 쓰려던 {목표} 원서는 식탁에서 빼기로 했어요.'
+    if (talk?.id === c.id && talk.promise && !s.picks.includes(c.id))
+      return '{친구}과/와 같이 쓰기로 한 {목표} 원서가 빠졌어요. {아이}한테 넣어 주겠다고 약속했어요.'
+    return '{친구}과/와 {목표}에 같이 지원하기로 했어요.'
+  }
+  function pairReceipt(s, entries) {
+    const c = pairGoal(s)
+    if (!c || s.cruxes.pair.fall) return ''
+    // 출결과 면접 조건은 9월 이후에도 달라진다. 겨울에 다시 계산하지 않는다.
+    const sent = entries.includes(c.id),
+      blocked = !sent && canApply(s, c.id, []),
+      why = !blocked ? '' : s.school && highBars(s, c) ? 'school' : crux.block(s, c) || (c.recommended ? 'rec' : 'other')
+    s.cruxes.pair.fall = { id: c.id, sent, why }
+    return tell(s, sent
+      ? '“{친구}한테 나 원서 냈다고 할까?” {아이}이/가 {목표} 접수 번호를 따로 적었다.'
+      : why
+        ? '“{친구}한테는 내가 말할게. 나 {목표}에 원서 못 냈다고.”'
+        : '“{친구}한테는 내가 말할게. 나 {목표}에는 원서 안 냈다고.”')
+  }
   const desk = (s) =>
     [
       ...crux.desk(s),
+      pairDesk(s),
       has(s, 'fourOnly') && '{아이}과/와 정한 대로 수시는 네 장만 써요. 봉투 두 장은 비어 있어요.',
       has(s, 'selfWrote') && '{아이}이/가 왜 가고 싶은지 직접 쓴 글이 생활기록부에 들어갔어요. 종합 전형에서 조금 유리해요.',
       has(s, 'momWrote') && '여섯 군데를 내가 대신 골랐어요. 면접에서 {아이}이/가 할 말이 적어서 종합 전형에서 조금 불리해요.',
@@ -133,7 +162,11 @@ const seniorYear = (() => {
   // 꿈꾸던 대학 이야기에서 정한 원서 한 장. 원서 식탁에서 아이가 먼저 말한다(aspiration.js 의 childCard).
   function wish(s, regular) {
     if (year(s) !== 9) return null
-    if (!regular) return has(s, 'dreamSide') ? sister(s) || null : null
+    if (!regular) {
+      if (has(s, 'dreamSide')) return sister(s) || null
+      const pair = pairGoal(s)
+      return pair && !canApply(s, pair.id, []) ? pair : null
+    }
     const c = dream(s)
     return c && has(s, 'dreamWinter') && !eligibility(s, c) ? c : null
   }
@@ -147,7 +180,7 @@ const seniorYear = (() => {
     const went = colleges[finalId] || s.junior
     return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`
   }
-  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, teacher, turned, turnLine, dream, lost, sister, gap, wish, echo }
+  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, pairGoal, pairReceipt, teacher, turned, turnLine, dream, lost, sister, gap, wish, echo }
 })()
 // ── 고등학교의 위기(crux) ── 글은 story/stories-hx.js 에 있다.
 // 고1과 고2에는 네 달을 끄는 긴 큰일(affairs.js 의 pickLong)이 한 해에 온다. 위기는 긴 큰일이 없는 다른 한 해에 온다. 고3에는 위의 셋이 안 오는 집에 온다.
@@ -408,15 +441,23 @@ const crux = (() => {
     return { name: tell(s, e.name), tip: tell(s, e.tip), weeks: Math.max(1, weekNo(s) - c.from + (counted || s.unsaid ? 0 : 1)), step: c.step - 1, did }
   }
   // ── 원서에 남는 것 ──
-  function bars(s, c) {
+  function block(s, c) {
     if (year(s) !== 9) return ''
     if (past(s, 'quit') === 'lost') {
-      if (c.recommended) return '무단결석이 있어서 학교 추천은 못 받아요'
-      if (c.kind === '종합' && s.성실 < 65) return '무단결석이 많아서 못 써요. 꾸준함이 65를 넘으면 쓸 수 있어요'
+      if (c.recommended) return 'absentRec'
+      if (c.kind === '종합' && s.성실 < 65) return 'away'
     }
-    if (past(s, 'paper') === 'lost' && c.kind === '종합' && hasInterview(c) && s.신뢰 < 60) return '면접에서 할 말이 없어서 못 써요. 나와의 사이가 60을 넘으면 쓸 수 있어요'
-    if (past(s, 'pair') === 'lost' && c.id === s.goal?.id) return tell(s, '{아이}이/가 수시에는 거기를 안 쓰겠대요')
+    if (past(s, 'paper') === 'lost' && c.kind === '종합' && hasInterview(c) && s.신뢰 < 60) return 'interview'
+    if (past(s, 'pair') === 'lost' && c.id === s.goal?.id) return 'apart'
     return ''
+  }
+  function bars(s, c) {
+    const key = block(s, c)
+    if (!key) return ''
+    if (key === 'absentRec') return '무단결석이 있어서 학교 추천은 못 받아요'
+    if (key === 'away') return '무단결석이 많아서 못 써요. 꾸준함이 65 이상이면 쓸 수 있어요'
+    if (key === 'interview') return '면접에서 할 말이 없어서 못 써요. 나와의 사이가 60 이상이면 쓸 수 있어요'
+    return tell(s, '{아이}이/가 수시에는 거기를 안 쓰겠대요')
   }
   const bonus = (s) => (past(s, 'paper') === 'good' ? 2 : past(s, 'paper') ? -1.5 : 0) + (past(s, 'quit') === 'good' ? 1 : past(s, 'quit') ? -1.5 : 0)
   const desk = (s) => [
@@ -432,5 +473,5 @@ const crux = (() => {
     }
     return ''
   }
-  return { start, week, hold, early, tick, line, heavy, away, slump, clashes, senior, side, sub, fits: fits5, chose, trouble, note, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, line, heavy, away, slump, clashes, senior, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()

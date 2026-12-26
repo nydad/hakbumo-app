@@ -1221,7 +1221,8 @@ const wasteful = (s, c, floor = winterFloor(s)) => c.cut < floor - 2
 // 담임 선생님께 맡긴 원서. 아이가 말한 곳은 빼지 않고, 안정 하나, 적정 둘셋, 소신 둘셋으로 채운다. 안정도 남는 점수가 가장 적은 데로 고른다.
 function teacherPicks(s, have = [], wish = null) {
   const list = [...have],
-    open = (id) => !list.includes(id) && !canApply(s, id, list),
+    talk = currentApplicationTalk(s, false),
+    open = (id) => !(talk?.turnedDown && talk.id === id) && !list.includes(id) && !canApply(s, id, list),
     floor = winterFloor(s),
     all = colleges.filter((c) => suits(s, c) && !wasteful(s, c, floor)).map((c) => ({ c, ...fitAt(s, c) })),
     mine = mainTrack(s)

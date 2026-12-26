@@ -20,26 +20,44 @@ const storiesQ2 = (() => {
     held = (s) => s.collegeNight?.how === 'yielded'
   // 떨어진 밤에 아이가 먼저 꺼내는 말. 원서를 냈는지, 왜 못 냈는지에 따라 다르다.
   const lostText = (s) => {
-    const { school, title } = dream(s),
+    const { title } = dream(s),
       now = going(s),
       why = typeof seniorYear === 'undefined' ? '' : seniorYear.lost(s),
       next = now ? ` 3월부터는 ${now.title}에 다닌다.` : ''
     if (end(s) === 'near')
       return `${now.title} 입학 안내문을 같이 보는데 {아이}이/가 말했다. “학교는 가고 싶던 데 맞는데 과가 다르잖아.” 고1 때 책상 앞에 적어 붙인 건 ${title}${hasTail(title) ? '이었' : '였'}다. 붙은 날은 좋다고만 해서 나는 몰랐다.`
-    if (end(s) === 'fail')
-      return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${school} 떨어진 거 있잖아.” 고1 때 책상 앞에 이름을 적어 붙인 대학이다. 발표 난 날에는 괜찮다고만 하고 방에 들어갔다.${next}`
+    const pair = s.cruxes?.pair
+    if (end(s) === 'fail') {
+      if (s.flags.forgone === s.goal?.id && !s.regular?.includes(s.goal.id))
+        return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “${title}, 그날 시험 보러 갔으면 어땠을까.” 다른 대학이랑 시험 날이 겹쳐서 못 간 곳이다.${next}`
+      const then = ['good', 'scar'].includes(pair?.end)
+        ? '여름에 {친구}과/와 같이 쓰기로 한 과다.'
+        : '고1 때 책상 앞에 이름을 적어 붙인 과다.'
+      return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${title} 떨어진 거 있잖아.” ${then} 발표 난 날에는 괜찮다고만 하고 방에 들어갔다.${next}`
+    }
     // 고3 여름에 단짝과 절교하고 제 손으로 뺀 집(hx-pair-lost)
     if (s.cruxes?.pair?.end === 'lost')
       return (
-        `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${school}, 결국 안 썼잖아.” 여름에 {멀어진친구}과/와 절교하고 제 손으로 뺀 대학이다.` +
+        `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${title}, 결국 안 썼잖아.” 여름에 {멀어진친구}과/와 절교하고 제 손으로 뺀 대학이다.` +
         (on(s, 'dreamPaper') ? ' 책상 앞에서 떼어 낸 종이는 아직 내 지갑에 있다.' : '') +
         next
       )
-    return (
-      `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${school}에는 원서도 못 넣었잖아.” 고1 때 책상 앞에 이름을 적어 붙인 대학이다. ` +
-      ({ gone: '학교 추천을 {친구}이/가 받아서 못 넣었다.', rec: '학교 추천을 못 받아서 못 넣었다.' }[why] || '원서를 쓸 때 다른 대학들로 채웠다.') +
-      next
-    )
+    const intro = '설거지를 하는데 {아이}이/가 옆에 와서 섰다. '
+    if (['good', 'scar'].includes(pair?.end)) {
+      const fall = pair.fall?.id === s.goal?.id ? pair.fall : null
+      const reason = {
+        absentRec: '결석 때문에 학교 추천을 받지 못했다.',
+        away: '결석이 많아서 수시로는 지원할 수 없었다.',
+        interview: '그때는 면접에서 무슨 말을 해야 할지 모르겠다며 원서를 접었다.',
+        school: '우리 고등학교에서는 이 전형에 지원할 수 없었다.',
+        rec: '학교 추천을 못 받았다.',
+        other: '수시 지원 조건이 맞지 않았다.',
+      }[fall?.why]
+      return intro + `“{친구}이랑/랑 같이 쓰자던 ${title} 있잖아.” ` +
+        (reason || (fall ? '9월에 원서를 정하면서 뺀 곳이다.' : '여름 내내 둘이 고민한 곳인데 끝내 원서는 내지 않았다.')) + next
+    }
+    const no = { gone: '학교 추천을 {친구}이/가 받아서 못 넣었다.', rec: '학교 추천을 못 받아서 못 넣었다.' }[why]
+    return intro + `“나 ${title}에는 원서 ${no ? '못' : '안'} 넣었잖아.” 고1 때 책상 앞에 이름을 적어 붙인 과다.` + (no ? ' ' + no : '') + next
   }
   return [
     tale('dream-lost', '꿈', {

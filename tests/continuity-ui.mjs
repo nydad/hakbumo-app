@@ -71,6 +71,29 @@ try {
   })
   await readDesk(6)
   console.log('통과 · 원서 네 장 약속, 담임께 다시 맡기기, 예전 저장과 일반 여섯 장')
+  const goal = await page.evaluate(() => {
+    const c = colleges.find((v) => !v.special && !v.recommended && !canApply(s, v.id, []))
+    s.goal = { id: c.id, turn: 85 }
+    s.cruxes = { pair: { end: 'good', turn: 112 } }
+    s.picks = []
+    s.conversations = []
+    delete s.flags.autumnWish
+    delete s.flags.dreamSide
+    s.queue = [{ kind: 'apply', week: 2 }]
+    render()
+    return { id: c.id, title: c.title }
+  })
+  const words = await page.locator('#caption').innerText()
+  assert(words.includes(goal.title) && words.includes('같이 쓰기로'), words)
+  await page.evaluate(({ id }) => {
+    s.conversations = [{ regular: false, id, year: 9, turnedDown: true, promise: false }]
+    s.queue = [{ kind: 'apply', week: 2, step: 'spread', rush: true }]
+    render()
+  }, goal)
+  const refused = await readDesk(6)
+  assert(!refused.picks.includes(goal.id))
+  assert.match(refused.text, /빼기로 했어요/)
+  console.log('통과 · 단짝과 쓰려던 원서와 식탁에서 빼기로 한 원서')
 } finally {
   await browser.close()
   await site.close()

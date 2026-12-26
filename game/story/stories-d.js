@@ -56,6 +56,21 @@ const storiesD = (() => {
       return open.length > 0 && pickOne(s, 'd/' + month, fresh.length ? fresh : open) === id
     }
   }
+  // 두 주 뒤 식탁에 내밀 한 장. 점집에서 들은 말은 부모의 관심사이고, 원서는 아이가 고른다.
+  function laundry(s) {
+    const c = typeof childCard === 'function' && childCard(s, false),
+      pair = typeof seniorYear !== 'undefined' && seniorYear.pairGoal(s)
+    const paper = '글씨가 다 번져 마지막 한 줄만 읽힌다. ‘' + (c?.title || '내가 정할 한 장') + '’. '
+    if (pair) return paper + (pair.id === c?.id
+      ? '여름에 {친구}과/와 같이 쓰기로 한 바로 그곳이다. 몇 번을 지웠다 썼는지 거기만 종이가 보풀처럼 일었다.'
+      : '여름에 {친구}과/와 쓰겠다던 {목표}은/는 다른 줄에 있는 걸까.')
+    if (s.seen?.['d-fortune'] != null) return paper + '봄에 5만 원 주고 점까지 봤는데, 정작 {아이}이/가 적은 이 한 줄을 이제야 봤다.'
+    return paper + (c && c.id === s.goal?.id ? '고1 때부터 책상 앞에 붙여 둔 이름이다.' : '다른 줄은 뭐였을까. 젖은 종이를 조심조심 폈다.')
+  }
+  function keepPaper(s) {
+    const row = s.flags.autumnWish
+    if (row?.turn === s.turn) row.shown = true
+  }
   return [
     // ── 달이 정해진 일과 거기서 이어지는 일
     {
@@ -1004,7 +1019,7 @@ const storiesD = (() => {
       tone: 'awkward',
       alarm: 'talk',
       title: '점집에서 5만 원 주고 들은 말',
-      // 아이가 좋아하는 쪽에 따라 들은 말이 다르다. 9월에 세탁기에서 나온 종이와 짝이 맞는다
+      // 점을 본 날 아이가 좋아하는 쪽에 따라 들은 말이 다르다.
       text: (s) =>
         '점심시간에 박 부장을 따라 점집에 갔다. 5만 원을 내고 {아이}이/가 대학에 붙겠냐고 물었더니, 얘는 ' +
         ['땅하고 가까운 일을', '물하고 가까운 일을', '짐승 돌보는 일을', '무대 쪽 일을'][mainTrack(s)] +
@@ -1737,20 +1752,11 @@ const storiesD = (() => {
         '{아이} 교복 바지를 빨았더니 주머니에서 모의고사 성적표가 나왔다. 뒷면에 {아이}이/가 ' +
         (on(s, 'fourOnly') ? '약속한 대로 네 곳만 적어 놨다.' : '원서 쓸 데 여섯 곳을 적어 놨다.') + ' ' +
         (boxFilled(s) ? '봄에는 한 칸만 쓴다더니 어느새 다 채웠다. ' : '') +
-        '글씨가 다 번져 마지막 한 줄만 읽힌다. ‘' +
-        // 점집에 안 다녀온 집이면 두 주 뒤 원서 식탁에서 아이가 내밀 바로 그곳이다
-        ((s.seen?.['d-fortune'] == null && typeof childCard === 'function' && childCard(s, false)?.title) ||
-          ['고고학과', '해양학과', '수의학과', '무대미술과'][mainTrack(s)]) +
-        '’. ' +
-        // 봄에 점집에 다녀온 집이면 그때 들은 말이 여기서 맞는다
-        (s.seen?.['d-fortune'] != null
-          ? '우리한테는 안 한 얘기다. 봄에 간 점집에서도 {아이}은/는 ' +
-            ['땅하고 가까운 일을', '물하고 가까운 일을', '짐승 돌보는 일을', '무대 쪽 일을'][mainTrack(s)] +
-            ' 해야 풀린다고 했다.'
-          : '거기에 쓴다는 말은 우리한테 한 번도 안 했다.'),
+        laundry(s),
       pick: [
         {
           say: '성적표를 말려서 {아이} 책상에 올려놓는다',
+          leave: keepPaper,
           mark: '기다리기',
           fx: '신뢰+8 스스로+4 부부-4',
           place: 'kitchenNight',
@@ -1770,6 +1776,7 @@ const storiesD = (() => {
         },
         {
           say: '“이거 뭐야?” 하고 바로 물어본다',
+          leave: keepPaper,
           mark: '묻기', plain: true,
           fx: '정보+5 의욕+4 신뢰-6',
           who: 'me',
@@ -1778,6 +1785,7 @@ const storiesD = (() => {
         },
         {
           say: '못 본 걸로 하고 세탁기를 한 번 더 돌린다',
+          leave: keepPaper,
           mark: '웃기',
           fx: '스스로+5 신뢰+3 짜증+6 정보-4',
           who: 'me',

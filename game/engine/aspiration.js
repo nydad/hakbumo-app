@@ -131,12 +131,15 @@ function currentApplicationTalk(s, regular) {
 function childCard(s, regular) {
   const existing = currentApplicationTalk(s, regular)
   if (existing) return colleges[existing.id]
-  // 꿈꾸던 대학을 다시 노려 보기로 한 집(senior.js)
-  const again = typeof seniorYear === 'undefined' ? null : seniorYear.wish(s, regular)
-  if (again) return again
-  // 9월 첫 주에 세탁기에서 나온 종이와 셋째 주 원서 식탁의 말이 같아야 한다. 그 한 달은 마음을 붙들어 둔다.
+  // 예전 저장에서 9월 첫 주에 이미 읽은 학교도 지킨다.
   const kept = s.flags?.autumnWish
   if (!regular && kept?.turn === s.turn && !canApply(s, kept.id, [])) return colleges[kept.id]
+  // 꿈꾸던 대학이나 단짝과 함께 지원하기로 한 곳(senior.js)
+  const again = typeof seniorYear === 'undefined' ? null : seniorYear.wish(s, regular)
+  if (again) {
+    if (!regular && month(s) === 9) s.flags.autumnWish = { turn: s.turn, id: again.id }
+    return again
+  }
   const t = s.temper
   const choices = colleges.filter(
     (c) =>
@@ -193,10 +196,12 @@ function discussApplication(s, regular, promise) {
 }
 function resolveApplicationTalk(s, regular, entries) {
   const t = currentApplicationTalk(s, regular)
-  if (!t || t.resolved) return ''
+  if (t?.resolved) return ''
+  const pair = !regular && typeof seniorYear !== 'undefined' ? seniorYear.pairReceipt(s, entries) : ''
+  if (!t) return pair
   t.resolved = true
   t.sent = entries.includes(t.id)
-  if (!t.promise) return ''
+  if (!t.promise) return pair
   if (!t.sent) s.broken++
   applyEffects(s, t.sent ? '신뢰+3 열정+1' : '신뢰-5 스트레스+3')
   const line = tell(
@@ -208,7 +213,7 @@ function resolveApplicationTalk(s, regular, entries) {
       : '“내가 고른 데 빠진 거 봤어. 안 되면 안 된다고 그때 말하지.” 약속해 놓고 말도 안 한 게 부끄러워서 미안하다고 했다.',
   )
   note(s, t.sent ? '약속대로 낸 원서' : '약속하고 안 낸 원서', line, 'paper', true)
-  return line
+  return pair ? line + ' ' + pair : line
 }
 // 몇 년 뒤에 아이가 꺼내는 그때 그 원서 얘기
 function applicationEcho(s, finalId) {

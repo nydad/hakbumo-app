@@ -232,3 +232,83 @@ for (const i of [0, 1]) {
   assert.doesNotMatch(e.crux.echo(z, false), /같은 과 쓴|졸업식 날에야/)
 }
 console.log('통과 · 단짝과 멀어진 날의 종이 두 갈래와 졸업 편지')
+
+// 9월까지 이어진 단짝의 원서. 부모가 허락했는지, 자격이 있었는지, 실제로 냈는지는 다른 사실이다.
+{
+  const base = family()
+  e.fastForward(base, 114)
+  Object.assign(base, { turn: 114, week: 0, queue: [], recommendations: [], conversations: [], picks: [], regular: [], registered: null, offers: [], outcomes: [] })
+  for (const key of ['autumnWish', 'dreamSide', 'dreamWinter', 'homeOnly', 'recGone']) delete base.flags[key]
+  const free = e.colleges.find((c) => !c.special && !c.recommended && c.kind === '종합' && e.hasInterview(c) && !e.canApply(base, c.id, []))
+  const other = e.colleges.find((c) => !c.special && !c.recommended && c.school !== free.school && !e.canApply(base, c.id, []))
+  const rec = e.colleges.find((c) => c.recommended && !e.highBars(base, c))
+  for (const [end, fortune] of [['good', false], ['scar', true]]) {
+    const s = resume(base)
+    s.cruxes = { pair: { end, turn: 112 } }
+    s.goal = { id: free.id, turn: 85 }
+    if (fortune) s.seen['d-fortune'] = 109
+    const paper = scene(s, 114, 'd-laundry', 1)
+    assert(paper.text.includes(free.title), paper.text)
+    assert.match(paper.text, /같이 쓰기로 한/)
+    assert(s.flags.autumnWish.shown)
+    const z = resume(s)
+    z.week = 2
+    assert.equal(e.childCard(z, false).id, free.id)
+    assert(e.seniorYear.desk(z).some((t) => t.includes(free.title)))
+    const ask = { kind: 'apply', week: 2 }
+    for (const way of e.autoWays) assert(e.autoOther(z, ask, way.key).ids.includes(free.id), way.key)
+    const no = resume(z)
+    no.conversations = [{ regular: false, id: free.id, year: 9, promise: false, turnedDown: true }]
+    for (const way of e.autoWays) assert(!e.autoOther(no, ask, way.key).ids.includes(free.id), way.key)
+    assert(!e.teacherPicks(no, []).includes(free.id))
+    assert.match(e.seniorYear.desk(no).join(' '), /빼기로 했어요/)
+    for (const [entries, promised] of [[[free.id], true], [[other.id], false], [[], true], [[], false]]) {
+      const t = resume(z)
+      const before = t.broken
+      if (promised) e.discussApplication(t, false, true)
+      t.picks = entries
+      const line = e.resolveApplicationTalk(t, false, entries)
+      assert(line.includes(free.title), line)
+      const sent = entries.includes(free.id)
+      assert.equal(t.broken - before, Number(promised && !sent))
+      assert.equal(e.resolveApplicationTalk(t, false, []), '')
+      const u = resume(t)
+      assert.equal(u.cruxes.pair.fall.sent, sent)
+      const lost = scene(u, 119, 'q2-dream-lost')
+      assert.equal(lost.text.includes('떨어진'), sent, lost.text)
+      assert(!lost.text.includes('학교 추천'), lost.text)
+      if (sent) {
+        u.flags.forgone = free.id
+        assert.doesNotMatch(scene(u, 119, 'q2-dream-lost').text, /떨어진/)
+      }
+    }
+    // 이미 다른 종이를 읽은 옛 저장은 그 아이의 말을 덮어쓰지 않는다.
+    z.flags.autumnWish = { turn: 114, id: other.id }
+    assert.equal(e.childCard(z, false).id, other.id)
+    z.turn = 126
+    assert(!e.seniorYear.pairGoal(z))
+    assert.equal(e.resolveApplicationTalk(z, false, []), '')
+  }
+  for (const [c, reason, why, words] of [[rec, '', 'rec', /추천/], [rec, 'quit', 'absentRec', /결석.*추천/], [free, 'quit', 'away', /결석/], [free, 'paper', 'interview', /면접/]]) {
+    const s = resume(base)
+    s.goal = { id: c.id }
+    s.cruxes = { pair: { end: 'good', turn: 112 } }
+    if (reason) s.cruxes[reason] = { end: 'lost', turn: 103 }
+    Object.assign(s, { 성실: 64, 신뢰: 59 })
+    assert.notEqual(e.childCard(s, false)?.id, c.id)
+    assert.match(e.seniorYear.desk(s).find((t) => t.includes(c.title)), words)
+    assert.match(e.resolveApplicationTalk(s, false, []), /못 냈다고/)
+    assert.equal(s.cruxes.pair.fall.why, why)
+    Object.assign(s, { 성실: 65, 신뢰: 60, recommendations: [c.school] })
+    if (why !== 'absentRec') assert.equal(e.canApply(s, c.id, []), '')
+    const { text } = scene(resume(s), 119, 'q2-dream-lost')
+    assert.match(text, words)
+    assert.doesNotMatch(text, /떨어진/)
+  }
+  const spring = resume(base)
+  spring.seen['d-fortune'] = 109
+  const paper = scene(spring, 114, 'd-laundry', 0)
+  assert(paper.text.includes(e.childCard(resume(spring), false).title))
+  assert.match(paper.text, /점까지/)
+}
+console.log('통과 · 단짝과 정한 과, 봄에 본 점, 원서와 겨울 회상, 지원이 막힌 네 가지 사정')

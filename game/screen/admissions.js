@@ -2580,7 +2580,8 @@ function applicationDesk(regular) {
       return id == null ? null : { who: 'teacher', line: teacherSays(id) }
     }
     // 다 모자란 집에 여섯 장을 다 권하는 사람은 최 실장뿐이다.
-    const c = i > 3 ? offers(i).find((v) => levelOf(v.id)) : offers(i)[0]
+    // 식탁에서 빼기로 한 원서는 다른 사람이 자동으로 도로 끼워 넣지 않는다. 직접 고르면 바꿀 수 있다.
+    const c = offers(i).find((v) => !(talk?.turnedDown && v.id === talk.id) && (i <= 3 || levelOf(v.id)))
     if (!c) {
       put(i, -1)
       return null
@@ -2866,7 +2867,9 @@ function applicationDesk(regular) {
           wishLines[kid.major]?.[s.temper.reason ? 1 : 0] || '',
         ) + '{아이}은/는 합격선 얘기는 한마디도 안 했다. 합격선부터 찾아본 건 나였다.'
     // 두 주 전 세탁기에서 나온 종이에 적힌 곳이 바로 여기다(aspiration.js 가 9월 한 달은 마음을 붙들어 둔다).
-    const laundry = !regular && s.seen?.['d-laundry'] === s.turn
+    const laundry = !regular && s.seen?.['d-laundry'] === s.turn,
+      paper = s.flags.autumnWish,
+      together = !regular && seniorYear.pairGoal(s)?.id === kid.id
     const hand = regular
       ? ' {아이}이/가 수능 성적표 옆에 작년 합격선을 뽑아 온 종이를 놓았다.'
       : s.repeatMode === 3 && again
@@ -2895,9 +2898,9 @@ function applicationDesk(regular) {
                   ? '“{대학} {학과}. 작년에 떨어진 데 맞아. 한 번 더 넣을래.”'
                   : again
                     ? '“{대학} {학과}. 1년 더 했으니까 여기는 써 보고 싶어.”'
-                    : s.seen?.['d-laundry'] != null && s.seen?.['d-fortune'] != null
-                      ? '“원래 쓰려던 데는 올해 안 뽑는대. 그래서 {대학} {학과}. 나 여기 쓰고 싶어.”'
-                      : laundry
+                    : together
+                      ? '“{대학} {학과}. {친구}이랑/랑 같이 쓰기로 했던 데야. 나 여기 쓸래.”'
+                      : laundry && paper?.id === kid.id && (paper.shown || s.seen?.['d-fortune'] == null)
                         ? '“지난번 세탁기에서 나온 종이에 적혀 있던 데야. {대학} {학과}. 나 여기 쓰고 싶어.”'
                         : '“{대학} {학과}. 나 여기 쓰고 싶어.”') + hand,
         { 대학: kid.school, 학과: kid.major },
@@ -4056,9 +4059,9 @@ function applicationDesk(regular) {
     if (!entries.length)
       return K.already(
         (regular ? '정시' : '수시') + ' 원서를 안 냈다',
-        regular
+        (answer ? answer + ' ' : '') + (regular
           ? '{아이}이/가 접수 창을 닫고 노트북을 덮었다. 4년제 대학은 2월 말에 남은 자리를 채울 때 한 곳에만 더 낼 수 있다. 전문대는 2월 말까지 원서를 받는다.'
-          : '{아이}이/가 수시 달력을 떼고 수능 달력을 붙였다. 11월에 수능을 보고, 1월에 정시 원서를 세 장까지 쓸 수 있다.',
+          : '{아이}이/가 수시 달력을 떼고 수능 달력을 붙였다. 11월에 수능을 보고, 1월에 정시 원서를 세 장까지 쓸 수 있다.'),
         fx,
         { place: 'desk', who: 'family', face: 'quiet', tone: 'smile' },
       )
