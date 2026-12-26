@@ -1638,7 +1638,7 @@ const homeLines = [
   { act: 'grew', lean: 'competitive', st: [2, 3], sub: 4, lv: 3, if: (s) => !inDorm(s) && (s.repeatMode !== 3 || s.sat), place: 'wayHome',
     who: 'family', face: 'cheer', run: 'write', emote: '반짝',
     t: '{아이}이/가 물리 문제 하나를 풀겠다고 새벽 한 시까지 앉아 있었다. 결국 풀고 잤다. 아침에 못 일어나서 차로 데려다줬다.' },
-  { act: 'grew', st: [0], sub: 4, lv: 4, place: 'living', who: 'me', face: 'focus', run: 'talk', emote: '♪',
+  { act: 'grew', st: [0], months: [10, 11, 12, 1, 2], sub: 4, lv: 4, place: 'living', who: 'me', face: 'focus', run: 'talk', emote: '♪',
     light: 'night',
     t: '{아이}이/가 달을 보러 저녁마다 나가자고 한다. 관찰 숙제는 끝났는데도 그런다. 추운데 나도 며칠째 따라 나간다.' },
   { act: 'grew', st: [1], sub: 4, lv: 4, place: 'kitchen', who: 'me', face: 'proud', run: 'rest', emote: '!',
@@ -1872,7 +1872,7 @@ const homeLines = [
   { act: 'mood', mood: '부부--', st: [0, 1, 2], if: (s) => on(s, 'phone'), place: 'chat', who: 'meOnly',
     run: 'phone', emote: '...',
     t: '{짝}이/가 식구 단톡방에 ‘{이름}아/야, {나}한테 토요일에 늦는다고 전해 줘.’ 하고 썼다. 나도 그 방에 있는데.' },
-  { act: 'mood', mood: '부부--', place: 'living', who: 'meOnly', run: 'rest', emote: '...',
+  { act: 'mood', mood: '부부--', months: [10], if: (s) => !weddingTold(s), place: 'living', who: 'meOnly', run: 'rest', emote: '...',
     t: '결혼기념일이 지난주였다. {짝}도 나도 아무 말 없이 넘어갔다. 잊은 건지 모르는 척한 건지 물어보지도 않았다.' },
   { act: 'mood', mood: '부부--', st: [0, 1], months: [3, 4, 9], place: 'dinner', who: 'me', face: 'uneasy',
     run: 'talk', emote: '...',
@@ -2554,7 +2554,7 @@ const homeLines = [
   { act: 'high', lean: 'social', st: [2], months: [12], if: (s) => s.seen['g-work-turn'] < s.turn && highKind(s) === 'work' && year(s) === 7, place: 'desk', who: 'me', face: 'home', run: 'talk', emote: '?',
     t: '일반고로 옮기는 신청은 이번 달이 마지막이다. 어떻게 할 거냐고 물었더니 {아이}이/가 이제 같이 밥 먹는 애들이 생겨서 그냥 다니겠다고 한다.' },
   // 과학고 때 의대는 재수할 때 다시 생각하자고 했던 집
-  { act: 'morning', lean: 'reason', st: [3], if: (s) => on(s, 'medlater') && year(s) === 10, place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk', emote: '?',
+  { act: 'morning', lean: 'reason', st: [3], months: [3, 4, 5], if: (s) => on(s, 'medlater') && year(s) === 10, place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk', emote: '?',
     t: '의대는 재수할 때 다시 생각하자고 했었다. 아침을 먹다가 그 얘기를 꺼냈더니 {아이}이/가 6월 모의고사를 보고 정하겠다고 한다.' },
 ]
 feedLines.push(...homeLines)

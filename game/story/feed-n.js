@@ -121,7 +121,7 @@ const linesN = (() => {
     { act: 'result', if: home, place: 'chat', who: 'child', face: 'uneasy', run: 'phone', emote: '...', t: '{첫째}이/가 {아이}한테 결과 나왔냐고 안 묻고 밥 먹었냐고만 묻는다. {아이}은/는 그게 더 티가 난다고 한다.' },
     // ── 재수하는 해. 첫째도 재수를 했으면 터울이 아홉 살이다(heir.js 의 gap). late 는 줄 번호가 안 밀리게 맨 끝에 붙이는 줄이다(feed-kid2.js).
     { late: 1, act: 'self', st: [3], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '♪', t: '{첫째}이/가 재수할 때 쓰던 스톱워치를 {아이}한테 줬다. 건전지를 갈았더니 아직 간다. {아이}은/는 {형} 기록부터 깨겠다고 한다.' },
-    { late: 1, act: 'me', st: [3], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'kitchenNight', who: 'meOnly', run: 'write', emote: '...', light: 'night', t: '{첫째} 재수하던 해에 쓴 일기를 펴 봤다. 3월에 ‘말을 아끼자’라고 적어 놨다. 4월에도 5월에도 똑같이 적혀 있다. 올해 일기에도 그렇게 적었다.' },
+    { late: 1, act: 'me', st: [3], months: [6, 7, 8, 9, 10, 11], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'kitchenNight', who: 'meOnly', run: 'write', emote: '...', light: 'night', t: '{첫째} 재수하던 해에 쓴 일기를 펴 봤다. 3월에 ‘말을 아끼자’라고 적어 놨다. 4월에도 5월에도 똑같이 적혀 있다. 올해 일기에도 그렇게 적었다.' },
     { late: 1, act: 'friend', st: [3], if: (s) => home(s) && !s.sat && big(s).gap !== 9, place: 'chat', who: 'child', face: 'home', run: 'phone', emote: '♥', t: '{첫째}이/가 다달이 {아이}한테 커피 쿠폰을 보낸다. 재수는 안 해 봐서 해 줄 말이 없으니 커피나 마시란다. {아이}은/는 들은 말 중에 그게 제일 낫다고 한다.' },
   ].map((r) => ({ ...r, own: 0.3 }))
 })()

@@ -6535,4 +6535,56 @@ test('이어짐: 앞에서 겪은 일을 모르는 채로 적지 않는다', () 
   e.storyOf('h-runaway').pick[0].leave(z)
   assert(!z.queue.length && z.due[0].id === 'b-movie' && !e.storyOf('b-movie').if({ ...z, turn: 61 }) && e.storyOf('b-movie').if({ ...z, turn: 62 }))
 })
+test('이어짐: 결혼기념일은 10월, 할머니 생신은 8월, 아이 생일은 10월에만 온다', () => {
+  const days = [[/결혼기념일(을 둘 다|이 지난주)/, 10], [/할머니 생신에 |할머니 생신 하루/, 8], [/\{아이\} 생일에 /, 10], [/(^|[^가-힣}] ?)내 생일(인 걸|에 )/, 6]]
+  for (const [words, m] of days) {
+    const rows = e.feedLines.filter((r) => words.test(r.t))
+    assert(rows.length, String(words))
+    for (const r of rows) assert(r.months?.includes(m) && r.months.length <= 3, r.t)
+  }
+  same(e.storyOf('f-anniversary').months, [10])
+  // 한 달에 두 번 말하지 않는다. 새로 생긴 칸이 없는 저장에서도 묻는다.
+  const s = at(79, 5),
+    line = e.feedLines.findIndex((r) => /결혼기념일을 둘 다/.test(r.t))
+  s.queue = []
+  assert(!e.weddingTold(s))
+  s.feed[line] = 79
+  assert(e.weddingTold(s))
+  s.turn = 91
+  assert(!e.weddingTold(s))
+})
+test('이어짐: 때와 앞에서 고른 일에 따라 글이 갈리고, 표시가 없는 저장은 예전 글이 나온다', () => {
+  const s = at(78, 5),
+    text = (id, turn, more = {}) => e.tell(Object.assign(s, { turn }, more), e.storyOf(id).text),
+    then = (id, i) => e.tell(s, e.storyOf(id).pick[i].then)
+  s.seen['f-shampoo'] = 60
+  assert(/시험이 끝나자마자/.test(text('f-date', 67)) && !/시험이 끝나자마자/.test(text('f-date', 70)))
+  assert(/첫 시험/.test(text('r-sci', 86)) && /1학기 시험/.test(text('r-sci', 92)))
+  // 중3은 기말고사가 11월 첫 주에 끝나 있다.
+  s.현금 = 500
+  delete s.flags.separate
+  delete s.flags['r-bread']
+  assert(!e.storyOf('r-trip').if(Object.assign(s, { turn: 80 })) && e.storyOf('r-trip').if(Object.assign(s, { turn: 75 })))
+  assert(/재수하는 거야/.test(text('r-rise-again', 78)))
+  s.flags.easyDesk = true
+  assert(/자료실/.test(text('r-rise-again', 78)) && !/컵라면/.test(then('r-rise-again', 0)))
+  assert(!/라면/.test(then('r-rise-late', 0)))
+  s.flags.riseRamen = true
+  assert(/라면/.test(then('r-rise-late', 0)))
+  assert(!/한 칸만/.test(text('d-laundry', 114)))
+  s.flags.oneBox = true
+  assert(/한 칸만/.test(text('d-laundry', 114)))
+  // 수능 다음 날에 그린 별은 언제 그렸든 수능이 지나서 돌아온다.
+  for (const turn of [114, 115, 116]) {
+    const k = at(turn, 5)
+    Object.assign(k, { week: 0, after: [], heart: { id: 'eraser', state: 'dating' }, hush: 0, affair: null })
+    e.afterChoice(k, e.storyOf('l-eraser-exam'), 0, false, '')
+    let when = null
+    for (let w = e.weekNo(k); w < 118 * 4 && when == null; w++) {
+      Object.assign(k, { turn: Math.floor(w / 4), week: w % 4 })
+      if (e.afterLine(k)) when = w
+    }
+    assert.equal(when, 116 * 4 + 3, turn + '')
+  }
+})
 finish()

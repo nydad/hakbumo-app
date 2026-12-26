@@ -155,6 +155,12 @@ Object.assign(afterBook, {
     { t: '{짝}이/가 입시 설명회 영상을 보다가 소파에서 잠들었다. 적어 둔 걸 보니 앞에 세 줄이 전부다. 나머지는 이번 주말에 내가 봐야겠다.', place: 'living', who: 'partnerOnly', run: 'sleep', emote: 'zzz', light: 'night', if: bothIn },
     { t: '입시 컨설팅 대신 {아이}이/가 담임 선생님과 상담을 하고 왔다. 잘하고 있다고 하셨다는데 뭘 잘하고 있는지는 저도 모르겠단다.', place: 'hallway', who: 'child', face: 'home', run: 'walk', w: 5 },
   ],
+  // 달력에 별을 그려 둔 날(수능 다음 날)이 지나야 나온다. 가을에 본 집도 그때까지 기다린다.
+  'l-eraser-exam': [
+    { w: 3, keep: 13, if: (s) => s.heart?.state === 'dating' && weekNo(s) > 116 * 4 + 2, t: '달력의 별 위에 동그라미가 하나 더 그려져 있다. 됐냐고 물으니 {아이}이/가 “{그애}이/가 먼저 말했어” 하고 냉장고 문만 열었다 닫았다. 나갔다 와서는 라면을 두 개 끓였다.', place: 'fridge', who: 'child', face: 'shy', run: 'cheer', emote: '♥' },
+    { w: 3, keep: 13, if: (s) => s.heart?.state === 'dating' && weekNo(s) > 116 * 4 + 2, t: '{아이}이/가 {그애}이랑/랑 수능 끝나고 보자던 영화를 보고 왔다. 무슨 내용이냐고 물으니 잘 모르겠단다. 표 두 장은 지갑에 넣어 놨다.', place: 'door', who: 'child', face: 'shy', run: 'walk', emote: '♥' },
+    null,
+  ],
   'm-land': [
     { t: '밭 판 돈 때문에 큰집하고 싸운 뒤로 할머니가 우리보고 먼저 전화하라고 하신다. 며칠을 미루다가 했는데 큰집에서 안 받아서 문자만 남겼다.', place: 'living', who: 'grandmaMe', face: 'uneasy', run: 'phone', w: 4 },
     { t: '밭 판 돈을 더 양보했더니 큰집에서 고맙다고 쌀을 한 포대 보냈다. 억울해하던 {짝}도 좀 누그러졌다. 당분간 쌀값은 안 든다.', place: 'door', who: 'couple', run: 'talk', w: 4, fx: '부부+1' },

@@ -868,7 +868,7 @@ function issueMonth(s) {
   for (let i = owed || late ? 1 : 0; i < 2; i++) if (roll(s, 'more/' + i) < (dry && !i ? 1 : room - i) && call(i, (e) => around(e) && (s.turn < START + 2 || !canPass(e)))) more++
   // 회사에 뽑힌 고3의 가을에는 대학 일이 통째로 빠진다. 두 달 내리 조용하면 때를 놓친 부부 이야기 가운데 하나를 부른다.
   if (hiredNow(s) && s.turn >= 114 && !s.queue.some((q) => q.kind === 'story') && s.turn - (s.lastStory ?? s.turn) > 1) {
-    const id = lateTales.find((id) => s.seen[id] == null && storyOf(id) && fits(s, storyOf(id)))
+    const id = lateTales.find((id) => s.seen[id] == null && storyOf(id) && (storyOf(id).months || [m]).includes(m) && fits(s, storyOf(id)))
     if (id) add({ kind: 'story', id, week: storyWeek(s, storyOf(id)) })
   }
   // 작은 일은 멈춘 횟수와 따로 부른다. 고르지 않고 지나가므로 바쁜 달에도 집은 살아 있다. 무거운 일이 막 지나간 달은 조용히 둔다.

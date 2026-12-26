@@ -147,7 +147,7 @@ Object.assign(afterBook, {
     {
       t: '빨래를 넣어 주러 {아이} 방문을 그냥 열었다가 또 한 소리 들었다. 십 년을 그냥 열던 문이라 두드리고 기다리라는 걸 자꾸 깜빡한다.',
       place: 'room', who: 'me', face: 'sulky', run: 'rest', emote: '!', fx: '신뢰-1',
-      slip: { t: '방문을 벌컥 여는 바람에 {아이}이/가 몰래 만들던 우리 결혼기념일 카드를 봐 버렸다. 왜 안 주냐고 하니 “다 봤잖아” 한다. 앞으로는 꼭 두드리고 들어가야겠다.', place: 'living', who: 'me', face: 'home', run: 'talk' },
+      slip: { t: '방문을 벌컥 여는 바람에 {아이}이/가 몰래 만들던 카드를 봐 버렸다. {짝}이랑/랑 나한테 줄 거였다. 왜 안 주냐고 하니 “다 봤잖아” 한다. 앞으로는 꼭 두드리고 들어가야겠다.', place: 'living', who: 'me', face: 'home', run: 'talk' },
     },
     { t: '안방 문에 노크하라고 종이를 붙였더니 {아이}이/가 꼬박꼬박 두드린다. 토요일 아침 일곱 시부터 배고프다고 두드려서 {짝}도 나도 늦잠을 못 잤다.', place: 'hallway', who: 'couple', face: 'giggle', run: 'rest', emote: '♪' },
   ],

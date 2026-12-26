@@ -80,7 +80,7 @@ const linesKid = [
   { act: 'rest', lean: '-order', st: [1], place: 'desk', face: 'proud', run: 'write', emote: '반짝', t: '{아이}이/가 색깔 펜으로 주말 계획표를 두 시간 동안 만들었다. 첫 줄이 ‘계획표 만들기’다. 벌써 하나 했다며 누웠다.' },
   { act: 'school', lean: '-order', st: [1], place: 'room', who: 'me', face: 'startled', run: 'talk', emote: '!', t: '한 달 동안 찾던 체육복이 {아이} 이불 밑에서 나왔다. 못 찾아서 새로 산 게 그저께다. 새 체육복은 어디 있냐고 했더니 {아이}이/가 이불을 또 들춰 본다.' },
   { act: 'family', lean: '-order', st: [1], place: 'street', who: 'family', face: 'cheer', run: 'walk', emote: '♪', t: '비가 그치자 {아이}이/가 지금 나가면 무지개가 있을 거라고 했다. 셋이 저녁을 먹다 말고 뛰어나갔다. 무지개는 없었다. 다들 남의 슬리퍼를 신고 있어서 웃었다.' },
-  { act: 'family', lean: '-order', st: [2], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♥', light: 'night', fx: '신뢰+1', t: '내 생일인 걸 깜빡한 {아이}이/가 밤 열 시에 뛰어나갔다. 빵집이 닫혀서 초코빵에 초를 하나 꽂아 왔다. 초가 하나니까 {나}은/는 한 살이란다.' },
+  { act: 'family', lean: '-order', st: [2], months: [6, 7, 8], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♥', light: 'night', fx: '신뢰+1', t: '내 생일인 걸 깜빡한 {아이}이/가 밤 열 시에 뛰어나갔다. 빵집이 닫혀서 초코빵에 초를 하나 꽂아 왔다. 초가 하나니까 {나}은/는 한 살이란다.' },
   { act: 'rest', lean: '-order', st: [2], place: 'room', who: 'me', face: 'home', run: 'talk', emote: '?', t: '방에 티셔츠가 여섯 장이나 널려 있다. {아이}은/는 한 번 더 입을 것과 빨 것을 나눠 놓은 거란다. 어느 쪽이 어느 쪽이냐고 하니 냄새를 맡아 본다.' },
 ].map((r) => ({ ...r, own: 0.3 }))
 feedLines.push(...linesKid)

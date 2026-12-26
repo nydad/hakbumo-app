@@ -247,6 +247,18 @@ const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))
 // 학교 시험은 버리고 수능만 보기로 한 집. 고2 때(d-bet)나 고3 봄(u-nosusi)에 정하고, 여름에 풀거나 9월 원서 앞에서 마음을 바꾼다(senior.js 의 turned).
 const csatOnly = (s) => on(s, 'jeongsi') && year(s) < 10 && s.turn < 115
+// 남해에서 옛 동네 엄마가 옆집으로 이사 온 뒤(z-moved-neighbor)로는 우리를 모르는 이웃이 앞집뿐이다.
+const sideDoor = (s) => (s.area === 5 && s.seen['z-moved-neighbor'] != null ? '앞집' : '옆집')
+// 수시 원서를 한 칸만 쓰겠다던(u-nosusi) 아이가 아무 말 없이 여섯 칸을 채워 온 집인가. 6월에 셋이 원서 얘기를 한 집(u-june)은 벌써 안다.
+const boxFilled = (s) => on(s, 'oneBox') && s.seen['u-june'] == null
+// 아이 생일은 10월이다. 생일 이야기는 한 해에 하나만 온다. 11월까지 오는 것이 있어서 지난달도 본다.
+const birthdayTold = (s, id) => ['s-party', 'n-birthday', 'b-gift', 'c-daypass', 'h-birthday'].some((k) => k !== id && s.turn - s.seen[k] < 2)
+// 결혼기념일은 10월이다. 이달에 벌써 그 얘기가 나왔거나 곧 나오나. 내리막의 줄은 무슨 말을 했는지 안 남아서 나온 때만 본다.
+const weddingTold = (s) =>
+  s.seen['f-anniversary'] === s.turn ||
+  s.queue.some((q) => q.id === 'f-anniversary') ||
+  s.slides?.couple?.told >= s.turn * 4 ||
+  Object.keys(s.feed || {}).some((i) => s.feed[i] === s.turn && /결혼기념일/.test(feedLines[i]?.t))
 // 효과 글: '신뢰+3 현금-5'. 이야기에서는 화면 이름을, 코드에서는 예전 이름을 쓴다.
 const effectAlias = {
   의욕: '열정',

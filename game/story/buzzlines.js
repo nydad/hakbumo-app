@@ -308,7 +308,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['라면 혼자 끓여 먹었어', '냄비는 내일 닦을게'],
     },
     {
-      id: 'parcel', st: [1], warm: true, at: '낮 2:15',
+      id: 'parcel', st: [1], months: [6, 7, 8], warm: true, at: '낮 2:15',
       lines: ['택배 온 거 뜯었어?', ['나', '아니, 왜?'], '뜯지 마', '절대'],
       back: [
         r('이미 뜯었는데', ['아', '{나} 생일 선물이었는데', '모른 척해 그럼'], '신뢰+2'),
@@ -528,7 +528,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'birthday', st: [2], warm: true, dorm: true, at: '아침 7:58',
+      id: 'birthday', st: [2], months: [6], warm: true, dorm: true, at: '아침 7:58',
       lines: ['{나} 생일 축하', '선물은 시험 끝나고', '외상임'],
       back: [
         r('이자 붙는다', ['ㅋㅋ 몇 퍼'], '신뢰+2'),

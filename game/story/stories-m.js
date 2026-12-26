@@ -102,7 +102,7 @@ const storiesM = [
     to: '고2-6',
     money: 600,
     // 할머니가 넘어지신 집에 또 병원비 이야기가 오면 같은 일을 두 번 겪는 것 같다.
-    if: (s) => bothIn(s) && s.seen['h-big-care'] == null && !(s.turn - s.seen['f-who-goes'] < 12),
+    if: (s) => bothIn(s) && s.seen['h-big-care'] == null && !(s.turn - s.seen['f-who-goes'] < 12) && !(nextKid(s) && s.seen['m-land'] != null),
     topic: '가족',
     place: 'hospital',
     who: 'couple',
@@ -401,15 +401,16 @@ const storiesM = [
     to: '고2-12',
     money: -1400,
     // 돈이 들어오는 일이라 통장이 넘치는 집에는 보내지 않는다. 땅을 남긴 할아버지가 집집마다 계시지도 않는다.
-    if: (s) => bothIn(s) && s.현금 < 2500 && roll(s, 'money/land', 0) < 0.55,
+    if: (s) => bothIn(s) && s.현금 < 2500 && roll(s, 'money/land', 0) < 0.55 && !(nextKid(s) && (s.seen['m-back'] != null || s.seen['r-licence'] != null)),
     topic: '가족',
     light: 'night', place: 'house:9',
     who: 'couple',
     tone: 'listen',
     alarm: 'phone',
     title: '할아버지 밭이 팔렸다',
-    // 앞 회차의 아이가 부모가 된 집에서는 나를 키운 할아버지가 살아 계신다. 어느 할아버지인지 적는다.
-    text: (s) => '돌아가신 ' + (nextKid(s) ? '{시댁} ' : '') + '할아버지 앞으로 남아 있던 시골 밭이 3,600만 원에 팔렸다. 세 집이 똑같이 나누면 1,200만 원씩이다. 그런데 큰집에서는 그동안 제사와 벌초를 다 했으니 반은 큰집 몫이라고 한다.',
+    // {짝} 아버지는 다른 이야기(m-back, r-licence, r-stairs)에 살아 계신다. 돌아가신 분은 내 아버지다.
+    // 앞 회차의 아이가 부모가 된 집에서는 나를 키운 분이 살아 계셔서 {시댁} 할아버지로 적고, 위의 이야기와 한 집에 같이 오지 않는다.
+    text: (s) => '돌아가신 ' + (nextKid(s) ? '{시댁} 할아버지' : s.family.mom ? '친정아버지' : '우리 아버지') + ' 앞으로 남아 있던 시골 밭이 3,600만 원에 팔렸다. 세 집이 똑같이 나누면 1,200만 원씩이다. 그런데 큰집에서는 그동안 제사와 벌초를 다 했으니 반은 큰집 몫이라고 한다.',
     pick: [
       {
         say: '똑같이 1,200만 원씩 나누자고 한다',

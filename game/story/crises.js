@@ -928,7 +928,7 @@ const crises = (() => {
   {
     id: 'h-birthday',
     // 생일 이야기는 한 해에 하나다. 이달에 c-daypass 를 겪는 집은 생일을 벌써 챙겼다.
-    crisis: (s) => month(s) === 10 && s.seen['c-daypass'] !== s.turn && !s.queue.some((q) => q.id === 'c-daypass') && s.신뢰 <= 56 && (s.role === 'work' || s.체력 <= 60) && year(s) < 10,
+    crisis: (s) => month(s) === 10 && !birthdayTold(s, 'h-birthday') && !s.queue.some((q) => q.id === 'c-daypass') && s.신뢰 <= 56 && (s.role === 'work' || s.체력 <= 60) && year(s) < 10,
     gap: 120,
     level: 2,
     topic: '가족',

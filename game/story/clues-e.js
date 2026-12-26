@@ -41,7 +41,7 @@
     { mark: '좋아하는것', like: 0, st: [2, 3], if: (s) => athome(s) && together(s), place: 'desk', who: 'partner', face: 'focus', run: 'write',
       t: '회사에 낼 글을 {짝}이/가 {아이}한테 한번 봐 달라고 했다. 대충 볼 줄 알았는데 빨간 펜을 들고 문장마다 고쳐 줘서 {짝}은/는 고친 대로 냈다.',
       say: '{짝}이/가 회사에 낼 글을 {아이}이/가 빨간 펜을 들고 문장마다 고쳐 줬다.' },
-    { mark: '좋아하는것', like: 0, st: [2, 3], if: (s) => athome(s) && withGran(s), place: 'grandma', who: 'grandma', face: 'shy', run: 'rest', emote: '♥',
+    { mark: '좋아하는것', like: 0, st: [2, 3], if: (s) => month(s) === 8 && athome(s) && withGran(s), place: 'grandma', who: 'grandma', face: 'shy', run: 'rest', emote: '♥',
       t: '집에서는 말도 별로 없는 {아이}이/가 할머니 생신 카드는 빈 데가 없게 써 왔다. 그걸로도 모자라서 종이를 한 장 더 붙이는 바람에 할머니가 오래 읽으셨다.',
       say: '말이 별로 없는 {아이}이/가 할머니 생신 카드는 종이를 덧붙여 가며 길게 썼다.' },
 

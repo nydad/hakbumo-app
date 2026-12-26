@@ -55,7 +55,7 @@ const slides = {
       { t: '저녁을 차려 놓고 안방에 있는 {짝}한테 문자로 밥 먹으라고 했다. 부르러 가기도 귀찮고, {짝}도 문자로 답하니 이제 그러려니 한다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => !slideRooms(s) },
       { t: '{짝}한테 할 얘기가 있었는데 {아이} 얘기만 삼십 분을 하다가 잤다. 요즘은 둘이 앉아도 늘 {아이} 얘기뿐이다.', place: 'living', who: 'couple', face: 'quiet', run: 'rest', light: 'night', emote: '...' },
       { t: '둘이 자주 가던 국숫집이 문을 닫았다. 마지막으로 같이 간 게 언제냐고 물어보니 {짝}도 기억을 못 한다.', place: 'kitchen', who: 'couple', face: 'quiet', run: 'phone', emote: '...' },
-      { t: '결혼기념일이 그저께였다. 둘 다 잊고 지나간 걸 오늘 달력을 보고 알았는데, 이제 와서 챙기자니 그것도 어색하다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
+      { t: '결혼기념일이 그저께였다. 둘 다 잊고 지나간 걸 오늘 달력을 보고 알았는데, 이제 와서 챙기자니 그것도 어색하다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', if: (s) => month(s) === 10 && !weddingTold(s) },
       { t: '이번 주는 나도 {짝}도 늦게 들어와서 서로 자는 얼굴만 봤다. 할 말은 냉장고 앞에서 마주쳤을 때 겨우 한다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', emote: '...', if: (s) => !on(s, 'jobless') && s.family.diff > 0 },
       { t: '카드값을 누가 더 썼냐로 말이 길어졌다. 명세서를 꺼내 한 줄씩 따졌다. 제일 큰 돈은 {아이}한테 쓴 거였고, 거기서 둘 다 조용해졌다.', place: 'kitchen', who: 'couple', face: 'uneasy', run: 'talk', emote: '땀', if: slidePoor },
       { t: '학원을 하나 더 보낼지를 두고 {짝}과/와 목소리가 높아졌다. “그럼 당신이 알아서 해.” 하고 {짝}이/가 먼저 자러 들어갔다.', place: 'living', who: 'couple', face: 'uneasy', run: 'talk', light: 'night', emote: '땀', if: (s) => has(s, 'academy') },

@@ -111,7 +111,7 @@ const linesY = (() => {
       t: '{짝}이/가 {아이} 고집은 누구를 닮았냐고 했다. 우리 {내부모}한테 여쭤봤더니 끝까지 듣지도 않고 나를 닮았다고 하셨다. {짝}만 신이 났다.' },
     { act: 'me', if: (s) => !!my(s).girl === raisedByMom(s), place: 'elevator', who: 'meOnly', face: 'startled', run: 'walk', emote: '!',
       t: '엘리베이터 거울을 보다가 {내부모}이/가 서 있는 줄 알고 놀랐다. {아이}한테 말했더니 자기는 벌써부터 알고 있었다고 한다.' },
-    { act: 'me', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '♥',
+    { act: 'me', months: [6, 7, 8], place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', emote: '♥',
       t: '내 생일에 {동네어른}이/가 미역국을 보내셨다. 하나도 안 짜서 여쭤보니 혈압 때문에 싱겁게 드신 지 1년이 됐다고 하신다.' },
     { act: 'me', st: [0, 1, 2], place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀',
       t: '{내부모}한테 전화해서 {아이} 흉을 20분이나 봤다. 끊고 보니 {아이} 방문이 열려 있었다. {아이}이/가 “다 들었어” 한다.' },
@@ -173,7 +173,7 @@ const linesY = (() => {
     // 같이 자란 형제
     { act: 'me', if: sib, place: 'living', who: 'me', face: 'giggle', run: 'phone', emote: '♪',
       t: '{형제}하고 통화하면서 {내부모} 흉을 30분이나 봤다. {아이}이/가 자기는 나중에 {나} 흉을 누구랑 보냐고 한다.' },
-    { act: 'friend', st: [0, 1, 2], if: sib, place: 'door', who: 'child', face: 'cheer', run: 'cheer', emote: '♥',
+    { act: 'friend', st: [0, 1, 2], months: [10], if: sib, place: 'door', who: 'child', face: 'cheer', run: 'cheer', emote: '♥',
       t: '{이모}이/가 {아이} 생일에 신발을 보냈다. 크기를 안 물어보고 샀는데 딱 맞는다. 내가 {아이} 나이 때 신던 크기로 골랐단다.' },
     { act: 'money', if: sib, place: 'paper', who: 'meOnly', face: 'home', run: 'phone', emote: '돈',
       t: '{형제}하고 {내부모} 검진비를 반씩 내기로 했다. {형제}이/가 자기가 더 내겠다는 걸 말렸다. 말이 끝나자마자 계좌 번호가 왔다.' },

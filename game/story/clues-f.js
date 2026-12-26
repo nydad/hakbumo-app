@@ -109,7 +109,8 @@
       t: '{아이}한테서 문자가 왔다. ‘오늘은 데리러 오면 좋겠어. 힘들어.’ 두 줄이 다였지만 이유는 안 묻고 데리러 갔다.',
       say: '힘든 날이면 {아이}은/는 데리러 오면 좋겠다고 두 줄로 문자를 보냈다.' },
     // ── 속마음. 돌려 말하는 아이 ──
-    { mark: '속마음', like: -1, st: [0], place: 'living', who: 'child', face: 'shy', run: 'talk',
+    // 아이 생일은 10월이다.
+    { mark: '속마음', like: -1, st: [0], if: (s) => (month(s) === 9 && s.week === 3) || (month(s) === 10 && s.week < 3), place: 'living', who: 'child', face: 'shy', run: 'talk',
       t: '“다른 애들은 생일에 뭐 한대?” {아이}이/가 3일째 다른 애 얘기를 한다. 달력을 보니 다음 주가 {아이} 생일이다.',
       say: '생일이 다가오자 {아이}은/는 3일 내내 다른 애들 생일 얘기만 했다.' },
     { mark: '속마음', like: -1, st: [0], place: 'grandma', who: 'grandma', face: 'quiet', run: 'talk', if: gran,

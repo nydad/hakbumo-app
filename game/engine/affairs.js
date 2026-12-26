@@ -1321,14 +1321,14 @@ function edgeNote(s) {
 }
 
 // ── 그 뒤 ──
-// afterBook[이야기 id] = 보기마다 한 줄(없으면 null). w 는 몇 주 뒤인지(기본 두세 주), slip 은 일이 틀어졌을 때의 줄이다.
+// afterBook[이야기 id] = 보기마다 한 줄(없으면 null). w 는 몇 주 뒤인지(기본 두세 주), keep 은 그 뒤로 몇 주까지 기다리는지(기본 다섯 주), slip 은 일이 틀어졌을 때의 줄이다.
 // by: 내가 멈춰서 고른 것이 아니라 저절로 지나간 일이다. 그런 일을 두고 ‘고른 것’이라고 하지 않는다.
 function afterChoice(s, e, i, slipped, title, by = false) {
   const row = afterBook[e.id]?.[i],
     r = slipped ? row?.slip : row
   // 되풀이해 오는 고비는 뒷이야기까지 되풀이하지 않는다.
   if (!r || s.count['after/' + e.id + i]) return
-  ;(s.after ||= []).push({ id: e.id, i, slipped: slipped || undefined, at: weekNo(s) + (r.w || 2 + Math.floor(roll(s, 'after/' + e.id) * 2)), from: weekNo(s), title, ...(by && { by }) })
+  ;(s.after ||= []).push({ id: e.id, i, slipped: slipped || undefined, at: weekNo(s) + (r.w || 2 + Math.floor(roll(s, 'after/' + e.id) * 2)), from: weekNo(s), title, ...(r.keep && { keep: r.keep }), ...(by && { by }) })
 }
 const agoWords = (weeks) =>
   weeks < 2 ? '지난주' : weeks < 4 ? weeks + '주 전' : weeks < 7 ? '한 달 전' : weeks < 10 ? '두 달 전' : weeks < 15 ? '세 달 전' : '얼마 전'

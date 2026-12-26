@@ -3067,7 +3067,7 @@ const storiesB = [
     from: '중1-9',
     to: '중2-2',
     weight: 1.6,
-    if: (s) => on(s, 'phone'),
+    if: (s) => on(s, 'phone') && !birthdayTold(s, 'b-gift'),
     topic: '친구',
     place: 'living',
     who: 'me',
