@@ -2544,3 +2544,109 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert.equal(kinds.size, 5)
   console.log('통과 · 바다 가는 길에 고른 물건, 숙소의 보드게임과 사진, 귀가 뒤의 이야기 24조합')
 }
+
+// 원래 고른 휴대폰, 단톡방에서 놓친 일과 뒤늦은 결산이 한 집의 일인지 본다.
+// 자동으로 넘기는 짧은 글과 ‘내가 정하기’로 여는 본문에도 같은 달수가 나와야 한다.
+{
+  const bill = (s, from, gap, bought) => {
+    const item = { id: 'a-phone-rule', kind: 'story', from: { turn: from, i: 0 }, week: 0 }
+    s.turn = from + gap
+    s.queue = [item]
+    const v = e.openStory(s, item)
+    const auto = e.passOf(s, item)
+    assert.equal(auto?.who, 'me')
+    for (const line of [v.text, e.tell(s, auto.what)]) {
+      assert.match(line, bought)
+      assert(line.includes(e.monthsSaid(gap) + ' 동안'), line)
+      assert.match(line, /스물한 번/)
+      assert.match(line, /3만 3천 원/)
+      assert.doesNotMatch(line, /[{}]|undefined|NaN/)
+    }
+    assert.equal(e.takePass(s, item, auto)?.say, auto.say)
+  }
+  for (const mom of [0, 1]) for (const girl of [0, 1]) {
+    for (const face of [0, 1, 2]) for (const missed of [0, 1, 2]) {
+      for (const choice of [1, 2]) {
+        const s = family(8010 + 11 * face + missed, girl, mom)
+        s.faced = { 'a-phone': face, 'a-red': missed }
+        const initial = scene(s, 26, 'a-phone', choice)
+        assert.match(initial.result.say, choice === 1 ? /중학교/ : /통화와 문자/)
+        const saved = resume(s)
+        saved.log = []
+        const u = scene(saved, 30, 'a-red', 0)
+        assert.match(u.text, [/빨간 옷/, /떡볶이집/, /모둠 발표/][missed])
+        assert.match(u.text, choice === 1 ? /중학교/ : /폴더폰/)
+        assert.doesNotMatch(u.text, choice === 1 ? /폴더폰/ : /중학교/)
+        assert.match(u.result.say, choice === 1 ? /스마트폰을 사러/ : /스마트폰으로 바꿔/)
+        assert.match(u.result.then, [/파란 옷/, /두 시에 갔었음/, /말하는 거/][missed])
+        assert(e.hasSmart(saved))
+        const next = resume(saved)
+        bill(next, 30, [2, 3, 4, 7][2 * mom + girl], choice === 1 ? /중학교까지 안 기다리고/ : /폴더폰을 스마트폰으로/)
+      }
+    }
+    const direct = family(8026, girl, mom)
+    scene(direct, 26, 'a-phone', 0)
+    bill(resume(direct), 26, 4, /^스마트폰을 사 준 날/)
+    const old = family(8027, girl, mom)
+    old.faced = { 'a-red': 1 }
+    assert.doesNotMatch(scene(old, 30, 'a-red').text, /폴더폰|중학교/)
+    assert.doesNotMatch(scene(old, 32, 'a-phone-rule').text, /폴더폰|중학교/)
+  }
+  console.log('폴더폰과 입학 약속, 놓친 단톡 소식 여섯 갈래와 늦게 연 벌금표의 두 화면 대조 통과')
+}
+
+// 부모가 해 준 말이 남을 만한 일. 메뉴를 고른 날, 도장을 그만둔 날, 교문 앞의 농담과 숙제가 겹친 주.
+{
+  for (const i of [0, 1, 2]) {
+    const s = family(8753)
+    s.신뢰 = 82
+    scene(s, 28, 'a-cheapest', i)
+    const saved = resume(s)
+    saved.log = []
+    saved.album = []
+    const item = { id: 'a-envelope', kind: 'story', from: { turn: 28, i }, week: 1 }
+    saved.turn = 35
+    const v = e.openStory(saved, item)
+    assert.match(v.text, [/탕수육 큰 거/, /작게 말할게/, /냉장고 코드/][i])
+    assert.match(v.text, /일곱 달 동안/)
+    assert.match(v.text, /3만 4천 원/)
+    assert.equal(e.passOf(saved, item).what, v.text)
+    delete saved.storyAnswers
+    assert.doesNotMatch(e.openStory(saved, item).text, /탕수육|작게 말할게|냉장고 코드/)
+    e.putFlags(saved, e.againPicks['a-cheapest'].flag)
+    assert.match(e.openStory(saved, item).text, /통장 보여 줬잖아/)
+  }
+  for (const i of [0, 2]) {
+    const s = family(8754)
+    scene(s, 27, 'a-taekwondo', i)
+    const saved = resume(s)
+    saved.turn = 32
+    saved.log = []
+    const v = e.openStory(saved, { id: 'a-gym-again', kind: 'story', from: { turn: 27, i }, week: 0 })
+    assert.match(v.text, i ? /멀리 돌아가던/ : /울었다더니/)
+    assert.match(v.text, /다섯 달 만에/)
+  }
+  const meeting = family(8755)
+  scene(meeting, 24, 'a-chonghoe', 1)
+  assert.match(scene(resume(meeting), 25, 'a-green').text, /볼펜 줍느라/)
+  assert.match(scene(resume(meeting), 37, 'a-green').text, /작년에 떨어뜨린 볼펜/)
+  for (const start of ['i-parcel', 'i-chicken']) {
+    const home = family(8756)
+    scene(home, 25, start, 1)
+    const next = start === 'i-parcel' ? 'i-chicken' : 'i-parcel'
+    const repeated = start === 'i-parcel' ? /이번엔 안 뜯었어/ : /치킨은 안 뜯고/
+    assert.match(scene(resume(home), 26, next).text, repeated)
+    assert.doesNotMatch(scene(resume(home), 35, next).text, repeated)
+  }
+  for (const i of [0, 1]) {
+    const home = family(8757)
+    scene(home, 26, 'z-eun-jam', i)
+    const sameMonth = scene(resume(home), 26, 'h-answer', null, 3)
+    assert.equal(/집에서 끝내기/.test(sameMonth.text), i === 0)
+  }
+  const home = family(8758)
+  scene(home, 26, 'h-answer', 2)
+  assert.match(scene(resume(home), 27, 'z-eun-jam').text, /이름까지 베껴/)
+  assert.doesNotMatch(scene(resume(home), 36, 'z-eun-jam').text, /이름까지 베껴/)
+  console.log('탕수육과 용돈 봉투, 늦게 다시 입은 도복, 교문 앞 볼펜과 택배·학원 숙제의 순서 대조 통과')
+}

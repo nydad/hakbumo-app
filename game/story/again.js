@@ -639,6 +639,7 @@ const againPicks = {
   'a-cheapest': {
     over: [2, 0],
     say: '통장 앱을 열어서 보여 준다',
+    flag: 'showedBudget',
     mark: '함께',
     fx: '신뢰+5 현금-3 짜증+5',
     next: 'a-envelope:2',

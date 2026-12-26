@@ -1562,7 +1562,7 @@ function lateWords(s, item, text) {
     was = waits?.size === 1 ? [...waits][0] : 0,
     now = s.turn - item.from.turn
   if (!was || now <= was) return text
-  const ago = now > 12 ? '일 년' : monthCounts[now] + ' 달'
+  const ago = monthsSaid(now)
   return text
     .replace(new RegExp(`(^|[^가-힣])${monthCounts[was]} 달(?= ?(전|째|만에|동안|사이)|이 됐|이 지|이다|을 참|,)`, 'g'), (_, a) => a + ago)
     .replace(was === 6 ? /반년(?= 전)/g : was === 1 ? /지난달/g : /$^/, was === 1 ? ago + ' 전' : ago)
@@ -1771,8 +1771,11 @@ function passOf(s, item, lent = null) {
       n: (s.자율 - 46) / 30 + (['like', 'easy'].includes(s.dir) ? 0.3 : 0) + (s.temper.order || s.temper.resilient ? 0.25 : 0),
     })
   const mine = (row?.me || (tellsItself(e) && view.text.length <= 160)) && usualPick(s, e, view)
-  if (mine)
-    ways.push({ who: 'me', pick: mine.i, say: mine.say, text: row?.me ? row.what : view.text, n: (s.role === 'near' ? 0.5 : 0.1) + (lent === false ? 0.6 : 0) + (s.체력 < 36 ? -0.5 : 0) })
+  if (mine) {
+    // 별도로 짧게 쓴 글은 openStory를 거치지 않는다. 내가 정하기를 눌러도 그동안 흐른 달수는 같다.
+    const text = row?.me ? lateWords(s, item, tell(s, row.what)) : view.text
+    ways.push({ who: 'me', pick: mine.i, say: mine.say, text, n: (s.role === 'near' ? 0.5 : 0.1) + (lent === false ? 0.6 : 0) + (s.체력 < 36 ? -0.5 : 0) })
+  }
   if (!ways.length) return null
   const best = ways.map((w) => ({ ...w, n: w.n + roll(s, 'pass/' + e.id + w.who, 0) * 0.9 })).reduce((a, b) => (b.n > a.n ? b : a))
   return { ...best, what: best.text || row.what }
