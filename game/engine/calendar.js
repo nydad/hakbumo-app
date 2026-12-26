@@ -139,8 +139,8 @@ const kinSeats = (s) => (s.elder ? Object.keys(s.seen).filter((id) => kinTale({ 
 // 친구 넷과 내 얘기(stories-r.js), 사진과 놀이(playdays.js)가 온 수. 이만큼 보통 이야기가 자리를 비킨다. 갈림길은 덤으로 더 멈추는 날이라 세지 않는다.
 const pathSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('r-') && !paths.roads.has(id) && !canPass(storyOf(id))).length + playDays.seats(s)
 // 소소한 하루, 첫사랑, 내 얘기가 온 만큼 비켜야 할 자리. 온 만큼 다 비키게 했더니 재미있는 옛 이야기까지 안 와서 넷에 셋만 비킨다.
-// 어느 집에나 있을 가벼운 일(stories-i.js) 가운데 내가 고른 것도 온 만큼 비킨다.
-const lightSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('i-') && storyOf(id)?.mine).length
+// 직접 고른 초등 일상과 첫 봄의 뒷이야기가 온 만큼 일반 이야기 자리를 비운다.
+const lightSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('ho-back-') || (id.startsWith('i-') && storyOf(id)?.mine)).length
 const owedSeats = (s) => Math.round((hearts.seats(s) + pathSeats(s)) * 0.75) + lightSeats(s)
 // 이 집에서 자리를 비키는 이야기인가. 고등학교가 본편이라 중학교까지가 더 많이 비킨다.
 const gives = (s, e, full) => roll(s, 'gives/' + e.id, 0) < (full ? 0.9 : early(s) ? 0.5 : 0.3)
@@ -456,8 +456,9 @@ function poolPick(s, taken, salt, around = () => true) {
     ([0, 2.6, 1.9, 1.5, 1.25, 1.1][chances(r)] || 1) *
     (s.flags.met?.includes(r.e.id) ? 0.15 : 1) *
     storyLean(s, r.e)
-  let at = roll(s, 'pool/' + salt) * sum(ready.map(weight))
-  for (const r of ready) if ((at -= weight(r)) <= 0) return r.e
+  const odds = ready.map(weight)
+  let at = roll(s, 'pool/' + salt) * sum(odds)
+  for (let i = 0; i < ready.length; i++) if ((at -= odds[i]) <= 0) return ready[i].e
   return ready.at(-1).e
 }
 // 정해진 달의 이야기도 집마다 다 오지는 않는다. 그래야 둘째 아이의 십 년이 첫째와 다르다.
@@ -875,7 +876,10 @@ function issueMonth(s) {
   s.stops = [...past, busy + more + (homely ? 0.5 : 0) + (late ? 1 : 0)].slice(-2)
   if (y >= 9 && m === 2) add({ kind: 'end', week: lastWeek })
   // 주가 비어 있는 이야기를 앞뒤로 멈춘 날에서 멀리 놓는다. 한 달 넘게 조용했으면 앞쪽으로 당긴다.
-  const lastStop = s.lastStop ?? s.turn * 4 - 2
+  const lastStop = s.lastStop ?? s.turn * 4 - 2,
+    // 시험지 화면은 시험을 치르고 나서야 줄에 들어온다. 미리 한 자리를 남겨 둔다.
+    examNight = s.queue.find((q) => q.kind === 'eve')?.week,
+    paperWeek = examNight == null ? -1 : examNight + 1
   for (const item of s.queue) {
     if (item.week != null) continue
     const score = (w) => {
@@ -883,8 +887,10 @@ function issueMonth(s) {
       const near = Math.min(4, ...s.queue.filter((q) => q.week != null && (passesBy(s, item) || (!passesBy(s, q) && !plainKinds.has(q.kind)))).map((q) => Math.abs(q.week - w))),
         since = s.turn * 4 + w - (passesBy(s, item) ? lastStop : (s.acted ?? lastStop))
       const first = w === 0 && s.turn === START ? 9 : 0
+      // 계절을 고르거나 통지표를 보는 주도 화면에서는 멈춘다. 날짜가 자유로운 이야기는 다른 주에 놓는다.
+      const screens = s.queue.filter((q) => q.week === w && !passesBy(s, q)).length + (w === paperWeek ? 1 : 0)
       return (
-        Math.min(near, since, 3) - Math.max(0, since - 4) * 0.6 - first + roll(s, 'week/' + item.id + w) * 0.9
+        Math.min(near, since, 3) - Math.max(0, since - 4) * 0.6 - first - (screens >= 2 ? 5 : screens * 0.7) + roll(s, 'week/' + item.id + w) * 0.9
       )
     }
     item.week = [0, 1, 2, 3].reduce((a, b) => (score(b) > score(a) ? b : a))
@@ -966,8 +972,11 @@ function keepPace(s) {
   const empty = now - s.acted - 1,
     most = emptyWeeks(s)
   if (empty < most || finished(s) || atCamp(s)) return
-  // 바로 다음 주에 일이 있으면 한 주만 더 기다린다.
-  if (empty === most && s.queue.some((q) => q.week === s.week + 1 && stopsHere(s, q))) return
+  // 사진이나 성적표를 본 주, 이미 고를 일이 많은 달에는 한 주 더 기다린다.
+  // 두 화면이 겹쳐도 네 주가 비었으면 더는 미루지 않는다.
+  const screens = here.filter((q) => !passesBy(s, q)).length
+  if (empty < 4 && screens >= 2) return
+  if (empty === most && (screens || monthFull(s) || s.queue.some((q) => q.week === s.week + 1 && stopsHere(s, q)))) return
   const item = paceStory(s, here)
   if (!item) return
   s.acted = now
@@ -1000,7 +1009,12 @@ function paceStory(s, here) {
             !affairShut(s, r.e.id) && !affairHushes(s, r.e) && fits(s, r.e) && comesTo(s, r.e) && alike(s, r.e, taken) < 1,
         )
         // 올 수 있는 달이 얼마 안 남은 것부터 부른다.
-        const n = list.map((r) => monthsLeft(s, r) + roll(s, 'pace/' + r.e.id) * 8 + alike(s, r.e, taken) * 6)
+        // 지난 회차에서 본 일이나 방금 나온 화제는 잠시 미룬다. 앞에서 고른 일의 뒷이야기는 이어 준다.
+        const n = list.map((r) => {
+          const repeat = r.e.must || followsUp(r.e) ? 0 :
+            (s.flags.met?.includes(r.e.id) ? 8 : 0) + (s.topics.at(-1) === r.e.topic ? 4 : 0)
+          return monthsLeft(s, r) + roll(s, 'pace/' + r.e.id) * 8 + alike(s, r.e, taken) * 6 + repeat
+        })
         return list.length ? list[n.indexOf(Math.min(...n))].e : null
       },
       small() {
@@ -2185,7 +2199,8 @@ function actsDrawn(s, day) {
   const kept = s.flags?.stagePick,
     signed = kept && Math.floor(kept.turn / 12) === day.year ? kept.key : null,
     met = s.flags?.met || [],
-    rank = (a) => (a.key === signed ? -1 : 0) + (met.includes('stage:' + a.key) ? 1 : 0) + roll(s, 'stage/draw/' + a.key, 0)
+    // 예전 저장에서 이미 신청한 종목은 이전 회차에 본 적이 있어도 반드시 맨 앞에 놓는다.
+    rank = (a) => a.key === signed ? -1 : (met.includes('stage:' + a.key) ? 1 : 0) + roll(s, 'stage/draw/' + a.key, 0)
   const list = [...day.acts].sort((a, b) => rank(a) - rank(b)),
     got = []
   for (const a of list) if (got.length < day.draw && !got.some((b) => b.stat === a.stat)) got.push(a)

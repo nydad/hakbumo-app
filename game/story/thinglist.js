@@ -393,7 +393,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       ],
     },
     {
-      id: 't-dog-slow', at: '고2-10', week: 2, must: true, if: lives('dog', (s) => pair(s) && !dormTerm(s)),
+      id: 't-dog-slow', at: '고2-10', must: true, if: lives('dog', (s) => pair(s) && !dormTerm(s)),
       topic: '가족', place: 'street', who: 'child', face: 'quiet', tone: 'listen', light: 'dusk', alarm: 'talk', photo: true,
       title: '보리 걸음이 느려졌다',
       text: '늘 돌던 산책길인데 보리가 절반에서 주저앉았다. 병원에서는 다리에 힘이 빠질 나이라고 한다. {아이}은/는 약값이 얼마냐고 물었다. “나 학원 하나 빼면 되잖아.” 약은 한 달에 8만 원이다.',

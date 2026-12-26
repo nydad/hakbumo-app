@@ -464,6 +464,8 @@ const dormOk = new Set(
     [
       'c-goal c-peer d-lovelaw f-newcard c-christmas c-kimjang c-ticket c-ticket2 c-blood c-nowadays c-oldreport c-music c-haircut c-uniform2',
       'd-chuseok d-trip d-noise d-first-me d-search d-until d-goodnight d-mydream d-poster d-circle',
+      // 귀가한 주말에도 이어지는 뒷이야기와, 데려오는 길이나 집에서 함께 결정할 수 있는 일.
+      'c-oldteacher2 c-supervise2 c-ghostbook2 c-lockbox d-cherry d-record d-selfworth d-susi d-clock d-hongsam d-bongtu',
       'e-eve e-beef e-two-pm e-proof e-until e-until-after e-sea e-sea-late e-profile e-fifteen e-booksout',
       'f-reverse f-yeot f-formal f-dinnerguest f-refill u-raise u-count u-short z-jung-pride z-sus-wifi z-dun-novel z-dun-novel2 o-savings-trip',
       'h-collapse h-birthday h-listless h-secret h-sorry h-home h-hand h-teach h-blackout h-yell-call h-us-1 h-us-2 h-silent h-fight-car h-rooms h-return h-post-back h-teeth h-big-car h-big-teeth h-broke-again',
@@ -473,7 +475,7 @@ const dormOk = new Set(
   ),
   jobOk = new Set(
     [
-      'd-uniform d-goodnight d-selfworth e-midnight e-graduation f-graduate f-apron f-library f-newcard',
+      'd-uniform d-goodnight d-selfworth d-hongsam e-midnight e-graduation f-graduate f-apron f-library f-newcard',
       'h-birthday h-sorry h-home h-hand h-flu h-flu-spin h-blackout h-yell-call h-onion h-fridge h-us-1 h-us-2 h-rooms h-return h-post-back h-teeth h-big-car',
     ]
       .join(' ')
@@ -482,7 +484,7 @@ const dormOk = new Set(
 // 나 혼자나 어른끼리 겪는 이야기라도 아이가 그 시간에 집이나 동네에 있어야 말이 되는 것. 학기 중인 기숙사 집에는 안 온다.
 const homeOnly = new Set('c-remark h-runaway h-lock h-lie h-desk h-cut c-wake c-examover c-pads c-night-ride d-sleepcafe d-umbrella-back d-live-queue d-shiny f-villain z-nam-lastbus z-nam-third2 z-pyeong-snack z-bong-rumor m-grad h-far-office z-child-no d-cat h-terminal z-far-talk'.split(' '))
 // 부부의 일이지만 아이가 방에서 듣거나 옆에서 보는 이야기. 기숙사 집에는 아이가 집에 오는 주에 온다(calendar.js 의 dormShift).
-const homeWeek = new Set('h-separate h-bed h-fight h-fight-clean h-silent-note f-hangup f-bothmoms z-rent-bill d-translate d-bucket w-granny-kid w-granny-room w-debt-cut w-debt-kid w-debt-bad w-moms-child n-deposit y-side y-sorry y-lunch r-race r-shop r-sci'.split(' '))
+const homeWeek = new Set('h-separate h-bed h-fight h-fight-clean h-silent-note f-hangup f-bothmoms z-rent-bill d-translate d-bucket d-chicken-car w-granny-kid w-granny-room w-debt-cut w-debt-kid w-debt-bad w-moms-child n-deposit y-side y-sorry y-lunch r-race r-shop r-sci'.split(' '))
 // 학교에 다니는 때인가. 방학과 봄방학에는 기숙사 아이도 집에 있다. 수능을 보는 고3 11월에는 짐을 싸 와서 집에서 시험장에 간다.
 const suneungMonth = 116
 const dormTerm = (s) => highs[highKind(s)].dorm && s.turn !== suneungMonth && !isVacation(s) && !schoolOut(s) && !finished(s)

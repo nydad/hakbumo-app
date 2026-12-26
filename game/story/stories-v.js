@@ -597,7 +597,6 @@ const storiesV = (() => {
     // ── 고2 봄 ──
     tale('ai', '고2-3', '고2-3', '사춘기', {
       odds: 0.8,
-      week: 0,
       place: 'screen',
       who: 'meOnly',
       tone: 'awkward',

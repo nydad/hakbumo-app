@@ -4538,7 +4538,9 @@ test('학예회 신청서: 집마다 다른 셋이 오고, 앞 판에서 본 종
     // 늘 오던 콩트를 본 집에는 다음 판에 콩트가 안 온다.
     const met = keys(d).map((k) => 'stage:' + k)
     assert(!keys(day(seed * 97 + 5, { met })).some((k) => met.includes('stage:' + k)))
-    assert(keys(day(seed * 97, { stagePick: { turn: 30, key: 'skit' } })).includes('skit'))
+    const stagePick = { turn: 30, key: 'skit' }
+    assert(keys(day(seed * 97, { stagePick })).includes('skit'))
+    assert(keys(day(seed * 97, { met: ['stage:skit'], stagePick })).includes('skit'))
   }
   assert(Object.keys(seen).length === 10 && Math.max(...Object.values(seen)) < 400 * 0.5, JSON.stringify(seen))
 })

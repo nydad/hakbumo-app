@@ -111,8 +111,10 @@
     // 친구 일로 시끄러운 동안에는 애들이 모이는 얘기를 미룬다.
     const key = waiting(s).find((k) => k !== 'mix' || !['친구', '단짝'].includes(affairFaces[s.affair?.id]?.with))
     if (turn !== s.turn || full.includes(month(s)) || turn > lastTurnIn || finished(s) || atCamp(s) || !key) return []
-    // 기숙사에 사는 아이는 집에 오는 주에 이 얘기를 한다.
-    const week = [1, 2, 3].find((w) => w !== examWeek(s) && !dormWeek({ ...s, week: w }))
+    // 기숙사 아이는 집에 오는 주에 묻는다. 다른 주를 고를 수 있으면 시험지를 펴 보는 주를 피한다.
+    const exam = examWeek(s),
+      weeks = [1, 2, 3].filter((w) => w !== exam && !dormWeek({ ...s, week: w })),
+      week = weeks.find((w) => w !== exam + 1 || !examPlanned(s)) ?? weeks[0]
     return week == null ? [] : [{ kind: 'gift', week, key }]
   }
   function settle(s, item, which) {
