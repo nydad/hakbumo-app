@@ -24,7 +24,8 @@ const crises = (() => {
   const playLater = (s) => {
     const plays = s.queue.filter((q) => q.kind === 'story' && !q.from && !q.affair && storyOf(q.id)?.topic === '놀이' && !storyOf(q.id).at && !storyOf(q.id).day)
     s.queue = s.queue.filter((q) => !plays.includes(q))
-    for (const q of plays) s.due.push({ turn: s.turn + 2, id: q.id, from: null })
+    // 두 달 뒤면 철이 지나는 것(방학 계획표, 여름 영화)은 미루지 않고 지나간다.
+    for (const q of plays) if (!storyOf(q.id).to || s.turn + 2 <= turnOf(storyOf(q.id).to)) s.due.push({ turn: s.turn + 2, id: q.id, from: null })
   }
   // 초등학생은 휴대폰이 없을 수도 있다.
   const texting = (s) => hasSmart(s)
@@ -2716,7 +2717,7 @@ const crises = (() => {
         ? // red 는 마이너스로 지낸 주 수다. 그동안 한 번도 못 메운 집에는 ‘또 붙었다’고 하지 않는다.
           s.streak.red < 40
           ? `통장 잔액 앞에 빼기 표시가 또 붙었다. 겨우 메운 지 몇 달도 안 됐는데 ${lessonsOf(s) ? '학원비가' : '월세가'} 나가고 나니 도로 이렇게 됐다. {짝}은/는 저번에 다 메운 줄 안다.`
-          : `통장 잔액 앞에 붙은 빼기 표시가 ${s.streak.red < 96 ? '한 해가 다 되도록' : '몇 해째'} 그대로다. 월급날 조금 줄었다가 보름이면 도로 늘어난다. {짝}은/는 이제 얼마냐고 묻지도 않고, 나도 말을 안 했다.`
+          : `통장 잔액 앞에 붙은 빼기 표시가 ${s.streak.red < 48 ? '한 해가 다 되도록' : s.streak.red < 96 ? '한 해가 넘도록' : '몇 해째'} 그대로다. 월급날 조금 줄었다가 보름이면 도로 늘어난다. {짝}은/는 이제 얼마냐고 묻지도 않고, 나도 말을 안 했다.`
         : `통장 잔액 앞에 붙은 빼기 표시가 몇 달째 안 없어진다. 메웠나 싶으면 또 ${lessonsOf(s) ? '학원비가' : '월세가'} 나간다. {짝}은/는 돈이 모자란 줄만 알지 이렇게 많이 모자란 줄은 모른다.`,
     pick: [
       {
@@ -3068,7 +3069,7 @@ const crises = (() => {
     text: (s) =>
       '밤늦게 들어온 {짝} 점퍼에서 치킨 냄새가 나고 손에는 헬멧이 들려 있다. ' +
       (s.seen['z2-red-mate'] != null
-        ? `두 달째 야근이라더니 또 배달이다. {아이} ${grades[Math.floor(s.seen['z2-red-mate'] / 12)]} 때 나한테 들키고 그만둔 일이다. “학원비가 모자라잖아. 이번에는 말하려고 했어.” `
+        ? `두 달째 야근이라더니 또 배달이다. ${Math.floor(s.seen['z2-red-mate'] / 12) === Math.floor(s.turn / 12) ? '지난봄에' : `{아이} ${grades[Math.floor(s.seen['z2-red-mate'] / 12)]} 때`} 나한테 한 번 들킨 일이다. “학원비가 모자라잖아. 이번에는 말하려고 했어.” `
         : '두 달째 야근이라더니 밤마다 배달을 하고 있었다. 학원비가 모자라서 그랬다고 한다. ') +
       '방에서 나온 {아이}이/가 그 말을 다 들었다.',
     pick: [

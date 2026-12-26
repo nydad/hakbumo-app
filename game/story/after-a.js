@@ -302,7 +302,7 @@ Object.assign(afterBook, {
   ],
   'c-mistake': [
     { t: '주차장에 가면 {아이}이/가 먼저 내려서 내가 저번에 긁은 기둥 앞에서 차를 봐 준다. “더, 더, 스톱.” 수리비 28만 원이 아직 아깝다고 한다.', place: 'carFront', who: 'me', face: 'focus', run: 'rest' },
-    { t: '두 달 전에 시험을 망친 {아이}한테 실수도 실력이라고 했다. 내가 주차하다 차를 긁은 뒤로 {아이}은/는 내가 물만 쏟아도 그것도 실력이냐고 묻는다. 할 말이 없다.', place: 'shutDoor', who: 'meOnly', run: 'rest' },
+    { t: '시험을 망친 {아이}한테 내가 실수도 실력이라고 한 적이 있다. 내가 주차하다 차를 긁은 뒤로 {아이}은/는 내가 물만 쏟아도 그것도 실력이냐고 묻는다. 할 말이 없다.', place: 'shutDoor', who: 'meOnly', run: 'rest' },
   ],
   'd-lasttrip': [
     { t: '강릉에서 고스톱으로 딴 4만 원으로 {아이}이/가 문제집을 세 권 샀다. {짝}은/는 잃은 돈이 그렇게 쓰였다니 덜 아깝다고 한다.', place: 'desk', who: 'partner', face: 'focus', run: 'write' },

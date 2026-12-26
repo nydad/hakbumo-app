@@ -2017,9 +2017,9 @@ const storiesC = (() => {
     {
       id: 'c-club2',
       chain: true,
-      // 큰일에 밀려도 텃밭에 상추가 있는 달까지 기다린다.
+      // 큰일에 밀려도 텃밭에 상추가 있는 달까지 기다린다. 해를 넘기면 오지 않는다.
       months: [5, 6, 7, 9, 10],
-      if: (s) => !on(s, 'separate'),
+      if: (s) => !on(s, 'separate') && s.turn < 96,
       photo: true,
       topic: '놀이',
       place: 'kitchenNight',
@@ -2377,9 +2377,9 @@ const storiesC = (() => {
       from: '중3-4',
       to: '고1-12',
       // 시험을 보기 전이어야 한다. 시험이 첫 주에 있는 7월과 12월에는 안 온다.
-      months: [4, 9, 10],
+      months: [4, 6, 9, 10, 11],
       week: 'before',
-      weight: 2.4,
+      weight: 6,
       topic: '이웃',
       place: 'chat',
       who: 'meOnly',

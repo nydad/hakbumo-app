@@ -1491,7 +1491,7 @@ function lateWords(s, item, text) {
   if (!was || now <= was) return text
   const ago = now > 12 ? '일 년' : monthCounts[now] + ' 달'
   return text
-    .replace(new RegExp(`(^|[^가-힣])${monthCounts[was]} 달(?= ?(전|째|만에))`, 'g'), (_, a) => a + ago)
+    .replace(new RegExp(`(^|[^가-힣])${monthCounts[was]} 달(?= ?(전|째|만에|동안|사이)|이 됐|이 지|이다|을 참|,)`, 'g'), (_, a) => a + ago)
     .replace(was === 6 ? /반년(?= 전)/g : was === 1 ? /지난달/g : /$^/, was === 1 ? ago + ' 전' : ago)
 }
 // 원서를 내면 다른 길이 닫히는 보기에는 고르기 전에 그 말을 적는다.

@@ -1319,7 +1319,7 @@ const amissBook = [
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|조별 과제|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망쳤|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
-  [/학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
+  [/학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|칠판|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
   // 배움터에서는 숙제도 수행평가도 없다. 시험 날만 학교에 간다.
   [/[1-7]교시|등굣길|과제|체험 ?학습|안 깨웠|야자|숙제|수행평가|담임|교복|매점|반 대표|조별|모둠|지각|알림장|(자기|우리|옆|같은) 반|(^|\s)반에 |학교에? ?[간갔]/, (s) => awaySchool(s)],
   // 교실 뒷문도 못 여는 아이가 조금 나아졌다고 바로 무대에 서지는 않는다.
@@ -1440,8 +1440,8 @@ const lifeGap = (s) => (early(s) ? 8 : 2)
 function lifeLine(s) {
   if (s.omen || s.hush > 0 || examPhase(s) === 0 || weekNo(s) - (s.lifeAt ?? -9) < lifeGap(s)) return null
   const told = (s.lifeTold ||= {}),
-    off = isVacation(s) ? 'vacation' : schoolOut(s) ? 'sleep' : year(s) >= 10 ? 'morning' : 'school',
-    kinds = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', off, schoolOut(s) ? 'sleep' : 'morning', s.week === 3 ? 'money' : 'sleep']
+    off = isVacation(s) ? 'vacation' : schoolOut(s) || absentNow(s) ? 'sleep' : year(s) >= 10 ? 'morning' : 'school',
+    kinds = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', off, schoolOut(s) || crux.away(s) ? 'sleep' : 'morning', s.week === 3 ? 'money' : 'sleep']
       .map((act) => [act, (told[act] || 0) + roll(s, 'life/' + s.week + act) * 1.6])
       .sort((a, b) => a[1] - b[1])
   for (const [act] of kinds) {
