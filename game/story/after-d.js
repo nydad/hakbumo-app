@@ -158,7 +158,14 @@ Object.assign(afterBook, {
   // 달력에 별을 그려 둔 날(수능 다음 날)이 지나야 나온다. 가을에 본 집도 그때까지 기다린다.
   'l-eraser-exam': [
     { w: 3, keep: 13, if: (s) => s.heart?.state === 'dating' && weekNo(s) > 116 * 4 + 2, t: '달력의 별 위에 동그라미가 하나 더 그려져 있다. 됐냐고 물으니 {아이}이/가 “{그애}이/가 먼저 말했어” 하고 냉장고 문만 열었다 닫았다. 나갔다 와서는 라면을 두 개 끓였다.', place: 'fridge', who: 'child', face: 'shy', run: 'cheer', emote: '♥' },
-    { w: 3, keep: 13, if: (s) => s.heart?.state === 'dating' && weekNo(s) > 116 * 4 + 2, t: '{아이}이/가 {그애}이랑/랑 수능 끝나고 보자던 영화를 보고 왔다. 무슨 내용이냐고 물으니 잘 모르겠단다. 표 두 장은 지갑에 넣어 놨다.', place: 'door', who: 'child', face: 'shy', run: 'walk', emote: '♥' },
+    {
+      w: 3, keep: 13, if: (s) => s.heart?.state === 'dating' && weekNo(s) > 116 * 4 + 2, t: '{아이}이/가 {그애}이랑/랑 수능 끝나고 보자던 영화를 보고 왔다. 무슨 내용이냐고 물으니 잘 모르겠단다. 표 두 장은 지갑에 넣어 놨다.', place: 'door', who: 'child', face: 'shy', run: 'walk', emote: '♥',
+      miss: {
+        if: (s) => s.heart?.id === 'eraser' && s.heart.state === 'friend' && weekNo(s) > 116 * 4 + 2,
+        t: '수능이 끝나고 {아이}이/가 {그애}한테 보낸 문자를 보여 줬다. ‘지우개 잘 썼어.’ 그게 다냐고 물었더니 “응. 근데 저거 쓰는 데도 되게 오래 걸렸어.”',
+        face: 'shy', emote: '',
+      },
+    },
     null,
   ],
   'm-land': [

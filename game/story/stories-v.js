@@ -1677,12 +1677,18 @@ const storiesV = (() => {
       { w: 4, t: '빨래를 들고 들어가는데 {아이}이/가 비밀번호를 대라고 했다. 이불집은 치운 지 오래다. 그날 외운 번호를 댔더니 문을 열어 줬다.', place: 'living', who: 'child', face: 'giggle', run: 'walk' },
     ],
     'v-tax': [
-      { w: 5, if: school, t: '{아이}이/가 걷은 세금으로 반 전체가 떡볶이를 먹었다. {반친구}이/가 제일 많이 먹었단다. 밀린 세금은 그날 아침에 다 냈다고 한다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'cheer' },
+      {
+        w: 5, if: school, t: '{아이}이/가 걷은 세금으로 반 전체가 떡볶이를 먹었다. {반친구}이/가 제일 많이 먹었단다. 밀린 세금은 그날 아침에 다 냈다고 한다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'cheer',
+        miss: { t: '장부를 덮으려다 빈칸 옆에 조그만 글씨를 봤다. ‘내일 꼭 말하기.’ 날짜를 세 번이나 고쳤다. {아이}이/가 내일은 같이 가서 말해 줄 친구를 구했단다.', face: 'shy', who: 'child', place: 'desk', run: 'write' },
+      },
       { w: 5, if: school, t: '{반친구}이/가 {아이}한테 빌린 5콩을 6콩으로 갚았다. 하나는 이자란다. {아이}은/는 그 콩으로 자리 바꾸는 표를 사서 {반친구} 옆에 앉았다.', place: 'classroom', who: 'friend', face: 'cheer', run: 'talk' },
       { w: 5, if: school, t: '{아이}이/가 새로 그린 세금표를 옆 반에서도 쓴단다. 옆 반 세금 담당이 모르는 게 있으면 쉬는 시간마다 {아이}을/를 찾아온다.', place: 'hallway', who: 'child', face: 'proud', run: 'talk' },
     ],
     'v-first': [
-      { w: 6, if: school, t: '1학년 짝꿍이 {아이}한테 그림을 줬다. 교문이 있고 그 옆에 {아이}이/가 서 있다. 키가 지붕보다 크다. {아이}이/가 책상 앞에 붙여 놨다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
+      {
+        w: 6, if: school, t: '1학년 짝꿍이 {아이}한테 그림을 줬다. 교문이 있고 그 옆에 {아이}이/가 서 있다. 키가 지붕보다 크다. {아이}이/가 책상 앞에 붙여 놨다.', place: 'desk', who: 'child', face: 'proud', run: 'write',
+        miss: { t: '1학년 짝꿍이 그려 준 그림에 어른 하나가 꼬마 손을 잡고 있다. {아이}이/가 저 멀리 찍힌 작은 점을 가리켰다. “이게 나래. 뛰어가는 거.”', face: 'giggle' },
+      },
       { w: 6, if: school, t: '1학년 네 명이 복도에서 {아이}을/를 사탕이라고 부른단다. 이제 사탕이 없는데도 부른다. {아이}은/는 싫지 않은 얼굴이다.', place: 'hallway', who: 'child', face: 'giggle', run: 'walk' },
       { w: 6, if: school, t: '교문에서 울던 1학년이 {아이}한테 달려와 이제 안 운다고 자랑했단다. {아이}이/가 신발 끈을 묶어 주고 왔다고 한다.', place: 'gate', who: 'child', face: 'shy', run: 'talk' },
     ],
@@ -1693,7 +1699,10 @@ const storiesV = (() => {
     ],
     'v-cake-visit': [
       { w: 4, t: '6학년 때 담임 선생님이 케이크 먹던 날 사진을 {아이}한테 보내 주셨다. {아이}이/가 여섯 명한테 다 보내느라 저녁 내내 바빴다.', place: 'chat', who: 'child', face: 'home', run: 'phone' },
-      { w: 4, t: '{아이}이/가 버스로 들고 간 케이크 상자를 아직 안 버렸다. 한쪽이 찌그러진 채로 책상 위에 있다. 안에는 버스표가 들어 있다.', place: 'desk', who: 'child', face: 'home', run: 'write' },
+      {
+        w: 4, t: '{아이}이/가 버스로 들고 간 케이크 상자를 아직 안 버렸다. 한쪽이 찌그러진 채로 책상 위에 있다. 안에는 버스표가 들어 있다.', place: 'desk', who: 'child', face: 'home', run: 'write',
+        miss: { t: '버스 종점에서 먹은 케이크 상자에 노선도가 붙어 있다. {아이}이/가 빨간 펜으로 정류장에 동그라미를 쳐 놨다. “다음엔 이 길 건너서 타야 돼.”', face: 'home' },
+      },
       { w: 4, t: '{아이}이/가 6학년 때 담임 선생님 학교까지 가는 길을 찾아 놨다. 내년에는 배달시키지 말고 직접 가겠단다.', place: 'desk', who: 'child', face: 'focus', run: 'phone' },
     ],
     'v-track': [
@@ -1723,7 +1732,10 @@ const storiesV = (() => {
       { w: 5, if: school, t: '학년 부장 선생님이 {아이}한테 공책을 한 권 주셨단다. 안에 ‘{나}보다 잘하고 있다’라고 적혀 있다. {아이}이/가 그걸 식탁에 펴 놨다.', place: 'paper', who: 'child', face: 'proud', run: 'talk' },
     ],
     'v-days-end': [
-      { w: 4, t: '여름에 그린 28칸 종이의 마지막 칸에 {아이}이/가 해를 작게 그려 놨다. 그날 구름 때문에 못 본 해란다.', place: 'room', who: 'child', face: 'home', run: 'talk' },
+      {
+        w: 4, t: '여름에 그린 28칸 종이의 마지막 칸에 {아이}이/가 해를 작게 그려 놨다. 그날 구름 때문에 못 본 해란다.', place: 'room', who: 'child', face: 'home', run: 'talk',
+        miss: { t: '‘{나} 따라감’ 옆에 {아이}이/가 구름을 그려 넣었다. 그 밑에 하품하는 애가 하나 있다. “너야?” “아니, {나}.”', face: 'home' },
+      },
       { w: 4, t: '{아이}이/가 여름에 그린 28칸 종이를 뒤집어 붙이고 중간고사 계획을 적었다. 이번에는 내가 못 보게 방문 뒤에 붙였다.', place: 'room', who: 'child', face: 'focus', run: 'write' },
       { w: 4, t: '{아이}이/가 아침에 와서 오늘은 뭐 하라고 할 거냐고 물었다. 아무 말도 안 했더니 “그럼 숙제부터 할게” 한다.', place: 'living', who: 'child', face: 'home', run: 'talk' },
     ],
@@ -1739,7 +1751,10 @@ const storiesV = (() => {
     ],
     'v-ai': [
       { w: 7, t: '{아이}이/가 노트북 앞에서 나를 불렀다. 요즘 궁금한 학과가 두 개 생겼단다. 화면은 자기가 보여 주는 데까지만 보라고 한다.', place: 'screen', who: 'child', face: 'home', run: 'talk' },
-      { w: 7, t: '{아이}이/가 토요일에 국밥집에 또 가자고 했다. 할 말이 있냐고 물었더니 국밥이 먹고 싶단다. 가는 길에 진로 상담 얘기를 했다.', place: 'wayHome', who: 'child', face: 'home', run: 'walk' },
+      {
+        w: 7, t: '{아이}이/가 토요일에 국밥집에 또 가자고 했다. 할 말이 있냐고 물었더니 국밥이 먹고 싶단다. 가는 길에 진로 상담 얘기를 했다.', place: 'wayHome', who: 'child', face: 'home', run: 'walk',
+        miss: { t: '토요일에 국밥 먹으러 가자고 했다. {아이}이/가 손바닥으로 식탁을 두드린다. “할 얘기 있으면 여기서 먼저 해. 국밥 식잖아.”', face: 'quiet', who: 'child', place: 'dinner', run: 'talk' },
+      },
       { w: 7, t: '{아이}이/가 밥상에서 “그건 누가 시킨 말이야?” 하고 묻는다. 요즘은 내가 무슨 말만 해도 AI한테 물어봤냐고 한다. 그래도 대답은 한다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk' },
     ],
     'v-locked': [
@@ -1768,7 +1783,10 @@ const storiesV = (() => {
       { w: 7, t: '{아이} 휴대폰 첫 화면이 초 일곱 개 꽂은 케이크다. {친구}이/가 일곱 살이냐고 물었단다. {아이}은/는 7등이라고 자랑했다고 한다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'phone' },
     ],
     'v-tonight': [
-      { w: 8, t: '{아이}이/가 작년 수능 점수를 적어 넣은 서랍에 테이프를 붙였다. 열어 봤냐고 물었더니 안 열었단다. 수능이 끝나는 날에 연다고 한다.', place: 'desk', who: 'child', face: 'focus', run: 'write' },
+      {
+        w: 8, t: '{아이}이/가 작년 수능 점수를 적어 넣은 서랍에 테이프를 붙였다. 열어 봤냐고 물었더니 안 열었단다. 수능이 끝나는 날에 연다고 한다.', place: 'desk', who: 'child', face: 'focus', run: 'write',
+        miss: { t: '{아이} 책상 위에 못 푼 수학 문제 여섯 개만 따로 적은 종이가 있다. 네 개에 동그라미가 쳐져 있다. 나머지 두 개는 언제 풀 거냐고 물으려다 그만뒀다.', face: 'focus' },
+      },
       { w: 8, t: '{아이}이/가 국어 문제집 한 장을 뜯어서 나한테 줬다. 이번에도 자기보다 11점 낮으면 설거지란다. 나는 그날 설거지를 했다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' },
       { w: 8, t: '책상 밑에 넣어 둔 수능 문제지를 {아이}이/가 다 풀었다. 두 달 동안 하루에 다섯 문제씩 풀었단다. 나는 한 번도 못 봤다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
     ],
@@ -1781,17 +1799,26 @@ const storiesV = (() => {
     'v-box': [
       { w: 3, t: '지갑을 열다가 {아이}이/가 버리려던 종이를 봤다. 뒤에 연필로 ‘{나} 거’라고 적혀 있다. 언제 적었는지 모르겠다.', place: 'store', who: 'me', face: 'shy', run: 'walk' },
       { w: 3, t: '반이 빈 책장에 {아이}이/가 대학에서 볼 책을 한 권 꽂았다. 한 권이라 자꾸 넘어진다. 내가 옆에 화분을 놔 줬다.', place: 'roomDay', who: 'child', face: 'home', run: 'walk' },
-      { w: 3, t: '{아이}이/가 둘이 논 날 사진을 뽑아서 지갑에 넣었다. 내가 눈을 감은 사진이다. 다른 걸로 바꾸라고 해도 이게 웃겨서 좋단다.', place: 'living', who: 'child', face: 'giggle', run: 'rest' },
+      {
+        w: 3, t: '{아이}이/가 둘이 논 날 사진을 뽑아서 지갑에 넣었다. 내가 눈을 감은 사진이다. 다른 걸로 바꾸라고 해도 이게 웃겨서 좋단다.', place: 'living', who: 'child', face: 'giggle', run: 'rest',
+        miss: { t: '{아이}이/가 집에 솜사탕을 사 왔다. “그날 내가 다 먹었잖아.” 내 몫이라면서 봉지를 뜯자마자 한 움큼 떼 갔다.', face: 'giggle' },
+      },
     ],
     'v-busan': [
-      { w: 3, t: '부산에 같이 간 친구 넷이 {아이}한테 돌아가며 문자를 한다. 결과를 묻는 애는 없고 다들 밥 먹었냐고만 한단다.', place: 'chat', who: 'friend', face: 'home', run: 'phone' },
+      {
+        w: 3, t: '부산에 같이 간 친구 넷이 {아이}한테 돌아가며 문자를 한다. 결과를 묻는 애는 없고 다들 밥 먹었냐고만 한단다.', place: 'chat', who: 'friend', face: 'home', run: 'phone',
+        miss: { t: '책상 위에 부산에서 혼자 돌아온 날의 기차표가 있다. 옆에는 친구들이 사다 준 어묵 한 봉지. “나 없으니까 심심해서 하루 종일 먹기만 했대.”', face: 'home', who: 'child', place: 'desk', run: 'write' },
+      },
       { w: 3, t: '{아이}이/가 할머니 생신이라던 말이 거짓말이었다고 {친구}한테 털어놨다. {친구}은/는 처음부터 알았단다. 과자는 둘이 다 먹었다.', place: 'snack', who: 'friend', face: 'giggle', run: 'talk' },
       { w: 3, t: '딸기 포장하던 곳에서 {아이}한테 또 나올 수 있냐고 전화가 왔다. 손이 제일 빨랐단다. {아이}은/는 발표가 난 다음에 답하겠다고 했다.', place: 'living', who: 'child', face: 'proud', run: 'phone' },
     ],
     // 기숙사 집. 아이가 집에 온 주에만 나온다. 날마다 집에 있는 것처럼 읽히는 말(course.js 의 weekdayTalk)이 들면 버려진다.
     'v-carpool-ear': [
       { w: 5, t: '{아이}이/가 우리 아파트 사는 애랑 다시 말을 한다. 차에 태웠더니 뒷자리에서 핫바 하나를 둘이 나눠 먹었다. 나한테는 안 줬다.', place: 'carsNight', who: 'friend', face: 'cheer', run: 'ride' },
-      { w: 5, t: '{아이}이/가 두유를 방 친구들한테도 하나씩 줬단다. 다음에는 두 상자를 넣어 달라고 한다. 급식도 먹냐고 물었더니 먹는다고는 한다.', place: 'kitchen', who: 'child', face: 'home', run: 'talk' },
+      {
+        w: 5, t: '{아이}이/가 두유를 방 친구들한테도 하나씩 줬단다. 다음에는 두 상자를 넣어 달라고 한다. 급식도 먹냐고 물었더니 먹는다고는 한다.', place: 'kitchen', who: 'child', face: 'home', run: 'talk',
+        miss: { t: '뜯지도 않고 돌아온 두유를 아침마다 하나씩 마셨다. 오늘은 {아이}도 하나 꺼내 들었다. “다음엔 딱 하나만 넣어 줘. 가방 옆에.”', face: 'home' },
+      },
       { w: 5, t: '점심시간에 교실 문을 잠그게 만든 사람이 나라는 걸 {아이}이/가 알고 있었다. 급식 달걀말이가 맛있어서 봐준단다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk' },
     ],
     'v-floor': [
@@ -1800,17 +1827,26 @@ const storiesV = (() => {
       { w: 10, t: '세탁실 문을 일찍 잠그게 된 뒤로 {아이}은/는 방에서 잔다. 키가 큰 것 같다며 문틀에 서 보라길래 재 줬다. 작년이랑 똑같다.', place: 'living', who: 'child', face: 'home', run: 'talk' },
     ],
     'v-early-bed': [
-      { w: 7, t: '{아이}이/가 창가 자리 서랍을 열쇠로 열었더니 졸업한 방 친구 쪽지가 있었단다. ‘세 번째 칸은 세게 당겨야 열림’이라고 적혀 있었다고 한다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk' },
+      {
+        w: 7, t: '{아이}이/가 창가 자리 서랍을 열쇠로 열었더니 졸업한 방 친구 쪽지가 있었단다. ‘세 번째 칸은 세게 당겨야 열림’이라고 적혀 있었다고 한다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk',
+        miss: { t: '졸업한 방 친구랑 찍은 사진이 휴대폰 첫 화면에 또 보였다. 이번엔 {아이}이/가 안 끄고 내 쪽으로 돌려 줬다. “얘 지금 머리 이만큼 잘랐대.”', face: 'home' },
+      },
       { w: 7, t: '2월에 산 고3 문제집 여섯 권 가운데 두 권을 {아이}이/가 다 풀고 가져왔다. 졸업한 방 친구한테 채점해 달라고 사진을 보냈단다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
       { w: 7, t: '우리 집에서 자고 간 방 친구가 대학에서 사진을 보냈다. 학생 식당 돈가스다. {아이}이/가 우리 급식이 더 낫다고 답장했다.', place: 'chat', who: 'child', face: 'home', run: 'phone' },
     ],
     'v-cold-voice': [
       { w: 4, t: '{아이}한테 죽값 1만 3천 원을 돌려줬다. 배달비가 빠졌다고 해서 3천 원을 더 줬다. 그 돈으로 내 비타민을 사 왔다.', place: 'kitchen', who: 'child', face: 'shy', run: 'talk' },
       { w: 4, t: '감기가 다 나았는데 {아이}이/가 집에 오자마자 약봉지부터 찾았다. 없다고 했더니 쓰레기통까지 열어 봤다.', place: 'kitchen', who: 'child', face: 'uneasy', run: 'walk' },
-      { w: 4, t: '감기 때문에 한 번 못 본 {아이}이/가 집에 왔다. 현관에서 내 이마부터 짚어 본다. 손이 이제 나보다 크다.', place: 'door', who: 'me', face: 'home', run: 'walk' },
+      {
+        w: 4, t: '감기 때문에 한 번 못 본 {아이}이/가 집에 왔다. 현관에서 내 이마부터 짚어 본다. 손이 이제 나보다 크다.', place: 'door', who: 'me', face: 'home', run: 'walk',
+        miss: { t: '{아이}이/가 또 금요일 밤에 죽을 들고 왔다. “나 이제 다 나았어.” “알아. 지난번엔 나도 먹고 싶었어.” 이번에는 내 옆에 앉아 한 그릇을 다 비웠다.', face: 'home' },
+      },
     ],
     'v-lastroom': [
-      { w: 4, t: '기숙사에서 가져온 1학년 시험지를 {아이}이/가 책장에 꽂았다. ‘집에 가고 싶다’ 밑에 ‘왔음’이라고 새로 적어 놨다.', place: 'roomDay', who: 'child', face: 'giggle', run: 'write' },
+      {
+        w: 4, t: '기숙사에서 가져온 1학년 시험지를 {아이}이/가 책장에 꽂았다. ‘집에 가고 싶다’ 밑에 ‘왔음’이라고 새로 적어 놨다.', place: 'roomDay', who: 'child', face: 'giggle', run: 'write',
+        miss: { t: '가방에서 구겨진 시험지를 꺼내 {아이}한테 돌려줬다. 버릴지 말지는 네가 정하라고 했다. 종이 펴는 소리가 방에서 한참 났다.', face: 'quiet' },
+      },
       { w: 4, t: '기숙사에서 빨래망을 받은 1학년이 {아이}한테 문자를 보냈다. 세탁실에서 걸려 벌점 2점을 받았단다. {아이}이/가 10분을 웃었다.', place: 'chat', who: 'child', face: 'giggle', run: 'phone' },
       { w: 4, t: '사감 선생님이 {아이}이/가 책상에 두고 온 시험지를 우편으로 보내 주셨다. {아이}은/는 봉투를 뜯어 보고 도로 넣어 서랍에 뒀다.', place: 'desk', who: 'child', face: 'quiet', run: 'walk' },
     ],

@@ -381,13 +381,19 @@ Object.assign(afterBook, {
 
   // ── 초5 겨울의 소소한 하루(stories-s.js)가 이듬해 봄에 돌아온다 ──
   's-overdue': [
-    { w: 11, t: '도서관에서 또 문자가 왔다. 책이 늦은 줄 알고 놀랐는데 {아이}이/가 신청한 3권이 들어왔단다. {아이}은/는 저녁밥을 두고 뛰어나갔다.', place: 'library', who: 'child', face: 'cheer', run: 'walk' },
+    {
+      w: 11, t: '도서관에서 또 문자가 왔다. 책이 늦은 줄 알고 놀랐는데 {아이}이/가 신청한 3권이 들어왔단다. {아이}은/는 저녁밥을 두고 뛰어나갔다.', place: 'library', who: 'child', face: 'cheer', run: 'walk',
+      miss: { t: '도서관에서 {아이}이/가 그 책을 또 빌려 왔다. 맨 끝 두 쪽을 읽는 동안 가만히 기다렸다. 책을 덮은 {아이}이/가 말했다. “아, 이래서 2권이 있구나.”', face: 'home' },
+    },
     { w: 11, t: '우리 식구가 다시 책을 빌릴 수 있게 됐다. {아이}이/가 제일 먼저 내 책을 골라 왔다. 날짜는 자기가 챙기겠단다.', place: 'library', who: 'me', face: 'proud', run: 'talk' },
     { w: 11, t: '사서 선생님이 {아이}한테 책 꽂는 일을 맡기셨다. 책을 3주나 안 내던 애가 이제 남이 늦은 책을 세고 있다.', place: 'library', who: 'child', face: 'focus', run: 'write' },
   ],
   's-ramen': [
     { w: 11, t: '늦게 퇴근했더니 냄비에 쪽지가 붙어 있다. ‘이번에는 물 조금 넣었음. 그동안 싱거웠다며?’ {아이}이/가 언제 알았는지 모르겠다.', place: 'kitchenNight', who: 'meOnly', face: 'startled', run: 'rest', emote: '♥' },
-    { w: 11, t: '{아이}이/가 라면에 파를 넣었다. 가위로 잘라서 길이가 다 다르다. 오늘은 내가 국물에 밥까지 말아 먹었다.', place: 'dinner', who: 'me', face: 'cheer', run: 'rest' },
+    {
+      w: 11, t: '{아이}이/가 라면에 파를 넣었다. 가위로 잘라서 길이가 다 다르다. 오늘은 내가 국물에 밥까지 말아 먹었다.', place: 'dinner', who: 'me', face: 'cheer', run: 'rest',
+      miss: { t: '{아이}이/가 라면 냄비를 내려놓자마자 고맙다고 했다. 한 젓가락을 먹고 나니 물었다. “그 말 말고, 오늘은 물 맞아?” 이번엔 진짜 딱 맞았다.', face: 'home' },
+    },
     { w: 11, t: '저녁에 와 보니 식탁에 주먹밥이 네 개 있다. 불을 안 쓰는 걸로 {아이}이/가 혼자 찾아서 만들었단다. 안에 참치도 들었다.', place: 'dinner', who: 'child', face: 'proud', run: 'talk' },
   ],
   's-gacha': [
@@ -395,17 +401,32 @@ Object.assign(afterBook, {
       w: 11, t: '문방구 뽑기에서 나온 개구리들로 {아이}이/가 {친구} 생일 목걸이를 만들었다. {친구}이/가 고양이보다 좋다고 했단다.', place: 'desk', who: 'child', face: 'proud', run: 'write',
       slip: { w: 11, t: '창틀에 세워 둔 개구리 열한 마리로 {아이}이/가 {친구} 생일 목걸이를 만들었다. {친구}이/가 고양이보다 좋다고 했단다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
     },
-    { w: 11, t: '{아이}이/가 {친구}한테 뽑기 확률을 설명해 주고 있다. 종이에 동그라미를 여덟 개 그렸다. 설명을 듣고 나서 둘이 뽑으러 나갔다.', place: 'desk', who: 'friend', face: 'focus', run: 'write' },
+    {
+      w: 11, t: '{아이}이/가 {친구}한테 뽑기 확률을 설명해 주고 있다. 종이에 동그라미를 여덟 개 그렸다. 설명을 듣고 나서 둘이 뽑으러 나갔다.', place: 'desk', who: 'friend', face: 'focus', run: 'write',
+      miss: { t: '문방구 앞에서 {아이}이/가 내 소매를 잡았다. “말하지 마. 나 지금 세는 중이야.” 누가 뽑든 개구리가 나오면 손가락을 하나씩 접는다.', face: 'focus', who: 'child', place: 'places:2', run: 'talk' },
+    },
     { w: 11, t: '{아이}이/가 봉투에 모은 돈으로 고양이 열쇠고리를 그냥 샀다. 문방구에서 따로 팔고 있었단다. 3천 원이다. 뽑기에 쓴 돈보다 싸다.', place: 'places:2', who: 'child', face: 'startled', run: 'talk' },
   ],
   's-order': [
-    { w: 11, t: '저녁이 늦어서 미안하다고 전화했더니 {아이}이/가 벌써 치킨을 시켜 놨단다. 이번에는 종이도 안 보고, 양념인지 후라이드인지도 말했다.', place: 'door', who: 'child', face: 'proud', run: 'phone' },
-    { w: 11, t: '치킨집 사장님이 이제 {아이} 목소리를 아신다. “오늘도 반반이지?” 하셨단다. {아이}이/가 우리 집 주문 담당이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'phone' },
+    {
+      w: 11, t: '저녁이 늦어서 미안하다고 전화했더니 {아이}이/가 벌써 치킨을 시켜 놨단다. 이번에는 종이도 안 보고, 양념인지 후라이드인지도 말했다.', place: 'door', who: 'child', face: 'proud', run: 'phone',
+      miss: { t: '“여보세요.” {아이}이/가 치킨집에 전화를 걸고 나를 쳐다봤다. 이번엔 내가 입 모양으로만 ‘반반’ 했다. 전화를 끊자마자 둘이 손뼉을 마주쳤다.', face: 'proud', who: 'child', place: 'living', run: 'phone' },
+    },
+    {
+      w: 11, t: '치킨집 사장님이 이제 {아이} 목소리를 아신다. “오늘도 반반이지?” 하셨단다. {아이}이/가 우리 집 주문 담당이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'phone',
+      miss: { t: '방문이 닫히더니 안에서 “양념 반, 후라이드 반이요!” 하는 소리가 들렸다. 치킨집 사장님이 한 번에 알아들으셨단다. 나도 거실에서 다 들었다.', face: 'proud' },
+    },
     { w: 11, t: '치킨을 시키려는데 {아이}이/가 전화기를 먼저 집었다. 주머니에서 그때 접어 둔 종이가 나왔다. 첫 줄 ‘여보세요’만 보고 나머지는 외워서 했다.', place: 'living', who: 'child', face: 'proud', run: 'phone' },
   ],
   's-spelling': [
     { w: 11, t: '냉장고에 새 쪽지가 붙었다. ‘{나} 힘들면 쉬어’. 이번에는 틀린 글자가 없다. 다 쓰고 사전을 찾아봤단다.', place: 'fridge', who: 'me', face: 'cheer', run: 'rest', emote: '♥' },
-    { w: 11, t: '냉장고에 다시 쪽지가 붙었다. ‘{나} 감기 조심. 맞춤법 확인했음.’ 이번에는 빨간 펜 대신 하트를 하나 그려 줬다.', place: 'fridge', who: 'me', face: 'giggle', run: 'write', emote: '♥' },
-    { w: 11, t: '학교에서 ‘낫다’와 ‘낳다’를 가려 쓰는 문제가 나왔는데 {아이}이/가 바로 맞혔단다. 이유를 묻는 선생님께는 집안일이라고 했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'write' },
+    {
+      w: 11, t: '냉장고에 다시 쪽지가 붙었다. ‘{나} 감기 조심. 맞춤법 확인했음.’ 이번에는 빨간 펜 대신 하트를 하나 그려 줬다.', place: 'fridge', who: 'me', face: 'giggle', run: 'write', emote: '♥',
+      miss: { t: '냉장고에는 아직도 쪽지가 안 붙는다. 대신 {아이}이/가 내 주머니에 사탕을 하나 넣어 줬다. “목 아프면 먹어.” 이번에는 고맙다는 말만 했다.', face: 'quiet' },
+    },
+    {
+      w: 11, t: '학교에서 ‘낫다’와 ‘낳다’를 가려 쓰는 문제가 나왔는데 {아이}이/가 바로 맞혔단다. 이유를 묻는 선생님께는 집안일이라고 했단다.', place: 'classroom', who: 'child', face: 'proud', run: 'write',
+      miss: { t: '냉장고에 하트가 하나 더 붙었다. 내가 그 밑에 조그맣게 ‘덕분에 나았어’라고 썼다. 이튿날 보니 내 글씨 주위에도 하트가 그려져 있다.', face: 'home', who: 'me', place: 'fridge', run: 'write' },
+    },
   ],
 })

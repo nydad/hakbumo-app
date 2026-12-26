@@ -579,3 +579,61 @@ for (const end of ['good', 'scar', 'lost']) for (const books of [0, 1, 2]) for (
   }
 }
 console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 대화와 쪽지, 저장 뒤 편지 18가지')
+
+// 같은 버튼을 눌러도 아이가 받아들이지 않은 날은 몇 주 뒤의 말과 그림도 달라야 한다.
+// 성향을 바꾸는 대신 실제 집들에서 두 반응을 모두 찾아, 그날 고르고 저장해 본다.
+{
+  const homes = Array.from({ length: 48 }, (_, i) => family(31045 + i * 709, i & 1, (i >> 1) & 1))
+  const later = { 'v-cake-visit': 58, 'v-days-end': 41, 'v-carpool-ear': 86, 'v-floor': 88, 'v-early-bed': 95, 'v-cold-voice': 93, 'v-lastroom': 118 }
+  const examples = {
+    's-spelling1': [/맞춤법 확인/, /쪽지가 안 붙는다/], 's-order0': [/벌써 치킨/, /입 모양/],
+    'u-dayoff0': [/하루 쉰/, /점심때/], 'u-report2': [/제목/, /혼자 써서/],
+    'v-carpool-ear1': [/두 상자/, /딱 하나/], 'v-cold-voice2': [/못 본/, /또 금요일/],
+    'w-trip-phone0': [/노래/, /파도/], 'w-love-night0': [/다섯 번/, /대답 못 해/],
+  }
+  let cases = 0
+  for (const [id, book] of Object.entries(e.afterBook)) for (const [i, row] of book.entries()) {
+    const story = e.storyOf(id)
+    const p = story?.pick[i]
+    if (!p?.miss || !row) continue
+    assert(row.miss || typeof row.t === 'function', id + ' · 한쪽의 뒷이야기가 없다')
+    for (const missed of [true, false]) {
+      const label = id + ' ' + i + ' ' + missed
+      const s = structuredClone(homes.find((v) => (e.likes(v, p.mark) < 0) === missed))
+      assert(s, label)
+      s.현금 = 2000
+      const turn = later[id] ?? e.turnOf(story.at || story.from)
+      if (id.startsWith('l-') || id.startsWith('w-love-')) s.heart = { id: 'eraser', state: 'dating' }
+      const { result } = scene(s, turn, id, i)
+      const back = resume(s)
+      const picked = back.after?.find((x) => x.id === id && x.i === i)
+      assert(picked, label + ' · ' + result.say)
+      assert.equal(picked.missed, missed, label)
+      const t = row.miss && missed ? row.miss.t : row.t
+      const r = e.afterRow(back, picked)
+      assert.equal(r.t, t, label)
+      // 예전 저장도 당시 성향과 보기가 남아 있으면 복원한다.
+      const old = { ...picked }
+      delete old.missed
+      assert.equal(e.afterRow(back, old).t, t, label)
+      // 달력에서 해당 장소와 인물로 한 번만 돌려준다.
+      const now = Math.max(picked.at, id === 'l-eraser-exam' ? 116 * 4 + 3 : 0)
+      back.turn = Math.floor(now / 4)
+      back.week = now % 4
+      back.hush = 0
+      back.affair = null
+      const line = e.afterLine(back)
+      assert(line, label + ' · ' + now)
+      assert.equal(line.pick, result.say, label)
+      assert.equal(line.place, r.place, label)
+      assert.equal(line.who, r.who, label)
+      assert.doesNotMatch(line.text, /[{}]|undefined|NaN/, label)
+      const check = examples[id + i]
+      if (check) assert.match(line.text, check[Number(missed)], label)
+      assert.equal(e.afterLine(back), null, label)
+      cases++
+    }
+  }
+  assert(cases >= 112)
+  console.log('통과 · 한 보기에서 갈린 두 결과와 저장 후 뒷이야기 ' + cases + '가지')
+}

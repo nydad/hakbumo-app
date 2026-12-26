@@ -221,7 +221,7 @@ const firstSpring = (() => {
   }
   function remember(s, id, i, p, slipped) {
     if (s.turn !== START || id !== s.flags.beganWith || s.flags.firstDayAnswer != null) return
-    const index = p.dare ? (slipped ? 'lose' : 'win') : slipped ? i + ':slip' : p.miss && likes(s, p.mark) < 0 ? i + ':miss' : String(i)
+    const index = p.dare ? (slipped ? 'lose' : 'win') : slipped ? i + ':slip' : p.missed ? i + ':miss' : String(i)
     if (slips[id]?.[index]) s.flags.firstDayAnswer = index
   }
   function prize(s) {

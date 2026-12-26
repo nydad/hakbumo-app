@@ -2008,7 +2008,7 @@ function choose(s, item, i, by = '') {
     if (Math.abs(n) >= 5) (s.why ||= {})[k] = { say: affair.name, by: n, from: s.turn, until: s.turn + 2 }
   }
   const clue = affairClue(s, r.clue ?? p.clue)
-  if (!told && !swapped) afterChoice(s, e, i, slipped, view.title, !!by)
+  if (!told && !swapped) afterChoice(s, e, i, slipped, view.title, !!by, p, say)
   let later = false
   if (r.next) {
     const [id, months] = r.next.split(':'),
