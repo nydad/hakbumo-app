@@ -47,10 +47,12 @@ function play({ device, round, through }) {
       all.push({ id: item.id, t: z.turn, w: z.week })
       if (by) return original(...arguments)
       const v = openStory(z, item)
-      const record = readings.length < 10 && v.picks.length > 1
+      // 잠긴 보기는 빼고 실제로 두 가지 이상을 고를 수 있어야 한다.
+      const canChoose = v.picks.filter((p) => !p.why).length >= 2
+      const record = readings.length < 10 && canChoose
       const names = record && tell(z, '{아이}|{이름}|{친구}|{친구이름}|{단짝}|{반친구}|{상대}|{셋째}|{그애}|{그애이름}|{이웃}|{이웃이름}')
       const out = original(...arguments)
-      if (out && v.picks.length > 1) direct.push(item.id)
+      if (out && canChoose) direct.push(item.id)
       if (out && record) {
         const say = v.picks.find((p) => p.i === i)?.say
         // 받침 있는 이름 뒤의 ‘이’까지 가린다. 이름만 다른 집도 같은 대화로 센다.
@@ -153,6 +155,24 @@ try {
 
 // 이어지는 장면들도 같은 사건 번호로 있으면 모두 겹친 것으로 센다. 문장까지 같은지도 따로 본다.
 const pairs = first.flatMap((one, i) => first.slice(i + 1).map((two) => [one, two]))
+// 같은 사건에서 같은 답을 눌렀다는 이유로 다음 이야기까지 같아지지는 않는지 본다.
+// 절교 이야기처럼 여러 번 이어지는 일은 그 다음 아홉 소재 중 한 번만 센다.
+const nextTopics = new Map(first.map((home) => [home, new Set(topics(home).slice(1))]))
+const sharedStart = pairs.filter(([one, two]) => {
+  const a = one.readings[0], b = two.readings[0]
+  return a.id === b.id && a.say === b.say
+})
+const together = sharedStart.map(([one, two]) => [...nextTopics.get(one)].filter((topic) => nextTopics.get(two).has(topic)).length)
+if (together.length) {
+  const mean = together.reduce((total, n) => total + n, 0) / together.length
+  const alike = together.filter((n) => n >= 4).length
+  console.log('첫 사건과 대답이 같은', together.length + '쌍', '다음 아홉 소재 중 평균', mean.toFixed(2), '최대', Math.max(...together), '4개 이상', alike + '쌍')
+  if (together.length >= 30) {
+    assert(mean < 2.5, '같은 답을 고른 뒤에도 겹치는 소재가 너무 많다')
+    assert(alike <= together.length * 0.2, '같은 답을 고른 집들이 첫 열 소재의 절반 이상을 같이 보게 된다')
+  }
+}
+
 const events = (v) => v.readings.map((r) => r.id)
 const words = (v) => v.readings.map((r) => r.words)
 const turns = (v) => v.visits.map((r) => r.id)

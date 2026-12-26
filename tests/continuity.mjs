@@ -2096,3 +2096,133 @@ for (const y of [2, 4, 6, 7, 8]) {
   assert(e.yearDays.signedAct(z, e.stageDayOf(z)))
 }
 console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예전 저장에 따라 실제 선택 여부 구별')
+
+// 아픈 날의 간호, 밥을 차리고 주고받은 말과 불을 쓰지 않기로 한 약속을 서로 바꾸지 않는다.
+{
+  const supper = (s) => scene(resume(s), 38, 's-ramen')
+  const check = (v) => assert.doesNotMatch(v.title + v.text + v.picks.map((p) => p.say), /아무것도 못 해|처음.*끓|처음.*라면/)
+  for (const k of [0, 1, 2, 3]) {
+    const start = () => family(710 + k, k % 2, k >> 1)
+    check(supper(start()))
+    for (const i of [0, 1, 2]) {
+      const s = start()
+      const { result } = scene(s, 26, 'h-flu', i)
+      s.log = s.album = []
+      const v = supper(s)
+      check(v)
+      if (i === 0) {
+        assert.match(result.then, /행주/)
+        assert.match(v.text, /카레.*행주/)
+        const again = resume(s)
+        assert.match(scene(again, 37, 'h-flu', 0).result.then, /한 번 떠다/)
+        assert.match(supper(again).text, /물 딱 한 번/)
+      } else assert.doesNotMatch(v.text, /행주|물 딱 한 번/)
+      const b = start()
+      scene(b, 25, 'ho-w-rice', i)
+      assert.match(supper(b).text, [/진밥/, /태블릿/, /금방 왔네/][i])
+      const c = start()
+      scene(c, 30, 'h-cook', i)
+      const original = resume(c)
+      assert.equal(e.pastChoice(original, 'h-cook'), i)
+      if (i === 1) {
+        const entry = original.log.find((r) => r.turn === c.turn && r.title === '부엌에서 탄 냄새가 났다')
+        assert.match(entry.body, /^다음엔 불 켜기 전에 전화해 → /)
+        entry.body = '“다음엔 불 켜기 전에 전화해”' + entry.body.slice('다음엔 불 켜기 전에 전화해'.length)
+        assert.equal(e.pastChoice(original, 'h-cook'), i)
+      }
+      c.log = c.album = []
+      assert.equal(supper(c).text.includes('불 켠다'), i === 1)
+      const d = start()
+      scene(d, 33, 's-ramen', i)
+      d.log = d.album = []
+      const z = resume(d)
+      assert.equal(scene(z, 40, 'h-cook').text.includes('혼자 불 안 쓰기로'), i === 2)
+      z.turn = 42
+      const f = e.forks.book.find((r) => r.id === 'couple6')
+      const p = f.picks[0]
+      e.forks.take(z, f, { i: 0, name: p[0], fx: p[5] })
+      const late = resume(z)
+      const back = late.after.find((r) => r.id === 'only-fork-couple6')
+      late.turn = Math.floor(back.at / 4)
+      late.week = back.at % 4
+      const text = e.afterLine(late, (r) => r.id === back.id).text
+      assert.match(text, [/물 많이/, /라면/, /불 안 썼음/][i])
+    }
+    const old = start()
+    old.seen['h-flu'] = 25
+    check(supper(old))
+    assert.doesNotMatch(supper(old).text, /행주|물 딱 한 번/)
+  }
+  console.log('통과 · 라면을 끓여 준 아이가 앞에서 한 간호, 밥 먹던 날의 톡과 불을 쓰는 약속을 네 가족에서 대조')
+}
+
+// 살림 통장 잔액을 읽고, 대학 통장의 돈을 실제로 빌려준 집에서만 다섯 달 뒤에 갚으라는 말이 나온다.
+{
+  for (const cash of [0, 88, 89, 399, 400, 3944]) {
+    const s = family(7111, 0, 1)
+    e.openFund(s, 30)
+    s.현금 = cash
+    s.대학통장 = 856
+    const mine = scene(s, 75, 'u-mine')
+    assert.equal(mine.text.includes('돈이 모자란다'), cash < 89)
+    const home = scene(s, 75, 'u-uncle')
+    assert.equal(home.text.includes('살림 통장으로는 모자란다'), cash < 400)
+    assert.equal(home.text.includes('생활비는 그대로'), cash >= 400)
+    for (const p of home.picks.filter((p) => !p.why)) {
+      const z = resume(s)
+      scene(z, 75, 'u-uncle', p.i)
+      assert.equal(z.대학통장, p.i === 0 ? 456 : 856)
+      assert.equal(z.현금, p.i === 1 ? cash - 100 : cash)
+      const due = resume(z).due?.find((r) => r.id === 'u-uncle-back')
+      assert.equal(!!due, p.i === 0)
+      if (!due) continue
+      assert.equal(due.turn, 80)
+      const back = resume(z)
+      scene(back, 80, 'u-uncle-back', 1)
+      assert.equal(back.대학통장, 856)
+    }
+  }
+  const read = globalThis.read
+  try {
+    globalThis.read = (key, def) => key === 'hakbumo-picks' ? { 'u-cut': [[1, 2, 0, '배달 앱을 지웠다.']] } : def
+    for (const n of [5, 10, 20, 30, 50]) {
+      const s = family(51)
+      s.round = 2
+      e.openFund(s, n)
+      s.fund.missed = 3
+      const view = scene(s, 75, 'u-cut')
+      const changed = view.picks.find((p) => p.again)
+      assert.equal(!!changed, n > 10, '수첩에서 정한 납입액 ' + n)
+      assert(view.picks.filter((p) => !p.why).length >= 2)
+      if (!changed) continue
+      assert.match(changed.say, /10만 원/)
+      assert.match(scene(s, 75, 'u-cut', changed.i).result.then, /10만 원/)
+      assert.equal(resume(s).fund.each, 10)
+    }
+  } finally {
+    globalThis.read = read
+  }
+  console.log('통과 · 노트북과 보증금, 89만 원과 400만 원 경계, 다섯 달 뒤의 입금과 수첩의 납입액 다섯 가지')
+}
+
+// 같은 담임이 세 달 연속 ‘조금만 더’라고 재촉하지 않도록, 남은 기간과 상황에 맞춘 말을 대조한다.
+{
+  for (const key of ['subject', 'rest', 'tired', 'stress']) for (const y of [2, 3]) {
+    for (let seed = 1; seed <= 16; seed++) {
+      const s = family(seed)
+      const r = { key, who: 'teacher', lv: 2, y, need: 8, per: 2, sub: 1, line: 55 }
+      const lines = ['late', 'close', 'last'].map((kind, i) => {
+        s.turn = y * 12 + 9 + i
+        const a = askTalk.near(s, r, { kind, got: 5 + i, more: 3 - i, left: 3 - i, by: 1, can: 3 - i })
+        assert(a && !/[{}]|undefined|NaN/.test(a.text + a.why))
+        assert(!a.text.includes(y === 2 ? '3월에' : '4월에'))
+        return a.text
+      })
+      assert.equal(new Set(lines).size, 3)
+      assert(lines.filter((v) => v.includes('조금만 더 하면')).length <= 1)
+      assert.match(lines[0], /세 달/)
+      assert.match(lines[2], /이번 달/)
+    }
+  }
+  console.log('통과 · 초5와 초6에서 담임의 부탁 네 가지가 학년 말에 세 번 돌아오는 문구 128조합')
+}

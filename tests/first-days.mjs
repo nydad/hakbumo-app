@@ -10,7 +10,27 @@ for (let k = 0; k < 256; k++) {
   children.set(e.firstSpring.key(e.makeFamily(opts, seed)), seed)
 }
 assert.equal(children.size, 8)
-const replies = new Set(), echoes = new Set()
+// 계절 화면이 실제로 고르는 회상을 쓴다. 앞서 고른 것을 잊기 쉬운 저장과 복원, 일지 밀림도 거친다.
+function remembered(s, turn, id) {
+  const copy = e.mendSave(JSON.parse(JSON.stringify(s)))
+  Object.assign(copy, { turn, week: 0, since: { turn: turn - 3 }, role: 'near', 신뢰: 70, log: [], album: [] })
+  e.backThen.open(copy)
+  const row = e.backThen.row(copy)
+  assert.equal(row?.id, id, JSON.stringify(row))
+  assert.doesNotMatch(row.text, /[{}]|undefined|NaN|이\/가|은\/는/)
+  return row.text
+}
+const winterWords = {
+  coach: [/축구화/, /발 앞으로/, /다친 사람/],
+  shop: [/응급실/, /연필 영수증/, /늦잠/],
+  radio: [/사연/, /문틈/, /신청곡/],
+  diner: [/덜 맵게/, /젓가락/, /대파/],
+  record: [/붕대/, /열아홉/, /양말/],
+  beetle: [/곤충 병원/, /대벌레/, /학교 앞/],
+  comic: [/말풍선/, /눈을 꼭/, /준비물/],
+  rich: [/밴드/, /백 원짜리/, /수학/],
+}
+const replies = new Set(), echoes = new Set(), winters = new Set()
 for (const [key, seed] of children) {
   for (const [name, mom, girl] of [['하린', 1, 1], ['시우', 0, 0], ['준', 1, 0], ['수아', 0, 1]]) {
     const start = e.startFamily({ ...opts, name, mom, girl }, seed)
@@ -32,6 +52,8 @@ for (const [key, seed] of children) {
       delete old.flags.survey
       old.week = 2
       assert.equal(e.firstSpring.echo(old), null)
+      assert.equal(e.firstSpring.winter(old), null)
+      assert.equal(e.firstSpring.winter(s), null)
       // 저장했다 다시 열어도 같은 시간에 딱 한 번, 내가 고른 대사만 돌아온다.
       const at = JSON.parse(JSON.stringify(s))
       at.week = 2
@@ -39,7 +61,10 @@ for (const [key, seed] of children) {
       assert(result.ago && result.pick.includes(word))
       assert(!/[{}]|undefined|NaN|이\/가|은\/는/.test(log + result.text), log)
       assert.equal(e.firstSpring.echo(at), null)
+      const winter = remembered(at, 33, 'able0')
+      assert.match(winter, winterWords[key][picks.findIndex(([w]) => w === word)])
       if (name === '하린') {
+        winters.add(winter)
         replies.add(line)
         echoes.add(result.text)
         const policy = e.autoPolicy('balance')
@@ -56,7 +81,8 @@ for (const [key, seed] of children) {
 }
 assert.equal(replies.size, 24)
 assert.equal(echoes.size, 24)
-console.log('첫날 여덟 아이 × 부모 대답 셋 × 네 가족, 실제 첫 두 달과 저장 후 대조 통과')
+assert.equal(winters.size, 24)
+console.log('첫날 여덟 아이 × 부모 대답 셋 × 네 가족, 실제 첫 두 달과 저장 후 겨울의 회상 대조 통과')
 
 // 그 전 집과 닮은 아이로 돌아가는지도 본다. 같은 아이를 다시 키울 때는 집을 새로 뽑지 않는다.
 const last = []
@@ -126,6 +152,16 @@ for (const [id, original] of openers) {
       else if (outcome.slipped) assert.equal(key, i + ':slip')
       else if (p.miss && e.likes(s, p.mark) < 0) assert.equal(key, i + ':miss')
       else assert.equal(key, String(i))
+      if (id === 's-order') {
+        const labels = { 0: /무슨 맛인지/, '0:miss': /여보세요/, 1: /흉내/, '1:miss': /방문을 닫고/, 2: /대신 시켜/, win: /치킨무/, lose: /라면/ }
+        const order = remembered(back, 66, 'able2')
+        assert.match(order, labels[key], track)
+        const later = structuredClone(back)
+        later.seen[id]++
+        assert.match(remembered(later, 66, 'able2'), /여보세요.*적던/)
+        delete later.seen[id]
+        assert.match(remembered(later, 66, 'able2'), /쿠폰을 열 장/)
+      }
       cards.add(memory.line)
       for (let j = 0; j < 3; j++) {
         const z = structuredClone(back)

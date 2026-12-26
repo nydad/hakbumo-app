@@ -32,6 +32,24 @@ const storiesS = (() => {
     if (!s.family.mom) return start + '“아빠가 어떻게 낳아!” ‘낳아’를 지우고 ‘나아’라고 고치더니 내 얼굴을 살핀다. “됐어? 동생 없어졌어?”'
     return start + '‘낫다’와 ‘낳다’는 이제 안 틀리겠단다. 감기는 3일 더 갔는데 그동안 매일 내 배를 만져 보고 갔다.'
   }
+  // 앞에서 라면을 혼자 끓여 먹은 집도 있다. 오늘은 내 몫까지 차려 놓은 게 반갑다.
+  function ramen(s) {
+    const care = s.count?.[crisisReplyKey('h-flu', 0, false)] || 0
+    let line = ''
+    if (crisisReplies(s, 'h-cook', 1)) line = '아까 전화로 “불 켠다” 하더니 라면이었구나. '
+    else if (care === 1) line = '“오늘은 카레 냄새 안 나지?” 열나던 날 내 이마에 얹어 줬던 행주 얘기다. '
+    else if (care > 1) line = '아플 때 물 딱 한 번 떠 줬다고 했더니 {아이}이/가 냄비를 가리켰다. “이 정도면 돼?” '
+    else if (s.seen['h-flu'] != null) line = '내가 아팠을 때부터 뜨거운 걸 해 주고 싶었단다. '
+    else if (s.seen['ho-w-rice'] != null) {
+      const rice = pastChoice(s, 'ho-w-rice')
+      line = rice === 1 ? '“오늘은 화면 말고 내 옆에서 먹어.” 밥그릇 앞에 태블릿을 세워 놓고 먹던 날 얘기다. '
+        : rice === 2 ? '“오늘은 금방 왔네.” 밥그릇에 ‘{나} 거’라고 써 붙이고 잠들었던 날이 생각났다. '
+        : rice === 0 ? '“{나}은/는 진밥 좋아하잖아. 라면도 그렇게 해 봤어.” '
+        : '전에 밥을 지어 줬으니 오늘은 라면이란다. '
+    } else if (s.seen['h-full'] != null) line = '차에서 먹는 김밥 말고 뜨거운 걸 먹이고 싶었단다. '
+    return '집에 오니 라면 냄새가 난다. {아이}이/가 내 자리에도 젓가락을 놨다. ' + line +
+      '냄비를 들여다봤다. 물을 얼마나 부었는지 면이 안 보인다. 가스레인지에 스프 가루가 수북하다.'
+  }
   const busCard = (s) => {
     const i = pastChoice(s, 's-fare')
     if (i === 0) return '초등학교 때 잔액이 모자라 정류장까지 데리러 간 적이 있다. 또 그 소리가 났는데도 이번엔 버스에서 내리지 않고 왔단다. '
@@ -333,15 +351,13 @@ const storiesS = (() => {
       face: 'focus',
       tone: 'listen',
       light: 'dusk',
-      title: '처음 혼자 끓인 라면',
-      text: (s) =>
-        '퇴근하고 문을 여니 라면 냄새가 난다. {아이}이/가 처음으로 혼자 끓였단다. ' +
-        (s.seen['h-flu'] != null ? '내가 앓아누운 날 아무것도 못 해 준 게 계속 마음에 걸렸단다. ' : s.seen['ho-w-rice'] != null ? '봄에 밥은 해 봤으니 이번에는 라면이란다. ' : s.seen['h-full'] != null ? '차에서 먹는 김밥 말고 뜨거운 걸 먹이고 싶었단다. ' : '') +
-        '물을 너무 많이 부어서 국물이 냄비 끝까지 찼고, 가스레인지에는 스프 가루가 쏟아져 있다. 내 몫도 끓여 놨다고 한다.',
+      title: '내 자리에도 젓가락 한 벌',
+      keepAnswer: true,
+      text: ramen,
       pick: [
         {
           say: '싱거운 라면을 국물까지 다 먹는다',
-          thought: '처음엔 맛보다 정성이지',
+          thought: '맛보다 마음이 고마워서',
           mark: '기다리기',
           plain: true,
           fx: '의욕+5 신뢰+3 체력-3',
@@ -352,7 +368,7 @@ const storiesS = (() => {
         },
         {
           say: '물 재는 법을 알려 준다',
-          thought: '다음엔 혼자서도 끓일까?',
+          thought: '한마디 했다가 마음 상할까?',
           mark: '정보',
           fx: '스스로+5 과학+1 의욕+1 짜증+2',
           then: '{아이}이/가 계량컵으로 물을 재고 시계로 4분을 쟀다. 두 번째 냄비는 간이 딱 맞았다. 봉지 뒤에 적힌 글을 처음부터 끝까지 읽더니 다음에는 파도 넣겠단다.',
@@ -365,7 +381,7 @@ const storiesS = (() => {
           },
         },
         {
-          say: '혼자 불 쓰지 말라고 약속한다',
+          say: '혼자 있을 때는 불을 쓰지 않기로 한다',
           thought: '다음엔 같이 끓일까?',
           mark: '규칙',
           plain: true,
