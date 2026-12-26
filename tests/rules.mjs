@@ -7799,4 +7799,85 @@ test('정기 점검에서 찾은 것: 방학에 학교 장면이 안 오고, 필
   // 통장이 마이너스가 된 지 몇 달인지는 집마다 다르다.
   for (const id of ['z2-red-mart', 'z2-red-mate']) assert.doesNotMatch(say(floor, e.storyOf(id).text), /두 달째|몇 달째/)
 })
+test('정기 점검에서 찾은 것: 고3과 재수 해의 글이 끊은 학원, 재수 학원비, 작년에 겪은 일을 틀리게 알지 않는다', () => {
+  const at = (turn, week, k = 5) => Object.assign(e.makeFamily({ mom: 1 }, k), { turn, week }),
+    say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+  // 계절을 정하면서 학원을 다 끊으면, 달 첫머리에 줄을 선 ‘학원을 다 끊겠다고 한다’는 빠지고 뒤에도 안 온다.
+  for (const choice of [{ once: 'solo' }, { dir: 'study', role: 'near', board: ['self:1', 'self:0', 'self:2', 'rest', 'rest', 'rest', 'rest'] }]) {
+    const s = at(108, 0),
+      story = { kind: 'story', id: 'd-quitall', week: 2 }
+    s.board = ['academy:1', 'academy:2', 'academy:0', 'self:1', 'rest', 'rest', 'rest']
+    assert(e.fits(s, e.storyOf('d-quitall')))
+    s.queue = [{ kind: 'season', week: 0 }, story]
+    e.setSeason(s, choice)
+    if (choice.once) assert.equal(s.once.solo, 108)
+    assert(!s.queue.includes(story), JSON.stringify(choice))
+    if (!choice.once) continue
+    s.board = ['academy:1', 'academy:2', 'academy:0', 'self:1', 'rest', 'rest', 'rest']
+    assert(!e.storyOf('d-quitall').if(s))
+  }
+  // 재수 학원에 다니는 해에는 끊을 학원이 없다고 하지 않는다.
+  const broke = (z) => say(z, e.storyOf('h-broke').text)
+  for (const mode of [1, 2]) {
+    const s = at(119, 3)
+    e.startRetake(s, mode)
+    assert.match(broke(s), /재수 학원비, 마이너스.*줄일 수가 없다/)
+    assert.doesNotMatch(broke(s), /끊을 학원도|처음부터 안 보냈다/)
+    s.turn = 129
+    assert.match(broke(s), /끊을 학원도 없다/)
+  }
+  // 기숙 학원에 들어간 첫 달에는 휴가 나온 줄이 안 흐른다.
+  for (const l of e.feedLines.filter((l) => /기숙 학원/.test(String(l.t)) && /휴가 나[온와]|휴가가 끝난/.test(String(l.t)) && l.act === 'weekend')) assert(l.months && !l.months.includes(3), String(l.t))
+  // 작년 전날 밤에 부엌에 나와 있던 집에만 그 얘기를 한다.
+  const eve = at(128, 2),
+    slept = () => say(eve, e.storyOf('e-eve2').pick[0].then)
+  assert.doesNotMatch(slept(), /작년에는/)
+  eve.seen['e-eve'] = 116
+  assert.match(slept(), /작년에는/)
+  eve.faced = { 'e-eve': 2 }
+  assert.doesNotMatch(slept(), /작년에는/)
+  // 다른 과를 가겠다고 싸운 집에는 오래 하고 싶어 하던 간호대 체험이 안 온다.
+  const dizzy = at(104, 1)
+  dizzy.seen['f-latecomer'] = 70
+  assert(e.storyOf('f-dizzy').if(dizzy))
+  dizzy.cruxes = { paper: { end: 'scar', turn: 104 } }
+  assert(!e.storyOf('f-dizzy').if(dizzy))
+  // 졸업식이 지난 뒤에 밀려 온 날에는 졸업을 기다리지 않는다.
+  const part = e.storyOf('e-until-after').pick[1]
+  assert.match(say(at(118, 0), part.say) + say(at(118, 0), part.then), /졸업하면.*졸업식 날/)
+  assert.doesNotMatch(say(at(120, 1), part.say) + say(at(120, 1), part.then), /졸업/)
+})
+test('정기 점검에서 찾은 것: 따돌림, 이어폰, 야간 대학원의 요일, 마당 있는 집을 뒤의 글이 안다', () => {
+  const at = (turn, week, k = 5) => Object.assign(e.makeFamily({ mom: 1 }, k), { turn, week }),
+    say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t),
+    chose = (z, id, i, turn) => { z.seen[id] = turn; (z.storyAnswers ||= {})[id] = { i, turn } }
+  // 단톡방 일을 겪는 아이는 요즘 넷이랑 신나게 논다고 하지 않는다. 피자 세 판은 뒤에서 다시 나오므로 그대로 있다.
+  const left = at(32, 1),
+    photo = e.storyOf('r-class')
+  assert.match(say(left, photo.text), /요즘 같이 노는 넷/)
+  left.affair = { id: 'left' }
+  left.seen['a-left-out'] = 31
+  assert.doesNotMatch(say(left, photo.text) + say(left, photo.pick[0].then), /요즘 같이|연필깎이|딸기/)
+  assert.match(say(left, photo.pick[1].then), /다들 피자만 봤다.*피자 세 판/)
+  // 이어폰을 판 집은 바닷가에서 이어폰을 나눠 끼지 않는다.
+  const sea = at(65, 1),
+    song = () => say(sea, e.storyOf('w-trip-phone').pick[0].then)
+  assert.match(song(), /이어폰 한쪽/)
+  sea.affairs = { ...sea.affairs, bet: 'good' }
+  assert.doesNotMatch(song(), /이어폰/)
+  // 짝이 화요일과 목요일에 대학원에 가면 그 저녁을 짝에게 부탁하지 못하고, 내가 팀장이면 짝이 다른 날 간다.
+  const grad = at(45, 1)
+  chose(grad, 'm-grad', 0, 39)
+  assert(e.storyOf('f-leader').pick[2].no(grad))
+  assert.doesNotMatch(say(grad, e.storyOf('f-leader').text), /남은 반찬/)
+  assert(!e.storyOf('f-leader').pick[2].no(at(45, 1)))
+  const lead = at(44, 1)
+  assert.match(say(lead, e.storyOf('m-grad').pick[0].then), /화요일하고 목요일/)
+  lead.flags.raise = true
+  assert.match(say(lead, e.storyOf('m-grad').pick[0].then), /월요일하고 수요일/)
+  // 남해의 마당 있는 집에는 엘리베이터가 없다.
+  const yard = Object.assign(e.makeFamily({ area: 5 }, 5), { turn: 35 })
+  yard.temper = { ...yard.temper, social: 1, detail: 0 }
+  assert.match(say(yard, e.storyOf('i-parcel').pick[1].then), /대문 앞에서/)
+})
 finish()

@@ -35,10 +35,15 @@ const supperPlans = (() => {
     if (pastChoice(s, 'ho-w-rice') === 1) return cost + '여섯 시에 나와서 저녁에 식탁 맞은편에 앉았다. {아이}이/가 손을 뻗어 내 코를 눌렀다. “영상 통화 할 때는 이게 안 되잖아.”'
     return cost + '여섯 시에 나와 {아이}과/와 저녁을 먹는다. 밥 먹다가 회사 얘기를 했더니 {아이}이/가 묻는다. “그럼 복사기 옆이 제일 좋은 자리 아니야?”'
   }
+  // {짝}이/가 화요일과 목요일 밤에 대학원에 가기로 한 집(m-grad). 팀장 제안은 초6 안에 와서 첫 학기를 넘기지 않는다.
+  const studying = (s) => s.seen['m-grad'] != null && pastChoice(s, 'm-grad') !== 2
+  const taken = (s) => (studying(s) ? '화요일하고 목요일은 {짝}이/가 대학원에 가는 날이에요.' : '')
   function offer(s) {
     const spring = s.flags.first?.spring
-    const schedule = (spring?.[0] === 'w-rice' && spring[1] === 1) || pastChoice(s, 'ho-back-w-rice') === 1
-      ? '냉장고 당번표에 내 이름이 없는 두 날이다. 그날은 {아이}이랑/랑 남은 반찬을 꺼내 먹기로 했는데.'
+    const schedule = studying(s)
+      ? '{짝}이/가 대학원에 가서 내가 {아이} 저녁을 챙겨야 하는 두 날이다.'
+      : (spring?.[0] === 'w-rice' && spring[1] === 1) || pastChoice(s, 'ho-back-w-rice') === 1
+      ? '냉장고 당번표에 내 이름이 없는 두 날이다.' + (s.flags.supperLate ? '' : ' 그날은 {아이}이랑/랑 남은 반찬을 꺼내 먹기로 했는데.')
       : pastChoice(s, 'h-work-1') === 2
         ? '메신저에는 아직도 ‘여섯 시까지만 있음’이라고 적혀 있다.'
         : pastChoice(s, 'h-work-1') === 1
@@ -147,21 +152,23 @@ const supperPlans = (() => {
     if (Object.hasOwn(replies, record)) return replies[record][1]
     return '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 이불을 덮어 주는데 미안했다.'
   }
-  return { care, early, late, shared, offered, ready, desk, dinner, offer, packed, worry, hire, home, visit, book, then, leave, later }
+  return { care, early, late, shared, offered, ready, desk, dinner, offer, taken, packed, worry, hire, home, visit, book, then, leave, later }
 })()
 // 대학원 등록금은 학원비와 다른 돈이다. 아이의 실제 저녁과 부모가 고른 답을 구별한다.
 const nightClass = {
+  // 팀장이 된 집(raise)은 내가 화요일과 목요일에 늦어서 {짝}이/가 다른 날 수업을 고른다.
+  days: (s) => (on(s, 'raise') ? '월요일하고 수요일' : '화요일하고 목요일'),
   ask(s) {
     const intro = s.flags.met?.includes('m-grad')
-      ? '“내 시간표도 같이 봐 줄래?” {짝}이/가 야간 대학원 원서를 펴 놓았다. 화, 목은 밤 열한 시에나 집에 올 수 있단다.'
+      ? '“내 시간표도 같이 봐 줄래?” {짝}이/가 야간 대학원 원서를 펴 놓았다. ' + (on(s, 'raise') ? '월, 수' : '화, 목') + '은 밤 열한 시에나 집에 올 수 있단다.'
       : '{짝}이/가 야간 대학원에 가고 싶다며 원서를 꺼냈다. 일주일에 이틀은 밤 열한 시에 온다고 한다.'
     return intro + ' 첫 학기는 입학금까지 750만 원, 그다음부터는 한 학기에 630만 원이다.'
   },
   year(s) {
     const cost = '두 학기 등록금으로 1,380만 원을 냈다. '
     if (inDorm(s)) return cost + '{짝}이/가 기숙사에 있는 {아이}한테 제일 먼저 전화했다. 둘이 학생 할인을 받을 수 있는 데를 벌써 찾고 있다.'
-    if (pastChoice(s, 'ho-w-rice') === 1) return cost + '셋이 영상 통화로 저녁을 먹던 얘기가 나왔다. “내 밥그릇 앞에 또 태블릿 놓아 줘.” {짝}이/가 웃었다. 화요일하고 목요일은 내가 일찍 와야겠다.'
-    return cost + '{짝}은/는 고맙다면서 책부터 샀다. 화요일하고 목요일 저녁은 내가 맡기로 했다. 내년 등록금은 그때 가서 생각하기로 했다.'
+    if (pastChoice(s, 'ho-w-rice') === 1) return cost + '셋이 영상 통화로 저녁을 먹던 얘기가 나왔다. “내 밥그릇 앞에 또 태블릿 놓아 줘.” {짝}이/가 웃었다. ' + nightClass.days(s) + '은 내가 일찍 와야겠다.'
+    return cost + '{짝}은/는 고맙다면서 책부터 샀다. ' + nightClass.days(s) + ' 저녁은 내가 맡기로 했다. 내년 등록금은 그때 가서 생각하기로 했다.'
   },
   term(s) {
     const cost = '첫 학기 등록금으로 750만 원을 냈다. '
@@ -170,7 +177,7 @@ const nightClass = {
   },
   wait(s) {
     const rice = pastChoice(s, 'ho-w-rice')
-    if (rice === 1 && !inDorm(s)) return '셋이 영상 통화를 켜 놓고 저녁을 먹던 날이 떠올랐다. “화요일하고 목요일은 누가 일찍 와?” {짝}이/가 원서를 접었다. 내가 먼저 오겠다는 말은 왜 안 나왔을까.'
+    if (rice === 1 && !inDorm(s)) return '셋이 영상 통화를 켜 놓고 저녁을 먹던 날이 떠올랐다. “' + nightClass.days(s) + '은 누가 일찍 와?” {짝}이/가 원서를 접었다. 내가 먼저 오겠다는 말은 왜 안 나왔을까.'
     if (rice === 0 && !inDorm(s)) return '택시를 타고 달려왔는데도 {아이}이/가 식탁에서 잠들어 있던 날 얘기를 꺼냈다. {짝}이/가 원서를 도로 넣었다. “그날 나도 뛰어왔어.”'
     if (s.대학통장 > 0) return '{아이} 대학 통장에 얼마가 모였는지부터 보여 줬다. {짝}이/가 원서를 접더니 물었다. “내 이름으로도 매달 조금씩 모아 두면 안 될까?” 나는 계산기만 두드렸다.'
     if (has(s, 'academy')) return '{아이} 학원비가 한 달에 얼만지부터 얘기했다. {짝}이/가 원서를 가방에 넣었다. “얼만지는 나도 알아.” 며칠 동안 말수가 줄었다.'

@@ -1411,6 +1411,7 @@ const storiesF = [
       {
         say: '맡고, 저녁은 {짝}에게 부탁한다',
         mark: '함께',
+        no: (s) => supperPlans.taken(s),
         need: '부부>=55',
         flag: 'raise',
         next: 'f-approval:8',
@@ -3106,7 +3107,8 @@ const storiesF = [
     arc: '꿈',
     from: '고2-4',
     to: '고2-12',
-    if: (s) => s.seen['f-latecomer'],
+    // 진로 칸을 두고 싸우면서 다른 과를 가겠다고 한 집(hx-paper-)에는 안 온다.
+    if: (s) => s.seen['f-latecomer'] && s.crux?.id !== 'paper' && !s.cruxes?.paper,
     topic: '꿈',
     place: 'kitchenNight',
     tag: '저녁 식탁',

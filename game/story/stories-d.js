@@ -2457,8 +2457,8 @@ const storiesD = (() => {
       from: '고2-3',
       to: '고3-7',
       odds: 0.5,
-      // 진주까지 버스로 학원에 다니기로 하고 얼마 안 됐을 때는 안 나온다
-      if: (s) => has(s, 'academy') && lessonsOf(s) >= 2 && together(s) && !(s.turn - s.seen['z-nam-room'] < 4),
+      // 진주까지 버스로 학원에 다니기로 하고 얼마 안 됐을 때는 안 나온다. 계절 카드로 벌써 다 끊어 본 집(once.js 의 solo)에도 안 온다.
+      if: (s) => has(s, 'academy') && lessonsOf(s) >= 2 && together(s) && s.once?.solo == null && !(s.turn - s.seen['z-nam-room'] < 4),
       topic: '학원',
       place: 'kitchenNight',
       tag: '저녁 식탁',

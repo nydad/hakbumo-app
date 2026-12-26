@@ -288,7 +288,8 @@ async function fold(w, label) {
   const { page } = w,
     // 결과의 마지막 낱말이 나오기 전에는 ‘오늘 바뀐 것’ 단추가 숨겨져 있다.
     // 재수 수능 전날처럼 긴 대사도 다 나온 뒤의 단추를 양쪽에서 똑같이 견준다.
-    ready = () => until(page, () => !document.querySelector('#under .fl-result.hold'), 15000),
+    // 접힌 가족 줄은 방금 바뀐 값을 5초 보여 주고 원래 값으로 돌아간다. 그것도 끝난 뒤에 견준다.
+    ready = () => until(page, () => !document.querySelector('#under .fl-result.hold') && ![...document.querySelectorAll('.fp-mini')].some((el) => el.busy), 15000),
     // 막대와 숫자는 돌리는 사이에도 차오르므로 글과 단추만 견준다.
     seen = () => page.evaluate(() => [document.getElementById('caption'), ...document.querySelectorAll('#under button, #paper button')].map((n) => n.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ')),
     spot = ({ view, turn, week, left, kind, id }) => [view, turn, week, left, kind, id].join()

@@ -10,7 +10,7 @@
 const rainyBoard = (() => {
   const nights = {
     back: [
-      '말이 하나 모자랐다. {아이}이/가 휴게소에서 찾아온 몽이를 판에 앉혔다. 네 칸을 혼자 차지했다. “그럼 얘는 어디까지 간 거야?” “앞발까지.” {짝}이/가 토끼 발을 슬쩍 늘리다 걸렸다.',
+      '말이 하나 모자랐다. {아이}이/가 찾아온 몽이를 판에 앉혔다. 네 칸을 혼자 차지했다. “그럼 얘는 어디까지 간 거야?” “앞발까지.” {짝}이/가 토끼 발을 슬쩍 늘리다 걸렸다.',
       '“몽이 데리러 다시 가길 잘했지? 얘 없었으면 한 명 못 하는 건데.”',
       '저녁 먹고 판을 벌였더니 {짝}이/가 자부터 꺼냈다. “오늘은 몽이 발 길이부터 재고 하자.”',
     ],
@@ -71,6 +71,11 @@ const storiesW = (() => {
     // 몰래 진 빚을 막 알게 된 집
     (s.affair?.id === 'debt' && !on(s, 'separate') ? '빚을 알기 전에 잡아 둔 숙소라 그냥 왔다. 오는 동안 빚 얘기는 둘 다 안 꺼냈다. ' : ''),
     trip = (id, more) => ({ id: 'w-trip-' + id, mine: true, must: true, from: '초5-8', to: '고2-8', months: [8], day: '가족 여행', week: 1, photo: true, topic: '가족', place: 'beach', light: 'day', ...more, text: (s) => far(s) + (typeof more.text === 'function' ? more.text(s) : more.text) })
+  // 이번 여행에서 {아이} 손에 이어폰이 없나. 빚 때문에 판 집이거나, 휴게소에 두고 와서 집으로 부쳐 달라고 한 여름이다.
+  const bare = (s) => {
+    const last = eventPlays.last(s, 'trip')
+    return s.affairs?.bet != null || s.affair?.id === 'bet' || (last?.turn === s.turn && last.did?.[1] === 'call')
+  }
   // 여름 사진에 적힐 아이의 한마디
   const photo = (text) => (s) => {
     if (s.holiday?.kind === 4) s.holiday.text = tell(s, text)
@@ -840,7 +845,7 @@ const storiesW = (() => {
           mark: '묻기',
           fx: '신뢰+7 스트레스-5 체력-3',
           leave: photo('“{나}이/가 내 노래 세 곡이나 들었어. 가사는 하나도 모르더라.”'),
-          then: '{아이}이/가 이어폰 한쪽을 줬다. 요즘 듣는 노래란다. 세 곡을 들었는데 가사를 하나도 못 알아들었다. 네 번째 노래가 끝나자 {아이}이/가 먼저 일어나 발만 담그자고 했다. 허리까지 들어갔다.',
+          then: (s) => (bare(s) ? '{아이}이/가 휴대폰을 둘 사이에 놓고 노래를 조그맣게 틀었다.' : '{아이}이/가 이어폰 한쪽을 줬다.') + ' 요즘 듣는 노래란다. 세 곡을 들었는데 가사를 하나도 못 알아들었다. 네 번째 노래가 끝나자 {아이}이/가 먼저 일어나 발만 담그자고 했다. 허리까지 들어갔다.',
           who: 'me',
           face: 'home',
           miss: {

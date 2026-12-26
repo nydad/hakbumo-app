@@ -942,6 +942,8 @@ const forks = (() => {
     const text = f.id === 'couple6' && i === 0 ? (s) => {
       const dinner = pastChoice(s, 's-ramen')
       if (dinner === 2) return '토요일에 둘이 나갔다 왔더니 식탁에 주먹밥이 두 개 남아 있었다. 쪽지에 ‘불 안 썼음’이라고 적혀 있다. 저녁을 먹고 왔는데도 하나씩 다 먹었다.'
+      // 그동안 싱거웠다는 걸 안 뒤로는(stories-ho.js 의 냄비 쪽지) 내 것만 물을 많이 잡지 않는다.
+      if (dinner === 0 && s.count['after/s-ramen0']) return '토요일에 둘이 나갔다 왔더니 {아이}이/가 라면을 먹고 있다. 한 젓가락 얻어먹었는데 간이 딱 맞는다. “이제 {나} 거도 물 재고 끓여.”'
       if (dinner === 0) return '토요일에 둘이 나갔다 왔더니 {아이}이/가 라면을 먹고 있다. 한 젓가락 얻어먹었는데 간이 딱 맞는다. “{나} 거 끓일 때만 물 많이 넣지. 좋아하잖아.”'
       return t
     } : ['grade1', 'way2', 'start3'].includes(f.id) ? (s) => gradeReturn(s, f.id, i, t) : t

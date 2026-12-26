@@ -2809,6 +2809,7 @@ function setSeason(s, choice = {}) {
   // 바라던 것을 들어준 계절에는 아이가 조건을 하나 걸기도 한다. 화면이 받아 주거나 거절한다.
   const offer = heard && !only && typeof betOffer === 'function' ? betOffer(s) : null
   if (offer && choice.bet != null) answerBet(s, offer, !!choice.bet)
+  dropByBoard(s)
   return {
     ...{ heard, twice, moved, child, offer, only: only?.key || '' },
     partner: tell(s, dayWord || partner?.t || '“그래, 그렇게 해 보자.”'),
@@ -2850,12 +2851,15 @@ function changeCourse(s, choice = {}) {
   const moved = applyEffects(s, courseToll(s, more))
   if (more < 0) s.flags.eased = s.turn
   vows.look(s)
-  // 학원을 다 끊은 이야기는 달 첫머리에 줄을 선다. 방금 학원을 도로 넣었으면 그 이야기는 거짓말이 되니 뺀다. 학원이 있어야 하는 이야기도 마찬가지다.
+  dropByBoard(s)
+  return { moved, more }
+}
+// 학원을 다 끊은 이야기는 달 첫머리에 줄을 선다. 방금 학원을 도로 넣었으면 그 이야기는 거짓말이 되니 뺀다. 학원이 있어야 하는 이야기도 마찬가지다.
+function dropByBoard(s) {
   s.queue = s.queue.filter((q) => {
     const e = q.kind === 'story' && !q.affair && !q.crisis && storyOf(q.id)
     return !e || !/lessonsOf|has\(s/.test(String(e.if || '')) || fits(s, e)
   })
-  return { moved, more }
 }
 // 학원을 뺐다 넣었다 해도 마음이 놓이는 것은 한 달에 한 번이다.
 const courseToll = (s, more) =>

@@ -445,6 +445,7 @@ const giftPicks = {
   },
   'r-class': {
     mix: {
+      if: (s) => !leftSore(s),
       lv: 1,
       over: 2,
       say: '{아이}이/가 넷을 한 명씩 전화로 바꿔 준다',

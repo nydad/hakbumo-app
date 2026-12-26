@@ -41,6 +41,9 @@ const leftAlbum = (s) => leftLast(s) && leftSame(s) && month(s) > 8
 const leftLeaving = (s) => leftLast(s) && leftSame(s) && month(s) < 3
 const leftThere = (s) => leftMoved(s) && leftOnDays(s) && !leftLeaving(s)
 
+// 혼자 다니는 낌새가 보이거나 단톡방 일을 겪은 아이. 요즘 넷이랑 신나게 논다고 하지 않는다.
+const leftSore = (s) => s.omen?.id === 'left' || s.affair?.id === 'left' || s.seen['a-left-out'] != null
+
 affairs.left = {
   name: '단톡방 따돌림',
   who: 'child',

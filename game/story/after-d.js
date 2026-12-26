@@ -134,7 +134,7 @@ Object.assign(afterBook, {
         if (s.현금 < 1380) return news + '첫 학기 등록금은 낼 수 있다. 그다음 학기까지 더해 보니 또 손이 멈췄다.'
         if (inDorm(s)) return news + '기숙사로 보낼 짐에 {짝}이/가 간식을 넣고 있었다. 올해는 {짝} 책가방도 하나 살 수 있었는데.'
         if (s.flags.met?.includes('m-grad')) return news + '“축하한다고 썼는데 왜 이렇게 보내기가 어렵지.” {짝}이/가 휴대폰을 뒤집어 놨다. 나는 옆에 가서 앉았다.'
-        return news + '일 년 치 등록금은 통장에 있다. 달력을 펴고 화요일, 목요일에 내가 일찍 올 수 있는 날을 세어 봤다.'
+        return news + '일 년 치 등록금은 통장에 있다. 달력을 펴고 ' + nightClass.days(s) + '에 내가 일찍 올 수 있는 날을 세어 봤다.'
       },
       place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', if: (s) => !on(s, 'jobless') && !jobHunting(s),
     },

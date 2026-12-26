@@ -4706,8 +4706,8 @@ function shortlistView(item = s.queue[0]) {
           '밤 10시',
           dorm ? 'kitchenNight' : 'room',
           dorm ? 'meOnly' : 'child',
-          '밤 열 시에 {아이}한테 {대학}에서 오란다고 말해 줬다. {아이}은/는 “언제?” 하고 물어 놓고 대답도 안 듣고 웃었다. 그 얼굴을 보니 살 것 같았다.',
-          '밤 열 시에 {아이}한테 {대학}은/는 이름이 없다고 말해 줬다. “알아. {나} 얼굴 보고 알았어.” 그러고 방으로 들어갔다.',
+          '밤 열 시에 {아이}한테 {대학}에서 오란다고 말해 줬다. {아이}은/는 “언제?” 하고 물어 놓고 대답도 안 듣고 웃었다. ' + (dorm ? '웃음소리를 들으니' : '그 얼굴을 보니') + ' 살 것 같았다.',
+          '밤 열 시에 {아이}한테 {대학}은/는 이름이 없다고 말해 줬다. ' + (dorm ? '“알아. {나} 목소리 듣고 알았어.” 그러고 전화를 끊었다.' : '“알아. {나} 얼굴 보고 알았어.” 그러고 방으로 들어갔다.'),
           dorm ? call : {},
         ],
       ]
@@ -6617,7 +6617,8 @@ function decisionsView(item) {
     // 9월에 따로 낸 전문대 봉투는 여섯 장을 다 본 다음에 연다.
     bid = regular ? null : juniorBid(s)
   const hours = ['오전 10시', '오후 2시', '오후 4시', '오후 5시'],
-    pool = L.before[regular ? (again ? 'regularAgain' : 'regular') : again ? 'again' : 'early']
+    // 작년에 수시로 끝난 집은 2월 발표를 처음 기다린다.
+    pool = L.before[regular ? (again && s.lastPapers?.regular?.length ? 'regularAgain' : 'regular') : again ? 'again' : 'early']
   const scene = (n) => pool[(n + Math.floor(roll(s, '발표 자리') * pool.length)) % pool.length]
   const lineOf = (r) => lineCard(s, r, regular)
   // 원서를 쓸 때 ‘안정’이라고 적혀 있던 곳인가. 그 뒤에 면접과 글 연습으로 더한 몫은 뺀다.

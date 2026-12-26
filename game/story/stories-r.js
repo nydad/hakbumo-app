@@ -70,7 +70,10 @@ const storiesR = (() => {
   const seats = { coach: 0, record: 0, beetle: 1, rich: 1, diner: 2, radio: 2, shop: 3, comic: 3 }
   const spot = (s) => four(s)[seats[firstSpring.key(s)]]
   const photo = (s) => {
-    if (s.omen?.id === 'left') return '{아이}이/가 봄에 찍은 반 사진을 꺼내 왔다. {친구} 말고도 그때 같이 놀던 애가 넷이란다. 요즘도 같이 노냐고 물으니 “그냥” 하고 만다. 내가 이름을 자꾸 헷갈리니까 사진 뒤에 한 명씩 적어 줬다.'
+    if (leftSore(s))
+      return '{아이}이/가 봄에 찍은 반 사진을 꺼내 왔다. {친구} 말고도 그때 같이 놀던 애가 넷이란다. ' +
+        (s.seen['a-left-out'] != null ? '요즘 얘기는 안 하길래 나도 안 물었다.' : '요즘도 같이 노냐고 물으니 “그냥” 하고 만다.') +
+        ' 내가 이름을 자꾸 헷갈리니까 사진 뒤에 한 명씩 적어 줬다.'
     const kid = firstSpring.key(s)
     const start = {
       coach: '반 사진 위로 손가락이 바삐 움직인다. 작전 설명을 듣는 기분이다.',
@@ -122,7 +125,7 @@ const storiesR = (() => {
   const hung = (s) =>
     s.temper.detail
       ? '저녁을 하고 와 보니 냉장고에 붙인 사진이 뒤집혀 있었다. 이름 넷에 화살표까지 그려 놨다. ' +
-        (s.omen?.id === 'left' ? '“내가 안 헷갈리게?” “아니, 헷갈릴 때마다 나 부르지 말라고.”' : arrows[spot(s)])
+        (leftSore(s) ? '“내가 안 헷갈리게?” “아니, 헷갈릴 때마다 나 부르지 말라고.”' : arrows[spot(s)])
       : s.temper.competitive
         ? '냉장고에서 물을 꺼내려는데 {아이}이/가 문을 막는다. 이름이 적힌 뒷장만 보인다. “한 명이라도 외워. 내일 시험이야.”'
         : s.temper.candor
@@ -157,21 +160,21 @@ const storiesR = (() => {
       title: '사진 뒤에 적힌 친구 넷',
       lines: (s) => four(s).map((kind) => notes[kind]),
       keepAnswer: true,
-      // 혼자 다니는 낌새가 막 보인 집(affairs-a.js 의 left)에서는 요즘 넷이랑 논다고 하지 않는다.
+      // 혼자 다니는 낌새가 보이거나 단톡방 일을 겪은 집(affairs-a.js 의 leftSore)에서는 요즘 넷이랑 논다고 하지 않는다.
       text: photo,
       pick: [
         {
           say: '넷을 다 외워서 맞혀 보인다',
           mark: '함께', plain: true,
           fx: '신뢰+7 의욕+2 체력-4',
-          then: (s) => inPhoto[spot(s)][1] + ' ' + quiz[firstSpring.key(s)],
+          then: (s) => (leftSore(s) ? '넷을 다 맞혔다. {아이}이/가 사진을 도로 가져가서 가만히 들여다봤다. “{나}은/는 다 외웠네.” 그러고는 친구 얘기를 더 안 했다.' : inPhoto[spot(s)][1] + ' ' + quiz[firstSpring.key(s)]),
           face: 'giggle',
         },
         {
           say: '토요일에 넷을 집으로 부른다',
           mark: '나서기', only: 1,
           fx: '친구+9 현금-6 체력-7',
-          then: (s) => guests[spot(s)],
+          then: (s) => (leftSore(s) ? '토요일에 넷이 오기는 왔다. 처음에는 다들 피자만 봤다. 마지막 상자를 열 때쯤에야 하나둘 입을 뗐다. 다섯이서 피자 세 판을 다 먹었다. 애들이 가고 나서 {아이}이/가 상자를 접으며 말했다. “학교에서도 오늘만 같으면 좋겠다.”' : guests[spot(s)]),
           who: 'friend',
           face: 'cheer',
         },

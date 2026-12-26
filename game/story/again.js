@@ -735,6 +735,7 @@ const againPicks = {
     face: 'home',
   },
   'r-class': {
+    if: (s) => !leftSore(s),
     over: [2, 1],
     say: '이름 옆에 집 전화번호도 적어 달라고 한다',
     mark: '정보',
