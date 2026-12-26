@@ -2866,6 +2866,12 @@ const {
     const style = (draw('style', 3) + slot + change) % 3
     return { hair, accent, style, freckles: !draw('freckles/' + slot, 3) }
   }
+  // 아들의 운동 머리띠는 초등학교 때까지다. 교복을 입고 시험장에 가는 날까지 두르고 있으면 어색하다.
+  const bandOff = (look) => (look.style === 2 ? { ...look, style: 0 } : look)
+  const pastBand = (sheet, i) =>
+    /^(kids|cheer|quiet|focus)$/.test(sheet) ? i % 4 > 1
+      : /^(home|giggle|uneasy|sulky|sleepy|homefocus|bowed|startled|proud|buddy|buddy3|grow)$/.test(sheet) ? i % 4 > 0
+        : /^(mini-boy[234]|phone|winter|buddy2|examcrowd)$/.test(sheet)
   // 고개를 숙이거나 옆으로 돌려도 머리 위 같은 자리에 놓이도록 정수리 조금 아래의 양끝을 잰다.
   function hairPiece(g, image, f, girl, look, pad, mini) {
     const { style, hair, accent } = look
@@ -2995,7 +3001,7 @@ const {
     if (!['years', 'grown'].includes(body)) {
       const [head, i] = partsOf([sheet, idx]).at(-1),
         girl = /^(pals|mini)-/.test(head) ? head.includes('girl') : head === 'phone' ? i % 4 < 2 : head === 'buddy2' ? [0, 1, 4, 6].includes(i) : head === 'examcrowd' ? i === 4 : i < 4
-      hairPiece(g, image, f, girl, look, pad, mini)
+      hairPiece(g, image, f, girl, !girl && pastBand(body, cell) ? bandOff(look) : look, pad, mini)
     }
     if (look.freckles && f.near) {
       const [x, , , y] = f.near
@@ -3542,7 +3548,8 @@ const {
     if (role === 'child') return styled(childArt(o, t, uniform), o.childLook)
     if (role === 'friend') {
       const student = t.pal >= 0 ? schoolLook(o.seed, t.pal + 2) : schoolLook(o.seed, 1, o.newFriend)
-      return styled(friendArt(o, t, uniform), student)
+      // 동창 그림(pals)은 나이가 따로 없어서 여기서 가린다.
+      return styled(friendArt(o, t, uniform), !o.girl && o.now ? bandOff(student) : student)
     }
     if (role === 'me' || role === 'partner') return parentArt(o, role === 'me', t, tone)
     if (role === 'grad') return styled([['years', o.girl ? 4 : 6]], o.childLook)
