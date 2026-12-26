@@ -151,5 +151,5 @@ node tests/rules.mjs --only '등록한 밤' # 대학 등록 대화 다섯 갈래
 
 - 출시: [만든 사람이 정할 것](store/정할것.md), [출시 차례](store/출시순서.md), [출시 준비 한 장](docs/release/README.md)
 - 글: [사건 모음](docs/stories/README.md), [큰일과 작은 일 목록과 참고한 글](docs/incidents.md)
-- 검수: [최종 검수 문서와 PDF](docs/qa/README.md), [재미를 재는 기준](docs/qa/재미기준.md)
+- 검수: [최종 검수 문서와 PDF](docs/qa/README.md), [재미를 재는 기준](docs/qa/재미기준.md), [재미와 다양성 점검과 고치는 목록](docs/qa/재미와다양성점검.md)
 - 그림: [그림체와 규격](docs/art.md)
