@@ -68,3 +68,20 @@ export function sameQuestions(one, two) {
   }
   return n
 }
+
+// 두 집의 첫 열 소재 중, 시작 위치가 서로 달라도 중간에 다른 고민이 끼면 거기서 끊는다.
+export function consecutiveQuestions(one, two) {
+  const right = two.map(questionOf)
+  let longest = 0
+  let last = Array(right.length + 1).fill(0)
+  for (const q of one.map(questionOf)) {
+    const row = [0]
+    for (const [j, other] of right.entries()) {
+      const n = q === other ? last[j] + 1 : 0
+      row.push(n)
+      if (n > longest) longest = n
+    }
+    last = row
+  }
+  return longest
+}
