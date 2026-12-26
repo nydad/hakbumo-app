@@ -330,7 +330,8 @@ function showDown() {
     low = (n) => n.getBoundingClientRect().bottom > innerHeight + (n === last ? 4 : innerWidth > 810 ? 4 : -48)
   downButton.hidden = !last || !low(last)
   if (downButton.hidden) return
-  const text = rows.length < 2 ? '아래로 ▼' : rows.every(low) ? '고르러 내려가기 ▼' : '아래에 더 있어요 ▼'
+  const picked = !last.disabled && last.closest('.ye-fridge')
+  const text = picked ? '아래에서 조건 확인하기 ▼' : rows.length < 2 ? '아래로 ▼' : rows.every(low) ? '고르러 내려가기 ▼' : '아래에 더 있어요 ▼'
   if (downButton.textContent !== text) downButton.textContent = text
 }
 downButton.addEventListener('click', () => {

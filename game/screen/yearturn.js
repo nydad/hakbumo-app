@@ -86,7 +86,7 @@
   const memo = (r, i, extra = '', under = '') =>
     `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${whose(r)}의 부탁${extra}</small><b>“${askTalk.why(s, r)}”</b><span class="ye-goal">${askTalk.goal(s, r)}</span>${under}</span>`
   // 어려움과 상. 세 장을 견주고 별을 고르라고 누르기 전부터 쪽지마다 적어 둔다.
-  const prizeNames = { 신뢰: '나와 사이', 열정: '의욕', 부부: '부부 사이', 체력: '내 체력', 성실: '꾸준함', 자율: '스스로 하기' }
+  const prizeNames = { 신뢰: '나와의 관계', 열정: '의욕', 부부: '부부 사이', 체력: '내 체력', 성실: '꾸준함', 자율: '스스로 하기' }
   const prize = (r) =>
     `<span class="ye-prize"><em data-lv="${r.lv}">${askTalk.level(r)}</em>${readEffects(asks.giftOf(s, r.who, true, r.lv)).map(([k, n]) => `<i>${prizeNames[k] || k} <b>+${n}</b></i>`).join('')}</span>`
   function askView(item) {
@@ -103,10 +103,11 @@
         n.setAttribute('aria-pressed', k === i)
       })
       box.querySelector('.ye-tell').innerHTML =
-        `<p>${askTalk.rule(s, r)}</p><small>${askTalk.due(s, r)}예요. 별을 안 붙이면 상은 ${readEffects(asks.giftOf(s, r.who, false, r.lv)).map(([k, n]) => `${prizeNames[k] || k} +${n}`).join(', ')}뿐이에요.</small>`
+        `<p>${askTalk.rule(s, r)}</p><small>${askTalk.due(s, r)} · 별 없이 지키면 ${readEffects(asks.giftOf(s, r.who, false, r.lv)).map(([k, n]) => `${prizeNames[k] || k} +${n}`).join(', ')}</small>`
       const go = box.querySelector('.yr-go')
       go.disabled = false
       go.textContent = '이 부탁에 별 붙이기'
+      showDown()
       sound('stamp')
     }
     const go = () => {
@@ -118,11 +119,11 @@
     }
     write(
       `<div class="ye-fridge"><h1>${s.askLog?.length ? '올해의 부탁' : '냉장고에 붙은 부탁 ' + ['', '한', '두', '세'][list.length] + ' 장'}</h1>` +
-        `<p class="ye-lead">별 붙인 부탁은 상이 더 커요.${s.askLog?.length ? '' : ' 못 해도 깎이지 않아요.'}</p>` +
+        `<p class="ye-lead">별을 붙인 부탁을 지키면 보상이 더 커요.</p>` +
         `<div class="ye-memos">${list
           .map((r, i) => btn(memo(r, i, askTalk.was(r) ? `<em>${askTalk.was(r)}</em>` : '', prize(r)) + starShape, () => pick(i), `ye-memo ye-${r.who}`))
           .join('')}</div>` +
-        '<div class="ye-tell"><p>어느 부탁을 제일 먼저 들어줄까요?</p></div>' +
+        '<div class="ye-tell" aria-live="polite"><p>어느 부탁을 들어줄까요?</p><small>못 지켜도 점수가 깎이지 않아요.</small></div>' +
         btn('별 붙일 부탁을 눌러 주세요', go, 'yr-go gold', true) +
         '</div>',
     )
