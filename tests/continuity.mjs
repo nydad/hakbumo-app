@@ -1413,3 +1413,54 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert(!scene(resume(s), 47, 'f-approval').lines.join(' ').includes('김치볶음밥'))
   console.log('통과 · 저녁 당번표와 퇴근 약속, 팀장 제안, 8개월 뒤 아이 메모와 실제 잔액 72건')
 }
+
+{
+  const choices = [0, 1, 2]
+  let count = 0
+  for (const cause of ['ours', 'next', 'baby']) for (const first of choices) {
+    const s = family(505 + count, first % 2, cause === 'baby' ? 0 : 1)
+    s.truths = { floor: cause }
+    s.area = 0
+    const open = scene(s, 28, 'w-floor-open', first)
+    if (!first) assert.match(open.result.then, { ours: /뛰어내리고/, next: /책을 보고/, baby: /숙제/ }[cause])
+    for (const early of [false, true]) for (const note of choices) for (const lift of choices) for (const visit of choices) {
+      const z = resume(s)
+      if (early) scene(z, 28, 'w-floor-hurt-them', visit, 1)
+      const letter = scene(z, 28, 'w-floor-note', note, 2)
+      assert.equal(letter.text.includes('의자 발에 고무'), early && visit === 1 && cause === 'ours')
+      const elevator = scene(z, 29, 'w-floor-lift', lift)
+      if (cause === 'baby' && lift === 1 && (!note || (early && visit === 1))) {
+        assert.match(elevator.result.then, /아기 울음소리/)
+        assert(!elevator.result.then.includes('왜 못 주무시는지'))
+      }
+      for (const kid of choices) {
+        const child = resume(z)
+        const tiptoe = scene(child, 29, 'w-floor-hurt-me', kid, 1)
+        assert.doesNotMatch(tiptoe.text + tiptoe.result.then, /물어보지도|먼저 안 물어본|여덟 시까지|슬리퍼도 샀다/)
+        if (cause !== 'baby' || first !== 0) assert(!tiptoe.text.includes('숙제하고'))
+        if (first === 0 && !early && note !== 0 && lift === 2)
+          assert.match(tiptoe.text, { ours: /내 방에서 소리/, next: /책 보고/, baby: /숙제하고/ }[cause])
+        if (lift === 1 && kid === 1) assert.match(tiptoe.result.say, /열 시 뒤에도/)
+        if (!early) {
+          const door = scene(child, 29, 'w-floor-hurt-them', visit, 3)
+          assert.doesNotMatch(door.text, /듣지도 않/)
+          if (visit === 1) assert.match(door.result.then, { ours: /의자 발/, next: /벽 너머/, baby: /아기가 울고/ }[cause])
+        }
+        for (const end of ['good', 'bad']) {
+          const home = resume(child)
+          const facts = e.floorRecord(home)
+          assert.equal(facts.open, first)
+          assert.equal(facts.note, note)
+          assert.equal(facts.lift, lift)
+          assert.equal(facts.rubber, visit === 1 && cause === 'ours')
+          const closed = scene(home, 30, 'w-floor-' + end).text
+          assert.match(closed, { ours: /의자|매트/, next: /옆집.*운동 기구/, baby: /아기|외손주/ }[cause])
+          if (cause === 'baby' && (lift === 0 || note === 0 || visit === 1)) assert.doesNotMatch(closed, /진작 알았으면|경비 아저씨/)
+          if (cause !== 'ours') assert.doesNotMatch(closed, /의자 발|고무를 끼/)
+          count++
+        }
+      }
+    }
+  }
+  console.log('통과 · 아랫집 인터폰 세 가지 원인과 방문을 열어 본 날, 매트·합의·아래층 방문 순서와 두 결말 ' + count + '건')
+}
