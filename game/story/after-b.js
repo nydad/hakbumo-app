@@ -200,7 +200,7 @@ Object.assign(afterBook, {
   'h-burnout': [
     { t: '{아이}이/가 부엌에 나와서 계란을 부쳤다. 상담을 다니고 나서 뭘 하겠다고 한 건 처음이다. 껍데기가 씹혔지만 맛있다고 다 먹었다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', fx: '의욕+1', w: 6 },
     {
-      t: '힘들어하는 {아이}한테 시험까지만 버티자고 했더니 이제는 책가방도 안 연다. 불을 끄고 자지도 않으면서 누워만 있다. 덜컥 겁이 났다.', place: 'room', who: 'me', face: 'quiet', run: 'down', emote: '...', light: 'night', fx: '의욕-2', w: 3,
+      t: '힘들어하는 {아이}한테 조금만 더 버티자고 했더니 이제는 책가방도 안 연다. 불을 끄고 자지도 않으면서 누워만 있다. 덜컥 겁이 났다.', place: 'room', who: 'me', face: 'quiet', run: 'down', emote: '...', light: 'night', fx: '의욕-2', w: 3,
       slip: { t: '{아이}을/를 데리고 병원에 두 번째로 갔다. 의사 선생님이 집에서는 시험 얘기를 하지 말라고 하셨다. 오는 길에 다른 얘기를 꺼내려니 그것도 어려웠다.', place: 'carBack', who: 'child', face: 'quiet', run: 'ride', emote: '...', w: 3 },
     },
     { t: '{아이}이랑/랑 저녁마다 걷는데 비가 와서 오늘은 쉬자고 했다. 그런데 {아이}이/가 우산 두 개를 들고 서 있었다. 걷는 시간을 기다린 것 같아서 한 바퀴 더 돌았다.', place: 'umbrella', who: 'me', face: 'quiet', run: 'walk', light: 'rain' },

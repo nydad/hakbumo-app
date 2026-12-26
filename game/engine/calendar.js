@@ -754,6 +754,11 @@ function issueMonth(s) {
       s.due.push({ ...d, turn: s.turn + 1 })
       continue
     }
+    // 앞에서 정한 약속이 아직 남은 집에는 그 약속이 끝난 달에 온다. 이때도 미룬 횟수를 세지 않는다.
+    if (e.waits?.(s)) {
+      s.due.push({ ...d, turn: s.turn + 1 })
+      continue
+    }
     // 큰일이 한창이면 상관없는 뒷이야기는 그 일이 지나갈 때까지 기다린다. 이때는 미룬 횟수를 세지 않는다.
     if (affairHushes(s, e)) {
       if (!staleBy(e, s.turn + 1)) s.due.push({ ...d, turn: s.turn + 1 })

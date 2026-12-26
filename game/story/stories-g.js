@@ -132,9 +132,9 @@ const storiesG = (() => {
         const told = (rows.length ? rows.slice(0, 3) : [{ sub: '국어', band: 3 }, { sub: '수학', band: 4 }, { sub: '영어', band: 3 }])
           .map((r) => r.sub + ' ' + r.band + '등급')
           .join(', ')
-        // 지난달에 목표를 넘었다고 좋아한 집에서는 처음 듣는 점수처럼 말하지 않는다.
+        // 이달 초에 목표를 넘었다고 좋아한 집에서는 처음 듣는 점수처럼 말하지 않는다.
         if (mid(bands) >= 2.3 && (s.goalLog || []).some((r) => r.turn === 85 && r.won))
-          return '첫 중간고사 등급은 ' + told + '쯤이다. 걸어 둔 목표를 넘었다고 좋아한 게 겨우 지난달인데, 반 애들 등급을 듣고 온 {아이}은/는 저녁도 안 먹고 앉아 있다. 이 반에는 중학교 때 전교 1등을 하던 애가 여섯이나 된다.'
+          return '첫 중간고사 등급은 ' + told + '쯤이다. 걸어 둔 목표를 넘었다고 좋아한 게 겨우 이달 초인데, 반 애들 등급을 듣고 온 {아이}은/는 저녁도 안 먹고 앉아 있다. 이 반에는 중학교 때 전교 1등을 하던 애가 여섯이나 된다.'
         if (mid(bands) < 2.3 && (s.goalLog || []).some((r) => r.turn === 85 && r.won))
           return '첫 중간고사 등급은 ' + told + '쯤이다. 걸어 둔 목표를 넘었다고 그렇게 좋아하던 {아이}이/가 요 며칠 조용하다. 중학교 때는 그냥 하면 됐는데 이번에는 정말 할 만큼 했다고 한다. 기말에는 여기서 더 할 것도 없다며 걱정부터 한다.'
         return mid(bands) < 2.3
@@ -628,7 +628,7 @@ const storiesG = (() => {
       to: '고2-11',
       months: [4, 5, 6, 9, 10, 11],
       weight: 9,
-      if: (s) => local(s) && s.commute === 28,
+      if: (s) => local(s) && s.commute === 28 && s.seen['s-listening'] == null,
       topic: '학교',
       place: 'busStop',
       who: 'child',

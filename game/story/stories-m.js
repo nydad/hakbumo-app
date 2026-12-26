@@ -13,6 +13,10 @@ const supperPlans = (() => {
   // 돈 이야기는 약속을 세우는 달에 먼저 잡힌다. 반대로 승진 제안이 이미 잡혀 있어도 같은 저녁을 두 번 묻지 않는다.
   const offered = (s) => booked(s, 'f-leader') || s.turn - (s.seen['f-leader'] ?? -99) < 3 ||
     (on(s, 'raise') && s.turn - s.seen['f-leader'] < 12 && (s.seen['f-approval'] == null || s.turn - s.seen['f-approval'] < 3))
+  // 밥 당번을 막 정했거나 일을 줄인 집이 다시 둘 다 야근이 되기까지는 반년을 둔다.
+  const shared = (s) => booked(s, 'ho-back-w-rice') ||
+    (pastChoice(s, 'ho-back-w-rice') === 1 && s.turn - s.seen['ho-back-w-rice'] < 6) ||
+    (s.forks?.late5?.i === 1 && s.turn - s.forks.late5.turn < 6)
   const ready = (s) => !care(s) && !late(s) && !booked(s, 'h-work-1') && !(s.turn - s.seen['h-work-1'] < 3)
   const recently = (s) => s.turn - s.seen['m-sitter'] < 7 ? pastChoice(s, 'm-sitter') : -1
   function desk(s) {
@@ -39,7 +43,9 @@ const supperPlans = (() => {
         ? '메신저에는 아직도 ‘여섯 시까지만 있음’이라고 적혀 있다.'
         : pastChoice(s, 'h-work-1') === 1
           ? '여섯 시에 집에 가려고 복사기 옆으로 옮겼는데 일주일에 두 번은 {아이} 얼굴도 못 보고 자게 생겼다.'
-          : '화요일하고 목요일은 내가 {아이} 저녁을 챙기던 날이다.'
+          : pastChoice(s, 'm-sitter') === 1
+            ? '번갈아 일찍 들어오던 세 달 동안 {짝}이/가 뛰어 들어오던 두 날이다.'
+            : '화요일하고 목요일은 내가 {아이} 저녁을 챙기던 날이다.'
     return '월급은 22만 원 오르는데 화요일하고 목요일은 늦게 끝난다고 한다. ' + schedule + ' 금요일까지 대답해야 한다.'
   }
   const packed = (s) => pastChoice(s, 'f-leader') === 2 && !on(s, 'separate')
@@ -80,7 +86,7 @@ const supperPlans = (() => {
       '저녁에 와 주시는 분이 가시고 나서야 {아이}이/가 내게 귓속말을 했다. “내 별명이야. 밥 먹으러 맨날 일등으로 뛰어가서.” 이름을 부를 땐 모른 척하더니 “일등아” 하니까 돌아본다.',
     ],
     quiet: [
-      '퇴근해서 오면 {아이}이/가 밥도 먹고 숙제도 해 놓았다. 몸은 확실히 편해졌다. 그런데 학교에서 있었던 일은 나보다 그분이 먼저 아신다. 돈을 내고도 좀 서운했다.',
+      '퇴근해서 오면 {아이}이/가 밥도 먹고 숙제도 해 놓았다. 몸은 확실히 편해졌다. 그런데 낮에 있었던 일은 나보다 그분이 먼저 아신다. 돈을 내고도 좀 서운했다.',
       '저녁에 와 주시는 분이 {아이}이/가 요즘 체육 시간을 싫어한다고 알려 주셨다. 나는 처음 듣는 얘기였다. 자기 전에 물어봤더니 이제는 괜찮다고 한다.',
     ],
   }
@@ -141,7 +147,7 @@ const supperPlans = (() => {
     if (Object.hasOwn(replies, record)) return replies[record][1]
     return '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 이불을 덮어 주는데 미안했다.'
   }
-  return { care, early, late, offered, ready, desk, dinner, offer, packed, worry, hire, home, visit, book, then, leave, later }
+  return { care, early, late, shared, offered, ready, desk, dinner, offer, packed, worry, hire, home, visit, book, then, leave, later }
 })()
 const storiesM = [
   {
@@ -150,7 +156,7 @@ const storiesM = [
     to: '중1-12',
     money: 300,
     // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
-    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
     keepAnswer: true,
     topic: '집',
     place: 'dinner',

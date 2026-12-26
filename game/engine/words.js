@@ -10,7 +10,7 @@ const spoken = (word) =>
     .replace(/Ⅱ$/, '2')
 // 영어 이름은 우리말로 적었을 때의 받침을 따른다. Jack은 잭, Scott은 스콧, David는 데이비드다.
 const latinTail = (word) =>
-  /^[A-Z0-9]+$/.test(word) ? /[LMNR]$/.test(word) : /([lmn]|ng|[aeiou](t|tt|k|ck|p|b|bb|c|g))$/i.test(word)
+  /^[A-Z0-9]+$/.test(word) ? /[LMNR]$/.test(word) : /([lmn]|ng|[aeiou](t|tt|k|ck|p|b|bb|c|g)|[aeiouy][lmn]{1,2}e)$/i.test(word)
 const hasTail = (text) => {
   const word = spoken(text),
     code = word.charCodeAt(word.length - 1)
@@ -21,7 +21,7 @@ const tailIsRieul = (text) => {
   const word = spoken(text),
     code = word.charCodeAt(word.length - 1)
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 === 8
-  return /[178]$/.test(word) || (/[A-Za-z]$/.test(word) && /l$/i.test(word))
+  return /[178]$/.test(word) || /(l|[aeiouy]ll?e)$/i.test(word)
 }
 // 짝이 하나뿐이면('이') 받침이 있을 때만 붙인다.
 function particle(word, pair) {

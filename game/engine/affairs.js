@@ -92,8 +92,8 @@ function palTale(e) {
 // 한창일 때는 신난 이야기도, 아이가 겪는 일이면 친구랑 노는 이야기도 지나갈 때까지 기다린다.
 const affairHushes = (s, e) => {
   if ((typeof crux !== 'undefined' && crux.clashes(s, e.id)) || classWaits(s, e)) return true
-  // 단짝과 인사만 하는 동안에는 단짝이 나오는 이야기를 미룬다. 달이 정해진 이야기와 앞에서 이어진 이야기는 그대로 온다.
-  if (typeof crux !== 'undefined' && !e.must && !e.big && !e.chain && !e.at && crux.cold(s) && palTale(e)) return true
+  // 단짝과 인사만 하는 동안에는 단짝이 나오는 이야기를 미룬다. 달이 정해진 이야기와 앞에서 이어진 이야기는 그대로 온다. 원서 때문에 싸운 뒤부터 끝날 때까지도 미룬다.
+  if (typeof crux !== 'undefined' && !e.must && !e.big && !e.chain && !e.at && (crux.cold(s) || (s.crux?.id === 'pair' && s.crux.step > 2)) && palTale(e)) return true
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)

@@ -187,11 +187,11 @@ const linesR = [
   { act: 'pal', pal: 'move', if: palIn('move', '고2-6', '고3-6', 'b'), place: 'beach', who: 'friend', face: 'proud', run: 'talk', emote: '땀',
     t: '강릉에 사는 {이사친구}은/는 해양경찰이 되고 싶단다. 뱃멀미를 하는데 약을 먹으면 된다고 했다. {아이}이/가 날마다 먹냐고 되물었다.' },
   // 부모 (⑨)
-  { act: 'life', if: (s) => on(s, 'r-bread') && !on(s, 'jobless'), st: [0, 1, 2], place: 'office', who: 'boss', run: 'talk', emote: '♪',
+  { act: 'life', if: (s) => pastChoice(s, 'r-bread') === 0 && s.turn - s.seen['r-bread'] < 6 && !on(s, 'jobless'), st: [0, 1, 2], place: 'office', who: 'boss', run: 'talk', emote: '♪',
     t: '내가 구운 소금빵을 박 부장한테 하나 줬다. 그 뒤로 금요일마다 내일은 뭘 배우냐고 내 자리에 와서 묻는다. 결재도 빨라졌다.' },
   { act: 'life', if: (s) => on(s, 'r-bread'), st: [0, 1, 2], place: 'kitchen', who: 'me', face: 'giggle', run: 'rest', emote: '땀',
     t: '빵을 배우고 나서 아침마다 빵만 나온다. {아이}이/가 밥이 먹고 싶다고 식탁에 숟가락을 먼저 갖다 놨다.' },
-  { act: 'life', if: (s) => on(s, 'r-bread'), st: [1, 2], place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'dusk',
+  { act: 'life', if: (s) => pastChoice(s, 'r-bread') === 0 && s.turn - s.seen['r-bread'] < 6, st: [1, 2], place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'dusk',
     t: '토요일에 배운 크림빵을 열두 개 구웠다. 두 개는 가게에서 파는 것 같고 열 개는 내가 만든 것 같다. 잘된 두 개만 사진을 찍었다.' },
   { act: 'life', if: (s) => on(s, 'r-stall') && !finished(s), st: [2], place: 'street', who: 'meOnly', run: 'talk', emote: '돈', light: 'day', fx: '현금+2',
     t: '토요일 장터에서 어떤 할아버지가 지난주 단팥빵이 맛있었다고 또 오셨다. 식구 말고 다른 사람한테 들은 건 처음이라 하나를 더 드렸다.' },

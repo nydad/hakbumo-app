@@ -27,6 +27,10 @@ const tally = (() => {
   const values = (s) => ({ ...Object.fromEntries(Object.entries(snapshot(s)).map(([k, v]) => [k, Math.round(v)])), 현금: Math.round(s.현금), norm: Math.round(normOf(s)) })
   const vary = (s, key, list) => list[Math.floor(roll(s, 'tally/' + key) * list.length) % list.length]
   // from 부터 지금까지 말할 만한 것들. size 가 클수록 먼저 말한다. still 이면 그대로였던 것도 말한다.
+  // 밤에 못 자는 큰일을 겪는 동안 피로가 조금 내렸다고 푹 잔다고 쓰지 않는다.
+  const upAtNight = (s, from) =>
+    s.crux?.id === 'empty' || s.cruxes?.empty?.turn >= from ||
+    ['night', 'skip'].some((id) => s.affair?.id === id || affairEnds(affairs[id]).some((k) => s.seen[k] >= from))
   function found(s, from, still, least = 5) {
     const list = []
     const add = (key, who, good, size, stem) => list.push({ key, who, good, size, stem: tell(s, stem) })
@@ -42,7 +46,7 @@ const tally = (() => {
       }
       // 좋아졌어도 아직 위험하면 좋아졌다고만 말하지 않고, 나빠졌어도 아직 아주 좋으면 나빠졌다고 하지 않는다.
       const well = w.flip ? 100 - now : now
-      if (Math.abs(d) >= least && !(d > 0 && well < 30) && !(d < 0 && well > 78)) add(key, w.who, d > 0, Math.abs(d), vary(s, key, d > 0 ? w.up : w.down))
+      if (Math.abs(d) >= least && !(d > 0 && well < 30) && !(d < 0 && well > 78)) add(key, w.who, d > 0, Math.abs(d), vary(s, key, d > 0 ? (key === '피로' && upAtNight(s, from.turn) ? w.up.slice(0, 1) : w.up) : w.down))
       else if (still && w.high && (w.flip ? now <= w.high[0] : now >= w.high[0])) add(key, w.who, true, 4.5, w.high[1])
       else if (still && w.low && (w.flip ? now >= w.low[0] : now <= w.low[0])) add(key, w.who, false, 6, w.low[1])
     }
@@ -80,7 +84,9 @@ const tally = (() => {
     // 자동으로 지나갔거나 재수로 넘어가서 학년을 닫는 화면을 안 본 해도 한 줄은 남긴다.
     keep(s, true)
     const from = { turn: s.turn, ...values(s) }
-    s.tally = { y, from, first: s.tally?.first || from, lines: s.tally?.lines || [] }
+    // 키 재는 종이(memories.js)가 같은 해를 편히 지낸 해라고 적지 않게 남긴다.
+    const tired = s.tally ? Math.round(s.피로) - Math.round(s.tally.from.피로) : 0
+    s.tally = { y, from, tired, first: s.tally?.first || from, lines: s.tally?.lines || [] }
   }
   // 고른 일 하나. 마음과 몸이 가장 크게 좋아진 것과 나빠진 것만 남긴다. 돈은 세지 않는다.
   function deed(s, { title, say, moved }) {

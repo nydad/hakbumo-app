@@ -4789,7 +4789,8 @@ const storiesC = (() => {
     {
       id: 'c-justkids',
       chain: true,
-      if: (s) => !on(s, 'separate'),
+      // 고등학교에서 혼자 먹는다는 걸 벌써 들은 집에는 안 온다(affairs-m.js 의 newkid).
+      if: (s) => !on(s, 'separate') && !(s.seen['w-newkid-open'] >= 84),
       topic: '친구',
       place: 'door',
       who: 'friend',

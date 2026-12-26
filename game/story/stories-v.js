@@ -827,6 +827,8 @@ const storiesV = (() => {
       ],
     }),
     back('top-why', '친구', {
+      // 부탁을 받고 나서 전학한 집은 그 전교 1등을 다시 못 만난다.
+      if: (s) => !(s.flags.newSchool >= s.seen['v-top']),
       place: 'cafeteria',
       who: 'child',
       face: 'startled',
@@ -1860,7 +1862,7 @@ const storiesV = (() => {
       },
       { w: 6, t: '학원 앞에서 기다리는데 {아이}이/가 휴대폰 불을 한 번 켰다 껐다. 나도 차 불을 한 번 켰다. 옆 차 아저씨가 고장 났냐고 물었다.', place: 'carsNight', who: 'child', face: 'home', run: 'ride', light: 'night' },
     ],
-    'v-top': [null, null, { w: 7, if: school, t: '전교 1등이 {아이}한테 물었단다. “전에 급식실에서 식판 같이 치워 준 거 기억나?” {아이}은/는 그래서 자기였구나 하고 웃었다.', place: 'cafeteria', who: 'child', face: 'startled', run: 'talk' }],
+    'v-top': [null, null, { w: 7, if: (s) => school(s) && !(s.flags.newSchool >= s.seen['v-top']), t: '전교 1등이 {아이}한테 물었단다. “전에 급식실에서 식판 같이 치워 준 거 기억나?” {아이}은/는 그래서 자기였구나 하고 웃었다.', place: 'cafeteria', who: 'child', face: 'startled', run: 'talk' }],
     'v-top-why': [
       { w: 9, t: '전교 1등이 전학을 안 가게 됐단다. {아이}이/가 그 소식을 나한테 제일 먼저 말했다. 이번 주에도 밥을 먹으러 온다고 해서 계란을 한 판 샀다.', place: 'dinner', who: 'friend', face: 'cheer', run: 'talk' },
       { w: 9, t: '전교 1등이 전학을 안 간단다. {아이}이/가 필통에 넣고 다니던 공부 시간표 뒷면에 2학기 표를 벌써 그려 놨다.', place: 'desk', who: 'child', face: 'focus', run: 'write' },

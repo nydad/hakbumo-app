@@ -404,6 +404,8 @@ const storiesHo = (() => {
       ],
     }),
     revisit('w-rice', 8, '가족', {
+      // 저녁마다 어른이 있기로 한 세 달(m-sitter)에는 텅 빈 밥솥이 나오지 않는다.
+      waits: (s) => supperPlans.care(s) && [0, 1].includes(pastChoice(s, 'm-sitter')),
       place: 'kitchenNight', who: 'child', face: 'quiet', tone: 'listen', light: 'night',
       title: '오늘은 밥을 안 했다',
       before: [

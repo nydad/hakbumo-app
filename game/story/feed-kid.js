@@ -60,7 +60,7 @@ const linesKid = [
   { act: 'rest', lean: '-competitive', st: [1], if: (s) => on(s, 'phone'), place: 'room', who: 'partner', face: 'home', run: 'phone', emote: '♪', t: '싸우는 게임이라는데 {아이}은/는 며칠째 게임 속 연못에서 낚시만 한다. 옆에서 보던 {짝}이/가 저기 큰 거 있다고 소리를 질렀다.' },
   { act: 'school', lean: '-competitive', st: [1], place: 'field', face: 'home', run: 'rest', emote: '♪', light: 'day', t: '피구 시합에서 {아이}이/가 제일 먼저 공에 맞았단다. 아깝겠다고 했더니 밖이 그늘이라 시원했다고 한다. 다음에도 빨리 나갈 거란다.' },
   { act: 'weekend', lean: '-competitive', st: [1, 2], place: 'street', who: 'me', face: 'home', run: 'walk', emote: '♥', t: '{아이}이/가 뽑기에서 1등 인형을 뽑았는데, 꽝이 나와서 우는 꼬마의 고무장갑이랑 바꿔 왔다. 우리 집 고무장갑에 구멍이 났더라며 나한테 준다.' },
-  { act: 'school', lean: '-competitive', st: [2], place: 'classroom', face: 'uneasy', run: 'rest', emote: '땀', t: '반 대표를 뽑는데 아무도 손을 안 들었단다. 창문을 열려고 손을 뻗은 {아이}이/가 뽑혔다. 다들 박수까지 쳤다고 한다.' },
+  { act: 'school', lean: '-competitive', st: [2], months: [3, 9], place: 'classroom', face: 'uneasy', run: 'rest', emote: '땀', t: '반 대표를 뽑는데 아무도 손을 안 들었단다. 창문을 열려고 손을 뻗은 {아이}이/가 뽑혔다. 다들 박수까지 쳤다고 한다.' },
   { act: 'friend', lean: '-competitive', st: [2], place: 'kitchen', who: 'me', face: 'cheer', run: 'talk', emote: '♪', t: '{친구}이/가 이번 시험을 아주 잘 봤다고 {아이}이/가 신나서 말한다. 너는 어땠냐고 물으니 “아 맞다, 나도 봤지” 한다.' },
 
   // ── 정해 두면 마음이 편한 아이

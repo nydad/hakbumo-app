@@ -327,7 +327,7 @@ const slides = {
       { t: '회사에 있는데 {아이}이/가 고래처럼 생긴 구름 사진을 보냈다. 창가에 가서 하늘을 찍어 보냈더니 ‘그건 그냥 구름’이라고 답이 왔다.', place: 'office', who: 'meOnly', face: 'home', run: 'rest', light: 'day', emote: '♪', if: (s) => year(s) > 4 || on(s, 'phone') },
       { t: '{아이}이/가 친구랑 싸운 얘기를 자기가 먼저 꺼냈다. 편을 들어 줬더니 그건 또 아니라고 한다. 그래도 얼마 만에 듣는 얘기인지.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' },
       { t: '저녁에 산책 나가는데 {아이}이/가 따라 나왔다. 아이스크림 때문인 것 같긴 한데 걸으면서 이런저런 얘기를 많이 했다.', place: 'shadows', who: 'me', face: 'home', run: 'walk', light: 'night', emote: '♪' },
-      { t: '시험을 못 봤다고 {아이}이/가 전화로 먼저 말했다. 성적표를 보고서야 알게 될 줄 알았는데, 혼낼 마음이 다 없어졌다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'day', if: (s) => slideSchool(s) && hasCell(s) && [0, 1].includes(examPhase(s)) },
+      { t: '시험을 못 봤다고 {아이}이/가 전화로 먼저 말했다. 성적표를 보고서야 알게 될 줄 알았는데, 혼낼 마음이 다 없어졌다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'day', if: (s) => slideSchool(s) && hasCell(s) && [0, 1].includes(examPhase(s)) && !(s.goalLog || []).some((r) => r.won && s.turn - r.turn < 2) },
       { t: '{아이} 방문이 요즘은 반쯤 열려 있다. 지나가다 들여다봐도 뭐라고 안 하고, 어떤 날은 들어와서 앉으라고 한다.', place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night' },
       { t: '{아이}이/가 신발 사러 같이 가자고 해서 두 시간을 따라다녔다. 신발값은 내 카드로 내고, 음료수는 {아이}이/가 샀다.', place: 'street', who: 'me', face: 'home', run: 'walk', light: 'day', emote: '♪', if: (s) => year(s) > 3 },
     ],
@@ -432,7 +432,7 @@ const slides = {
       { t: '공부하라는 말을 일주일째 참고 있다. 입이 근질근질한데 어제는 {아이}이/가 먼저 시험이 언제냐고 물어서 깜짝 놀랐다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', emote: '!', if: slideSchool },
       { t: '{아이}이/가 자전거를 타고 싶다고 해서 토요일에 둘이 강가에 다녀왔다. 나는 엉덩이가 아파 죽겠는데 {아이}은/는 또 가자고 조른다.', place: 'riverBike', who: 'me', face: 'cheer', run: 'ride', light: 'day', emote: '♪', if: (s) => month(s) > 3 && month(s) < 11 },
       { t: '쉬는 날을 하루 정해 줬더니 {아이}이/가 종일 이불 속에서 만화책만 본다. 보고 있으면 답답한데 잔소리는 안 하기로 했으니 참았다.', place: 'room', who: 'child', face: 'home', run: 'rest', light: 'day' },
-      { t: '고3한테 쉬라고 하기가 겁났는데, 하루 푹 쉬고 난 {아이}이/가 책상에 더 오래 앉아 있다. 진작 이럴 걸 그랬다.', place: 'desk', who: 'child', face: 'focus', run: 'write', light: 'night', if: (s) => year(s) === 9 && !finished(s) },
+      { t: '고3한테 쉬라고 하기가 겁났는데, 하루 푹 쉬고 난 {아이}이/가 책상에 더 오래 앉아 있다. 진작 이럴 걸 그랬다.', place: 'desk', who: 'child', face: 'focus', run: 'write', light: 'night', if: (s) => year(s) === 9 && !finished(s) && s.crux?.id !== 'empty' && !(s.turn - s.seen['hx-empty-lost'] < 3) },
       { t: '책상에 쌓인 문제집을 반으로 줄여 줬다. {아이}이/가 이것만 하면 되냐고 몇 번을 묻더니 그날 할 걸 다 하고 잤다.', place: 'desk', who: 'me', face: 'home', run: 'write', light: 'night' },
     ],
     holdWhy: (s) => [

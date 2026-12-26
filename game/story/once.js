@@ -512,7 +512,9 @@ const onceEnd = (s) => (s.flags.onceEnd?.turn === s.turn ? s.flags.onceEnd : nul
 // 뒷이야기까지 겪고 나면 앨범 사진에는 계획이 아니라 그날 있었던 일을 적는다.
 function onceTold(s, e, title, then) {
   const photo = s.album.find((n) => n.once === e.id)
-  if (photo) Object.assign(photo, { title, body: then, once: '' })
+  // 저장했다 연 집에서는 앨범과 기록이 다른 칸이라 둘 다 바꾼다.
+  const row = photo && s.log.find((n) => n.turn === photo.turn && n.title === photo.title)
+  for (const n of [photo, row]) if (n) Object.assign(n, { title, body: then, once: '' })
   return photo
 }
 

@@ -1183,7 +1183,8 @@
       span: [['고1-5', '고2-9']],
       within: 'school',
       // 고1 겨울에 동의서를 받아 온 집(c-parttime)은 그 일이 지나고 몇 달 뒤에만 온다.
-      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3,
+      // 토요일마다 실험실에 나가는 아이가 같은 토요일에 알바를 할 수는 없다.
+      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3 && s.seen['g-lab'] == null && s.seen['g-lab-sci'] == null,
       truths: { want: 3, home: 2, friend: 2 },
       heat: 57,
       creep: 1.9,
@@ -1192,7 +1193,7 @@
       aid: '‘아이 옆에 있어 준다’나 ‘돈을 아낀다’를 고르면 잦아들어요.',
       why: '몰래 한 알바 때문에 {아이}이/가 매주 피곤해지고 나와 사이도 멀어진다. 옆에 있어 주거나 살림에서 돈을 아끼면 잦아든다.',
       hint: '토요일마다 일찍 독서실에 갔다',
-      clash: ['c-parttime', 'c-payday', 'c-store', 'c-studycafe', 'c-night-ride', 'g-lab'],
+      clash: ['c-parttime', 'c-payday', 'c-store', 'c-studycafe', 'c-night-ride', 'g-lab', 'g-lab-sci'],
       // 알바비를 벌어 본 아이의 ‘첫 알바 동의서’와 ‘첫 월급날’은 오지 않는다.
       skips: ['c-parttime', 'c-payday'],
       mute: /독서실/,

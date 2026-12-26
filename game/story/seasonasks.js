@@ -1056,7 +1056,7 @@ const forks = (() => {
       // 고3 가을은 두 달 뒤가 수능이라 그 안에 돌아온다.
       last = s.turn >= T(H3, 가을),
       // 고1 여름 계획의 결과는 방학 전 기말고사를 건너뛰고 10월 중간고사가 끝난 뒤에 온다.
-      wait = (last ? 3 : fork.id === 'grade1' && pick.i === 0 ? 19 : 13) + Math.floor(roll(s, 'fork/back') * 5)
+      wait = (last ? 3 : fork.id === 'elect1' ? 26 : fork.id === 'grade1' && pick.i === 0 ? 19 : 13) + Math.floor(roll(s, 'fork/back') * 5)
     // 포기한 것은 다음 계절에 한 번 돌아온다. 큰일에 밀리면 그만큼 기다린다.
     ;(s.after ||= []).push({ id: 'only-fork-' + fork.id, i: pick.i, at: weekNo(s) + wait, keep: 26, from: weekNo(s), title: pick.name, ...(last ? {} : { ago: '지난' + seasons[seasonOf(s)] }) })
     return moved

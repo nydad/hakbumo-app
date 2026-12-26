@@ -302,7 +302,7 @@ Object.assign(afterBook, {
   ],
   'f-approval': [
     { t: '용돈을 바로 올려 줬더니 {아이}이/가 이번에는 한 시간 늦게 자게 해 달라고 종이에 써 놨다. 너무 쉽게 들어줬나 싶다. 이건 얼굴 보고 얘기해야겠다.', place: 'kitchenNight', who: 'meOnly', face: 'startled', run: 'rest', emote: '!' },
-    { t: '{아이}이/가 또 용돈 얘기를 종이에 써 놨다. 지난번에 이유를 길게 써서 통하더니 이번에는 한 장을 꽉 채웠다. 글솜씨가 느는 것 같기는 하다.', place: 'paper', who: 'child', face: 'focus', run: 'write', fx: '국어+1' },
+    { t: '{아이}이/가 또 용돈 얘기를 종이에 써 놨다. 지난번에 쓸 데를 적어서 만 원을 받더니 이번에는 한 장을 꽉 채웠다. 글솜씨가 느는 것 같기는 하다.', place: 'paper', who: 'child', face: 'focus', run: 'write', fx: '국어+1' },
     {
       t: '목요일은 일찍 가기로 {아이}과/와 약속해서 박 부장 눈치가 보여도 여섯 시에 나온다. 집에 가면 {아이}이/가 벌써 수저를 놓고 기다린다.',
       place: 'office', who: 'boss', face: 'uneasy', run: 'walk', emote: '땀', light: 'dusk',
@@ -401,7 +401,7 @@ Object.assign(afterBook, {
   'c-goal': [
     { t: '{아이}이/가 ‘{목표}’ 포스트잇 밑에 달력을 붙였다. 수능까지 하루에 한 칸씩 지우기로 했는데 아직 2년이나 남았다.', place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '의욕+1' },
     { t: '내가 붙이자고 한 ‘{가까운목표}’ 포스트잇이 {아이} 책상 밑에 떨어져 있었다. 뒤집어 보니 볼펜이 나오나 그어 본 자국이 가득하다.', place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
-    { t: '{아이} 책상 앞에 있던 대학 포스트잇이 서랍 안쪽으로 옮겨 가 있었다. 할머니 귀에까지 들어간 뒤로 숨긴 모양이다. 비밀을 못 지킨 건 우리라서 뭐라고 할 수가 없다.', place: 'roomDay', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', fx: '신뢰-1' },
+    { t: (s) => (elderKid(s) ? '{첫째}이/가 다녀간' : '할머니가 다녀가신') + ' 날 {아이} 책상 앞에 있던 대학 포스트잇이 서랍 안에 들어가 있었다. 다음 날 보니 제자리에 도로 붙어 있다. 비밀을 못 지킨 건 우리라서 뭐라고 할 수가 없다.', place: 'roomDay', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', fx: '신뢰-1' },
   ],
   'c-grade3': [
     { t: '중간고사 끝나고 사 준 케이크의 초를 {아이}이/가 책상 서랍에 넣어 놨다. 버리자고 했더니 기말고사 때 또 쓸 거라고 못 버리게 한다.', place: 'desk', who: 'me', face: 'giggle', run: 'rest', fx: '의욕+1' },

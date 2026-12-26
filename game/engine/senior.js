@@ -341,7 +341,9 @@ const crux = (() => {
   // 단짝과 인사만 하는 사이로 끝난 고3(hx-pair-scar). 수시 발표가 난 뒤에 푸는 줄(looseends.js 의 pal)이 나올 때까지 단짝이 집에 놀러 오지 않는다.
   const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
   // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
-  const clashes = (s, id) => !!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)
+  // 말을 걸지 않는 석 달(cruxMute)에는 아이가 먼저 수다를 떠는 이야기도 미룬다.
+  const muteMiss = ['d-mydream', 's-eggs', 'u-short'],
+    clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id))
   const fits5 = (s, id, i) => i === side(s, id)
   // stories-hx.js 의 보기가 고를 때마다 부른다. step 은 1~5 이거나 끝의 이름이다.
   function chose(s, id, step, i, n, title, say) {

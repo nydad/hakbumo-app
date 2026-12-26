@@ -3042,6 +3042,37 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   same(was, { 2: { photo: 'img src=x', trust: 5, tired: 6 }, 3: { photo: '' } })
 })
 const secondHome = { kind: 'second', name: '수아', girl: 1, mom: 1, tie: 'home', far: false, college: '한국대', hired: false, job: '', area: 2, style: '밀기', natures: {}, temper: {} }
+test('정기 점검에서 찾은 것: 저녁 약속, 큰집 전화, 기숙사의 밤, 빚, 키, 영어 이름이 앞의 일과 맞는다', () => {
+  const s = e.makeFamily({ mom: 1 }, 5),
+    say = (id, z = s) => { const x = e.storyOf(id); return e.tell(z, typeof x.text === 'function' ? x.text(z) : x.text) },
+    chose = (z, id, i, turn) => { z.seen[id] = turn; (z.storyAnswers ||= {})[id] = i }
+  // 둘이 번갈아 일찍 오기로 한 석 달에는 텅 빈 밥솥이 기다리고, 끝나면 온다.
+  s.turn = 33
+  chose(s, 'm-sitter', 1, 32)
+  assert.equal(e.pastChoice(s, 'm-sitter'), 1)
+  assert(e.storyOf('ho-back-w-rice').waits(s))
+  s.turn = 40
+  assert(!e.storyOf('ho-back-w-rice').waits(s))
+  assert.match(say('f-leader'), /번갈아 일찍 들어오던 세 달/)
+  // 큰집에 바로 알린 집은 말을 못 했다고 하지 않는다.
+  assert.match(say('w-granny-hurt-kin'), /길을 잃으신 뒤로/)
+  chose(s, 'w-granny-open', 1, 39)
+  assert.match(say('w-granny-hurt-kin'), /지난번에는 바로 알렸는데/)
+  // 기숙사에 있는 아이는 평일 밤에 집 책상에서 잠들지 않는다.
+  const d = e.makeFamily({}, 8)
+  d.turn = 98
+  e.enterHigh(d, 'sci')
+  assert(e.dormTerm(d) && e.highMisses(d, e.storyOf('u-report')))
+  // 전학한 집은 옛 학교 전교 1등을 새 학교에서 만나지 않는다.
+  const v = e.makeFamily({}, 9)
+  Object.assign(v, { turn: 99 })
+  v.seen['v-top'] = 96
+  assert(e.storyOf('v-top-why').if(v))
+  v.flags.newSchool = 98
+  assert(!e.storyOf('v-top-why').if(v))
+  for (const [name, told] of [['Jane', 'Jane이 Jane으로'], ['Kyle', 'Kyle이 Kyle로'], ['Chloe', 'Chloe가 Chloe로'], ['Kate', 'Kate가 Kate로']])
+    assert.equal(e.tell(e.makeFamily({ name }, 3), '{아이}이/가 {아이}으로/로'), told)
+})
 test('둘째 이야기(stories-n, feed-n): 첫 회차와 다음 세대의 집에는 한 편도 한 줄도 안 온다', () => {
   assert(e.storiesN.length >= 24 && e.linesN.length >= 80)
   for (const elder of [null, { ...secondHome, kind: 'next' }]) {

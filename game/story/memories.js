@@ -641,6 +641,8 @@ const {
       }) || ['quit', 'empty'].some((id) => (s.cruxes?.[id] && inYear(s.cruxes[id].from, s.cruxes[id].turn)) || s.crux?.id === id)
     )
   }
+  // 그 한 해에 더 지쳤나. 연말 정리(tally.js)가 많이 피곤해졌다고 적은 해다.
+  const moreTired = (s, grade) => (s.tally?.y === grade ? s.tally.tired : s.피로 - s.tally?.from?.피로) >= 5
   function heightMark(s) {
     s.heights ||= []
     const grade = year(s),
@@ -657,7 +659,7 @@ const {
     mark.first = last == null
     if (care) mark.care = care
     // 앞 해에 적은 까닭과 같으면 또 적지 않는다.
-    if (care && last != null && !(before.why && before.care > 0 === care > 0) && !(care > 0 && roughYear(s, grade)))
+    if (care && last != null && !(before.why && before.care > 0 === care > 0) && !(care > 0 && (roughYear(s, grade) || moreTired(s, grade))))
       mark.why = care > 0 ? wellSlept[s.heights.filter((r) => r.why).length % 3](care) : poorSlept(care)
     mark.over = cm > myHeight(s) && !s.heights.some((r) => r.over || r.cm > myHeight(s))
     // 사귄 지 한 해가 안 된 단짝의 작년 키는 {아이}도 모른다.

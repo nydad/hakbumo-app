@@ -1313,7 +1313,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     show: [/인형들/, /공연표/],
     clock: [/여덟 시/, /십 분/],
     team: [/별명/, /일등/],
-    quiet: [/학교에서/, /체육 시간|안 자지/],
+    quiet: [/낮에 있었던/, /체육 시간|안 자지/],
   }
   const routes = new Set()
   for (let k = 0; k < 32; k++) for (const id of ['ho-w-rice', 'ho-w-reasons']) for (const i of [0, 1, 2]) {

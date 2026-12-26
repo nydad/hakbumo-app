@@ -49,6 +49,8 @@ const buzz = (() => {
       when = examPhase(s),
       words = wordsOf(t),
       field = onField(s)
+    // 중2 3월에 폰을 사 줄 때까지는 새 문자가 안 온다. 아직 없는 폰으로 보낸 것처럼 보인다.
+    if (year(s) === 5 && !on(s, 'phone') && !on(s, 'folder')) return false
     if (silent(s) || !t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
     if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false

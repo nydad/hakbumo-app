@@ -1871,7 +1871,7 @@ const storiesS = (() => {
     }),
     small('listening', '고1-3', '고3-9', '학교', {
       // 차로 등교하는 길의 이야기다. 걸어서 다니는 집에는 안 온다.
-      if: (s) => !onFoot(s),
+      if: (s) => !onFoot(s) && s.seen['g-ride'] == null && s.seen['g-far'] == null,
       months: term,
       place: 'wayHome',
       who: 'me',

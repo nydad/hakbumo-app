@@ -21,7 +21,8 @@
   const monthly = (s) => won(dues[s.family.diff][+on(s, 'debtPaid')])
   // 적금을 깼는지, 할머니한테 빌렸는지에 따라 남은 빚이 달라진다.
   const leftOver = (s) =>
-    won([3900, 2230, 1390][s.family.diff] - (on(s, 'debtPaid') ? 600 : 0) - (on(s, 'debtGran') ? 500 : 0))
+    // 빚에서 세 달 낸 돈을 뺀다. 만 원 단위는 어림한다.
+    won(Math.round(([4200, 2400, 1500][s.family.diff] - dues[s.family.diff][+on(s, 'debtPaid')] * 3 - (on(s, 'debtPaid') ? 600 : 0) - (on(s, 'debtGran') ? 500 : 0)) / 10) * 10)
   const debtChoice = (s, part) => typeof pastChoice === 'function' ? pastChoice(s, 'w-debt-' + part) : -1
   const apart = (s) => on(s, 'separate')
   // 고등학생은 밤까지 학교에 남아 야간 자율학습을 한다. 중학생과 재수생만 독서실에 다닌다.
