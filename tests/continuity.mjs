@@ -89,7 +89,7 @@ function scene(s, turn, id, i, week = 0) {
     const ride = scene(s, 44, 'z2-red-mate', delivery)
     assert.equal(ride.result.then.includes('중고'), delivery === 2)
     assert.equal(s.현금 - before, [0, 30, 20][delivery])
-    assert.match(ride.result.then, [/찌개/, /닷새를 뛰어 30만 원/, /20만 원/][delivery])
+    assert.match(ride.result.then, [/찌개/, /다섯 번 나가 30만 원/, /20만 원/][delivery])
     assert.doesNotMatch(ride.text + ride.result.then, /헬멧/)
     for (const old of [false, true]) {
       const z = resume(s)
