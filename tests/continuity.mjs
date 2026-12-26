@@ -17,7 +17,7 @@ function scene(s, turn, id, i, week = 0) {
   const answer = view.picks.find((p) => p.i === i)
   assert(answer && !answer.why, id + ' ' + i)
   const result = e.choose(s, item, answer.i)
-  assert(result && !/[{}]/.test(result.then), id + ' ' + answer.say)
+  assert(result && !/[{}]|undefined|NaN|\[object Object\]/.test(result.then), id + ' ' + answer.say)
   return { ...view, result }
 }
 
@@ -1463,4 +1463,49 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     }
   }
   console.log('통과 · 아랫집 인터폰 세 가지 원인과 방문을 열어 본 날, 매트·합의·아래층 방문 순서와 두 결말 ' + count + '건')
+}
+
+// 휴가, 교대, 혼자 있던 날은 같은 종이를 돌려줘도 다른 기억이다. 그때의 표와 메뉴를 잘못 빌리지 않는다.
+{
+  const next = 'ho-back-w-reasons', voices = [new Set(), new Set()]
+  const cues = { list: /이유 다섯/, show: /인형/, menu: /김밥 메뉴/, clock: /시간표/ }
+  for (const [seed, kid] of Object.entries({
+    832: { social: true, order: true, competitive: true },
+    833: { social: true, order: true, competitive: false },
+    834: { social: true, order: false, fresh: true },
+    835: { social: true, order: false, fresh: false },
+    836: { social: false, detail: true, competitive: true },
+    837: { social: false, detail: true, competitive: false },
+    838: { social: false, detail: false, reason: true },
+    839: { social: false, detail: false, reason: false },
+  })) for (const first of [0, 1, 2]) for (const later of [0, 1]) for (const cell of [false, true]) {
+    const s = family(+seed, +seed % 2, +cell)
+    Object.assign(s.temper, kid)
+    const { result: friday } = scene(s, 25, 'ho-w-reasons', first)
+    const home = resume(s)
+    delete home.flags.springPick
+    home.flags.phone = cell
+    const { result } = scene(home, 37, next, later)
+    const then = result.then
+    voices[later].add(then)
+    assert.match(then, later ? /키를 속인/ : /설거지.*물소리보다 작게 이름/)
+    if (first === 0 && later) assert.match(then, cues[s.flags.freeFriday])
+    if (first === 1) {
+      assert.match(friday.then, /선수 교체/)
+      assert.match(then, /선수 교체/)
+    }
+    if (first === 2) {
+      assert.match(friday.then, /사진.*창밖/)
+      assert.match(then, later ? /사진/ : /창밖/)
+    }
+    if (first !== 0) assert.doesNotMatch(then, /인형|김밥|시간표|다섯 가지/)
+    const z = resume(home), after = z.after.find((q) => q.id === next)
+    z.turn = Math.floor(after.at / 4)
+    z.week = after.at % 4
+    const line = e.afterLine(z, (x) => x.id === next)
+    assert.equal(line?.pick, result.say)
+    assert.match(line.text, !later ? /설거지/ : cell ? /문자.*제비뽑기/ : /종이쪽지.*제비뽑기/)
+  }
+  for (const set of voices) assert(set.size >= 6)
+  console.log('통과 · 학교가 쉬던 금요일부터 첫사랑 고백까지 8명 × 3가지 선택 × 2가지 응답 × 휴대폰 유무')
 }
