@@ -6,7 +6,7 @@
 // 며칠 뒤에 돌아오는 줄(afterBook)은 이 파일 아래에 있다. 초5 겨울의 소소한 하루(s-)가 이듬해 봄에 돌아오는 줄도 거기 있다.
 const storiesHo = (() => {
   const tale = (id, topic, more) => ({ id: 'ho-' + id, mine: true, chain: true, plain: true, topic, ...more })
-  return [
+  const spring = [
     // ── 동네 ──
     tale('t-swing', '친구', {
       if: (s) => s.area === 1,
@@ -144,13 +144,153 @@ const storiesHo = (() => {
       ],
     }),
   ]
+  // 첫 봄에 겪은 일을 몇 달 뒤 아이가 다시 꺼낸다. 교육비 지원 안내문은 두 해 뒤에 돌아온다.
+  // 앞 장의 실제 보기 번호를 남긴다. 화면에 섞여 나온 순서나 번역한 문장으로 짐작하지 않는다.
+  function revisit(id, delay, topic, { before, text, ...scene }) {
+    const first = spring.find((e) => e.id === 'ho-' + id)
+    first.pick.forEach((p, i) => {
+      p.next = 'ho-back-' + id + ':' + delay
+      p.leave = (s) => { s.flags.springPick = i }
+    })
+    return sequel(id, topic, { ...scene, text: (s) => before[s.flags.springPick ?? 0] + ' ' + text })
+  }
+  function sequel(id, topic, { pick, ...scene }) {
+    afterBook['ho-back-' + id] = pick.map((p) => p.after)
+    return tale('back-' + id, topic, {
+      ...scene,
+      pick: pick.map(({ after, ...p }, i) => ({
+        ...p,
+        // 실제로 고른 보기만 고등학교 때 다시 떠올린다. 그 뒤의 한 줄이 다른 일에 밀려도 선택은 남는다.
+        leave(s) {
+          if (s.flags.first) s.flags.first.spring ??= [id, i]
+        },
+      })),
+    })
+  }
+  return spring.concat([
+    // 초5 또는 초6 때 받은 교육비 지원 안내문(stories-a.js). 기한을 넘긴 집에는 다른 이야기를 들려준다.
+    sequel('support', '친구', {
+      place: 'desk', who: 'child', face: 'quiet', tone: 'listen',
+      title: '구겨지지 않은 안내문',
+      text(s) {
+        const then = on(s, 'supportOnline')
+          ? '“나 로봇반 다니고 싶어 했을 때, 집에서 신청하면 반 애들은 모른다고 했잖아.”'
+          : on(s, 'supportLate')
+            ? '“나 그때 가방에 넣어 뒀다가 날짜 놓쳤잖아. 걔도 그럴까 봐.”'
+            : '“그때 나도 친구가 먼저 냈다길래 용기 낸 거잖아.”'
+        return '이번엔 교육비 지원 안내문이 반듯하다. 옆자리 애가 이걸 내면 반 애들이 아느냐고 물었단다. ' + then
+      },
+      pick: [
+        { say: '“네 얘기를 해 줘도 괜찮겠어?”', mark: '묻기', fx: '신뢰+5 친구+4 스트레스+2', then: '한참 뒤에야 고개를 끄덕였다. 다음 날 둘이 매점에 다녀오면서 얘기를 했단다. “걔가 뭐래?” “그건 걔 얘기잖아.” 맞는 말이라 입을 다물었다.', face: 'shy',
+          after: { t: '매점에서 빵을 반씩 나눠 먹는 친구가 생겼단다. 무슨 빵이냐고만 물었다. 팥빵이란다.', place: 'door', who: 'child', face: 'home', run: 'talk' } },
+        { say: '담임께 신청 방법을 반 단톡방에 올려 달라고 부탁한다', mark: '나서기', fx: '친구+3 체력-3 신뢰+4', then: '선생님은 누구 얘긴지 묻지 않고 바로 공지를 올려 주셨다. 한참 뒤 {아이}이/가 내 팔을 당겼다. “봐. 벌써 열한 명이 읽었어.”', place: 'chat', face: 'home',
+          after: { t: '반 단톡방에 준비물 공지가 떴다. 이번엔 {아이}이/가 그 아래에 덧붙였다. ‘학교에서 빌릴 수도 있대.’', place: 'chat', who: 'child', face: 'proud', run: 'phone' } },
+      ],
+    }),
+    revisit('r-desk', 10, '가족', {
+      place: 'roomDay', who: 'child', face: 'quiet', tone: 'listen',
+      title: '책상 밑에 쓴 약속',
+      before: [
+        '책상 밑에 들어가 보니 우리가 손전등을 켜고 숙제하던 자리에 ‘본부’라고 쓰여 있다.',
+        '내가 떼 줬던 카드가 책상 밑에 붙어 있다. ‘박사님’에는 줄이 쫙 그어져 있다.',
+        '“네, 열심히 할게요” 하고 전화를 끊은 날부터 거실 바닥에서만 숙제하던 {아이}이/가 오늘은 나를 책상 밑으로 부른다.',
+      ],
+      text: '책상 밑판에 연필로 쓴 글씨가 보인다. ‘여기서는 커서 뭐 할지 안 물어보기.’ 맨 아래에 내 서명란이 있다.',
+      pick: [
+        { say: '바로 서명하고 내 자리도 그린다', mark: '함께', fx: '신뢰+7 스트레스-5 체력-3', then: '이름을 쓰자마자 내 무릎 위로 방석이 떨어졌다. “여기서는 회사 얘기도 안 물어볼게.” 요새 퇴근할 때마다 내 얼굴이 어땠는지 처음 생각해 봤다.', who: 'me', face: 'shy',
+          after: { t: '오늘은 내가 먼저 책상 밑에 들어갔다. 잠시 뒤 양말 신은 두 발이 쏙 들어왔다. 둘 다 아무것도 안 물어봤다.', place: 'roomDay', who: 'me', face: 'home', run: 'rest' } },
+        { say: '“그럼 무슨 얘기부터 할까?”', mark: '묻기', fx: '표현+3 신뢰+4 꾸준-2', then: '기다렸다는 듯이 공책 한 권을 꺼낸다. 같은 반 아이들이 주인공인 만화다. 내가 다음 장을 넘길 때마다 내 얼굴을 먼저 본다. 웃는지 보려고.', face: 'proud',
+          after: { t: '새로 그린 만화에 내가 나온다. 말풍선이 비어 있길래 왜냐고 물으니 독자가 직접 쓰는 거란다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' } },
+      ],
+    }),
+    revisit('r-treat', 6, '친구', {
+      place: 'door', who: 'child', face: 'uneasy', tone: 'awkward',
+      title: '오늘은 돈을 두고 간다',
+      before: [
+        '꽈배기를 반으로 잘라 줬던 그 애가 놀러 오라고 했단다.',
+        '피자 먹던 날 그림만 들여다보던 그 애가 이번에는 자기 집으로 오라고 했단다.',
+        '간식을 안 사 주면 아무도 안 놀아 줄까 봐 울던 {아이}한테 친구가 놀러 오라고 전화를 했다.',
+      ],
+      text: '신발까지 신은 {아이}이/가 지갑을 내 손에 쥐여 준다. “나 오늘은 빈손으로 가 볼까?”',
+      pick: [
+        { say: '지갑을 받아 서랍에 넣어 둔다', mark: '맡기기', fx: '스스로+7 친구+3 스트레스+2', then: '현관 앞에서 한참을 서성이다 나갔다. 두 시간 뒤에 전화가 왔다. “나 좀 더 놀아도 돼? 이 판만 이기고 갈게.” 한 판이 다섯 판이 됐다.', face: 'cheer',
+          after: { t: '둘이 종이에 보드게임을 그려 왔다. 출발 칸 옆에 ‘꼴찌가 다음 판 먼저 하기’가 제일 큰 글씨로 적혀 있다.', place: 'desk', who: 'friend', face: 'focus', run: 'write' } },
+        { say: '“네가 잘 접는 종이 개구리는 어때?”', mark: '함께', fx: '친구+6 표현+2 체력-4', then: '색종이를 펴고 현관 바닥에 같이 앉았다. 먼저 만든 두 마리를 들고 나가더니 금방 도로 뛰어왔다. “걔도 배우고 싶대. 색종이 더 줘.”', face: 'proud',
+          after: { t: '우리 집 복도에 개구리 경주장이 생겼다. 내가 접은 건 자꾸 옆으로 뛰어서 오늘부터 심판이다.', place: 'hallway', who: 'friend', face: 'giggle', run: 'cheer' } },
+      ],
+    }),
+    revisit('w-rice', 8, '가족', {
+      place: 'kitchenNight', who: 'child', face: 'quiet', tone: 'listen', light: 'night',
+      title: '오늘은 밥을 안 했다',
+      before: [
+        '내가 진밥을 두 그릇이나 먹은 뒤로 목요일 저녁밥은 {아이} 담당이다.',
+        '영상 통화로 저녁을 먹던 날처럼 밥그릇 앞에 휴대폰 거치대가 놓여 있다.',
+        '전에 내가 “금방 갈게” 해 놓고 밤 열 시에 온 날, 밥그릇에 붙여 놓은 ‘{나} 거’ 쪽지가 아직 냉장고에 있다.',
+      ],
+      text: '밥솥 뚜껑을 여니 텅 비었다. “나도 한 번쯤은 밥 먹으라고 누가 불러 줬으면 좋겠어.”',
+      pick: [
+        { say: '방에 가 있으라고 하고 앞치마를 두른다', mark: '나서기', fx: '신뢰+8 체력-6 스트레스-3', then: '밥이 다 됐다고 불렀는데 안 나온다. 한 번 더 부르니 그제야 뛰어나왔다. “한 번 더 듣고 싶어서.” 계란말이 한쪽이 다 탔다.', who: 'me', face: 'shy',
+          after: { t: '저녁상을 차리는데 방문이 빼꼼 열린다. “오늘은 세 번 불러 주면 안 돼?” 밥을 푸다가 웃었다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk' } },
+        { say: '서로 밥을 차려 줄 요일을 고른다', mark: '규칙', fx: '꾸준+6 스스로+4 체력-3', then: '내 이름 옆에는 월, 수, 금을 적고 자기 이름 옆에는 토요일 하나를 적었다. “나머지는?” “그날은 남은 거 먹자.” 냉장고를 열어 보니 말이 된다.', place: 'fridge', face: 'home',
+          after: { t: '토요일 아침에 밥 먹으라는 소리에 깼다. 식빵 두 장 사이에 어제 남은 계란말이가 끼어 있다.', place: 'kitchen', who: 'child', face: 'proud', run: 'rest' } },
+      ],
+    }),
+    revisit('w-reasons', 12, '집', {
+      place: 'fridge', who: 'child', face: 'shy', tone: 'listen',
+      title: '이번에는 같이 있어야 하는 이유',
+      before: [
+        '작년에 같이 영화를 보고 와서 {아이}이/가 다섯째 줄을 지웠던 종이. 그게 아직 냉장고에 붙어 있다.',
+        '작년에 {짝}이랑/랑 반차를 나눠 쓴 날이 생각났다. {아이}이/가 그때 그 종이를 다시 들고 왔다.',
+        '작년에 혼자 집을 보던 날, {아이}이/가 내게 보낸 창밖 사진이 종이 한 장에 붙어 있다.',
+      ],
+      text: '뒷면에는 ‘같이 있어야 하는 이유’라고 적혀 있다. 딱 한 줄이다. ‘내일 내가 좋아하는 애 얘기 해 줄 거니까.’',
+      pick: [
+        { say: '내일 저녁 약속을 미룬다', mark: '기다리기', fx: '신뢰+7 짜증+3 스트레스-4', then: '저녁을 다 먹도록 다른 얘기만 하길래 설거지를 시작했다. 그때 옆에 와서 접시를 닦으며 딱 한 번, 물소리보다 작게 이름을 말했다.', place: 'kitchen', who: 'me', face: 'shy',
+          after: { t: '설거지할 때마다 {아이}이/가 물기를 닦으러 온다. 물을 잠그면 얘기도 멈춰서 요새는 그릇을 하나씩 헹군다.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' } },
+        { say: '“내 첫사랑 얘기도 들을래?”', mark: '웃기', fx: '표현+3 신뢰+4 짜증-3', then: '어릴 때 좋아하던 애랑 짝이 되고 싶어서 키를 속인 얘기를 했다. 깔깔대던 {아이}이/가 갑자기 진지해졌다. “그래서 키를 크게 말했어, 작게 말했어?”', face: 'giggle',
+          after: { t: '자리를 바꾼 날 {아이}한테 문자가 왔다. ‘실패. 요즘은 제비뽑기야.’ 버스 안에서 소리 내 웃었다.', place: 'chat', who: 'meOnly', face: 'giggle', run: 'phone' } },
+      ],
+    }),
+    revisit('p-drone', 3, '꿈', {
+      months: [9, 10, 11], place: 'desk', who: 'child', face: 'focus', tone: 'listen',
+      title: '드론을 날릴 사람',
+      before: [
+        '드론반 첫날부터 날개를 부러뜨렸던 {아이}이/가 가을 발표회 신청서를 받아 왔다.',
+        '재료비만 내고 드론반에 다닐 수 있게 도와주신 선생님이 가을 발표회에 나가 보라고 하셨단다.',
+        '달력에 작게 드론을 그려 둔 가을이 왔다. 커피값을 모은 봉투를 내밀자 {아이}이/가 웃는다. “이번엔 돈 안 든대.”',
+      ],
+      text: '학교에서 빌려주는 드론 한 대에 두 명씩 짝을 짓는다. “나는 조종하고 싶은데, 짝도 조종하고 싶대.”',
+      pick: [
+        { say: '“딱 한 번씩 번갈아 날리면 어때?”', mark: '규칙', fx: '친구+6 꾸준+4 의욕-2', then: '둘이 초시계를 들고 만났다. 시간을 똑같이 나눴더니 바닥에 내려놓고 조종기를 건네는 데 연습 시간을 다 썼다. 덕분에 둘 다 착륙 하나는 기가 막히게 잘한다.', place: 'field', who: 'friend', face: 'giggle',
+          after: { t: '발표회에서 드론이 동그라미 한가운데 사뿐히 내려앉았다. 두 아이가 조종기부터 내려놓고 손뼉을 마주쳤다.', place: 'field', who: 'friend', face: 'cheer', run: 'cheer' } },
+        { say: '“조종하는 사람 말고 또 누가 필요할까?”', mark: '맡기기', fx: '스스로+6 과학+2 스트레스+3', then: '한 명은 날리고 한 명은 화면을 보며 길을 알려 주기로 했단다. {아이}은/는 종이에 운동장을 그리고는 내 손에 지우개를 쥐여 줬다. “이게 드론이야. 출발!”', who: 'me', face: 'proud',
+          after: { t: '발표회 내내 {아이} 목소리가 운동장에 울렸다. “조금만 더 왼쪽!” 조종하던 짝이 그대로 따라갔다.', place: 'field', who: 'child', face: 'focus', run: 'talk' } },
+      ],
+    }),
+    revisit('p-wash', 7, '집', {
+      place: 'living', who: 'child', face: 'shy', tone: 'listen',
+      title: '타이머에 찍힌 40분',
+      before: [
+        '빨래방에서 컵라면을 나눠 먹던 날 사진을 {아이}이/가 꺼내 왔다.',
+        '빨래방에 가서 미안하다고 했던 날, {아이}이/가 쓴 일기를 다시 읽었다.',
+        '욕조에서 이불을 밟을 때 틀었던 노래가 거실에서 흘러나온다.',
+      ],
+      text: '“빨래할 땐 40분이나 나랑 놀았잖아.” {아이}이/가 휴대폰 타이머를 맞추더니 내 쪽으로 밀었다. 저녁 설거지가 산더미다.',
+      pick: [
+        { say: '고무장갑을 벗고 시작 버튼을 누른다', mark: '함께', fx: '신뢰+7 스트레스-5 체력-5', then: '양말 두 짝을 말아 공을 만들고 빨래 바구니에 던졌다. 나도 모르게 점수를 세다가 타이머가 울렸다. 한 골 차로 지고 있었다. 5분만 더 하자고 한 건 나였다.', who: 'me', face: 'cheer',
+          after: { t: '빨래 바구니에 ‘우리 집 농구단’이라고 쓴 종이가 붙었다. 그 밑에 내 이름과 지난 경기 점수도 있다.', place: 'living', who: 'child', face: 'proud', run: 'write' } },
+        { say: '설거지를 같이 끝내고 40분을 비운다', mark: '규칙', fx: '스스로+5 꾸준+4 피로+3', then: '내가 그릇을 닦고 {아이}이/가 헹궜다. 그동안 학교에서 있었던 얘기를 다 들었다. 이제 뭐 하고 놀까 물으니 수건으로 손을 닦으며 말했다. “벌써 놀았는데?”', place: 'kitchen', who: 'me', face: 'home',
+          after: { t: '싱크대 앞에 작은 발판이 생겼다. {아이}이/가 그 위에 올라서더니 오늘은 자기가 설거지할 테니 내 얘기를 하란다.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' } },
+      ],
+    }),
+  ])
 })()
 // 이 집의 봄에 올 이야기 하나. 없으면 빈 글. 동네 이야기와 형편 이야기가 집마다 다른 차례로 4월과 5월에 온다. 밀리면 6월에 온다.
 // 앞 회차의 아이가 있는 집은 3월에 그 집만의 이야기(n-, y-)를 벌써 겪었으므로 하나만 더 온다.
 function homeTale(s, taken = [], may = () => true) {
   const at = s.turn - START
   if (at < 1 || at > 3) return ''
-  const mine = [storiesHo.filter((e) => e.id.startsWith('ho-t-')), storiesHo.filter((e) => !e.id.startsWith('ho-t-')).concat(storyOf('a-support') || [])]
+  const mine = [storiesHo.filter((e) => e.id.startsWith('ho-t-')), storiesHo.filter((e) => /^ho-[rwp]-/.test(e.id)).concat(storyOf('a-support') || [])]
   // 옛 동네 이야기 가운데 이 동네에서만 나고, 이달에 와도 되는 것. 뒷이야기로만 오는 것(from 없음)은 뺀다.
   mine[0].push(...storiesZ.filter((e) => e.from && /s\.area === \d/.test(String(e.if)) && turnOf(e.from) <= s.turn && (!e.months || e.months.includes(month(s)))))
   const came = (list) => list.some((e) => s.seen[e.id] != null || taken.includes(e.id)),

@@ -101,7 +101,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     beats: [
       { id: 'w-granny-test', after: 2 },
       { id: 'w-granny-kid', after: 2 },
-      { id: 'w-granny-result', after: 3 },
+      { id: 'w-granny-result', after: 3, reveal: true },
       { id: 'w-granny-grade', after: 3, if: ill },
       { id: 'w-granny-pills', after: 0, if: pills },
       // 우리 집으로 모셔 온 집과 댁에 계시게 한 집이 갈린다.

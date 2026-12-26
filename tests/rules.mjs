@@ -5677,4 +5677,110 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
     same(e.epilogue(copy(s), -1), two)
   }
 })
+test('우리 집의 첫 봄: 세 선택의 뒷이야기가 다르고, 두 번째 선택은 고등학생이 돼서도 딱 한 번 기억한다', () => {
+  const starts = e.storiesHo.filter((x) => /^ho-[rwp]-/.test(x.id))
+  assert.equal(starts.length, 6)
+  const memories = new Set()
+  for (const x of starts) {
+    const openings = new Set()
+    for (const [i, p] of x.pick.entries()) {
+      const s = e.startFamily({ name: '하린', mom: 1, girl: 1, diff: 'rwp'.indexOf(x.id[3]) }, i + 10)
+      s.turn = 25
+      s.queue = []
+      s.현금 = 300
+      assert(e.choose(s, ask(s, x), i)?.later, x.id)
+      const [id, delay] = p.next.split(':')
+      assert(s.due.some((d) => d.id === id && d.turn === 25 + Number(delay)))
+      const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+      do {
+        z.turn++
+        e.issueMonth(z)
+        assert(z.turn < 44, id)
+      } while (!z.queue.some((q) => q.id === id))
+      assert.equal(z.queue.filter((q) => q.id === id).length, 1)
+      const item = z.queue.find((q) => q.id === id),
+        view = e.openStory(z, item)
+      assert.equal(view.echo.say, e.tell(s, p.say))
+      assert(!e.passOf(z, item) && !flaws(view.text).length)
+      if (x.id === 'ho-p-drone') assert([9, 10, 11].includes(e.month(z)))
+      openings.add(view.text)
+      assert.equal(view.picks.length, 2)
+      for (const { i: choice } of view.picks) {
+        const h = copy(z)
+        h.queue = [copy(item)]
+        h.week = item.week
+        const chosen = e.choose(h, h.queue[0], choice)
+        assert(chosen && !flaws(chosen.then).length)
+        const reply = h.after.find((row) => row.id === id)
+        assert.equal(reply.i, choice)
+        h.turn = Math.floor(reply.at / 4)
+        h.week = reply.at % 4
+        const line = e.afterLine(h, (row) => row.id === id)
+        assert(line && !flaws(line.text).length, id)
+        const saved = e.mendSave(JSON.parse(JSON.stringify(h)))
+        Object.assign(saved, { turn: 84, week: 0, since: { turn: 81 }, role: 'near', 신뢰: 70 })
+        e.backThen.open(saved)
+        const memory = e.backThen.row(saved)
+        assert.equal(memory?.id, 'spring', id)
+        assert(!flaws(memory.text).length)
+        memories.add(memory.text)
+        saved.turn += 9
+        e.backThen.open(saved)
+        assert.notEqual(e.backThen.row(saved)?.id, 'spring')
+      }
+    }
+    assert.equal(openings.size, 3, x.id)
+  }
+  assert.equal(memories.size, 12)
+})
+test('우리 집의 첫 봄: 교육비 신청을 미루다 놓친 날도 이 년 뒤 아이가 기억한다', () => {
+  const openings = new Set(),
+    memories = new Set()
+  for (let n = 0; n < 30 && openings.size < 3; n++) {
+    const s = e.startFamily({ name: '지우', diff: 2, girl: 0, mom: 0 }, n + 1),
+      story = e.storyOf('a-support')
+    s.queue = []
+    const first = e.choose(s, ask(s, story), n === 0 ? 0 : 1)
+    assert(first.later)
+    const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+    z.turn += 24
+    e.issueMonth(z)
+    const item = z.queue.find((q) => q.id === 'ho-back-support'),
+      view = e.openStory(z, item)
+    assert(!flaws(view.text).length)
+    assert(view.text.includes(n === 0 ? '로봇반' : first.then.includes('주민센터') ? '날짜 놓쳤' : '친구가 먼저'))
+    openings.add(view.text)
+    for (const { i } of view.picks) {
+      const h = copy(z)
+      h.week = item.week
+      h.queue = [copy(item)]
+      const result = e.choose(h, h.queue[0], i)
+      assert(result && !flaws(result.then).length)
+      assert(h.after.some((row) => row.id === item.id && row.i === i))
+      Object.assign(h, { turn: 84, week: 0, since: { turn: 81 }, role: 'near', 신뢰: 70 })
+      e.backThen.open(h)
+      const memory = e.backThen.row(h)
+      assert.equal(memory?.id, 'spring')
+      assert(!flaws(memory.text).length)
+      memories.add(memory.text)
+    }
+  }
+  assert.equal(openings.size, 3)
+  assert.equal(memories.size, 2)
+})
+test('큰일: 할머니 검사 결과가 다른 일이나 결말에 밀리지 않는다', () => {
+  const s = at(101, 1462)
+  s.queue = []
+  e.choose(s, ask(s, e.storyOf('w-granny-open')), 0)
+  assert.equal(s.affair.id, 'granny')
+  Object.assign(s.affair, { step: 2, count: 2, from: e.weekNo(s) - 20, last: e.weekNo(s) - 4, heat: 8, due: 1, sore: [0, 3] })
+  for (const id of ['w-granny-test', 'w-granny-kid']) s.seen[id] = s.turn - 1
+  e.affairWeek(s)
+  assert.equal(e.current(s)?.id, 'w-granny-result')
+  e.choose(s, e.current(s), 0)
+  assert(e.on(s, 'grannyHome'))
+  s.week++
+  e.affairWeek(s)
+  assert([e.affairs.granny.good, e.affairs.granny.bad].includes(e.current(s)?.id))
+})
 finish()

@@ -2941,6 +2941,8 @@ const storiesA = [
     pick: [
       {
         say: '집에서 인터넷으로 신청한다',
+        next: 'ho-back-support:24',
+        flag: 'supportOnline',
         mark: '정보',
         fx: '현금+18 신뢰+3 짜증+4 의욕+2',
         place: 'living',
@@ -2949,6 +2951,7 @@ const storiesA = [
       },
       {
         say: '“낼지 말지 네가 정해도 돼”라고 한다',
+        next: 'ho-back-support:24',
         mark: '맡기기',
         fx: '현금+18 스스로+4 스트레스+4',
         place: 'door',
@@ -2956,6 +2959,7 @@ const storiesA = [
         light: 'day',
         then: '{아이}은/는 이틀을 생각했다. 금요일 아침에 안내문을 도로 가방에 넣으면서 {친구}도 냈으니 그냥 내겠다고 했다. 둘이서 벌써 얘기를 해 본 모양이다.',
         risk: {
+          flag: 'supportLate',
           word: '신청을 놓치면',
           p: 0.35,
           fx: '현금+12 스스로+3 짜증+4',

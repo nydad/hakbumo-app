@@ -29,7 +29,7 @@
 //   aid      무엇을 하면 잦아드나(해요체 한 문장)         why   시작한 주에 내레이션으로 붙는 한두 문장
 //   say      { hot, mid, ease } 겪는 사람의 말풍선
 //   lines    [{ when: 'hot' | 'mid' | 'ease', t, place, who, face, run, emote, light, fx, if }]
-//   beats    [{ id, after: 앞 이야기 뒤로 몇 주, if: (s, a) => 올까 }]
+//   beats    [{ id, after: 앞 이야기 뒤로 몇 주, if: (s, a) => 올까, reveal: 결말 전에 꼭 볼 장면 }]
 //   good · bad  잘 넘긴 끝과 못 막은 끝의 이야기 id       min · max  아무리 빨라도, 아무리 끌어도 몇 주
 //   later    { good: [id, 몇 달 뒤], bad: [id, 몇 달 뒤] }
 //   wake     { good: [줄], bad: [줄] } 끝난 뒤 세 달 동안 서너 주에 하나씩 흐르는 줄. 모양은 lines 와 같다
@@ -655,9 +655,12 @@ function affairWeek(s) {
   if (s.queue.some((q) => q.affair) || awayNow(s)) return
   // 끝낼 때가 지났으면 같은 주에 다른 일이 있어도 끝부터 본다.
   // 앞 이야기를 한 지 여섯 주가 넘었으면 다음 이야기도 더 미루지 않는다. 저절로 지나가는 작은 일은 바쁜 것으로 치지 않는다.
-  const late = weeks >= max || (a.over != null && now - a.over >= 2) || now - a.last >= (a.form === 'clock' ? 2 : e.short ? 3 : 6),
+  // 검사 결과를 듣고 모실 곳을 정하기도 전에 결말이 나지 않도록, 거기까지는 빈 주를 먼저 쓴다.
+  const reveal = e.beats?.findIndex((b) => b.reveal) ?? -1,
+    pending = reveal >= 0 && a.step <= reveal && s.seen[e.beats[reveal].id] == null,
+    late = weeks >= max || (a.over != null && now - a.over >= 2) || now - a.last >= (a.form === 'clock' ? 2 : e.short ? 3 : pending ? 4 : 6),
     // 이달에 벌써 세 번 고르는 집에서는 다음 이야기가 한두 주 기다린다.
-    busy = monthFull(s) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
+    busy = (!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
   if ((busy && !late) || examWeek(s) === s.week) return
   // 이야기가 올 수 있는 주에만 날을 센다. 시험이나 다른 일로 못 고른 주까지 세면 손도 못 써 보고 늦는다.
   if (a.form === 'clock' && now > a.from) {
@@ -690,7 +693,9 @@ function affairWeek(s) {
     })
   }
   // 말을 안 들어 줘서 서운한 사람이 찾아오는 날, 아이가 제 힘으로 해 보는 날
-  const extra = a.form && now - a.last >= (e.short ? 1 : 2) ? bigForms.due(s) : ''
+  // 아직 여유가 있으면 초반에 서운했던 식구도 찾아온다. 검사 결과를 들을 차례면 그 결정을 먼저 한다.
+  const room = !pending || (a.step < reveal && weeks + (reveal - a.step + 1) * 4 < max),
+    extra = room && weeks < max && a.form && now - a.last >= (e.short ? 1 : 2) ? bigForms.due(s) : ''
   if (extra && call(extra)) return void (a.more = (a.more || 0) + 1)
   if (a.tale) {
     // 지나갈 줄이 다른 줄에 밀려 세 주를 못 나왔으면 내가 고른다.
@@ -707,7 +712,7 @@ function affairWeek(s) {
     done = told && now - a.last >= (a.shape === 'brief' ? 2 + Math.floor(roll(s, 'brief/' + a.id, 0) * 2) : e.short ? 2 : 4)
   // 더 할 이야기가 없거나 다 가라앉았으면 정해 둔 때보다 일찍 맺는다.
   // 큰일은 가운데 이야기 둘은 보고 맺는다. 한 번 잘 골라 금세 가라앉아도 한 장면은 더 온다.
-  const thin = (a.long && weeks < Math.min(longWeeks, max)) || (!told && !e.short && (a.count || 0) + (a.more || 0) < 2 && weeks < max + 2),
+  const thin = pending || (a.long && weeks < Math.min(longWeeks, max)) || (!told && !e.short && (a.count || 0) + (a.more || 0) < 2 && weeks < max + 2),
     ending = thin ? '' : weeks < (e.min ?? 8) && !((a.heat <= 4 || done) && weeks >= (a.shape === 'brief' ? 2 : e.short ? 3 : 8)) ? '' : a.heat <= 12 ? 'good' : a.heat >= 92 ? 'bad' : done || weeks >= max ? (a.heat < 46 ? 'good' : 'bad') : ''
   // 반에서 벌어진 일은 방학에 맺지 않는다. 끝 이야기가 다 교실 얘기라서 개학하는 주까지 기다린다.
   if (ending && e.within === 'class' && isVacation(s) && weeks < max + 3) return
