@@ -310,6 +310,21 @@ console.log('통과 · 단짝과 멀어진 날의 종이 두 갈래와 졸업 �
   const paper = scene(spring, 114, 'd-laundry', 0)
   assert(paper.text.includes(e.childCard(resume(spring), false).title))
   assert.match(paper.text, /점까지/)
+  // 봄에 본 점과 상관없이 9월 접수 뒤에도 아이가 말했던 학과를 기억한다.
+  const id = e.childCard(spring, false).id
+  const backup = e.colleges.find((c) => c.id !== id && !e.canApply(spring, c.id, []))
+  for (const sent of [true, false]) {
+    const z = resume(spring)
+    z.picks = [sent ? id : backup.id]
+    e.resolveApplicationTalk(z, false, z.picks)
+    z.queue = []
+    z.hush = 0
+    for (z.week = 2; z.week <= 3; z.week++) {
+      const text = e.otherLines(z, [], false).map((l) => l.text).join(' ')
+      assert.doesNotMatch(text, /고고학과|해양학과|수의학과|무대미술과/, paper.text + ' → ' + text)
+      if (sent) assert.doesNotMatch(text, /낸 원서에 .*없었다|올해는 그 과를 안 뽑/, text)
+    }
+  }
 }
 console.log('통과 · 단짝과 정한 과, 봄에 본 점, 원서와 겨울 회상, 지원이 막힌 네 가지 사정')
 
