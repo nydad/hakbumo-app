@@ -1458,7 +1458,7 @@ function openStory(s, item) {
       why: pickReason(s, p),
       ...(riskOf(s, p) > 0.02 ? riskDetails(s, p.risk, p.fx) : { risk: false }),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
-      slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} 탈이 나요` : '',
+      slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} ${p.risk.everyday || '탈이 나요'}` : '',
       // 승부수. 통했을 때와 안 통했을 때를 나란히 보여 준다.
       dare: p.dare ? { ...bold.odds(s, p), win: effectChips(s, p.fx), lose: effectChips(s, p.risk.fx) } : null,
       // 아이가 제 힘으로 나서는 보기(gifts.js)
@@ -1960,7 +1960,9 @@ function choose(s, item, i, by = '') {
     if (typeof meetStory === 'function') meetStory(faceMark(e.id, s.faced[e.id]))
   }
   const times = s.count[e.id] || 0
-  const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < riskOf(s, p)
+  // 결과가 정보나 친구 사이를 바꾸기 전, 고를 때 실제로 쓴 확률을 결과 화면에도 남긴다.
+  const chance = riskOf(s, p)
+  const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < chance
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
     share = his ? hisShare : by === 'child' ? kidShare : (fx) => fx || '',
     fx = share(r.fx)
@@ -2131,7 +2133,8 @@ function choose(s, item, i, by = '') {
     // 결과 화면이 얼마나 크게 보여 줄지(resultSize)
     // 얼굴까지 보고 연 결과는 적어도 보통 크기다.
     size: ((size) => (p.dare && size === 'small' ? 'mid' : size))(resultSize(s, { moved, affair, slipped })),
-    slips: slipped && !p.dare && typeof bold !== 'undefined' ? bold.often(riskOf(s, p) * 100) : '',
+    slips: slipped && !p.dare && typeof bold !== 'undefined' ? bold.often(chance * 100) : '',
+    ...(slipped && !p.dare && p.risk.everyday ? { everyday: p.risk.everyday } : {}),
     dare: p.dare ? { won: !slipped, ask: tell(s, typeof p.ask === 'function' ? p.ask(s) : p.ask || ''), to: p.to || 'child' } : null,
     gift: p.gift || null,
     say,

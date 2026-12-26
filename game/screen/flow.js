@@ -2398,7 +2398,7 @@ function causeRow(s, r) {
     why = `<p class="fl-why-so ${c.by}">${icon(pic, 20)} <b>${c.nature && end ? `‘${c.nature}’라서 ${end}` : tell(s, text)}</b></p>`
   }
   return (
-    (r.slips ? `<p class="fl-cause">${icon('dice', 16)} <span>열 번에 ${r.slips} 이렇게 탈이 나요.</span></p>` : '') +
+    (r.slips ? `<p class="fl-cause">${icon('dice', 16)} <span>열 번에 ${r.slips} ${r.everyday || '이렇게 탈이 나요'}.</span></p>` : '') +
     why +
     (hit ? `<p class="fl-cause"><span>${shock.why || `${shock.name} 때문에`} ${moveWords(hit, true)}</span></p>` : '')
   )
@@ -2623,8 +2623,10 @@ function resultView(r, next = render) {
   const show = () => {
     $('book').classList.add('fl-all')
     box.classList.remove('hold')
-    $('book').dataset.mood = r.slipped && !r.dare ? 'crisis' : ''
-    if (r.slipped && !r.dare) $('stamp').innerHTML = `<div class="fl-alarm hot done">${icon('alert', 30)}<b>탈이 났다</b></div>`
+    // 개구리를 또 뽑은 날은 창틀에 줄 세운 개구리 이야기가 먼저다.
+    const alarm = r.slipped && !r.dare && !r.everyday
+    $('book').dataset.mood = alarm ? 'crisis' : ''
+    if (alarm) $('stamp').innerHTML = `<div class="fl-alarm hot done">${icon('alert', 30)}<b>탈이 났다</b></div>`
     if (typeof panelMoved === 'function' && !still) panelMoved(r.moved || [])
   }
   const seen = () => {
@@ -2663,7 +2665,7 @@ function resultView(r, next = render) {
     if (size === 'small') sfx('pop')
     else {
       countUp([...box.querySelectorAll('[data-now]')], 600)
-      sfx(r.slipped ? 'fail' : weight > 0 ? 'good' : weight < 0 ? 'bad' : 'page')
+      sfx(r.everyday ? 'page' : r.slipped ? 'fail' : weight > 0 ? 'good' : weight < 0 ? 'bad' : 'page')
       if (weight > 0 && !r.slipped) shake('light')
     }
     seen()
@@ -2688,7 +2690,7 @@ function resultView(r, next = render) {
     hurry ||= countUp([...box.querySelectorAll('.fl-big [data-now]')], 0)
     hurry()
     box.classList.add('go', 'stop')
-    sfx(good ? 'stamp' : 'bad')
+    sfx(r.everyday ? 'page' : good ? 'stamp' : 'bad')
     if (good) {
       sfx('good')
       shake('heavy')
