@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 웹뷰가 종료됐을 때에만 쓴다. 작은 화면이나 큰 글씨에서도 아래 단추까지 닿는다. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/night"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginBottom="20dp"
+            android:importantForAccessibility="no"
+            android:src="@mipmap/ic_launcher" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/game_interrupted"
+            android:textColor="#FFF5DC"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:lineSpacingExtra="5dp"
+            android:maxWidth="320dp"
+            android:text="@string/game_saved_day"
+            android:textColor="#FFF5DC"
+            android:textSize="16sp" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/reopen_game"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:minWidth="200dp"
+            android:text="@string/reopen_game"
+            android:textColor="@color/night"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:backgroundTint="#FFD34F" />
+        <Button
+            android:id="@+id/close_game"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:minHeight="48dp"
+            android:minWidth="120dp"
+            android:text="@string/close_game"
+            android:textColor="#FFF5DC"
+            android:textSize="16sp" />
+    </LinearLayout>
+</ScrollView>

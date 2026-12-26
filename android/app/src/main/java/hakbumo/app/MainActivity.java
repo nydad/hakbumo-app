@@ -4,6 +4,7 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -52,6 +53,24 @@ public class MainActivity extends BridgeActivity {
                 public void onPageCommitVisible(WebView view, String url) {
                     drawn = true;
                 }
+
+                @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                    // 종료된 웹뷰는 다시 쓸 수 없다. 화면에서 먼저 떼고 Capacitor가 한 번만 정리하게 한다.
+                    // 다시 열어도 같은 문제가 날 수 있으므로 자동으로 이어서 실행하지 않는다.
+                    if (bridge == null || view != bridge.getWebView()) return false;
+                    drawn = true;
+                    setContentView(R.layout.game_recovery);
+                    bridge.onDestroy();
+                    bridge = null;
+                    makeRoom(findViewById(android.R.id.content));
+                    findViewById(R.id.reopen_game).setOnClickListener(button -> {
+                        button.setEnabled(false);
+                        recreate();
+                    });
+                    findViewById(R.id.close_game).setOnClickListener(button -> finish());
+                    return true;
+                }
             }
         );
         makeRoom(findViewById(android.R.id.content));
@@ -86,7 +105,7 @@ public class MainActivity extends BridgeActivity {
         } catch (NumberFormatException e) {
             // 모르는 판이면 아래 여백도 여기서 비운다.
         }
-        boolean bottomByGame = version >= WEBVIEW_KNOWS_INSETS;
+        boolean bottomByGame = bridge != null && version >= WEBVIEW_KNOWS_INSETS;
         int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
         ViewCompat.setOnApplyWindowInsetsListener(box, (view, insets) -> {
             Insets edge = insets.getInsets(bars);
