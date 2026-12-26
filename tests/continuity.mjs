@@ -1811,7 +1811,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     const home = resume(s)
     delete home.flags.springPick
     home.flags.phone = cell
-    const { result } = scene(home, 37, next, later)
+    const { result, text: intro } = scene(home, 37, next, later)
     const then = result.then
     voices[later].add(then)
     assert.match(then, later ? /키를 속인/ : /설거지.*물소리보다 작게 이름/)
@@ -1821,7 +1821,14 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
       assert.match(then, /선수 교체/)
     }
     if (first === 2) {
-      assert.match(friday.then, /사진.*창밖/)
+      const [atHome, paper] = {
+        show: [/관객들 잠듦/, /공연표/], menu: [/신메뉴/, /점심 메뉴/],
+        list: [/늦잠/, /이유를 적었던/], clock: [/빈칸/, /시간표/],
+      }[s.flags.freeFriday]
+      assert.match(friday.then, atHome)
+      assert.match(friday.then, /사진.*창밖.*언제 와/)
+      assert.match(intro, /창밖 사진/)
+      assert.match(intro, paper)
       assert.match(then, later ? /사진/ : /창밖/)
     }
     if (first !== 0) assert.doesNotMatch(then, /인형|김밥|시간표|다섯 가지/)
@@ -2069,9 +2076,11 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     assert.equal(shoes.text.includes('4만 8천'), !sold)
     assert.equal(shoes.text.includes('9만 8천'), sold)
     assert.match(shoes.text, [/양말/, /걸어 다니/, /설거지 열 번/][fund.i])
+    if (shoes.i === 0) assert.match(shoes.then, [/같이 샀잖아/, /발이 잘리잖아/, /설거지해서/][fund.i])
     if (shoes.i === 2) assert.match(shoes.then, [/문이 안 빠져/, /안 팔고 남은/, /천 원만 깎아/][sale.i])
     const [map, visit, ask, paper] = read('work', n)
     assert.equal(ask.cost, 0)
+    if (ask.i === 0) assert.match(ask.then, [/회사 목소리/, /사진 새로/, /코코아 식고/][visit.i])
     assert.doesNotMatch(ask.text + paper.text, /맨날 늦|전화[를 ]+스무/)
     assert.match(paper.text, [/목소리가 한 칸/, /1분.*유치원 사진/, /코코아가 다 식/][visit.i])
     assert.equal(paper.text.includes('책상'), visit.i === 1)
@@ -2710,4 +2719,41 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   for (const face of missed.faces) assert.doesNotMatch(face.gift.then, /단톡방에 없/)
   assert(!missed.months.some((m) => [1, 2, 8].includes(m)))
   console.log('사진 놀림과 놓친 반 소식 두 순서, 스마트폰과 태블릿, 나간 단톡방, 부모 폰으로 바꾼 TV 채널 통과')
+}
+
+// 새 집의 같은 답도 책상 앞에서 한 약속이나 아이가 평소에 보인 행동에 따라 달라진다.
+{
+  const openers = { shoes: new Set(), work: new Set(), meal: new Set(), desk: new Set() }
+  const nights = new Set(), pages = new Set()
+  for (let n = 0; n < 32; n++) {
+    const s = family(3127 + n)
+    Object.assign(s.temper, { social: !!(n & 1), order: !!(n & 2), detail: !!(n & 4), candor: !!(n & 8), sensitive: !!(n & 16) })
+    for (const id in openers) {
+      const start = scene(resume(s), 30, 'z2-' + id + '-1')
+      openers[id].add(start.text)
+      if (id === 'shoes') assert.doesNotMatch(start.text, /할머니|겨울 신발/)
+      if (id === 'meal') assert.doesNotMatch(start.text, /라면|식당|상가/)
+    }
+    const z = resume(s)
+    z.yarn = { id: 'desk', how: [2, 1, 2], step: 4 }
+    const call = scene(z, 32, 'z2-desk-4', 2).result.then
+    nights.add(call)
+    assert.match(call, /전학 가도 계속 친구네/)
+    for (let i = 0; i < 3; i++) {
+      const home = resume(s)
+      scene(home, 25, 'ho-r-desk', i)
+      const back = resume(home)
+      delete back.flags.springPick
+      const comic = scene(back, 35, 'ho-back-r-desk', 1).result.then
+      assert.match(comic, [/손전등/, /장래 희망/, /연필/][i])
+      pages.add(comic)
+    }
+  }
+  assert.deepEqual(Object.values(openers).map((set) => set.size), [3, 3, 3, 2])
+  assert.equal(nights.size, 2)
+  assert.equal(pages.size, 3)
+  const z = family()
+  const old = scene(z, 35, 'ho-back-r-desk', 1).result.then
+  assert.doesNotMatch(old, /손전등|장래 희망|연필/)
+  console.log('통과 · 반찬통, 회사, 서랍과 짝꿍의 첫 장면과 부산에서 온 전화, 새 책상에서 한 일과 열 달 뒤 만화')
 }

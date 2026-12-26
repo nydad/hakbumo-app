@@ -48,7 +48,7 @@ function play({ device, round, through, route }) {
       if (z.turn >= 48) return original(...arguments)
       all.push({ id: item.id, t: z.turn, w: z.week })
       if (by) return original(...arguments)
-      const v = openStory(z, item)
+      const turn = z.turn, v = openStory(z, item)
       // 잠긴 보기는 빼고 실제로 두 가지 이상을 고를 수 있어야 한다.
       const open = v.picks.filter((p) => !p.why), canChoose = open.length >= 2
       // 초보 경로 실험에서만 고르는 법을 바꾼다. 화면에 보이는 짧은 문구와 경고 표시만 쓴다.
@@ -69,7 +69,7 @@ function play({ device, round, through, route }) {
         direct.push(item.id)
         if (route || item.id === 'r-class' || item.id === 'm-grad' || item.id.startsWith('w-trip-')) {
           const say = open.find((p) => p.i === i)?.say
-          reactions.push({ id: item.id, say, then: out.then, ...(route && { top: open[0].i === i, text: v.text, lines: v.lines }) })
+          reactions.push({ id: item.id, say, then: out.then, ...(route && { t: turn, top: open[0].i === i, text: v.text, lines: v.lines }) })
         }
       }
       if (out && record) {
@@ -143,4 +143,4 @@ function checkStory(row) {
     }
   }
 }
-export { inject, play, topics, checkStory }
+export { inject, play, subject, topics, checkStory }

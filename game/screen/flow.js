@@ -1410,7 +1410,7 @@ function topMarks(p) {
   // 월 지출과 중요한 경고, 이미 알게 된 아이 반응은 짧은 줄에서도 빼지 않는다.
   const thought = p.thought && !p.ask && !p.hidden ? { full: '<span class="fl-tag dim">' + p.thought + '</span>' } : null
   const gain = thought && (!get || get.w < 75) ? thought : get
-  const shown = (kid ? [kid, cost || get]
+  const shown = (kid ? [kid, cost || get || thought]
     : cost?.w >= 90 ? [cost, gain] : [gain, cost]).filter(Boolean)
   const draw = (brief) => shown.map((m) => (brief ? m.brief || m.full : m.full)).join(''),
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
@@ -1500,7 +1500,17 @@ function marksOf(p) {
     if (!c.good && (n >= 50 || (c.key === '현금' && s.현금 + c.n < -150))) return 96
     return n >= 50 ? 76 : n >= 10 ? 59 : 35
   }
-  for (const c of openChips(p) || []) if (c !== spent) add(c.good, weigh(c), tag(c.good ? 'good' : 'bad', moveWords(c)), undefined, { mine: plainToMe.includes(c.key) })
+  for (const c of openChips(p) || []) {
+    if (c === spent) continue
+    // 아이 앞에서 무엇을 할지 묻는 평소의 보기. 위험선에 닿지 않는 내 피로와 기분은 ‘자세히’에 그대로 둔다.
+    // 체력·예민이 이미 나쁘거나 이번 선택으로 나빠지는 집, 큰 변화와 큰일에서는 짧은 줄에도 남긴다.
+    if (!p.heavy && p.thought?.endsWith('?') && c.level < 3 && (c.key === '체력' || c.key === '예민')) {
+      const [edge, , , high] = healMarks[c.key]
+      const worse = s[c.key] + (high ? Math.max(c.n, 0) : Math.min(c.n, 0))
+      if (high ? Math.round(worse) < edge : Math.round(worse) > edge) continue
+    }
+    add(c.good, weigh(c), tag(c.good ? 'good' : 'bad', moveWords(c)), undefined, { mine: plainToMe.includes(c.key) })
+  }
   return list
 }
 // 큰일의 꼴마다 보기에 붙는 말. 며칠이 걸리고 무슨 일이 되는지, 누가 서운해하는지, 누가 푸는지 적는다. [다 적은 것, 줄인 것]

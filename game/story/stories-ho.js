@@ -57,6 +57,20 @@ const freeFriday = (() => {
       clock: '“이제 몇 시까지 있어?” “잘 때까지.” 네 시부터 빈칸이던 시간표에 내 이름을 썼다.',
     }[which(s)] || '그날 저녁 종이에 한 줄이 더 생겼다. ‘여섯째, 둘이 반씩 쉬어도 된다.’')
   }
+  function photos(s) {
+    const day = {
+      list: '이유를 다섯 가지 적은 종이도 같이 찍혔다. ‘늦잠 잘 수 있다’ 옆엔 벌써 가위표가 쳐져 있다.',
+      show: '두 시에는 거실에 빙 둘러앉은 인형들이 왔다. 두 시 십 분엔 한쪽으로 다 쓰러져 있었다. ‘관객들 잠듦.’',
+      menu: '열두 시에는 김에 밥을 싼 사진, 한 시에는 밥에 김을 붙인 사진이 왔다. ‘신메뉴.’',
+      clock: '시간표대로 열 시엔 만화책, 열한 시엔 과자 봉지가 왔다. 세 시 쉰아홉 분에 한 통 더 왔다. ‘이제 빈칸이야.’',
+    }[which(s)]
+    return '한 시간마다 {아이}이/가 집 태블릿으로 사진을 보냈다. ' + day + ' 네 시에 온 사진은 창밖이었다. ‘언제 와?’ 그날은 둘 다 뛰어서 퇴근했다.'
+  }
+  function windowPhoto(s) {
+    // 금요일에 혼자 있기로 한 집만 읽는다. 휴가 내서 같이 했을 일은 붙이지 않는다.
+    const sheet = { list: '이유를 적었던 종이', menu: '점심 메뉴', show: '공연표', clock: '금요일 시간표' }[s.flags.freeFriday]
+    return '작년에 혼자 집을 보던 날, {아이}이/가 내게 보낸 창밖 사진이 ' + (sheet || '종이 한 장') + '에 붙어 있다.'
+  }
   function water(s) {
     const intro = '다음 날 저녁, 밥을 다 먹을 때까지 딴소리만 하더니 설거지를 시작하자 옆에 와 섰다. '
     if (holiday(s) === 1) return intro + '“선수 교체.” 작년처럼 손바닥을 마주치더니 내게서 수세미를 받아 갔다. 접시를 닦다가 물소리보다 작게 이름을 말했다.'
@@ -71,7 +85,14 @@ const freeFriday = (() => {
   function firstLove(s) {
     const start = '어릴 때 좋아하던 애랑 짝이 되고 싶어서 키를 속인 얘기를 했다. '
     if (holiday(s) === 1) return start + '“그래서 짝 됐어?” “응. 근데 한 달 뒤에 자리를 바꿨어.” 웃음을 꾹 참던 {아이}이/가 내 손바닥을 쳤다. “선수 교체!”'
-    if (holiday(s) === 2) return start + '“그때 사진 없어?” 둘이 앨범을 넘기는데 {아이}이/가 소리 내 웃었다. 단체 사진에서 나 혼자 까치발을 들고 있었다.'
+    if (holiday(s) === 2) {
+      const photo = s.temper.detail
+        ? '단체 사진을 한참 들여다보더니 내 운동화를 콕 짚었다. “뒤꿈치 떴다. 이러니까 들키지.”'
+        : s.temper.social
+          ? '단체 사진을 보던 {아이}이/가 벌떡 일어나 내 옆에 섰다. 뒤꿈치를 있는 대로 들고는 “우리도 한 장 찍자.”'
+          : '둘이 앨범을 넘기는데 {아이}이/가 소리 내 웃었다. 단체 사진에서 나 혼자 까치발을 들고 있었다.'
+      return start + '“그때 사진 없어?” ' + photo
+    }
     const punch = holiday(s) === 0 && {
       show: '인형 둘을 나란히 세워 놓더니 한쪽 무릎을 굽혔다. “이렇게?” 고개를 끄덕이자 소파에 쓰러져 웃었다.',
       menu: '김밥 메뉴 뒷장에 내 이름까지 적더니 웃음을 터뜨렸다. “키 몇 센티로 해 드릴까요, 손님?”',
@@ -87,9 +108,15 @@ const freeFriday = (() => {
   }
   return {
     title: (s) => current(s).title,
+    askOff: (s) => ({
+      list: '회사는 하루쯤 잊고 같이 놀까?',
+      show: '두 시 공연에 내가 갈까?',
+      menu: '금요일 점심을 예약할까?',
+      clock: '네 시 빈칸을 내가 채울까?',
+    }[which(s)]),
     text: (s) => '이번 금요일엔 {아이} 학교만 쉰다. {짝}도 나도 출근해야 한다. ' + current(s).ask,
     leave: (s) => { s.flags.freeFriday = which(s) },
-    off, shift, water, firstLove, draw,
+    off, shift, photos, windowPhoto, water, firstLove, draw,
     later: (s) => saved(s).later,
     back: (s) => saved(s).back,
     half: (s) => '작년에 {짝}이랑/랑 반차를 나눠 쓴 날이 생각났다. {아이}이/가 그날의 ' +
@@ -188,6 +215,15 @@ const supperChat = (() => {
 
 const storiesHo = (() => {
   const tale = (id, topic, more) => ({ id: 'ho-' + id, mine: true, chain: true, plain: true, topic, ...more })
+  function comicBook(s) {
+    const scene = [
+      '첫 장에 손전등을 든 아이 둘이 있다. “얘들도 본부가 책상 밑이야?” “쉿. 비밀인데.”',
+      '첫 장에서 반장이 칠판에 쓴 ‘장래 희망’을 통째로 떼어 낸다. “그게 떼어져?” “만화잖아.”',
+      '선생님이 열심히 하라고 할 때마다 주인공이 연필을 깎는다. 세 번째 칸에는 지우개만 남았다.',
+    ][pastChoice(s, 'ho-r-desk')]
+    return '기다렸다는 듯이 공책을 꺼냈다. 같은 반 아이들이 주인공인 만화다. ' +
+      (scene ? scene + ' ' : '') + '내가 다음 장을 넘길 때마다 내 얼굴부터 본다. 웃는지 보려고.'
+  }
   const spring = [
     // ── 동네 ──
     tale('t-swing', '친구', {
@@ -266,9 +302,14 @@ const storiesHo = (() => {
       title: '{시댁}에서 보낸 책상',
       text: (s) => '현관에 어른 키만 한 상자가 왔다. ' + (s.family.diff === 0 ? '{시댁}에서 사 주신 180만 원짜리 책상이다.' : '{시댁}에서 사 주신 책상이다. 주문하실 때 제일 넓은 걸로 골랐다고 하셨다.') + ' 위에 ‘우리 집 첫 박사님께’라고 쓴 카드가 붙어 있다. 카드를 읽은 {아이}이/가 책상 밑으로 들어가서 안 나온다. “여기 앉으면 나 박사 해야 돼?”',
       pick: [
-        { say: '나도 책상 밑으로 들어간다', mark: '함께', fx: '신뢰+8 스트레스-6 체력-4', then: '밑에 둘이 앉으니 무릎이 닿았다. “그럼 여기를 본부로 하자.” {아이}이/가 이불하고 손전등을 가져왔다. 그날 숙제는 책상 밑에서 했다. 위보다 밑이 더 넓다.', who: 'me', face: 'giggle' },
-        { say: '“박사는 안 해도 돼” 하고 카드를 뗀다', mark: '나서기', fx: '신뢰+6 의욕+3 부부-4', then: '{아이}이/가 책상 밑에서 나와 의자에 앉아 봤다. 빙글빙글 세 바퀴를 돌더니 마음에 든단다. {짝}은/는 부모님이 아시면 서운해하실 거라고 카드를 주워서 서랍에 넣었다.', face: 'home' },
-        { say: '감사하다고 전화를 드리게 한다', mark: '규칙', fx: '꾸준+5 부부+4 스트레스+6', then: '“네, 열심히 할게요.” 전화를 끊은 {아이}이/가 한숨을 쉬었다. 책상에 앉아서 공책을 폈는데 연필만 세 번 깎았다. 그날은 결국 거실 바닥에 엎드려서 숙제를 했다.', place: 'living', face: 'quiet' },
+        { say: '나도 책상 밑으로 들어간다', thought: '옆에 앉으면 뭘 얘기할까?', mark: '함께', fx: '신뢰+8 스트레스-6 체력-4', then: '밑에 둘이 앉으니 무릎이 닿았다. “그럼 여기를 본부로 하자.” {아이}이/가 이불하고 손전등을 가져왔다. 그날 숙제는 책상 밑에서 했다. 위보다 밑이 더 넓다.', who: 'me', face: 'giggle' },
+        { say: '“박사는 안 해도 돼” 하고 카드를 뗀다', thought: '카드가 없으면 좀 편해질까?', mark: '나서기', fx: '신뢰+6 의욕+3 부부-4', then: '{아이}이/가 책상 밑에서 나와 의자에 앉아 봤다. 빙글빙글 세 바퀴를 돌더니 마음에 든단다. {짝}은/는 부모님이 아시면 서운해하실 거라고 카드를 주워서 서랍에 넣었다.', face: 'home' },
+        { say: '감사하다고 전화를 드리게 한다', thought: '잘 쓰겠다는 말만 해도 될까?', mark: '규칙', fx: '꾸준+5 부부+4 스트레스+6', then: (s) => {
+          const pause = s.temper.candor
+            ? '전화를 끊자마자 {아이}이/가 물었다. “나 방금 박사 한다고 한 거 아니지?”'
+            : '전화를 끊은 {아이}이/가 한숨을 쉬었다.'
+          return '“네, 열심히 할게요.” ' + pause + ' 책상에 앉아서 연필만 세 번 깎았다. 그날은 결국 거실 바닥에 엎드려 숙제를 했다.'
+        }, place: 'living', face: 'quiet' },
       ],
     }),
     tale('r-treat', '친구', {
@@ -278,8 +319,8 @@ const storiesHo = (() => {
       text: sharedSnack.text,
       pick: [
         { say: '“한 번 안 사 줘 봐. 누가 남나 보자”', thought: '간식 없이도 같이 놀까?', mark: '맡기기', fx: '스스로+9 친구-3 스트레스+4', then: '다음 날 {아이}은/는 돈이 없다고 말했다. 넷이 가고 하나가 남았다. 남은 애가 가방에서 꽈배기를 꺼내 반으로 잘라 줬단다. {아이}은/는 그 얘기를 하면서 그 애 이름을 세 번 말했다.', place: 'classroom', who: 'friend', face: 'home' },
-        { say: '애들을 집으로 불러 한 번 제대로 먹인다', mark: '돈', fx: '친구+7 현금-7 체력-6 스스로-2', then: '피자 네 판을 시켰다. 애들이 집을 구경하느라 바빴는데 한 명은 {아이} 그림만 들여다봤다. 다들 간 뒤에 {아이}이/가 말했다. “걔는 피자 안 줘도 또 올 것 같아.”', place: 'dinner', who: 'friend', face: 'cheer' },
-        { say: '“너는 뭐 먹었어?” 하고 얘기를 더 듣는다', mark: '묻기', fx: '신뢰+9 스트레스-5 체력-5', then: sharedSnack.listen, place: 'living', who: 'me', face: 'quiet' },
+        { say: '애들을 집으로 불러 한 번 제대로 먹인다', thought: '집에서 같이 놀면 다를까?', mark: '돈', fx: '친구+7 현금-7 체력-6 스스로-2', then: '피자 네 판을 시켰다. 애들이 집을 구경하느라 바빴는데 한 명은 {아이} 그림만 들여다봤다. 다들 간 뒤에 {아이}이/가 말했다. “걔는 피자 안 줘도 또 올 것 같아.”', place: 'dinner', who: 'friend', face: 'cheer' },
+        { say: '“너는 뭐 먹었어?” 하고 얘기를 더 듣는다', thought: '자기 몫은 챙겼을까?', mark: '묻기', fx: '신뢰+9 스트레스-5 체력-5', then: sharedSnack.listen, place: 'living', who: 'me', face: 'quiet' },
       ],
     }),
     // ── 맞벌이 집 ──
@@ -291,8 +332,8 @@ const storiesHo = (() => {
       lines: supperChat.lines,
       text: '저녁 회의가 끝났다. {아이}이/가 집 태블릿으로 보낸 톡이 열한 통. 랩을 씌운 밥그릇 세 개가 사진에 보인다. {짝}도 나도 아직 회사다.',
       pick: [
-        { say: '가방을 들고 택시를 잡는다', mark: '나서기', fx: '신뢰+9 현금-2 체력-5 짜증+2', then: '집에 오니 {아이}이/가 식탁에 엎드려 자고 있었다. 랩을 벗기니 밥이 아직 따뜻했다. 조금 질었는데 두 그릇을 먹었다. 눈을 비비며 일어난 {아이}이/가 “{나}은/는 진밥 좋아하는구나” 했다. 다음부터 우리 집 밥은 진밥이 됐다.', place: 'dinner', who: 'me', face: 'cheer' },
-        { say: '셋이 영상 통화를 켜고 같이 먹는다', mark: '함께', fx: '신뢰+5 부부+5 짜증-2 체력-3', then: supperChat.video, place: 'screen', who: 'child', face: 'giggle' },
+        { say: '가방을 들고 택시를 잡는다', thought: '밥 식기 전에 갈 수 있을까?', mark: '나서기', fx: '신뢰+9 현금-2 체력-5 짜증+2', then: '집에 오니 {아이}이/가 식탁에 엎드려 자고 있었다. 랩을 벗기니 밥이 아직 따뜻했다. 조금 질었는데 두 그릇을 먹었다. 눈을 비비며 일어난 {아이}이/가 “{나}은/는 진밥 좋아하는구나” 했다. 다음부터 우리 집 밥은 진밥이 됐다.', place: 'dinner', who: 'me', face: 'cheer' },
+        { say: '셋이 영상 통화를 켜고 같이 먹는다', thought: '얼굴 보며 먹으면 좀 나을까?', mark: '함께', fx: '신뢰+5 부부+5 짜증-2 체력-3', then: supperChat.video, place: 'screen', who: 'child', face: 'giggle' },
         { say: '“먼저 먹어. 금방 갈게” 하고 답한다', thought: '금방 간다는 말, 지킬 수 있을까?', mark: '기다리기', fx: '스스로+7 신뢰-5 스트레스+3', then: supperChat.late, place: 'kitchenNight', who: 'couple', face: 'quiet' },
       ],
     }),
@@ -302,9 +343,9 @@ const storiesHo = (() => {
       title: freeFriday.title,
       text: freeFriday.text,
       pick: [
-        { say: '내가 휴가를 낸다', mark: '나서기', fx: '신뢰+8 부부+3 체력+3 짜증+5', then: freeFriday.off, place: 'living', who: 'me', face: 'cheer' },
-        { say: '오전은 {짝}, 오후는 내가 맡는다', mark: '규칙', fx: '부부+7 신뢰+4 체력-6', then: freeFriday.shift, place: 'door', who: 'family', face: 'giggle' },
-        { say: '혼자 있게 하고 한 시간마다 사진을 받는다', mark: '맡기기', fx: '스스로+9 짜증-3 신뢰-3', then: '한 시간마다 {아이}이/가 집 태블릿으로 사진을 보냈다. 라면 대신 식빵, 잠근 현관문, 다 푼 문제집 두 쪽이다. 네 시에 온 사진은 창밖이었다. ‘언제 와?’라고만 적혀 있었다. 그날은 둘 다 뛰어서 퇴근했다.', place: 'living', who: 'child', face: 'home' },
+        { say: '내가 휴가를 낸다', thought: freeFriday.askOff, mark: '나서기', fx: '신뢰+8 부부+3 체력+3 짜증+5', then: freeFriday.off, place: 'living', who: 'me', face: 'cheer' },
+        { say: '오전은 {짝}, 오후는 내가 맡는다', thought: '점심때 둘이 교대하면 어떨까?', mark: '규칙', fx: '부부+7 신뢰+4 체력-6', then: freeFriday.shift, place: 'door', who: 'family', face: 'giggle' },
+        { say: '혼자 있게 하고 한 시간마다 사진을 받는다', thought: '사진만 봐도 안심이 될까?', mark: '맡기기', fx: '스스로+9 짜증-3 신뢰-3', then: freeFriday.photos, place: 'living', who: 'child', face: 'home' },
       ],
     }),
     // ── 빠듯한 집 ──
@@ -402,9 +443,9 @@ const storiesHo = (() => {
       ],
       text: '책상 밑판에 연필로 쓴 글씨가 보인다. ‘여기서는 커서 뭐 할지 안 물어보기.’ 맨 아래에 내 서명란이 있다.',
       pick: [
-        { say: '바로 서명하고 내 자리도 그린다', mark: '함께', fx: '신뢰+7 스트레스-5 체력-3', then: '이름을 쓰자마자 내 무릎 위로 방석이 떨어졌다. “여기서는 회사 얘기도 안 물어볼게.” 요새 퇴근할 때마다 내 얼굴이 어땠는지 처음 생각해 봤다.', who: 'me', face: 'shy',
+        { say: '바로 서명하고 내 자리도 그린다', thought: '나도 여기서 좀 쉴까?', mark: '함께', fx: '신뢰+7 스트레스-5 체력-3', then: '이름을 쓰자마자 내 무릎 위로 방석이 떨어졌다. “여기서는 회사 얘기도 안 물어볼게.” 요새 퇴근할 때마다 내 얼굴이 어땠는지 처음 생각해 봤다.', who: 'me', face: 'shy',
           after: { t: '오늘은 내가 먼저 책상 밑에 들어갔다. 잠시 뒤 양말 신은 두 발이 쏙 들어왔다. 둘 다 아무것도 안 물어봤다.', place: 'roomDay', who: 'me', face: 'home', run: 'rest' } },
-        { say: '“그럼 무슨 얘기부터 할까?”', mark: '묻기', fx: '표현+3 신뢰+4 꾸준-2', then: '기다렸다는 듯이 공책 한 권을 꺼낸다. 같은 반 아이들이 주인공인 만화다. 내가 다음 장을 넘길 때마다 내 얼굴을 먼저 본다. 웃는지 보려고.', face: 'proud',
+        { say: '“그럼 무슨 얘기부터 할까?”', thought: '요즘 제일 신나는 일이 뭘까?', mark: '묻기', fx: '표현+3 신뢰+4 꾸준-2', then: comicBook, face: 'proud',
           after: { t: '새로 그린 만화에 내가 나온다. 말풍선이 비어 있길래 왜냐고 물으니 독자가 직접 쓰는 거란다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' } },
       ],
     }),
@@ -448,13 +489,13 @@ const storiesHo = (() => {
       before: [
         freeFriday.back,
         freeFriday.half,
-        '작년에 혼자 집을 보던 날, {아이}이/가 내게 보낸 창밖 사진이 종이 한 장에 붙어 있다.',
+        freeFriday.windowPhoto,
       ],
       text: '뒷면에는 ‘같이 있어야 하는 이유’라고 적혀 있다. 딱 한 줄이다. ‘내일 내가 좋아하는 애 얘기 해 줄 거니까.’',
       pick: [
-        { say: '내일 저녁 약속을 미룬다', mark: '기다리기', fx: '신뢰+7 짜증+3 스트레스-4', then: freeFriday.water, place: 'kitchen', who: 'me', face: 'shy',
+        { say: '내일 저녁 약속을 미룬다', thought: '둘만 있으면 이름을 말해 줄까?', mark: '기다리기', fx: '신뢰+7 짜증+3 스트레스-4', then: freeFriday.water, place: 'kitchen', who: 'me', face: 'shy',
           after: { t: '설거지할 때마다 {아이}이/가 물기를 닦으러 온다. 물을 잠그면 얘기도 멈춰서 요새는 그릇을 하나씩 헹군다.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' } },
-        { say: '“내 첫사랑 얘기도 들을래?”', mark: '웃기', fx: '표현+3 신뢰+4 짜증-3', then: freeFriday.firstLove, face: 'giggle',
+        { say: '“내 첫사랑 얘기도 들을래?”', thought: '내가 먼저 털어놓으면 어떨까?', mark: '웃기', fx: '표현+3 신뢰+4 짜증-3', then: freeFriday.firstLove, face: 'giggle',
           after: { t: freeFriday.draw, place: 'living', who: 'me', face: 'giggle', run: 'talk' } },
       ],
     }),

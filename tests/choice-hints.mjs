@@ -42,6 +42,21 @@ try {
       const bus = read('u-gobus', 34)
       const gacha = read('s-gacha', 24), motto = read('a-motto', 24), parcel = read('i-parcel', 24)
       const bank = read('u-open', 31), teeth = read('a-braces', 41)
+      // 평소의 피로와 한계까지 내려가는 체력은 다르게 읽힌다. 짧은 표시와 자세히 양쪽 모두 본다.
+      const readEvening = (id, energy, nerves) => {
+        s = home()
+        Object.assign(s, { turn: 25, 체력: energy, 예민: nerves, 현금: 1500 })
+        const v = openStory(s, story(id)), titles = visible(v)
+        const info = Object.fromEntries(v.picks.map((p) => [p.i, {
+          hidden: topMarks(p).hid, html: topMarks(p).html,
+          changes: openChips(p).map((c) => c.key),
+        }]))
+        return { titles, info }
+      }
+      const meal = readEvening('ho-w-rice', 90, 10)
+      const low = readEvening('ho-w-rice', 23, 10)
+      const rest = readEvening('ho-w-reasons', 90, 10)
+      const tense = readEvening('ho-w-reasons', 90, 44)
       const stale = []
       for (const id of ['w-scam-good', 'ho-back-p-wash', 'z2-desk-4']) {
         s = home()
@@ -62,9 +77,20 @@ try {
         const question = v.picks.some((p) => topMarks(p).html.includes('fl-tag ask'))
         return { question, text: askLine(v), memory: s.flags.askTold || '' }
       })
-      return { signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      return { meal, low, rest, tense, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
+    const { meal, low, rest, tense } = result
+    assert.match(meal.titles[0], /밥 식기 전에.*2만 원/)
+    assert.match(meal.titles[1], /얼굴 보며/)
+    assert.match(meal.titles[2], /금방 간다는 말/)
+    assert.doesNotMatch(meal.titles[1], /지쳐요|예민해져요/)
+    assert(meal.info[1].hidden && meal.info[1].changes.includes('체력'))
+    assert.match(low.info[1].html, /fl-tag warn.*내 체력/)
+    assert.match(rest.titles[0], /금요일 점심을 예약할까/)
+    assert.doesNotMatch(rest.titles[0], /예민해져요/)
+    assert(rest.info[0].hidden && rest.info[0].changes.includes('예민'))
+    assert.match(tense.titles[0], /예민해져요/)
     const [shared, first, againHere, later] = result.signals
     assert(!shared.question && !shared.text && !shared.memory)
     assert(first.question && first.text.includes('물음표') && first.memory === 'a-materials')

@@ -3,7 +3,7 @@
 // 평가하는 것은 읽게 된 이야기의 겹침이다. 사람의 만족도나 실제 선택 확률을 추정하지 않는다.
 import assert from 'node:assert/strict'
 import { launch, serve } from './browser.mjs'
-import { inject, play, topics, checkStory } from './replay-home.mjs'
+import { inject, play, subject, topics, checkStory } from './replay-home.mjs'
 import { sameQuestions, consecutiveQuestions } from './parent-questions.mjs'
 
 const count = Number(process.argv[2] || 24), start = Number(process.argv[3] || 960)
@@ -50,6 +50,25 @@ try {
 // 다른 장면이라도 부모가 할 고민이 같을 수 있어 소재와 고민은 별도로 센다.
 const value = (r) => JSON.stringify([r.id, r.text, r.lines, r.say, r.then])
 const size = (items) => new Set(items).size
+// 후속편을 한 소재로 묶어도 같은 네 장면을 읽었다는 사실은 남는다.
+// 그 소재에서 직접 고른 장면의 개수, 순서와 대화 전문이 모두 같을 때 한 번으로 센다.
+function sameSeries(rows) {
+  const groups = new Map()
+  for (const r of rows) {
+    const k = subject(r.id)
+    if (!groups.has(k)) groups.set(k, [])
+    groups.get(k).push(value(r))
+  }
+  return [...groups.values()].filter((group) => group.length >= 4).map((group) => JSON.stringify(group))
+}
+function firstWeeks(row) {
+  return row.reactions.filter((r) => r.t < 27).map(value)
+}
+function countPicks(list) {
+  const counts = new Map()
+  for (const r of list) counts.set(r.say, (counts.get(r.say) || 0) + 1)
+  return counts
+}
 function common(one, two) {
   const rest = [...two]
   return one.filter((k) => {
@@ -68,6 +87,17 @@ for (const route of routes) {
   }
   console.log(strategies[route], rows.length + '집', pairs.length + '쌍', '직접 고른 이야기', actions.length, '첫 보기 외', actions.filter((r) => !r.top).length)
   console.log('첫 사건', size(rows.map((r) => r.direct[0])), '첫마디', size(rows.map((r) => r.kid.voice)), '상장', size(rows.map((r) => r.prize.name)))
+  shared('3~5월 같은 본문·같은 대답·같은 결과', (a, b) => common(firstWeeks(a), firstWeeks(b)), 1)
+  const series = new Map(rows.map((r) => [r, sameSeries(r.reactions)]))
+  shared('한 소재에서 직접 고른 네 장면 이상이 모두 같음', (a, b) => common(series.get(a), series.get(b)), 1)
+  for (const id of ['ho-w-rice', 'ho-w-reasons', 'ho-r-desk']) {
+    const list = actions.filter((r) => r.id === id)
+    const picks = countPicks(list)
+    console.log(' ', id, list.length + '집', [...picks].map(([word, n]) => word + ' ' + n + '집').join(', '))
+    // 같은 집에서 같은 방식으로 경고를 피해도 매번 똑같은 답으로 쏠리던 세 장면.
+    if (route === 'signal' && start === 960 && count >= 48)
+      assert(picks.size >= 2, id + '에서 모든 집이 한 답으로 쏠렸다')
+  }
   shared('첫 열 소재', (a, b) => common(topics(a), topics(b)))
   shared('첫 열 소재의 부모 고민', (a, b) => sameQuestions(topics(a), topics(b)))
   shared('같은 순서로 잇따른 고민의 최장 길이', (a, b) => consecutiveQuestions(topics(a), topics(b)), 3)
