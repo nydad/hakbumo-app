@@ -22,7 +22,7 @@ const storiesW = (() => {
   const far = (s) =>
     (eventPlays.last(s, 'trip')?.turn === s.turn ? '' : coastTrip(s)) +
     // 몰래 진 빚을 막 알게 된 집
-    (s.affair?.id === 'debt' && !on(s, 'separate') ? '숙소는 벌써 돈을 낸 거라 취소를 못 했다. 오는 동안 빚 얘기는 둘 다 안 꺼냈다. ' : ''),
+    (s.affair?.id === 'debt' && !on(s, 'separate') ? '빚을 알기 전에 잡아 둔 숙소라 그냥 왔다. 오는 동안 빚 얘기는 둘 다 안 꺼냈다. ' : ''),
     trip = (id, more) => ({ id: 'w-trip-' + id, mine: true, must: true, from: '초5-8', to: '고2-8', months: [8], day: '가족 여행', week: 1, photo: true, topic: '가족', place: 'beach', light: 'day', ...more, text: (s) => far(s) + (typeof more.text === 'function' ? more.text(s) : more.text) })
   // 여름 사진에 적힐 아이의 한마디
   const photo = (text) => (s) => {

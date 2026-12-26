@@ -451,7 +451,8 @@ for (const file of files.filter((f) => !isLines(f))) {
     }
     if (e.if && typeof e.if !== 'function') errors.push(`${at}: if는 함수여야 한다`)
     checkKey(at, 'topic', e.topic, false)
-    checkKey(at, 'place', e.place, false)
+    // 어디인지와 누가 나오는지는
+    for (const place of typeof e.place === 'function' ? new Set(turns.slice(0, 12).flatMap((n) => [0, 1, 2, 3, 4, 5].map((i) => e.place(sampleState(n, i))))) : [e.place]) checkKey(at, 'place', place, false)
     // 누가 나오는지는 집 형편에 따라 달라질 수 있다.
     for (const who of typeof e.who === 'function' ? new Set(turns.slice(0, 12).flatMap((n) => [0, 1, 2, 3, 4, 5].map((i) => e.who(sampleState(n, i))))) : [e.who])
       checkKey(at, 'who', who, false)
@@ -602,7 +603,7 @@ for (const file of files.filter((f) => !isLines(f))) {
         if (typeof mine !== 'function' && !p.by) break
       }
       // 앞에 들은 말에 맞게 골랐는지로 갈리는 보기(stories-hx.js)
-      for (const [t, r] of Object.entries(p.forks || {})) if (r.then) (checkFx(`${w} forks.${t} fx`, r.fx), checkText(`${w} forks.${t} then`, r.then, 40, 150), ['face', 'who', 'place'].forEach((n) => checkKey(`${w} forks.${t}`, n, r[n])))
+      for (const [t, r] of Object.entries(p.forks || {})) if (r.then) (checkFx(`${w} forks.${t} fx`, r.fx), new Set(typeof r.then === 'function' ? [0, 1, 2, 3, 4, 5].map((n) => r.then(sampleState(turns[0], n))) : [r.then]).forEach((then) => checkText(`${w} forks.${t} then`, then, 40, 150)), ['face', 'who', 'place'].forEach((n) => checkKey(`${w} forks.${t}`, n, r[n])))
       if (whole && p.then) warns.push(`${w}: by 가 속사정을 다 적었으니 바깥의 then 은 아무도 안 읽는다`)
       for (const n of ['face', 'tone', 'who', 'place', 'mini', 'light']) checkKey(w, n, p[n])
       if (p.need && !/^[가-힣]+(>=|<=)-?\d+$/.test(p.need)) errors.push(`${w}: need 모양 '${p.need}'`)

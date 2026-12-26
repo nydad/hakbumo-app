@@ -984,7 +984,7 @@ function closeAffair(s, how) {
 // i 는 고른 보기의 자리다. 자리를 빌려 온 보기(gifts, bold, recall)면 -1 이다.
 // 내가 직접 고른 날만 따로 모은다. 큰일이 풀리는 날에 아이가 그 가운데 제일 고마웠던 것을 묻는다(play-home.js).
 function keepSay(s, e, title, say, n, auto, i) {
-  if (!auto && say && n) (s.affair.says ||= []).push({ id: e.id, i, turn: s.turn, title, say, n: Math.round(n), near: e.place })
+  if (!auto && say && n) (s.affair.says ||= []).push({ id: e.id, i, turn: s.turn, title, say, n: Math.round(n), near: placeNow(s, e) })
 }
 // 보여 준 순서와 무관한 보기 번호. 예전 저장은 그날의 말이 그대로 남은 경우에만 짚는다.
 function affairAnswer(s, id) {

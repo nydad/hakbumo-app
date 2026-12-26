@@ -318,7 +318,7 @@ const soonLines = (() => {
     ],
     'd-chuseok-again': [
       ['집에 오는 길에 의대 다니는 사촌이 {아이}한테 문자를 보냈다. {아이}은/는 그걸 두 번 읽고 답장을 길게 썼다.', 'carBack|child|quiet|night'],
-      ['할머니가 이번 추석에 의대 간 사촌이 올지 모르겠다고 하신다. 작은아버지한테 물어도 대답을 안 하셨다.', 'grandma|grandma|uneasy'],
+      [(s) => '할머니가 이번 추석에 의대 간 사촌이 올지 모르겠다고 하신다. ' + (s.family.mom ? '작은아버지한테 물어도 대답을 안 하셨다.' : '{아이} 삼촌한테 물어도 대답을 안 했다.'), 'grandma|grandma|uneasy'],
     ],
     'd-checkup': [
       ['병원 가는 날을 {아이}이/가 달력에 적어 놨다. 모의고사 날보다 글씨가 크다.', 'living|child|uneasy'],
@@ -389,6 +389,22 @@ const soonLines = (() => {
       ['반장 엄마 프로필에서 합격증 사진이 없어졌다. 무슨 일 있냐고 물어볼까 하다가 말았다.', 'screen|me|uneasy'],
     ],
     // ── 재수 ──
+    'e-oldmate-june': [
+      [(s) => (s.repeatMode === 3 ? '' : '{아이}이/가 이차함수 공식을 쪽지에 큰 글씨로 옮겨 적었다. 자기는 다 외웠는데 누구 보여 주려고 그런단다.'), 'desk|child|focus'],
+      [(s) => (s.repeatMode === 3 ? '전화를 끊으려는데 {아이}이/가 서른한 살 룸메이트' : '저녁을 먹는데 {아이}이/가 서른한 살 친구') + ' 얘기를 또 했다. 오늘은 그 사람이 문제를 혼자 풀었다고 한다.', (s) => (s.repeatMode === 3 ? 'living|meOnly|' : 'dinner|child|home')],
+    ],
+    'e-oldmate-aug': [
+      [(s) => (s.repeatMode === 3 ? '' : '{아이}이/가 가르쳐 줬던 이차함수 문제를 오려서 필통에 넣었다. 다음에는 안 틀리겠다고 한다.'), 'desk|child|focus'],
+      ['같이 공부하는 서른한 살이 요즘 자꾸 존다고 한다. {아이}이/가 무슨 일 있는 거 아니냐고 나한테 물었다.', (s) => (s.repeatMode === 3 ? 'living|meOnly|' : 'dinner|child|uneasy')],
+    ],
+    'e-oldmate-sept': [
+      [(s) => (s.repeatMode === 3 ? '' : '{아이}이/가 필기를 적을 때 종이 밑에 먹지를 대 보더니 글씨가 안 보인다며 도로 뺐다. 그냥 두 번 적는단다.'), 'desk|child|focus'],
+      ['낮에 일하면서 수능을 보는 사람이 많으냐고 {아이}이/가 물었다. 나도 잘 모른다고 했다.', (s) => (s.repeatMode === 3 ? 'living|meOnly|' : 'dinner|child|uneasy')],
+    ],
+    'e-oldmate-nov': [
+      [(s) => (s.repeatMode === 3 ? '' : '{아이}이/가 이차함수 공식을 적은 쪽지를 아직 필통에 넣고 다닌다. 이제 물어볼 사람은 없다고 한다.'), 'desk|child|quiet'],
+      ['그만둔 서른한 살한테서는 소식이 없다고 한다. {아이}은/는 두 벌씩 적던 필기를 이제 한 벌만 적는단다.', (s) => (s.repeatMode === 3 ? 'living|meOnly|' : 'desk|child|quiet')],
+    ],
     'e-pears': [
       ['반장 엄마가 단톡방에 유럽 사진을 한 장 더 올렸다. {아이}이/가 보더니 “이거 작년에 본 건데” 했다.', 'chat|child|uneasy'],
       ['마트에서 반장 엄마를 봤다. 나를 보고 뭐라고 하려다가 카트를 돌렸다.', 'store|me|uneasy'],

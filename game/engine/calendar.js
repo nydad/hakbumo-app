@@ -1472,7 +1472,7 @@ function openStory(s, item) {
     lines: (lines || []).map((l) =>
       Array.isArray(l) ? [tell(s, l[0]), typeof l[1] === 'number' ? l[1] : tell(s, l[1])] : tell(s, l),
     ),
-    place: e.place,
+    place: placeNow(s, e),
     tag: tell(s, e.tag || ''),
     who: castOf(s, e),
     face: e.face || '',
@@ -1492,6 +1492,8 @@ function openStory(s, item) {
     echo: storyEcho(s, item.from),
   }
 }
+// 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
+const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
 // 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다.
 const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
 let tailWaits = null
@@ -2062,7 +2064,7 @@ function choose(s, item, i, by = '') {
     s,
     view.title,
     told ? then : bareSay(say) + ' → ' + then,
-    applause ? 'moments8:9' : r.place || p.place || e.place,
+    applause ? 'moments8:9' : r.place || p.place || placeNow(s, e),
     !!e.photo,
   )
   // 치킨집이나 극장처럼 이름표로 정해지는 자리는 앨범에서도 그 자리로 보인다.
@@ -2126,7 +2128,7 @@ function choose(s, item, i, by = '') {
     face: r.face || (slipped ? '' : p.face) || e.face || '',
     tone: r.tone || q.tone || e.tone || '',
     who: his ? 'partner' : told ? (/^(friend|family)$/.test(r.who || q.who) ? r.who || q.who : 'child') : r.who || q.who || castOf(s, e),
-    place: r.place || q.place || e.place,
+    place: r.place || q.place || placeNow(s, e),
     light: r.light || (slipped && r.place ? '' : q.light) || (r.place || q.place ? '' : e.light) || '',
     // 자리를 옮기지 않았으면 처음 장면의 이름표를 그대로 쓴다.
     tag: tell(s, r.tag || (slipped && r.place ? '' : q.tag) || (r.place || q.place ? '' : e.tag) || ''),

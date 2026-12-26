@@ -28,6 +28,8 @@ const cruxText = {
     ][mainTrack(s)] || ['사학과', '경영학과'],
 }
 const storiesHx = (() => {
+  // 걸어서 다니는 고등학교
+  const nearby = (s) => s.commute === 12
   const { by, ear, sub, majors } = cruxText,
     ends = ['good', 'scar', 'lost'],
     // 고1 겨울에 자퇴하고 싶다고 말한 적이 있나
@@ -471,9 +473,9 @@ const storiesHx = (() => {
         ],
       },
       {
-        place: 'busStop', who: 'child', face: 'uneasy', tone: 'listen', light: 'dusk',
+        place: (s) => (nearby(s) ? 'street' : 'busStop'), who: 'child', face: 'uneasy', tone: 'listen', light: 'dusk',
         title: '원서를 정하기 전날',
-        text: '내일은 {아이}과/와 {친구}이/가 담임 선생님께 원서 쓸 곳을 말하는 날이다. 정류장에서 만난 {아이}이/가 버스를 두 대나 그냥 보냈다. “오늘 안에 걔랑 끝내고 싶은데 뭐라고 해야 할지 모르겠어.” 차에서 {아이}이/가 뭐라고 했더라.',
+        text: (s) => '내일은 {아이}과/와 {친구}이/가 담임 선생님께 원서 쓸 곳을 말하는 날이다. ' + (nearby(s) ? '학교 앞에서 만난 {아이}이/가 신호가 두 번 바뀌도록 길을 안 건넜다.' : '정류장에서 만난 {아이}이/가 버스를 두 대나 그냥 보냈다.') + ' “오늘 안에 걔랑 끝내고 싶은데 뭐라고 해야 할지 모르겠어.” 차에서 {아이}이/가 뭐라고 했더라.',
         pick: [
           fork(
             '붙든 떨어지든 연락하자는 약속부터 하게 한다', '맡기기',
@@ -482,7 +484,7 @@ const storiesHx = (() => {
           ),
           fork(
             '언제부터 그 과를 생각했는지 직접 묻게 한다', '묻기',
-            { then: '{친구}이/가 가방에서 중학교 때 공책을 꺼냈다. 거기에도 {목표}이/가 적혀 있었다. “말하면 너랑 멀어질까 봐 못 했어.” {아이}이/가 공책을 보다가 말했다. “바보야, 그걸 왜 이제 말해.” 둘이 정류장에서 버스를 네 대 더 보냈다.', who: 'friend', face: 'home' },
+            { then: (s) => '{친구}이/가 가방에서 중학교 때 공책을 꺼냈다. 거기에도 {목표}이/가 적혀 있었다. “말하면 너랑 멀어질까 봐 못 했어.” {아이}이/가 공책을 보다가 말했다. “바보야, 그걸 왜 이제 말해.” ' + (nearby(s) ? '둘이 교문 앞에 한 시간을 더 서 있었다.' : '둘이 정류장에서 버스를 네 대 더 보냈다.'), who: 'friend', face: 'home' },
             { then: '{친구}은/는 “그게 왜 궁금한데?” 하고 갔단다. {아이}이/가 신발을 벗으며 말했다. “따지는 것처럼 됐어. 나는 하나만 붙으면 어떡하냐고 말하고 싶었는데.” 차에서 분명히 그렇게 말했다. 내가 다른 걸 시켰다.', place: 'door', face: 'quiet' },
           ),
           fork(
@@ -611,7 +613,7 @@ const cruxBook = {
     // 책을 펴도 안 읽히는 동안 미루는 이야기. 제 발로 공부를 더 하거나 대학 얘기로 들뜬다. h-burnout 은 같은 일이다.
     clash:
       ('u-campus u-four u-four-spoon u-three u-major u-nosusi u-count u-short u-report u-nightcar d-seat31 d-ingang d-stream d-stream-sleep d-quitall d-mydream d-noise d-notes d-seteuk d-sleepcafe d-cleanup d-chongmu d-run d-elective d-cherry ' +
-        's-legshake s-coffee s-pen s-phonemath s-listening s-swap v-ai v-top v-contest v-contest-end v-top-why v-sigh-count h-burnout h-answer h-jump').split(' '),
+        's-legshake s-coffee s-pen s-phonemath s-listening s-swap v-ai v-top v-contest v-contest-end v-top-why v-sigh v-sigh-count h-burnout h-answer h-jump').split(' '),
     name: '한 글자도 안 들어온다', tip: '쉬엄쉬엄 가는 카드나 {아이} 옆에 있어 주는 카드를 고르면 조금 수월해져요.',
     lean: (s) => 1 + (s.피로 > 52 ? 0.9 : 0) + (s.temper.detail || s.temper.competitive ? 0.4 : 0),
     lines: [

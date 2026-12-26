@@ -9,7 +9,7 @@ const backThen = (() => {
   const favors = [
     { name: '재활용 내놓기', offer: '“재활용은 이번 달부터 내가 내놓을게. 목요일 밤에는 그냥 누워 있어.”' },
     { name: '토요일 아침밥', offer: '“토요일 아침밥은 내가 할게. 열 시까지 자.”' },
-    { name: '밤에 데리러 가기', offer: '“학원 끝날 때 {아이} 데리러 가는 거, 화요일은 내가 갈게.”', if: (s) => stage(s) > 0 && lessonCount(s.board) > 0 && !inDorm(s) },
+    { name: '밤에 데리러 가기', offer: '“학원 끝날 때 {아이} 데리러 가는 거, 금요일은 내가 갈게.”', if: (s) => stage(s) > 0 && lessonCount(s.board) > 0 && !inDorm(s) },
     { name: '장보기', offer: '“이번 달 장은 내가 볼게. 살 거만 적어 줘.”' },
     { name: '학교 알림 챙기기', offer: '“학교 앱에 올라오는 거 나도 볼게. 준비물은 내가 챙긴다.”', if: (s) => year(s) < 9 },
     { name: '할머니께 전화', offer: '“할머니께 드리는 안부 전화는 이번 달에 내가 할게.”' },
@@ -19,13 +19,19 @@ const backThen = (() => {
   afterBook.favor = [
     { t: '목요일 밤에 재활용 상자가 벌써 비어 있었다. {짝}이/가 퇴근하면서 다 내놨다고 했다. 나는 그 시간에 드라마를 한 편 봤다.', place: 'living', who: 'meOnly', face: 'home', run: 'rest', light: 'night' },
     { t: '토요일에 눈을 뜨니 열 시였다. {짝}이/가 {아이}한테 볶음밥을 해 먹였다고 한다. 프라이팬에 밥이 반은 눌어붙어 있었는데 못 본 척했다.', place: 'kitchen', who: 'family', face: 'home', run: 'rest', light: 'day' },
-    { t: '화요일 밤에 {짝}이/가 {아이}을/를 데리러 갔다. 둘이 컵라면을 먹고 와서는 나한테 삼각김밥 하나를 내밀었다.', place: 'door', who: 'family', face: 'giggle', run: 'rest', light: 'night' },
+    { t: '금요일 밤에 {짝}이/가 {아이}을/를 데리러 갔다. 둘이 컵라면을 먹고 와서는 나한테 삼각김밥 하나를 내밀었다.', place: 'door', who: 'family', face: 'giggle', run: 'rest', light: 'night' },
     { t: '{짝}이/가 장을 봐 왔는데 두부가 네 모다. 적어 준 건 한 모였다. 일주일 내내 두부를 먹었지만 마트에 안 가도 되니 편했다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'rest' },
     { t: '체육복 챙기는 날을 {짝}이/가 나보다 먼저 알고 있었다. 학교 앱을 매일 본다고 한다. 편하기는 한데 조금 분했다.', place: 'door', who: 'couple', face: 'home', run: 'rest', light: 'day' },
     { t: '{짝}이/가 할머니하고 50분을 통화했다. 끊고 나서 할머니 무릎이 어디가 어떻게 아프신지 나한테 다 옮겨 줬다. 다음 전화도 {짝} 차지다.', place: 'living', who: 'couple', face: 'home', run: 'phone', light: 'night' },
     { t: '설거지를 하던 {짝}이/가 내 컵을 깼다. 아끼던 거라 한마디 하려다가, 저녁마다 앉아 쉬는 게 어디냐 싶어서 참았다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'rest' },
     { t: '화장실에서 {짝} 콧노래가 30분 넘게 들렸다. 나와서는 줄눈까지 닦았다고 와서 보라고 한다. 세 번을 불려 갔다.', place: 'living', who: 'couple', face: 'giggle', run: 'rest', light: 'day' },
   ]
+  // 두세 주 뒤가 아니라 몇 달이나 몇 해 뒤에 끝이 나는 일. later 가 그 주를 정해 넣는다.
+  afterBook.late = [
+    { t: '{짝}이/가 대학원을 마쳤다. 학위복을 입고 셋이 사진을 찍었다. {아이}이/가 {다른부모}도 졸업 선물 받아야 한다며 제 용돈으로 볼펜을 사 왔다.', place: 'living', who: 'family', face: 'proud', run: 'rest', emote: '♪', light: 'day' },
+    { t: '반장 엄마를 재활용장에서 또 만났다. 네 명 뽑던 과 얘기를 누가 먼저 꺼내나 하다가 둘 다 웃었다. 두 집 다 갈 데가 정해졌다. 그제야 어디로 가는지 물었다.', place: 'playground', who: 'leader', face: 'home', run: 'talk', if: (s) => s.registered != null && s.flags.moved == null },
+  ]
+  const later = (s, i, turn, ago, title) => (s.after ||= []).push({ id: 'late', i, at: turn * 4, from: weekNo(s), title: tell(s, title), ago, keep: 12 })
   // 그 시절에는 못 했는데 지금은 하는 것. [이 달부터, 글]
   const able = [
     // 라면은 ‘처음 혼자 끓인 라면’(s-ramen)이 그 뒤 겨울에 올 수 있어서 여기서 쓰지 않는다.
@@ -217,6 +223,18 @@ const backThen = (() => {
     s.flags.specs = s.turn
     return sceneLine(s, 'life', specs)
   }
+  // 재수하는 아이가 그만두고 싶어 하던 5월과 7월. 12월 첫 잔(e-soju)에서 그 얘기를 하므로 그 전에 한 번씩 꼭 보인다. 기숙 학원에 있는 아이는 볼 수가 없다.
+  const slumps = [
+    { t: '가방을 메고 나간 {아이}이/가 십 분 만에 도로 들어왔다. 뭘 두고 갔냐고 물으니 아니라고 하고 물만 마시고 다시 나갔다.', place: 'door', who: 'child', face: 'quiet', run: 'walk', light: 'day' },
+    { t: (s) => (s.area === 5 ? '읍내에 장을 보러 갔더니 {아이}이/가 버스 터미널 의자에' : '재활용을 버리러 나갔더니 {아이}이/가 놀이터에') + ' 앉아 있었다. 공부하고 있을 시간이다. 저녁에 들어와서는 오늘 잘됐다고 했다. 나는 본 얘기를 안 했다.', place: 'playground', who: 'child', face: 'quiet', run: 'rest', emote: '...', light: 'day' },
+  ]
+  function slumpLine(s) {
+    const i = { 122: 0, 124: 1 }[s.turn],
+      key = ['slumpMay', 'slumpJuly'][i]
+    if (!key || s.repeatMode === 3 || !s.week || s.flags[key] != null) return null
+    s.flags[key] = s.turn
+    return sceneLine(s, 'life', slumps[i])
+  }
   // 첫 시험과 견준다. 학교마다 평균이 달라서 점수가 아니라 전교 평균과 벌어진 만큼을 본다.
   function exam(s, slip) {
     const log = s.marksLog || [],
@@ -231,5 +249,5 @@ const backThen = (() => {
     const say = (n) => (n ? `${Math.abs(n)}점 ${n > 0 ? '높' : '낮'}` : '')
     return `${grades[year(was)]} 첫 시험 평균은 전교 평균${a ? `보다 ${say(a)}았어요` : '과 같았어요'}. 이번에는 ${b ? `${say(b)}아요` : '전교 평균과 같아요'}.`
   }
-  return { open, row, exam, specsLine, specs, favors, able, studied, tall, mineLines }
+  return { open, row, exam, specsLine, slumpLine, slumps, specs, favors, later, able, studied, tall, mineLines }
 })()

@@ -466,7 +466,7 @@ Object.assign(afterBook, {
   ],
   'd-chuseok': [
     { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, 나도 아직 못 들었다고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
-    { t: '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
+    { t: (s) => (s.family.mom ? '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는' : '{아이} 삼촌이 사촌이 보던 문제집을 한 상자 보냈다. 추석에 내가 부러워한 걸 기억한 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화할 때는') + ' 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
     { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 중간고사 못 본 얘기를 먼저 꺼내길래 식혜나 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
   ],
   'd-winter': [
@@ -542,7 +542,7 @@ Object.assign(afterBook, {
     { t: '{짝}이/가 검은 티셔츠에 붙은 흰 가루를 떼면서 뭘 같이 빨았냐고 투덜댔다. 그게 {아이} 성적표라는 건 나랑 {아이}만 안다.', place: 'house:7', who: 'family', face: 'giggle', run: 'rest' },
   ],
   'd-chuseok-again': [
-    { t: '휴학한 사촌이 {아이}한테 안대를 보내 줬다. {아이}은/는 점심시간마다 그걸 쓰고 엎드려 잔다. 작은아버지는 추석에 둘이 공부 얘기를 한 줄로만 아신다.', place: 'classroom', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz' },
+    { t: (s) => '휴학한 사촌이 {아이}한테 안대를 보내 줬다. {아이}은/는 점심시간마다 그걸 쓰고 엎드려 잔다. ' + (s.family.mom ? '작은아버지는' : '{아이} 삼촌은') + ' 추석에 둘이 공부 얘기를 한 줄로만 ' + (s.family.mom ? '아신다.' : '안다.'), place: 'classroom', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz' },
     { t: '휴학한 사촌이 나한테 문자를 보냈다. ‘저 다음 주부터 빵집에서 일해요. 아빠한테는 비밀이요.’ {짝}한테는 말해도 되나 3일째 고민 중이다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀', fx: '짜증+1' },
     { t: '밤에 {아이}이/가 사촌이랑 통화하다가 나를 보고 끊었다. 무슨 얘기냐고 물어도 됐다고만 한다. 추석날 사촌이랑 얘기하는데 공부하라고 부른 게 아직도 서운한 것 같다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'phone', emote: '...', light: 'night', fx: '신뢰-1' },
   ],

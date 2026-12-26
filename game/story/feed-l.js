@@ -56,7 +56,7 @@ const linesL = (() => {
     row(refuse('like', (s) => year(s) < 7 && s.heart.note === 'said'), 'moments2:8', 'child', 'quiet', 'rest', '{아이}이/가 {그애}한테 받은 편지를 서랍 맨 아래에 넣었다. 버리면 나쁜 사람 같고 갖고 있으면 이상하단다.'),
     row(refuse('like', (s) => year(s) < 7 && s.heart.note === 'blur' && school(s)), 'gate', 'child', 'uneasy', 'walk', '{아이}이/가 {그애}을/를 피해서 후문으로 다닌다. 후문은 집에서 십 분이 더 걸린다. 싫다고 한마디 하는 게 더 빠를 텐데 못 하겠단다.'),
     row(refuse('', (s) => year(s) < 7 && school(s)), 'cafeteria', 'child', 'startled', 'rest', '급식실에서 {그애}이/가 {아이} 앞자리에 앉았단다. 둘이 한마디도 안 하고 밥만 먹었는데 {아이}은/는 평소보다 5분 일찍 다 먹었다고 한다.', { emote: '땀' }),
-    row(refuse('friend', (s) => year(s) < 8), 'classroom', 'child', 'home', 'write', '{그애}이/가 {아이}한테 수행평가 준비물을 빌려 갔다고 한다. 고맙다는 말도 했단다. {아이}은/는 이제 후문으로 안 다닌다.'),
+    row(refuse('friend', (s) => year(s) < 7 && school(s)), 'classroom', 'child', 'home', 'write', '{그애}이/가 {아이}한테 수행평가 준비물을 빌려 갔다고 한다. 고맙다는 말도 했단다. {아이}은/는 이제 후문으로 안 다닌다.'),
     row(refuse('', (s) => year(s) >= 6 && year(s) < 8), 'living', 'child', 'home', 'phone', '학원 상담 전화에 {아이}이/가 직접 대답했다. “고맙지만 안 다닐래요.” 나는 그 말을 못 해서 작년에 학습지를 두 개나 받았다.'),
     row(refuse('', (s) => seen(s, 'l-refuse-late') && !seen(s, 'l-refuse-bus') && school(s)), 'busStop', 'child', 'shy', 'walk', '{아이}이/가 요즘 버스에서 서서 온다. 자리가 나도 안 앉는다. {그애}이/가 뒷문 쪽에 서 있어서 그렇다는 건 {친구}한테 들었다.'),
     row(refuse('', (s) => seen(s, 'l-refuse-late') && open(s)), 'kitchenNight', 'me', 'quiet', 'talk', '“그때 좋다고 했으면 어땠을까?” {아이}이/가 귤을 까다가 물었다. 그랬으면 중3 때쯤 벌써 헤어졌을 거라고 하니 {아이}이/가 그만 말하라며 내 입에 귤을 넣었다.', { light: 'night' }),

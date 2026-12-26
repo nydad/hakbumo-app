@@ -1523,6 +1523,7 @@ function otherLines(s, nights, must) {
   if (put(stageOffLine(s))) return lines
   // 아들이 안경을 맞춘 날. 다음 달 교복 그림에서 안경을 쓰고 있어서 그 전에 꼭 나와야 한다(backthen.js).
   if (typeof backThen !== 'undefined' && put(backThen.specsLine(s))) return lines
+  if (typeof backThen !== 'undefined' && put(backThen.slumpLine(s))) return lines
   // 저절로 지나가는 큰일의 한 장면. 무슨 일이 있었는지와 어떻게 했는지, 두 줄이다.
   const tale = affairTale(s)
   if (tale) return tale

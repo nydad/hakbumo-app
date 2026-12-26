@@ -4519,7 +4519,7 @@ test('빈 달 이야기: 스물여덟 편이 모두 멈춰서 고르는 일이�
     assert(x.mine && x.pick.length === 3, x.id)
     x.pick.forEach((p, i) => assert(p.next || e.afterBook[x.id]?.[i], `${x.id} ${i + 1}번째 보기 뒤에 아무 일도 없다`))
   }
-  for (const b of backs) assert(own.some((x) => x.pick.some((p) => p.next?.startsWith(b.id + ':'))) && e.soonLines.due[b.id]?.length === 2, b.id)
+  for (const b of backs) assert(e.storiesU.some((x) => x.pick.some((p) => p.next?.startsWith(b.id + ':'))) && e.soonLines.due[b.id]?.length === 2, b.id)
 })
 test('빈 달 이야기: 고른 일이 몇 달 뒤에 돌아오고, 그때가 언제였는지 달 수로 부른다', () => {
   const pick = (s, id, i) => {
@@ -7202,5 +7202,46 @@ test('이어짐: 휴직한 세 달에는 회사에 안 나가고, 바늘 시계�
   assert(!stairs.if({ ...p, affair: { id: 'granny' } }) && !e.storyOf('r-licence').if({ ...p, affairs: { granny: 'good' } }))
   p.affairs.granny = 'good'
   assert.equal(/할머니만 두고/.test(e.tell(p, stairs.text)), e.grannyIll(p))
+})
+test('이어짐: 겪은 일과 사는 집에 따라 장소와 앨범 말이 바뀌고, 옛 저장에서는 예전 말이 나온다', () => {
+  const s = at(114, 7),
+    street = (commute) => e.openStory(Object.assign(s, { commute }), { id: 'hx-pair-5' })
+  assert.equal(street(12).place, 'street')
+  assert(!street(12).text.includes('정류장'))
+  assert.equal(street(28).place, 'busStop')
+  // 선생님이 이 아이만 혼내던 집은 떠들어서 죄송하다고 쓰지 않고, 중학교 때 꺼낸 앨범에도 그때 쓴 말이 있다.
+  const { grad } = e.yearDays,
+    kid = at(43, 7),
+    n = grad.lines(kid).findIndex((w) => w.key === 'teacher')
+  const plain = grad.lines(kid)[n].text
+  kid.affairs = { ...kid.affairs, scold: 'good' }
+  assert.notEqual(grad.lines(kid)[n].text, plain)
+  grad.take(kid, 0, n)
+  assert.equal(grad.kept(kid).text, grad.lines(kid)[n].text)
+  kid.flags.grad = { turn: 43, face: 'home', key: 'teacher' }
+  assert.equal(grad.kept(kid).text, plain)
+})
+test('이어짐: 재수하는 아이가 그만두고 싶어 하던 5월과 7월이 한 번씩 보이고, 기숙 학원에 있으면 안 보인다', () => {
+  const said = (mode) => {
+    const s = at(120, 7),
+      rows = []
+    s.repeatMode = mode
+    for (s.turn = 120; s.turn < 128; s.turn++) for (s.week = 0; s.week < 4; s.week++) if (e.backThen.slumpLine(s)) rows.push(s.turn)
+    return rows
+  }
+  assert.deepEqual(said(0), [122, 124])
+  assert.deepEqual(said(2), [122, 124])
+  assert.deepEqual(said(3), [])
+})
+test('이어짐: 몇 해 뒤에 끝나는 일은 그 주가 될 때까지 기다렸다가 한 번만 나온다', () => {
+  const s = at(62, 7)
+  s.after = []
+  e.storyOf('m-grad').pick[0].leave(s)
+  assert.equal(s.after[0].at, 89 * 4)
+  assert.equal(e.afterLine(s), null)
+  s.turn = 89
+  s.week = 1
+  assert(e.afterLine(s).text.includes('대학원을 마쳤다'))
+  assert.equal(e.afterLine(s), null)
 })
 finish()

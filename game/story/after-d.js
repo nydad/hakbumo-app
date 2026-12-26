@@ -1,6 +1,12 @@
 'use strict'
 // 그 뒤(넷째 묶음). 학교마다 다른 생활(g-)과 큰돈(m-) 이야기의 뒷줄. 규격은 affairs.js 맨 위 주석에 있다.
 Object.assign(afterBook, {
+  // 재수하면서 만난 서른한 살(stories-e.js)이 이듬해 2월에 어떻게 됐나
+  'e-oldmate-nov': [
+    { w: 12, t: (s) => `핫팩을 나눠 가진 서른한 살 ${s.family.girl ? '언니가' : '형이'} 물리치료과에 붙었단다. 집에서 버스로 40분 걸리는 전문대다. {아이}이/가 전화를 받다가 소리를 질러서 나도 부엌에서 뛰어나왔다.`, place: 'living', who: 'child', face: 'cheer', run: 'phone', emote: '!' },
+    { w: 12, t: (s) => `{아이}이/가 시험 끝나고 쓰겠다던 답장을 썼다. 답이 바로 왔다. 서른한 살 ${s.family.girl ? '언니가' : '형이'} 물리치료과에 붙었단다. 딸하고 같은 날 입학식을 한다고 한다.`, place: 'desk', who: 'child', face: 'cheer', run: 'write', emote: '!' },
+    { w: 12, t: (s) => `이차함수를 물어보던 서른한 살 ${s.family.girl ? '언니가' : '형이'} 물리치료과에 붙었단다. 시험에 이차함수가 또 나왔는데 맞았다고 한다. {아이}은/는 자기가 가르쳐 준 거라고 저녁 내내 자랑했다.`, place: 'dinner', who: 'child', face: 'proud', run: 'talk', emote: '♪' },
+  ],
   // ── g ──
   // 자사고에 간 집
   'g-bus': [
