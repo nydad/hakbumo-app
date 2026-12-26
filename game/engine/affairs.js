@@ -279,6 +279,16 @@ function affairShape(s, id) {
 }
 // 가운데 이야기를 몇 편이나 겪나. 앞뒤가 이어지는 일은 적힌 대로 다 온다.
 const affairBeatsOf = (id, shape) => (shape === 'brief' ? 0 : shape === 'clock' ? 99 : affairFaces[id]?.row ? affairFaces[id].most || 99 : affairs[id].short ? (shape === 'pass' ? 1 : 2) : { pass: 2, again: 2 }[shape] ?? 3)
+// 친구와 틀어지는 일. 한 판에 여럿 오면 터지고, 편을 들어 달라 하고, 말을 안 하게 되는 차례까지 똑같아서 이름만 바뀐 같은 일로 읽힌다.
+// 그래서 앞에서 이런 일을 겪은 집은 다음 것부터 가운데 이야기를 하나 덜 겪는다(s.affair.fewer). 무엇이 빠질지는 nextBeat 이 정한다. 방금 본 것과 제일 닮은 것이 빠진다.
+const affairFights = ['three', 'cut', 'talk', 'copy', 'meme', 'notes', 'group', 'insult']
+const foughtBefore = (s, id) => affairFights.includes(id) && affairMet(s).some((x) => x !== id && affairFights.includes(x) && s.seen[affairs[x].open] != null)
+// 이 집이 이 일의 가운데 이야기를 몇 편 겪으면 끝을 보나. 앞뒤가 이어지는 일(99)과 다시 오는 일은 다 겪고, 큰일은 적어도 둘을 본다.
+const affairMost = (a) => {
+  const n = a.shape ? affairBeatsOf(a.id, a.shape) : 99
+  if (a.long) return Math.max(5, n)
+  return a.fewer && a.shape !== 'again' && n < 9 && n > (affairs[a.id].short ? 1 : 2) ? n - 1 : n
+}
 // ── 고1과 고2의 긴 큰일 ──
 // 고1과 고2 사이에는 어느 집이든 네 달을 넘게 끄는 큰일을 하나 겪는다. 무엇이 언제 오는지는 집마다 다르다.
 // 초·중에서 따돌림이나 폭력을 겪은 집에는 비슷한 일을 또 주지 않고, 겪은 것과 까닭이 같은 일은 뒤로 미룬다.
@@ -554,6 +564,7 @@ const affairRestOf = (s, e) => (e?.short ? 7 : early(s) ? 16 : 12)
 const staleBy = (e, turn) => !!e.at && turn > Math.max(...[e.at].flat().map(turnOf)) + 1
 // 달을 열 때 잡아 둔 이야기라도 그사이 큰일이 커졌거나 막 못 막고 끝났으면 다음 달로 미룬다.
 function hushQueue(s, now) {
+  if (typeof gifts !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'gift' || !gifts.hurt(s, q.key))
   const shifted = s.queue.filter((q) => q.kind === 'story' && q.id !== now && !q.affair && !q.crisis && storyOf(q.id) && affairHushes(s, storyOf(q.id)))
   if (!shifted.length) return
   s.queue = s.queue.filter((q) => !shifted.includes(q))
@@ -675,7 +686,7 @@ function affairWeek(s) {
     // 고3 봄과 여름의 큰일은 원서를 내는 9월 전에 끝을 본다(senior.js).
     max = e.senior ? Math.min(e.max ?? 28, seniorYear.close - a.from) : e.max ?? 28,
     // 가운데 이야기를 이만큼 겪으면 끝을 본다.
-    most = a.long ? Math.max(5, affairBeatsOf(a.id, a.shape)) : a.shape ? affairBeatsOf(a.id, a.shape) : 99
+    most = affairMost(a)
   const slid = a.heat
   a.heat = limit(a.heat + (e.creep ?? 1) - affairCool[affairHelp(s)] - (typeof gifts === 'undefined' ? 0 : gifts.calm(s)) + bigForms.drift(s))
   a.heat = Math.max(a.heat, longSwell(s, slid))
@@ -784,7 +795,7 @@ function nextBeat(s, a, e) {
     late = (x) => a.shape === 'again' && face.back.at.includes(x.b.id),
     back = rows.filter(late),
     list = a.shape === 'again' && back.length ? (a.back || a.count ? back : rows.filter((x) => !late(x) && x.i < back[0].i)) : rows,
-    need = affairBeatsOf(a.id, a.shape) - (a.count || 0),
+    need = (a.long ? affairBeatsOf(a.id, a.shape) : affairMost(a)) - (a.count || 0),
     // 끝나는 날의 이야기와도 닮지 않아야 마지막에 또 같은 자리에 앉지 않는다.
     ends = [e.good, e.bad].map((id) => storyOf(id)).filter(Boolean),
     past = (s.recent || []).map((id) => storyOf(id)).filter(Boolean),
@@ -938,6 +949,11 @@ function adoptAffairs(s) {
     } else s.affairs[id] = 'gone'
   }
 }
+// 단짝과 끝내 갈라선 달을 적는다. 앞서 절교한 달을 덮어쓰면 그 뒤에 사귄 단짝의 이름이 모두 어긋난다.
+function partNow(s) {
+  if (s.flags.parted != null && s.flags.parted !== s.turn) s.flags.partedBefore = [...(s.flags.partedBefore || []), s.flags.parted]
+  s.flags.parted = s.turn
+}
 function closeAffair(s, how) {
   const id = s.affair?.id,
     e = affairs[id]
@@ -948,7 +964,7 @@ function closeAffair(s, how) {
   s.affairRest = affairRestOf(s, e)
   ;(s.affairs ||= {})[id] = how
   if (!e || how === 'gone') return
-  if (e.parts?.includes(how)) s.flags.parted = s.turn
+  if (e.parts?.includes(how)) partNow(s)
   // {친구}과/와 얽힌 일이 끝나고 두어 달은 까닭 없이 또 싸웠다는 줄이 나오지 않는다(course.js 의 feedLine).
   if (affairFaces[id]?.with === '단짝') s.palSore = weekNo(s) + 11
   if (how === 'bad') s.scar = { id, from: s.turn, until: s.turn + (e.short ? 4 : 12) }
@@ -975,7 +991,7 @@ function affairChoice(s, e, r, title, say, auto = false, i = -1) {
     s.lastAffair = id
     if (!(s.truths ||= {})[id]) s.truths[id] = drawTruth(s, id)
     if (typeof meetStory === 'function' && s.truths[id]) meetStory(truthMark(id, s.truths[id]))
-    s.affair = { id, from: weekNo(s), last: weekNo(s), heat, first: heat, peak: heat, step: 0, told, ...(shape ? { shape } : {}), ...(omen?.heard ? { clues: [omen.heard], heard: true } : {}), ...(omen?.seen ? { sign: omen.seen } : {}) }
+    s.affair = { id, from: weekNo(s), last: weekNo(s), heat, first: heat, peak: heat, step: 0, told, ...(shape ? { shape } : {}), ...(foughtBefore(s, id) ? { fewer: true } : {}), ...(omen?.heard ? { clues: [omen.heard], heard: true } : {}), ...(omen?.seen ? { sign: omen.seen } : {}) }
     // 고1과 고2에 처음 온 큰일은 네 달을 넘게 간다.
     if (s.longHigh == null && inHighTwo(s.turn) && isLongAffair(id)) {
       s.longHigh = id
@@ -1398,6 +1414,8 @@ function affairLine(s) {
     return sceneLine(s, 'affair', { t: word, place: turn === 'rest' ? 'living' : 'kitchenNight', who: who === 'child' ? 'child' : 'me', face: turn === 'rest' ? 'home' : 'uneasy', run: turn === 'rest' ? 'rest' : 'talk' }, { affair: true })
   }
   if (!e) return s.nap ? null : (typeof crux !== 'undefined' && !s.omen && crux.line(s)) || signLine(s)
+  // 전학을 온 뒤로는 끝 이야기(away)만 남았다. 그 전의 줄은 옛 학교 얘기고, {친구}도 벌써 새로 사귄 아이다.
+  if (a.moved) return null
   if (now - (a.line ?? a.from - 1) < 2 && roll(s, 'affair/line/' + s.week) > 0.5) return null
   const phase = affairPhase(s),
     // 다른 큰일이 남긴 자리와 어긋나는 줄은 뺀다. 인사만 하게 된 이웃이 다정하게 말을 걸지 않는다.
@@ -1447,7 +1465,7 @@ const palSoreNow = (s) => affairFaces[(s.affair || s.nap || s.omen)?.id]?.with =
 // 계절 화면, 여름 사진, 가을 무대 신청서가 지금 벌어진 큰일을 모른 척하지 않게 한다.
 const affairTalk = (s, where) => {
   const e = affairOf(s)
-  if (!e) return ''
+  if (!e || s.affair.moved) return ''
   const text = where === 'season' ? e.season?.[affairPhase(s)] : s.affair.heat >= 30 ? e[where] : ''
   // 여름과 가을에 똑같은 글이 나오지 않게 계절마다 번갈아 꺼낸다.
   return text ? tell(s, Array.isArray(text) ? text[(Math.floor(s.turn / 3) + s.seed) % text.length] : text) : ''

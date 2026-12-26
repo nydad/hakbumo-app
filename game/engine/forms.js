@@ -53,6 +53,8 @@ const bigForms = (() => {
     // 전에 스스로 풀어 본 아이는 한 칸을 갖고 시작한다.
     if (e.form === 'wait') a.grow = s.selfDone ? 1 : 0
   }
+  // 앞의 큰일에서 아이가 왜 저쪽 편만 드냐고 따진 집에서는 같은 장면이 또 오지 않는다. 서운함은 그대로 쌓인다.
+  const toldOff = (s, a, id) => a.fewer && /-hurt-me$/.test(id) && Object.keys(s.seen).some((k) => k !== id && /-hurt-me$/.test(k))
   // 이야기에서 고른 뒤. 화면이 보여 줄 것을 돌려준다.
   function chose(s, a, e, i) {
     const way = affairs[a.id].way,
@@ -71,7 +73,7 @@ const bigForms = (() => {
         a.sore[m] = Math.max(0, a.sore[m] - 1)
         a.sore[1 - m] = Math.min(3, a.sore[1 - m] + 1)
         const from = way.hurt[1 - m]
-        if (a.sore[1 - m] && s.seen[from] == null && e.id !== from) a.due = 1 - m
+        if (a.sore[1 - m] && s.seen[from] == null && e.id !== from && !toldOff(s, a, from)) a.due = 1 - m
       }
       return { form: 'side', to: m, sore: [...a.sore] }
     }

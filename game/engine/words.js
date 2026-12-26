@@ -46,12 +46,14 @@ function otherName(s, pool, key) {
   const names = pool.filter((n) => !soundsLike(s, n))
   return names[Math.floor(randomAt(s.seed, 'name/' + key) * names.length)]
 }
+// 절교한 채로 끝난 달을 차례대로. 두 번 절교한 집은 앞의 달이 partedBefore 에 남는다(affairs.js 의 partNow).
+const partings = (s) => [...(s.flags?.partedBefore || []), s.flags?.parted].filter((t) => t != null)
 // 전학을 가면 단짝이 새로 생긴다. 옛 동네 단짝의 이야기를 할 때만 {옛친구}라고 적는다.
 const oldBuddy = (s) => otherName(s, friendNames[s.family.girl ? 1 : 0], 'buddy'),
   // 전학을 가거나(newSchool) 절교한 채로 끝나면(parted) 그 뒤의 단짝은 새로 사귄 아이다.
   buddyAt = (s, turn) => {
     const gone = [oldBuddy(s)]
-    for (const when of [s.flags?.newSchool, s.flags?.parted].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
+    for (const when of [s.flags?.newSchool, ...partings(s)].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
       gone.push(otherName(s, friendNames[s.family.girl ? 1 : 0].filter((n) => !gone.includes(n)), 'buddy/' + when))
     return gone.at(-1)
   }
@@ -60,9 +62,9 @@ const buddyName = (s) => buddyAt(s, s.turn)
 const newBuddy = (s) => buddyName(s) !== oldBuddy(s)
 // 지난 일을 돌아보는 글에서는 그 일이 있던 달의 단짝을 부른다. 뒤에 단짝이 바뀌어도 그 일은 그 아이와 있던 일이다.
 // 그달에 절교까지 했으면 절교하기 전의 단짝이다.
-const friendAt = (s, turn = s.turn) => calledName(buddyAt(s, s.flags?.parted === turn && turn < s.turn ? turn - 1 : turn)),
+const friendAt = (s, turn = s.turn) => calledName(buddyAt(s, partings(s).includes(turn) && turn < s.turn ? turn - 1 : turn)),
   // 그달의 단짝과 나중에 절교했나
-  partedSince = (s, turn) => s.flags?.parted >= turn && friendAt(s, turn) === calledName(buddyAt(s, s.flags.parted - 1))
+  partedSince = (s, turn) => partings(s).some((t) => t >= turn && friendAt(s, turn) === calledName(buddyAt(s, t - 1)))
 // 큰일마다 나오는 다른 아이 둘. 일이 바뀌면 이름도 바뀐다.
 const castNames = [
   ['지호', '현준', '승민', '태윤', '재민', '윤호', '성빈', '건우', '정후'],
@@ -170,7 +172,11 @@ const nameTags = {
   단짝: (s) => calledName(buddyAt(s, s.seen?.['f-fridge'] ?? s.turn)),
   옛친구: (s) => calledName(oldBuddy(s)),
   // 절교한 채로 멀어진 단짝. 그 일이 끝난 뒤의 글에서만 쓴다.
-  멀어진친구: (s) => calledName(buddyAt(s, (s.flags?.parted ?? s.turn + 1) - 1)),
+  // 두 번 절교한 집에서는 지금 읽는 큰일에서 멀어진 아이다.
+  멀어진친구: (s) => {
+    const at = s.seen?.[affairs[affairAside]?.bad]
+    return calledName(buddyAt(s, (partings(s).includes(at) ? at : (s.flags?.parted ?? s.turn + 1)) - 1))
+  },
   // 지금 벌어진 큰일에서 부딪히는 아이와, 그 사이에 낀 아이
   상대: (s) => calledName(castName(s, 0)),
   셋째: (s) => calledName(castName(s, 1)),

@@ -316,7 +316,7 @@ const lastYear = (() => {
       known: Object.fromEntries(Object.entries(z.known || {}).filter(([k]) => !was.known?.includes(k))),
       flags: Object.fromEntries(
         Object.entries(z.flags || {})
-          .filter(([k, v]) => still.test(k) || !was.flags || !(k in was.flags) || was.flags[k] !== v)
+          .filter(([k, v]) => still.test(k) || k === 'partedBefore' || !was.flags || !(k in was.flags) || was.flags[k] !== v)
           .map(([k, v]) => [k, k === 'stages' ? now(v) : v]),
       ),
     }

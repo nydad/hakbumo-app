@@ -61,7 +61,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (now && affairEnds(now).includes(item.id)) return !openStory(s, item).only && e.pick.length > 1
     if (item.crisis) return (e.level || 1) > 2 && !openStory(s, item).warm
     if (!now?.beats?.some((b) => b.id === item.id)) return false
-    return (a.count || 0) >= (a.shape ? affairBeatsOf(a.id, a.shape) : 99) || a.step >= now.beats.length
+    return (a.count || 0) >= affairMost(a) || a.step >= now.beats.length
   }
   // ‘큰일만 보기’에서 멈춰 보여 주는 것. 나머지는 같은 부모가 고른 것으로 치고 넘어간다.
   const shown = ['marks', 'mock', 'school', 'highday', 'apply', 'exam', 'decisions', 'wait', 'additional', 'regular', 'end', 'retake']

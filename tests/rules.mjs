@@ -6424,4 +6424,47 @@ test('이어짐: 큰일에 밀려 늦게 온 뒷이야기는 글 속의 달수�
   // 앞에서 고른 달을 모르는 옛 저장은 적힌 그대로 둔다.
   assert(words(e.openStory(s, { kind: 'story', id: 'c-mistake' })).includes('두 달'))
 })
+test('이어짐: 두 번 절교해도 앞의 단짝은 그때 그 아이로 남고, 옛 저장에서는 부르던 이름 그대로다', () => {
+  const s = at(50, 7),
+    first = e.tell(s, '{친구}')
+  s.flags.parted = 50
+  s.turn = 60
+  const second = e.tell(s, '{친구}')
+  assert(first !== second && e.tell(s, '{멀어진친구}') === first)
+  e.partNow(s)
+  s.turn = 70
+  same(s.flags.partedBefore, [50])
+  assert.equal(e.friendAt(s, 45), first)
+  assert.equal(e.friendAt(s, 55), second)
+  assert.equal(e.tell(s, '{멀어진친구}'), second)
+  assert(![first, second].includes(e.tell(s, '{친구}')))
+})
+test('이어짐: 친구와 틀어지는 큰일을 앞에서 겪은 집은 다음 것의 가운데 이야기를 하나 덜 겪고 끝을 본다', () => {
+  let less = 0
+  for (const big of bigOnes.filter((b) => e.affairFights.includes(b.id)))
+    beforeBig().forEach((homes) => {
+      const other = e.affairFights.find((id) => id !== big.id),
+        walk = (met) => {
+          const home = copy(homes[big.id])
+          for (const id of e.affairFights) {
+            delete home.affairs[id]
+            delete home.seen[e.affairs[id].open]
+          }
+          if (met) {
+            home.affairs[other] = 'good'
+            home.seen[e.affairs[other].open] = home.turn - 12
+          }
+          home.longHigh = 'none'
+          home.omen = { id: big.id, shape: 'deep' }
+          let most = 0
+          const s = endure(home, big, offCards(big.def.help), reads, (kind, z) => z.affair && (most = e.affairMost(z.affair)))
+          assert(['good', 'bad'].includes(s.affairs[big.id]), big.id + ' 이/가 안 끝났다')
+          return most
+        },
+        [once, again] = [walk(false), walk(true)]
+      assert.equal(again, once > (big.def.short ? 1 : 2) && once < 9 ? once - 1 : once, big.id)
+      less += again < once
+    })
+  assert(less > 5, '덜 겪은 집 ' + less)
+})
 finish()

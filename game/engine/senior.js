@@ -203,6 +203,11 @@ const crux = (() => {
   // 고2 12월부터 고3 봄까지 오는 위기. 고3의 위기가 오는 집 가운데 절반쯤이고, 많이 지친 아이의 집에 더 잘 온다.
   const winter = (s) => senior(s) && (s.cruxes?.empty || s.crux?.id === 'empty' || (s.turn < 108 && roll(s, 'crux/empty', 0) < 0.36 * (book().empty?.lean?.(s) ?? 1)))
   function due(s) {
+    const row = drawn(s)
+    // 배움터에 다니는 학기에는 학교에 내는 점수표를 숨기거나 학교를 그만두겠다는 위기가 오지 않는다.
+    return row && ['report', 'quit'].includes(row.id) && awayTerm(s) ? null : row
+  }
+  function drawn(s) {
     if (s.turn >= 105 && s.turn <= 107 && book().empty && ours(s) && winter(s) && !past(s, 'empty')) return { y: 9, id: 'empty', from: 105, to: 107 }
     return planned(s)
   }
@@ -315,7 +320,7 @@ const crux = (() => {
   function tick(s) {
     if (s.cruxPart) {
       s.cruxPart = null
-      s.flags.parted = s.turn
+      partNow(s)
       s.palSore = weekNo(s) + 11
     }
     const mute = s.cruxMute

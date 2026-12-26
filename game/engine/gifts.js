@@ -105,11 +105,13 @@
   // ── 2단계가 된 날 ──
   // 고를 것이 남은 힘. 먼저 찬 것부터 하나씩이다.
   const waiting = (s) => keys.filter((key) => level(s, key) > 1 && !side(s, key)).sort((a, b) => count(s, kinds[b].hobby) - count(s, kinds[a].hobby))
+  // 오른팔에 깁스를 한 동안에는 대회에 나가거나 그림을 그리는 얘기를 미룬다. 벌써 잡아 둔 날은 affairs.js 의 hushQueue 가 뺀다.
+  const hurt = (s, key) => s.affair?.id === 'cast' && ['run', 'make'].includes(key)
   // 9월과 12월은 벌써 바쁘고 2월과 3월에는 한 해를 맺고 여는 일이 있다. 그 달에 찬 힘은 다음 달에 묻는다.
   const full = [2, 3, 9, 12]
   function tasks(s, turn = s.turn) {
     // 친구 일로 시끄러운 동안에는 애들이 모이는 얘기를 미룬다.
-    const key = waiting(s).find((k) => k !== 'mix' || !['친구', '단짝'].includes(affairFaces[s.affair?.id]?.with))
+    const key = waiting(s).find((k) => !hurt(s, k) && (k !== 'mix' || !['친구', '단짝'].includes(affairFaces[s.affair?.id]?.with)))
     if (turn !== s.turn || full.includes(month(s)) || turn > lastTurnIn || finished(s) || atCamp(s) || !key) return []
     // 기숙사 아이는 집에 오는 주에 묻는다. 다른 주를 고를 수 있으면 시험지를 펴 보는 주를 피한다.
     const exam = examWeek(s),
@@ -159,7 +161,7 @@
   const atSchool = /학교|급식|교실|반 |반장|선생님|시간에|체육|모의고사|5교시|수능 국어/,
     suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.home && dormWeek(s)) && !((isVacation(s) || schoolOut(s) || absentNow(s)) && atSchool.test(r.t)),
     // 아이가 친구 일로 힘들 때 친구가 많다는 말을 하지 않는다.
-    quiet = (s, key) => key === 'mix' && shunned(s)
+    quiet = (s, key) => (key === 'mix' && shunned(s)) || hurt(s, key)
   const lineOf = (s, key, r, more) => ({
     act: 'grew',
     text: tell(s, r.t, words(s, key)),
@@ -281,5 +283,5 @@
     // 글을 쓰게 한 집은 달마다 말하기가 조금씩 는다.
     if (has(s, 'read', 'b') && !finished(s)) adjust(s, '표현', 0.3)
   }
-  globalThis.gifts = { steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, line, echo, nick, nickRow, pick, near, month: passMonth }
+  globalThis.gifts = { hurt, steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, line, echo, nick, nickRow, pick, near, month: passMonth }
 }

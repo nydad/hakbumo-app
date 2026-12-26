@@ -1501,6 +1501,8 @@ function otherLines(s, nights, must) {
   if (!must && !s.omen && examPhase(s) !== 0 && put(buzz.line(s))) return lines
   // 여덟 달이 비었으면 조짐이 있는 주나 줄이 막 나온 주에도 한 줄 넣는다.
   if (!must && ((!s.omen && lineGap(s) > (young ? 3 : 1)) || (nextKid(s) && kinQuiet(s) >= 8)) && put(kinLine(s))) return lines
+  // 못 막고 끝난 큰일이 그 뒤로 어떻게 됐는지 한 줄은 꼭 본다. 배움터에 다니는 동안에는 거기서 지낸 얘기가 먼저 온다.
+  if (!must && examPhase(s) !== 0 && s.wake?.how === 'bad' && (!s.wake.used || awaySchool(s)) && put(wakeLine(s))) return lines
   // 걱정거리와 뒷이야기만 몇 달씩 이어지면 사는 집처럼 안 보인다. 한동안 안 나왔으면 그 주는 살림 얘기부터 한다.
   // 집에 새로 생긴 물건, 몇 해 지난 물건, 같이 사는 동물(things.js)
   // 기한이 끝난 약속은 두 달 안에 말한다. 뒤로 밀리면 몇 해 뒤에 막 일어난 일처럼 나온다.
@@ -1590,6 +1592,7 @@ function otherLines(s, nights, must) {
     s.school &&
     year(s) < 10 &&
     (onField(s) || (!isVacation(s) && !schoolOut(s))) &&
+    !awaySchool(s) &&
     roll(s, 'high/' + s.week) < (highKind(s) !== 'local' || cameFrom(s) || leftDay(s) ? 0.36 : 0.12) &&
     put(feedLine(s, 'high', { when }))
   )

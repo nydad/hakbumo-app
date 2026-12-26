@@ -1943,7 +1943,7 @@ const {
       name: s.name,
       seed: s.seed >>> 0, // | 0 은 요즘 시각을 음수로 만들어 담임의 칸 번호가 어긋난다
       childLook: schoolLook(s.seed),
-      newFriend: [s.flags?.newSchool, s.flags?.parted].filter((at) => at != null && at <= turn).length,
+      newFriend: [s.flags?.newSchool, ...partings(s)].filter((at) => at != null && at <= turn).length,
       area: s.area,
       sat: !!s.sat,
       // 아이, 엄마, 아빠의 키(cm). 온몸 그림의 키와 등신이 여기서 나온다.
