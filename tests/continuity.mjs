@@ -213,3 +213,22 @@ console.log('통과 · 원점수만 내려간 전 과목 1등급, 등급 하락,
   }
   console.log('통과 · 사기 사건의 세 가지 사정과 선택 ' + count + '가지, 통장, 두 결말, 예전 저장')
 }
+
+// 절교한 날 부모가 챙긴 종이만 지갑에서 나온다. 입학을 희망한 것만으로 접수했다고 쓸 수 없다.
+for (const i of [0, 1]) {
+  const s = Object.assign(family(), { turn: 112, goal: { id: 0 } })
+  s.crux = { id: 'pair', step: 6, from: 440, at: 447, how: [0, 1, 1, 1, 2], k: 1, end: 'lost' }
+  const scar = scene(resume(s), 112, 'hx-pair-scar', i)
+  assert.match(scar.text, /나눠 정한 건 소용없었다/)
+  scene(s, 112, 'hx-pair-lost', i)
+  const z = resume(s)
+  e.crux.tick(z)
+  z.week = 1
+  assert(e.crux.line(z)?.text)
+  z.turn++
+  const next = e.crux.line(z)?.text || ''
+  assert.equal(next.includes('지갑'), i === 0, next)
+  z.cruxes.pair.end = 'scar'
+  assert.doesNotMatch(e.crux.echo(z, false), /같은 과 쓴|졸업식 날에야/)
+}
+console.log('통과 · 단짝과 멀어진 날의 종이 두 갈래와 졸업 편지')
