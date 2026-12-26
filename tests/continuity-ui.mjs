@@ -94,6 +94,49 @@ try {
   assert(!refused.picks.includes(goal.id))
   assert.match(refused.text, /빼기로 했어요/)
   console.log('통과 · 단짝과 쓰려던 원서와 식탁에서 빼기로 한 원서')
+
+  // 달마다 네 주짜리 시간표를 쓰는 집. 부탁을 살펴볼 때는 수락하지 않고, 별을 붙일 때만 저장한다.
+  for (const [width, height] of [[320, 510], [360, 560], [390, 664], [412, 780]]) {
+    await page.setViewportSize({ width, height })
+    for (const key of ['table', 'hobby']) {
+      const offer = await page.evaluate((key) => {
+        for (let seed = 1; seed < 80; seed++) {
+          s = startFamily({ name: '하람', mom: 1, girl: 1 }, seed)
+          s.board = planBoard(s, 'balance')
+          s.turn = 25
+          s.week = 2
+          s.queue = [{ kind: 'asks', week: 2 }]
+          const rows = asks.offers(s), n = rows.findIndex((r) => r.key === key)
+          if (n < 0) continue
+          view = 'game'
+          render()
+          window.scrollTo(0, 0)
+          return { n, need: rows[n].need }
+        }
+      }, key)
+      assert(offer)
+      const note = page.locator('.ye-memo').nth(offer.n)
+      assert((await note.innerText()).includes(offer.need + '번'))
+      await note.tap()
+      const tell = await page.locator('.ye-tell').innerText()
+      assert.match(tell, /주 2번.*한 달에 8번/)
+      assert.match(tell, /2월까지.*별 없이 지키면/)
+      assert(!await page.evaluate(() => s.asks?.y === 2))
+      const go = page.locator('.ye-fridge .yr-go')
+      if (await page.locator('#down').isVisible()) {
+        assert.match(await page.locator('#down').innerText(), /조건 확인/)
+        await page.locator('#down').tap()
+        await page.waitForFunction(() => $('down').hidden)
+      }
+      const box = await go.boundingBox()
+      assert(box && box.height >= 43 && box.y + box.height <= height + 4, width + ' ' + key)
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      await go.tap()
+      assert.equal(await page.evaluate(() => s.asks?.list[s.asks.star].key), key)
+      assert.deepEqual(errors, [])
+    }
+  }
+  console.log('통과 · 냉장고의 부탁은 누르면 시간표에서 세는 법과 기한이 보이고, 확인해야 별이 붙는다')
 } finally {
   await browser.close()
   await site.close()
