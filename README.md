@@ -107,6 +107,8 @@ npm run test:safe        # 저장 꺼내기와 넣기
 npm run test:screens     # 화면이 넘치거나 겹치는 곳 찾기
 npm run test:webkit      # 사파리와 같은 엔진으로 열어 보기
 npm run test:balance     # 방식별 성적, 사이, 통장 표
+node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종
+node tests/endings.mjs --long  # 졸업 198판, 선택한 대사와 회상 대조, 저장 전후 결말 비교
 ```
 
 - 이야기 글만 검사: `node tools/story_check.mjs`
