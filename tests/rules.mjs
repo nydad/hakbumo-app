@@ -7,6 +7,7 @@ import { codeOf, gameFiles } from '../build/web.mjs'
 import { verdict } from '../tools/one_answer.mjs'
 import { line, miscounted, readScore, score } from '../tools/sound_check.mjs'
 import { engine as e, familyOf, leaveSchool, policyOf, sayMissing, ways } from './engine.mjs'
+import { legacy } from './legacy-homes.mjs'
 import { flaws, suite } from './kit.mjs'
 import { familyLives, graduate, memory, ready, terms } from './graduates.mjs'
 
@@ -1910,7 +1911,7 @@ test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 �
     assert.equal(tieOf(loaded, school), tie)
     assert(e.enroll(loaded, school))
     assert.equal(loaded.end.tie, tie)
-    const heir = e.heirOf(loaded.end)
+    const heir = legacy.heirOf(loaded.end)
     assert.equal(heir.tie, tie)
     assert.equal(heir.far, far)
     assert.equal(heir.left.parted, tie === 'groupchat')
@@ -2743,23 +2744,23 @@ test('횟수: 친구 사이의 흔한 일은 자주, 심한 따돌림과 괴롭�
   assert(Math.max(...planned) <= 3, '친구 일이 한 판에 네 번 넘게 잡혔다')
   assert(planned.filter(Boolean).length > 56, '친구 일이 없는 집이 너무 많다: ' + planned.filter((n) => !n).length)
 })
-// 이어짐: 졸업한 집을 다음 회차가 이어받는다
+// 구버전 저장 호환성. 이미 시작한 집에서만 예전 가족 이야기가 남아 있다.
 const heirBook = (seed, more = {}, elder = null) => {
-  const s = elder ? e.heir.family(elder, { name: '가온', girl: seed % 2 }) : e.startFamily({ girl: seed % 2, mom: 1, diff: seed % 3, name: '지우', ...more }, seed)
+  const s = elder ? legacy.family(elder, { name: '가온', girl: seed % 2 }) : e.startFamily({ girl: seed % 2, mom: 1, diff: seed % 3, name: '지우', ...more }, seed)
   e.fastForward(s, 119)
   s.registered = null
   s.junior = e.juniorPlaces(s)[0]
   e.enroll(s, -1)
   return s.end
 }
-test('이어짐: 둘째는 첫째의 살림을 이어받고 성향은 넷 넘게 다르며, 그다음 회차에는 그 아이가 부모가 된다', () => {
+test('구버전 이어짐: 둘째는 첫째의 살림을 이어받고 성향은 넷 넘게 다르며, 그다음 회차에는 그 아이가 부모가 된다', () => {
   for (const seed of [31, 32, 33]) {
     const r = JSON.parse(JSON.stringify(heirBook(seed)))
-    assert.equal(e.heir.kindOf(r), 'second')
+    assert.equal(legacy.kindOf(r), 'second')
     const chosen = { name: '가온', girl: 1 },
-      s = e.heir.family(r, chosen),
+      s = legacy.family(r, chosen),
       z = s.elder
-    same(e.heir.family(r, chosen), s, '같은 기록을 두 번 이으면 같은 집이어야 한다')
+    same(legacy.family(r, chosen), s, '같은 기록을 두 번 이으면 같은 집이어야 한다')
     assert.equal(z.name, r.origin.name)
     assert.equal(s.area, r.origin.area ?? s.area)
     assert.equal(s.현금, z.left.cash)
@@ -2772,19 +2773,19 @@ test('이어짐: 둘째는 첫째의 살림을 이어받고 성향은 넷 넘게
     s.turn = 90
     assert.equal(e.heir.upkeep(s), 0, '첫째가 졸업했는데 돈을 계속 보낸다')
     const later = heirBook(seed, {}, r)
-    assert.equal(e.heir.kindOf(later), 'next')
-    const child = e.heir.family(later, { name: '다온', girl: 0 })
+    assert.equal(legacy.kindOf(later), 'next')
+    const child = legacy.family(later, { name: '다온', girl: 0 })
     assert.equal(child.elder.name, '가온')
     assert.equal(child.family.mom, later.origin.family.girl, '딸이 자라면 엄마가 되고 아들이 자라면 아빠가 된다')
     assert.equal(e.heir.upkeep(child), 0)
   }
 })
-test('이어짐: 옛 기록도 이어지고, 1회차 집에는 물려받은 것이 하나도 없다', () => {
+test('구버전 이어짐: 옛 기록도 이어지고, 1회차 집에는 물려받은 것이 하나도 없다', () => {
   const olds = JSON.parse(readFileSync(new URL('./web-album.json', import.meta.url), 'utf8')).filter((r) => r.origin)
   assert(olds.length)
   for (const r of olds) {
-    assert.equal(e.heir.kindOf(r), 'second')
-    const s = e.heir.family(r, { name: '가온', girl: 1 })
+    assert.equal(legacy.kindOf(r), 'second')
+    const s = legacy.family(r, { name: '가온', girl: 1 })
     assert(e.heir.check(s.elder), r.origin.name)
     e.fastForward(s, 30)
   }
@@ -2843,8 +2844,8 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   }
   for (const i of [0, 1, 2]) {
     const one = live(e.startFamily({ girl: i % 2, mom: 1, diff: 1, name: '하람' }, 610 + i), i),
-      two = live(e.heir.family(one.book, { name: '가온', girl: (i + 1) % 2 }), i, true),
-      z = e.heir.family(two.book, { name: '다온', girl: i % 2 }),
+      two = live(legacy.family(one.book, { name: '가온', girl: (i + 1) % 2 }), i, true),
+      z = legacy.family(two.book, { name: '다온', girl: i % 2 }),
       was = z.elder.was
     assert.equal(two.s.elder.was, undefined, '첫째는 나와 견주지 않는다')
     assert.equal(z.elder.gap, 9)
@@ -2886,12 +2887,12 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   same(e.feedLines.slice(-late.length).map((r) => r.t), late.map((r) => r.t))
   // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
   for (const more of [{ sat: {} }, { repeatMode: 3 }]) {
-    const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...e.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
+    const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...legacy.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
     assert(!e.linesY.some((l) => l.st?.[0] === 3 && l.act === 'family' && l.if(z)), JSON.stringify(more))
     if (more.sat) assert(!late.some((l) => l.st?.[0] === 3 && l.if(z)), '수능이 끝났는데 재수하는 줄이 나온다')
   }
   // 넣은 저장의 내 어릴 적 기록에는 태그도 이상한 수도 못 들어온다.
-  const { was } = e.heir.check({ ...e.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), was: { 2: { photo: '<img src=x>', trust: 5, tired: 6 }, 3: { photo: 1, trust: 1e9, tired: 2 }, 12: {}, __proto__: null } })
+  const { was } = e.heir.check({ ...legacy.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), was: { 2: { photo: '<img src=x>', trust: 5, tired: 6 }, 3: { photo: 1, trust: 1e9, tired: 2 }, 12: {}, __proto__: null } })
   same(was, { 2: { photo: 'img src=x', trust: 5, tired: 6 }, 3: { photo: '' } })
 })
 const secondHome = { kind: 'second', name: '수아', girl: 1, mom: 1, tie: 'home', far: false, college: '한국대', hired: false, job: '', area: 2, style: '밀기', natures: {}, temper: {} }
@@ -4250,7 +4251,7 @@ test('결말: 모든 결말에 처음 집의 다른 글, 둘째 집의 글, 다�
   const homes = [first]
   let up = r
   for (const girl of [0, 1]) {
-    const z = Object.assign(e.heir.family({ ...up, money: { cash: 100, debt: 0 } }, { girl }), { turn: 119 })
+    const z = Object.assign(legacy.family({ ...up, money: { cash: 100, debt: 0 } }, { girl }), { turn: 119 })
     homes.push(z)
     up = endingAfter([], copy(z))
   }
@@ -4336,15 +4337,15 @@ test('결말: 까닭 한 줄은 몇 번 안 한 일을 자주 했다고 적지 �
   // 소수점과 ‘!!’에서는 문장이 끊기지 않는다. 결말 장을 넘길 때 ‘2. 4등급’이 되던 것이다.
   same(e.recall.sentences('평균 2.4등급이다. 됐어!! 끝.'), ['평균 2.4등급이다.', '됐어!!', '끝.'])
 })
-test('이어짐: 한 집은 손주까지 셋으로 끝나고, 나 자신이 형제로 적히지 않고, 부모 이름을 아이한테 안 권한다', () => {
+test('구버전 이어짐: 한 집은 손주까지 셋으로 끝나고, 나 자신이 형제로 적히지 않고, 부모 이름을 아이한테 안 권한다', () => {
   let s = at(119, 5, { name: '하람' })
   const kinds = []
   const book = () => ({ ...endingAfter([], copy(s)), money: { cash: 300, debt: 100 } })
   for (let n = 2; n <= 3; n++) {
     s.round = n - 1
     const r = book(),
-      z = e.heir.family(r, { girl: n % 2 })
-    assert(!e.heir.ended(r))
+      z = legacy.family(r, { girl: n % 2 })
+    assert(!legacy.ended(r))
     kinds.push(z.elder.kind)
     assert.equal(z.elder.round, n - 1)
     assert(e.heir.check(structuredClone(z.elder)), '넣은 저장에서 이어짐이 끊긴다')
@@ -4357,19 +4358,19 @@ test('이어짐: 한 집은 손주까지 셋으로 끝나고, 나 자신이 형�
   }
   same(kinds, ['second', 'next'])
   const last = book()
-  assert.equal(e.heir.kindOf(last), '')
-  assert(e.heir.ended(last))
-  assert.equal(e.heirOf(last), null)
-  assert.equal(e.heir.family(last, { girl: 1 }), null)
+  assert.equal(legacy.kindOf(last), '')
+  assert(legacy.ended(last))
+  assert.equal(legacy.heirOf(last), null)
+  assert.equal(legacy.family(last, { girl: 1 }), null)
   // 손주의 동생까지 이어지던 때의 저장. 하던 집은 그대로 열리고 졸업하면 끝난다. 나 자신이 형제로 적힌 것은 지운다.
-  const old = { ...e.heir.family(endingAfter([], at(119, 5, { name: '하람' })), { girl: 1 }).elder, own: '수아', sib: { name: '수아', girl: 1 } }
+  const old = { ...legacy.family(endingAfter([], at(119, 5, { name: '하람' })), { girl: 1 }).elder, own: '수아', sib: { name: '수아', girl: 1 } }
   const kept = e.heir.check(old)
   assert.equal(kept.sib, null)
   assert.equal(kept.own, '수아')
   s.elder = kept
-  assert(e.heir.ended(book()))
+  assert(legacy.ended(book()))
   // 앨범에 처음부터 이어질 것이 없던 기록은 끝난 것으로도 치지 않는다.
-  assert(!e.heir.ended({}))
+  assert(!legacy.ended({}))
 })
 test('이어짐: 새로운 집에는 졸업시킨 아이와 성격이 다른 아이가 온다', () => {
   for (let seed = 1; seed <= 40; seed++) {
@@ -4387,7 +4388,7 @@ test('이어짐: 번호 없는 옛 기록도 서로 구분하고, 망가진 기�
   assert(/^[\w-]{1,80}$/.test(e.heir.idOf(old(1766600000000))))
   assert.equal(e.heir.idOf({ ...old(3), runId: 'a' }), 'a')
   assert.equal(e.heir.apart({ origin: { seed: 3, family: { girl: 1, mom: 1, diff: 9 } } }, 77), 77)
-  const z = e.heir.family(heirBook(31), { name: '가온', girl: 1 }).elder
+  const z = legacy.family(heirBook(31), { name: '가온', girl: 1 }).elder
   assert.equal(e.heir.check({ ...z, name: '<h3>하람</h3>' }).name, 'h3하람/h3')
 })
 test('큰일의 보기: 아이 성격을 모르면 어느 쪽이든 똑같이 움직이는 것만 미리 적는다', () => {

@@ -10,8 +10,6 @@ const keepsafe = (() => {
     noteKey = 'hakbumo-notes',
     livedKey1 = 'hakbumo-lived',
     readKey1 = 'hakbumo-read',
-    // 둘째 장면을 봤는지, 나중에 이어 가기로 한 집과 지어 둔 이름(relay.js)
-    heirKey1 = 'hakbumo-heir',
     // 지난번에 고른 것과 찾아 읽은 일기(recall.js)
     picksKey1 = 'hakbumo-picks',
     diaryKey1 = 'hakbumo-diary',
@@ -204,7 +202,7 @@ const keepsafe = (() => {
   }
   function gather() {
     const all = { [slot]: living() }
-    for (const k of [previousKey, bookmarkKey, archiveKey, noteKey, livedKey1, readKey1, heirKey1, picksKey1, diaryKey1, vowKey1, weekKey1, ...Object.values(shelves), ...habits]) all[k] = read(k)
+    for (const k of [previousKey, bookmarkKey, archiveKey, noteKey, livedKey1, readKey1, picksKey1, diaryKey1, vowKey1, weekKey1, ...Object.values(shelves), ...habits]) all[k] = read(k)
     for (const k of Object.keys(all)) if (all[k] == null) delete all[k]
     return all
   }
@@ -367,10 +365,9 @@ const keepsafe = (() => {
     if (r.years != null && !(Array.isArray(r.years) && r.years.every(isRow))) return null
     if (r.style && !(Array.isArray(r.style.top) && r.style.top.every(Array.isArray))) delete r.style
     moments.mendEnd(r)
-    // 칸을 하나씩 다 볼 수는 없다. 앨범에서 펴 보고 다음 집을 이어 봐서 멈추는 기록이면 받지 않는다.
+    // 앨범에서 열 수 있는 졸업 기록만 받는다.
     try {
       endingBook(r)
-      heirOf(r)
     } catch {
       return null
     }
@@ -447,12 +444,6 @@ const keepsafe = (() => {
       ),
     )
   }
-  function heirIn(raw) {
-    const v = clean(raw)
-    if (!isRow(v)) return null
-    const name = nameText(v.name)
-    return { ...(v.second === true && { second: true }), ...(v.next === true && { next: true }), ...(name && /^[\w-]{1,80}$/.test(v.runId) && { runId: v.runId, name, girl: +!!v.girl }) }
-  }
   function sift(all) {
     const broken = [],
       take = (k, make) => {
@@ -485,7 +476,6 @@ const keepsafe = (() => {
       met: (Array.isArray(all[shelves.met]) ? all[shelves.met] : []).filter((id) => typeof id === 'string' && id.length < 60 && !badName.test(id)).slice(0, 4000),
       notes: notesIn(all[noteKey]),
       lived: livedIn(all[livedKey1]),
-      heir: heirIn(all[heirKey1]),
       vows: vowsIn(all[vowKey1]),
       weeks: weeksIn(all[weekKey1]),
       picks: typeof recall === 'undefined' ? null : recall.checked(all[picksKey1]),
@@ -566,7 +556,7 @@ const keepsafe = (() => {
     if (!same(shelf, read(shelves.awards, {}))) out.set(shelves.awards, shelf)
     if (got.rounds > read(shelves.rounds, 0)) out.set(shelves.rounds, got.rounds)
     if (got.met.some((id) => !met.includes(id))) out.set(shelves.met, [...new Set([...met, ...got.met])])
-    for (const [k, v] of [[noteKey, got.notes], [livedKey1, got.lived], [readKey1, got.read], [heirKey1, got.heir], [vowKey1, got.vows], [weekKey1, got.weeks]]) {
+    for (const [k, v] of [[noteKey, got.notes], [livedKey1, got.lived], [readKey1, got.read], [vowKey1, got.vows], [weekKey1, got.weeks]]) {
       const all = v && Object.keys(v).length ? joined(read(k), v) : null
       if (all && !same(all, read(k))) out.set(k, all)
     }

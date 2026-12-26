@@ -675,9 +675,9 @@ function flowView() {
     tap = tapOn()
   if (!first && !(opened && s.history.length)) quietLine()
   else drawLines(
-    // 이어 키우거나 다시 키우는 사람은 넘기는 법을 이미 안다. 그 집의 첫 줄을 적는다(relay.js).
+    // 두 번째 판부터는 넘기는 법을 다시 설명하지 않는다.
     first && roundOf(s) > 1
-      ? relay.opening(s)
+      ? tell(s, '{아이}은/는 이번 주부터 5학년이다. 냉장고에 새 시간표를 붙였다.')
       : first
       ? tap
         ? '이제 날짜가 지나가요. 별일 없는 주는 알아서 넘어가고, 글이 나오면 멈춰요. 다 읽고 글이나 그림을 누르세요.'

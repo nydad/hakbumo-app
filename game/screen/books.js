@@ -16,7 +16,6 @@ const {
   leftOver,
   roundOf,
   albumView,
-  familyTree,
   canMakeCopy,
   bookmarks,
   returnTo,
@@ -168,10 +167,9 @@ const {
       title = tell(recordFamily(r), '{아이}네 이야기'),
       deeds =
         '<div class="bookDeeds">' +
-        relay.deed(r) +
-        btn('그림 한 장으로 보내기', () => share.card(r, () => openBook(entries, i)), heir.kindOf(r) ? '' : 'gold') +
+        btn('그림 한 장으로 보내기', () => share.card(r, () => openBook(entries, i)), 'gold') +
         (entries.length > 1 ? btn('다른 이야기와 견줘 보기', () => pickPair(entries, i), 'mint') : '') +
-        (r.origin ? btn('같은 아이 다시 키우기', () => returnTo(r.origin, true)) : '') +
+        (r.origin && !r.origin.elder ? btn('같은 아이 다시 키우기', () => returnTo(r.origin, true)) : '') +
         '</div>'
     if (!handy()) return leaf(title, `<p class="small bookWide">${lineage(r)}</p>` + btn(tell(recordFamily(r), '{아이}은/는 이런 아이였어요'), () => kidPage(entries, i), 'mint wide') + endingBook(r) + '<hr>' + deeds, { back: albumView, tab: 'ends' })
     leaf(
@@ -471,9 +469,7 @@ const {
       sides = sum(Object.values(all.kids).map((rows) => new Set(Object.values(rows).map((v) => v.side)).size)),
       kinds = sum(natures.map((n) => natureWords[n.key].length)),
       trials = Object.keys(all.affairs).filter((id) => affairs[id]).length
-    const mine = typeof vowCard !== 'undefined' ? vowCard.rows(leaf) : { first: [], last: [] }
     return [
-      ...mine.first,
       ['ends', '결말', `${found} / ${ends}`, 'family', endWall],
       ...(handy() && books.length ? [['books', '졸업한 아이들', String(books.length), 'album', kidsShelf]] : []),
       ['trials', '겪은 큰일', `${trials} / ${Object.keys(affairs).length}`, 'alert', trialWall],
@@ -482,7 +478,7 @@ const {
       ['kids', '아이 성향', `${sides} / ${kinds}`, 'heart', natureShelf],
       ['highs', '보낸 고등학교', `${Object.keys(all.highs).length} / ${Object.keys(highNames).length}`, 'cap', schoolShelf],
       ['notes', '받은 쪽지', `${notesOf().length}${typeof visit !== 'undefined' && visit.noteAll ? ' / ' + visit.noteAll : ''}`, 'letter', noteShelf],
-      ...mine.last,
+      ...(typeof vowCard !== 'undefined' ? vowCard.rows(leaf) : []),
     ]
   }
   const tabRow = (now) =>
@@ -499,9 +495,6 @@ const {
         .join('')}${awards?.found ? btn(`${icon('행운', 26)}<b>아이가 준 상장</b><small>${awards.found} / ${awards.all}</small>`, () => leaf('아이가 준 상장', awardRow(), { back: albumView })) : ''}</div>`,
     )
   }
-  // 손주까지 졸업한 자리에서 바로 여는 가계도(relay.js)
-  const familyTree = (r) => (shelves(), vowCard.tree(Math.max(0, vowCard.lineAt(r)), r))
-
   // ── 저장해 두는 자리 ──
   // 놀이를 하는 중에는 화면에만 있는 값이 있어 저장하지 않는다.
   const canMakeCopy = () => !preview && view !== 'start' && !!s && !s.end && !miniRun
@@ -540,6 +533,8 @@ const {
     render()
   }
   function returnTo(z, fromStart = false, swap = false) {
+    // 예전 연계 저장은 하던 지점에서만 계속한다.
+    if (fromStart && z.elder) return
     const old = living(),
       lost = swap ? null : lostHouse()
     const enter = (copy) => {
@@ -863,7 +858,6 @@ const {
     leftOver,
     roundOf,
     albumView,
-    familyTree,
     canMakeCopy,
     bookmarks,
     returnTo,

@@ -1,10 +1,11 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
 // node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판
 // node tests/endings.mjs --pairs  같은 아이로 두 대답, 다섯 취미를 따로 끝까지 키워 본다
-// node tests/endings.mjs --family 첫째를 졸업시키고 그 앨범으로 둘째, 손주까지 키워 본다
+// node tests/endings.mjs --family 구버전에서 시작한 가족을 졸업까지 진행해 저장 호환성을 확인한다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
 import assert from 'node:assert/strict'
 import { engine as e, familyOf, leaveSchool, policyOf } from './engine.mjs'
+import { legacy } from './legacy-homes.mjs'
 import { flaws } from './kit.mjs'
 
 const long = process.argv.includes('--long')
@@ -133,22 +134,22 @@ function families() {
       const shelf = []
       globalThis.read = (key, fallback) => key === globalThis.archiveKey ? structuredClone(shelf) : fallback
       const first = album(play(i, ways[i % ways.length]))
-      assert.equal(e.heir.kindOf(first), 'second')
+      assert.equal(legacy.kindOf(first), 'second')
       shelf.push(first)
-      const sibling = e.heir.family(first, { name: i % 2 ? '하람' : '가온', girl: i % 2 })
+      const sibling = legacy.family(first, { name: i % 2 ? '하람' : '가온', girl: i % 2 })
       assert.equal(sibling.elder.tie, first.tie)
       assert.equal(sibling.elder.name, first.origin.name)
       const second = album(play(i, '골고루', { child: sibling, hobby: 1 + i % 5 }))
-      assert.equal(e.heir.kindOf(second), 'next')
+      assert.equal(legacy.kindOf(second), 'next')
       assert.equal(second.before, '')
       shelf.unshift(second)
-      const grandchild = e.heir.family(second, { name: '하늘', girl: (i >> 1) % 2 })
+      const grandchild = legacy.family(second, { name: '하늘', girl: (i >> 1) % 2 })
       assert.equal(grandchild.elder.sib.name, first.origin.name)
       assert.equal(grandchild.elder.name, second.origin.name)
       assert.equal(grandchild.elder.tie, second.tie)
       assert.equal(grandchild.family.mom, second.origin.family.girl)
       const last = album(play(i, ways[(i + 1) % ways.length], { child: grandchild }))
-      assert.equal(e.heir.kindOf(last), '')
+      assert.equal(legacy.kindOf(last), '')
       const text = e.homeLater.grownUp[second.tie]
       const other = e.tell(grandchild, '{내부모}') === '엄마' ? '아빠' : '엄마'
       assert.equal(last.before, e.tell(grandchild, text, { 내다른부모: other }))

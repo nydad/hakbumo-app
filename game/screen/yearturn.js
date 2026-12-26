@@ -217,8 +217,6 @@
         (nextKid(s) && s.elder.was?.[y]?.photo ? `<p class="ye-soon">${tell(s, `내가 ${grades[y]} 때 찍은 사진도 꺼내 봤다. 뒤에 우리 {내부모} 글씨로 ‘${s.elder.was[y].photo.replace(/[‘’]/g, '')}’${particle(s.elder.was[y].photo, '이라고/라고')} 적혀 있다.`)}</p>` : '') +
         (near ? `<p class="ye-ask">아직 모르는 것: ${near.ask}?</p>` : '') +
         (soon ? `<p class="ye-soon">${soon.line}</p>` : '') +
-        // 다음 판이 있다는 것을 여기서 처음 비친다. 누구인지는 졸업하는 날까지 말하지 않는다.
-        ([3, 6].includes(y) && !s.elder ? `<p class="ye-more">${tell(s, '{아이}이/가 졸업해도 이 집 이야기는 끝나지 않는다.')}</p>` : '') +
         `<div class="ye-foot yr-two">${foot(item)}</div></div>`,
     )
     music('warm')

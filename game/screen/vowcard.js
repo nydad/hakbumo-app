@@ -1,11 +1,11 @@
 'use strict'
-// 다짐 고르기, 이번 주의 집, 가계도. 셈은 engine/vows.js 와 lastyear.js 에 있다.
+// 다짐 고르기와 이번 주의 집. 셈은 engine/vows.js 와 lastyear.js 에 있다.
 //   vowCard.gate(s)      새 판을 막 연 2회차 집이면 다짐 고르는 화면을 띄우고 true. 1회차 집에는 안 나온다
 //   vowCard.slip(종이)   깨진 다짐 한 장. 찢어진 쪽지다(flow.js 의 showSlip)
 //   vowCard.spot()       흐르는 화면의 그림 왼쪽 위에 다짐이 몇 장 붙어 있는지 둔다. 누르면 다짐 창이 열린다
 //   vowCard.flag(다짐들)  계절 카드에 붙일 말. vowCard.warns(s, 고를 것) 은 정하기 직전에 알려 줄 줄
 //   vowCard.story(r)     결말과 앨범에 놓을 다짐 이야기, vowCard.keep(r) 는 앨범에 모아 둔다
-//   vowCard.rows()       앨범 차례에 더할 줄(가계도, 지킨 다짐)
+//   vowCard.rows()       앨범 차례에 더할 줄(지킨 다짐)
 //   vowCard.week()       이번 주의 집
 const vowKey = 'hakbumo-vows'
 const vowCard = (() => {
@@ -234,109 +234,10 @@ const vowCard = (() => {
   function rows(leaf) {
     shelfLeaf = (title, body, tab, more = {}) => leaf(title, body, { back: back(), tab, ...more })
     const books = read(archiveKey, []),
-      lines = chains(books),
       n = Object.keys(kept()).filter((k) => book[k]).length,
       // 다짐이 있다는 것은 다짐을 한 번 본 사람에게만 보인다.
       met = n || books.some((r) => r.vows?.length) || s?.vows?.length
-    return {
-      first: lines.length ? [['tree', '가계도', `${Math.max(...lines.map((l) => l.length))}명`, 'family', () => tree()]] : [],
-      last: met ? [['vows', '지킨 다짐', `${n} / ${keys.length}`, 'bookmark', shelf]] : [],
-    }
-  }
-
-  // ── 가계도 ──
-  // 한 줄기는 이어서 키운 아이들이다. 둘째는 앞 아이의 동생, 다음 세대는 앞 아이의 아이다(heir.js).
-  // 오래된 기록이 앨범에서 밀려나도 뒤 아이의 기록에 앞 아이 이름이 남아 있어서 빈자리 없이 이어진다.
-  function chains(books) {
-    const by = new Map(books.filter((r) => r.origin?.family && Number.isFinite(r.origin.seed)).map((r) => [heir.idOf(r), r])),
-      has = new Set([...by.values()].map((r) => r.origin.elder?.runId).filter(Boolean))
-    return [...by.values()]
-      .filter((r) => !has.has(heir.idOf(r)) && r.origin.elder)
-      .map((r) => {
-        const line = [],
-          been = new Set()
-        let at = r
-        // 남이 준 앨범에서는 앞뒤가 돌고 도는 기록이 올 수 있다.
-        while (at && !been.has(at)) {
-          been.add(at)
-          const e = at.origin.elder
-          line.unshift({ r: at, name: at.origin.name, girl: at.origin.family.girl, mom: at.origin.family.mom, how: e?.kind || '', job: jobOf(at) })
-          const up = e && by.get(e.runId)
-          if (e && !up) {
-            line.unshift({ name: e.name, girl: e.girl, mom: e.mom, how: e.sib ? 'second' : '', job: e.job || '' })
-            if (e.sib) line.unshift({ name: e.sib.name, girl: e.sib.girl, mom: e.mom, how: '', job: '' })
-          }
-          at = up
-        }
-        return line
-      })
-  }
-  const jobOf = (r) => r.title || ''
-  // 이 기록이 든 가계도의 자리와 거기 적힌 이름
-  // 앨범에서 밀려난 기록이면 그 기록까지 넣어서 본다.
-  const booksWith = (r) => {
-    const books = read(archiveKey, [])
-    return !r || books.some((o) => heir.idOf(o) === heir.idOf(r)) ? books : [r, ...books]
-  }
-  const lineAt = (r) => chains(booksWith(r)).findIndex((l) => l.some((p) => p.r && heir.idOf(p.r) === heir.idOf(r)))
-  const lineOf = (r) => chains(booksWith(r))[lineAt(r)] || []
-  const kin = (r) => lineOf(r).map((p) => p.name)
-  // 첫째부터 빠진 기록 없이 다 있나
-  const whole = (r) => lineOf(r).every((p) => p.r)
-  function tree(n = 0, from = null) {
-    const lines = chains(booksWith(from)),
-      line = lines[n]
-    if (!line) return
-    // 형제끼리 한 층에 놓는다.
-    const floors = []
-    for (const p of line) {
-      if (p.how === 'next' || !floors.length) floors.push([])
-      floors.at(-1).push(p)
-    }
-    const kid = (p, i) => {
-      const z = { ...makeFamily({ girl: p.girl, mom: p.mom, diff: 1 }, p.r?.origin.seed || 7), turn: 119, name: p.name },
-        inner = `${avatar(z, 'child', 'smile', 56)}<b>${moments.plain(p.name, 12)}</b><small>${p.job || '옛날 앨범에 있던 아이'}</small>`
-      return `<li data-at="${line.indexOf(p)}">${p.r ? btn(inner, () => openRecord(p.r), '', false, `${calledName(p.name)}네 이야기 보기`) : `<div>${inner}</div>`}<em>${p.how === 'second' ? `${floors[i][0].name} ${floors[i][0].girl ? (p.girl ? '여동생' : '남동생') : p.girl ? '여동생' : '남동생'}` : ''}</em></li>`
-    }
-    const first = line[0],
-      z0 = { ...makeFamily({ girl: first.girl, mom: first.mom, diff: 1 }, first.r?.origin.seed || 7), turn: 24 }
-    const duo = `<div class="vw-duo" data-at="me">${avatar(z0, 'me', 'smile', 46)}<b>나</b>${icon('heart', 18)}<b>${first.mom ? '남편' : '아내'}</b>${avatar(z0, 'partner', 'smile', 46)}</div>`
-    shelfLeaf(
-      '가계도',
-      `<div class="vw-tree"><svg aria-hidden="true"></svg>${duo}${floors
-        .map((f, i) => `${i ? `<p class="vw-kid-of">${calledName(floors[i - 1].at(-1).name)}의 아이${f.length > 1 ? '들' : ''}</p>` : ''}<ul>${f.map((p) => kid(p, i)).join('')}</ul>`)
-        .join('')}</div>`,
-      'tree',
-      { n, all: lines.length, go: (to) => tree(to, from) },
-    )
-    join(floors, line)
-    // 글씨가 늦게 오면 칸 높이가 달라진다.
-    document.fonts?.ready?.then(() => join(floors, line))
-  }
-  const openRecord = (r) => {
-    const all = booksWith(r)
-    openBook(all, all.findIndex((o) => o.origin && heir.idOf(o) === heir.idOf(r)))
-  }
-  // 부모 칸 아래에서 아이들 칸 위로 줄을 긋는다.
-  function join(floors, line) {
-    const box = document.querySelector('.vw-tree')
-    if (!box) return
-    const svg = box.querySelector('svg'),
-      home = box.getBoundingClientRect(),
-      at = (key) => {
-        const b = box.querySelector(`[data-at="${key}"]`).getBoundingClientRect()
-        return { x: Math.round(b.left + b.width / 2 - home.left), top: Math.round(b.top - home.top), low: Math.round(b.bottom - home.top) }
-      }
-    svg.setAttribute('width', home.width)
-    svg.setAttribute('height', home.height)
-    svg.innerHTML = floors
-      .map((f, i) => {
-        const up = at(i ? line.indexOf(floors[i - 1].at(-1)) : 'me'),
-          kids = f.map((p) => at(line.indexOf(p))),
-          bus = kids[0].top - 9
-        return `<path d="M${up.x} ${up.low}V${bus}${kids.map((k) => `M${up.x} ${bus}H${k.x}V${k.top}`).join('')}"/>`
-      })
-      .join('')
+    return met ? [['vows', '지킨 다짐', `${n} / ${keys.length}`, 'bookmark', shelf]] : []
   }
 
   // ── 이번 주의 집 ──
@@ -390,5 +291,5 @@ const vowCard = (() => {
   }
   const weekButton = () => btn('이번 주의 집', () => week(), 'st-again vw-week')
 
-  return { gate, slip, spot, sheet, flag, warns, story, stamps, keep, rows, tree, lineAt, kin, whole, week, weekButton }
+  return { gate, slip, spot, sheet, flag, warns, story, stamps, keep, rows, week, weekButton }
 })()

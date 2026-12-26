@@ -986,25 +986,22 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       render()
       fence()
     }
-    // 졸업시킨 다음이면 맨 위 단추는 새로운 집이고 그 집을 잇는 단추는 아래에 둔다. 이름까지 지어 둔 집이 있으면 그 집이 위로 온다.
     // 졸업 편지는 아랫줄에서 다시 본다.
     const grown = round > 1 && (!old || !!old.end),
-      heirCard = grown ? relay.card() : '',
-      heirFirst = !!heirCard && relay.waiting(),
       letter = grown && old ? btn('졸업 편지 다시 보기', () => wipe(go)) : '',
       { ends, trials } = leftOver(),
       more1 = [trials && `안 겪은 큰일 ${trials}`, ends && `못 본 결말 ${ends}`].filter(Boolean).join(', ')
     const anew = (cls) =>
       btn(
         grown
-          ? `<span><b>새로운 집에서<span> 시작하기</span></b><small>${heirFirst ? '성격이 다른 아이' : `${round}회차. 성격이 다른 아이를 키워요`}</small>${heirFirst || !more1 ? '' : `<small>${more1}</small>`}</span>`
+          ? `<span><b>새로운 집에서<span> 시작하기</span></b><small>${round}회차. 성격이 다른 아이를 키워요</small>${!more1 ? '' : `<small>${more1}</small>`}</span>`
           : `<span><b>처음부터<span> 시작하기</span></b><small>${
               worth(old) > 1 ? tell(old, '{아이}네는 ‘바로 전 저장’에 남아요') : round > 1 ? `이번에는 ${round}회차 학부모예요` : '초5 학부모로 8년을 살아 봐요'
             }</small></span>`,
         () => wipe(() => stepName(true)),
         cls,
       )
-    const resume = grown ? (heirFirst ? heirCard : anew('st-go st-resume st-anew')) : (old
+    const resume = grown ? anew('st-go st-resume') : (old
       ? btn(
           `<canvas class="st-face" aria-hidden="true"></canvas><span><b>${
             old.end ? '졸업 편지 다시 보기' : '이어하기'
@@ -1020,7 +1017,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           <ol class="st-stops">${journey.map((y) => `<li><i>${y.when}</i></li>`).join('')}</ol></div>
         <div class="st-front">
           <h1 class="st-logo"><canvas role="img" aria-label="자식농사 ${round}회차, 대학 가는 길 8년"></canvas></h1>
-          <div class="st-menu">${resume}<div class="st-two">${grown && !heirFirst ? heirCard : anew('st-go' + (old || grown ? '' : ' st-first'))}${!shortOpen ? '' : btn(
+          <div class="st-menu">${resume}<div class="st-two">${grown ? '' : anew('st-go' + (old ? '' : ' st-first'))}${!shortOpen ? '' : btn(
             `<span><b>고3 한 해만<span> 하기</span></b><small>${shortTime}<span>, 3월부터 졸업까지</span></small></span>`,
             () => wipe(() => stepYear()),
             'st-go st-short',
@@ -1809,14 +1806,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   const trades = [
     {
       key: 'folder',
-      talk: ['여보, {이웃} 엄마가 설명회 같이 가재.', '저번에 받아 온 자료가 집에 두 상자나 있잖아.', '그래도 가 봐야지. 해마다 바뀌더라.'],
+      talk: ['여보, {이웃} 엄마가 설명회 같이 가재.', '뭐 물어볼지는 정했어?', '응. 작년에 졸업한 애들이 지금은 뭘 하는지.'],
       gain: ['정보', 12],
       fit: (r) => 2 + (did(r, '정보') ? 3 : 0) + (r.made ? 1 : 0),
       say: (r) => [
-        '설명회 자료를 안 버렸다',
+        '설명회에서 물어볼 걸 안다',
         did(r, '정보')
-          ? `지난번에 먼저 알아보고 움직인 일이 ${did(r, '정보')}번이다. 그때 모은 자료를 상자째 갖고 있다.`
-          : '{지난}을/를 졸업시키면서 모은 입시 자료를 상자째 갖고 있다. 이번에는 처음부터 찾아볼 수 있다.',
+          ? `지난번에 먼저 알아보고 움직인 일이 ${did(r, '정보')}번이다. 이제 안내문에서 빠진 얘기가 먼저 눈에 들어온다.`
+          : '{지난} 때는 설명회를 다 듣고 집에 와서야 궁금한 게 생각났다. 이번에는 미리 적어 간다.',
       ],
     },
     {
@@ -1863,15 +1860,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     },
     {
       key: 'album',
-      talk: ['여보, {아이}이/가 졸업 앨범에 자기 사진은 왜 없냐는데.', '아직 안 찍었으니까 없지.', '그럼 오늘부터 찍자.'],
+      talk: ['여보, {아이} 졸업할 때 주려고 앨범 한 권 샀어.', '벌써? 첫 장에 뭐 넣게?', '아까 신발 한 짝 날아가는 거 찍어 놨지.'],
       gain: ['열정', 6],
-      // 같은 아이를 다시 키울 때는 제 앨범을 볼 수 없다.
-      fit: (r) => (recordFamily(r).name === calling() ? 0 : r.awards?.length ? 3 : 1),
+      fit: (r) => (r.awards?.length ? 3 : 1),
       say: (r) => [
-        '졸업 앨범을 보여 준다',
+        '잘한 일을 사진으로 남긴다',
         r.awards?.length
-          ? `지난번에 {지난}이/가 준 ‘${r.awards[0].name}’ 상장을 {아이}이/가 봤다. “이런 상도 있어? 나도 만들어 줄게.”`
-          : '{지난} 앨범을 {아이}이/가 먼저 넘겨 봤다. “나도 크면 이렇게 돼?”',
+          ? `지난번에 {지난}이/가 준 ‘${r.awards[0].name}’ 상장이 오래 기억에 남았다. 이번엔 내가 먼저 아이의 작은 자랑거리를 찾아보기로 했다.`
+          : '지난번 앨범에서 제일 마음에 든 건 활짝 웃는 사진이었다. 이번에는 {아이}이/가 뿌듯해하는 순간을 놓치지 말아야지.',
       ],
     },
     {
@@ -1999,7 +1995,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const row = (k, v) => `<p><span>${k}</span><b>${v}</b></p>`
     const el = table(
       3,
-      '지난번에 뭘 배웠나요?',
+      '지난 판에서 배운 걸 하나 골라요',
       `<section class="st-cert"><h2>학부모 경력 증명서</h2>
         ${row('키운 아이', past.name)}
         ${r.origin ? row('살던 곳', `${towns[past.area]?.[0] || ''} ${presets[past.family.diff]?.name || ''}`) : ''}
@@ -2032,8 +2028,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   // 졸업 앨범에서 같은 아이를 다시 키울 때도 경력 하나를 고르고 들어간다(books.js). done 이 새로 시작할 집을 받는다.
   function careerStep(z, done) {
-    // 이어받은 집은 물려받은 살림이 있어서 경력을 따로 안 고른다. 처음과 똑같은 살림으로 시작한다.
-    if (z.elder) return done(startFamily({ ...z.family, name: z.name, area: z.area, elder: z.elder }, z.seed))
     const old = plan
     plan = { ...plan, ...z.family, area: z.area, name: z.name, seed: z.seed, trade: '' }
     if (!offered()) {
@@ -2682,7 +2676,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   // brief 는 휴대폰에서 이름만 정하고 온 사람이다. 신발과 조사서 두 장만 보고 바로 첫 사건으로 간다.
   // 경력을 고른 사람에게는 그 경력이 나오는 부부 대화까지 보여 준다.
   const taleOf = (z, brief) => {
-    if (z.elder) return relay.tale(z, brief)
     const talk = trades.find((v) => v.key === z.flags.veteran)?.talk,
       day = brief
         ? tale.filter((v, i) => i < 2 || (talk && v.art === couple.art && v.turns)).map((v) => (v.short ? { ...v, text: v.short } : v))
@@ -2784,7 +2777,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function prologue(brief) {
     // 다시 하는 사람은 첫날 이야기를 벌써 봤다. 지난번 집과 달라진 것 한 장(vowcard.js)으로 바로 간다.
-    if (roundOf(s) > 1 && !s.elder && !autoOn()) {
+    if (roundOf(s) > 1 && !autoOn()) {
       fence()
       turn++
       return render()
@@ -2798,7 +2791,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       asking = null
     const tale = taleOf(s, brief)
     const el = paint(
-      `<div class="st st-tale${s.elder ? ' heirs' : ''}" role="group" aria-label="초5 첫날">
+      `<div class="st st-tale" role="group" aria-label="초5 첫날">
         <div class="st-shots" aria-hidden="true"></div>
         <button type="button" class="st-small st-leave">건너뛰기 ▶▶</button>
         <div class="st-stage"></div>
@@ -2892,7 +2885,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         const long = word.length > 2 ? ' long' : ''
         stage.querySelector('.blank').outerHTML = `<b class="ink${long}">${word}</b>`
         noise('page')
-        // 이 집을 이어서 할 때 ‘그때는 이렇게 썼다’고 다시 꺼낸다(relay.js).
         s.flags.hope = word
         // 졸업할 때 그해에 한 말로 다시 나올 수 있게 앨범에 남긴다.
         note(s, '부모님이 바라는 장래 희망', said + ' → ' + tell(s, then), 'paper', true)
@@ -2961,7 +2953,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       const end = document.createElement('div')
       end.className = 'st-last'
       end.innerHTML =
-        `<div><small>초5 3월 2일${s.flags.veteran ? ', 경력직 학부모' : s.elder ? `, 자식농사 ${roundOf(s)}회차` : ''}</small>` +
+        `<div><small>초5 3월 2일${s.flags.veteran ? ', 경력직 학부모' : ''}</small>` +
         '<h1>이제 5학년.<br />졸업까지 8년 남았다.</h1></div>' +
         '<button type="button" class="st-go st-next"><b>초5 봄 시작하기</b></button>'
       el.append(end)
@@ -3169,7 +3161,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       .querySelectorAll('.st-help canvas')
       .forEach((c, i) => lessons3[i][2](plot(c.getContext('2d'), 0, 0)))
   }
-  // 이어 가는 장면(relay.js)도 첫 화면과 같은 종이와 시계를 쓴다.
-  const startKit = { paint, fence, ready, sprite, firstDay, fresh: (r) => wipe(() => stepName(true, r)), desk, growing, stepYear }
+  // 결말에서 곧장 이름 짓기로 들어가도 첫 화면과 똑같이 뒤로 갈 수 있다.
+  function afterGraduation(r) {
+    save()
+    wipe(() => {
+      resetView('start')
+      stepName(true, r)
+    })
+  }
+  const startKit = { fresh: afterGraduation, desk, growing, stepYear }
   return { home, prologue, help, careerStep, startKit }
 })()

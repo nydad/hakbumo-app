@@ -742,7 +742,7 @@
 .ye-dots .on {
   background: #ffce72;
 }
-#paper :is(.ye-found, .ye-ask, .ye-soon, .ye-more) {
+#paper :is(.ye-found, .ye-ask, .ye-soon) {
   font-size: 15px;
   line-height: 1.5;
   text-align: center;
@@ -771,8 +771,7 @@
   font-size: 15px;
   line-height: 1.5;
 }
-#paper .ye-that .ye-else,
-#paper .ye-more {
+#paper .ye-that .ye-else {
   color: #6d5a66;
 }
 

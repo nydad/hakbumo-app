@@ -49,7 +49,7 @@ const scenes = review ? [
   ['할머니 카드로', '28만 원을 썼대요', 'story:a-game-pay'],
   ['똑같이 키워도', '아이마다 달라요', 'nature'],
   ['이번 석 달은', '어디에 힘을 줄까요?', 'season'],
-  ['첫째를 졸업시키면', '다음은 둘째 차례예요', 'second:n-relatives'],
+  ['수행평가 점수를 보려면', '약속부터 하래요', 'story:b-table'],
   ['시험지를 뒤집기 전', '이때가 제일 떨려요', 'marks'],
   ['고3 9월, 수시 원서', '이 대학에 써 볼까요?', 'apply'],
   ['일 년 만에', '이만큼 컸어요', 'yearend'],
@@ -101,7 +101,6 @@ function collect() {
         z.queue.shift()
         if (enroll(z, z.registered)) {
           spots.ending ||= structuredClone(z)
-          spots.second ||= heir.family(z.end, { name: '하윤', girl: 1 })
         }
         break
       }
@@ -126,8 +125,8 @@ async function stage(what) {
     // 작은 일을 맡겨 두는 설정에서도 ‘내가 볼게’로 여는 실제 선택 화면을 찍는다.
     s.queue = [{ kind: 'story', id, week: s.week, mine: true }]
   } else if (id) {
-    s = structuredClone(kind === 'second' ? spots.second : spots.season)
-    s.turn = kind === 'second' ? 42 : 40
+    s = structuredClone(spots.season)
+    s.turn = 40
     s.현금 = 620
     s.queue = [{ kind: 'story', id, week: s.week }]
   } else s = structuredClone(spots[kind])
@@ -164,13 +163,13 @@ for (const [size, view] of [
   await page.waitForTimeout(500)
   for (const n of only.filter(Boolean)) {
     const [top, low, what] = scenes[n - 1]
-    if (!review) await page.setViewportSize(what.startsWith('second') ? { width: 400, height: 880 } : view)
+    if (!review) await page.setViewportSize(what === 'story:b-table' ? { width: 400, height: 880 } : view)
     if (review && size === 'google') await page.setViewportSize(what.startsWith('story') ? { width: 400, height: 880 } : view)
     const wrong = await page.evaluate(stage, what)
     if (wrong) throw Error(`${n}번 그림: ${wrong}. 모은 자리: ${got.join(', ')}`)
     await page.waitForTimeout(1800)
     // 긴 이야기는 다 읽고 한 번 눌러야 보기가 올라온다.
-    if (/^(story|second)/.test(what)) await page.evaluate(() => flow.step === 'read' && storyTap(true))
+    if (/^story/.test(what)) await page.evaluate(() => flow.step === 'read' && storyTap(true))
     if (review && what.startsWith('story')) {
       const choices = page.locator('#under .fl-pick')
       await choices.first().waitFor({ state: 'visible' })

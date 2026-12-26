@@ -1,6 +1,7 @@
 // 글을 읽는 여덟 집에서 잘 만나지 않는 조건. 학교, 앞선 사건과 생활을 마련한 뒤
 // 실제로 이야기의 조건을 만족하는지를 확인한다. 달력에서 뽑힐 확률과 별개다.
 import { engine as e } from './engine.mjs'
+import { legacy } from './legacy-homes.mjs'
 import { ready } from './graduates.mjs'
 
 const months = {
@@ -12,9 +13,9 @@ const months = {
 const elders = new Map()
 function previous(far) {
   if (!elders.has(far)) {
-    const child = e.heirOf(e.epilogue(ready({}, {}, { name: '정우', girl: 0 }), 3))
+    const child = legacy.heirOf(e.epilogue(ready({}, {}, { name: '정우', girl: 0 }), 3))
     const parent = ready(far ? { trust: 12, other: 15 } : {}, {}, { name: '하나', girl: 1, elder: child })
-    elders.set(far, e.heirOf(e.epilogue(parent, 3)))
+    elders.set(far, legacy.heirOf(e.epilogue(parent, 3)))
   }
   return structuredClone(elders.get(far))
 }

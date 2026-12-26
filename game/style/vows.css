@@ -1,4 +1,4 @@
-/* 다짐 쪽지, 이번 주의 집, 가계도 */
+/* 다짐 쪽지와 이번 주의 집 */
 
 /* 쪽지 한 장. 색은 넉 장이 돌아가며 쓴다 */
 .vw-note {
@@ -451,99 +451,6 @@
 }
 .vw-shelf .empty .icon {
   opacity: 0.45;
-}
-
-/* 가계도 */
-.vw-tree {
-  position: relative;
-  max-width: 520px;
-  margin: 10px auto 6px;
-}
-.vw-tree svg:first-child {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.vw-tree svg:first-child path {
-  fill: none;
-  stroke: #a5785a;
-  stroke-width: 3;
-}
-.vw-duo {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: max-content;
-  margin: 0 auto;
-  padding: 6px 10px;
-  background: #fffaf0;
-  border: 2px solid var(--brown);
-  border-radius: 8px;
-}
-.vw-duo b {
-  font: 700 15px/1.3 Gal, monospace;
-}
-.vw-tree ul {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.vw-tree li {
-  position: relative;
-  flex: 1 1 0;
-  max-width: 200px;
-  min-width: 0;
-}
-.vw-tree li > :is(button, div) {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 10px 6px 9px;
-  text-align: center;
-  background: #fffaf0;
-  border: 2px solid var(--brown);
-  border-radius: 8px;
-  box-shadow: 0 3px 0 #a5785a66;
-}
-.vw-tree li b {
-  font: 700 16px/1.3 Gal, monospace;
-}
-.vw-tree li small {
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--dim);
-}
-.vw-tree li em {
-  position: absolute;
-  top: -11px;
-  right: 6px;
-  padding: 0 6px 1px;
-  font: 700 12px/1.5 Gal, monospace;
-  color: #fff;
-  background: var(--violet);
-  border-radius: 3px;
-}
-.vw-tree li em:empty {
-  display: none;
-}
-.vw-kid-of {
-  position: relative;
-  width: max-content;
-  margin: 18px auto -14px;
-  padding: 0 8px;
-  font-size: 13px;
-  color: var(--dim);
-  background: var(--paper);
 }
 
 /* ── 이번 주의 집 ── */

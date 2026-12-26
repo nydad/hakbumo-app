@@ -3471,7 +3471,7 @@ const {
       vows: vows.record(s),
       // 해마다 식구들이 부탁한 것과 찍힌 도장(asks.js)
       asks: asks.record(s),
-      // 다음 회차에 물려주는 것(heir.js)
+      // 지난 집과 견줄 때 쓰는 기록
       temper: { ...s.temper },
       affinity: s.affinity,
       info: Math.round(s.정보),
@@ -4552,8 +4552,7 @@ const {
       others = typeof examples === 'function' ? examples : home0,
       pinned = !preview && read(bookmarkKey, []).some(Boolean),
       compare = !preview && compareLetters.previous(r),
-      // 다음 회차로 넘어가는 단추. 둘째 얘기는 여기서 미리 하지 않는다(relay.js).
-      onward = preview ? '' : relay.label(r)
+      onward = preview ? '' : '새로운 집에서 시작하기'
     const say = pickOne(
       z,
       'last/say',
@@ -4616,7 +4615,7 @@ const {
       {
         bare: true,
         side: beside ? `<div class="finPair">${print}${hung}</div>` : wide ? print : '',
-        go: onward ? () => relay.next(r) : home0,
+        go: onward ? () => startKit.fresh(r) : home0,
         leave: onward && '첫 화면',
         tail:
           // 넓은 화면은 한 장이 이미 꽉 차서 안 온 일은 단추 뒤에 둔다.
@@ -4631,7 +4630,7 @@ const {
           (compare ? btn('지난번과 견주기', compare, 'gold') : '') +
           (preview || typeof share === 'undefined' ? '' : btn(brief ? '그림으로 보내기' : '우리 집 이야기 그림으로 보내기', () => share.card(r), 'mint finSend')) +
           btn(preview ? '다른 집 보기' : '졸업 앨범 보기', preview ? others : albumView, preview ? 'mint' : '') +
-          (preview ? '' : btn(brief ? '이 아이 다시 키우기' : '같은 아이 다시 키우기', () => returnTo(r.origin, true))) +
+          (!preview && r.origin && !r.origin.elder ? btn(brief ? '이 아이 다시 키우기' : '같은 아이 다시 키우기', () => returnTo(r.origin, true)) : '') +
           (wide && r.missed?.length ? btn('이번에 안 겪은 큰일 보기', () => modal('이번에 안 겪은 큰일', missedList(r, ''))) : '') +
           (pinned ? btn('저장해 둔 곳에서 다시 하기', () => bookmarks()) : '') +
           '</div>',
