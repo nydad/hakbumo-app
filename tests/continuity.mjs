@@ -1172,3 +1172,36 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.equal(photos.size, 8)
   console.log('통과 · 중학교 배정 뒤 버스 여덟 길과 졸업식 오후 일곱 가지, 저장·절교·새 단짝 뒤의 대사와 일기 640건')
 }
+
+{
+  const answers = new Set()
+  let checked = 0
+  for (const turn of [30, 33, 34, 41]) for (const i of [0, 1, 2]) {
+    for (const each of [null, ...e.fundSteps]) for (const cash of [-20, 1000]) for (const changeAfter of [false, true]) {
+      const s = family(500 + checked++, turn % 2, i % 2)
+      s.현금 = cash
+      const opened = scene(s, turn, 'u-open', i, 2)
+      assert.equal(s.대학통장, 0)
+      assert.doesNotMatch(opened.result.then, /넣고 왔다|입금했다/)
+      if (i === 1) answers.add(e.storyOf('u-open').pick[i].then(s))
+      if (!changeAfter && each != null) e.openFund(s, each)
+      const first = e.fundSaving(s)
+      e.fundMonth(s, first)
+      if (changeAfter && each != null) e.openFund(s, each)
+      const z = resume(s), a = z.after.find((x) => x.id === 'u-open')
+      assert.equal(z.대학통장, first + (turn === 34 ? 10 : Math.round((turn === 33 ? 0.026 : 0) * first)))
+      z.turn = Math.floor(a.at / 4)
+      z.week = a.at % 4
+      const back = e.afterLine(z, (x) => x.id === 'u-open')
+      assert(back && back.pick === opened.result.say)
+      assert.doesNotMatch(back.text, /두 번째|[{}]|undefined|NaN/)
+      if (z.대학통장 > 0) {
+        assert(back.text.includes(z.대학통장 + '만 원'), back.text)
+        assert.doesNotMatch(back.text, /아직 0원|비어 있/)
+      } else assert.doesNotMatch(back.text, /찍혔다|세뱃돈|모였다/)
+      if (turn === 34) assert.match(back.text, /세뱃돈/)
+    }
+  }
+  assert.equal(answers.size, 8)
+  console.log('통과 · 여덟 아이의 대학 통장과 ' + checked + '가지 월말 정산·수첩 변경·세뱃돈·미납 뒤의 대사')
+}

@@ -262,9 +262,9 @@ Object.assign(afterBook, {
   ],
   // ── 초6 · 중학교 ──
   'u-open': [
-    { t: '대학 통장에 두 번째 10만 원을 넣은 날 {아이}이/가 “내 거면 지금 찾아도 돼?” 하고 물었다. {짝}이/가 통장을 장롱 위로 올렸다.', w: 4, place: 'living', who: 'family', face: 'startled', run: 'talk', emote: '돈' },
-    { t: '대학 통장에 두 번째 30만 원을 보냈다. 월급날까지 열하루가 남았는데 벌써 빠듯하다. 토요일 점심은 김밥 대신 간장 주먹밥으로 때웠다.', w: 4, place: 'kitchen', who: 'couple', face: 'home', run: 'rest', emote: '돈' },
-    { t: '서랍을 열 때마다 대학 통장이 보인다. 아직 0원이다. 이번 달에는 꼭 넣자고 해 놓고 또 못 넣었다. {짝}도 알면서 말을 안 한다.', place: 'kitchen', who: 'couple', face: 'uneasy', run: 'rest', emote: '...' },
+    { t: (s) => firstFundLine(s), w: 4, place: 'living', who: 'family', face: 'home', run: 'talk', emote: '돈' },
+    { t: (s) => firstFundLine(s), w: 4, place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '돈' },
+    { t: (s) => firstFundLine(s), w: 4, place: 'kitchen', who: 'child', face: 'home', run: 'talk' },
   ],
   'f-songpyeon': [
     { t: '할머니가 전화로 {아이}한테 요즘도 일등 하냐고 또 물으셨다. 급식 줄을 일등으로 선다는 얘기였는데 아직도 공부인 줄 아신다. {아이}이/가 전화기를 나한테 넘겼다.', place: 'living', who: 'child', face: 'sulky', run: 'phone' },
