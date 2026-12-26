@@ -620,6 +620,11 @@ button.finDaysLink {
   font-size: 1.4em;
   line-height: 1;
 }
+.finCount {
+  color: var(--pine);
+  font-weight: bold;
+  word-break: keep-all;
+}
 .finDays {
   list-style: none;
   padding: 0;
