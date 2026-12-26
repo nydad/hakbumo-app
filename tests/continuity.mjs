@@ -1714,3 +1714,58 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.equal(pens.size, 2)
   console.log('통과 · 64집의 쉬는 날 대화와 다음 주, 주문 기계, 음식 자랑, 빨간 펜과 졸업식')
 }
+
+// 균형형 자동 진행은 레고를 못 팔게 하는 보기 등을 거의 고르지 않는다. 네 장의 엇갈린 선택도 빠짐없이 본다.
+{
+  const read = (story, n) => {
+    let s = family(711 + n, n % 2, (n >> 1) % 2)
+    Object.assign(s, { 현금: 1800, yarn: { id: story, step: 1, how: [] } })
+    const path = []
+    for (let j = 0; j < 4; j++) {
+      const i = Math.floor(n / 3 ** j) % 3, cash = s.현금
+      s.yarn.step = j + 1
+      const { text, result } = scene(s, 30 + Math.floor(j / 2), 'z2-' + story + '-' + (j + 1), i, j % 2 * 2)
+      s = resume(s)
+      assert.equal(s.yarn.how[j], i)
+      path.push({ text, then: result.then, i, cost: cash - s.현금 })
+    }
+    if (story === 'meal') assert.equal(s.storyAnswers['z2-meal-1']?.i, path[0].i)
+    return path
+  }
+  for (let n = 0; n < 81; n++) {
+    const [, sale, fund, shoes] = read('shoes', n)
+    const sold = sale.i !== 1
+    assert.match(fund.text, sold ? /7만 8천 원.*2만 원이 모자/ : /2만 8천 원.*7만 원이 모자/)
+    assert.equal(fund.cost, [4, 0, 2][fund.i])
+    assert.equal(shoes.text.includes('4만 8천'), !sold)
+    assert.equal(shoes.text.includes('9만 8천'), sold)
+    assert.match(shoes.text, [/양말/, /걸어 다니/, /설거지 열 번/][fund.i])
+    if (shoes.i === 2) assert.match(shoes.then, [/문이 안 빠져/, /안 팔고 남은/, /천 원만 깎아/][sale.i])
+    const [map, visit, ask, paper] = read('work', n)
+    assert.equal(ask.cost, 0)
+    assert.doesNotMatch(ask.text + paper.text, /맨날 늦|전화[를 ]+스무/)
+    assert.match(paper.text, [/목소리가 한 칸/, /1분.*유치원 사진/, /코코아가 다 식/][visit.i])
+    assert.equal(paper.text.includes('책상'), visit.i === 1)
+    assert.match(paper.text, [/메일을 스무 통/, /점심은 박 부장/, /수요일에는/][ask.i])
+    if (paper.i === 2) assert.match(paper.then, [/필통/, /인터넷 지도/, /버스를 거꾸로/][map.i])
+    const [, secret, meal, thanks] = read('meal', n)
+    assert.doesNotMatch(secret.text + meal.then + thanks.text, /저녁마다|셋째 주|어제야 들었/)
+    if (meal.i !== 2) assert.match(meal.then, /물어/)
+    assert.match(thanks.text, [/월요일/, /예약 종이/, /네 명/][meal.i])
+    if (thanks.i === 1) assert.match(thanks.then, [/계단에서/, /미안하다고/, /도시락 두 개/][secret.i])
+    const [, , farewell, call] = read('desk', n)
+    assert.match(call.text, [/단무지/, /샤프심/, /먼저 말 걸/][farewell.i])
+  }
+  for (const id of ['work', 'shoes', 'meal', 'desk']) {
+    const s = family()
+    s.yarn = { id, step: 4 }
+    const view = scene(s, 32, 'z2-' + id + '-4', id === 'work' || id === 'shoes' ? 2 : 1)
+    assert.doesNotMatch(view.text + view.result.then, /목소리가 한 칸|1분|유치원 사진|첫 월요일|월요일이랑|단무지|9만 8천|레고 안|그때 그분|필통/)
+  }
+  const leave = family()
+  leave.flags.onLeave = 35
+  assert(!e.yarnKeys.work(leave))
+  leave.turn = 36
+  assert(e.yarnKeys.work(leave))
+  console.log('통과 · 레고와 할머니 선물, 회사 숙제, 반찬통, 짝꿍의 네 장면 324가지와 선택 기록이 빈 저장 4가지')
+}

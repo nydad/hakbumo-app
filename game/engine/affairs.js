@@ -621,7 +621,7 @@ const yarnKeys = {
   shoes: (s) => s.affairs?.granny == null,
   // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다. 짝꿍이 부산으로 가는 얘기라 부산 집에는 안 온다.
   desk: (s) => month(s) < 11 && s.area !== 6,
-  work: () => true,
+  work: (s) => !on(s, 'onLeave'),
   meal: () => true,
 }
 const yarnGaps = [0, 2, 1, 2]
