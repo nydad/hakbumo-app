@@ -988,10 +988,13 @@ const {
       `${heartArt('fp-crack', 'M7 1v3h-2v2h3v3h-2v2')}${number(v)}${byMark(s, key, v)}</span>`
     )
   }
+  // 아직 붉지는 않지만 걱정되는 값. 접힌 판에서도 얼굴 밑에 보인다(panel.css).
+  const nearLine = { 체력: 34, 배우자: 50, 열정: 36, 예민: 45, 피로: 62, 스트레스: 64 }
+  const near = (key, v) => key in nearLine && (badWhenHigh.includes(key) ? v >= nearLine[key] : v <= nearLine[key])
   function gauge(s, key) {
     const v = seenValue(s, key),
       high = badWhenHigh.includes(key) ? 'data-high' : ''
-    return `data-k="${key}" data-slide="${falling(s, key)}" data-lv="${state(key, v)}" ${high} style="--v:${limit(v)};--z:${meta[key][3]}"`
+    return `data-k="${key}" data-slide="${falling(s, key)}" data-lv="${state(key, v)}" ${near(key, v) ? 'data-near' : ''} ${high} style="--v:${limit(v)};--z:${meta[key][3]}"`
   }
   function bar(s, key) {
     const v = seenValue(s, key)
@@ -1121,7 +1124,7 @@ const {
   const topicOf = (s, name) => {
     const at = s.seed + '/' + name
     if (!topics.has(at))
-      topics.set(at, [...storyBook().all.values()].find((e) => e.title === name || tell(s, e.title) === name)?.topic)
+      topics.set(at, [...storyBook().all.values()].find((e) => e.title === name || [e, ...(e.faces || [])].some((x) => tell(s, x.title) === name))?.topic)
     return topics.get(at)
   }
   // 띄어쓰기와 따옴표는 반 글자가 안 된다. 상자 한 줄과 말풍선 두 줄에 들어가는 만큼만 제목을 쓴다.
@@ -1629,6 +1632,7 @@ const {
     const own = six.includes(key)
     el.style.setProperty('--v', limit(v))
     el.dataset.lv = own ? shades[standing(s, key).level] : state(key, v)
+    el.toggleAttribute('data-near', !own && near(key, v))
     if (own) {
       el.style.setProperty('--p', normOf(s))
       el.querySelector('em').textContent = standing(s, key).word

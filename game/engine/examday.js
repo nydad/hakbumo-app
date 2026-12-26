@@ -584,8 +584,8 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       '할머니께 {과목} 시험지 사진을 보냈더니 바로 전화가 왔다. {아이}을/를 바꿔 달라고 하셔서 둘이 통화하는 사이에 치킨이 다 식었다.',
       '치킨 상자 옆에 시험지를 놓고 셋이 사진을 찍었다. 이리저리 옮기다가 {과목} 시험지에 양념이 묻었다.',
       '“오늘은 내가 고를래.” {아이}이/가 치킨을 반반으로 시키고 치즈볼까지 넣었다. 오늘 같은 날은 그냥 두기로 했다.',
-      // 단짝과 틀어진 동안에는 오지 않는다.
-      { t: '{과목} 시험지를 냉장고에 붙이고 치킨을 뜯었다. {아이}은/는 {친구}한테 닭다리 사진부터 찍어 보냈다.', if: (s) => !palSoreNow(s) },
+      // 단짝과 틀어진 동안과 스마트폰이 없는 집에는 오지 않는다.
+      { t: '{과목} 시험지를 냉장고에 붙이고 치킨을 뜯었다. {아이}은/는 {친구}한테 닭다리 사진부터 찍어 보냈다.', if: (s) => hasSmart(s) && !palSoreNow(s) },
       '치킨이 오기 전에 시험지부터 붙였다. 늦게 들어온 {짝}이/가 손도 안 씻고 그것부터 보러 갔다.',
     ],
     chickenDown: [
@@ -881,7 +881,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   // want 는 넘어야 할 값이고, avg 는 다섯 과목 등급을 더한 수로 적어 둔다.
   const aimAt = (s, turn = s.turn) => (s.examGoal?.turn === turn ? s.examGoal : null)
   const avgText = (sum) => (sum / 5).toFixed(1) + '등급'
-  const aimName = (g) => (g.type === 'avg' ? '평균 ' + avgText(g.want) : five[g.sub] + ' ' + g.want + (g.type === 'score' ? '점' : '등급'))
+  const aimName = (g) => (g.type === 'avg' ? '다섯 과목 평균 ' + avgText(g.want) : five[g.sub] + ' ' + g.want + (g.type === 'score' ? '점' : '등급'))
   // 그날의 운만 다른 아이 스물넷을 앉혀 본다. 과목마다 점수와 등급을 돌려준다.
   function tries(s, mock) {
     return Array.from({ length: 24 }, (_, i) => {
@@ -1098,7 +1098,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       type: goal.type,
       목표: aimName(goal),
       // 목표보다 더 잘 본 날이 많다. 받은 점수를 말하는 글은 건 목표가 아니라 이것을 쓴다.
-      받은: goal.type === 'avg' ? '평균 ' + avgText(res.total) : five[goal.sub] + ' ' + (goal.type === 'score' ? row.score + '점' : row.band + '등급'),
+      받은: goal.type === 'avg' ? '다섯 과목 평균 ' + avgText(res.total) : five[goal.sub] + ' ' + (goal.type === 'score' ? row.score + '점' : row.band + '등급'),
       과목: five[res.sub],
       점: row.score,
       등급: row.band == null || goal.type === 'score' ? row.score + '점' : row.band + '등급',
@@ -2071,7 +2071,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   const verdict = (r) =>
     r.won
       ? r.total && r.total < r.want
-        ? `<b>평균 ${avgText(r.total)}</b><span>${r.hard ? '높게 건 ' : ''}목표 ${avgText(r.want)}을 넘었다</span>`
+        ? `<b>다섯 과목 평균 ${avgText(r.total)}</b><span>${r.hard ? '높게 건 ' : ''}목표 ${avgText(r.want)}을 넘었다</span>`
         : `<b>${aimName(r)}</b><span>${r.hard ? '높게 건 목표를 넘었다' : '이번 목표를 넘었다'}</span>`
       : r.near
         ? `<b>${five[r.at]} ${r.short}점 모자람</b><span>${aimName(r)}을 아깝게 놓쳤다</span>`

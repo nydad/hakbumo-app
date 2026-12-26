@@ -46,7 +46,8 @@ const linesKid2 = (() => {
       { act: 'rest', st: [1], place: 'room', face: 'proud', run: 'cheer', emote: '♪', t: '조립하는 의자가 왔는데 {아이}이/가 설명서도 안 보고 10분 만에 맞췄다. 앉아 보라고 해서 앉았더니 등받이가 앞에 있다.' },
       { act: 'weekend', st: [1], place: 'store', who: 'me', face: 'home', run: 'walk', emote: '♪', fx: '신뢰+1', t: '운동화를 사러 가서 {아이}이/가 첫 가게에서 5분 만에 골랐다. 하루 종일 걸릴 줄 알았는데 시간이 남아서 둘이 국수를 먹고 걸어왔다.' },
       { act: 'partner', st: [1, 2], months: [9, 10], place: 'living', who: 'partner', face: 'cheer', run: 'talk', emote: '♥', t: '{짝} 생일 선물을 {아이}이/가 보자마자 골랐단다. 샛노란 장화다. {짝}은/는 맑은 날에도 그걸 신고 쓰레기를 버리러 간다.' },
-      { act: 'school', st: [2], place: 'dorm', who: 'friend', face: 'sleepy', run: 'talk', emote: '땀', t: '수련회 방을 정하는데 {아이}이/가 맨 위에 있는 방에 그냥 이름을 썼단다. 코 고는 애 셋이 있는 방이었다. 한숨도 못 자고 왔다.' },
+      // 고3은 수련회를 안 간다.
+      { act: 'school', st: [2], months: [4, 5, 6, 9, 10], if: (s) => year(s) < 9, place: 'dorm', who: 'friend', face: 'sleepy', run: 'talk', emote: '땀', t: '수련회 방을 정하는데 {아이}이/가 맨 위에 있는 방에 그냥 이름을 썼단다. 코 고는 애 셋이 있는 방이었다. 한숨도 못 자고 왔다.' },
       { act: 'morning', st: [2], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♪', light: 'day', t: '뭘 입고 출근할지 못 정하고 옷 두 벌을 들고 서 있었다. {아이}이/가 지나가면서 “왼쪽” 한다. 그걸 입고 갔더니 잘 어울린다는 말을 두 번 들었다.' },
     ]),
     // ── 넘어져도 금방 일어나는 아이

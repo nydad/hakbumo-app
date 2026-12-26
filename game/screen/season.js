@@ -2021,9 +2021,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     신뢰: ['{아이}과/와 나', 'heart'],
     부부: ['우리 부부', 'heart'],
     체력: ['내 체력', 'rest'],
+    예민: ['내 짜증', 'alert'],
+    배우자: ['{짝} 체력', 'rest'],
   }
   const riskOf = (key) =>
-    ({ 피로: [ill, 100], 스트레스: [tense, 100], 친구: [0, 32], 체력: [0, falls] })[key] || [0, slides[slideByKey[key]].edge]
+    ({ 피로: [ill, 100], 스트레스: [tense, 100], 친구: [0, 32], 체력: [0, falls], 예민: [60, 100], 배우자: [0, falls] })[key] || [0, slides[slideByKey[key]].edge]
   const sizeOf = (n) => Math.round(Math.abs(n)).toLocaleString('ko-KR')
   // 하나쯤 움직인 것은 좋아졌다고도 나빠졌다고도 하지 않는다.
   const goodOf = (key, d) => (Math.abs(d) < 2 ? '' : d > 0 === badWhenHigh.includes(key) ? 'bad' : 'good')
@@ -2040,7 +2042,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     node.dataset.good = goodOf(key, d)
     node.dataset.down = d < 0 ? '1' : ''
   }
-  // 피곤함과 스트레스는 늘 맨 위에 있고, 나머지는 가장 많이 움직인 셋만 보인다.
+  // 피곤함과 스트레스는 늘 맨 위에 있고, 나머지는 가장 많이 움직인 셋만 보인다. 좋아진 것이 하나라도 있으면 그 셋에 꼭 넣는다.
   const movedBy = (key) => Math.round(s[key]) - Math.round(s.since[key])
   const agoShort = () => {
     const gap = s.turn - (s.since?.turn ?? s.turn - 3)
@@ -2062,11 +2064,14 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       `${gaugeFrame(key)}</li>`
     )
   }
-  const topThree = () =>
-    ['열정', '친구', '신뢰', '부부', '체력']
-      .filter((key) => Number.isFinite(s.since[key]))
-      .sort((a, b) => Math.abs(movedBy(b)) - Math.abs(movedBy(a)))
-      .slice(0, 3)
+  const topThree = () => {
+    const list = ['열정', '친구', '신뢰', '부부', '체력', '예민', '배우자']
+        .filter((key) => Number.isFinite(s.since[key]))
+        .sort((a, b) => Math.abs(movedBy(b)) - Math.abs(movedBy(a))),
+      top = list.slice(0, 3),
+      good = list.find((key) => goodOf(key, movedBy(key)) === 'good')
+    return good && !top.includes(good) ? [...top.slice(0, 2), good] : top
+  }
   // 그래프의 점들. 방향을 정한 날부터 지금까지다. 처음과 끝은 위 막대와 같은 숫자여야 한다.
   function tracePoints() {
     const all = s.trace || [],
@@ -2629,7 +2634,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (hushed()) return hushSaid(h.heard)
     return tell(s, talkRow(z, h.heard ? 'yes' : 'no', (r) => r.dir === v.dir)?.t || (h.heard ? '“진짜? 약속했다.”' : '“알았어. 그렇게 해 볼게.”'))
   }
-  // 지난 세 달을 한 줄로. 제일 크게 바뀐 것 둘이다.
+  // 지난 세 달을 한 줄로. 나빠진 것과 좋아진 것을 한 문장에 적고, 새 힘이 자랐거나 한쪽만 바뀐 때에는 제일 크게 바뀐 것 둘을 적는다.
   function pastStrip() {
     const cell = (r) => {
       if (r.gift) return `<b>${r.gift.name} ${r.now}단계</b>`
@@ -2637,7 +2642,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
         good = r.good ? (d > 0 ? 'good' : d < 0 ? 'bad' : '') : goodOf(r.key, d)
       return `<span>${r.name.replace(say('{이름} '), '')} <b>${r.cash ? wonText(r.now) + '만 원' : r.now}</b>${d ? ` <em data-good="${good}">${d > 0 ? '▲' : '▼'}${sizeOf(d)}</em>` : ''}</span>`
     }
-    return knob('sf-past', 'more', '', `<small>${pastTitle()}</small><span class="sf-two">${bigMoves().map(cell).join('')}</span><i>자세히 ▶</i>`)
+    const moves = bigMoves(),
+      said = passed() || moves[0]?.gift ? [] : tally.season(s)
+    return knob('sf-past', 'more', '', `<small>${pastTitle()}</small><span class="sf-two${said.length > 1 ? ' sf-said' : ''}">${said.length > 1 ? said.map((p) => `<em data-good="${p.good ? 'good' : 'bad'}">${p.text}</em>`).join(' ') : moves.map(cell).join('')}</span><i>자세히 ▶</i>`)
   }
   // 힘든 일에 도움이 되는 방향이 고민의 보기에는 하나도 없을 때 시간표에서 바로 고를 카드 ['dir' | 'role', 이름].
   // 붉은 줄이 권하는 카드가 화면에 없으면 어디서 고르는지 알 수 없다.
@@ -2951,6 +2958,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       ${list.length ? `<p class="sm-next" data-drop="2"><b>앞으로</b>${list.map((n) => `<span><i>${n.when}</i> ${n.name}</span>`).join('')}</p>` : ''}`
   }
   // 따로 살거나 기숙 학원에 보낸 집에서는 셋이 한 그림에 있지 않다.
+  const pastSum = (parts) => (parts.length ? `<p class="sum-say">${parts.map((p) => `<span class="${p.good ? 'good' : 'bad'}">${p.text}</span>`).join(' ')}</p>` : '')
   const pastScene = () => ({ place: v.place, who: away() || boarding() ? 'child' : 'family', face: familyFace(v.o.report) })
   function pastPage() {
     const r = v.o.report,
@@ -2962,7 +2970,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     return {
       scene: pastScene(),
       over: `${v.wantSaid ? `<div class="sn-bubble sm-said" data-who="child"><small>${say('{아이}')}</small><p>“${v.wantSaid}”</p></div>` : ''}`,
-      body: `<div class="sm-box"><h1 class="sm-key">${pastTitle()}, 우리 집<i> ${agoShort()} → 지금</i></h1><ul class="sm-two">${bigMoves().map(bigTile).join('')}</ul>${moreKnob()}</div>
+      body: `<div class="sm-box"><h1 class="sm-key">${pastTitle()}, 우리 집<i> ${agoShort()} → 지금</i></h1>${passed() ? '' : pastSum(tally.season(s))}<ul class="sm-two">${bigMoves().map(bigTile).join('')}</ul>${moreKnob()}</div>
         <p class="sm-note" data-kind="${kind}">${label ? `<small>${label}</small>` : ''}<span>${text}</span></p>
         ${late ? `<p class="sm-note" data-kind="good" data-drop="2"><small>${late.label}</small><span>${backText(late)}</span></p>` : comingRow()}`,
       foot: `<div class="sn-acts" data-n="${repeats() ? 2 : 1}" data-lead="${repeats() && sameGood() ? 'same' : ''}">${sameKnob()}${knob('sn-main', 'next', '', `<span>이번 ${nowSeason()} 정하러 가기</span><small>${brisk() ? '바꾸고 싶은 카드만 바꿔요' : '먼저 방향, 그다음 내가 할 일'}</small>${onceCard() ? `<small class="sm-instead">${nowSeason()}에만 있는 카드 보기</small>` : ''}`)}</div>

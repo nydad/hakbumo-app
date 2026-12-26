@@ -306,7 +306,7 @@ const crux = (() => {
     if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < (s.turn < row.to ? 8 : 3) || weekTaken(s)) return false
     const { id } = row,
       page = storyOf(`hx-${id}-1`)
-    if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s))) return false
+    if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s)) || (book()[id].ready && !book()[id].ready(s))) return false
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
@@ -338,6 +338,8 @@ const crux = (() => {
   const side = (s, id) => (s.crux?.id === id ? s.crux.side : null) ?? +(roll(s, 'crux/side/' + id, 0) < 0.5)
   // 교복을 안 입은 월요일부터 끝 장면까지 학교에 안 나가는 때
   const away = (s) => s.crux?.id === 'quit' && s.crux.step > 3
+  // 단짝과 인사만 하는 사이로 끝난 고3(hx-pair-scar). 수시 발표가 난 뒤에 푸는 줄(looseends.js 의 pal)이 나올 때까지 단짝이 집에 놀러 오지 않는다.
+  const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
   // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
   const clashes = (s, id) => !!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)
   const fits5 = (s, id, i) => i === side(s, id)
@@ -387,8 +389,8 @@ const crux = (() => {
     }
     if (id === 'paper') {
       s.cruxMute = { until: s.turn + 3, cap: s.신뢰 }
-      // 이달에 벌써 잡혀 있던 대학 구경도 뺀다. 말을 안 하는 아이가 며칠 뒤에 먼저 가자고 하지 않는다.
-      s.queue = s.queue.filter((q) => q.id !== 'u-campus')
+      // 이달에 벌써 잡혀 있던 대학 구경이나 아이가 먼저 말을 거는 이야기도 뺀다. 말을 안 하는 아이가 며칠 뒤에 먼저 가자고 하지 않는다.
+      s.queue = s.queue.filter((q) => !['u-campus', 'u-count', 'u-short', 'v-sigh', 'd-mute'].includes(q.id))
     }
     // 절교한 단짝의 이름은 이 장면의 글을 다 읽은 다음 주에 바뀐다(tick).
     if (id === 'pair') s.cruxPart = true
@@ -516,5 +518,7 @@ const crux = (() => {
     }
     return ''
   }
-  return { start, week, hold, early, tick, line, heavy, away, slump, clashes, senior, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
+  // 고3에 위기가 오는 집인가. 고2에 진로 칸을 두고 싸운 집에는 단짝과 같은 원서(pair)가 안 오므로, 겨울 위기가 없으면 고3의 큰일(위의 셋)에 자리를 내준다.
+  const seated = (s) => senior(s) && (!s.cruxes?.paper || !!winter(s) || !!s.crux || !!s.cruxes.pair)
+  return { start, week, hold, early, tick, line, heavy, away, cold, slump, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()

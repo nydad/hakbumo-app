@@ -600,6 +600,11 @@ const cruxBook = {
   paper: {
     name: '진로 칸 싸움', tip: '{아이} 옆에 있어 주는 카드나 {아이}이/가 좋아하는 것을 하게 하는 카드를 고르면 조금 수월해져요.',
     dirs: ['like'],
+    // 아이가 책상 앞에 붙인 과가 내가 바라는 과와 같은 집은 싸울 까닭이 없다. 컴퓨터 쪽은 이름만 다르고 같은 말이다.
+    when: (s) => {
+      const own = s.goal ? colleges[s.goal.id]?.major : null
+      return !own || (cruxText.majors(s)[1].replace(/과$/, '') !== own.replace(/과$/, '') && !(['소프트웨어', 'AI융합'].includes(own) && cruxText.majors(s)[1] === '컴퓨터공학과'))
+    },
     lean: (s) => 1 + ((s.style?.밀기 || 0) + (s.style?.나서기 || 0) > (s.style?.기다리기 || 0) + (s.style?.묻기 || 0) ? 0.7 : 0) + (s.temper.order ? 0 : 0.3),
     lines: [
       { t: '저녁 뉴스에 취업이 잘되는 학과 순위가 나왔다. 내가 소리를 키우자 {아이}이/가 리모컨을 들어 껐다.', place: 'living', face: 'sulky' },
@@ -652,7 +657,10 @@ const cruxBook = {
   },
   pair: {
     name: '단짝과 같은 원서', tip: '{아이} 옆에 있어 주는 카드나 쉬엄쉬엄 가는 카드를 고르면 조금 수월해져요.',
-    when: (s) => !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null && !csatOnly(s),
+    // 고2에 진로 칸을 두고 싸운 아이는 가고 싶은 과가 책상 앞에 붙인 과와 다르다. 이 이야기는 그 과를 두고 둘이 다툰다.
+    when: (s) => !s.cruxes?.paper && !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null && !csatOnly(s) && !seniorYear.lost(s),
+    // 수시로 못 쓰는 과를 두고 둘이 싸우지 않는다. 추천이 있어야 하는 과면 5월에 추천을 받은 뒤에 시작한다.
+    ready: (s) => !canApply(s, s.goal.id, []),
     lean: (s) => 1 + (s.temper.social ? 0.7 : 0) + (s.temper.competitive ? 0.5 : 0),
     lines: [
       { t: '{아이} 휴대폰에 {친구} 이름이 떴다가 바로 꺼졌다. 잘못 누른 것 같다고 한다. {아이}은/는 화면을 10분 동안 봤다.', place: 'living', face: 'uneasy' },

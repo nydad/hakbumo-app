@@ -340,6 +340,9 @@ const lastYear = (() => {
     }
     // 지난 세 달 결과와 ‘지난겨울처럼’은 내가 겪은 계절이 있을 때만 나온다.
     z.since = null
+    // ‘3월보다 어떻게 됐나’도 받은 달부터 센다.
+    z.tally = null
+    tally.mark(z)
     z.unheard = 0
     z.heardRow = 0
     z.after = []

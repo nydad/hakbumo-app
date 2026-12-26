@@ -1143,7 +1143,9 @@ function winterOdds(delta, tide = null, c = null) {
 }
 // 학교장 추천은 내신 평균이 이 등급 안에 드는 아이에게 준다. 추천으로 뽑는 곳은 의예과(1.0등급), 경영학(1.1등급), 경제학(1.7등급) 셋이다.
 const recommendGrade = 2
-const canBeRecommended = (s) => gradeNow(s) <= recommendGrade + 0.001
+// 무단결석 20일이 남은 아이(hx-quit-lost)는 등급이 되어도 못 받는다.
+const missedSchool = (s) => s.cruxes?.quit?.end === 'lost'
+const canBeRecommended = (s) => gradeNow(s) <= recommendGrade + 0.001 && !missedSchool(s)
 // ── 화면에 적는 말 ──
 // 겨루는 자리(bar, cut)를 사람이 아는 숫자로 바꾼다. 수시는 내신 등급, 정시는 국어·수학·탐구 백분위다.
 // 작년 합격선에서는 c.grade, c.pct 와 꼭 같고, 거기서 멀어진 만큼만 옮긴다. 그래서 적힌 숫자와 붙고 떨어진 결과가 어긋나지 않는다.
@@ -1423,6 +1425,9 @@ function startRetake(s, mode) {
   // 졸업한 달에 쓰던 돈이 재수 첫 달 가계부에 섞이지 않게 한다.
   s.meter = null
   s.pledge = null
+  // 고등학교 때 끝난 큰일의 뒷줄은 학교 얘기라서 졸업하면 더 흐르지 않는다.
+  s.wake = null
+  s.cruxWake = null
   s.행운 = Math.min(22, s.행운)
   // 고3 겨울에 고른 일의 뒷이야기는 재수하는 동안 벌어진다. 나머지 약속은 졸업과 함께 끝난다.
   s.due = s.due.filter((d) => d.id?.startsWith('e-')).map((d) => ({ ...d, turn: Math.max(120, d.turn) }))
@@ -1438,7 +1443,10 @@ function startRetake(s, mode) {
         '기숙 학원 앞에 {아이} 짐을 내려 주고 왔다. 데려다줄 때는 괜찮았는데 집에 와서 방을 보니 눈물이 났다.',
       ][mode] +
         // 앞 회차에서도 재수를 한 집(heir.js 의 gap)은 이 3월을 안다.
-        (s.elder?.gap !== 9 ? '' : nextKid(s) ? ' 나도 재수할 때 3월이 제일 길었다. 그때 {내부모}은/는 아무 말씀도 안 하고 밥만 차려 주셨다.' : ' {첫째} 때도 겪은 3월인데 이번에도 해 줄 말이 생각나지 않았다.'),
+        (s.elder?.gap !== 9 ? '' : nextKid(s) ? ' 나도 재수할 때 3월이 제일 길었다. 그때 {내부모}은/는 아무 말씀도 안 하고 밥만 차려 주셨다.' : ' {첫째} 때도 겪은 3월인데 이번에도 해 줄 말이 생각나지 않았다.') +
+        // 붙어서 등록까지 한 대학을 두고 다시 하는 집
+        (s.lastPapers.registered == null ? '' : ' 오늘은 등록했다가 취소한 {붙은곳} 입학식 날이기도 하다. 다들 아는데 아무도 말을 안 꺼냈다.'),
+      { 붙은곳: colleges[s.lastPapers.registered]?.school },
     ),
     ['desk', 'studyCafe', 'academy', 'bootcamp'][mode],
     true,

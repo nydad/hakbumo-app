@@ -131,7 +131,7 @@
         t: '아침에 학교 가라는 말 대신 계란 몇 개 먹겠냐고 하면서 깨웠다. {아이}이/가 나와서 두 개를 먹고 도로 들어갔다. 먹기라도 하니 다행이다.' },
       { when: 'mid', if: inSchool, place: 'living', who: 'me', face: 'sleepy', run: 'sleep',
         t: '점심까지만 있다가 온 {아이}이/가 교복을 입은 채 소파에서 잠들었다. 저녁 여덟 시에 깨서 지금이 아침이냐고 물었다.' },
-      { when: 'mid', place: 'peek', who: 'child', face: 'quiet', run: 'phone',
+      { when: 'mid', if: hasSmart, place: 'peek', who: 'child', face: 'quiet', run: 'phone',
         t: '{아이}이/가 휴대폰으로 작년 반 단체 사진을 보고 있었다. 작년에는 깨우지 않아도 학교에 잘 다녔다. 그때 담임 선생님께 전화라도 드려 볼까 싶다.' },
       { when: 'mid', place: 'door', who: 'partner', face: 'quiet', run: 'walk',
         t: '{짝}이/가 출근하면서 {아이} 방에 대고 다녀온다고 했더니 안에서 “응” 소리가 났다. 그 한마디에 {짝}이/가 좋아하며 나갔다.' },

@@ -394,7 +394,8 @@ Object.assign(afterBook, {
       place: 'gate', who: 'child', face: 'uneasy', run: 'phone', light: 'dusk',
       slip: { t: '고등학교 첫날 내가 교문에 왔다는 방송이 나간 뒤로 {아이} 별명이 ‘교문’이 됐다. 모르는 선배까지 그렇게 부른단다. 집에 와서는 나한테 말도 안 한다.', place: 'cafeteria', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '신뢰-1' },
     },
-    { t: '‘오늘 탕수육 나옴.’ 입학 첫날 뒤로 {아이}이/가 처음 먼저 보낸 카톡이다. 옆자리 직원한테 보여 줬더니 자기 애는 답장도 안 한다며 부러워했다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone', fx: '신뢰+1' },
+    // 아침에 폰을 걷는 학교라 점심때는 카톡을 못 보낸다.
+    { t: '‘오늘 탕수육 나옴.’ 학교가 끝났는지 {아이}한테서 카톡이 왔다. 옆자리 직원한테 보여 줬더니 자기 애는 답장도 안 한다며 부러워했다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone', fx: '신뢰+1' },
     { t: '학부모 상담을 잡으려고 전화드렸더니 담임 선생님이 첫날 전화하신 분이냐며 웃으셨다. 옆에서 듣던 {아이}은/는 창피하다고 방에 들어가 버렸다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀' },
   ],
   'c-goal': [
@@ -467,7 +468,7 @@ Object.assign(afterBook, {
   'd-chuseok': [
     { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, 나도 아직 못 들었다고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
     { t: (s) => (s.family.mom ? '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는' : '{아이} 삼촌이 사촌이 보던 문제집을 한 상자 보냈다. 추석에 내가 부러워한 걸 기억한 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화할 때는') + ' 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
-    { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 중간고사 못 본 얘기를 먼저 꺼내길래 식혜나 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
+    { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 반에서 싸운 애들 얘기를 20분이나 하길래 식혜를 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
   ],
   'd-winter': [
     { t: '기숙 학원에서 준비물 목록이 왔다. 이불에 귀마개, 소리 안 나는 시계까지 한 상자다. 마트를 두 번 돌고 나니 정말 보내는구나 싶어 허전하다.', place: 'room', who: 'me', face: 'quiet', run: 'rest' },
@@ -482,7 +483,7 @@ Object.assign(afterBook, {
   'd-gosam': [
     { t: '일요일 저녁은 꼭 셋이 먹고 빠지면 벌금 만 원이다. {짝}이/가 벌금이 아깝다고 숨이 턱까지 차게 뛰어왔다. 덕분에 이번 주는 셋이 다 같이 먹었다.', place: 'door', who: 'family', face: 'giggle', run: 'walk', emote: '땀', light: 'dusk' },
     { t: '등산 모임을 그만둔 {짝}이/가 토요일 새벽마다 깨서 거실을 왔다 갔다 한다. {아이}이/가 잠 좀 자게 그냥 다녀오라고 한다. 나도 같은 생각이다.', place: 'hallway', who: 'partner', face: 'sleepy', run: 'walk', light: 'dusk' },
-    { t: '목요일 밤은 셋이 예능을 보기로 약속한 날인데 하필 성적표가 나왔다. 분위기는 안 좋았지만 성적 얘기는 안 하고 끝까지 같이 봤다.', place: 'living', who: 'family', face: 'uneasy', run: 'rest', emote: '...', light: 'night', fx: '스트레스-1' },
+    { t: '목요일 밤은 셋이 예능을 보기로 한 날인데 하필 성적표가 나왔다. 봉투는 식탁에 엎어 두고 끝날 때까지 셋 다 그 얘기를 안 꺼냈다.', place: 'living', who: 'family', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '스트레스-1' },
   ],
   'd-winter-call': [
     { t: '윈터스쿨 버스가 아침 일곱 시 이십 분에 온다. {아이}은/는 타자마자 눈을 감는다. 방학인데 더 못 자게 하는 것 같아 볼 때마다 짠하다.', place: 'street', who: 'child', face: 'sleepy', run: 'ride', light: 'dusk', fx: '스트레스+1' },

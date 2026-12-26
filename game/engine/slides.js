@@ -23,6 +23,12 @@
 const slideBoards = (s) => year(s) === 10 && s.repeatMode === 3
 const slideHome = (s) => !slideBoards(s) && !awayNow(s)
 const slideSchool = (s) => year(s) < 10 && !finished(s) && !isVacation(s) && !schoolOut(s)
+// 이달이나 지난달에 본 시험이 그 앞 시험보다 떨어졌나
+const marksFell = (s) => {
+  const [was, now] = (s.marksLog || []).slice(-2),
+    points = (r) => r.rows.reduce((n, q) => n + (q.score || 0), 0) / r.rows.length
+  return !!now?.rows?.length && !!was.rows?.length && s.turn - now.turn <= 1 && points(now) < points(was)
+}
 // 줄마다 붙는 형편: 고등학생인 집, 돈이 빠듯한 집, 아이가 큰일을 겪는 집
 const slideHigh = (s) => year(s) >= 7 && slideSchool(s)
 const slidePoor = (s) => s.현금 < 200
@@ -355,7 +361,7 @@ const slides = {
       { t: '{아이}이/가 한 시간째 책상 정리만 하고 있다. 연필을 색깔별로 꽂고 서랍까지 닦았다. 공부는 언제 하려나 싶다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest', emote: '...' },
       { t: '학교에서 뭘 배웠냐고 물었더니 {아이}이/가 급식 얘기만 한다. 수업 얘기는 정말 생각이 안 나는 얼굴이라 더 묻지도 못했다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'talk', emote: '땀', if: slideSchool },
       { t: '학원 갈 시간인데 {아이}이/가 양말 한 짝만 신고 앉아 있다. 재촉해서 보내기는 했는데 가서 제대로 듣고는 있는지 걱정이다.', place: 'door', who: 'me', face: 'sleepy', run: 'rest', emote: '...', if: (s) => has(s, 'academy') },
-      { t: '시험 점수가 떨어졌는데 {아이}이/가 속상해하지도 않는다. 차라리 울기라도 하면 달래 줄 텐데 그냥 그러려니 하는 얼굴이다.', place: 'paper', who: 'me', face: 'quiet', run: 'rest', emote: '...', if: (s) => slideSchool(s) && s.marksLog?.length > 1 },
+      { t: '시험 점수가 떨어졌는데 {아이}이/가 속상해하지도 않는다. 차라리 울기라도 하면 달래 줄 텐데 그냥 그러려니 하는 얼굴이다.', place: 'paper', who: 'me', face: 'quiet', run: 'rest', emote: '...', if: (s) => slideSchool(s) && examPhase(s) !== 0 && marksFell(s) },
       { t: '방학에 뭐 할 거냐고 물어도 {아이}이/가 대답을 안 한다. 종일 누워서 휴대폰만 보길래 산책이라도 가자고 끌고 나왔다.', place: 'living', who: 'me', face: 'sulky', run: 'rest', light: 'day', emote: '...', if: (s) => year(s) < 9 && isVacation(s) && slideHome(s) && hasSmart(s) },
       { t: '원서 쓸 날이 다가오는데 {아이}은/는 책상에 앉아서 멍하니 있을 때가 많다. 뭐라고 하면 더 처질까 봐 간식만 넣어 주고 나온다.', place: 'desk', who: 'me', face: 'quiet', run: 'rest', light: 'night', emote: '...', if: (s) => year(s) >= 9 && s.turn % 12 < 7 && s.turn % 12 > 2 },
       { t: '{아이}이/가 숙제를 미루다 미루다 열한 시에 시작했다. 옆에서 보는 내가 더 졸렸다. 이럴 거면 일찍 하고 놀지.', place: 'desk', who: 'me', face: 'sleepy', run: 'write', light: 'night', emote: 'zzz', if: slideSchool },

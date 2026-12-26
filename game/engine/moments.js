@@ -118,7 +118,7 @@ const moments = (() => {
   // 한 학년이 끝났을 때 돌아볼 것. 그해에 맞았던 일과 어긋난 일에서 둘까지.
   const yearOf = (s) => pick({ ...s, moments: (s.moments || []).filter((m) => year({ turn: m.t }) === year(s)) }).slice(0, 2)
   function others(s, item, i, view = openStory(s, item)) {
-    const e = storyOf(item.id)
+    const e = faceTale(s, storyOf(item.id))
     if (!e || e.crisis || e.big || e.tone === 'tears' || item.affair || affairIdOf(e.id) || affairHeavy(s) || on(s, 'separate') || s.hush > 0) return []
     // 친구의 앞날이 갈리는 이야기는 어느 쪽을 골라도 한 토막으로 말할 수 없다.
     if (typeof paths !== 'undefined' && paths.roads.has(e.id)) return []

@@ -31,7 +31,7 @@
     { mark: '좋아하는것', like: 0, st: [1], if: atSchool, place: 'classroom', who: 'teacher', face: 'proud', run: 'write', emote: '반짝',
       t: '학교에서 본 영화 감상문을 반 장만 쓰면 되는데 {아이}은/는 앞뒤로 꽉 채워 냈다. 선생님이 반 애들 앞에서 읽어 주셨다고 저녁 내내 그 얘기다.',
       say: '반 장만 쓰면 되는 영화 감상문을 {아이}은/는 앞뒤로 꽉 채워서 냈다.' },
-    { mark: '좋아하는것', like: 0, st: [1], place: 'roomDay', who: 'child', face: 'home', run: 'phone',
+    { mark: '좋아하는것', like: 0, st: [1], if: hasSmart, place: 'roomDay', who: 'child', face: 'home', run: 'phone',
       t: '{아이}은/는 책을 읽다가 마음에 드는 문장이 나오면 휴대폰으로 찍어 둔다. 친구들 사진보다 책을 찍은 사진이 더 많다.',
       say: '{아이} 휴대폰에는 친구들 사진보다 책에 나온 문장을 찍은 사진이 더 많다.' },
 

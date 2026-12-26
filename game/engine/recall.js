@@ -116,15 +116,17 @@ const recall = (() => {
       weighed.add(row)
       weighStory({ pick: [row] }, isLight(e) ? 0.78 : 1.1)
     }
-    const { over, if: _, ...p } = row,
+    const { over, if: _, ...p } = { ...row, ...(typeof e.worn?.again === 'object' ? e.worn.again : {}) },
       worded = (r) => ({ ...r, then: (z) => words(z, past, r.then) })
     return { ...worded(p), say: words(s, past, p.say), again: true, ...(p.risk && { risk: worded(p.risk) }) }
   }
+  // 다른 꼴로 온 이야기(base.js 의 faceStory)에는 그 꼴에 맞게 고쳐 적은 보기가 들어간다.
+  const againRow = (e) => (typeof againPicks !== 'undefined' && (!e.worn || e.worn.again) && againPicks[e.id]) || null
   // 따로 지내는 집에서는 짝이 집에 있는 보기를 넣지 않는다.
   const bothTold = (row) => /[{](짝|다른부모)[}]|셋이|셋 다/.test(row.say + row.then)
   // 짝이나 아이가 알아서 한 날은 하던 대로 한다. 새 보기는 내가 고를 때만 있다.
   function picks(s, e, by = '') {
-    const row = (!by || by === 'me') && typeof againPicks !== 'undefined' && againPicks[e.id],
+    const row = (!by || by === 'me') && againRow(e),
       past = row && pastRow(s, e.id)
     if (!past || (row.if && !row.if(s, past)) || (on(s, 'separate') && bothTold(row))) return e.pick
     // 보기는 늘 셋이라 화면이 안 넘친다. 지난번에 고른 것은 견줄 수 있게 남겨 둔다.
@@ -136,6 +138,8 @@ const recall = (() => {
   function past(s, e) {
     const row = pastRow(s, e.id)
     if (!row) return null
+    // 지난번에는 다른 꼴로 온 날이다. 그때 고른 말을 이번 보기에 붙이면 틀린 말이 된다.
+    if (e.faces) return { who: kin(s, row) === 'next' ? tell(s, '우리 {내부모}이/가') : since(s, row), how: kin(s, row) === 'next' ? '보고 자라서 아는 방법' : '겪어 봐서 아는 방법', say: '', got: '', slipped: false, i: 99 }
     const p = row.fresh ? againPicks?.[e.id] : e.pick[row.i],
       name = kin(s, row) === 'second' ? s.elder.name : '',
       // 그때 그 집의 이름을 모르는 사람은 이름 없이 부른다.

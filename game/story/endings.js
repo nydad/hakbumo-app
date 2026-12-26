@@ -338,6 +338,17 @@ const {
     const close = ([, text]) => /전화로 물었다|장 보냈다|냐고 물었더니 \{아이\}/.test(text)
     const atWork = () => {
       const scene = workAfterSchool(s, c, m, practice)
+      // 용돈 쓰는 법을 가르치는 아이. 어릴 때 이 집에서 돈 때문에 겪은 일이 있으면 그 얘기를 한다.
+      const coins = s.seen?.['a-game-pay'] != null
+        ? `${grades[year({ turn: s.seen['a-game-pay'] })]} 때 할머니 카드로 게임값을 28만 원이나 쓴 애가 그런 걸 가르친다니 좀 웃기다.`
+        : s.seen?.['a-envelope'] != null
+          ? '떡꼬치를 참고 모은 돈을 카드값에 보태라던 애라 잘 어울린다.'
+          : ''
+      if (coins && scene === workingLives.경제학[2]) {
+        // 다음 아이가 같은 일을 받지 않게 본디 글로도 적어 둔다.
+        homeLater.keep(scene[1])
+        return [scene[0], scene[1].replace(/어릴 때 용돈만 받으면 [^.]*\./, coins), scene[2]]
+      }
       // 이 전공은 글이 하나뿐이다. 멀어진 집은 차를 맡기지도 튼 손을 보지도 못한다.
       if (far && scene[0] === '동네 정비소')
         return [scene[0], '정비소에서 일한다. 소리만 듣고도 어디가 고장인지 거의 알아서 {아이}만 찾는 단골이 꽤 있다고 {친구}한테 들었다. 우리 차에서도 소리가 나는데 거기로 가도 되냐고 아직 못 물어봤다.', scene[2]]
@@ -2759,7 +2770,7 @@ const {
     const then = { 친구: friendAt(s, r.turn) }
     const e = Object.keys(s.seen || {})
       .filter((id) => s.seen[id] === r.turn)
-      .map((id) => storyOf(id))
+      .map((id) => faceTale(s, storyOf(id)))
       .find((e) => typeof e?.text === 'string' && tell(s, e.title, then) === r.title)
     // 따옴표로 시작하면 누가 한 말인지까지 읽어야 뜻이 통한다.
     const first = e && tell(s, e.text, then).match(/^(?:“[^”]*”[^.]*?|[^“”]*?)[다요]\.(?=\s|$)/)?.[0]
@@ -3553,7 +3564,9 @@ const {
         pairLine(s, metrics, tie) +
           // 아이 탐구 보고서에 이름이 올라간 사람
           (s.flags.labHonest && !afterYears.apart(tie) && metrics.bond >= 46
-            ? ' {아이}이/가 물 온도 재는 숙제를 할 때 우리가 모르고 찬물을 부어서 망칠 뻔한 적이 있는데, {짝}은/는 아직도 물을 끓일 때마다 그 얘기를 한다.'
+            ? s.flags.labMine
+              ? ' {아이}이/가 물 온도 재는 숙제를 할 때 내가 마실 물인 줄 알고 찬물을 부은 적이 있는데, {짝}은/는 아직도 물을 끓일 때마다 그 얘기를 한다.'
+              : ' {아이}이/가 물 온도 재는 숙제를 할 때 {짝}이/가 마실 물인 줄 알고 찬물을 부은 적이 있는데, 아직도 물을 끓일 때마다 그 얘기를 한다.'
             : ''),
       ),
       memories: memoriesOf(s, letter.photo),
@@ -3571,6 +3584,9 @@ const {
       cost: c ? offerCosts(s, c) : s.junior ? offerCosts(s, s.junior) : null,
       signature: day,
       trait: tell(s, trait),
+      // 여덟 해를 한 문장으로. 해마다 남긴 줄은 ‘해마다 한 줄’에서 펴 본다(tally.js)
+      sum: tally.life(s, { made: !!c, hired: on(s, 'hired'), again: !!s.repeatMode }),
+      yearLines: s.tally?.lines || [],
       echo: tell(s, habit),
       // 첫사랑이 어떻게 됐는지 한 줄(hearts.js)
       love: ((line) => (s.short && /초[56]|중[123]|고[12]/.test(line) ? '' : line))(typeof hearts !== 'undefined' ? hearts.ending(s, hearsay) || '' : ''),
@@ -4429,7 +4445,7 @@ const {
       '우리 집은 요즘',
       { side: idPhotos(r, z) },
     )
-    play(cold(r.tie, r.metrics) ? 'ending' : 'warm')
+    play(cold(r.tie, r.metrics) ? 'sad' : 'warm')
     ring('page')
   }
   // 몇 년 뒤 우리 집 그림의 달. 결말 글이 설날이면 겨울이고, 나머지는 봄이다.
@@ -4449,6 +4465,14 @@ const {
     return btn(
       icon('album', 18) + ' 그때 우리 집의 선택 <small>' + when.join(' · ') + '</small> <span aria-hidden="true">›</span>',
       () => modal('그때 우리 집의 선택', choiceDays(r) + (r.choiceNote ? '' : whyLine(r))), 'finDaysLink',
+    )
+  }
+  // 학년이 끝날 때마다 남긴 한 줄을 이어서 본다.
+  function yearsLink(r) {
+    if ((r.yearLines?.length || 0) < 2) return ''
+    return btn(
+      icon('calendar', 18) + ' 해마다 한 줄 <span aria-hidden="true">›</span>',
+      () => modal('해마다 한 줄', '<ol class="finDays">' + r.yearLines.map((v) => `<li><small>${grades[v.y] || '재수'}</small><b>${moments.plain(v.text)}</b></li>`).join('') + '</ol>'), 'finDaysLink',
     )
   }
   // 졸업하고 10년 뒤의 글. 옛 기록에는 없다.
@@ -4487,7 +4511,7 @@ const {
       r.call[1],
       '몇 년 뒤',
       // 휴대폰에서는 누르는 횟수가 늘지 않게 부부 얘기와 문틀은 앨범에서 본다.
-      header('몇 년 뒤　/　우리 집', home[0]) + whyLine(r) + `<p>${r.scene}</p>` + choicesLink(r) +
+      header('몇 년 뒤　/　우리 집', home[0]) + (r.sum ? `<p class="finSum">${moments.plain(r.sum)}</p>` : '') + whyLine(r) + `<p>${r.scene}</p>` + choicesLink(r) + yearsLink(r) +
         [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') + (r.before || (r.ten && innerWidth <= 810) ? '' : `<p>${r.duo}</p>`) +
         // 10년 뒤는 새 화면에서 연다. 앞 글에 붙이면 문단 가운데서 잘려 넘어간다.
         (r.ten ? cut : '') + tenYears(r.ten),

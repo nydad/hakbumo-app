@@ -58,6 +58,17 @@ const storiesQ2 = (() => {
         (reason || (fall ? '9월에 원서를 정하면서 뺀 곳이다.' : '여름 내내 둘이 고민한 곳인데 끝내 원서는 내지 않았다.')) + next
     }
     const no = { gone: '학교 추천을 {친구}이/가 받아서 못 넣었다.', rec: '학교 추천을 못 받아서 못 넣었다.' }[why]
+    // 고2 때 진로 칸을 두고 싸우면서 가고 싶은 과가 바뀐 집(hx-paper-). 과가 아니라 대학 얘기만 한다. 같은 대학의 다른 과를 쓴 집은 빼고.
+    const major = s.cruxes?.paper && typeof cruxText !== 'undefined' ? s.cruxes.paper.major || cruxText.majors(s)[0] : '',
+      { school } = dream(s),
+      wrote = [...(s.picks || []), ...(s.regular || [])].some((id) => college(id).school === school)
+    if (major && !wrote && !major.startsWith(dream(s).major))
+      return (
+        intro +
+        `“나 ${school}에는 원서 ${no ? '못' : '안'} 넣었잖아.” 고1 때 책상 앞에 이름을 적어 붙인 대학이다. 고2 때 가고 싶은 과가 ${major}로 바뀌고도 그 종이는 안 뗐다.` +
+        (no ? ' ' + no : '') +
+        next
+      )
     return intro + `“나 ${title}에는 원서 ${no ? '못' : '안'} 넣었잖아.” 고1 때 책상 앞에 이름을 적어 붙인 과다.` + (no ? ' ' + no : '') + next
   }
   return [

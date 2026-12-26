@@ -27,8 +27,8 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
     if (s.registered != null) return `갈 곳은 <b>${colleges[s.registered].title}</b>`
     if (look.cells.some((c) => c.mail)) return '원서를 낸 칸에 봉투가 붙어 있어요'
     if (s.offers?.length) return '붙은 곳 가운데 갈 곳을 고르는 중이에요'
-    // 정시 발표까지 다 끝났는데 갈 곳이 없으면 있는 그대로 적는다.
-    if (s.turn >= 119 && !s.queue?.some((q) => q.kind === 'decisions')) return '갈 곳은 아직 정하지 않았어요'
+    // 정시 발표까지 다 끝났는데 갈 곳이 없으면 있는 그대로 적는다. 재수하는 동안에는 지금 성적으로 갈 만한 데를 적는다.
+    if ((s.turn === 119 || s.turn >= 131) && !s.queue?.some((q) => q.kind === 'decisions')) return '갈 곳은 아직 정하지 않았어요'
     if (finished(s)) return '이제 기다리는 일만 남았어요'
     if (!look.clear) return infoWord(s, full)
     // 초등과 중학생 집의 자리는 고3까지 자랐을 때를 셈한 것이다. 지금 등수로 거기에 간다는 말로 읽히면 안 된다.

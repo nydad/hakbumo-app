@@ -470,6 +470,8 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (view === 'flow') return { wait: true }
     const next = all('#under .fl-next')[0]
     if (next) return flow.jobs.length && !next.matches('.still') ? { wait: true } : { el: next, quiet: true }
+    // 많이 지친 사람을 알리는 화면은 ‘내가 고르기’에서만 뜨고, 사람이 고를 때까지 기다린다.
+    if ($('book').classList.contains('care')) return { wait: true, ask: true, say: '많이 지친 사람이 있어요. 직접 골라 주세요' }
     // 끼어들려고 연 화면은 부모의 것이다. 오래 두면 그냥 닫는다.
     if (nudging()) return { el: nudging(), long: 40000, quiet: true, theirs: true }
     if (inTown()) return hands === 'town' ? { wait: true, theirs: true } : town()
@@ -599,11 +601,14 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
       .filter((v) => v.length > 1)
     const news = lines.filter((v) => !seen.has(v))
     news.forEach((v) => seen.add(v))
+    // 두 걸음으로 나뉜 화면에서는 읽는 걸음에 보기가 아직 안 보인다.
     const picks = view === 'story' ? all('#under .fl-pick') : [],
+      now = flow.step === 'read' ? [] : picks,
       // 이야기는 글과 보기의 말만 센다. 수치 칸은 읽는 게 아니라 훑는다.
       size = picks.length
-        ? words($('caption')).length +
-          sum(picks.map((n) => sum([n.querySelector('b'), ...n.querySelectorAll('.fl-tag')].map((v) => words(v).length)) + 12))
+        ? // 두 걸음으로 나뉜 화면에서는 고르는 걸음에 앞 장의 끝 문장이 다시 나온다.
+          (flow.step === 'pick' ? 0 : words($('caption')).length) +
+          sum(now.map((n) => sum([n.querySelector('b'), ...n.querySelectorAll('.fl-tag')].map((v) => words(v).length)) + 12))
         : sum(news.map((v) => v.length))
     // 계절 카드는 세 달마다 같은 얼굴이 온다. 처음 보는 글처럼 오래 읽지 않는다.
     const time = p.skim
@@ -611,10 +616,10 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
       : p.quick
         ? limit(300 + size * 90, 700, 9000)
         : picks.length
-          ? limit(700 + size * 125, 5000, 60000)
+          ? limit(700 + size * 95, 4500, 45000)
           : p.page
-            ? limit(2000 + size * 125, 4500, 60000)
-            : limit(600 + size * 115, 1800, p.brief ? 16000 : 30000)
+            ? limit(1500 + size * 100, 4500, 45000)
+            : limit(600 + size * 95, 1800, p.brief ? 13000 : 26000)
     return time * reading()
   }
   // 아무리 빨라도 무엇을 골랐는지는 눈에 들어와야 한다. 까닭이 길면 그만큼 더 짚고 있는다.
@@ -902,7 +907,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (doing.n < rows.length) {
       rows[doing.n++].classList.add('in')
       sfx('type')
-      doing.left = ((doing.n === rows.length ? 900 : 500) + words(rows[doing.n - 1]).length * 125) * reading()
+      doing.left = ((doing.n === rows.length ? 900 : 500) + words(rows[doing.n - 1]).length * 100) * reading()
       return
     }
     const { item } = doing
@@ -1151,8 +1156,8 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     fitStage()
     dispatchEvent(new Event('resize'))
   }
-  // 졸업까지 걸리는 시간. 초5 3월부터 졸업하는 날까지 세 집을 자동으로 돌려 재어 보니 보통은 72~80분, 아주 빠르게는 15분이었다.
-  const lasts = { normal: '1시간 15분', fast: '15분', big: '20분' }
+  // 졸업까지 걸리는 시간. 초5 3월부터 졸업하는 날까지 학년마다 몇 분씩 사람 속도로 틀어 재어 보니 보통은 4시간 20분, 아주 빠르게는 2시간 10분쯤이었다. 글을 읽을 틈을 주어서 전보다 길다.
+  const lasts = { normal: '4시간', fast: '2시간', big: '1시간 반' }
   function autoSheet(mode = auto.mode, way = auto.way) {
     // 휴대폰에서는 고를 것부터 한 화면에 놓고, 긴 설명은 눌러서 편다.
     const small = innerWidth <= 810
@@ -1178,7 +1183,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     const quick = {
         mine: '세 달에 한두 번쯤 멈춰요.',
         big: `빠르기가 ‘보통’이면 졸업까지 약 ${lasts.big} 걸려요.`,
-        once: '빠르기가 ‘보통’이면 몇 분이면 끝나요.',
+        once: '빠르기가 ‘보통’이면 10분쯤 걸려요.',
         all: `빠르기가 ‘보통’이면 약 ${lasts.normal} 걸려요.`,
       }[mode],
       fold = (name, body) => `<details class="au-more"><summary>${name}</summary>${body}</details>`,

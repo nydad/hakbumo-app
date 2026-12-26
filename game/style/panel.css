@@ -1632,12 +1632,12 @@ button.fp-next:hover:enabled {
    글자가 나타날 때마다 줄의 키가 바뀌면 그림이 출렁이므로, 얼굴 밑의 한 줄은 늘 비워 두고 그 자리에 겹쳐 적는다. */
 @media (max-width: 810px) {
   .fp-strip .fp-by,
-  .fp:not([data-open="true"]) .fp-line.on:not([data-lv="bad"], .fp-lit) {
+  .fp:not([data-open="true"]) .fp-line.on:not([data-lv="bad"], [data-near], .fp-lit) {
     display: none !important;
   }
 }
 @media (max-width: 480px) and (max-height: 640px) {
-  .fp:not([data-open="true"]) .fp-line.on:not([data-lv="bad"]) {
+  .fp:not([data-open="true"]) .fp-line.on:not([data-lv="bad"], [data-near]) {
     display: none !important;
   }
 }

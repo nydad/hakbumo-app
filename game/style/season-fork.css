@@ -40,6 +40,12 @@
 .sf-two > * {
   white-space: nowrap;
 }
+#book .sf-said {
+  display: block;
+}
+.sf-said > * {
+  white-space: normal;
+}
 .sf-past em {
   font-style: normal;
 }

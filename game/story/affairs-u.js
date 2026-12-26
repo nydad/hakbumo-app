@@ -68,10 +68,11 @@
     // 원서를 어떻게 쓸지 셋이 말하는 이야기는 말을 안 하는 동안에는 안 온다.
     clash: ['d-susi', 'd-consult', 'u-nosusi-late'],
     wake: {
-      good: [{ t: '원서 얘기만 나오면 일어나던 {아이}이/가 요즘은 밥상에서 먼저 묻는다. 면접 볼 때 무슨 신발을 신냐는 것까지 물었다.', place: 'dinner', who: 'child', face: 'home', run: 'talk' }],
+      // 수능이 지나거나 재수를 시작한 뒤에는 수시 원서 얘기를 하지 않는다.
+      good: [{ t: '원서 얘기만 나오면 일어나던 {아이}이/가 요즘은 밥상에서 먼저 묻는다. 면접 볼 때 무슨 신발을 신냐는 것까지 물었다.', if: (s) => s.turn < 117, place: 'dinner', who: 'child', face: 'home', run: 'talk' }],
       bad: [
-        { t: '밥상에서 대학 얘기는 이제 아무도 안 꺼낸다. {아이}은/는 밥을 다 먹고 일어난다. 할 말이 없으니 숟가락 소리만 난다.', place: 'dinner', who: 'family', face: 'quiet', run: 'talk' },
-        { t: '{아이}이/가 담임 선생님과 통화하는 소리를 문밖에서 들었다. 나한테는 안 한 원서 얘기를 거기서는 길게 하고 있다.', place: 'shutDoor', who: 'meOnly', face: 'uneasy', run: 'rest' },
+        { t: '밥상에서 대학 얘기는 이제 아무도 안 꺼낸다. {아이}은/는 밥을 다 먹고 일어난다. 할 말이 없으니 숟가락 소리만 난다.', if: (s) => s.turn < 117, place: 'dinner', who: 'family', face: 'quiet', run: 'talk' },
+        { t: '{아이}이/가 담임 선생님과 통화하는 소리를 문밖에서 들었다. 나한테는 안 한 원서 얘기를 거기서는 길게 하고 있다.', if: (s) => s.turn < 117, place: 'shutDoor', who: 'meOnly', face: 'uneasy', run: 'rest' },
       ],
     },
   }

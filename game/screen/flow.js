@@ -62,10 +62,13 @@ const seasonTune = (z) => {
 // 이야기 한 장의 곡. 고르기 전에 보이는 얼굴과 말투만 본다. 웃는 장면에는 무거운 곡을 안 튼다.
 const storyTune = (z, v) => {
   const light = v.warm || v.tone === 'smile' || /^(giggle|cheer|proud)$/.test(v.face),
-    low = /^(uneasy|quiet|startled|sulky|tears)$/.test(v.face)
-  if (v.tone === 'tears') return 'sad'
-  if (!light && (v.crisis || (!z.affair && affairByOpen(v.id)))) return 'tense'
-  if (!light && (v.tone === 'upset' || (low && (v.big || v.alarm === 'alert')))) return 'night'
+    low = /^(uneasy|quiet|startled|sulky|tears)$/.test(v.face),
+    loud = /^(alert|phone)$/.test(v.alarm)
+  // 웃으며 우는 날(졸업식, 첫 잔)에는 슬픈 곡을 안 튼다.
+  if (v.tone === 'tears') return low ? 'sad' : 'warm'
+  // 초침은 놀라거나 싸우거나 급한 연락이 온 날에만 돈다. 조용히 가라앉는 일에는 걱정하는 밤의 곡이다.
+  if (!light && (v.crisis || (!z.affair && affairByOpen(v.id)))) return loud || v.tone === 'upset' || v.face === 'startled' ? 'tense' : 'night'
+  if (!light && (v.tone === 'upset' ? low || loud : low && (v.big || v.alarm === 'alert'))) return 'night'
   return seasonTune(z)
 }
 
@@ -175,11 +178,11 @@ const datePace = () => [1.8, 1, 0.5, 0.25][flow.speed]
 const pace = () => (tapOn() ? 1 : [2.3, 1, 0.45, 0.2][flow.speed]) * autoHurry(0.36)
 // 저절로 넘길 때 글을 읽을 시간. ‘보통’은 소리 내지 않고 편히 읽는 빠르기(한 글자에 0.13초쯤)에 맞춘다. 글이 없는 주의 빠르기는 pace 를 따른다.
 // ‘아주 빠르게’에서도 보통 사람이 눈으로 읽는 빠르기(한 글자에 0.07초)보다 줄이지 않는다. 빨라지는 것은 별일 없는 날짜뿐이다.
-const dwell = () => (tapOn() ? 1 : [2.6, 1.65, 1.2, 0.9][flow.speed])
+const dwell = () => (tapOn() ? 1 : [2.1, 1.3, 0.95, 0.65][flow.speed])
 // 멈춰 서서 읽는 자리. 한 글자에 0.13초를 이만큼 곱한다.
 // 손으로 넘길 때도 다음 줄, 알림, 떴다 사라지는 표시는 저절로 나온다. 그 틈도 고른 빠르기를 따르고, 가장 빨라도 눈으로 읽을 만큼은 둔다.
 const linger = (text) => (900 + String(text).length * 75) * [1.7, 1.15, 0.95, 0.8][flow.speed]
-const reading = () => (tapOn() ? 1 : [1.9, 1, 0.75, 0.55][flow.speed])
+const reading = () => (tapOn() ? 1 : [1.8, 1, 0.74, 0.52][flow.speed])
 // 자동 플레이는 큰일과 이야기를 따라간다. 늘 있는 저녁 얘기는 그 사이가 빌 때만 나온다.
 // 초등학교와 중학교는 더 빨리 지나가서, 고른 일의 뒷이야기와 식구들이 알아서 한 작은 일도 조용한 때에만 보여 준다(작은 일은 수첩에 다 적힌다).
 // 이어지는 큰일의 한 줄도 매주 나오지는 않는다. 큰일의 이야기는 다 보여 준다.
@@ -951,7 +954,7 @@ function takePile() {
     list = (s.pile || []).filter((l) => weekNo(s) - l.at < 10 && (!air || l.air === air))
   s.pile = null
   // ‘이번 달은 아직’ 같은 덧말은 달이 바뀌면 맞지 않는다.
-  for (const l of list) if (Math.floor(l.at / 4) !== s.turn) delete l.note
+  for (const l of list) if (Math.floor(l.at / 4) !== s.turn && !l.healed) delete l.note
   return list
 }
 // 별일 없는 주는 한꺼번에 지난다. 작은 줄은 초등과 중학교에서 세 줄, 고등학교에서 두 줄까지 한 장에 모은다.
@@ -962,11 +965,11 @@ function runWeeks() {
       air = airOf(),
       beat = weekTick(s)
     beat.lines.forEach((l) => Object.assign(l, { label: beat.label, week: beat.label.split(' ').slice(-2).join(' '), at, air }))
-    // 초등과 중학교에서는 잘되고 있다는 덧말이나 부탁이 얼마나 찼는지 때문에 따로 한 장을 쓰지 않는다. 나쁜 소식은 그대로 혼자 놓인다.
+    // 초등과 중학교에서는 잘되고 있다는 덧말이나 부탁이 얼마나 찼는지 때문에 따로 한 장을 쓰지 않고 그 줄 밑에 붙인다. 나쁜 소식은 그대로 혼자 놓인다.
     if (tapOn() && early(s))
       for (const l of beat.lines)
         if (l.why && !l.slide && !bigLine(l) && (l.act === 'ask' || l.whyTone === 'good')) {
-          if (l.act === 'ask') l.note = l.why
+          l.note ||= l.why
           delete l.why
           delete l.whyTone
         }
@@ -980,7 +983,7 @@ function runWeeks() {
     room = young ? 215 : 190,
     held = takePile(),
     beat = tick(),
-    size = () => sum(beat.lines.map((l) => l.text.length))
+    size = () => sum(beat.lines.map((l) => l.text.length + (l.note?.length || 0)))
   beat.lines.unshift(...held)
   // 모은 지 두 달이 다 됐으면 두 줄이어도 보인다.
   const old = () => beat.lines.length > 1 && weekNo(s) - beat.lines[0].at > 7
@@ -1183,6 +1186,7 @@ function endWeek(beat) {
   const next = () => {
     const item = current(s)
     if (item) return arrive(item)
+    if ((tapOn() || auto.mode === 'mine') && careSheet()) return
     if (typeof panelRefresh === 'function') panelRefresh()
     if (beat.month || beat.closed) {
       flowButtons()
@@ -1231,7 +1235,7 @@ const alarmWords = {
   alert: ['alert', 'alert', () => '급한 연락이다'],
 }
 function arrive(item) {
-  const e = item.kind === 'story' ? storyOf(item.id) : null
+  const e = item.kind === 'story' ? faceTale(s, storyOf(item.id)) : null
   const [pic, noise, words] = alarmWords[e?.alarm || (e ? 'talk' : 'calendar')] || alarmWords.talk
   const who = e && castOf(s, e)
   const text =
@@ -1961,7 +1965,7 @@ function storyView(item) {
   const hardOne = hardPick(v),
     alike = v.picks.every((p) => p.like === v.picks[0].like)
   if (alike) for (const p of v.picks) p.like = 0
-  const from = storyOf(v.id),
+  const from = faceTale(s, storyOf(v.id)),
     raws = picksOf(s, from)
   // 아직 겪어 보지 않아서 아이가 좋아할지 모르는 보기
   for (const p of v.picks) {
@@ -1979,7 +1983,7 @@ function storyView(item) {
   $('book').dataset.mood = hard ? 'crisis' : v.big ? 'big' : ''
   // 전화나 문자면 보낸 사람의 얼굴이 함께 뜬다.
   const caller = v.form === 'call' ? v.lines?.map((l) => l[0]).find((name) => name !== '나') : ''
-  const photo = schoolDetail(yarnPhoto(item.shown ? sober(v) : v), schoolDetails[v.id])
+  const photo = schoolDetail(yarnPhoto(item.shown ? sober(v) : v), homeFace(s, storyOf(v.id)) ? 0 : schoolDetails[v.id])
   setScene(s, { ...photo, big: v.big || hard, caller, text: [v.text, ...v.lines].join(' ') })
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   $('week').innerHTML = ''
@@ -2036,7 +2040,7 @@ function storyView(item) {
 // 큰 선택 앞에 떠오르는 수첩의 한 줄. 이 보기들에서 갈리는 버릇 가운데 벌써 아는 것이다. 어느 보기 얘기인지는 말하지 않는다.
 function noteLine(v) {
   const row = (text) => `<p class="fl-recall">${icon('bookmark', 18)} <span><b>수첩</b> ${text}</span></p>`,
-    raws = picksOf(s, storyOf(v.id)),
+    raws = picksOf(s, faceTale(s, storyOf(v.id))),
     // 이야기의 결과와 어긋나는 버릇은 떠올리지 않는다. 믿고 골랐다가 거꾸로 되면 속은 것이 된다.
     known = v.picks
       .map(({ i, mark }) => ({ mark, like: s.known[mark] || 0, raw: raws[i] }))
@@ -2080,7 +2084,7 @@ function pickStory(item, v, i) {
   // 승부수와 아이가 나서는 보기는 다음 집에 없을 수 있어서 적지 않는다.
   if (typeof recall !== 'undefined' && !moments.delegated() && !v.only && !r.dare && !r.gift) recall.keep(s, item.id, i, !!v.picks.find((p) => p.i === i)?.again, r)
   // 조금만 더 했으면 아이가 직접 나섰을 일
-  if (typeof gifts !== 'undefined' && !autoOn() && !v.only) r.near = gifts.near(s, storyOf(item.id)) || ''
+  if (typeof gifts !== 'undefined' && !autoOn() && !v.only) r.near = gifts.near(s, faceTale(s, storyOf(item.id))) || ''
   if (r.dare) r.dare.from = { place: v.place, tag: v.tag, who: v.who, light: v.light }
   if (a && r.affair?.over) Object.assign(r.affair, { id: a.id, weeks: a.weeks, who: a.who, deed: bestDeed(says) })
   // 큰일의 마지막 장이나 눈물이 난 이야기. 결과에서 글과 그림만 남긴다.
@@ -2359,6 +2363,14 @@ function staleTold(r) {
   if (r.staleSaid) at.n++
   return r.staleSaid
 }
+// ‘친구들과 멀어졌지만 지우가 꾸준해졌어요’. 나쁜 쪽이 훨씬 컸던 때가 아니면 좋은 말로 끝난다.
+function bothWords(lead, other) {
+  const [good, bad] = lead.good ? [lead, other] : [other, lead],
+    [a, b] = stirOf([bad.key, bad.n]) > 2 * stirOf([good.key, good.n]) ? [good, bad] : [bad, good],
+    cls = (c) => (c.good ? 'good' : 'bad')
+  const first = moveWords(a, true).replace(/어요$/, '지만')
+  return `<span class="${cls(a)}">${first}</span> <span class="${cls(b)}">${tally.follow(s, first, moveWords(b, true))}</span>`
+}
 // 바뀐 것은 가장 큰 것과 그 반대쪽에서 가장 큰 것만 막대나 말로 보이고, 나머지는 단추 하나로 접는다.
 function changeRows(s, r, big, ended) {
   const size = (c) => stirOf([c.key, c.n]),
@@ -2381,7 +2393,7 @@ function changeRows(s, r, big, ended) {
     all = chipRow(rest)
   return [
     (bars.length ? gaugeRows(s, bars.map((c) => [c.key, c.n])) : '') +
-      (told.length ? `<p class="fl-told">${told.map((c) => `<span class="${c.good ? 'good' : 'bad'}">${moveWords(c, true)}</span>`).join(' ')}</p>` : ''),
+      (other ? `<p class="fl-told">${bothWords(lead, other)}</p>` : told.length ? `<p class="fl-told">${told.map((c) => `<span class="${c.good ? 'good' : 'bad'}">${moveWords(c, true)}</span>`).join(' ')}</p>` : ''),
     !all || read(marksKey, false)
       ? all
       : btn(`${big || top.length ? '그 밖에' : '오늘 바뀐 것'} ${rest.length}가지 <i aria-hidden="true">▼</i>`, () => {
@@ -2530,7 +2542,7 @@ function resultView(r, next = render) {
   const slow = reading(),
     much = heat || big ? 0.5 : limit((r.then.length - 90) / 40, 0, 1),
     look = (gauges.split('<li').length - 1) * 150 * much + bareText(heat).replace(/[^가-힣]/g, '').length * 55 + bareText(known + extra).length * 42,
-    wait = Math.max(2500, r.then.length * 130, Math.min(14000, text.ms + 200 + r.then.length * 36 + look)) * slow,
+    wait = Math.max(2500, 600 + r.then.length * 100, Math.min(14000, text.ms + 200 + r.then.length * 36 + look)) * slow,
     fill = calm() ? 0 : 900 * (goes ? Math.max(0.35, slow) : 1),
     hush = calm() ? 0 : fill / 3
   $('under').innerHTML =
@@ -2589,7 +2601,7 @@ function resultView(r, next = render) {
     show()
     // 큰일이 끝난 날에는 마지막 한마디와 함께 음악이 바뀐다.
     if (still && !ended) {
-      if (r.tone === 'tears') tune('sad')
+      if (r.tone === 'tears') tune(/^(cheer|home|giggle|proud)$/.test(r.face) ? 'warm' : 'sad')
       return seen()
     }
     if (ended) {
@@ -2669,7 +2681,7 @@ function bringUp(button) {
 }
 const bareText = (html) => html.replace(/<[^>]*>/g, '')
 // 저절로 넘길 때 글을 띄워 두는 시간. ‘보통’에서 한 글자에 0.13초, 아무리 짧아도 2.5초다.
-const readSpan = (html, least = 2500) => Math.max(least, bareText(html).length * 130) * reading()
+const readSpan = (html, least = 2500) => Math.max(least, bareText(html).length * 100) * reading()
 // 결과를 읽고 ‘확인’을 누르면 같은 그림 앞에서 성향만 크게 보여 준다. 여기서 껐다 켜면 결과부터 다시 읽는다.
 const foundView = (nature, next) => () => {
   flowClear()
@@ -2744,6 +2756,70 @@ function nudgeSheet() {
   drawMarks()
   // 읽을 글이 짧으니 바로 고르는 걸음으로 연다.
   if (innerWidth <= 810) setStep('pick')
+}
+// 몸이나 마음이 위험한 데로 가는 사람이 있는 주. 누가 왜 힘든지 말하고, 그 자리에서 바꿀 것을 두세 개 권한다(engine/care.js).
+function careSheet() {
+  const d = care.due(s)
+  if (!d) return false
+  const talk = careTalk[d.key],
+    scenes = talk[d.why] || talk.etc,
+    raw = nudgeList(s, true),
+    role = s.role,
+    words = (o = {}) => ({
+      수: lessonsOf(s),
+      값: Math.round(s[d.key]),
+      ...(o.day != null && { 요일: '월화수목금토일'[o.day], 수업: slotName(s, s.board[o.day]), 취미: slotName(s, o.board[o.day]) }),
+    }),
+    // 접힌 눈과 말풍선까지, 힘든 사람의 얼굴이 먼저 보인다.
+    scene = d.who === 'me' ? { place: 'living', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀', light: 'night' } : d.who === 'partner' ? { place: 'living', who: 'partnerOnly', face: 'uneasy', run: 'rest', emote: '땀', light: 'night' } : { place: 'room', who: 'child', face: d.key === '피로' ? 'sleepy' : d.key === '스트레스' ? 'uneasy' : 'quiet', run: 'desk', emote: '땀', light: 'night' },
+    name = { 체력: '체력', 배우자: '체력', 예민: '짜증', 피로: '피곤함', 스트레스: '스트레스', 열정: '의욕' }[d.key],
+    done = () => {
+      care.done(s, d.who)
+      save()
+    },
+    pick = (o, say, then) => {
+      done()
+      if (o.nudge) {
+        const r = nudge(s, o.nudge, true)
+        return r ? tellResult({ ...r, title: r.name }) : render()
+      }
+      const { moved } = changeCourse(s, { role: o.role, board: o.board })
+      tellResult({ title: say, then, moved, ...scene, light: 'day', emote: '♪', face: 'home', ...(d.who === 'child' ? { face: 'cheer' } : d.who === 'me' && role !== 'us' ? { who: 'couple' } : {}) })
+    }
+  resetView('story', false)
+  $('book').classList.add('care')
+  navBar()
+  tune(seasonTune(s))
+  $('stamp').innerHTML = $('week').innerHTML = ''
+  setScene(s, scene)
+  sfx('alert')
+  const number = tell(s, careNumber[d.key], words())
+  $('caption').innerHTML =
+    `<div class="capHead">${icon('alert', 20)} ${tell(s, talk.head)}</div><p class="fl-text">${tell(s, scenes[s.turn % scenes.length], words())}</p>` +
+    `<p class="fl-care">${number}</p>`
+  // 바꿔 봐야 거의 같으면 어림을 안 적는다.
+  const stay = care.ahead(s, {}, d.key)
+  const list = d.ways.map((o) => {
+    const [say, hint, then] = careWays[o.id].map((t) => t && tell(s, t, words(o))),
+      n = o.nudge && raw.find((x) => x.id === o.nudge),
+      later = o.nudge ? null : care.ahead(s, { role: o.role || s.role, board: o.board || s.board }, d.key)
+    return { o, say, then, card: { say, hint: o.nudge ? n?.hint : hint + (Math.abs(later - stay) < 3 ? '' : ` 두 달 뒤 ${name} ${later}쯤.`), chips: n?.chips || [], risk: n?.risk, vow: n?.vow } }
+  })
+  $('under').innerHTML =
+    '<div class="fl-picks" style="--wait:0ms">' +
+    list.map(({ o, say, then, card }, i) => pickButton(card, () => pick(o, say, then), i + 1)).join('') +
+    '</div>' +
+    btn(
+      `그대로 둔다 <small>두 달 뒤 ${name} ${stay}쯤</small>`,
+      () => {
+        done()
+        render()
+      },
+      'text wide',
+    )
+  flow.shown = list.map((x) => x.card)
+  drawMarks()
+  return true
 }
 // 눌러서 넘길 때는 엔터, 스페이스, 오른쪽 화살표가 모두 다음으로 넘긴다. 저절로 넘길 때 스페이스는 멈춤과 계속 가기,
 // 오른쪽 화살표는 다음 줄이다. 숫자는 선택, 결과에서 엔터는 확인. game.js 가 화면을 다 갖춘 뒤에 부른다.

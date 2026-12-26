@@ -113,9 +113,10 @@
     height: 200px;
   }
   #book[data-view='season'][data-sn] .sn-bubble {
-    left: 32%;
-    top: 40px;
-    max-width: calc(68% - 8px);
+    /* 아이 얼굴이 그림 왼쪽 가운데에 있어서 말풍선은 오른쪽 위에 둔다. */
+    left: 54%;
+    top: 8px;
+    max-width: calc(46% - 8px);
     padding: 4px 9px 6px;
   }
   #book[data-view='season'][data-sn] .sn-bubble small {

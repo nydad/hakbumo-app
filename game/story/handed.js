@@ -1024,7 +1024,11 @@ function termFinal(s, grade) {
   if (grade == null || bands.length < 5) return ''
   const last = mean(bands),
     text = gradeText(last)
-  if (Math.abs(last - grade) < 0.45) return ''
+  if (Math.abs(last - grade) < 0.45) {
+    // 다섯 과목 평균을 목표로 걸었던 시험이면 조금만 달라도 숫자가 안 맞아 보인다.
+    const goal = (s.goalLog || []).at(-1)
+    return goal?.type === 'avg' && !goal.mock && goal.turn === test.turn && text !== gradeText(grade) ? ` 수행평가와 다른 과목까지 넣은 등급이라 기말 다섯 과목 평균(${text})과는 조금 다르다.` : ''
+  }
   // 까닭은 한 번만 풀어 적는다.
   if ((s.log || []).some((r) => /수행평가를 합치니/.test(r.body))) return last > grade ? ` 기말(${text})보다는 잘 나왔다.` : ` 기말(${text})만큼은 안 나왔다.`
   return last > grade ? ` 기말만 보면 ${text}이었는데 중간고사랑 수행평가를 합치니 올라갔다.` : ` 기말은 ${text}이었는데 수행평가를 합치니 내려갔다.`

@@ -374,7 +374,8 @@ Object.assign(afterBook, {
   'd-bet-july': [
     { t: '{아이}이/가 짝꿍한테 빌린 1학기 필기를 베껴 쓰느라 주말을 다 썼다. 고맙다고 치킨을 한 마리 더 사 줘야 한다길래 또 카드를 줬다.', place: 'desk', who: 'mate', face: 'shy', run: 'write', emote: '돈', fx: '현금-2' },
     {
-      t: '{아이}은/는 토요일에도 진짜 수능 시간에 맞춰 여덟 시 사십 분에 모의고사를 푼다. 시끄러울까 봐 {짝}도 나도 화장실 물을 못 내린다.', place: 'living', who: 'couple', face: 'quiet', run: 'rest', emote: '땀',
+      // 토요일 낮에 쉬기로 한 집(stories-u.js 의 u-sat)은 일요일에 푼다.
+      t: (s) => `{아이}은/는 ${s.seen['u-sat'] != null && !on(s, 'satWoke') && !on(s, 'satLoose') ? '일요일' : '토요일'}에도 진짜 수능 시간에 맞춰 여덟 시 사십 분에 모의고사를 푼다. 시끄러울까 봐 {짝}도 나도 화장실 물을 못 내린다.`, place: 'living', who: 'couple', face: 'quiet', run: 'rest', emote: '땀',
       slip: { t: '{아이}이/가 {친구}한테 전화해서 2학기 시험 범위를 물었다. 5월에 안 본다고 버린 학교 시험이다. 늦었지만 다시 챙긴다니 다행이다.', place: 'desk', who: 'child', face: 'quiet', run: 'phone', emote: '...', w: 5 },
     },
   ],

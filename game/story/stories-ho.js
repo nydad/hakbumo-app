@@ -305,10 +305,8 @@ function homeTale(s, taken = [], may = () => true) {
     left = order.filter((k) => !came(mine[k]))
   if (left.length < 2 && (at === 1 || s.elder)) return ''
   for (const k of left) {
-    const ready = mine[k].filter((e) => (!e.months || e.months.includes(month(s))) && !affairHushes(s, e) && fits(s, e) && may(e)),
-      // 앞에 키운 아이와 겪은 이야기는 못 본 것이 없을 때만 온다.
-      fresh = ready.filter((e) => !s.flags.met?.includes(e.id)),
-      list = fresh.length ? fresh : ready
+    // 앞에 키운 아이와 겪은 이야기는 또 부르지 않는다. 다 본 집에는 그 자리에 다른 봄 이야기가 온다.
+    const list = mine[k].filter((e) => !s.flags.met?.includes(e.id) && (!e.months || e.months.includes(month(s))) && !affairHushes(s, e) && fits(s, e) && may(e))
     if (list.length) return pickOne(s, 'home/tale' + k, list, 0).id
   }
   return ''

@@ -594,6 +594,10 @@ button.fridgeStrip:hover:enabled {
   padding-left: 26px;
 }
 /* 결말 이름 밑에 적는 까닭 한 줄 */
+.finSum {
+  font: 700 19px/1.5 Gal, monospace;
+  text-wrap: balance;
+}
 .finWhy {
   color: var(--pine);
 }

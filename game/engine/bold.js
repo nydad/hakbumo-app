@@ -70,7 +70,7 @@
   // 짝이나 아이가 알아서 한 날에는 승부수가 없다. 따로 지내는 집에는 짝이 나오는 것을 넣지 않는다.
   function pick(s, e, by = '') {
     const row = (!by || by === 'me') && typeof dares !== 'undefined' && dares[e.id]
-    if (!row || !e.pick[row.over] || s.sat || (row.if && !row.if(s)) || (on(s, 'separate') && both(row))) return null
+    if (!row || e.worn || !e.pick[row.over] || s.sat || (row.if && !row.if(s)) || (on(s, 'separate') && both(row))) return null
     return e.pick.map((p, i) => (i === row.over ? pickOf(row) : p))
   }
   globalThis.bold = { pick, odds, times, often }

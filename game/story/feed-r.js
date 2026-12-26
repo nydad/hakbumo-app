@@ -52,7 +52,7 @@ const linesR = [
     t: '아홉 시면 주무시던 할머니가 요즘은 열 시 반까지 안 주무신다. {아이}이/가 학원 끝나고 걸어오면서 전화를 드리기 때문이다.' },
   { act: 'grandma', st: [3], if: (s) => s.repeatMode !== 3 && !s.sat, place: 'grandma', who: 'grandma', face: 'shy', run: 'talk', emote: '땀',
     t: '{아이}이/가 밖에서 먹는 점심이 맛없다고 했더니 할머니가 이틀 내리 도시락을 싸 오셨다. 미안해서 이제는 맛있다고 한단다.' },
-  { act: 'grandma', st: [3], place: 'living', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...',
+  { act: 'grandma', st: [3], if: (s) => !hasCollege(s), place: 'living', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...',
     t: '할머니가 경로당에서 손주는 어느 대학에 갔냐는 말을 들으셨단다. “우리 애는 신중해서 그래” 하고 나오셨다며 전화하셨다.' },
   { act: 'grandma', lean: 'reason', st: [0, 1, 2], place: 'grandma', who: 'grandma', face: 'giggle', run: 'rest', emote: '?',
     t: '할머니 댁에 로봇 청소기를 놔 드렸다. 할머니가 빗자루로 먼저 쓸고 나서 돌리신다. {아이}이/가 그럼 왜 샀냐고 나한테 물었다.' },
@@ -229,7 +229,7 @@ const linesR = [
     t: '점심을 먹다가 올해 들어온 신입 사원이 내가 입사한 해에 태어났다는 걸 알았다. 신입 사원도 나도 말없이 국만 떠먹었다.' },
   { act: 'life', if: (s) => !on(s, 'separate') && !weddingTold(s), st: [0, 1], months: [10], place: 'street', who: 'couple', run: 'walk', emote: '♥', light: 'night',
     t: '결혼기념일을 둘 다 까먹었다. 밤 열한 시에 생각이 나서 편의점 앞에 앉아 바나나우유를 하나씩 마셨다. {아이}한테는 비밀로 했다.' },
-  { act: 'life', st: [1, 2], place: 'snack', who: 'meOnly', run: 'rest', emote: '♪',
+  { act: 'life', if: (s) => !s.cruxMute, st: [1, 2], place: 'snack', who: 'meOnly', run: 'rest', emote: '♪',
     t: '회사 앞에서 고등학교 때 선생님을 만났다. 나를 보고 “너 지금도 지각하냐” 하셨다. 그 얘기를 집에서 했더니 {아이}이/가 하루 종일 웃는다.' },
   { act: 'life', st: [0, 1, 2], place: 'kitchenNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
     t: '다들 자는 밤에 혼자 라면을 끓였다. 냄새가 날까 봐 창문을 열고 먹었는데 아침에 {아이}이/가 냄비를 보고 다 안다는 얼굴을 했다.' },
@@ -249,5 +249,8 @@ const linesR = [
     t: '{짝}과/와 둘이 처음 살던 동네에 가 봤다. 그 집은 없어지고 주차장이 됐다. 부엌이 있던 자리쯤에 차를 대고 김밥을 먹었다.' },
   { act: 'life', if: (s) => s.role === 'near' && !s.sat && lessonsOf(s) > 0 && s.area !== 5, st: [1, 2], place: 'carsNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
     t: '학원 앞에서 {아이}을/를 기다리는 동안 차에서 뜨개질을 배운다. 영상을 보고 하는데 목도리가 자꾸 세모가 된다. 벌써 두 번을 풀었다.' },
+  // 재수해서 붙은 집
+  { act: 'grandma', st: [3], if: (s) => hasCollege(s), place: 'grandma', who: 'grandma', face: 'proud', run: 'talk', emote: '♪',
+    t: '할머니가 경로당에 떡을 돌리셨다. 손주가 어느 대학에 붙었냐고 아무도 안 물어서 먼저 말씀하셨단다.' },
 ]
 feedLines.push(...linesR)

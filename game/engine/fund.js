@@ -39,13 +39,13 @@ function fundMonth(s, n) {
     fundBook(s, 0, '', 'miss')
     // 돈이 모자란 해에는 넣었다 못 넣었다 한다. 그때마다 말하면 같은 줄로 들리니 못 넣은 얘기는 반년에 한 번만 한다.
     const last = Math.max(...Object.entries(f.told).map(([k, turn]) => (k.startsWith('miss') ? turn : -99)), -99)
-    if ((f.missed === 1 || f.missed === 3) && s.turn - last > 5) f.say = 'miss' + f.missed
+    if ((f.missed === 1 || f.missed === 3) && s.turn - last > 5) fundSay(s, 'miss' + f.missed)
   }
   // 설날이 든 1월을 닫을 때 넣는다. 말은 설을 쇠고 난 2월에 나온다.
   if (month(s) === 1) {
     s.대학통장 += 10
     fundBook(s, 10, '세뱃돈', 'gift')
-    f.say ||= 'gift'
+    if (!f.say) fundSay(s, 'gift')
   }
   // 이자는 한 해 3%쯤. 한 해에 한 번 붙는다.
   if (month(s) === 12) {
@@ -54,8 +54,10 @@ function fundMonth(s, n) {
     if (extra) fundBook(s, extra, '이자', 'rate')
   }
   const step = fundMarks.findLast((v) => before < v && s.대학통장 >= v)
-  if (step) f.say = 'at' + step
+  if (step) fundSay(s, 'at' + step)
 }
+// 흐르는 줄에서 할 말과 그 일이 있던 달. 다른 줄에 밀려 몇 달 뒤에 나올 수도 있다.
+const fundSay = (s, key) => void Object.assign(s.fund, { say: key, sayAt: s.turn })
 // 통장에 넣거나 뺀 돈이 이야기에서 나오면 자취를 남긴다. applyEffects 뒤에 부른다.
 function fundMoved(s, moved, why) {
   const n = moved.find(([k]) => k === '대학통장')?.[1]
@@ -83,12 +85,12 @@ const fundLines = {
   at1000: [
     'kitchenNight',
     'couple',
-    '{짝}이/가 케이크를 사 왔다. 대학 통장이 천만 원을 넘은 날이라고 한다. 케이크 살 돈도 통장에 넣지 싶었지만 오늘은 그냥 좋아하기로 했다.',
+    '{짝}이/가 케이크를 사 왔다. 대학 통장이 천만 원을 넘었다고 한다. 케이크 살 돈도 통장에 넣지 싶었지만 오늘은 그냥 좋아하기로 했다.',
   ],
   at1500: [
     'kitchenNight',
     'couple',
-    '{아이}이/가 잠든 뒤에 {짝}과/와 맥주를 한 캔씩 마셨다. 대학 통장이 1,500만 원을 넘은 날이라 둘이 축하하기로 했다.',
+    '{아이}이/가 잠든 뒤에 {짝}과/와 맥주를 한 캔씩 마셨다. 대학 통장이 1,500만 원을 넘어서 둘이 축하하기로 했다.',
   ],
   at2000: [
     'kitchenNight',
@@ -160,6 +162,16 @@ const fundCold = (s, full) => {
     }[full]
   )
 }
+// 넘은 지 몇 달 지나서야 하는 말. 지금 든 돈을 그대로 적어서 통장 화면과 어긋나지 않게 한다.
+const fundLate = {
+  100: '모으면 모이기는 하는구나 싶다.',
+  300: (n) => (n < 410 ? '아직 한 학기 등록금도 안 되는데 뿌듯했다.' : '첫 학기 등록금은 낼 수 있겠다.'),
+  500: (n) => (n < 820 ? '한 학기 등록금은 되겠다 싶어' : '한 해 등록금은 되겠다 싶어') + ' 마음이 좀 놓였다.',
+  1000: '한 해 등록금은 넘는데 네 해를 생각하면 아직 멀었다.',
+  1500: '다달이 빠져나갈 때는 아까웠는데 그래도 넣길 잘했다.',
+  2000: '{아이}한테는 얼마 있는지 말 안 했다. 알면 노트북부터 바꿔 달라고 할 거다.',
+  3000: '아무리 급해도 이 돈은 없는 셈 치기로 했다.',
+}
 // 흐르는 화면에 섞이는 한 줄. ruleLine 과 같은 모양이다.
 function fundLine(s) {
   if (s.hush > 0 || !fundLines[s.fund?.say]) return null
@@ -167,13 +179,20 @@ function fundLine(s) {
     full = said.startsWith('at') ? +said.slice(2) : 0
   // 넘었다고 말하기 전에 그 돈을 꺼냈거나, 말이 밀리는 동안 다음 금액까지 넘었으면 말하지 않는다. 얼마 전에 넣는 돈을 줄이기로 한 집에는 못 넣었다는 말도 하지 않는다.
   if ((full && (s.대학통장 < full || s.대학통장 >= (fundMarks.find((v) => v > full) ?? 1e9))) || (said.startsWith('miss') && s.turn - (s.fund.cut ?? -9) < 4)) return void (s.fund.say = '') || null
+  // sayAt 이 없는 옛 저장은 언제 일인지 몰라서 늦은 말로 한다. 돈을 못 넣은 달이나 세뱃돈 얘기는 철이 지나면 안 한다.
+  const late = s.turn - (s.fund.sayAt ?? -99) > 1
+  if (!full && late) return void (s.fund.say = '') || null
+  // 그 뒤에 통장에 든 돈을 말하는 이야기를 겪었으면 같은 말을 또 하지 않는다.
+  if (full && ['u-short', 'u-count'].some((id) => s.seen?.[id] >= s.fund.sayAt)) return void (s.fund.say = '') || null
   const cold = full >= 1000 && (s.부부 < 32 || on(s, 'separate')),
     // 같은 일이 또 생기면 다른 말로 한다. 준비한 말을 다 했으면 말하지 않는다.
     key = [said, said + 'b', said + 'c'].find((k) => fundLines[k] && s.fund.told[k] == null)
   s.fund.say = ''
   if (!key) return null
   s.fund.told[key] = s.turn
-  const [place, who, text] = cold
+  const [place, who, text] = late
+    ? ['kitchenNight', 'meOnly', `은행 앱을 열어 보니 대학 통장에 ${fundMan(s.대학통장)} 원이 있다. ${typeof fundLate[full] === 'function' ? fundLate[full](s.대학통장) : fundLate[full]}`]
+    : cold
     ? ['kitchenNight', 'meOnly', fundCold(s, full)]
     : fundLines[key]
   return {
@@ -548,7 +567,8 @@ const storiesFund = [
     id: 'u-count',
     from: '고2-10',
     to: '고3-7',
-    if: (s) => s.fund && !s.fund.closed && s.대학통장 >= 1200,
+    // 진로 칸 싸움에 져서 말을 안 하는 세 달(senior.js 의 cruxMute)에는 아이가 먼저 묻지 않는다.
+    if: (s) => !s.cruxMute && s.fund && !s.fund.closed && s.대학통장 >= 1200,
     weight: 4,
     topic: '돈',
     place: 'dinner',
@@ -580,7 +600,7 @@ const storiesFund = [
     id: 'u-short',
     from: '고2-10',
     to: '고3-7',
-    if: (s) => s.fund && !s.fund.closed && s.대학통장 >= 20 && s.대학통장 < 1200,
+    if: (s) => !s.cruxMute && s.fund && !s.fund.closed && s.대학통장 >= 20 && s.대학통장 < 1200,
     weight: 4,
     topic: '돈',
     place: 'dinner',
@@ -699,7 +719,7 @@ function fundSheet() {
     s.대학통장 += n
     adjust(s, '현금', -n)
     fundBook(s, n, why, n < 0 ? 'out' : 'back')
-    f.say = say
+    fundSay(s, say)
     f.told[say] = -99
     sfx(n > 0 ? 'coin' : 'bad')
   }

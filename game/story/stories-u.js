@@ -33,6 +33,10 @@ const storiesU = (() => {
   // 고2 겨울에 책이 한 글자도 안 들어오던 아이(stories-hx.js 의 empty)가 다시 공부하게 된 집. 이런 집에는 고3 봄과 여름의 큰일이 따로 안 온다.
   const rested = (s) => s.cruxes?.empty != null && s.turn > s.cruxes.empty.turn && !on(s, 'hired') && !inDorm(s),
     yard = (s) => (s.area === 5 ? '버스 정류장 의자' : '놀이터 벤치')
+  // 방학에 u-report-ask 를 고른 달. 이 집에만 개학한 뒤에 발표 얘기가 흐른다.
+  const reportLater = (s) => {
+    if (isVacation(s)) s.flags.reportLater = s.turn
+  }
   // 갑자기 가겠다고 하는 과. 아이가 그동안 좋아한 쪽(인문, 자연, 의약, 예술)마다 다르다.
   const newDream = (s) =>
     [
@@ -467,7 +471,9 @@ const storiesU = (() => {
     tale('three', '고2-12', '고2-1', '학원', {
       must: true,
       odds: 0.85,
-      if: cram,
+      keepAnswer: true,
+      // 가을에 윈터스쿨 접수를 겪은 집은 그해 겨울을 그 뒷이야기로 보낸다. 특강까지 끊으면 같은 방학이 둘이 된다.
+      if: (s) => cram(s) && s.seen?.['d-winter'] == null,
       place: 'academyDesk',
       who: 'consultant',
       face: 'home',
@@ -566,7 +572,13 @@ const storiesU = (() => {
       must: true,
       odds: 0.6,
       // 첫사랑 줄거리를 겪고 있는 집에는 안 온다. 한 아이가 같은 여름에 두 사람을 좋아하게 된다.
-      if: (s) => s.seen['f-shampoo'] == null && (!s.heart || ['friend', 'over', 'gone'].includes(s.heart.state)),
+      // 헤어진 애와 같은 독서실에 다니게 된 집(l-breakup-seat)과, 첫사랑이 끝난 지 세 달이 안 된 집에도 안 온다.
+      if: (s) =>
+        s.seen['f-shampoo'] == null &&
+        s.seen['l-breakup-seat'] == null &&
+        (!s.heart || (['friend', 'over', 'gone'].includes(s.heart.state) && s.turn - s.heart.turn >= 3)),
+      // 수능 뒤에 흐르는 줄과 결말의 한 줄이 이때 고른 보기를 본다(feed-l.js, hearts.js).
+      keepAnswer: true,
       place: 'desk',
       who: 'child',
       face: 'shy',
@@ -671,6 +683,8 @@ const storiesU = (() => {
       ],
     }),
     back('report-ask', '학교', {
+      // 수시에 들어가는 생활기록부는 고3 8월에 끝난다. 큰일에 밀려 9월을 넘기면 안 온다.
+      if: (s) => s.turn < 114,
       place: 'desk',
       who: 'child',
       face: 'startled',
@@ -684,7 +698,11 @@ const storiesU = (() => {
           mark: '규칙',
           plain: true,
           fx: '과학+2 짝신뢰+6 피로+7 짝체력-6',
-          then: (s) => (isVacation(s) ? '개학한 주에 ' : '') + '{짝}이/가 밤마다 종이에 그림을 그려 가며 설명했다. 둘째 날에는 {짝}도 자기가 쓴 걸 몰라서 책을 다시 폈다. 발표는 4분에 끝났다. 친구 하나가 질문했는데 마침 어젯밤에 배운 거였단다.',
+          // 방학에 고른 집은 발표를 아직 안 했다. 어떻게 됐는지는 개학한 뒤에 흐르는 줄로 나온다(아래 afterBook).
+          leave: reportLater,
+          then: (s) =>
+            '{짝}이/가 밤마다 종이에 그림을 그려 가며 설명했다. 둘째 날에는 {짝}도 자기가 쓴 걸 몰라서 책을 다시 폈다. ' +
+            (isVacation(s) ? '셋째 날에는 {아이}이/가 종이를 가져가서 {짝}한테 거꾸로 설명했다. 이제 개학만 기다리면 된다.' : '발표는 4분에 끝났다. 친구 하나가 질문했는데 마침 어젯밤에 배운 거였단다.'),
           who: 'partner',
           face: 'focus',
         },
@@ -693,7 +711,11 @@ const storiesU = (() => {
           mark: '밀기',
           plain: true,
           fx: '스스로+8 꾸준+3 스트레스+7 부부-4',
-          then: (s) => (isVacation(s) ? '개학한 날 ' : '') + '{아이}이/가 교무실 앞에 10분을 서 있다가 들어갔다. 선생님은 일주일을 줄 테니 다시 써 오라고 하셨단다. 이번에는 두 쪽 반이다. 생활기록부에는 그 두 쪽 반 얘기가 들어간다. {짝}은/는 저녁 내내 미안해했다.',
+          leave: reportLater,
+          then: (s) =>
+            isVacation(s)
+              ? '{아이}이/가 한참 말이 없다가 개학하면 바로 교무실에 가겠다고 했다. 뭐라고 말할지 종이에 적어 보더니 세 줄을 쓰고 두 줄을 지웠다. {짝}은/는 저녁 내내 미안해했다.'
+              : '{아이}이/가 교무실 앞에 10분을 서 있다가 들어갔다. 선생님은 일주일을 줄 테니 다시 써 오라고 하셨단다. 이번에는 두 쪽 반이다. 생활기록부에는 그 두 쪽 반 얘기가 들어간다. {짝}은/는 저녁 내내 미안해했다.',
           place: 'hallway',
           face: 'quiet',
         },
@@ -702,16 +724,23 @@ const storiesU = (() => {
           mark: '맡기기',
           plain: true,
           fx: '표현+2 집중+5 스스로-3 스트레스+3',
-          then: (s) => (isVacation(s) ? '개학한 주에 ' : '') + '{아이}이/가 네 쪽을 통째로 외웠다. 샤워하면서도 중얼거렸다. 발표는 안 틀렸고 박수도 받았단다. 이튿날 무슨 뜻이었냐고 물으니 벌써 다 까먹었다고 한다.',
-          place: 'classroom',
+          leave: reportLater,
+          then: (s) =>
+            isVacation(s)
+              ? '{아이}은/는 네 쪽을 통째로 외우기로 했다. 샤워하면서도 중얼거린다. 무슨 뜻이냐고 물으니 그건 묻지 말란다.'
+              : '{아이}이/가 네 쪽을 통째로 외웠다. 샤워하면서도 중얼거렸다. 발표는 안 틀렸고 박수도 받았단다. 이튿날 무슨 뜻이었냐고 물으니 벌써 다 까먹었다고 한다.',
+          place: 'desk',
           face: 'home',
           risk: {
             p: 0.35,
             word: '질문을 받으면',
             fx: '표현+1 스트레스+10 의욕-5 스스로-3',
-            place: 'classroom',
+            place: 'desk',
             face: 'uneasy',
-            then: (s) => (isVacation(s) ? '개학한 주에 ' : '') + '외운 대로 다 말했는데 선생님이 셋째 쪽 낱말 하나를 물으셨단다. {아이}은/는 “찾아보겠습니다” 하고 들어왔다. 아무도 안 웃었는데 그게 더 싫었다고 한다. 저녁을 안 먹었다.',
+            then: (s) =>
+              isVacation(s)
+              ? '{아이}이/가 외우다 말고 셋째 쪽 낱말 하나를 가리켰다. “선생님이 이거 물어보면 어떡해?” 나도 몰라서 {짝}을/를 불렀는데 {짝}도 설명을 못 했다. {아이}은/는 그날 저녁을 안 먹었다.'
+              : '외운 대로 다 말했는데 선생님이 셋째 쪽 낱말 하나를 물으셨단다. {아이}은/는 “찾아보겠습니다” 하고 들어왔다. 아무도 안 웃었는데 그게 더 싫었다고 한다. 저녁을 안 먹었다.',
           },
         },
       ],
@@ -808,7 +837,9 @@ const storiesU = (() => {
       ],
     }),
     tale('nightcar', '고2-9', '고3-7', '학원', {
-      odds: 0.85,
+      // 섞어 뽑으면 바쁜 달에 밀려 아무 집에도 안 온다. 셋에 하나만 뽑고 그 집에는 꼭 온다.
+      odds: 0.35,
+      must: true,
       months: [9, 11, 12, 1, 3, 4, 6, 7],
       if: (s) => cram(s) && s.신뢰 >= 36,
       place: 'carBack',
@@ -1102,7 +1133,16 @@ const storiesU = (() => {
       title: '가고 싶은 대학에 가 보자고 한다',
       text: (s) =>
         '{아이}이/가 토요일에 대학 구경을 가자고 한다. ' +
-        (s.goal ? (s.count['after/c-goal2'] ? '서랍 안쪽에 이름을 붙여 놓은' : '책상 앞에 이름을 붙여 놓은') + ' {목표}이다/다. ' : '모의고사를 볼 때마다 지망하는 학교로 적어 낸 데다. ') +
+        (s.goal
+          ? (s.count['after/c-goal2'] ? '서랍 안쪽에 이름을 붙여 놓은 ' : '책상 앞에 이름을 붙여 놓은 ') +
+            // 진로 칸을 두고 싸운 아이는 가고 싶은 과가 종이에 적은 과와 다르다. 그때는 대학 이름만 말한다.
+            (s.cruxes?.paper ? dream(s).school + particle(dream(s).school, '이다/다') : '{목표}이다/다') + '. '
+          : '모의고사를 볼 때마다 지망하는 학교로 적어 낸 데다. ') +
+        (!s.cruxes?.paper
+          ? ''
+          : s.cruxes.paper.end === 'good'
+            ? '진로 칸에는 다른 과를 적었지만 학교는 한번 보고 싶단다. '
+            : '무슨 과에 갈지는 아직 못 정했지만 학교는 한번 보고 싶단다. ') +
         '아직 한 번도 못 가 봤단다. 다녀오면 토요일 하루가 다 간다. 그날 하려던 공부는 하나도 못 한다.',
       pick: [
         {
@@ -1143,8 +1183,11 @@ const storiesU = (() => {
     tale('dream-bus', '고3-6', '고3-8', '꿈', {
       must: true,
       odds: 0.9,
+      // 같은 달에 둘 다 오면 버스에서 아쉬워한 다음에 다른 원서를 찾는다(u-dream-way).
+      week: 0,
       // 수시를 안 쓰기로 한 집에서는 추천을 못 받은 게 아쉬울 일이 아니다.
-      if: (s) => !s.affair && !csatOnly(s) && ['rec', 'gone'].includes(lost(s)),
+      // 다른 원서를 정하고 책상 앞 이름까지 바꾼 뒤(u-dream-way)에는 처음인 듯 아쉬워하지 않는다.
+      if: (s) => !s.affair && !csatOnly(s) && s.seen['u-dream-way'] == null && !s.queue.some((q) => q.id === 'u-dream-way') && ['rec', 'gone'].includes(lost(s)),
       place: 'univ',
       who: 'child',
       face: 'quiet',
@@ -1194,7 +1237,8 @@ const storiesU = (() => {
     tale('dream-way', '고3-7', '고3-8', '입시', {
       must: true,
       odds: 0.8,
-      // 같은 달에 버스 이야기와 겹치지 않고, 고3의 큰일이 한창일 때는 기다린다.
+      week: 2,
+      // 버스 이야기와 같은 주에 겹치지 않고, 고3의 큰일이 한창일 때는 기다린다.
       if: (s) => !s.affair && s.seen['u-dream-bus'] !== s.turn && ['rec', 'gone'].includes(lost(s)) && !!(senior ? senior.sister(s) : true),
       place: 'desk',
       who: 'child',
@@ -1203,7 +1247,7 @@ const storiesU = (() => {
       alarm: 'talk',
       title: '“거기 다시 쓰면 안 돼?”',
       text: (s) =>
-        `{아이}이/가 ${dream(s).school} 안내 책자에 종이를 두 장 끼워 왔다. 한 장은 추천이 없어도 되는 ${sister(s).title} ${sister(s).kind} 전형이다. 한 장은 원래 가고 싶던 ${dream(s).title} 정시다. “아직 쓸 수 있는 거 두 개 찾았어.”`,
+        `{아이}이/가 ${dream(s).school} 안내 책자에 종이를 두 장 끼워 왔다. 한 장은 추천이 없어도 되는 ${sister(s).title} ${sister(s).kind} 전형이다. 한 장은 ${s.cruxes?.paper ? '책상 앞에 붙여 뒀던' : '원래 가고 싶던'} ${dream(s).title} 정시다. “아직 쓸 수 있는 거 두 개 찾았어.”`,
       pick: [
         {
           say: '수시 한 장은 추천 없는 데로 쓰게 한다',
@@ -1221,7 +1265,7 @@ const storiesU = (() => {
                 : '왜 과를 바꿨냐는 질문에 뭐라고 할지 밤마다 거울을 보고 연습한다. 첫날은 “그 대학이 좋아서요”에서 막혔다. 수시 원서 한 장이 정해졌다.'),
         },
         {
-          say: '정시로 원래 가려던 과를 노리자고 한다',
+          say: '정시로 원래 쓰려던 데를 노리자고 한다',
           mark: '정보',
           plain: true,
           flag: 'dreamWinter -dreamErased',
@@ -1960,6 +2004,15 @@ Object.assign(afterBook, {
     { w: 7, t: '학교를 하루 쉰 뒤로 {아이}은/는 결석이 없다. 오늘 아침에는 교복 단추를 채우다가 “그날 좋았는데” 하고 나갔다.', place: 'door', who: 'child', face: 'home', run: 'walk', light: 'day' },
     { w: 7, t: '점심시간에 회사로 {아이} 전화가 왔다. 이번에는 탕수육이 나왔단다. 나는 이제 차 키부터 들지 않는다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone' },
     { w: 7, t: '{아이}이/가 신발을 신다가 “오늘 진짜 가기 싫은데 갈게” 했다. 전에는 말없이 나갔다. 저녁에 뭐가 싫었는지 물어보니 체육이란다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', light: 'day' },
+  ],
+  // 방학에 고른 집에서만 개학한 뒤에 나온다. 학기 중에 고른 집은 고른 날 글에서 발표까지 끝났다.
+  'u-report-ask': [
+    { w: 1, keep: 14, if: (s) => s.flags?.reportLater != null && classWeek(s), t: '개학하고 {아이}이/가 보고서 발표를 4분에 끝냈단다. 친구 하나가 질문했는데 마침 {짝}한테 배운 거였다고 한다. {짝}은/는 그 얘기를 두 번 더 시켜서 들었다.', place: 'dinner', who: 'family', face: 'home', run: 'talk' },
+    { w: 1, keep: 14, if: (s) => s.flags?.reportLater != null && classWeek(s), t: '개학한 주에 {아이}이/가 보고서를 누가 썼는지 선생님께 말씀드렸다. 교무실 앞에 10분을 서 있다가 들어갔단다. 일주일 안에 다시 써 오라고 하셔서 이번에는 혼자 두 쪽 반을 썼다.', place: 'desk', who: 'child', face: 'quiet', run: 'write' },
+    {
+      w: 1, keep: 14, if: (s) => s.flags?.reportLater != null && classWeek(s), t: '개학하고 {아이}이/가 보고서 발표를 하나도 안 틀렸고 박수도 받았단다. 이튿날 무슨 뜻이었냐고 물으니 벌써 다 까먹었다고 한다.', place: 'dinner', who: 'child', face: 'home', run: 'talk',
+      slip: { w: 1, keep: 14, if: (s) => s.flags?.reportLater != null && classWeek(s), t: '개학하고 보고서 발표를 했는데 선생님이 셋째 쪽 그 낱말을 정말 물으셨단다. {아이}은/는 “찾아보겠습니다” 하고 들어왔다고 한다. 아무도 안 웃었는데 그게 더 싫었단다.', place: 'dinner', who: 'child', face: 'uneasy', run: 'rest' },
+    },
   ],
   'u-summerlove': [
     { w: 10, if: (s) => s.turn < 116, t: '{아이}이/가 그 애랑 만나는 시간을 30분으로 줄였단다. 그 애가 먼저 그러자고 했다고 한다. 대신 문제집을 바꿔서 채점해 준다.', place: 'studyCafe', who: 'child', face: 'focus', run: 'write' },

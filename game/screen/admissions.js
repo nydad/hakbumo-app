@@ -5,7 +5,7 @@ const admitKit = (() => {
   const hear = (name) => typeof Sound !== 'undefined' && Sound.sfx(name),
     shudder = (kind) => typeof thump === 'function' && thump(kind)
   // 원서를 쓰는 때는 늘 고등학교라 가을과 겨울도 고등학교 곡으로 튼다
-  const music = (name) => typeof Sound !== 'undefined' && Sound.bgm({ autumn: 'autumn2', winter: 'winter2' }[name] || name)
+  const music = (name) => typeof tune === 'function' && tune({ autumn: 'autumn2', winter: 'winter2' }[name] || name)
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   // '12.22~24' → '12월 22일부터 24일까지'
   const day = (text) => {
@@ -1834,7 +1834,13 @@ function termView(item = s.queue[0]) {
     support = r.support && r.credits < 32,
     // 등급을 안 매기는 영재학교 성적표에서는 null 이다.
     grade = termGrade(s, r),
-    was = before && termGrade(s, before)
+    was = before && termGrade(s, before),
+    // 시험날 본 다섯 과목 평균과 이 성적표의 평균이 다르면 왜 다른지 한 줄로 말해 준다.
+    paper = (s.marksLog || []).at(-1),
+    apart =
+      grade != null && paper?.rows?.length && s.turn - paper.turn <= 2 && paper.rows.every((v) => v.band) && gradeText(mean(paper.rows.map((v) => v.band))) !== gradeText(grade)
+        ? '수행평가와 다른 과목까지 넣은 이번 학기 등급이에요. 시험 때 본 다섯 과목 평균과는 달라요.'
+        : ''
   const core = r.rows.filter((v) => !v.art),
     best = core.reduce((a, b) => (b.score > a.score ? b : a)),
     worst = core.reduce((a, b) => (b.score < a.score ? b : a)),
@@ -1924,6 +1930,7 @@ function termView(item = s.queue[0]) {
       line('제일 잘한 과목', best.name + ' ' + (gifted ? creditGrade(best) : best.score + '점')) +
       line('제일 아쉬운 과목', worst.name + ' ' + (gifted ? creditGrade(worst) : worst.score + '점')) +
       '</div>' +
+      (apart ? K.small(apart) : '') +
       (gifted
         ? ''
         : K.small(
@@ -1999,6 +2006,7 @@ function termView(item = s.queue[0]) {
         pair('제일 잘한 과목', best) +
         pair('제일 아쉬운 과목', worst) +
         '</div>' +
+        (apart ? '<p class="ad-small">' + apart + '</p>' : '') +
         (now && !gifted ? '<p class="ad-small" data-on="spare">고1부터 지금까지 평균은 ' + gradeText(gradeNow(s)) + '이에요. 수시 원서에 쓰는 내신이에요.</p>' : '') +
         (support
           ? noteBox(T('점수나 출석이 모자란 수업이 있어서 보충 수업을 들어야 해요. 들으면 졸업에는 문제가 없어요. {아이}이/가 조금 피곤해져요.'), 'alert')
@@ -2223,8 +2231,10 @@ function recommendView(item = s.queue[0]) {
     able = canBeRecommended(s) && cards.length > 0,
     // 추천은 받아도 세 곳 다 합격선이 한참 높은 집
     steep = able && cards.every((c) => K.plan(c, false).real[0] === '무리'),
+    // 등급은 되는데 무단결석 때문에 못 받는 집
+    absent = missedSchool(s) && mine <= recommendGrade + 0.001,
     // 2.04등급도 한 자리로 적으면 2.0등급이라, 문턱을 아깝게 못 넘은 집에는 두 자리로 적는다.
-    ours = !canBeRecommended(s) && gradeText(mine) === line ? (Math.ceil(mine * 100) / 100).toFixed(2) + '등급' : gradeText(mine)
+    ours = !canBeRecommended(s) && !absent && gradeText(mine) === line ? (Math.ceil(mine * 100) / 100).toFixed(2) + '등급' : gradeText(mine)
   show(
     { place: 'counsel', who: 'teacherMe', tone: able && !steep ? 'smile' : 'listen' },
     '담임 선생님',
@@ -2235,6 +2245,8 @@ function recommendView(item = s.queue[0]) {
           : '“{아이}이/가 추천을 받을 수 있어요. 대학은 한 곳만요. 이번 주까지 정해 주세요.” 며칠 안 남아서 그 자리에서 후보부터 봤다.'
         : !cards.length
           ? '“우리 학교는 추천 전형으로 쓸 수 있는 대학이 없어요. 학생부랑 면접으로 뽑는 종합 전형을 준비하시면 돼요.” 대신 {아이}이/가 1학년 때부터 한 연구를 어떻게 적을지 선생님이 하나씩 짚어 주셨다.'
+          : absent
+            ? '“성적은 되는데 ' + (year(s.cruxes.quit) === 9 ? '올해' : year(s.cruxes.quit) - 6 + '학년 때') + ' 빠진 20일이 걸려요. 추천은 어렵겠습니다.” 그때 들은 말이라 알고는 있었는데 다시 들으니 또 속이 쓰렸다.'
           : '“추천을 받기에는 성적이 ' + (mine - recommendGrade > 0.3 ? '' : '조금 ') + '모자라네요. 다른 길도 많아요.” 아쉬웠지만 선생님이 다른 전형 안내지를 챙겨 주셔서 받아 왔다.',
     ),
     '',
@@ -2276,7 +2288,7 @@ function recommendView(item = s.queue[0]) {
       noteBox(
         !cards.length
           ? barred.join('. ') + '.'
-          : '내신(학교 성적) 평균이 ' + line + ' 안에 들면 학교가 추천해 줘요(학교장 추천). 우리 평균은 <b>' + ours + '</b>이에요.' + (able ? ' 추천을 안 받은 곳은 9월에 수시 원서를 못 내요.' : ' 등급은 1에 가까울수록 좋아요.'),
+          : '내신(학교 성적) 평균이 ' + line + ' 안에 들면 학교가 추천해 줘요(학교장 추천). 우리 평균은 <b>' + ours + '</b>이에요.' + (able ? ' 추천을 안 받은 곳은 9월에 수시 원서를 못 내요.' : absent ? ' 그런데 무단결석 20일이 남아서 이번에는 못 받아요.' : ' 등급은 1에 가까울수록 좋아요.'),
         able ? 'tip' : 'alert',
       ) +
       (able
@@ -2302,6 +2314,8 @@ function recommendView(item = s.queue[0]) {
           barred
             .map((why) => K.small(open.filter((c) => highBars(s, c) === why).map((c) => c.title).join(', ') + ' 추천은 받을 수 없어요. ' + why + '.'))
             .join('')
+        : missedSchool(s) && s.성실 < 65
+          ? K.small((cards.length ? '내신으로 뽑는 다른 대학과 정시는' : '정시는') + ' 그대로 쓸 수 있어요. 학교생활 기록을 보는 대학은 9월에 꾸준함이 65 이상이면 쓸 수 있어요.')
         : K.small((cards.length ? '내신으로 뽑는 다른 대학과 학교생활 기록을 보는 대학, 정시는' : '학교생활 기록을 보는 대학과 정시는') + ' 그대로 쓸 수 있어요.')) +
       (able
         ? btn('이번엔 신청하지 않는다', () => done(), 'pale wide')
@@ -8343,6 +8357,7 @@ function winterStageView(item) {
         },
       ),
     )
+    K.music('wait')
     return write(
       K.head('1월, 1단계 발표', c.title) +
         K.small('여기는 수능 성적으로 먼저 추리고, 남은 사람만 면접을 봐요.') +
@@ -8369,6 +8384,7 @@ function winterStageView(item) {
       '',
       K.stay(item),
     )
+    K.music('sad')
     return write(
       K.head('1월, 1단계 발표', '명단에 이름이 없었다') +
         stageLine +
@@ -9190,7 +9206,10 @@ function retakeView(item = s.queue[0]) {
     { place: 'kitchenNight', who: 'family', face: 'focus', tone: 'listen' },
     T('{이름}'),
     T(
-      '“친구들은 다음 주에 입학식이래. 나는 뭐부터 하면 돼?” {짝}이/가 계산기를 꺼내서 3월부터 11월까지 학원비를 더해 봤다. 생각보다 훨씬 큰돈이라 둘 다 놀랐다.',
+      // 등록까지 해 둔 집은 왜 다시 하는지부터 말한다.
+      (s.registered != null ? '“{붙은곳}, 나 안 갈래. 한 번만 더 해 볼게.” {아이}이/가 등록 취소하는 화면을 켜 놓고 나를 봤다. ' : '“친구들은 다음 주에 입학식이래. 나는 뭐부터 하면 돼?” ') +
+        '{짝}이/가 계산기를 꺼내서 3월부터 11월까지 학원비를 더해 봤다. 생각보다 훨씬 큰돈이라 둘 다 놀랐다.',
+      { 붙은곳: colleges[s.registered]?.school },
     ),
     '',
     K.stay(item),

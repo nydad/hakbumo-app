@@ -133,12 +133,15 @@
         { t: '{아이}이/가 용돈을 모아 운동화를 샀다. {상대}네 간식값을 낼 때는 3일이면 없어지던 돈이다. 아깝다고 신지도 않고 상자에 도로 넣었다.', place: 'room', who: 'child', face: 'home', run: 'rest' },
       ],
       bad: [
-        { t: '저녁에 전화벨이 울리자 {아이}이/가 벌떡 일어났다. 내 전화였다. {상대}한테 불려 다니던 버릇이 아직 남아서 벨소리를 바꿔 줬다.', place: 'dinner', who: 'child', face: 'startled', run: 'rest', light: 'night' },
-        { t: '급식을 누구랑 먹냐고 물었더니 {아이}이/가 “그냥 아무 데나” 했다. {상대}네를 따라다니는 동안 {친구}이랑/랑도 서먹해져서 혼자 먹는 눈치다.', place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
-        { t: '용돈을 줬더니 {아이}이/가 서랍에 그대로 넣어 둔다. {상대}네 간식값을 내던 뒤로는 돈을 들고 나가기가 싫다고 한다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest' },
-        { t: '{아이}은/는 {상대}네랑 다니던 PC방 앞을 안 지나려고 뒷길로 돌아서 온다. 십 분은 더 걸린다는데 그러지 말란 말을 못 했다.', place: 'street', who: 'child', face: 'uneasy', run: 'walk', light: 'dusk' },
+        { t: '저녁에 전화벨이 울리자 {아이}이/가 벌떡 일어났다. 내 전화였다. {상대}한테 불려 다니던 버릇이 아직 남아서 벨소리를 바꿔 줬다.', place: 'dinner', who: 'child', face: 'startled', run: 'rest', light: 'night', if: (s) => why(s) !== 'chain' },
+        { t: '급식을 누구랑 먹냐고 물었더니 {아이}이/가 “그냥 아무 데나” 했다. {상대}네를 따라다니는 동안 {친구}이랑/랑도 서먹해져서 혼자 먹는 눈치다.', place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', if: (s) => atSchool(s) && why(s) !== 'chain' },
+        { t: '용돈을 줬더니 {아이}이/가 서랍에 그대로 넣어 둔다. {상대}네 간식값을 내던 뒤로는 돈을 들고 나가기가 싫다고 한다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest', if: (s) => why(s) !== 'chain' },
+        { t: '{아이}은/는 {상대}네랑 다니던 PC방 앞을 안 지나려고 뒷길로 돌아서 온다. 십 분은 더 걸린다는데 그러지 말란 말을 못 했다.', place: 'street', who: 'child', face: 'uneasy', run: 'walk', light: 'dusk', if: (s) => why(s) !== 'chain' },
         { t: '밤에 물을 마시러 나온 {아이}이/가 “그때 {나}한테 빨리 말할걸” 했다. {상대} 얘기를 더 할 줄 알았는데 컵만 씻어 놓고 들어갔다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'talk', light: 'night', if: (s) => truthOf(s, 'boss') !== 'chain' },
         { t: '학교에서 자리를 만들어 줘서 {아이}이/가 {셋째}한테 직접 미안하다고 했다. 대신 내게 한 돈 얘기도 피하지 않고 다 했다. {셋째}은/는 고개만 끄덕였다. 돌아오는 차에서 {아이}은/는 한마디도 안 했다.', place: 'counsel', who: 'child', face: 'quiet', run: 'talk', if: (s) => truthOf(s, 'boss') === 'chain' },
+        // 시킨 쪽이던 집은 당한 쪽 얘기인 앞의 줄들을 건너뛰고, 사과한 줄과 그 뒤의 두 줄만 본다.
+        { t: '{상대}이/가 또 불렀는데 {아이}이/가 안 나갔다. {셋째}한테 시키던 게 자꾸 생각나서 못 나가겠단다. 전화기는 뒤집어 놓고 밥을 먹었다.', place: 'dinner', who: 'child', face: 'quiet', run: 'rest', light: 'night', if: (s) => why(s) === 'chain' },
+        { t: '{셋째}은/는 아직 {아이}이/가 지나가면 딴 데를 본단다. 한 번 더 말을 걸어 볼까 하길래 그 애가 괜찮아질 때까지 기다리자고 했다.', place: 'wayHome', who: 'me', face: 'quiet', run: 'talk', if: (s) => atSchool(s) && why(s) === 'chain' },
       ],
       moved: [
         { t: '이사 온 뒤로 저녁에 {아이} 휴대폰이 조용하다. {상대}이/가 부를 때는 그 소리가 그렇게 싫었는데, 너무 조용하니 또 걱정이 된다.', place: 'living', who: 'me', face: 'quiet', run: 'rest', light: 'night' },

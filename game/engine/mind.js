@@ -836,7 +836,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     return { id, score: score(id), why: tell(s, why) }
   }
   function recommend(s, asked) {
-    if (!canBeRecommended(s)) return { id: null, why: `내신이 ${gradeText(recommendGrade)} 안에 못 들어서` }
+    if (!canBeRecommended(s)) return { id: null, why: gradeNow(s) <= recommendGrade + 0.001 ? '무단결석 때문에 추천을 못 받아서' : `내신이 ${gradeText(recommendGrade)} 안에 못 들어서` }
     const way = wayNow(s, asked, 'recommend'),
       rows = colleges.filter((c) => c.recommended).map((c) => ({ c, ...fitAt(s, c) })),
       rank = (r) => (r.level ? 0 : 14 - r.delta) + placeRank(s, way, r.c, r, [])
@@ -1251,7 +1251,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       }
     const lines = [
       won.length ? titles(won).join(', ') + ' 합격이다.' : waits.length ? '바로 붙은 곳은 없었다.' : '한 곳도 붙지 못했다.',
-      waits.length ? '앞사람이 안 가면 붙는 예비 번호는 받았다. ' + waits.map((r) => colleges[r.id].title + ' ' + r.result.replace('예비 ', '')).join(', ') + '.' : '',
+      waits.length ? waits.map((r) => nameOf(r) + ' ' + r.result).join(', ') + '이다. 앞사람이 다른 데로 가면 차례가 온다.' : '',
       blown ? nameOf(blown) + ' 면접에서 말이 막혔다고 한다.' : crowded ? `${nameOf(crowded)} 올해 지원자가 갑자기 몰려서 합격선이 ${risen(crowded)} 올랐다.` : '',
       near ? '전문대는 ' + near.place.title + (near.state === 'win' ? '에 붙었다.' : '에서 떨어졌다.') : '',
       won.length ? '{아이}이/가 화면을 한 번 더 새로 열어 봤다. 그대로였다.' : waits.length ? '{아이}은/는 예비 번호를 달력에 적어 뒀다.' : isRegular ? '{아이}은/는 아직 추가 합격이 남았다고 했다.' : '{아이}이/가 먼저 밥 먹자고 했다. 나는 밥이 잘 안 넘어갔다.',
@@ -1415,7 +1415,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       if (!s.recommendations.includes(name)) s.recommendations.push(name)
       return hand(s, item, {
         title: name + ' 추천을 받았다',
-        body: '담임 선생님이 추천서에 도장을 찍어 줬다. {아이}은/는 그 종이를 구겨질까 봐 파일에 넣어 왔다. 원서는 9월에 낸다.',
+        body: '담임 선생님이 추천 명단의 {아이} 이름 옆에 도장을 찍어 주셨다. {아이}은/는 좋아서 사진부터 찍었다. 원서는 9월에 낸다.',
         fx: '의욕+3 신뢰+1',
         scene: { place: 'counsel', who: 'teacher', face: 'proud' },
       })

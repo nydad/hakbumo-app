@@ -216,7 +216,7 @@ const share = (() => {
     // 이름이 한 줄에 들어가는 가장 큰 글씨를 쓴다. 그래도 넘치면 두 줄로 둔다.
     const size = [56, 52, 48, 45].find((n) => (k.font(n, true), k.lines(row[0], side).length < 2)) || 52
     y = k.write(row[0], 48, y + 40, { size, bold: true, width: side, most: 2, gap: 1.24 }) + 12
-    k.write(row[2], 48, y, { size: 29, face: plain, color: dim, width: grad ? 540 : side, most: 3, gap: 1.42 })
+    k.write(r.sum ? hide(r.sum) : row[2], 48, y, { size: 29, face: plain, color: dim, width: grad ? 540 : side, most: 3, gap: 1.42 })
 
     // 아이가 부르는 나. 받은 사람이 제일 먼저 웃는 줄이라 한 줄에 들어가는 가장 큰 글씨로 쓴다. 간 길은 그 밑에 작게 둔다.
     const alias = hide(r.style?.alias || ''),

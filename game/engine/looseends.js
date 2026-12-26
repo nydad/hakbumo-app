@@ -46,10 +46,30 @@ const looseEnds = (() => {
       if: (s) => sent(s) && s.cruxes?.paper?.end === 'lost',
       row: (s) => ({ t: `원서를 다 냈는데 ${dreamMajor(s)}는 한 장도 없다. 괜찮냐고 물으니 {아이}이/가 “이제 됐어” 했다.`, place: 'desk', who: 'child', face: 'quiet', run: 'rest' }),
     },
+    // 진로 칸 싸움이 풀렸거나 ‘미정’으로 끝난 집(hx-paper-good, scar). 그렇게 가고 싶어 하던 과를 왜 안 썼는지 한 번은 말한다.
+    track: {
+      // 영상학과를 좋아하던 아이가 언론영상에 넣었으면 그 과를 쓴 것이다.
+      if: (s) => sent(s) && ['good', 'scar'].includes(s.cruxes?.paper?.end) && !s.picks.some((id) => colleges[id]?.major.includes(dreamMajor(s).slice(0, 2))),
+      row: (s) => ({
+        t: `{아이}이/가 ${dreamMajor(s)} 있는 대학 이름을 종이에 한 줄 적었다가 지웠다. 원서에는 왜 안 썼냐고 물으니, 들어가서 그 과 수업도 같이 들을 수 있는 데로 골랐단다. 벌써 하나하나 다 찾아봤다고 한다.`,
+        place: 'desk', who: 'child', face: 'quiet', run: 'write',
+      }),
+    },
     laundry: {
       // 진로 칸 얘기가 나온 달에 같은 말을 또 하지 않는다.
-      if: (s) => sent(s) && s.looseEnds?.paper !== s.turn && s.seen?.['d-fortune'] != null && s.seen?.['d-laundry'] != null && s.turn - s.seen['d-laundry'] <= 2,
+      if: (s) => sent(s) && s.looseEnds?.paper !== s.turn && s.looseEnds?.track !== s.turn && s.seen?.['d-fortune'] != null && s.seen?.['d-laundry'] != null && s.turn - s.seen['d-laundry'] <= 2,
       row: (s) => ({ t: washed[mainTrack(s)] || washed[0], place: 'kitchen', who: 'child', face: 'home', run: 'talk' }),
+    },
+    // 고3 여름에 단짝과 인사만 하는 사이로 남은 집(hx-pair-scar). 결과가 나오면 하겠다던 말을 하고 온다. 졸업식에서 다시 단짝으로 나오기 전에 나와야 한다.
+    pal: {
+      if: (s) => crux.cold(s) && (s.turn > 117 || (s.turn === 117 && s.outcomes?.length > 0)) && !s.queue.some((q) => q.kind === 'decisions'),
+      row: (s) => ({
+        t: '밤에 나간 {아이}이/가 {친구}과/와 둘이 들어왔다. 결과가 나오면 하겠다던 말을 놀이터에서 다 하고 왔단다. ' +
+          // 어른끼리 원서를 정해서 {친구}이/가 번호를 지운 집
+          (s.cruxes.pair.how?.[4] === 2 ? '{친구}이/가 현관에서 “저 번호 다시 저장했어요” 했다.' : '{친구}이/가 현관에서 “저 라면 먹고 가도 돼요?” 했다.') +
+          ' 둘 다 코가 빨갰다.',
+        place: 'door', who: 'friend', face: 'home', run: 'talk', light: 'night',
+      }),
     },
   }
   // 진로 칸에 아이가 적었던 과. 옛 저장에는 안 적혀 있어서 지금 좋아하는 쪽으로 찾는다.

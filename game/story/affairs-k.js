@@ -417,6 +417,7 @@
           {
             say: '“서랍에 있던 돈, 어디 갔는지 알지?”',
             mark: '묻기', plain: true,
+            later: true, // 벌써 없어진 돈이다(calendar.js 의 pickReason)
             fx: '현금-20 스스로+4 스트레스+5',
             heat: -5,
             place: 'dinner',
@@ -443,6 +444,7 @@
           {
             say: '방을 다 뒤지고 휴대폰을 뺏는다',
             mark: '밀기', plain: true,
+            later: true,
             fx: '현금-20 집중+4 신뢰-7 스트레스+5',
             heat: 6,
             place: 'room',
@@ -453,6 +455,7 @@
           {
             say: '말은 안 하고 지갑과 카드를 치워 둔다',
             mark: '기다리기',
+            later: true,
             fx: '현금-20 스트레스-3 신뢰-3 짜증+3',
             heat: 4,
             place: 'living',

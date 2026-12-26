@@ -24,7 +24,7 @@ const soonLines = (() => {
       ['밥상에서 폰을 본 사람을 표시하는 종이가 꽤 찼다. {아이}이/가 표시를 세어 보더니 나를 보고 웃는다.', 'fridge|child|giggle'],
     ],
     'a-red': [
-      ['{아이} 반 애들은 준비물 얘기도 단톡방에서 한다. “나는 {친구}한테 물어보면 돼.” {아이}이/가 괜찮은 척을 했다.', 'desk|child|home'],
+      ['{아이} 반 애들은 준비물 얘기도 단톡방에서 한다. “나는 짝한테 물어보면 돼.” {아이}이/가 괜찮은 척을 했다.', 'desk|child|home'],
       ['요즘 {아이} 반 애들은 뭐든지 밤에 단톡방에서 정한다고 한다. 스마트폰이 없는 {아이}은/는 이튿날 아침에 듣는다.', 'classroom|child|uneasy'],
     ],
     'a-basic-again': [
@@ -321,7 +321,14 @@ const soonLines = (() => {
       [(s) => '할머니가 이번 추석에 의대 간 사촌이 올지 모르겠다고 하신다. ' + (s.family.mom ? '작은아버지한테 물어도 대답을 안 하셨다.' : '{아이} 삼촌한테 물어도 대답을 안 했다.'), 'grandma|grandma|uneasy'],
     ],
     'd-checkup': [
-      ['병원 가는 날을 {아이}이/가 달력에 적어 놨다. 모의고사 날보다 글씨가 크다.', 'living|child|uneasy'],
+      // 냄비만 같이 닦은 집(d-first-mate 의 둘째 보기)은 {아이}한테 말을 안 했고, 병원 날짜도 그 뒤에 잡았다.
+      [
+        (s) =>
+          pastChoice(s, 'd-first-mate') === 1
+            ? '{짝}이/가 며칠 뒤에 병원에 전화를 했단다. 날짜는 달력에 안 적고 내 휴대폰으로만 보내 줬다.'
+            : '병원 가는 날을 {아이}이/가 달력에 적어 놨다. 모의고사 날보다 글씨가 크다.',
+        (s) => (pastChoice(s, 'd-first-mate') === 1 ? 'kitchenNight|couple|uneasy|night' : 'living|child|uneasy'),
+      ],
       ['검사 결과를 들으러 오라는 병원 문자가 왔다. {짝}도 나도 별일 아닐 거라고 하면서 그 문자를 두 번씩 읽었다.', 'kitchenNight|couple|uneasy|night'],
     ],
     'd-fine-jar': [

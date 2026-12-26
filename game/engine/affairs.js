@@ -82,10 +82,18 @@ function classWaits(s, e) {
   if (affairStories.includes(e)) return !s.affair || affairShut(s, e.id)
   return quit || !(e.topic === '입시' || aboutHigh(e.id))
 }
+// 글에 단짝이 나오는 이야기인가
+const palTales = new WeakMap()
+function palTale(e) {
+  if (!palTales.has(e)) palTales.set(e, /\{(친구|단짝)(이름)?\}/.test([e.title, e.text, e.lines, ...(e.pick || []).flatMap((p) => [p.say, p.then])].map(String).join(' ')))
+  return palTales.get(e)
+}
 // 큰일이 이어지는 동안에는 말이 안 되는 이야기(clash)를 부르지 않는다.
 // 한창일 때는 신난 이야기도, 아이가 겪는 일이면 친구랑 노는 이야기도 지나갈 때까지 기다린다.
 const affairHushes = (s, e) => {
   if ((typeof crux !== 'undefined' && crux.clashes(s, e.id)) || classWaits(s, e)) return true
+  // 단짝과 인사만 하는 동안에는 단짝이 나오는 이야기를 미룬다. 달이 정해진 이야기와 앞에서 이어진 이야기는 그대로 온다.
+  if (typeof crux !== 'undefined' && !e.must && !e.big && !e.chain && !e.at && crux.cold(s) && palTale(e)) return true
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)
@@ -120,6 +128,7 @@ const affairMutes = (s, but = '') =>
   Object.entries(affairs)
     .filter(([id, a]) => a.mute && id !== but && (s.affair?.id === id || s.omen?.id === id || (scarOf(s) && s.scar.id === id) || (s.affairs?.[id] != null && a.muteOn?.(s))))
     .map(([, a]) => a.mute)
+    .concat(typeof crux !== 'undefined' && crux.cold(s) ? [/\{(친구|단짝)(이름)?\}/] : [])
 // ── 큰일의 얼굴과 모양 ──
 // with 누구랑, for 무엇 때문에 벌어진 일인가. 앞뒤로 같은 것이 이어지면 이름만 바뀐 같은 일로 읽힌다. 새 일을 넣으면 여기에도 적는다.
 // hand   따돌림, 학교폭력, 사고, 부부처럼 무거워서 언제나 내가 고르는 일
@@ -245,7 +254,11 @@ const affairMet = (s) => [...Object.keys(s.affairs || {}), ...Object.keys(s.ease
 // 아이가 직접 겪는 사건에 자리를 남긴다. 어른들 사정으로 시작하는 큰일은 합쳐서 두 갈래까지다.
 // 이미 시작한 갈래의 후속 장면은 이 추첨을 거치지 않는다.
 const adultAffairs = ['debt', 'sick', 'granny', 'moms', 'floor', 'voice']
+// 돈을 떼이거나 못 돌려받는 일. 겪는 사람은 달라도 읽기에는 같은 일이라 합쳐서 둘까지다. 할머니가 속으신 전화(stories-m.js 의 m-phish)도 하나로 센다.
+const moneyAffairs = ['scam', 'debt', 'hakwon', 'voice', 'bet', 'lend']
+const moneyBurnt = (s, more = [], but = '') => new Set([...affairMet(s), ...more].filter((x) => x !== but && moneyAffairs.includes(x))).size + (s.seen?.['m-phish'] != null ? 1 : 0)
 const affairFull = (s, id, more = []) => {
+  if (moneyAffairs.includes(id) && moneyBurnt(s, more, id) >= 2) return true
   const group = affairFriends.includes(id) ? affairFriends : adultAffairs.includes(id) ? adultAffairs : null
   return !!group && new Set([...affairMet(s), ...more].filter((x) => x !== id && group.includes(x))).size >= (group === adultAffairs ? 2 : 3)
 }
@@ -413,7 +426,8 @@ function planAffairs(s) {
     // 앞에 키운 아이가 겪은 일은 새 일이 모자랄 때만 온다. 거의 다 겪은 집에는 이 말을 쓰지 않는다.
     lived = (id) => met.includes(affairs[id].open),
     spare = order.filter((x) => !lived(x.id)).length >= 12
-  const seat = (id) => {
+  // 작은 일이 둘도 못 앉은 집(must)은 꼴이나 갈래가 잇달아도 앉힌다.
+  const seat = (id, must = false) => {
     if (affairFull(s, id, plan.map((p) => p.id))) return false
     const apart = chance('quarrel/' + id) < 0.7,
       near = (turn) => ({ before: plan.findLast((p) => p.turn <= turn), after: plan.find((p) => p.turn > turn) }),
@@ -432,9 +446,9 @@ function planAffairs(s) {
     const turn = spots[Math.floor(chance('seat/' + id) * spots.length)],
       { before, after } = near(turn)
     // 꼴이 같은 일이 잇달아 오면 다른 자리를 찾는다. 드물게 오는 무거운 일은 횟수를 지키느라 그대로 앉는다.
-    if (!(id in affairRare) && [before, after].some((p) => p && sameForm(p.id, id)) && chance('form/' + id) < 0.8) return false
+    if (!must && !(id in affairRare) && [before, after].some((p) => p && sameForm(p.id, id)) && chance('form/' + id) < 0.8) return false
     // 같은 갈래가 잇달아 오는 자리는 셋에 둘을 비워 둔다.
-    if ([before, after].some((p) => p && affairs[p.id].kind === affairs[id].kind && Math.abs(p.turn - turn) < 14) && chance('same/' + id) < 0.66) return false
+    if (!must && [before, after].some((p) => p && affairs[p.id].kind === affairs[id].kind && Math.abs(p.turn - turn) < 14) && chance('same/' + id) < 0.66) return false
     plan.push({ id, turn })
     plan.sort((a, b) => a.turn - b.turn)
     return true
@@ -446,6 +460,8 @@ function planAffairs(s) {
       for (const { id } of order)
         // 겪어 본 일은 큰 것이든 작은 것이든 둘이 안 될 때만 채운다.
         if (left[kind] && !!affairs[id].short === (kind === 'small') && (spare && lived(id)) === again && !(again && plan.filter((p) => !!affairs[p.id].short === (kind === 'small')).length >= 2) && seat(id)) left[kind]--
+  const shorts = () => plan.filter((p) => affairs[p.id].short).length
+  for (const { id } of order) if (shorts() < 2 && affairs[id].short && !plan.some((p) => p.id === id)) seat(id, true)
   return plan
 }
 // 같은 일이라도 속사정은 집마다 다르다. 앞에 키운 아이 때와는 되도록 다른 사정이 온다.
@@ -575,7 +591,8 @@ function askSign(s) {
 // 큰일이 끝나고 다음 일의 조짐이 보이기까지 쉬는 주
 const affairRestOf = (s, e) => (e?.short ? 7 : early(s) ? 16 : 12)
 // 달이 정해진 이야기(수학여행 준비물)는 한 달까지만 미룬다. 그보다 늦으면 철이 지난 얘기가 된다.
-const staleBy = (e, turn) => !!e.at && turn > Math.max(...[e.at].flat().map(turnOf)) + 1
+// 언제까지 온다고(to) 적힌 이야기는 그달까지만 미룬다. 겨울 특강 얘기를 고3 봄에 하지 않는다.
+const staleBy = (e, turn) => (!!e.at && turn > Math.max(...[e.at].flat().map(turnOf)) + 1) || (!!e.to && turn > turnOf(e.to))
 // 달을 열 때 잡아 둔 이야기라도 그사이 큰일이 커졌거나 막 못 막고 끝났으면 다음 달로 미룬다.
 function hushQueue(s, now) {
   if (typeof gifts !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'gift' || !gifts.hurt(s, q.key))
@@ -670,7 +687,8 @@ function purseWeek(s) {
   // 학원에 다니는 동안에만 오는 장면은 조금 앞에 세운다. 밤마다 배달하던 걸 벌써 들킨 집(h-rider)에는 같은 장면(red-mate)이 또 오지 않는다.
   const rank = (id) => roll(s, 'purse/' + id, 0) * (id === 'z2-red-fee' ? 0.5 : 1)
   const [id] = purseTales
-    .filter((id) => !met.includes(id) && taleFits(s, id) && (id === 'z2-red-mate' ? !on(s, 'moonlight') && s.seen['h-rider'] == null : !dormTerm(s)))
+    // 학원비를 계산해 놓은 종이(h-enough)를 벌써 본 집에는 학원비 안내문 장면(red-fee)이 오지 않는다.
+    .filter((id) => !met.includes(id) && taleFits(s, id) && (id !== 'z2-red-fee' || s.seen['h-enough'] == null) && (id === 'z2-red-mate' ? !on(s, 'moonlight') && s.seen['h-rider'] == null : !dormTerm(s)))
     .sort((a, b) => rank(a) - rank(b))
   return id ? openTale(s, id) : false
 }
@@ -1346,11 +1364,16 @@ function edgeNote(s) {
 // afterBook[이야기 id] = 보기마다 한 줄(없으면 null). w 는 몇 주 뒤인지(기본 두세 주), keep 은 그 뒤로 몇 주까지 기다리는지(기본 다섯 주), slip 은 일이 틀어졌을 때의 줄이다.
 // by: 내가 멈춰서 고른 것이 아니라 저절로 지나간 일이다. 그런 일을 두고 ‘고른 것’이라고 하지 않는다.
 function afterChoice(s, e, i, slipped, title, by = false) {
-  const row = afterBook[e.id]?.[i],
+  const row = afterRow(s, e.id, i),
     r = slipped ? row?.slip : row
   // 되풀이해 오는 고비는 뒷이야기까지 되풀이하지 않는다.
   if (!r || s.count['after/' + e.id + i]) return
   ;(s.after ||= []).push({ id: e.id, i, slipped: slipped || undefined, at: weekNo(s) + (r.w || 2 + Math.floor(roll(s, 'after/' + e.id) * 2)), from: weekNo(s), title, ...(r.keep && { keep: r.keep }), ...(by && { by }) })
+}
+// 다른 꼴로 온 이야기(base.js 의 faceStory)는 그 꼴에 적힌 줄을 먼저 본다.
+const afterRow = (s, id, i) => {
+  const own = faceTale(s, storyOf(id))?.worn?.after
+  return own?.[i] === undefined ? afterBook[id]?.[i] : own[i]
 }
 const agoWords = (weeks) =>
   weeks < 2 ? '지난주' : weeks < 4 ? weeks + '주 전' : weeks < 7 ? '한 달 전' : weeks < 10 ? '두 달 전' : weeks < 15 ? '세 달 전' : '얼마 전'
@@ -1364,7 +1387,7 @@ function afterLine(s, only = null) {
   const heavy = s.hush > 0 || affairLow(s)
   for (const x of s.after) {
     if (x.at > now || (only && !only(x))) continue
-    const row = afterBook[x.id]?.[x.i],
+    const row = afterRow(s, x.id, x.i),
       r = x.slipped ? row?.slip : row
     // 단톡방에서 나간 사람이 그 주에 우리 부엌에 서 있지 않는다. 그 큰일에 딸린 줄은 그대로 나온다.
     if (r && affairMutes(s, affairIdOf(x.id)).some((m) => m.test(String(r.t)))) continue
@@ -1379,7 +1402,7 @@ function afterLine(s, only = null) {
     if (r.met && typeof meetStory === 'function') meetStory(r.met)
     // 몇 달을 건너 돌아오는 줄(교복)은 그때를 적어 둔 대로 부른다.
     const ago = x.ago || agoWords(now - x.from)
-    return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: tell(s, storyOf(x.id)?.pick?.[x.i]?.say || '') })
+    return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '') })
   }
   return null
 }
@@ -1489,7 +1512,7 @@ function wakeLine(s) {
   return null
 }
 // {친구}과/와 얽힌 큰일을 겪는 동안과 그 뒤 두어 달. 이때는 까닭 없이 또 싸웠다는 흐르는 줄이 거짓말이 된다.
-const palSoreNow = (s) => affairFaces[(s.affair || s.nap || s.omen)?.id]?.with === '단짝' || weekNo(s) < (s.palSore ?? -1)
+const palSoreNow = (s) => affairFaces[(s.affair || s.nap || s.omen)?.id]?.with === '단짝' || weekNo(s) < (s.palSore ?? -1) || (typeof crux !== 'undefined' && crux.cold(s))
 // 계절 화면, 여름 사진, 가을 무대 신청서가 지금 벌어진 큰일을 모른 척하지 않게 한다.
 const affairTalk = (s, where) => {
   const e = affairOf(s)

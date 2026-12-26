@@ -42,6 +42,8 @@ const title = (id) => {
   const v = e.storyOf(id)
   return v ? safe(at(startTurn(v)), v.title) : id
 }
+// 집마다 다른 일로 시작하는 이야기(base.js 의 faceStory)는 처음 꼴 뒤에 다른 꼴을 이어서 적는다.
+const allFaces = (v) => [page(v), ...(v.faces || []).map((_, i) => page(e.faceStory(v, i + 1)))].join('\n')
 const affairOf = new Map()
 for (const [id, a] of Object.entries(e.affairs)) for (const x of e.pagesOfAffair(a)) affairOf.set(x, id)
 function page(v) {
@@ -49,7 +51,7 @@ function page(v) {
   z.flags = new Proxy({}, { get: () => undefined })
   z.count = {}
   z.seen = {}
-  const out = [`### ${safe(z, v.title)}`, '', `${span(v)} · ${v.topic}${v.big ? ' · 큰일' : ''}${v.photo ? ' · 사진' : ''}`, '']
+  const out = [`### ${safe(z, v.title)}`, '', ...(v.worn ? [`‘${title(v.id)}’ 대신 이렇게 오는 집도 있다.`, ''] : []), `${span(v)} · ${v.topic}${v.big ? ' · 큰일' : ''}${v.photo ? ' · 사진' : ''}`, '']
   // 표가 그달의 살림에 따라 바뀌는 이야기는 대표로 고른 집의 표를 적는다.
   const lines = typeof v.lines === 'function' ? v.lines(at(startTurn(v))) : v.lines
   if (lines) for (const l of lines) out.push('> ' + (Array.isArray(l) ? `**${safe(z, l[0])}** ${typeof l[1] === 'number' ? l[1] + '만 원' : safe(z, l[1])}` : safe(z, l)) + '  ')
@@ -69,7 +71,8 @@ function page(v) {
       if (b.then) out.push(`  - ${nth(k)}이면: ${safe(z, b.then)}${fx}`)
       if (b.risk) out.push(`  - ${nth(k)}인데 잘 안되면: ${safe(z, b.risk.then)}`)
     }
-    const row = e.afterBook[v.id]?.[v.pick.indexOf(p)]
+    const at = v.pick.indexOf(p),
+      row = v.worn?.after[at] === undefined ? e.afterBook[v.id]?.[at] : v.worn.after[at]
     if (row?.t) out.push(`  - 몇 주 뒤: ${safe(z, row.t)}`)
     if (row?.slip?.t) out.push(`  - 몇 주 뒤(잘 안됐으면): ${safe(z, row.slip.t)}`)
     if (p.heat) out.push(`  - 이 일의 세기 ${p.heat > 0 ? '▲' : '▼'} ${Math.abs(p.heat)}`)
@@ -179,7 +182,7 @@ if (!process.argv.includes('--count')) {
     writeFileSync(
       resolve(dir, file),
       `# ${key}\n\n사건 ${list.length}개. 이름은 견본 가족(딸 서윤, 엄마가 나)으로 채웠다. ▲▼ 는 고르기 전에 보이는 표시다.\n\n` +
-        list.map(page).join('\n'),
+        list.map(allFaces).join('\n'),
     )
   }
   writeFileSync(resolve(dir, longFile), longPages().join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n')

@@ -92,7 +92,7 @@ function resetView(type = 'game', top = true) {
   if ($('pop').open) $('pop').close()
   $('paper').className = ''
   $('book').dataset.view = type
-  $('book').classList.remove('fl-all', 'thin', 'ad-one', 'fin-one', 'fin-later', 'fin-text', 'fin-short', 'dare', ...trims)
+  $('book').classList.remove('fl-all', 'thin', 'ad-one', 'fin-one', 'fin-later', 'fin-text', 'fin-short', 'dare', 'care', ...trims)
   // 한 장씩 넘기는 화면(admissions.js 의 arrange)이 붙인 이름표와 ‘다시 보기’ 단추를 뗀다. 남아 있으면 그 화면의 작은 그림이 다음 화면에도 그대로 간다.
   for (const n of [$('caption'), $('under'), $('left').querySelector('.frame')]) n?.classList.remove('ad-off', 'ad-only')
   document.querySelector('.frame .ad-back')?.remove()
@@ -660,13 +660,17 @@ function safeFlow() {
   }
 }
 const ownTune = new Set(
-  'story season eve marks asks yearend gift rush exam shortlist apply regular decisions wait winterStage additional end retake highday'.split(' '),
+  'story season asks yearend gift shortlist apply regular decisions wait additional end retake highday'.split(' '),
 )
 function render() {
   if (view === 'start') view = 'game'
   save()
   document.querySelector('.word i').textContent = roundOf(s) + '회차'
-  if (s.unread) return tellResult(s.unread)
+  if (s.unread) {
+    // 결과를 읽다가 껐다 켜면 첫 화면 곡이 남아 있다.
+    if (tuned === 'title') tune(seasonTune(s))
+    return tellResult(s.unread)
+  }
   // 결말 앞에서 대학 통장을 정리하고 첫 등록금을 낸다.
   if (s.end) return fundWaits(s) ? fundView() : endingView()
   renewDays(s)

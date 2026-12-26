@@ -169,16 +169,20 @@ function turnsOf(story) {
   }
   return story.crisis ? [30, 55, 90, 110] : [30, 60, 90, 112, 117]
 }
-for (const story of book.all.values()) {
+for (const raw of book.all.values()) {
+  const story = raw
   const turns = turnsOf(story),
     // () => false 는 엔진이 때를 보아 직접 부르는 고비다.
     test = [story.crisis, story.if].find((f) => f && !/=> false$/.test(String(f)))
   let met = !test
-  function readStory(s, h, special = false) {
+  function readStory(s, h, special = false, n = 0) {
+    // 집마다 다른 일로 시작하는 이야기(base.js 의 faceStory)는 꼴을 정해 놓고 하나씩 읽는다.
+    const story = e.faceStory(raw, n)
+    if (raw.faces) s.faced = { ...s.faced, [raw.id]: n }
     const big = affairIn.get(story.id),
       kinds = Object.keys(e.affairs[big]?.truths || {})
     if (kinds.length) s.truths = { ...s.truths, [big]: kinds[h % kinds.length] }
-    const where = (part) => `${story.id} ${part}`
+    const where = (part) => `${story.id}${n ? ' 꼴 ' + n : ''} ${part}`
     // 이름표 뒤 조사는 이름을 넣기 전 글에서만 보인다.
     for (const [part, text] of [
       ['제목', story.title],
@@ -221,6 +225,14 @@ for (const story of book.all.values()) {
     const s = stateFor(shots[h], turns[h % turns.length], test)
     if (!s.forced) met = true
     readStory(s, h)
+    for (const [i, f] of (story.faces || []).entries()) {
+      const z = stateFor(shots[h], turns[h % turns.length], test)
+      if (f.if && !f.if(z)) continue
+      readStory(z, h, false, i + 1)
+      const own = e.faceStory(story, i + 1).worn
+      for (const [k, r] of own.after.entries()) for (const x of [r, r?.slip]) if (x) read(`${story.id} 꼴 ${i + 1} 그 뒤 ${k + 1}`, z, x.t)
+      for (const [part, x] of [['다시 겪는 집', own.again], ['아이가 나서는 보기', own.gift]]) for (const t of [x?.say, x?.then]) if (t) read(`${story.id} 꼴 ${i + 1} ${part}`, z, String(t).replaceAll('{지난번에}', '지난번에'))
+    }
   })
   // 앞의 여덟 집 검사를 다 유지하고, 해당 조건에 맞는 가족이 한 집도 없으면 더 읽는다.
   if (!met) {
@@ -335,7 +347,8 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
     continue
   }
   const story = e.storyOf(id),
-    apart = { uniform: [36, 34], favor: [27, 87] }[id]
+    // late 는 몇 달이나 몇 해 뒤에 끝이 나는 일이다(backthen.js)
+    apart = { uniform: [36, 34], favor: [27, 87], late: [60, 59] }[id]
   if (!story && !apart) {
     faults.add(`afterBook ${id}: 그런 이야기가 없다`, '')
     continue
@@ -386,7 +399,9 @@ const filled = { giftLines: { 언제: '중1', 번: '208' }, thingList: { 붙은�
   // 누구일까 놀이는 헷갈리는 아이의 이름을 그 판에서 정해 채운다(play-love.js 의 say).
   crushPlay: { 가: '이안', 나머지: '도윤', 짚은애: '이안' },
   // 결말의 ‘우리 집은 요즘’은 간 대학과 내 다른 부모님을 그 집 것으로 채운다(homelater.js 의 page 안 say).
-  homeLater: { 대학: '한국대', 내다른부모: '아빠' } }
+  homeLater: { 대학: '한국대', 내다른부모: '아빠' },
+  // 많이 지친 사람을 알리는 화면(flow.js 의 careSheet)과 몸이 돌아온 주의 덧말(course.js 의 healLine)
+  careTalk: { 수: 5 }, careNumber: { 값: 28 }, careWays: { 요일: '화', 수업: '과학 학원', 취미: '그림' }, healWords: { 앞값: 28, 값: 52 } }
 done.add('againPicks')
 for (const name of Object.keys(e).filter((name) => !done.has(name) && typeof e[name] === 'object'))
   for (const [path, text] of lines(e[name], name)) each(path, text, { extra: filled[name] })

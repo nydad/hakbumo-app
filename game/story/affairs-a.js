@@ -61,10 +61,11 @@ affairs.left = {
   why: '단톡방 따돌림이 교실로 번져서 {아이}은/는 매주 친구가 줄고 의욕이 떨어진다. 옆에 있어 주거나, 좋아하는 걸 밀어주거나, 쉬엄쉬엄 가면 잦아든다.',
   hint: '{아이}이/가 요즘 혼자 집에 온다',
   signs: [
-    { t: '{아이}이/가 {친구}이랑/랑 문자를 하다가 내가 지나가니까 얼른 화면을 껐다. 뭐냐고 물었더니 “숙제” 하고 만다.', place: 'living', who: 'child', face: 'uneasy', run: 'phone' },
+    { t: '{아이}이/가 {친구}이랑/랑 문자를 하다가 내가 지나가니까 얼른 화면을 껐다. 뭐냐고 물었더니 “숙제” 하고 만다.', place: 'living', who: 'child', face: 'uneasy', run: 'phone', if: hasCell },
     { t: '토요일마다 나가 놀던 {아이}이/가 요즘은 집에만 있다. 애들은 뭐 하냐고 물으니 다들 바쁘다고 한다.', place: 'roomDay', who: 'child', face: 'quiet', run: 'rest' },
     { t: '{아이}이/가 제일 좋아하던 노란 티셔츠를 서랍 맨 밑에 넣어 놨다. 왜 안 입냐고 했더니 눈에 띄어서 싫다고 한다.', place: 'room', who: 'me', face: 'uneasy', run: 'talk' },
     { t: '애들 셋이랑 떠들면서 오던 길을 {아이}이/가 이번 주는 내내 혼자 왔다. 오늘은 가방도 안 벗고 방으로 들어갔다.', place: 'door', who: 'child', face: 'quiet', run: 'walk', first: true, if: leftOnDays },
+    { t: '{아이}이/가 집 태블릿으로 {친구}이랑/랑 얘기하다가 내가 지나가니까 얼른 화면을 껐다. 뭐냐고 물었더니 “숙제” 하고 만다.', place: 'living', who: 'child', face: 'uneasy', run: 'phone', if: (s) => !hasCell(s) },
   ],
   ask: {
     open: '“애들이 나만 빼고 웃는 것 같아. 그냥 느낌이야.” 누구누구가 그러냐고 물었더니 {아이}은/는 별거 아니라며 물을 마시러 갔다. 저녁 내내 그 말이 신경 쓰였다.',

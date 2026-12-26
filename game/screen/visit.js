@@ -225,7 +225,7 @@ const visit = (() => {
     const item = s.unsaid ? null : current(s)
     if (!item) return null
     if (item.kind === 'story') {
-      const e = storyOf(item.id)
+      const e = faceTale(s, storyOf(item.id))
       if (!e || passesBy(s, item)) return null
       return { line: `‘${plainTitle(tell(s, e.title))}’ 이야기에서 고르던 중이에요`, big: !(item.affair && s.affair) }
     }
@@ -476,7 +476,7 @@ const visit = (() => {
       hang = hanging(z),
       now = doing(z),
       soon = nextUp(z, 1)[0],
-      e = (z.recent || []).map((id) => storyOf(id)).find((x) => x && tell(z, x.title) === last?.title),
+      e = (z.recent || []).map((id) => faceTale(z, storyOf(id))).find((x) => x && tell(z, x.title) === last?.title),
       place = e?.place || last?.place || 'living',
       rows = [hang ? ['지금 걸린 일', hang.line] : now && ['하던 일', now.line], soon && ['다음에 올 일', soon.line]].filter(Boolean)
     open(

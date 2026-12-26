@@ -9,7 +9,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const noise = (name) => typeof Sound !== 'undefined' && Sound.sfx(name)
-  const music = (name) => typeof Sound !== 'undefined' && Sound.bgm(name)
+  const music = (name) => typeof tune === 'function' && tune(name)
   // 곧 쓸 그림을 먼저 부른다. art.js 가 벌써 받고 있으면 그것을 기다린다.
   const extras = {}
   function grab(name) {

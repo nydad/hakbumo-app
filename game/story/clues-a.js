@@ -168,7 +168,7 @@
     { mark: '기다리기', like: -1, st: [0], place: 'living', who: 'me', face: 'uneasy', run: 'rest', light: 'night',
       t: '내가 밀린 일을 하느라 저녁 내내 말도 없이 노트북만 봤다. {아이}이/가 물을 떠다 주고 옆에서 서성이더니 “{나}, 나 때문에 화났어?” 하고 물었다.',
       say: '내가 일하느라 저녁 내내 말이 없자 {아이}은/는 자기 때문에 화났냐고 물었다.' },
-    { mark: '기다리기', like: -1, st: [1], if: cram, place: 'academy', who: 'teacher', face: 'uneasy', run: 'down', light: 'night',
+    { mark: '기다리기', like: -1, st: [1], if: (s) => cram(s) && hasCell(s), place: 'academy', who: 'teacher', face: 'uneasy', run: 'down', light: 'night',
       t: '{아이}이/가 숙제를 안 해 갔는데 학원 선생님이 아무 말씀 없이 넘어가셨다. 혼난 날보다 더 걱정하더니 밤에 선생님한테 죄송하다고 문자를 보냈다.',
       say: '학원 선생님이 숙제 안 한 걸 말없이 넘어가시자 {아이}은/는 밤에 사과 문자를 보냈다.' },
     { mark: '기다리기', like: -1, st: [1], place: 'elevator', who: 'moms', face: 'uneasy', run: 'phone',

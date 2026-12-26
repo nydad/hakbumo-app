@@ -58,9 +58,11 @@ const partings = (s) => [...(s.flags?.partedBefore || []), s.flags?.parted].filt
 const oldBuddy = (s) => otherName(s, friendPool(s), 'buddy'),
   // 전학을 가거나(newSchool) 절교한 채로 끝나면(parted) 그 뒤의 단짝은 새로 사귄 아이다.
   buddyAt = (s, turn) => {
-    const gone = [oldBuddy(s)]
+    const gone = [oldBuddy(s)],
+      next = (pool, when) => otherName(s, pool.filter((n) => !gone.includes(n)), 'buddy/' + when)
     for (const when of [s.flags?.newSchool, ...partings(s)].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
-      gone.push(otherName(s, friendPool(s).filter((n) => !gone.includes(n)), 'buddy/' + when))
+      // 이름이 넷뿐인 옛 저장은 전학과 절교가 겹치면 남는 이름이 없다. 그때만 뒤에 더한 이름에서 고른다.
+      gone.push(next(friendPool(s), when) ?? next(moreFriends[s.family.girl ? 1 : 0], when) ?? gone[0])
     return gone.at(-1)
   }
 const buddyName = (s) => buddyAt(s, s.turn)
@@ -143,6 +145,10 @@ const neighborName = (s) => {
   if (s.flags?.moved == null || s.seen?.['z-moved-neighbor'] != null) return old
   return s.flags?.names >= 3 ? neighborOf(s, 'neighbor/new', old) : ['현우', '건우'].find((n) => n !== old && !soundsLike(s, n))
 }
+// 이웃 아이는 옛 학교에 그대로 있고 우리 아이만 전학한 집(affairs-a.js 의 leftMoved). 이사하면서 전학한 집은 이웃도 새로 만난다.
+const neighborApart = (s) => s.flags?.newSchool != null && s.flags.newSchool !== s.flags.moved
+// 반 단톡방이나 반 모임에서 말하는 엄마. 전학한 집의 새 반에는 {이웃} 엄마가 없다.
+const classMom = (s) => (neighborApart(s) ? '반 엄마' : '{이웃} 엄마')
 function subjectBy(s, best) {
   const core = [0, 1, 2, 3, 4].map((i) => [s[skills[i]] ?? 0, i])
   core.sort((a, b) => (best ? b[0] - a[0] : a[0] - b[0]))
@@ -245,8 +251,10 @@ const lessonCount = (board) => board.filter(lessonKind).length
 const lessonsOf = (s) => lessonCount(s.board || [])
 // 학원이나 과외를 한 달이라도 시켜 본 집인가. 처음부터 안 보낸 집의 빚은 학원비 탓이 아니다.
 const everTaught = (s) => lessonsOf(s) > 0 || s.count?.cut > 0 || (s.history || []).some((h) => lessonCount(h.board || []) > 0)
-// 학교에 나가는 주인가. 학교에서 벌어지는 줄은 방학에 나오지 않는다.
-const classWeek = (s) => !isVacation(s) && !schoolOut(s)
+// 학교에 나가는 주인가. 학교에서 벌어지는 줄은 방학과 재수하는 해에 나오지 않는다.
+const classWeek = (s) => year(s) < 10 && !isVacation(s) && !schoolOut(s)
+// 붙은 대학이 있는 집인가. 재수해서 붙은 겨울에 아직 못 붙은 집처럼 말하는 줄을 거른다.
+const hasCollege = (s) => !!s.offers?.length || s.registered != null || juniorWon(s)
 // 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
 const recordedGrade = (s) => mean((s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean)))
 const on = (s, flag) => {

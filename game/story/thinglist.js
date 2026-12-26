@@ -271,7 +271,8 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'mug', name: '떨이로 산 머그컵', at: ['coffee', 'dining'],
       got: '{아이}이/가 제 용돈 3천 원으로 사 온 머그컵이다. 무슨 날도 아닌데 왜 샀냐고 물으니 떨이였다고 했다.',
       come: { from: '중1-6', to: '중3-10', odds: 0.5, place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♥', fx: '신뢰+1 짜증-1', t: '{아이}이/가 머그컵을 하나 쑥 내밀었다. 무슨 날이냐고 물으니 떨이라서 샀단다. 손잡이가 조금 비뚤어서 내 손에 딱 맞는다.' },
-      later: { after: 20, alone: true, place: 'office', who: 'meOnly', face: 'home', run: 'write', t: '{아이}이/가 사 준 머그컵 손잡이가 떨어졌다. 회사에 접착제를 들고 가서 점심시간에 붙였다. 물은 안 새는데 뜨거운 건 못 담겠다.' },
+      // 회사를 쉬는 동안에는 기다렸다가 다시 나가면 나온다.
+      later: { after: 20, alone: true, place: 'office', who: 'meOnly', face: 'home', run: 'write', if: (s) => !on(s, 'onLeave'), t: '{아이}이/가 사 준 머그컵 손잡이가 떨어졌다. 회사에 접착제를 들고 가서 점심시간에 붙였다. 물은 안 새는데 뜨거운 건 못 담겠다.' },
     },
     {
       id: 'syrup', name: '할머니 매실청', at: ['dining', 'coffee'],
@@ -299,7 +300,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'clock', name: '수능 시간표 시계', at: ['desk', 'shelf'],
       got: '고3 가을에 사 준 바늘 시계다. {아이}은/는 책상에 놓고 수능이랑 똑같이 아침 8시 40분에 국어를 풀기 시작한다.',
       // 시계를 벌써 사 왔거나 이달에 사 올 집(stories-d.js 의 d-clock)에서는 또 사 달라고 하지 않는다.
-      come: { from: '고3-8', to: '고3-10', odds: 0.75, if: (s) => s.seen['d-clock'] == null && !s.queue.some((q) => q.id === 'd-clock'), place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 바늘 달린 시계를 사 달라고 했다. 수능 시험장에 전자시계는 못 들고 간다고 한다. 똑딱 소리가 안 나는 걸로 골랐다.' },
+      come: { from: '고3-8', to: '고3-10', odds: 0.75, if: (s) => !on(s, 'hired') && s.seen['d-clock'] == null && !s.queue.some((q) => q.id === 'd-clock'), place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 바늘 달린 시계를 사 달라고 했다. 수능 시험장에 전자시계는 못 들고 간다고 한다. 똑딱 소리가 안 나는 걸로 골랐다.' },
     },
   ]
 

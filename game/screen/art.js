@@ -6615,6 +6615,8 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     fall: ['#5d5390', '#c08a86', '#f4c795', '#f0a03e', '#c4602f'],
     winter: ['#565c94', '#93a1ca', '#d5def1', '#f4f8ff', '#bcc7e4'],
   }
+  // 길은 한 달에 한 번 그린다. 수능이 있는 달에는 수능 보는 주와 다 본 뒤에 표지가 달라져서 그때마다 다시 그린다.
+  const examMark = (s) => (year(s) >= 9 && month(s) === 11 ? `${s.week === 2}/${!!s.sat}` : '')
   function roadScene(r) {
     const v = measure(r),
       { canvas } = r,
@@ -6699,11 +6701,13 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       g.fillText(names[i], Math.round((a + b) / 2 + px / 2), canvas.height - Math.round(3 * dpr))
     }
     drawCampus(box, wide - Math.round((narrow ? 25 : 42) * dpr), ground, px, leaf)
-    // 큰 고비의 깃발
-    v.next = v.goals.find(([t]) => t >= o.turn)
+    // 큰 고비의 깃발. 수능을 벌써 봤으면 그달에 남은 수능은 지나간 일이다.
+    v.day = examMark(r.s)
+    const ahead = ([t]) => t > o.turn || (t === o.turn && !(r.s.sat && month(r.s) === 11))
+    v.next = v.goals.find(ahead)
     // 하늘에 적을 가장 가까운 일과 같은 달이면 그다음 목표를 적는다.
     const soon = narrow && nearOf(v, r.s)?.turn,
-      far = narrow && v.goals.find(([t]) => t >= o.turn && t !== soon)
+      far = narrow && v.goals.find((one) => ahead(one) && one[0] !== soon)
     if (far) {
       const [t, name] = far,
         from = Math.floor((o.turn - 24) / 12) * 12 + 24,
@@ -6811,7 +6815,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     if (!force && now < r.due) return
     r.due = now + 170
     const s = r.s
-    if (!r.scene || (r.scene.o.turn !== s.turn && !closing(s))) r.scene = roadScene(r)
+    if (!r.scene || ((r.scene.o.turn !== s.turn || r.scene.day !== examMark(s)) && !closing(s))) r.scene = roadScene(r)
     const v = r.scene,
       { px, xAt, ground, o } = v
     const goal = xAt(Math.min(v.last - 0.6, s.turn + (s.week || 0) / 4.6))
@@ -6891,7 +6895,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
   // 가장 가까운 일 하나(visit.js). 사진 고르기와 신청서 쓰기는 다른 일이 있으면 건너뛴다. 주가 바뀔 때만 다시 셈한다.
   function nearOf(v, s) {
     // 수능 보는 주에는 그 달의 대학 면접을 적지 않는다. 수능 날에 다른 시험 이야기가 떠 있으면 헷갈린다.
-    if (year(s) >= 9 && monthInSchool(s) === 11 && s.week === 2) return null
+    if (year(s) >= 9 && month(s) === 11 && s.week === 2) return null
     const mark = `${s.turn}/${s.week}/${s.queue?.length}`
     if (v.mark === mark || (v.mark && closing(s)) || typeof visit === 'undefined') return v.near
     v.mark = mark

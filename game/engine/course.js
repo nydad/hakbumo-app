@@ -1253,12 +1253,13 @@ function feedLine(s, act, extra = {}) {
       continue
     if ((apart && odd.apart) || (odd.bed && on(s, 'rooms')) || (home && odd.home) || (extra.sub === 5 && odd.paper)) continue
     if ((s.area === 5 && odd.flat) || (odd.brag && !strong)) continue
-    if ((cold && odd.pair) || (far && odd.close) || (sore && odd.spat)) continue
+    // 진로 칸 싸움에 져서 아이가 존댓말만 하는 세 달(senior.js 의 cruxMute)에도 살가운 줄은 안 나온다.
+    if ((cold && odd.pair) || ((far || s.cruxMute) && odd.close) || (sore && odd.spat)) continue
     if (pal && (pal.same ? odd.split : odd.room)) continue
     if (odd.kakao && st < 2 && !on(s, 'phone')) continue
     if (odd.college && act !== 'high' && on(s, 'hired')) continue
     // 회사에 다니는 아이도 1월이면 학교에 안 간다. 수능을 안 봐서 달력으로만 안다.
-    if (s.turn >= 118 && year(s) === 9 && on(s, 'hired') && /교복|등교|교문|담임|급식|매점|야자|수업|교실/.test(String(r.t))) continue
+    if (s.turn >= 118 && year(s) === 9 && on(s, 'hired') && /교복|등교|교문|담임|급식|매점|야자|수업|교실|방학|개학|학부모 모임/.test(String(r.t))) continue
     if (mutes.length && mutes.some((m) => m.test(String(r.t)))) continue
     if (odd.amiss.length && amiss(s, String(r.t), odd.amiss)) continue
     if ((s.hush > 0 || affairLow(s)) && sunny(r)) continue
@@ -1330,7 +1331,7 @@ const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || cru
 const schoolToday = (s) => year(s) < 10 && s.seen?.['e-graduation'] == null && classWeek(s) && !absentNow(s) && !onField(s)
 // 달력과 어긋나는 글을 거른다. [글에 이런 말이 있으면, 이런 때에는 안 나온다]
 const amissBook = [
-  [/급식|조퇴하고|모둠 발표|학교에서 (와서|애들이)|학교에 가(서 물어|면서)|칠판 앞|체육 시간[만을]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장/, (s, t) => !schoolToday(s) && !/방학|윈터스쿨|개학|초등학교 때|중학교 때|고등학교 때/.test(t)],
+  [/급식|수련회|조퇴하고|모둠 발표|학교에서 (와서|애들이)|학교에 가(서 물어|면서)|칠판 앞|체육 시간[만을]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장/, (s, t) => !schoolToday(s) && !/방학|윈터스쿨|개학|초등학교 때|중학교 때|고등학교 때/.test(t)],
   [/붕어빵|귤|목도리|뜨개질|군고구마|손난로|핫팩/, (s) => month(s) > 3 && month(s) < 10],
   [/모기|선풍기|에어컨|수박|팥빙수|매미/, (s, t) => (month(s) > 10 || month(s) < 4) && !/지난여름|작년 여름|여름에/.test(t)],
   // 텔레비전을 팔고 도로 살 때까지(a-tv)
@@ -1383,7 +1384,12 @@ function phoneLine(s) {
   return sceneLine(s, 'me', {
     t: s.seen['b-phone-due'] != null
       ? '냉장고에 붙은 전단지를 떼고 {아이} 폰을 사 줬다. 중1 기말고사만 끝나면 사 준다던 폰이다. {아이}은/는 고맙다는 말 대신 영수증에 찍힌 날짜부터 봤다.'
-      : '2학년이 된 {아이}한테 스마트폰을 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 저녁 내내 폰만 만지다가 제 방에 들고 들어갔다.',
+      : // 왜 사야 하는지 발표하고 고등학교 갈 때 사기로 한 집(dares.js 의 b-folder). 옛 저장에는 이 깃발이 없다.
+        on(s, 'phoneHigh')
+        ? '고등학교 갈 때 사기로 한 스마트폰을 2학년이 되고 그냥 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 그때 발표한 종이를 꺼내 와서 자기가 이겼다고 한다.'
+        : on(s, 'folder')
+          ? '폴더폰을 쓰던 {아이}한테 스마트폰을 사 줬다. 2학년이 되니 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 폴더폰에 있던 번호부터 하나씩 옮겨 적었다.'
+          : '2학년이 된 {아이}한테 스마트폰을 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 저녁 내내 폰만 만지다가 제 방에 들고 들어갔다.',
     place: 'living', who: 'child', face: 'home', run: 'phone', fx: '현금-32',
   })
 }
@@ -1505,12 +1511,51 @@ function stageOffLine(s) {
   if (year(s) > 6 || awaySchool(s)) return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 ${awaySchool(s) ? '배움터에 갔다' : '학교에 안 갔다'}. 저녁에 담임 선생님이 반 사진을 보내 주셨다. {아이}은/는 사진을 한 번 키워 보더니 아무 말도 안 했다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
   return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 배가 아파서 학교에 못 갔다. 저녁에 담임 선생님이 반 사진을 보내 주셨다. 맨 뒷줄에 {아이} 자리를 하나 비워 두고 찍으셨다고 한다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
 }
+// 나빠졌던 몸과 마음이 돌아온 주. [걱정한 값, 돌아온 값, 줄의 이름, 높을수록 나쁜가]
+const healMarks = { 체력: [38, 50, '체력+'], 예민: [42, 30, '짜증+', true], 배우자: [53, 61, '짝체력+'], 피로: [60, 48, '피곤+', true], 스트레스: [60, 48, '스트레스+', true], 열정: [40, 54, '의욕+'] }
+const healWords = {
+  체력: '내 체력이 {앞값}에서 {값}으로/로 돌아왔다.',
+  예민: '내 짜증이 {앞값}에서 {값}으로/로 줄었다.',
+  배우자: '{짝} 체력이 {앞값}에서 {값}으로/로 돌아왔다.',
+  피로: '{아이} 피곤함이 {앞값}에서 {값}으로/로 내려갔다.',
+  스트레스: '{아이} 스트레스가 {앞값}에서 {값}으로/로 내려갔다.',
+  열정: '{아이} 의욕이 {앞값}에서 {값}으로/로 올라왔다.',
+}
+function healWatch(s) {
+  const lows = (s.flags.lows ||= {}),
+    told = (s.flags.healAt ||= {}),
+    now = weekNo(s)
+  for (const [key, [bad, ok, mood, high]] of Object.entries(healMarks)) {
+    const n = Math.round(s[key])
+    if (high ? n >= bad : n <= bad) lows[key] = high ? Math.max(lows[key] ?? n, n) : Math.min(lows[key] ?? n, n)
+    else if (lows[key] != null && (high ? n <= ok : n >= ok)) {
+      if (now - (told[key] ?? -99) >= 20) s.flags.healed = { key, mood, was: lows[key], at: now }
+      delete lows[key]
+    }
+  }
+}
+function healLine(s) {
+  const h = s.flags.healed
+  if (!h || s.omen || s.hush > 0 || affairLow(s) || awayNow(s) || examPhase(s) === 0) return null
+  delete s.flags.healed
+  if (weekNo(s) - h.at > 6) return null
+  const line = feedLine(s, 'mood', { mood: h.mood })
+  if (!line) return null
+  s.flags.healAt[h.key] = weekNo(s)
+  // 돌아온 수는 달이 바뀐 뒤에 보여도 맞는 말이다.
+  line.note = tell(s, healWords[h.key], { 앞값: h.was, 값: Math.round(s[h.key]) })
+  line.healed = true
+  return line
+}
 function otherLines(s, nights, must) {
+  healWatch(s)
   const lines = [],
     put = (line) => line && lines.push(line)
   // 벌어진 채로 남은 일을 매듭짓는 줄. 다른 얘기에 밀려 철이 지나면 거짓말이 된다(looseends.js).
   if (put(looseEnds.line(s))) return lines
   if (dormTerm(s)) return dormLines(s)
+  if (!must && put(healLine(s))) return lines
+  if (!must && typeof hearts !== 'undefined' && put(hearts.summer(s))) return lines
   // 기숙사에 살던 고3은 수능 달에 짐을 싸서 집에 온다.
   if (s.turn === suneungMonth && s.week === 0 && highs[highKind(s)].dorm && put(feedLine(s, 'dormback'))) return lines
   // 수능만 보기로 한 집이 원서를 쓰기 전에 마음을 바꾸는 날. 원서 화면보다 먼저 나와야 한다(senior.js).
@@ -2629,6 +2674,21 @@ function undoSeason(s, item) {
   Object.assign(s, undo)
   return true
 }
+// 방향은 아이가 바란 대로인데 학원이 많을 때 아이가 하는 말. 지난 계절보다 학원이 는 집, 그대로인 집, 준 집이 다르다.
+// 한 번 한 말은 그 판에서 다시 안 한다. 다 했으면 제일 오래전에 한 말부터 한다. s.flags.hollow 에 [말의 이름]을 적는다. 옛 저장에는 없다.
+const hollowWords = {
+  up: ['“말로만 들어준 거잖아. 학원은 더 늘었는데.”', '“들어준다며. 근데 왜 가는 데가 더 많아졌어?”', '“이름만 내 거고 시간표는 {나} 거네.”', '“해 준다고 해 놓고 학원을 더 넣으면 어떡해.”'],
+  same: ['“말로만 들어준 거잖아. 학원은 그대로인데.”', '“그럼 뭐가 바뀐 거야? 가는 데는 똑같은데.”', '“좋다고 해 놓고 학원은 하나도 안 뺐네.”', '“지난번이랑 똑같이 다니라는 거잖아.”'],
+  down: ['“줄기는 줄었네. 그래도 아직 많아.”', '“이거 빼 준 게 들어준 거야? 아직 이만큼 남았는데.”', '“조금 뺐다고 들어준 건 아니잖아.”'],
+}
+function hollowWord(s, more) {
+  const kind = more > 0 ? 'up' : more < 0 ? 'down' : 'same',
+    used = (s.flags.hollow ||= []),
+    rank = (i) => used.lastIndexOf(kind + i),
+    i = hollowWords[kind].map((_, n) => n).sort((a, b) => rank(a) - rank(b) || a - b)[0]
+  used.push(kind + i)
+  return tell(s, hollowWords[kind][i])
+}
 function setSeason(s, choice = {}) {
   remember(s, 'open', openRow(s))
   remember(s, 'wish', wishRow(s))
@@ -2642,7 +2702,8 @@ function setSeason(s, choice = {}) {
     night = childNight(s)
   s.dir = only ? only.base : childDirs[choice.dir] ? choice.dir : s.dir
   takeRole(s, choice.role)
-  const plan = only ? onceBoard(s, only) : planBoard(s, s.dir)
+  const plan = only ? onceBoard(s, only) : planBoard(s, s.dir),
+    hadLessons = lessonCount(s.board || [])
   s.board = allowed(s, choice.board?.length === 7 ? choice.board : plan)
   if (night) {
     s.board[night.day] = night.key
@@ -2688,7 +2749,7 @@ function setSeason(s, choice = {}) {
         )?.t || '“진짜? 약속했다.”',
       )
     : s.dir === s.wishDir
-      ? '“말로만 들어준 거잖아. 학원은 더 늘었는데.”'
+      ? hollowWord(s, lessonCount(s.board) - hadLessons)
       : full && lessonCount(s.board) === 7
         ? ['“나 그럼 언제 놀아? …아, 안 노는 거구나.”', '“쉬는 날이 하루도 없네. 나 언제 쉬어?”', '“이거 다 다니면 학원 숙제는 언제 해?”', '“알았어. 다 하면 되잖아. 다 하면.”', '“주말도 없어? 그럼 나 머리는 언제 잘라?”', '“이렇게 써 놓으니까 진짜 많다. 이걸 내가 다 해?”'][Math.floor(s.turn / 3) % 6]
         : tell(

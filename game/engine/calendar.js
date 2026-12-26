@@ -51,6 +51,8 @@ function storyBook() {
     typeof storiesHo === 'undefined' ? [] : storiesHo,
     // i 는 초5와 초6의 어느 집에나 있을 가벼운 일이다. 다른 이야기와 섞어 뽑는다.
     typeof storiesI === 'undefined' ? [] : storiesI,
+    // gm 은 할머니 댁과 친척 집에서 벌어지는 일이다. 초5부터 중1까지 온다.
+    typeof storiesGm === 'undefined' ? [] : storiesGm,
     // 같이 사는 동물(thinglist.js)
     typeof storiesPet === 'undefined' ? [] : storiesPet,
     affairStories,
@@ -74,6 +76,21 @@ function storyBook() {
   return (storyIndex = book)
 }
 const storyOf = (id) => storyBook().all.get(id)
+// 여러 꼴로 오는 이야기(base.js 의 faceStory)가 이 집에는 어느 꼴로 오나. 고른 날 s.faced 에 적어 두고 그 뒤로는 안 바뀐다.
+// 앞에 키운 아이와 본 꼴은 뒤로 미룬다. 이 칸이 생기기 전에 겪은 이야기는 처음 꼴로 겪은 것이다.
+const faceMark = (id, n) => 'face:' + id + ':' + n
+function homeFace(s, e) {
+  if (!e?.faces) return 0
+  const kept = s.faced?.[e.id]
+  if (Number.isInteger(kept) && kept >= 0 && kept <= e.faces.length) return kept
+  if (s.seen?.[e.id] != null) return 0
+  const met = s.flags?.met || [],
+    all = [0, ...e.faces.flatMap((f, i) => (!f.if || f.if(s) ? [i + 1] : []))],
+    known = e.faces.some((_, i) => met.includes(faceMark(e.id, i + 1))) || met.includes(faceMark(e.id, 0)),
+    left = all.filter((n) => !met.includes(faceMark(e.id, n)) && (n || known || !met.includes(e.id)))
+  return pickOne(s, 'face/' + e.id, left.length ? left : all, 0)
+}
+const faceTale = (s, e) => faceStory(e, homeFace(s, e))
 // 별거 중에는 짝이 집에 있는 이야기를 보내지 않는다. 조건에 separate 를 직접 적은 이야기와 고비는 그 조건대로 둔다.
 const bothHome = new WeakMap()
 const tellsOfBoth = (e) => {
@@ -143,8 +160,8 @@ const kinSeats = (s) => (s.elder ? Object.keys(s.seen).filter((id) => kinTale({ 
 // 친구 넷과 내 얘기(stories-r.js), 사진과 놀이(playdays.js)가 온 수. 이만큼 보통 이야기가 자리를 비킨다. 갈림길은 덤으로 더 멈추는 날이라 세지 않는다.
 const pathSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('r-') && !paths.roads.has(id) && !canPass(storyOf(id))).length + playDays.seats(s)
 // 소소한 하루, 첫사랑, 내 얘기가 온 만큼 비켜야 할 자리. 온 만큼 다 비키게 했더니 재미있는 옛 이야기까지 안 와서 넷에 셋만 비킨다.
-// 직접 고른 초등 일상과 첫 봄의 뒷이야기가 온 만큼 일반 이야기 자리를 비운다.
-const lightSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('ho-back-') || (id.startsWith('i-') && storyOf(id)?.mine)).length
+// 직접 고른 초등 일상과 할머니 댁 이야기, 첫 봄의 뒷이야기가 온 만큼 일반 이야기 자리를 비운다.
+const lightSeats = (s) => Object.keys(s.seen).filter((id) => id.startsWith('ho-back-') || (/^(i|gm)-/.test(id) && storyOf(id)?.mine)).length
 const owedSeats = (s) => Math.round((hearts.seats(s) + pathSeats(s)) * 0.75) + lightSeats(s)
 // 이 집에서 자리를 비키는 이야기인가. 고등학교가 본편이라 중학교까지가 더 많이 비킨다.
 const gives = (s, e, full) => roll(s, 'gives/' + e.id, 0) < (full ? 0.9 : early(s) ? 0.5 : 0.3)
@@ -542,8 +559,9 @@ function outbid(s, e) {
 // 전화가 없는 집(b-parents-borrow), 두 번 바닥난 집(h-broke-again), 이번 계절 카드(o-). 그 집에서만 말이 되므로 넓히지 않는다.
 // 누구에게나 똑같이 오는 이야기가 많으면 두 사람이 만나서 “나는 이랬는데” 할 말이 없다.
 // 어느 집이든 겪는 날(everyHome)과 할 줄 알아야 하는 것(guides)을 빼면, 아무리 자주 오는 이야기도 열 집에 다섯 집을 넘기지 않는다.
+// 여러 해 이어지는 첫사랑(l-, w-love-)과 친구 넷의 첫 편과 끝 편(r-class, r-four), 둘째 집에만 오는 이야기(n-)는 거르지 않는다. 앞을 거르면 뒤가 통째로 없어진다.
 const oftenest = 0.5
-const steadyTale = (s, e) => everyHome.includes(e.id) || guides.includes(e.id) || firstTime.includes(e.id) || e.big || e.arc || followsUp(e) || (s.elder && e.id.startsWith('i-'))
+const steadyTale = (s, e) => everyHome.includes(e.id) || guides.includes(e.id) || firstTime.includes(e.id) || e.big || e.arc || followsUp(e) || /^(l|w-love|n)-/.test(e.id) || e.id === 'r-class' || e.id === 'r-four' || (s.elder && e.id.startsWith('i-'))
 const skipsHome = (s, e) => !steadyTale(s, e) && roll(s, 'mine/' + e.id, 0) >= (s.flags.met?.includes(e.id) ? 0.2 : oftenest)
 function comesTo(s, e) {
   const met = s.flags.met || [],
@@ -647,6 +665,7 @@ function issueMonth(s) {
   s.queue = []
   s.week = 0
   s.monthStart = s.현금
+  tally.mark(s)
   // 지난 열두 달에 달마다 고른 횟수. 예전 저장에는 없어서 그때부터 쌓인다.
   s.acts12 = [...(s.acts12 || []), s.acts?.[0] === s.turn - 1 ? s.acts[1] : 0].slice(-12)
   settleHigh(s)
@@ -1316,8 +1335,9 @@ function pickReason(s, p) {
           now,
       )
   }
+  // later: 지금 내는 돈이 아니라 나중에 나가거나 벌써 나간 돈이다. 통장이 비어도 고를 수 있고, 얼마를 잃을지 미리 말하지 않는다.
   const cost = -(readEffects(p.fx).find(([k]) => k === '현금')?.[1] || 0)
-  if (cost > 0 && s.현금 - cost < -150) return '통장에 돈이 모자라요. ' + cost + '만 원이 들어요.'
+  if (!p.later && cost > 0 && s.현금 - cost < -150) return '통장에 돈이 모자라요. ' + cost + '만 원이 들어요.'
   // 통장이 비어 학원이 새 등록을 안 받는 집에서는 학원을 늘리는 보기를 골라도 시간표가 그대로였다. 등록했다는 글만 나오지 않게 미리 막는다.
   const full = p.board && boardShut(s, boardOps(p))
   if (full) return full
@@ -1389,7 +1409,7 @@ const eitherChips = (s, p) => {
 function storyEcho(s, from) {
   if (!from) return null
   if (typeof from === 'string') {
-    const story = storyOf(from)
+    const story = faceTale(s, storyOf(from))
     if (!story) return null
     from = { title: tell(s, story.title), turn: s.seen[from] }
   }
@@ -1397,7 +1417,7 @@ function storyEcho(s, from) {
   return { ...from, when: stamp({ turn: from.turn }) }
 }
 function openStory(s, item) {
-  const e = storyOf(item.id)
+  const e = faceTale(s, storyOf(item.id))
   if (!e) return null
   // 먼저 적힌 보기가 늘 좋은 답이 되지 않도록 집마다 차례를 섞는다. i 는 이야기에 적힌 자리다.
   // 겪어 본 이야기에는 두 번째 겪는 집의 보기 하나가 들어 있다(recall.js).
@@ -1695,7 +1715,7 @@ function passOf(s, item, lent = null) {
   if (item.affair || item.crisis) return null
   // 앞에 꼭 할 놀이가 있는 이야기
   if (eventPlays.stops(s, item)) return null
-  const e = storyOf(item.id),
+  const e = faceTale(s, storyOf(item.id)),
     row = handedRow(e),
     light = isLight(e) && !weighty(e)
   // 승부수가 걸렸거나 아이가 제 힘으로 나서는 일은 내가 고른다.
@@ -1919,7 +1939,8 @@ function pastChoice(s, id) {
   if (turn == null) return -1
   const kept = s.storyAnswers?.[id]
   if (kept?.turn === turn) return kept.i
-  const story = storyOf(id)
+  // 다른 꼴로 겪은 날은 그 꼴의 제목과 보기로 찾는다.
+  const story = storyOf(id) && faceTale(s, storyOf(id))
   if (typeof story?.title !== 'string') return -1
   const title = tell(s, story.title)
   const log = (s.log || []).find((r) => r.turn === turn && r.title === title) ||
@@ -1934,12 +1955,16 @@ function choose(s, item, i, by = '') {
   if (by === true) by = 'partner'
   const his = by === 'partner',
     told = by && by !== 'me' && (by === 'child' ? handedRow(storyOf(item.id))?.kid : handedRow(storyOf(item.id)))
-  const e = storyOf(item.id),
+  const e = faceTale(s, storyOf(item.id)),
     p = pickNow(s, e, e && picksOf(s, e, by)[i])
   if (!p) return null
   const view = openStory(s, item),
     chosen = view.picks.find((v) => v.i === i)
   if (chosen?.why) return null
+  if (e.faces) {
+    ;(s.faced ||= {})[e.id] = e.worn?.n || 0
+    if (typeof meetStory === 'function') meetStory(faceMark(e.id, s.faced[e.id]))
+  }
   const times = s.count[e.id] || 0
   const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < riskOf(s, p)
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
@@ -2011,6 +2036,7 @@ function choose(s, item, i, by = '') {
   if (!by) {
     vows.chose(s, e, p, { title: view.title, say })
     moments.rememberChoice(s, e, p, view, chosen?.say ?? say, slipped)
+    tally.deed(s, { title: view.title, say: chosen?.say ?? say, moved })
   }
   noteStuff(s, stuffIn(view.title + ' ' + view.text + ' ' + then))
   if (typeof klass !== 'undefined') klass.spoke(s, view.title + ' ' + view.text + ' ' + then)
@@ -2044,7 +2070,7 @@ function choose(s, item, i, by = '') {
   if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = { turn: s.turn, i: swapped || slipped ? -1 : i }
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
-  const thing = typeof homeThings === 'undefined' || p.again ? null : homeThings.fromStory(s, e.id, swapped ? -1 : i, slipped)
+  const thing = typeof homeThings === 'undefined' || p.again ? null : homeThings.fromStory(s, e.id, swapped || e.worn ? -1 : i, slipped)
   s.topics.push(e.topic)
   for (const k of motifsOf(e)) (s.motif ||= {})[k] = s.turn
   s.topics = s.topics.slice(-8)
@@ -2215,13 +2241,14 @@ function findCrisis(s) {
   return crisisFace(s, pool.find((e, i) => (at -= odds[i]) <= 0) || pool.at(-1))
 }
 // 흐르는 화면에 부모가 한 달에 한 번 끼어드는 일
-function nudgeList(s) {
+// all 이면 이번 달에 뽑힌 넷만이 아니라 할 수 있는 것을 다 준다. 지친 사람을 돌보는 화면(care.js)이 쓴다.
+function nudgeList(s, all) {
   if (typeof nudges === 'undefined' || s.flags.nudged === s.turn || finished(s)) return []
   return nudges
     .filter((n) => !n.if || n.if(s))
     .map((n, i) => ({ n, order: roll(s, 'nudge/' + i) + (s.count['n:' + n.id] || 0) * 0.08 }))
     .sort((a, b) => a.order - b.order)
-    .slice(0, 4)
+    .slice(0, all ? 99 : 4)
     .map(({ n }) => ({
       id: n.id,
       icon: n.icon,
@@ -2234,8 +2261,8 @@ function nudgeList(s) {
       vow: vows.mark(s, n, n),
     }))
 }
-function nudge(s, id) {
-  const n = nudgeList(s).find((x) => x.id === id && !x.why)
+function nudge(s, id, all) {
+  const n = nudgeList(s, all).find((x) => x.id === id && !x.why)
   if (!n) return null
   const raw = nudges.find((x) => x.id === id),
     times = s.count['n:' + id] || 0
@@ -2412,7 +2439,7 @@ const vacationTypes = [
     hint: '영어가 늘고 혼자 하는 힘이 생겨요. 많이 비싸요.',
     lines: [
       [
-        '“영어는 모르겠고, 라면 끓이는 건 확실히 늘었어.”',
+        '“영어는 모르겠고, 컵라면 고르는 건 확실히 늘었어.”',
         '“이번엔 비행기에서 내가 영어로 물 달라고 했어. 진짜 알아듣더라.”',
       ],
       [

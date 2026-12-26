@@ -151,7 +151,8 @@ const storiesM = [
     from: '중1-9',
     to: '고2-9',
     money: 500,
-    if: (s) => bothIn(s),
+    // 빚이나 문 닫은 학원 일이 잡혀 있거나 돈을 떼인 일이 벌써 둘인 집에는 안 온다. 집집이 돈만 떼이는 이야기가 된다.
+    if: (s) => bothIn(s) && !['debt', 'hakwon'].some((id) => affairMet(s).includes(id) || (s.affairPlan || []).some((p) => p.id === id)) && moneyBurnt(s) < 2,
     topic: '할머니',
     place: 'bank',
     who: 'grandmaMe',

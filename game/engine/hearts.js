@@ -37,8 +37,10 @@ const hearts = (() => {
     left = (s) => !!s.heart && (s.flags?.movedFar >= s.heart.from || (['pal', 'silent'].includes(s.heart.id) && s.flags?.newSchool >= s.heart.from)),
     // 첫 편이 올 수 있나
     starts = (s, id) => !s.heart && is(s, id) && calm(s),
+    // 고3 여름에 새로 사귀는 애가 생긴 집(u-summerlove). 그 뒤로는 첫사랑 이야기가 더 안 온다.
+    newLove = (s) => s.seen?.['u-summerlove'] != null,
     // 그다음 편이 올 수 있나. 앞의 일이 있고 네 달은 지나야 한다.
-    goes = (s, id, gap = 4) => s.heart?.id === id && s.turn - s.heart.turn >= gap && !left(s) && s.heart.state !== 'gone' && calm(s),
+    goes = (s, id, gap = 4) => s.heart?.id === id && !newLove(s) && s.turn - s.heart.turn >= gap && !left(s) && s.heart.state !== 'gone' && calm(s),
     // 그 사이에 부모가 고르는 일(stories-w.js 의 w-love-)이 올 수 있나. 아직 좋아하거나 사귀는 동안만 온다.
     side = (s, ids, gap = 3) => !!s.heart && ids.includes(s.heart.id) && ['like', 'dating'].includes(s.heart.state) && s.turn - Math.max(s.heart.turn, s.heart.side ?? -99) >= gap && !left(s) && calm(s),
     tells = (s) => (s.heart?.trust ?? 0) >= 0,
@@ -69,6 +71,7 @@ const hearts = (() => {
   }
   // 흐르는 한 줄. 두 달에 한 번쯤, 그 줄거리의 지금 형편에 맞는 것만 나온다.
   function line(s) {
+    if (newLove(s)) return newLoveLine(s)
     if (!s.heart) return omen(s)
     if (left(s) || s.hush > 0 || examPhase(s) === 0 || !calm(s)) return null
     if (weekNo(s) - Math.max(s.heart.line ?? -99, s.heart.turn * 4 + 2) < (early(s) ? 9 : 7) || (early(s) && s.week % 2)) return null
@@ -76,6 +79,15 @@ const hearts = (() => {
     if (row) s.heart.line = weekNo(s)
     return row
   }
+  // 고3 여름에 사귄 애가 수능 뒤에 다시 나오는 줄(feed-l.js 의 summer)
+  function newLoveLine(s) {
+    if (s.hush > 0 || examPhase(s) === 0 || !calm(s) || weekNo(s) - (s.flags.summerLine ?? -99) < 5) return null
+    const row = feedLine(s, 'summer')
+    if (row) s.flags.summerLine = weekNo(s)
+    return row
+  }
+  // 수능 뒤의 첫 줄은 다른 얘기보다 먼저 나온다. 뒤로 미루면 졸업할 때까지 한 번도 안 나오는 집이 많다(course.js 의 otherLines).
+  const summer = (s) => (newLove(s) && s.sat && s.flags.summerLine == null ? newLoveLine(s) : null)
 
   // ── 결말에 남는 한 줄 ──
   // 칸은 상태마다 한 줄. 어디까지 겪었느냐에 따라 말이 달라지는 칸은 함수다.
@@ -105,7 +117,12 @@ const hearts = (() => {
       like: '편의점 앞에서 본 노란 머리 {그애}이/가 {아이} 첫사랑이었다는 것을 나는 졸업할 때가 돼서야 알았다.',
     },
     breakup: {
-      dating: (s) => (was(s, 'l-breakup-end') ? '고2에 헤어진 {그애}이랑/랑은 고3 때 다시 만났다. 이번에는 싸우면 그날 안에 풀기로 했단다.' : '{아이}은/는 고1 때부터 만난 {그애}이랑/랑 아직 사귄다. 해마다 {그애} 생일에는 우리 집 부엌이 밀가루투성이가 된다.'),
+      dating: (s) =>
+        was(s, 'l-breakup-end')
+          ? '고2에 헤어진 {그애}이랑/랑은 고3 때 다시 만났다. 이번에는 싸우면 그날 안에 풀기로 했단다.'
+          : '{아이}은/는 고1 때부터 만난 {그애}이랑/랑 아직 사귄다. ' +
+            // 케이크를 구운 날(l-breakup-cake)을 못 겪은 집도 있다.
+            (was(s, 'l-breakup-cake') ? '해마다 {그애} 생일에는 우리 집 부엌이 밀가루투성이가 된다.' : '둘이 싸워도 그날 안에는 푼다고 한다.'),
       friend: '고2에 헤어진 {그애}이랑/랑은 고3 때 같은 독서실을 다녔다. 졸업식 날 둘이 사진을 한 장 찍었다.',
       over: '{아이}은/는 고2에 {그애}이랑/랑 헤어지고 몇 달을 힘들어했다. 지금은 {그애} 생일이 며칠이었는지 가끔 헷갈린다고 한다.',
     },
@@ -122,12 +139,31 @@ const hearts = (() => {
     gloves: {
       dating: '{아이}은/는 중학교 때 만난 {그애}이랑/랑 아직 만난다. 한 짝씩 나눠 낀 장갑은 올겨울에도 꺼냈다.',
       over: '{그애}이랑/랑 한 짝씩 나눠 끼던 장갑은 아직 내 양말 서랍에 있다. {아이}은/는 달라고 한 적이 없다.',
-      like: '중학교 때 {아이}이/가 좋아하던 {그애}이/가 준 지우개는 비닐도 안 뜯은 채로 서랍에 있다.',
+      // 지우개 얘기(f-eraser)를 듣기 전에 이사한 집은 그 애가 누구인지 모른다.
+      like: (s) =>
+        s.seen?.['f-eraser'] == null
+          ? '중학교 때 {아이}이/가 아침저녁으로 머리를 감던 때가 있었다. 좋아하는 애가 있었던 것 같은데 누구였는지는 끝내 못 들었다.'
+          : '중학교 때 {아이}이/가 좋아하던 {그애}은/는 빌려 간 지우개를 끝내 안 돌려줬다. 그 얘기를 하면 {아이}은/는 아직도 딴 데를 본다.',
     },
   }
   // 첫사랑이 어떻게 됐는지 한 줄. 그런 일이 없던 집은 빈 글이다.
   // far 는 아이가 우리 집에 거의 안 오는 집이다. 그런 집 부엌에서 케이크를 굽지는 않는다.
   function ending(s, far) {
+    const first = firstEnding(s, far)
+    if (!newLove(s)) return first
+    // 고3 여름에 사귄 애가 있는 집은 그 애 얘기부터 한다. 첫사랑과 아직 사귀는 옛 저장도 있다.
+    const pick = pastChoice(s, 'u-summerlove'),
+      line =
+        state(s) === 'dating'
+          ? '고3 여름에 독서실에서 만난 애랑은 오래 못 갔다.'
+          : pick === 1
+            ? '고3 여름에 독서실에서 만난 애랑은 수능이 끝나고 다시 만났다. 봄이 되고는 가끔 연락만 한단다.'
+            : pick === 2 && !far
+              ? '고3 여름에 우리 집에서 밥을 세 그릇 먹고 간 애랑은 졸업하고도 한참 만났다. 올 때마다 밥을 넉넉히 해 놨다.'
+              : '고3 여름에 독서실에서 만난 애랑은 졸업하고도 한참 만났다.'
+    return tell(s, line) + (first ? ' ' + first : '')
+  }
+  function firstEnding(s, far) {
     if (s.heart) {
       const now = state(s),
         rows = last[s.heart.id],
@@ -136,7 +172,8 @@ const hearts = (() => {
       return tell(s, (typeof row === 'function' ? row(s) : row).replace(far ? '우리 집 부엌이 밀가루투성이가 된다' : /$^/, '케이크를 직접 굽는다고 한다'), pal)
     }
     if (s.seen?.['f-shampoo'] == null) return ''
-    return tell(s, last.gloves[s.seen['f-july'] != null ? 'over' : typeof dating === 'function' && dating(s) ? 'dating' : 'like'])
+    const mine = last.gloves[s.seen['f-july'] != null ? 'over' : typeof dating === 'function' && dating(s) ? 'dating' : 'like']
+    return tell(s, typeof mine === 'function' ? mine(s) : mine)
   }
 
   // ── 소소한 하루 ──
@@ -182,5 +219,5 @@ const hearts = (() => {
     ;(s.small ||= []).push(s.turn)
     return e.id
   }
-  return { plots, plotOf, is, starts, goes, side, lean, tells, state, note, mark, line, ending, small, seats }
+  return { plots, plotOf, is, starts, goes, side, lean, tells, state, note, mark, line, summer, ending, small, seats }
 })()

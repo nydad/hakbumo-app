@@ -252,14 +252,15 @@
   const bookOf = (e) => (typeof giftPicks !== 'undefined' && e && giftPicks[e.id]) || null
   // 있던 보기 하나와 자리를 바꾼 새 목록. 넣을 것이 없으면 null 이다. 저절로 지나가는 일(by)에는 안 나선다.
   function pick(s, e, by = '') {
-    const book = !by && bookOf(e)
+    // 다른 꼴로 온 날(base.js 의 faceStory)에는 그 꼴에 맞는 보기만 나선다.
+    const book = !by && (!e.worn || e.worn.gift) && bookOf(e)
     if (!book) return null
     const able = Object.keys(book)
       .filter((key) => level(s, key) >= (book[key].lv || 1) && (!book[key].if || book[key].if(s)))
       .sort((a, b) => count(s, kinds[b].hobby) - count(s, kinds[a].hobby))
     if (!able.length) return null
     const key = able[0],
-      { over, ...p } = book[key]
+      { over, ...p } = { ...book[key], ...(typeof e.worn?.gift === 'object' ? e.worn.gift : {}) }
     return e.pick.map((old, i) => (i === over ? { ...p, gift: tagOf(s, key) } : old))
   }
   const tagOf = (s, key) => {
@@ -270,7 +271,7 @@
   function near(s, e) {
     const book = bookOf(e),
       seen = (s.giftSeen ||= {})
-    if (!book || (seen.near || 0) >= 3 || finished(s)) return ''
+    if (!book || (e.worn && !e.worn.gift) || (seen.near || 0) >= 3 || finished(s)) return ''
     const miss = Object.keys(book)
       .map((key) => ({ key, need: steps[(book[key].lv || 1) - 1] - count(s, kinds[key].hobby) }))
       .filter(({ need }) => need > 0)

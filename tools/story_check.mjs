@@ -59,6 +59,7 @@ const known = {
   'stories-hx.js': 'storiesHx',
   'stories-ho.js': 'storiesHo',
   'stories-i.js': 'storiesI',
+  'stories-gm.js': 'storiesGm',
 }
 // 흐르는 한 줄을 모아 둔 파일
 const isLines = (f) => f.startsWith('feed') || f.startsWith('after') || f === 'slides.js'
@@ -87,7 +88,7 @@ const keyText = {
 const keys = Object.fromEntries(Object.entries(keyText).map(([k, v]) => [k, new Set(v.split(' '))]))
 const emotes = new Set(['!', '?', '...', 'zzz', '♪', '♥', '땀', '욱', '반짝', '돈'])
 const feedActs = new Set(
-  'academy tutor live study online self hobby family rest school ride-me ride-partner ride-bus partner me money friend sleep morning weekend exam vacation weather grandma neighbor town high mood hush away spell grew aim dorm dormhome dormback love result heart pal life'.split(
+  'academy tutor live study online self hobby family rest school ride-me ride-partner ride-bus partner me money friend sleep morning weekend exam vacation weather grandma neighbor town high mood hush away spell grew aim dorm dormhome dormback love result heart summer pal life'.split(
     ' ',
   ),
 )
@@ -257,7 +258,7 @@ function livedState(turn, i, { seen, flags }) {
 // 역할과 방향 카드의 이름은 course.js 에 적힌 그대로 읽는다.
 const cardTable = (name) => new RegExp(`\\nconst ${name} = \\{[\\s\\S]*?\\n\\}\\n`).exec(codeOf('course.js'))?.[0] || `const ${name} = {}\n`
 // 달력과 어림과 씨앗 난수는 base.js 의 것을 그대로 쓴다. 나머지 이름은 아래에서 견본으로 바꾸므로 함수 안에서 따로 읽는다.
-const baseNames = 'limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack'
+const baseNames = 'limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack, faceStory'
 const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
 return { ${baseNames} } })()
 ${cardTable('meRoles')}${cardTable('childDirs')}
@@ -270,6 +271,7 @@ const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.ki
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
+const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
@@ -313,7 +315,7 @@ for (const file of Object.keys(known).filter((f) => existsSync(join(root, seatOf
     if (Array.isArray(box)) loaded[file] = box.slice(before)
     else if (box) loaded[file] = Object.entries(box).filter(([id]) => !before.has(id))
     if (file.startsWith('affairs-')) affairsIn[file] = Object.entries(get('affairs')).filter(([k]) => !names.has(k))
-    if (/^((affairs|after)-|stories-([uvw]|ho))/.test(file)) afterIn[file] = Object.entries(get('afterBook')).filter(([id]) => !told.has(id))
+    if (/^((affairs|after)-|stories-([uvw]|ho|gm))/.test(file)) afterIn[file] = Object.entries(get('afterBook')).filter(([id]) => !told.has(id))
   } catch (e) {
     if (files.includes(file)) errors.push(`${file}: 읽을 수 없다 — ${e.message}`)
   }
@@ -421,10 +423,21 @@ for (const file of files.filter((f) => !isLines(f))) {
   const prefix = { 'crises.js': 'h-', 'once.js': 'o-', 'fund.js': 'u-', 'thinglist.js': 't-' }[file] || (file.match(/stories-(\w)/)?.[1] || 'w') + '-',
     // 예전 이야기에서 옮겨 온 두 갈래는 예전 id 를 그대로 쓴다.
     // stories-q.js 는 고등학교에 들어간 뒤의 이야기라 stories-g.js 와 같은 앞글자를 쓴다.
-    ours = (id) => id.startsWith(file === 'stories-q.js' ? 'g-' : file === 'stories-q2.js' ? 'q2-' : file === 'stories-z2.js' ? 'z2-' : file === 'stories-hx.js' ? 'hx-' : file === 'stories-ho.js' ? 'ho-' : prefix) || (file.startsWith('affairs-') && /^(a-left|c-bully)/.test(id))
-  for (const e of list) {
-    const at = `${file} ${e.id}`
+    ours = (id) => id.startsWith(file === 'stories-q.js' ? 'g-' : file === 'stories-q2.js' ? 'q2-' : file === 'stories-z2.js' ? 'z2-' : file === 'stories-hx.js' ? 'hx-' : file === 'stories-ho.js' ? 'ho-' : file === 'stories-gm.js' ? 'gm-' : prefix) || (file.startsWith('affairs-') && /^(a-left|c-bully)/.test(id))
+  // 집마다 다른 일로 시작하는 이야기(base.js 의 faceStory)는 꼴마다 따로 검사한다.
+  for (const e of list.flatMap((e) => [e, ...(e.faces || []).map((_, i) => get('faceStory')(e, i + 1))])) {
+    const at = `${file} ${e.id}${e.worn ? ' 꼴 ' + e.worn.n : ''}`
     total++
+    e.worn?.after.forEach((r, i) => {
+      if (!r) return
+      checkLine(`${at} [${i + 1}] 그 뒤`, r)
+      if (r.slip) checkLine(`${at} [${i + 1}] 그 뒤 slip`, r.slip)
+      if (r.slip && !e.pick[i]?.risk) errors.push(`${at} [${i + 1}]: 틀어질 일이 없는 보기에 slip 이 있다`)
+    })
+    for (const [name, own] of [['again', e.worn?.again], ['gift', e.worn?.gift]]) {
+      if (own?.say) checkText(`${at} ${name} say`, own.say, 3, 38)
+      if (own?.then) checkText(`${at} ${name} then`, own.then, 40, 150)
+    }
     if (!/^[a-z][a-z0-9-]+$/.test(e.id || '')) errors.push(`${at}: id 모양`)
     else if (!ours(e.id)) errors.push(`${at}: id는 '${prefix}'로 시작한다`)
     let turns = []

@@ -216,6 +216,23 @@ function roll(s, key, t = s.turn) {
 function pickOne(s, key, pool, t = s.turn) {
   return pool[Math.floor(roll(s, key, t) * pool.length)]
 }
+// 거의 모든 집에 오는 날은 집마다 다른 일로 시작한다. 이야기의 faces 에 처음 꼴 말고 다른 꼴을 적는다. n 은 0 이 처음 꼴이다.
+// 꼴에는 바뀌는 칸만 적는다. 달과 조건, 보기의 효과와 깃발과 이어지는 일은 그대로 남는다.
+//   pick   보기 자리마다 바뀌는 칸. null 이면 그 보기를 그대로 쓴다. 안에 적은 risk 도 바뀌는 칸만 적는다
+//   after  보기마다 몇 주 뒤에 돌아오는 줄. 안 적은 자리에는 afterBook 의 줄이 온다
+//   again  두 번째로 겪는 집의 보기(again.js), gift  아이가 나서는 보기(giftpicks.js). true 면 거기 적힌 대로, 칸을 적으면 그것만 바꿔 쓴다. 없으면 안 나온다
+//   if     이 꼴로 와도 되는 집
+const faceMade = new WeakMap()
+function faceStory(e, n) {
+  const f = n > 0 && e?.faces?.[n - 1]
+  if (!f) return e
+  if (!faceMade.has(f)) {
+    const { if: _, pick = [], after = [], again, gift, ...rest } = f,
+      mix = (p, own) => (own ? { ...p, ...own, ...(p.risk ? { risk: { ...p.risk, ...own.risk } } : {}) } : p)
+    faceMade.set(f, { ...e, ...rest, worn: { n, after, again, gift }, pick: e.pick.map((p, i) => mix(p, pick[i])) })
+  }
+  return faceMade.get(f)
+}
 // 앞의 아이 때 본 계절 카드는 뒤로 미룬다. 처음 보는 것은 1, 본 것 가운데서는 오래전에 본 것이 조금 더 크다.
 // 표는 겪은 이야기와 같은 자리(flow.js 의 meetStory)에 본 차례대로 적힌다. 표가 없는 옛 저장에서는 모두 1이다.
 const unmetWeight = (s, mark) => {

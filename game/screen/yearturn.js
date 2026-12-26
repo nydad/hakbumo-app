@@ -133,11 +133,11 @@
   // ── 한 학년 끝 ────────────────────────────────────────
   // 올해 알게 된 아이. 알아낸 것도 떠오르는 일도 없는 해와, 큰일로 집이 무거운 해에는 건너뛴다.
   const kidDay = (z) => year(z) <= 8 && !gloomy(z) && (natureCount(z) > 0 || moments.yearOf(z).length > 0)
-  const pages = (z = s) => ['year', ...(kidDay(z) ? ['kid'] : []), ...(z.asks?.y === year(z) ? ['stamps'] : []), ...(typeof klass !== 'undefined' && klass.dealt.includes(year(z)) ? ['klass'] : [])]
+  const pages = (z = s) => ['year', ...(tally.year(z)?.head.length ? ['sum'] : []), ...(kidDay(z) ? ['kid'] : []), ...(z.asks?.y === year(z) ? ['stamps'] : []), ...(typeof klass !== 'undefined' && klass.dealt.includes(year(z)) ? ['klass'] : [])]
   function foot(item) {
     if ((item.page || 0) < pages().length - 1)
       return btn(
-        { kid: tell(s, '올해의 {아이} 보기'), stamps: '부탁 쪽지 보기', klass: '반 배정 보기' }[pages()[(item.page || 0) + 1]],
+        { sum: '올해를 한 줄로', kid: tell(s, '올해의 {아이} 보기'), stamps: '부탁 쪽지 보기', klass: '반 배정 보기' }[pages()[(item.page || 0) + 1]],
         () => {
           item.page = (item.page || 0) + 1
           render()
@@ -197,6 +197,29 @@
     music(affairHeavy(s) ? seasonTune(s) : 'warm')
   }
   const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}">${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span>`
+  // 올해를 한 문장으로. 밑에는 나, 짝, 아이가 저마다 어땠는지와 내가 고른 일 가운데 가장 잘한 것, 가장 아쉬운 것을 하나씩 적는다.
+  function sumPage(item) {
+    const r = tally.year(s),
+      say = (parts) => parts.map((p) => `<span class="${p.good ? 'good' : 'bad'}">${p.text}</span>`).join(' '),
+      look = { me: ['smile', 'listen'], partner: ['smile', 'listen'], child: ['cheer', 'uneasy'] },
+      row = (who) => {
+        const parts = r[who]
+        if (!parts.length) return ''
+        return `<li><span class="ye-who" data-who="${who}">${face(who, look[who][parts.at(-1).good ? 0 : 1], 44)}<small>${{ me: '나', partner: tell(s, '{짝}'), child: tell(s, '{아이}') }[who]}</small></span><p>${say(parts)}</p></li>`
+      },
+      day = (v, name, cls) => (v ? `<div class="ye-deed ${cls}"><small>${name}<i>${month(v)}월, ${v.title}</i></small><b>${quote(v.say)}</b><p>${v.did}</p></div>` : '')
+    tally.keep(s)
+    save()
+    enter('end', { place: 'living', who: 'none' })
+    write(
+      `<div class="ye-end ye-sum"><h1>${year(s) === 10 ? '재수한 한 해' : grades[year(s)]}, 우리 집은</h1><p class="ye-headline">${say(r.head)}</p>` +
+        `<ul class="ye-three">${row('child')}${row('me')}${row('partner')}</ul>` +
+        `<div class="ye-deeds">${day(r.best, '올해 가장 잘한 일', 'good')}${day(r.worst, '올해 가장 아쉬운 일', 'bad')}</div>` +
+        `<div class="ye-foot yr-two">${foot(item)}</div></div>`,
+    )
+    music(affairHeavy(s) ? seasonTune(s) : 'warm')
+    sound('page')
+  }
   function kidPage(item) {
     const y = year(s),
       cards = moments.yearOf(s),
@@ -267,6 +290,7 @@
   }
   function page(item) {
     const now = pages()[item.page]
+    if (now === 'sum') return sumPage(item)
     if (now === 'kid') return kidPage(item)
     if (now === 'stamps') return stampPage(item)
     if (now === 'klass') return klassPage(item)

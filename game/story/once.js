@@ -403,7 +403,9 @@ function onceOffers(s) {
     set = due && seen(due) && (fresh.some((c) => !seen(c)) || roll(s, 'once/again') > 0.34) ? undefined : due,
     room = (troublesOf(s).length > 1 || aching(s) ? 1 : 2) - (set ? 1 : 0)
   if (s.turn === START || room < 1) return set ? [set] : []
-  const list = fresh
+  // 그 집에만 맞는 카드도 같다. 못 본 것이 있으면 그것만 내밀고, 다 본 것뿐이면 두 집에 한 집만 다시 본다. 빈 자리는 여느 카드가 채운다.
+  const unseen = fresh.filter((c) => !seen(c)),
+    list = (unseen.length ? unseen : roll(s, 'only/again') > 0.5 ? [] : fresh)
     // 이번이 마지막인 카드를 먼저 내민다. 미루면 그 집에서는 영영 못 본다.
     .map((c) => ({ c, at: roll(s, 'only/' + c.key) ** (1 / ((c.w || 1) * leanOf(s, c.lean) * (s.turn + 3 > c.span[1] ? 2 : 1) * unmetWeight(s, 'once:' + c.key))) }))
     .sort((a, b) => b.at - a.at)
@@ -1120,7 +1122,7 @@ const storiesOnce = [
         say: '둘이 싫다는 데를 하나씩 뺀다',
         mark: '함께',
         fx: '정보+5 신뢰+3 체력-4',
-        then: '{아이}이/가 싫다는 데와 내가 싫다는 데를 빼니 세 군데가 남았다. 셋 다 버스로 30분이 넘는다. 두 군데는 한 번 더 가 보기로 했는데 토요일마다 돌아다니려니 벌써 다리가 아프다.',
+        then: '{아이}이/가 싫다는 데와 내가 싫다는 데를 빼니 세 군데가 남았다. 하나는 걸어서 다닐 만하고 둘은 버스로 30분이 넘는다. 먼 두 군데는 한 번 더 가 보기로 했는데 토요일마다 돌아다니려니 벌써 다리가 아프다.',
         place: 'living',
         who: 'family',
         face: 'giggle',
@@ -1182,7 +1184,10 @@ const storiesOnce = [
     face: 'giggle',
     alarm: 'talk',
     title: '아침 여섯 시에 셋이 하는 공부',
-    text: '아침 여섯 시 식탁에 셋이 앉은 지 두 달째다. {짝}은/는 영어 회화책을 펴고 나는 고등 수학을 첫 장부터 다시 본다. 졸려 죽겠는데 문제집을 풀던 {아이}이/가 내 공책을 넘겨다봤다. “{나}, 거기 부호 틀렸어. 또.”',
+    // 큰일에 밀려 가을이나 이듬해 봄에 오는 집도 있다.
+    text: (s) =>
+      (s.turn < 90 ? '아침 여섯 시 식탁에 셋이 앉은 지 두 달째다.' : '여름에 시작한 아침 공부를 아직 한다. 여섯 시면 셋이 식탁에 앉는다.') +
+      ' {짝}은/는 영어 회화책을 펴고 나는 고등 수학을 첫 장부터 다시 본다. 졸려 죽겠는데 문제집을 풀던 {아이}이/가 내 공책을 넘겨다봤다. “{나}, 거기 부호 틀렸어. 또.”',
     pick: [
       {
         say: '“그럼 네가 가르쳐 줘 봐”',
@@ -1369,14 +1374,16 @@ const storiesOnce = [
     face: 'giggle',
     alarm: 'letter',
     form: 'letter',
-    title: '거실을 독서실로 바꾼 지 한 달',
+    title: '거실에 붙인 독서실 규칙',
+    // 큰일에 밀려 고3 겨울에 오면 수능이 끝난 뒤라 공부할 까닭이 없다.
+    if: (s) => s.turn < 116,
     lines: [
       '저녁 8시부터 11시까지 말하지 않기',
       '전화는 안방에 가서 받기',
       '과자 봉지 뜯지 않기',
       '드라마는 주말에만 보기',
     ],
-    text: '텔레비전을 치우고 책상 세 개를 놓으면서 셋이 정한 규칙이다. {아이}은/는 잘 지키는데 어기는 건 늘 {짝}하고 나다. 오늘도 {짝}이/가 과자 봉지를 뜯다가 {아이}한테 한 소리 들었다.',
+    text: (s) => (s.turn < 108 ? '' : '지난겨울에 ') + '텔레비전을 치우고 책상 세 개를 놓으면서 셋이 정한 규칙이다. {아이}은/는 잘 지키는데 어기는 건 늘 {짝}하고 나다. 오늘도 {짝}이/가 과자 봉지를 뜯다가 {아이}한테 한 소리 들었다.',
     pick: [
       {
         say: '규칙대로 11시까지 같이 앉아 있는다',
@@ -1447,17 +1454,23 @@ const storiesOnce = [
     topic: '가족',
     place: 'lunchbox',
     who: 'me',
-    face: 'giggle',
+    // 웃는 얼굴로 적으면 원서 일이 한창인 고3 여름에 신난 이야기로 쳐서 가을까지 밀린다(affairHushes).
+    face: 'home',
     alarm: 'letter',
     form: 'letter',
-    title: '한 달째 싸는 저녁 도시락',
+    title: '냉장고에 붙인 도시락 반찬',
+    // 주를 정해 두면 바쁜 달에도 다음 달로 안 밀린다(thinMonth). 큰일 때문에 밀린 집에서는 달에 맞춰 말하고, 수능이 있는 11월부터는 안 온다.
+    if: (s) => s.turn < 116,
+    week: 2,
     lines: [
       '월: 계란말이, 김치',
       '화: 제육볶음, 상추',
       '수: 두부조림, 시금치',
       '목: 콩자반, 어묵볶음',
     ],
-    text: '저녁 도시락을 싼 지 한 달째다. 요일마다 반찬을 정해 냉장고에 붙여 놨다. 제육볶음은 싹 비워 오는데 오늘은 한 시간 걸려 만든 콩자반이 그대로 남아서 왔다.',
+    text: (s) =>
+      (s.turn < 113 ? '저녁 도시락을 싼 지 한 달째다. ' : s.turn < 114 ? '저녁 도시락을 싼 지 두 달째다. ' : '여름에만 싸려던 저녁 도시락을 2학기 들어서도 싸고 있다. ') +
+      '요일마다 반찬을 정해 냉장고에 붙여 놨다. 제육볶음은 싹 비워 오는데 오늘은 한 시간 걸려 만든 콩자반이 그대로 남아서 왔다.',
     pick: [
       {
         say: '콩을 다르게 조려서 다시 싸 준다',
@@ -1864,6 +1877,16 @@ Object.assign(afterBook, {
       slip: { t: '셋이 차를 탔는데 {짝}이/가 조수석을 비워 두고 뒷자리 {아이} 옆에 앉았다. 신호에 걸릴 때마다 나는 룸미러로 {짝} 얼굴을 봤다.', place: 'carBack', who: 'family', face: 'quiet', run: 'ride', emote: '...', fx: '부부-1' },
     },
     { t: '이번 달 용돈 봉투는 {짝}과/와 식탁에서 같이 넣었다. 똑같이 세어 넣고 이름도 둘이 나눠 썼다. {짝}이/가 내 글씨를 보고 오랜만에 웃었다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', fx: '부부+1' },
+  ],
+  'h-shoes-bath': [
+    { t: '집안일을 혼자 다 맡았더니 이번에는 내가 욕실에서 졸았다. {짝}이/가 문을 두드리더니 이제 반씩 하자고 했다. 오늘 빨래는 {짝}이/가 돌렸는데 수건을 또 양말이랑 넣었다.', place: 'hallway', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
+    { t: '도와주는 분이 오시던 한 달이 끝났다. 욕실 바닥이 벌써 도로 누레졌다. {짝}이/가 일요일 아침에 솔을 들고 들어가더니 한 시간 만에 나와서 허리를 두드린다.', w: 5, place: 'hallway', who: 'couple', face: 'uneasy', run: 'rest', emote: '땀' },
+    { t: '{짝}이/가 집에 와서도 바로 안 씻고 소파에서 잔다. 깨우면 씻었다고 한다. 머리에 모자 자국이 그대로다. 나도 피곤해서 그냥 불만 껐다.', place: 'living', who: 'partnerOnly', face: 'quiet', run: 'sleep', emote: 'zzz', light: 'night', fx: '부부-1' },
+  ],
+  'h-shoes-dinner': [
+    { t: '집안일을 혼자 다 맡았더니 이번에는 내가 저녁상 앞에서 졸았다. {짝}이/가 내 숟가락을 빼 주면서 이제 반씩 하자고 했다. 오늘 설거지는 {짝}이/가 하는 중이다.', place: 'kitchenNight', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
+    { t: '반찬을 사 먹기로 한 한 달이 끝났다. 오늘은 {짝}이/가 콩나물을 무쳤는데 {아이}이/가 반찬 가게는 이제 안 가냐고 물었다. {짝}은/는 못 들은 척했다.', w: 5, place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '돈' },
+    { t: '{짝}이/가 저녁은 먹고 왔다면서 바로 방에 들어간다. 이번 주만 세 번째다. 주머니에서 삼각김밥 껍질이 나왔다. 뭐라고 하려다가 국만 냉장고에 넣었다.', place: 'kitchenNight', who: 'partnerOnly', face: 'quiet', run: 'walk', emote: '...', light: 'night', fx: '부부-1' },
   ],
   'h-silent-note': [
     { t: '{짝}이랑/랑 말은 안 하고 번갈아 얼굴만 그리던 쪽지가 아직 냉장고에 붙어 있다. 아침에 보니 넥타이가 늘었길래 저녁에 나는 구두를 그렸다.', place: 'kitchen', who: 'couple', face: 'giggle', run: 'write', fx: '부부+1' },

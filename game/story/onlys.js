@@ -370,8 +370,10 @@
       fx: '친구+6 의욕+6 체력-5', push: { 친구: 8, 열정: 7, 체력: -8 },
       child: '“진짜 우리 집에서 해도 돼? 간식은 만두로. 많이.”',
       flow: [
-        { t: '{친구}이/가 우리 집 냉장고를 나보다 잘 안다. 오늘은 들어오자마자 어제 남은 만두가 어디 갔냐고 물었다.', place: 'kitchen', who: 'friend', face: 'giggle', run: 'rest' },
-        { t: '아이들 셋이 식탁에서 한 시간을 떠들고 20분을 공부했다. {아이}은/는 그 20분에 혼자 하루 종일 풀던 만큼을 풀었다.', place: 'kitchenNight', who: 'friend', face: 'focus', run: 'write' },
+        // 고른 뒤에 친구들과 틀어진 집에는 셋이 떠드는 줄이 안 나오고 맨 아래 줄이 나온다.
+        { t: '{친구}이/가 우리 집 냉장고를 나보다 잘 안다. 오늘은 들어오자마자 어제 남은 만두가 어디 갔냐고 물었다.', if: (s) => !shunned(s) && !palSoreNow(s), place: 'kitchen', who: 'friend', face: 'giggle', run: 'rest' },
+        { t: '아이들 셋이 식탁에서 한 시간을 떠들고 20분을 공부했다. {아이}은/는 그 20분에 혼자 하루 종일 풀던 만큼을 풀었다.', if: (s) => !shunned(s) && !palSoreNow(s), place: 'kitchenNight', who: 'friend', face: 'focus', run: 'write' },
+        { t: '일주일에 이틀 셋이 앉던 식탁에 {아이} 혼자 앉아 있다. 만두를 세 봉지나 사 놨는데 줄지를 않는다.', if: (s) => shunned(s) || palSoreNow(s), place: 'kitchen', who: 'child', face: 'quiet', run: 'write' },
       ],
       last: '세 달 동안 우리 집 식탁에서 만두 스무 봉지가 없어졌다. 식탁 유리에는 {친구}이/가 지워지지 않는 펜으로 적은 수학 공식이 남았다.',
       missed: '친구들을 불러 우리 집에서 공부하게 하자던 얘기는, 집을 치울 엄두가 안 나서 미뤘다.',

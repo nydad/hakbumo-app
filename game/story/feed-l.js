@@ -18,7 +18,9 @@ const linesL = (() => {
     secret = (states, more) => on1('secret', states, more),
     broken = (states, more) => on1('breakup', states, more),
     library = (states, more) => on1('library', states, more),
-    silent = (states, more) => on1('silent', states, more)
+    silent = (states, more) => on1('silent', states, more),
+    // more 에는 그 여름에 내가 고른 보기의 자리를 함께 준다. 모르면 -1 이다.
+    summer = (more, ...rest) => ({ ...row((s) => !!s.sat && s.turn < 120 && more(s, pastChoice(s, 'u-summerlove')), ...rest), act: 'summer' })
   return [
     // ── 첫 이야기가 오기 전 ──
     row(before((s) => school(s)), 'door', 'child', 'shy', 'walk', '{아이}이/가 학교에 가려다가 신발을 벗고 도로 들어와서 거울을 봤다. 앞머리를 한 번 만지고 다시 나갔다.', { emote: '...' }),
@@ -111,6 +113,12 @@ const linesL = (() => {
     row(silent('', (s) => seen(s, 'l-silent-other')), 'river', 'me', 'quiet', 'walk', '{아이}이/가 저녁에 산책을 같이 가자고 했다. 삼십 분을 걷는 동안 {그애} 얘기는 안 했다. 돌아오는 길에 {아이} 혼자 떡볶이 2인분을 먹었다.', { light: 'dusk' }),
     row(silent('', (s) => seen(s, 'l-silent-other') && year(s) === 9), 'desk', 'child', 'focus', 'write', '{아이} 책상에 붙어 있던 합창 대회 사진이 없어졌다. 그 자리에 수능까지 남은 날짜가 붙었다. 사진은 책 사이에 끼워 놨다.', { fx: '집중+1' }),
     row(silent('', (s) => year(s) >= 7 && month(s) === 11 && seen(s, 'l-silent-snack')), 'store', 'child', 'shy', 'rest', '{아이}이/가 편의점에서 막대 과자를 집었다가 도로 놨다. 중학교 때 {그애} 주려고 샀던 것과 똑같은 과자다. 11월만 되면 한 번씩 저런다.'),
+
+    // ── 고3 여름에 사귄 애 ── 이름을 못 들은 애다(stories-u.js 의 u-summerlove). 수능을 보고 나서 졸업할 때까지 나온다.
+    summer((s, pick) => pick !== 1 && pick !== 2, 'living', 'friend', 'shy', 'rest', '독서실에서 만나던 그 애가 우리 집에 처음 왔다. 여름 내내 얘기만 듣던 애다. 내가 귤을 자꾸 까 줘서 다섯 개나 먹고 갔다.'),
+    summer((s, pick) => pick === 1, 'door', 'child', 'home', 'walk', '{아이}이/가 독서실에서 만나던 그 애를 다시 만난다. 수능이 끝날 때까지 기다렸단다. 저녁 먹고 들어온다는 말을 이제는 먼저 해 준다.'),
+    summer((s, pick) => pick === 2, 'dinner', 'friend', 'giggle', 'rest', '여름에 밥을 세 그릇 먹고 간 그 애가 또 왔다. 이번에는 귤도 다섯 개 먹었다. {아이}은/는 그 애가 간 다음에야 나물 접시를 내 쪽으로 밀었다.'),
+    summer(() => true, 'room', 'child', 'home', 'phone', '{아이}이/가 여름부터 만난 그 애랑 찍은 네 컷 사진을 책상에 세워 놨다. 그 옆에 영화표 두 장도 있다. 여름에 내가 책상을 치우다가 본 그 표다.'),
   ]
 })()
 feedLines.push(...linesL)
