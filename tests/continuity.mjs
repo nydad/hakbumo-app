@@ -326,3 +326,50 @@ console.log('통과 · 단짝과 정한 과, 봄에 본 점, 원서와 겨울 �
   }
 }
 console.log('통과 · 대화가 돌아온 뒤 원서 책상과 지원 조건 경계값 아홉 가지')
+
+// 고3 때 등록한 자리를 포기하고 재수해 다른 전공에 간 집. 학과 번호 0도 기록에서 빠지면 안 된다.
+{
+  const s = family(42)
+  e.fastForward(s, 119)
+  const c = e.colleges.find((v) => v.school === '인왕대' && v.major === '경영학'),
+    next = e.colleges.find((v) => v.major === '약학과')
+  Object.assign(s, { goal: { id: c.id, turn: 85 }, admission: '수시', registered: c.id, picks: [0, c.id],
+    regular: [], submissions: [], offers: [c.id], outcomes: [{ id: c.id, win: true }, { id: 0, win: false, call: true }], conversations: [], queue: [] })
+  delete s.seen['q2-dream-lost']
+  delete s.seen['q2-dream-won']
+  s.seen['q2-dream-go'] = 118
+  s.seen['u-dream-bus'] = 112
+  for (const mode of [0, 1, 2, 3]) {
+    const t = resume(s)
+    e.startRetake(t, mode)
+    const z = resume(t)
+    assert.equal(z.registered, null)
+    assert.equal(e.papersOf(z, 9).registered, c.id)
+    assert(e.papersOf(z, 9).sent.has(0))
+    assert(!e.papersOf(z, 9).offers.has(0), '예비 번호 전화가 예정돼도 아직 합격한 게 아니다')
+    Object.assign(z, { turn: 131, registered: next.id, offers: [next.id], regular: [next.id], admission: '정시' })
+    const story = e.epilogue(z, next.id)
+    assert.match(story.chosen, /인왕대 경영학.*등록까지 했다가 재수/)
+    assert.doesNotMatch(story.chosen + story.body, /못 간 거|그 과는 떨어|원서에는 그 과 대신/)
+    assert.match(e.applicationEcho(z, c.id), /입학하던 날/)
+    // 예전 저장에는 전년도 발표표와 실제로 본 합격 장면만 남아 있다.
+    delete z.lastPapers
+    assert.match(e.applicationEcho(resume(z), next.id), /등록까지 했다가 재수/)
+    delete z.seen['q2-dream-go']
+    assert.match(e.applicationEcho(z, next.id), /붙고도/)
+    z.lastOutcomes = [{ id: c.id, win: false }]
+    z.seen['q2-dream-lost'] = 118
+    z.offers = [next.id, c.id]
+    assert.match(e.applicationEcho(z, next.id), /재수해서.*붙었잖아/)
+    assert.match(e.applicationEcho(z, c.id), /한 해 더 해서 붙었/)
+  }
+  const empty = resume(s)
+  e.startRetake(empty, 0)
+  empty.turn = 131
+  const none = e.epilogue(empty, -1)
+  assert.doesNotMatch(none.title + none.description, /못 붙었다|모두 떨어졌다/)
+  empty.submissions = [{ turn: 114, group: '작년 수시', applications: [{ id: c.id }] }, { turn: 126, group: '올해 수시', applications: [] }]
+  assert(!e.papersOf(empty).picks.size)
+  assert(e.papersOf(empty, 9).picks.has(c.id))
+}
+console.log('통과 · 고3 등록과 재수 네 가지, 지망 변경과 다시 합격한 집, 예비 전화와 예전 저장')

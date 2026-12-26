@@ -183,7 +183,13 @@ const homeLater = (() => {
           ? '학원 앞으로 데리러 가고 저녁을 같이 보낸 날이 많았다. {아이}은/는 다 커서도 저녁이 되면 집 생각이 나는 모양이다.'
           : way('함께', '묻기', '웃기', '쉬게', '기다리기', '맡기기') + ' 그래서인지 {아이}은/는 다 커서도 집에 오는 걸 좋아한다.',
       listener: () => way('기다리기', '묻기', '함께') + ' 그때부터 {아이}은/는 할 얘기가 있으면 나부터 찾았다.',
-      table: () => way('함께', '묻기', '웃기', '쉬게', '기다리기', '맡기기', '아끼기') + (!s.offers?.length && (s.outcomes?.length || s.lastOutcomes?.length) ? ' 그래서 원서가 다 떨어진 뒤에도 {아이}은/는 우리를 피하지 않았다.' : ' 그래서 대학에 안 가기로 했을 때도 {아이}은/는 우리한테 먼저 말했다.'),
+      table: () => {
+        const now = papersOf(s)
+        const start = way('함께', '묻기', '웃기', '쉬게', '기다리기', '맡기기', '아끼기')
+        if (now.offers.size || !now.sent.size) return start + ' 그래서 대학에 안 가기로 했을 때도 {아이}은/는 우리한테 먼저 말했다.'
+        if (now.forgone != null) return start + ' 그래서 마지막 발표가 끝난 뒤에도 {아이}은/는 우리를 피하지 않았다.'
+        return start + ' 그래서 그해 낸 원서가 다 떨어진 뒤에도 {아이}은/는 우리를 피하지 않았다.'
+      },
       couple: () =>
         way('맡기기', '쉬게', '웃기', '아끼기') +
         (fought ? ' 우리 둘은 크게 싸운 적도 있지만 끝까지 등을 돌리지는 않았다.' : ' {아이} 일로 우리 둘이 크게 싸운 적도 없었다.'),
@@ -254,7 +260,12 @@ const homeLater = (() => {
   function roadOf(s, c, side) {
     if (!c) return ''
     if (s.outcomes?.find((r) => r.id === s.registered)?.result === '추가 합격') return road.call[side]
-    return s.admission === '정시' && s.submissions?.some((r) => /수시/.test(r.group)) ? road.regular[side] : ''
+    if (s.admission !== '정시') return ''
+    const now = papersOf(s)
+    if ([...now.picks].some((id) => id !== now.forgone)) return road.regular[side]
+    // 접수 연도와 장수가 모두 없는 옛 기록은 원서를 냈는지 단정하지 않는다.
+    return year(s) === 9 && s.submissions?.some((r) => /수시/.test(r.group) && r.turn == null && !r.applications)
+      ? '정시 원서를 쓸 때 수시 달력부터 떼어 냈던 기억이 난다.' : ''
   }
 
   // ── 겪은 큰일 ── 이름표는 affairs-*.js 의 것. good 은 잘 넘긴 끝, bad 는 못 막은 끝. 속사정은 집마다 달라서 어느 쪽이든 맞는 말만 적는다.

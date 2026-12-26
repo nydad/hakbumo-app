@@ -459,17 +459,22 @@ const {
     // 뭘 좋아하는지 대답을 못 하던 아이(목공)한테는 안 맞는다.
     if (!goal || !c || goal.field === c.field || goal.major === '자율전공' || headline === '퇴근하고 배우는 목공') return ''
     const same = (id) => colleges[id]?.major === goal.major,
-      forced = s.collegeNight?.how === 'forced' && same(s.collegeNight.kid),
-      tried = [...(s.picks || []), ...(s.regular || []), ...(s.outcomes || []).map((r) => r.id)].some(same)
+      forced = s.collegeNight?.year === year(s) && s.collegeNight.how === 'forced' && same(s.collegeNight.kid),
+      now = papersOf(s),
+      old = year(s) === 10 ? papersOf(s, 9) : null,
+      chose = c.major + particle(c.major, '을/를'),
+      here = c.major + particle(c.major, '으로/로')
+    let why
+    if ([...now.offers].some(same))
+      why = forced ? `그 과에도 붙었는데 발표 난 날 밤에 내가 ${here} 정했다.` : `그 과에도 붙었는데 ${chose} 골랐다.`
+    else if (old && same(old.registered)) why = `고3 때는 그 과에 등록까지 했다. 한 해 더 공부하고는 ${chose} 골랐다.`
+    else if (old && [...old.offers].some(same)) why = `고3 때 그 과에 붙고도 재수했다. 이듬해에는 ${here} 갔다.`
+    else if (same(now.forgone) && !now.regular.has(now.forgone)) why = `그 과는 시험 날이 겹쳐 보러 가지 못했다. ${here} 가게 됐다.`
+    else if ([...now.sent].some(same)) why = `그 과에는 붙지 못했고 ${c.major}에 붙었다.`
+    else if (old && [...old.sent].some(same)) why = `고3 때 그 과에 원서를 냈다. 한 해 더 공부하고는 ${chose} 골랐다.`
+    else why = `결국 ${here} 갔다.`
     return (
-      ` 고1 때 책상 앞에 적어 붙인 건 ${goal.major}${hasTail(goal.major) ? '이었' : '였'}다. ` +
-      (s.offers?.some(same)
-        ? forced
-          ? `그 과에도 붙었는데 발표 난 날 밤에 내가 ${c.major}${particle(c.major, '으로/로')} 정했다. `
-          : `그 과에도 붙었는데 ${c.major}${particle(c.major, '을/를')} 골랐다. `
-        : tried
-          ? `그 과는 떨어지고 ${c.major}에 붙었다. `
-          : `원서에는 그 과 대신 ${c.major}${particle(c.major, '을/를')} 적었다. `) +
+      ` 고1 때 책상 앞에 적어 붙인 건 ${goal.major}${hasTail(goal.major) ? '이었' : '였'}다. ${why} ` +
       // 내가 정한 집에서는 아이가 괜찮다고 한 말을 뺀다.
       (stillDoes[goal.major] || stillDoes[goal.field]).replace(forced ? /^“[^”]*” 하더니 / : /^$/, '')
     )
@@ -3184,7 +3189,7 @@ const {
     const [text, words, spot] = homeLater.choose(s, 'day', rows[key], (r) => r[0], 0)
     return [tell(s, text), tell(s, words), spot]
   }
-  const applied = (s) => !!(s.outcomes?.length || s.lastOutcomes?.length)
+  const applied = (s) => !!papersOf(s).sent.size
   const kinds = { 종합: '학생부종합', 교과: '학생부교과', 논술: '논술', 실기: '실기' }
   function resultLine(s, c) {
     const when = year(s) === 10 ? '한 해 더 준비해서' : '고3 겨울에'
@@ -3197,8 +3202,8 @@ const {
         s.offers?.length
           ? '붙은 대학이 있었는데 {아이}은/는 다른 길을 골랐다.'
           : applied(s)
-            ? '낸 원서가 모두 떨어졌다. {아이}은/는 다른 길을 찾기로 했다.'
-            : '원서를 내지 않고 다른 길을 골랐다.',
+            ? (year(s) === 10 ? '재수한 해에는 합격한 곳이 없었다. ' : '낸 원서로는 합격한 곳이 없었다. ') + '{아이}은/는 다른 길을 찾기로 했다.'
+            : (year(s) === 10 ? '재수한 해에는 ' : '') + '원서를 내지 않고 다른 길을 골랐다.',
       )
     const how =
       s.admission === '정시'
@@ -3566,7 +3571,7 @@ const {
         : on(s, 'hired')
           ? '졸업하기 전에 취직했다'
           : !s.offers?.length && applied(s)
-          ? '대학에는 못 붙었다'
+          ? (year(s) === 10 ? '재수한 해에는 못 붙었다' : '대학에는 못 붙었다')
           : '대학은 안 가기로 했다',
       description: resultLine(s, c),
     }

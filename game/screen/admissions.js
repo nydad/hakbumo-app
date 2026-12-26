@@ -2857,7 +2857,7 @@ function applicationDesk(regular) {
     const tried = s.submissions?.some(
         (r) => (!regular || s.turn - r.turn < 8) && r.applications.some((a) => a.id === kid.id),
       ),
-      turned = again && s.lastOutcomes?.some((r) => r.id === kid.id && (r.win || r.call)),
+      turned = again && !regular && papersOf(s, 9).offers.has(kid.id),
       asked = s.conversations?.some((v) => v.id === kid.id && v !== talk && (!regular || v.year === year(s)))
     const why = asked
       ? again && !regular

@@ -215,9 +215,49 @@ function resolveApplicationTalk(s, regular, entries) {
   note(s, t.sent ? '약속대로 낸 원서' : '약속하고 안 낸 원서', line, 'paper', true)
   return pair ? line + ' ' + pair : line
 }
+// 한 해의 결과를 모은다. 예전 저장은 접수증과 합격 발표, 그해 실제로 본 장면에서만 복원한다.
+// 예비 번호에 전화가 올 예정(call)이었던 것과 전화를 받아 추가 합격한 것은 다르다.
+function papersOf(s, y = year(s)) {
+  const past = y === 9 && year(s) > 9,
+    record = past ? s.lastPapers : s,
+    outcomes = (past ? s.lastOutcomes : s.outcomes) || [],
+    picks = new Set(record?.picks),
+    regular = new Set(record?.regular),
+    offers = new Set(record?.offers)
+  for (const r of s.submissions || []) {
+    if (Math.floor(r.turn / 12) !== y) continue
+    const set = /정시/.test(r.group) ? regular : picks
+    for (const a of r.applications || []) set.add(a.id)
+  }
+  const goal = y === 9 ? s.goal?.id : null,
+    registered = record?.registered ?? (past && s.seen?.['q2-dream-go'] != null ? goal : null)
+  if (registered != null) offers.add(registered)
+  if (goal != null && (s.seen?.['q2-dream-go'] != null || s.seen?.['q2-dream-won'] != null)) offers.add(goal)
+  for (const r of outcomes) if (r.win || r.result === '추가 합격') offers.add(r.id)
+  const sent = new Set([...picks, ...regular, ...offers, ...outcomes.map((r) => r.id)])
+  return { picks, regular, offers, registered, sent, forgone: past ? record?.forgone : s.flags?.forgone }
+}
+// 고3 겨울에 붙어 놓고 한 해를 더 준비한 집과, 그다음 해에야 붙은 집의 말은 다르다.
+function retakeEcho(s, finalId) {
+  const c = colleges[s.goal?.id]
+  if (!c || year(s) !== 10) return ''
+  const first = papersOf(s, 9), now = papersOf(s)
+  if (first.offers.has(c.id)) {
+    const then = first.registered === c.id ? '등록까지 했다가' : '붙고도'
+    if (finalId === c.id)
+      return `“고3 때 ${c.title}에 ${then} 재수했잖아. 한 바퀴 돌아서 거기 입학하던 날, 나 혼자 좀 웃었어.”`
+    if (now.offers.has(c.id))
+      return `“${c.title} 합격 화면이 두 장이야. 하나는 고3 때, 하나는 재수할 때. 두 번째엔 왜 다른 길을 고르는지 나도 알겠더라.”`
+    return `“고3 때 ${c.title}에 ${then} 재수했잖아. 친구들이 입학식 사진 올리던 날, 나도 모르게 그 학교 이름을 검색해 봤어.”`
+  }
+  if (!now.offers.has(c.id)) return ''
+  if (finalId === c.id)
+    return `“고1 때 책상 앞에 붙여 둔 ${c.title} 말이야. 한 해 더 해서 붙었잖아. 합격 화면을 보고 또 봤어.”`
+  return `“재수해서 ${c.title}에 붙었잖아. 다른 길을 골랐어도 그날은 좋았어. 그 얘기 꼭 한번 하고 싶었어.”`
+}
 // 몇 년 뒤에 아이가 꺼내는 그때 그 원서 얘기
 function applicationEcho(s, finalId) {
-  const night = nightEcho(s, finalId)
+  const night = nightEcho(s, finalId) || retakeEcho(s, finalId)
   if (night) return night
   const dream = typeof seniorYear === 'undefined' ? '' : seniorYear.echo(s, finalId)
   if (dream) return dream
@@ -227,12 +267,14 @@ function applicationEcho(s, finalId) {
     history.findLast((r) => r.resolved)
   if (!v) return dreamEcho(s, finalId)
   const name = '“' + colleges[v.id].title
+  if (!v.sent && (v.promise || v.turnedDown) && (v.id === finalId || papersOf(s).sent.has(v.id)))
+    return name + ', ' + (v.year === 9 ? '고3 때 ' : '재수할 때 ') + (v.regular ? '정시' : '수시') + '로는 안 넣었잖아. 그땐 그게 마지막 기회인 줄 알았어. 나중에 다시 쓸 땐 손이 다 떨리더라.”'
   if (!v.sent && (v.promise || v.turnedDown))
     return name + ' 원서 안 낸 거 기억나? 나 그때 서운했어. 이제는 아닌데 그래도 한 번은 말하고 싶었어.”'
   if (v.sent && v.id === finalId)
     return name + ', 내가 원서 넣자고 했잖아. 그때 학교 지도를 하도 봐서 입학하는 날 아무한테도 길을 안 물어봤어.”'
   // 붙었는데 안 간 대학과 넣었다가 떨어진 대학은 할 말이 다르다.
-  if (v.sent && v.year === Math.min(year(s), 10) && s.offers?.includes(v.id))
+  if (v.sent && papersOf(s, v.year).offers.has(v.id))
     return name + ', 내가 넣자고 해서 붙었는데 결국 안 갔잖아. 지금도 거기 갔으면 어땠을지 가끔 궁금해.”'
   if (v.sent) return name + ', 그때 원서 넣어 봐서 후회는 없어. 지금도 그 앞을 지나가면 괜히 한 번 보긴 해.”'
   return name + ' 얘기하다가 새벽 한 시 넘긴 날 있잖아. 그때 같이 고민해 줘서 고마웠어.”'
@@ -311,6 +353,8 @@ function nightEcho(s, finalId) {
 }
 // 원서를 두고 따로 한 이야기가 없는 집은 발표 뒤에 이야기한 꿈의 대학이 남는다.
 function dreamEcho(s, finalId) {
+  const back = retakeEcho(s, finalId)
+  if (back) return back
   const c = colleges[s.goal?.id]
   if (!c || !['q2-dream-go', 'q2-dream-won', 'q2-dream-lost'].some((id) => s.seen?.[id] != null)) return ''
   if (finalId === c.id) return `“고1 때 책상 앞에 ${c.school} 적어서 붙였잖아. 입학하는 날 그 종이 사진부터 다시 봤어.”`
@@ -318,7 +362,7 @@ function dreamEcho(s, finalId) {
     return `“${c.school}에서 ${c.major} 강의실 앞을 지날 때마다 고1 때 책상 앞에 붙인 종이가 생각났어. 나 저기 앉아 있을 줄 알았거든.”`
   if (s.seen['q2-dream-won'] != null) return `“나 ${c.school}도 붙었는데 안 갔잖아. 그 합격 화면 아직도 안 지웠어.”`
   // 같은 학교 다른 과에 간 집은 못 간 것이 학교가 아니라 과다. 그날 내가 뭐라고 했는지는 깃발에 있고, 옛 저장에는 없다.
-  const lost = colleges[finalId]?.school === c.school ? c.title : c.school
+  const lost = c.title
   if (on(s, 'dreamHushed')) return tell(s, `“${lost} 못 간 거 {나}한테 얘기 꺼냈다가 만 날 있잖아. 그날 말을 다 못 해서 좀 오래 갔어. 이제는 뉴스에 나와도 아무렇지도 않아.”`)
   if (on(s, 'dreamSorry')) return tell(s, `“${lost} 못 간 거 얘기한 날 {나}이/가 나보다 더 울려고 했잖아. 그거 달래느라 나는 속상한 것도 까먹었어.”`)
   return tell(s, `“${lost} 못 간 거 {나}한테 얘기한 날 있잖아. 그날 말 안 했으면 더 오래 속상했을 거야.”`)

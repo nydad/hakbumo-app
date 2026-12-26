@@ -1381,7 +1381,12 @@ function startRetake(s, mode) {
   s.lastExam = s.sat
   s.lastMock = s.mock
   s.mock = []
+  // 발표표는 정시나 추가모집 때 덮인다. 재수해도 고3 때 낸 원서와 등록한 자리는 구별해 둔다.
   s.lastOutcomes = s.outcomes
+  s.lastPapers = {
+    picks: [...(s.picks || [])], regular: [...(s.regular || [])], offers: [...(s.offers || [])],
+    registered: s.registered ?? null, forgone: s.flags.forgone ?? null,
+  }
   s.turn = 120
   s.recommendations = []
   s.offers = []
