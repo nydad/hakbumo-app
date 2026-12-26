@@ -1867,8 +1867,9 @@ function choose(s, item, i, by = '') {
   const e = storyOf(item.id),
     p = pickNow(s, e, e && picksOf(s, e, by)[i])
   if (!p) return null
-  const view = openStory(s, item)
-  if (view.picks.find((v) => v.i === i)?.why) return null
+  const view = openStory(s, item),
+    chosen = view.picks.find((v) => v.i === i)
+  if (chosen?.why) return null
   const times = s.count[e.id] || 0
   const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < riskOf(s, p)
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
@@ -1939,7 +1940,7 @@ function choose(s, item, i, by = '') {
     then = tell(s, told ? told.did : r.then)
   if (!by) {
     vows.chose(s, e, p, { title: view.title, say })
-    if (!slipped) moments.rememberChoice(s, e, p, view, say)
+    moments.rememberChoice(s, e, p, view, chosen?.say ?? say, slipped)
   }
   noteStuff(s, stuffIn(view.title + ' ' + view.text + ' ' + then))
   if (typeof klass !== 'undefined') klass.spoke(s, view.title + ' ' + view.text + ' ' + then)

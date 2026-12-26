@@ -45,10 +45,11 @@ const moments = (() => {
   // 초등학교, 중학교, 고등학교, 재수 때 하나씩만 글까지 남긴다. 대사가 있는 날을 먼저 고른다.
   // 성향을 이미 알아냈어도 남기되, 맡긴 일과 구경만 한 장면을 내가 고른 것으로 적지 않는다.
   const era = (turn) => stage({ turn })
-  function rememberChoice(s, e, p, view, say) {
+  function rememberChoice(s, e, p, view, say, slipped) {
     if (view.only || p.gift || p.dare || !say || (typeof autoOn === 'function' && autoOn())) return
+    // “이번 시험까지만 버티자” 했다가 병원에 간 날도 그 말은 남는다. 뜻대로 된 달로 세지는 않는다.
     afterYears.storeScene(s, e.id, view.title, say)
-    if (!Object.hasOwn(elsewhere, p.mark) || !childThere(s, e, p) || adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
+    if (slipped || !Object.hasOwn(elsewhere, p.mark) || !childThere(s, e, p) || adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
     const rows = s.familyDays || [],
       old = rows.find((r) => era(r.t) === stage(s) && r.mark === p.mark),
       months = old?.months || [],

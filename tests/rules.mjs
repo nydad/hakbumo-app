@@ -1814,6 +1814,20 @@ test('결말의 기억: 계절을 정한 달에만 아이가 바란 것과 정�
   e.fastForward(s, 27, policyOf('아이 말대로'))
   same(s.history.filter((r) => r.asked).map((r) => [r.turn, r.asked, r.chosen, r.agreed]), [[24, dir, dir, true]])
 })
+test('결말의 기억: 시험을 보라고 했다가 병원에 간 날에도 직접 고른 말은 남는다', () => {
+  const s = e.startFamily({ name: '재이' }, 6957)
+  s.turn = 79
+  const item = { kind: 'story', id: 'h-burnout', week: 0 }
+  s.queue = [item]
+  const v = e.openStory(s, item)
+  const p = v.picks.find((p) => p.mark === '밀기')
+  const r = e.choose(s, item, p.i)
+  assert(r.slipped)
+  same(s.familyScenes, [{ id: item.id, t: 79, title: v.title, say: p.say }])
+  assert(!s.familyDays?.length)
+  const z = e.moments.mend(e.mendSave(copy(s)))
+  same(e.afterYears.scenes(z, 'dayoff').map((r) => r.say), [p.say])
+})
 test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 바꾼 날을 함께 기억한다', () => {
   for (const id of e.afterYears.subject.keys()) assert(e.storyOf(id), id)
   const s = e.startFamily({ name: '민준' }, 23)
