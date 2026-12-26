@@ -51,7 +51,7 @@
       { when: 'mid', place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 편의점 앞에서 지갑을 열어 보더니 그냥 가자고 했다. 용돈이 천 원 남았는데 아직 목요일이다.' },
       { when: 'mid', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', t: '{짝}은/는 돈거래는 애들도 하면 안 된다고 하고, 나는 삼만 원이면 부모가 나서도 된다고 했다. 둘 다 {아이}한테는 아직 말을 못 했다.' },
       { when: 'ease', if: atSchool, place: 'street', who: 'friend', face: 'home', run: 'walk', t: '{아이}이/가 애들이랑 떡볶이를 먹고 왔는데 각자 이천 원씩 냈다고 한다. 묻지도 않았는데 그 얘기부터 했다.' },
-      { when: 'ease', place: 'roomDay', who: 'child', face: 'home', run: 'write', t: '{아이}이/가 용돈 쓴 걸 휴대폰에 적기 시작했다. 떡볶이 이천 원, 볼펜 천이백 원. 빌려준 돈은 이제 한 번도 안 나온다.' },
+      { when: 'ease', place: 'roomDay', who: 'child', face: 'home', run: 'write', t: '{아이}이/가 용돈 쓴 걸 공책에 적기 시작했다. 떡볶이 이천 원, 볼펜 천이백 원. 빌려준 돈은 이제 한 번도 안 나온다.' },
     ],
     beats: [{ id: 'w-lend-class', after: 2, if: atSchool }],
     good: 'w-lend-good',

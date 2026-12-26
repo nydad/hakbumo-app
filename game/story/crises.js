@@ -20,6 +20,12 @@ const crises = (() => {
   // 어느 모습으로 올지는 calendar.js 의 crisisFace 가 고른다. 두 번째로 올 때는 안 겪은 모습이 온다.
   // 앞에 다른 모습으로 겪은 집에는 ‘또’라고 하는 글이 맞지 않는다.
   const sameAgain = (s, id, ...others) => again(s, id) && !others.some((k) => again(s, k))
+  // 이달에 벌써 잡혀 있던 노는 이야기는 두 달 뒤로 미룬다. 집을 나간 다음 날 영화를 보러 가지 않는다.
+  const playLater = (s) => {
+    const plays = s.queue.filter((q) => q.kind === 'story' && !q.from && !q.affair && storyOf(q.id)?.topic === '놀이' && !storyOf(q.id).at && !storyOf(q.id).day)
+    s.queue = s.queue.filter((q) => !plays.includes(q))
+    for (const q of plays) s.due.push({ turn: s.turn + 2, id: q.id, from: null })
+  }
   // 초등학생은 휴대폰이 없을 수도 있다.
   const texting = (s) => hasSmart(s)
   const evenings = (s) => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱'][lessonsOf(s)]
@@ -1078,6 +1084,7 @@ const crises = (() => {
         fx: '신뢰+2 친구+4 짜증+6 체력-4',
         flag: 'ran',
         next: 'h-home:0',
+        leave: playLater,
         then: '“사실 여기 있어요. 말하지 말라고 해서요.” {친구}이/가 속삭였다. 다친 데는 없다고 한다. 다리가 풀려 현관에 주저앉았다. 오늘은 그 집에서 재우고 아침에 데려오기로 했다.',
         who: 'meOnly',
       },
@@ -1087,6 +1094,7 @@ const crises = (() => {
         fx: '신뢰+9 체력-11 피로+4 짜증+2',
         flag: 'ran',
         next: 'h-home:0',
+        leave: playLater,
         then: '새벽 한 시가 넘어 옆 건물 계단에서 {아이}을/를 찾았다. 다친 데는 없다. 우리 집 거실이 보이는 자리였다. “불 꺼지면 들어가려고 했어.” 화낼 생각도 안 나고 이제 살았다 싶었다.',
         place: 'wayHome',
         who: 'me',
@@ -1545,10 +1553,7 @@ const crises = (() => {
     light: 'day',
     alarm: 'talk',
     title: '눈을 떴는데 천장이 돈다',
-    text: (s) =>
-      '아침에 눈을 떴는데 천장이 빙 돈다. 고개만 돌려도 속이 울렁거려서 침대 끝을 잡고 앉아 있다. {아이}이/가 ' +
-      (hasSmart(s) ? '휴대폰으로' : '태블릿으로') +
-      ' 찾아보고 와서 귓속에서 돌이 빠진 거라고 한다. 요 몇 달은 하루에 다섯 시간도 못 잤다.',
+    text: '아침에 눈을 떴는데 천장이 빙 돈다. 고개만 돌려도 속이 울렁거려서 침대 끝을 잡고 앉아 있다. {아이}이/가 인터넷에서 찾아보고 와서 귓속에서 돌이 빠진 거라고 한다. 요 몇 달은 하루에 다섯 시간도 못 잤다.',
     pick: [
       {
         say: '{짝}한테 이비인후과에 데려가 달라고 한다',

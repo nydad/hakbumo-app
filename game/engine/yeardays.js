@@ -345,11 +345,13 @@ const yearDays = (() => {
       return { i, moved, body }
     },
   }
+  // 중학교에 가서 전학한 집은 교복이 바뀌었다.
+  const sameSuit = (s) => !(s.flags.newSchool >= 48)
   afterBook.uniform = [
     { t: '반 애들은 다 소매가 손등을 덮는데 {아이}만 교복이 몸에 딱 맞는다. 딱 맞게 사길 잘했다고 {아이}이/가 아침마다 거울을 본다.', place: 'door', who: 'child', face: 'proud', run: 'rest', emote: '♪' },
-    { t: '한 치수 크게 산 교복이 {아이}한테 아직 조금 크다. 소매를 한 번 접어서 입고 다닌다. 더 크게 샀으면 어쩔 뻔했나 싶다.', place: 'door', who: 'child', face: 'home', run: 'walk' },
-    { t: '한 치수 크게 산 교복이 이제 {아이}한테 딱 맞는다. 작년에 접어 입던 소매를 다 폈다. 올해는 새로 안 사도 되겠다.', place: 'door', who: 'me', face: 'home', run: 'rest', emote: '♪' },
-    { t: '{아이} 교복 소매 밖으로 손목이 다 나온다. 2년 입었으니 작아질 만도 하다. 졸업이 얼마 안 남아서 새로 안 사고 소맷단만 내려 줬다.', place: 'moments3:1', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
+    { t: '한 치수 크게 산 교복이 {아이}한테 아직 조금 크다. 소매를 한 번 접어서 입고 다닌다. 더 크게 샀으면 어쩔 뻔했나 싶다.', place: 'door', who: 'child', face: 'home', run: 'walk', if: sameSuit },
+    { t: '한 치수 크게 산 교복이 이제 {아이}한테 딱 맞는다. 작년에 접어 입던 소매를 다 폈다. 올해는 새로 안 사도 되겠다.', place: 'door', who: 'me', face: 'home', run: 'rest', emote: '♪', if: sameSuit },
+    { t: '{아이} 교복 소매 밖으로 손목이 다 나온다. 2년 입었으니 작아질 만도 하다. 1년 입자고 새로 사기는 아까워서 소맷단만 내려 줬다.', place: 'moments3:1', who: 'me', face: 'quiet', run: 'rest', light: 'night', if: sameSuit },
     { t: '{아이} 교복 소매에 급식 국이 또 묻었다. 두 치수나 크게 샀더니 소매가 손등을 덮어서 밥 먹을 때마다 적신다. 밤마다 소매 끝만 빨아서 넌다.', place: 'living', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
   ]
 

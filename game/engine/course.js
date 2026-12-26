@@ -1314,6 +1314,8 @@ const amissBook = [
   [/급식|조퇴하고|모둠 발표|학교에서 와서|학교에 가서 물어|체육 시간[만을]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장/, (s, t) => (isVacation(s) || schoolOut(s)) && !/방학|윈터스쿨|개학/.test(t)],
   [/붕어빵|귤|목도리|뜨개질|군고구마|손난로|핫팩/, (s) => month(s) > 3 && month(s) < 10],
   [/모기|선풍기|에어컨|수박|팥빙수|매미/, (s, t) => (month(s) > 10 || month(s) < 4) && !/지난여름|작년 여름|여름에/.test(t)],
+  // 텔레비전을 팔고 도로 살 때까지(a-tv)
+  [/텔레비전|리모컨/, (s, t) => on(s, 'tvSold') && !/할머니|팔았더니/.test(t)],
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망쳤|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
@@ -1352,6 +1354,18 @@ function seatLine(s) {
     run: 'phone',
   }
 }
+// 폰을 사 준다는 약속을 끝까지 미룬 집도 중2에는 폰을 산다. 그때부터는 어느 집이나 폰이 있는 것으로 친다(hasCell).
+function phoneLine(s) {
+  if (year(s) !== 5 || on(s, 'phone') || s.hush > 0 || affairHeavy(s) || awayNow(s)) return null
+  if ([...s.due, ...s.queue].some((d) => /^b-(phone-due|firstphone|folder)/.test(d.id))) return null
+  s.flags.phone = true
+  return sceneLine(s, 'me', {
+    t: s.seen['b-phone-due'] != null
+      ? '냉장고에 붙은 전단지를 떼고 {아이} 폰을 사 줬다. 중1 기말고사만 끝나면 사 준다던 폰이다. {아이}은/는 고맙다는 말 대신 영수증에 찍힌 날짜부터 봤다.'
+      : '2학년이 된 {아이}한테 스마트폰을 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 저녁 내내 폰만 만지다가 제 방에 들고 들어갔다.',
+    place: 'living', who: 'child', face: 'home', run: 'phone', fx: '현금-32',
+  })
+}
 // 전에 고른 말을 꼬리표로 다는 것은 그 말마다 한 해에 한 번이다. 뒷이야기가 두 달 이어지면 같은 말이 또 붙는다.
 function pickOnce(s, words) {
   const told = (s.pickTold = (s.pickTold || []).filter(([, turn]) => s.turn - turn < 12))
@@ -1361,7 +1375,7 @@ function pickOnce(s, words) {
 }
 function weekLines(s, nights) {
   const lines = linesNow(s, nights),
-    seat = lines.length < 2 && !lines.some((l) => l.why) && seatLine(s)
+    seat = lines.length < 2 && !lines.some((l) => l.why) && ((!lines.length && phoneLine(s)) || seatLine(s))
   if (seat) lines.push(seat)
   // 본 시험은 다른 글에 밀려도 다음 주에는 꼭 나온다.
   if (s.examNews && lines.length < 2) {

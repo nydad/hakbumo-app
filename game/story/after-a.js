@@ -175,7 +175,7 @@ Object.assign(afterBook, {
     {
       t: '추석에 내가 {아이}은/는 중학교 수학을 다 했다고 거짓말했다. 그 뒤로 사촌이 모르는 문제마다 전화해서 {아이}은/는 저녁마다 자는 척한다. 나 때문에 애가 고생이다.',
       place: 'room', who: 'child', face: 'uneasy', run: 'sleep', emote: '땀',
-      slip: { t: '할머니가 전화하시면 {아이}이/가 폰을 들고 방으로 들어간다. 추석에 자기 편을 들어 준 사람은 할머니뿐이란다. 나한테는 아직 덜 풀린 모양이다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'phone' },
+      slip: { t: '할머니가 전화하시면 {아이}이/가 내 폰을 들고 방으로 들어간다. 추석에 자기 편을 들어 준 사람은 할머니뿐이란다. 나한테는 아직 덜 풀린 모양이다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'phone' },
     },
     { t: '추석에 {아이}이/가 전을 잘 부쳤더니 큰어머니가 다음 제사 때는 애를 먼저 보내라고 하셨다. {아이}은/는 신이 나서 앞치마부터 사 달라고 했다.', place: 'kitchen', who: 'me', face: 'proud', run: 'phone' },
     { t: '추석에 {아이}이/가 수학을 어디까지 했냐는 말이 나왔을 때 어른들도 인수분해는 다 모른다고 했다. {짝}이/가 밤에 찾아보더니 우리도 학교에서 배운 거라고 했다.', place: 'living', who: 'couple', face: 'sleepy', run: 'talk', emote: '!', light: 'night' },

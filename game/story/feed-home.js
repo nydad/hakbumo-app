@@ -240,7 +240,7 @@ const homeLines = [
     t: '모의고사를 본 날 {짝}이/가 {아이}을/를 데리고 율동공원을 두 바퀴 돌고 왔다. 시험 얘기는 한마디도 안 했다고 해서 고마웠다.' },
 
   // ── 평촌 (8) ──
-  { act: 'town', town: 8, st: [0], place: 'office', who: 'boss', run: 'phone', emote: '?', light: 'day',
+  { act: 'town', town: 8, st: [0], if: hasCell, place: 'office', who: 'boss', run: 'phone', emote: '?', light: 'day',
     t: '은하수마을에 들렀다가 샛별마을로 간다고 {아이}한테 전화가 왔다. 다 아파트 이름인데 옆에서 박 부장이 애가 놀이공원에 갔냐고 묻는다.' },
   { act: 'town', town: 8, st: [0], place: 'living', who: 'me', face: 'sulky', run: 'rest', emote: '땀',
     light: 'day',

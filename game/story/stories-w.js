@@ -19,7 +19,10 @@ const storiesW = (() => {
   })
   const term = [3, 4, 5, 6, 9, 10, 11, 12]
   // 바닷가에 사는 집은 다른 바다로 간다. 가는 길(play-trip.js)을 본 여름에는 거기서 벌써 말했다.
-  const far = (s) => (eventPlays.last(s, 'trip')?.turn === s.turn ? '' : coastTrip(s)),
+  const far = (s) =>
+    (eventPlays.last(s, 'trip')?.turn === s.turn ? '' : coastTrip(s)) +
+    // 몰래 진 빚을 막 알게 된 집
+    (s.affair?.id === 'debt' && !on(s, 'separate') ? '숙소는 벌써 돈을 낸 거라 취소를 못 했다. 오는 동안 빚 얘기는 둘 다 안 꺼냈다. ' : ''),
     trip = (id, more) => ({ id: 'w-trip-' + id, mine: true, must: true, from: '초5-8', to: '고2-8', months: [8], day: '가족 여행', week: 1, photo: true, topic: '가족', place: 'beach', light: 'day', ...more, text: (s) => far(s) + (typeof more.text === 'function' ? more.text(s) : more.text) })
   // 여름 사진에 적힐 아이의 한마디
   const photo = (text) => (s) => {
@@ -603,7 +606,7 @@ const storiesW = (() => {
       face: 'cheer',
       tone: 'smile',
       title: '아침 일곱 시에 튜브를 낀 아이',
-      text: '바닷가 숙소에서 맞은 첫 아침이다. 일곱 시인데 {아이}이/가 벌써 튜브를 끼고 신발장 앞에 서 있다. {짝}은/는 어제 다섯 시간을 운전하고 아직 잔다. 나도 눈이 안 떠진다. “빨리! 자리 없어진단 말이야.”',
+      text: (s) => '바닷가 숙소에서 맞은 첫 아침이다. 일곱 시인데 {아이}이/가 벌써 튜브를 끼고 신발장 앞에 서 있다. ' + (s.affair?.id === 'debt' ? '{짝}은/는 아직 잔다. ' : '{짝}은/는 어제 다섯 시간을 운전하고 아직 잔다. ') + '나도 눈이 안 떠진다. “빨리! 자리 없어진단 말이야.”',
       pick: [
         {
           say: '둘이 먼저 바다에 나간다',
@@ -950,7 +953,8 @@ const storiesW = (() => {
 const coastTrip = (s) => {
   const there = { 5: '해운대', 6: '남해' }[s.area]
   if (!there) return ''
-  if ((s.holidayHistory || []).some((h) => h.kind === 4 && h.turn < s.turn && h.turn > (s.flags.moved ?? -1))) return `이번에도 집 앞 바다를 두고 ${there}로 왔다. `
+  // 이번 여행은 7월에 벌써 적혀 있다. 지난 여름 것만 센다.
+  if ((s.holidayHistory || []).some((h) => h.kind === 4 && h.turn < s.turn - 2 && h.turn > (s.flags.moved ?? -1))) return `이번에도 집 앞 바다를 두고 ${there}로 왔다. `
   return `집 앞이 바다인데 휴가는 ${there}로 왔다. {아이}이/가 ${s.area === 5 ? '사람 많은' : '섬이 보이는'} 바다에도 가 보자고 했다. `
 }
 // 이번 여름 여행에서 벌어질 일. 비와 형편이 먼저고, 그다음은 아이 나이다. 한 판에 같은 것은 두 번 안 온다.

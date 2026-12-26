@@ -6492,4 +6492,47 @@ test('이어짐: 휴대폰을 사 주기로 하고 미루는 동안에는 전화
   // 새 깃발이 없는 옛 저장의 중학생은 전처럼 휴대폰이 있다고 친다.
   assert(e.affairs.boss.when({ ...at(50, 7), flags: {} }))
 })
+test('이어짐: 폰이 없는 초등학생은 남의 폰이나 집 태블릿을 쓰고, 끝까지 미룬 집도 중2에는 폰을 산다', () => {
+  const s = at(40, 7),
+    text = (z, id) => {
+      const e1 = e.storyOf(id)
+      return e.tell(z, typeof e1.text === 'function' ? e1.text(z) : e1.text)
+    },
+    has = { ...s, flags: { ...s.flags, phone: true } }
+  delete s.flags.phone
+  delete s.flags.folder
+  assert(text(s, 's-doorcode').includes('모르는 번호') && !text(has, 's-doorcode').includes('모르는 번호'))
+  assert(text(s, 's-fare').includes('빌려') && !text(has, 's-fare').includes('빌려'))
+  assert(text(s, 'ho-w-rice').includes('태블릿'))
+  assert(!e.storyOf('s-subway').if({ ...s, area: 0, turn: 57 }), '폰 없는 아이가 지하철에서 전화한다')
+  Object.assign(s, { turn: 60, week: 1, queue: [], due: [], omen: null, affair: null, scar: null, hush: 0, holiday: null })
+  s.seen['b-phone-due'] = 56
+  assert(e.phoneLine(s).text.includes('전단지'))
+  assert(e.hasCell(s) && e.on(s, 'phone') && e.phoneLine(s) === null, '두 번 산다')
+})
+test('이어짐: 앞에서 겪은 일을 모르는 채로 적지 않는다', () => {
+  const s = at(29, 7),
+    text = (z, id) => e.storyOf(id).text(z)
+  // 첫 여름의 여행은 7월에 벌써 적힌다. 그걸 지난 여행으로 세지 않는다.
+  Object.assign(s, { area: 5, holidayHistory: [{ turn: 28, kind: 4 }] })
+  assert(!e.coastTrip(s).includes('이번에도'))
+  assert(e.coastTrip({ ...s, turn: 41, holidayHistory: [{ turn: 28, kind: 4 }, { turn: 40, kind: 4 }] }).includes('이번에도'))
+  assert(!e.storyOf('a-vacation-bag').if({ ...s, holiday: { kind: 4, turn: 29 } }))
+  // 단톡방에서 나간 뒤에는 {이웃} 엄마가 우리 부엌에 서 있지 않는다.
+  Object.assign(s, { hush: 0, count: {}, omen: null, affair: { id: 'moms', heat: 20, from: e.weekNo(s) } })
+  const mine = { id: 'a-chart', i: 2, at: e.weekNo(s), from: e.weekNo(s) - 2, title: '' }
+  s.after = [{ ...mine }]
+  assert.equal(e.afterLine(s), null)
+  s.affair = null
+  assert(e.afterLine(s))
+  // 육상부 얘기를 겪은 아이는 숨이 차서 못 뛰는 애가 아니다.
+  assert(text(s, 's-longrun').includes('숨이 차는') && !text({ ...s, seen: { 'v-track': 49 } }, 's-longrun').includes('숨이 차는'))
+  // 집을 나갔다 온 달에는 영화를 보러 가지 않는다.
+  const z = at(60, 7)
+  z.queue = [{ kind: 'story', id: 'b-movie', week: 2 }]
+  z.due = []
+  z.seen['h-runaway'] = 60
+  e.storyOf('h-runaway').pick[0].leave(z)
+  assert(!z.queue.length && z.due[0].id === 'b-movie' && !e.storyOf('b-movie').if({ ...z, turn: 61 }) && e.storyOf('b-movie').if({ ...z, turn: 62 }))
+})
 finish()

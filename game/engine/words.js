@@ -238,10 +238,10 @@ const on = (s, flag) => {
   const v = s.flags?.[flag]
   return v === true || (typeof v === 'number' && v >= s.turn) || (flag === 'jobless' && jobHunting(s))
 }
-// 아이한테 전화를 걸 수 있나. 중학생은 다 있다고 치되, 사 주기로 하고 미루는 동안(phoneWait)에는 없다.
-const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || (s.turn >= 48 && !on(s, 'phoneWait'))
-// 카톡이 되는 휴대폰이 있나. 폴더폰을 그대로 쓰는 아이도 중2부터는 있다고 친다.
-const hasSmart = (s) => on(s, 'phone') || (s.turn >= 48 && !on(s, 'phoneWait') && (s.turn >= 60 || !on(s, 'folder')))
+// 제 폰이 있는 아이인가. 폴더폰도 된다. 중2부터는 어느 집이나 있는 것으로 친다(buzz.js 와 course.js 의 phoneLine).
+const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || s.turn >= 60
+// 카톡이 되는 휴대폰이 있나
+const hasSmart = (s) => on(s, 'phone') || s.turn >= 60
 // 희망퇴직한 {짝}은 새 회사 첫 월급날(f-newcard)이 올 때까지 쉬는 중이다. 뒷이야기가 밀리면 월급이 반으로 주는 여섯 달보다 길어진다.
 const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))
