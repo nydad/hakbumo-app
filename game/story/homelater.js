@@ -159,6 +159,32 @@ const homeLater = (() => {
     맡기기: '{아이}은/는 내가 관심이 없어서 그러는 줄 알았다고 한다.',
   }
   const eraOf = (turn) => (turn < 48 ? '초등학교' : turn < 84 ? '중학교' : '고등학교')
+  // 아이 생활비만 같이 모으는 것과 부부 사이까지 풀린 것은 다르다.
+  function bills(s) {
+    const since = s.seen?.['w-debt-bad']
+    if (since == null && s.affairs?.debt !== 'bad') return null
+    const first = pastChoice(s, 'w-debt-bad'),
+      next = pastChoice(s, 'w-debt-half'),
+      walks = since != null && (s.history || []).filter((r) => r.turn > since && r.role === 'us').length >= 3
+    return { first, next, walks }
+  }
+  function afterBills(s, m, tie) {
+    const row = bills(s)
+    // 졸업 전에 벌써 다시 합친 집은 그 얘기를 따로 한다(affair.debt.joined).
+    if (!row || looseEnds.joined(s) || afterYears.apart(tie) || tie === 'sameroof') return ''
+    if (row.walks && m.bond >= 56 && s.부부 >= 46 && !on(s, 'separate')) {
+      const start = [
+        '체험학습비 28만 원을 내가 다 내고도 한동안 돈 얘기는 피했다.',
+        '준비물값은 같이 모으면서도 생활비는 한참 따로 썼다.',
+        '{아이}이/가 안내문을 두 사람한테 따로 보내던 때가 있었다.',
+      ][row.next] || (row.first === 1 ? '{아이}한테 드는 돈은 내가 다 내겠다고 큰소리쳤다.' : '빚 때문에 생활비를 갈라 쓰던 때가 있었다.')
+      return start + ' 둘이 산책을 다니면서 처음으로 그 얘길 꺼냈다. “돈 얘긴 우리끼리 하자. 애가 무슨 심부름꾼이야.” 그날은 집까지 천천히 걸었다.'
+    }
+    if (row.next === 1) return '생활비는 따로 쓰면서도 준비물값만큼은 같이 모았다. {아이}이/가 “그럼 이제 한 번만 말하면 돼?” 하고 묻던 게 아직 생각난다.'
+    if (row.next === 2) return '{아이}이/가 체험학습비를 반씩 내 달라던 날이 생각난다. 우리 둘이 할 계산을 그 작은 손으로 먼저 했다.'
+    if (row.next === 0) return '내가 체험학습비를 다 낸 날에도 {아이}은/는 우리 둘 눈치를 봤다. 가도 되냐는 말에 대답부터 해 줄 걸 그랬다.'
+    return affair.debt.bad
+  }
   function why(s, { tie, m, c, home, hated, pushy }) {
     if (afterYears.homes[tie]) return tell(s, afterYears.homes[tie].why)
     // 고른 것 가운데 제일 많은 것. 하나도 안 골랐으면 빈 글이다.
@@ -166,7 +192,7 @@ const homeLater = (() => {
       // 그 가운데 하나도 안 고른 집은 어느 집에나 맞는 말로 시작한다. 비워 두면 ‘그래서’부터 나온다.
       way = (...keys) => did[best(...(keys.length ? keys : Object.keys(did)))] || '{아이}과/와 매일 이런저런 얘기를 하며 살았다.',
       busy = home.near < 0.15 && paths.share(s, 'work') >= 0.3,
-      fought = s.count?.['h-fight'] > 0,
+      fought = s.count?.['h-fight'] > 0 || ['good', 'bad'].includes(s.affairs?.debt),
       // 아이와 멀어지기 시작한 때. 처음부터 끝까지 가까웠던 집과 고3 한 해만 한 집은 비운다.
       rows = (s.record || []).map((r) => [eraOf(r.turn), r.trust]),
       cooled = s.short ? '' : [...new Set(rows.map(([era]) => era))].find((era) => mean(rows.filter(([at]) => at === era).map(([, v]) => v)) < 48) || '',
@@ -191,6 +217,7 @@ const homeLater = (() => {
         return start + ' 그래서 그해 낸 원서가 다 떨어진 뒤에도 {아이}은/는 우리를 피하지 않았다.'
       },
       couple: () =>
+        afterBills(s, m, tie) ||
         way('맡기기', '쉬게', '웃기', '아끼기') +
         (paths.share(s, 'us') >= 0.3 ? ' 그러면서 {짝}과/와 둘이 보내는 시간도 챙겼다.' : '') +
         (fought ? ' 우리 둘은 크게 싸운 적도 있지만 끝까지 등을 돌리지는 않았다.' : ' {아이} 일로 우리 둘이 크게 싸운 적도 없었다.'),
@@ -274,7 +301,12 @@ const homeLater = (() => {
     left: { good: '어릴 때 단톡방에서 {아이}을/를 놀리던 애들 가운데 한 명이 작년에 청첩장을 보냈다. {아이}은/는 결혼식에는 안 가고 축하한다는 문자만 보냈다.', bad: '{아이}은/는 대화방에 들어가면 누가 있는지부터 본다. 어릴 때 애들이 {아이}을/를 놀리는 단톡방을 따로 만든 뒤로 생긴 버릇이다.' },
     night: { good: '밤 열두 시가 되면 {아이} 폰은 소리가 꺼진다. 새벽까지 폰을 하던 해에 나와 같이 맞춰 놓은 시간인데 폰을 바꿔도 그것부터 맞춘다.', bad: '{아이}은/는 지금도 새벽 두 시에 사진을 올린다. 새벽까지 폰을 하던 버릇은 끝내 못 고쳤다.' },
     accused: { good: '{아이}은/는 누가 남을 놀리기 시작하면 그 대화방에서 나온다. 놀린 일로 학교 조사를 받은 해부터 그런다.', bad: '놀림을 받다가 전학 간 아이 이름을 {아이}은/는 지금도 입에 안 올린다. 나도 먼저 꺼낸 적이 없다.' },
-    debt: { good: '우리 부부는 월급날마다 통장을 같이 펴 본다. 말 안 한 빚이 나온 해에 시작했는데 이제는 볼 게 없어도 앉아서 과일을 먹는다.', bad: '말 안 한 빚 얘기가 나오면 지금도 둘 다 목소리가 커진다. 그래서 그 얘기는 명절에 안 하기로 했다.', joined: '냉장고 문에 자석 자국이 두 개 남아 있다. 돈을 각자 쓰던 해에 누가 뭘 낼지 적어서 붙였던 자리다. 요즘은 통장도 하나고 장도 같이 본다.', couple: 1 },
+    debt: {
+      good: '말 안 한 빚이 있던 해, {짝}이/가 먼저 통장을 펴 보인 저녁이 있었다. 그날은 잔액보다 그게 더 반가웠다.',
+      bad: '빚 때문에 돈을 따로 쓰던 시절, 냉장고에 생활비를 나눠 적은 종이가 붙어 있었다. {아이}도 그걸 보고 있었다.',
+      joined: '냉장고 문에 자석 자국이 두 개 남아 있다. 돈을 각자 쓰던 해에 누가 뭘 낼지 적어서 붙였던 자리다. 요즘은 통장도 하나고 장도 같이 본다.',
+      couple: 1,
+    },
     sick: { good: '해마다 봄이면 {아이}이/가 나한테 건강 검진을 예약했냐고 묻는다. 내가 재검사를 받은 해부터 한 번도 안 빼먹었다.', bad: '나는 재검사를 받고도 제대로 안 쉬다가 회사에서 쓰러진 적이 있다. 지금도 계단을 두 층 오르면 한 번 쉰다.' },
     skip: { good: '학교에 못 가던 해에 {아이}은/는 양말만 신었다가 도로 벗은 날도 있었다. 지금은 알람이 울리기 전에 일어난다고 한다.', bad: '월요일 아침에 {아이}한테서 전화가 오면 가슴부터 내려앉는다. 아침마다 배가 아프다고 학교에 못 가던 해가 있었다.' },
     ai: { good: '{아이}은/는 회사 보고서에도 어디서 찾은 말인지 다 적는다. 학교 다닐 때 과제를 AI로 썼다는 의심을 받아 봐서 그렇다.', bad: '{아이}은/는 글 쓰는 일이 생기면 남한테 부탁한다. 학교 다닐 때 AI로 썼다는 말을 들은 뒤로 제 글을 안 보여 준다.' },
@@ -414,10 +446,10 @@ const homeLater = (() => {
     const side = cold ? 1 : 0,
       rows = []
     for (const [id, end] of Object.entries(s.affairs || {})) {
+      // 갈라 쓴 돈은 부부가 주인공인 결말의 까닭이나 두 사람이 나중에 하는 말에서 이미 짚는다.
+      if (id === 'debt' && end === 'bad' && !looseEnds.joined(s)) continue
       // 못 막고 끝났어도 뒤에 {이웃} 엄마가 먼저 풀자고 한 집이 있다(affairs-o.js 의 w-moms-later).
       const how = id === 'moms' && end === 'bad' && s.seen?.['w-moms-later'] != null ? 'later' : id === 'debt' && looseEnds.joined(s) ? 'joined' : end
-      // 돈을 가른 채로 끝난 집은 부부 얘기를 적는 줄이 이 글을 먼저 쓴다(endings.js 의 pairLine).
-      if (id === 'debt' && looseEnds.split(s)) continue
       // 몇 달을 끈 일이 오래 남는다.
       if (affair[id]?.[how] && !clash(s, id, how, m)) rows.push([affair[id][how], affairs[id]?.short ? 1.2 : 2.4, affair[id].couple])
     }
@@ -482,5 +514,5 @@ const homeLater = (() => {
     if (v != null) keep(textOf(v))
     return v
   }
-  return { why, did, recall, fresh, keep, told, choose, page, again, second, grownUp, ways, hobby, went, road, affair, kid, anotherTen, retired, working }
+  return { why, bills, afterBills, did, recall, fresh, keep, told, choose, page, again, second, grownUp, ways, hobby, went, road, affair, kid, anotherTen, retired, working }
 })()
