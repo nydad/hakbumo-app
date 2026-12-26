@@ -160,7 +160,7 @@ function rungWhy(s, was, up) {
     side = up ? 1 : -1,
     high = now.grade != null
   // 고등학교 첫 성적표를 받으면 셈하는 바탕이 바뀐다.
-  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 내신이 처음으로 ${gradeText(now.grade)}이 나와서`
+  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 내신이 ${s.academic.length > 1 ? '' : '처음으로 '}${gradeText(now.grade)}이 나와서`
   const diffs = now.gaps.map((n, k) => n - was.gaps[k]),
     k = diffs.indexOf(up ? Math.max(...diffs) : Math.min(...diffs)),
     sub = skills[k] + particle(skills[k], '이/가'),
@@ -211,6 +211,7 @@ function checkRung(s) {
       return
     }
   }
+  if (was != null) s.rungMoved = { turn: s.turn, up: live > was }
   s.rung = live
   s.rungAt = { ...rungParts(s), from: was }
 }
@@ -226,8 +227,10 @@ function rungLine(s) {
   if (told.at === s.rung || s.turn - (told.said ?? -99) < rungRest(s) * (told.from === s.rung ? 2 : 1)) return null
   // 정보가 모자라 자리가 안 보이는 집에는 말하지 않는다. 불 얘기를 한 달에도 쉰다.
   if ((s.정보 < 20 && year(s) < 9) || s.lampSaid === s.turn) return null
-  const up = s.rung > told.at,
-    test = s.marksLog?.at(-1)
+  const up = s.rung > told.at
+  // 방금 옮긴 자리만 말한다. 한참 전에 움직인 이름표를 오늘 붙였다고 하지 않는다.
+  if (!s.rungMoved || s.turn - s.rungMoved.turn > 2 || s.rungMoved.up !== up) return null
+  const test = s.marksLog?.at(-1)
   // 시험이 있는 달에는 점수가 먼저다. 방금 떨어진 시험 뒤에 자리가 올라갔다고 하면 앞뒤가 안 맞게 들린다. 오른 시험도 마찬가지다.
   if (examName(s) || (test?.diff && s.turn - test.turn < 2 && (up ? test.diff < -2 : test.diff > 2))) return null
   const why = rungWhy(s, told, up),

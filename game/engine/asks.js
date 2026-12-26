@@ -195,7 +195,7 @@
     if (!at || at.up || (!at.more && !at.cut)) return null
     const said = s.asks.said || []
     // 다섯 달 이상 남았는데 벌써 한 달도 빠지면 안 된다고 하면 바로 다음 달에 못 채우게 됐다는 말이 잇따른다.
-    const full = at.left < 5 && (at.state === 'tight' || (at.cut && inMonths(at.row) && at.more === at.left))
+    const full = at.left < 5 && pace(s, at.row) !== 0 && (at.state === 'tight' || (at.cut && inMonths(at.row) && at.more === at.left))
     const kind =
       at.state === 'lost' || (at.cut && !said.includes('lost')) ? 'lost' : !at.more ? '' : at.left === 1 ? 'last' : at.left > 9 ? '' : full ? 'tight' : nearly(at.row, at) ? 'close' : at.left < 4 ? 'late' : ''
     return kind && !said.includes(kind) ? { ...at, kind } : null

@@ -5994,7 +5994,7 @@ const feedLines = [
     t: '건너편 독서실에 아직 불이 켜져 있다고 {아이}이/가 베란다에서 부른다. 이 밤에 다들 대단하다면서 둘이 아이스크림을 먹었다.' },
   { act: 'rest', lean: 'social', st: [2], place: 'living', who: 'partner', face: 'giggle', run: 'talk', emote: '♪',
     t: '{아이}이/가 심심한지 면접관 흉내를 내면서 {짝}한테 이것저것 묻는다. {짝}이/가 너무 진지하게 대답해서 나는 옆에서 웃었다.' },
-  { act: 'rest', st: [2], months: [7, 8, 9, 10, 11, 12], if: (s) => year(s) === 8, place: 'living',
+  { act: 'rest', st: [2], months: [11, 12, 1, 2], if: (s) => year(s) === 8 && s.turn - s.seen['d-idcard'] > 0, place: 'living',
     who: 'partner', face: 'giggle', run: 'rest', emote: '♪',
     t: '{아이} 주민등록증이 나왔다. 사진이 잘못 나왔다고 투덜대면서 하루에 몇 번씩 꺼내 본다.' },
   { act: 'rest', st: [1, 2], months: [4, 5, 9, 10], place: 'living', who: 'me', face: 'giggle', run: 'rest',

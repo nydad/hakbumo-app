@@ -1630,7 +1630,7 @@ const storiesF = [
     to: '고1-11',
     months: [10],
     // 한 해에 한 달뿐이라 무게를 올린다.
-    weight: 3,
+    weight: 6,
     if: (s) => !on(s, 'separate'),
     topic: '부부',
     place: 'living',

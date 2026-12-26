@@ -577,7 +577,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['학원 안 줄이고 그냥 다닐게'],
     },
     {
-      id: 'idphoto', st: [2], if: grade(8), at: '낮 4:52',
+      id: 'idphoto', st: [2], months: [11, 12, 1, 2], if: grade(8), at: '낮 4:52',
       lines: ['주민등록증 사진 찍음', '망함', '이걸로 평생 산다고?'],
       back: [
         r('{나} 것도 봐. 더 심해', ['ㅋㅋㅋㅋㅋㅋ 누구세요', '캡처했다'], '신뢰+3'),

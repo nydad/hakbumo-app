@@ -113,7 +113,7 @@
     },
     {
       key: 'english', lean: 'love2', span: [T(4, 1), T(5, 3)],
-      name: '영어 학원 대신 영화',
+      name: '영어 공부 대신 영화',
       line: (s) => (has(s, 'academy:2') ? '영어 학원을 쉬고 저녁마다 영화를 30분씩 본다. 자막은 영어로만 켠다.' : '영어 문제집 대신 저녁마다 영화를 30분씩 본다. 자막은 영어로만 켠다.'),
       good: '영어가 귀에 들어와요', bad: '문법은 까먹어요', size: [2, 2],
       place: 'outside:6', base: 'like', glad: true,

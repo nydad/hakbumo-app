@@ -2861,7 +2861,7 @@ function applicationDesk(regular) {
       ? ' {아이}이/가 수능 성적표 옆에 작년 합격선을 뽑아 온 종이를 놓았다.'
       : s.repeatMode === 3 && again
         ? ' 기숙 학원에서 하루 나온 {아이}이/가 접은 종이를 식탁 가운데로 밀었다.'
-        : ' {아이}이/가 휴대폰을 식탁 가운데로 밀었다.' + (again || !seniorYear.turned(s) ? '' : ' 수능만 보겠다더니 담임 선생님 전화를 받고 마음이 바뀌었단다.')
+        : ' {아이}이/가 휴대폰을 식탁 가운데로 밀었다.' + (again || !seniorYear.turned(s) || on(s, 'essayFirst') ? '' : ' 수능만 보겠다더니 담임 선생님 전화를 받고 마음이 바뀌었단다.')
     const facing = K.mood(item, {
       place: 'kitchenNight',
       who: 'family',
