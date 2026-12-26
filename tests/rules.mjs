@@ -272,6 +272,27 @@ test('공부에 힘줄 때: 스트레스와 의욕 저하가 겹쳐야 진도가
   s.열정 = 60
   assert.equal(power('study'), power('balance'))
 })
+test('지친 아이도 학교에서 들은 기본 진도는 남는다. 방학·수능 이후·재수 때는 학교 몫이 없다', () => {
+  function classDay(turn, { tired = true, end = false, repeat = 0, lesson = false } = {}) {
+    const s = at(turn, 923)
+    s.board = Array(7).fill('rest')
+    if (lesson) s.board[1] = 'self:0'
+    if (end) s.sat = {}
+    if (repeat) s.repeatMode = repeat
+    if (tired) Object.assign(s, { 피로: 94, 스트레스: 96, 열정: 10, 집중: 25, dir: 'study' })
+    const day = e.passWeek(s, false)
+    if (tired) assert(day.power < 0.45)
+    return day.grown[0]
+  }
+  const march = classDay(48)
+  assert(march > 0 && march < classDay(48, { tired: false }))
+  assert.equal(classDay(58), 0)
+  assert.equal(classDay(117, { end: true }), 0)
+  assert.equal(classDay(121), 0)
+  assert(classDay(121, { repeat: 1 }) > 0)
+  assert(classDay(58, { lesson: true }) < classDay(58, { lesson: true, tired: false }))
+})
+
 test('감당할 수 없이 채우면 배우는 힘이 떨어지고 몸과 마음이 먼저 상한다', () => {
   for (let seed = 0; seed < 12; seed++) {
     const full = at(75, seed),

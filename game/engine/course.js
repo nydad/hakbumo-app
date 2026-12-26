@@ -684,12 +684,15 @@ function passWeek(s, luck) {
   // 학교에서 배우는 몫. 재수는 낮에 다니는 곳이 이 자리를 대신한다.
   const st = stage(s)
   const daily = finished(s) ? 0 : st === 3 ? [0, 0.06, 0.17, 0.21][s.repeatMode] : isVacation(s) ? 0 : 0.027
+  // 저녁 수업을 버거워하는 아이도 낮에 학교에서 들은 기본 진도는 조금 남는다.
+  // 방학과 수능 뒤에는 수업 자체가 없고, 재수 때는 각자 고른 공부 방식에 따른다.
+  const schoolPower = st < 3 ? Math.max(0.45, power) : power
   // 집에서 책을 한 번도 안 펴면 학교에서 배운 것도 덜 남는다.
   const kept = st < 3 && s.board.every((key) => slotSubject(key) == null) ? 0.86 : 1
   skills.forEach((k, i) => {
     const before = s[k]
     // 학교마다 많이 가르치는 과목이 다르다(highs.js 의 power).
-    adjust(s, k, (daily * power * kept + grown[i]) * growthRoom(before) * (i < 5 ? topRoom(s, before) : 1) * highPower(s, i))
+    adjust(s, k, (daily * schoolPower * kept + grown[i]) * growthRoom(before) * (i < 5 ? topRoom(s, before) : 1) * highPower(s, i))
     grown[i] = s[k] - before
   })
   for (const [key, [aim, speed]] of Object.entries(p.aims)) {
