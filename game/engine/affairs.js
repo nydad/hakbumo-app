@@ -983,8 +983,14 @@ function closeAffair(s, how) {
 // auto: 멈추지 않고 저절로 지나간 날이다. 뒷이야기가 ‘고른 것’이라고 하지 않게 적어 둔다.
 // i 는 고른 보기의 자리다. 자리를 빌려 온 보기(gifts, bold, recall)면 -1 이다.
 // 내가 직접 고른 날만 따로 모은다. 큰일이 풀리는 날에 아이가 그 가운데 제일 고마웠던 것을 묻는다(play-home.js).
-function keepSay(s, e, title, say, n, auto) {
-  if (!auto && say && n) (s.affair.says ||= []).push({ id: e.id, turn: s.turn, title, say, n: Math.round(n), near: e.place })
+function keepSay(s, e, title, say, n, auto, i) {
+  if (!auto && say && n) (s.affair.says ||= []).push({ id: e.id, i, turn: s.turn, title, say, n: Math.round(n), near: e.place })
+}
+// 보여 준 순서와 무관한 보기 번호. 예전 저장은 그날의 말이 그대로 남은 경우에만 짚는다.
+function affairAnswer(s, id) {
+  const said = s.affair?.says?.findLast((row) => row.id === id)
+  if (!said) return -1
+  return said.i ?? storyOf(id)?.pick.findIndex((p) => typeof p.say === 'string' && p.say === said.say) ?? -1
 }
 function affairChoice(s, e, r, title, say, auto = false, i = -1) {
   const told = { title, say, turn: s.turn, ...(auto ? { auto } : {}) }
@@ -1007,7 +1013,7 @@ function affairChoice(s, e, r, title, say, auto = false, i = -1) {
     }
     bigForms.open(s, s.affair, affairs[id])
     bigForms.keepTurn(s.affair, say, r.heat || 0)
-    keepSay(s, e, title, say, r.heat, auto)
+    keepSay(s, e, title, say, r.heat, auto, i)
     const step = bigForms.chose(s, s.affair, e, i)
     // 터진 날의 충격. 앞으로 매주 밀 방향으로 한 걸음 먼저 간다. 무엇을 골랐든 없던 일이 되지는 않는다.
     const blow = Object.entries(affairs[id].push || {})
@@ -1034,7 +1040,7 @@ function affairChoice(s, e, r, title, say, auto = false, i = -1) {
   const was = Math.round(a.heat)
   a.heat = limit(a.heat + (r.heat || 0))
   bigForms.keepTurn(a, say, r.heat || 0)
-  keepSay(s, e, title, say, r.heat, auto)
+  keepSay(s, e, title, say, r.heat, auto, i)
   a.last = weekNo(s)
   a.told = told
   hushQueue(s, e.id)

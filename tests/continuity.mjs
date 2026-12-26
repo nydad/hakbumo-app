@@ -166,3 +166,50 @@ console.log('통과 · 아이가 부탁한 네 장과 부모가 정한 여섯 �
   assert(!e.crux.slump({ marksLog: [exam(100, 74, null)] }))
 }
 console.log('통과 · 원점수만 내려간 전 과목 1등급, 등급 하락, 성적표 없는 집과 저장 후 속마음')
+
+// 같은 사기여도 아이가 보낸 돈, 친구들과 모은 돈, 부모 통장에서 나간 돈이 다르다.
+{
+  const wait = e.affairs.scam.lines.find((r) => String(r.t).includes('사람이 답을 했나'))
+  const allowance = e.affairs.scam.lines.find((r) => String(r.t).includes('용돈을 줬더니'))
+  let count = 0
+  for (const truth of ['card', 'pool', 'more']) for (const first of [0, 1, 2]) for (const rest of [0, 1, 2]) for (const again of [0, 1, 2]) {
+    const s = family(71 + first, rest % 2, again % 2)
+    s.truths = { scam: truth }
+    const cash = s.현금
+    scene(s, 46, 'w-scam-open', first)
+    const lost = truth === 'card' ? 5 : 0
+    assert.equal(s.현금, cash - lost, '처음 이체한 통장 ' + truth + first)
+    scene(s, 46, 'w-scam-rest', rest, 2)
+    assert.equal(allowance.if(s), rest !== 2)
+    assert(wait.if(s))
+    const before = s.현금
+    scene(s, 47, 'w-scam-again', again)
+    assert.equal(s.현금, before - (again === 2 ? 2 : 0))
+    const saved = resume(s)
+    assert(!wait.if(saved))
+    assert(allowance.if(saved))
+    for (const end of ['good', 'bad']) {
+      const z = resume(saved)
+      const { text } = scene(z, 47, 'w-scam-' + end, 0, 3)
+      assert.equal(text.includes('더 보낸 이만 원'), again === 2, text)
+      if (truth === 'card' && end === 'bad') {
+        assert.doesNotMatch(text, /크게 싸운/)
+        assert.equal(text.includes('수업료'), first === 2, text)
+        assert.equal(text.includes('다그친'), first === 1, text)
+      }
+      if (end === 'bad') assert.equal(saved.현금 - z.현금, { card: 0, pool: 15, more: 14 }[truth], '집안일로 갚을 금액 ' + truth)
+    }
+    if (truth === 'card' && first === 2 && again === 2) {
+      for (const row of saved.affair.says) {
+        delete row.i
+        if (row.id === 'w-scam-again') row.say = '만오천 원이니까 속는 셈 치고 보낸다'
+      }
+      const old = scene(resume(saved), 47, 'w-scam-bad')
+      assert.match(old.text, /수업료.*만오천 원/)
+      delete saved.affair.says
+      assert.doesNotMatch(scene(saved, 47, 'w-scam-bad').text, /싸운|다그친|수업료|더 보낸/)
+    }
+    count++
+  }
+  console.log('통과 · 사기 사건의 세 가지 사정과 선택 ' + count + '가지, 통장, 두 결말, 예전 저장')
+}
