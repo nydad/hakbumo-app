@@ -6134,6 +6134,66 @@ test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 
   assert.match(e.afterYears.echo(e.lastYear.own(s), false).text, /작년/)
   s.flags.examDay = { word: 'wave', end: 'bag' }
   assert(!e.afterYears.echo(e.lastYear.own(s), false))
+  assert.equal(e.epilogue(s, 2).credits.gate, null)
+})
+test('수능 날 교문: 손을 흔든 아이의 상장과 아침 약속의 뒷말이 실제 선택에 맞는다', () => {
+  const s = ready({ trust: 85 }, { name: '민준' })
+  s.turn = 108
+  e.lastYear.settle(s)
+  s.turn = 119
+  const d = s.flags.examDay = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'bag' }
+  const paper = () => e.awardsOf(e.lastYear.own(copy(s))).find((a) => a.id === 'gate').text
+  assert.match(paper(), /돌아봤는데/)
+  assert(!paper().includes('못 돌아봤'))
+  d.said = '“시험 끝나면 네 얘기부터 들을게.”'
+  d.word = 'promise'
+  const all = new Set()
+  for (d.end of ['ask', 'listen', 'bag']) {
+    const t = paper()
+    assert.equal(t.includes('수학부터'), d.end === 'ask')
+    assert.equal(t.includes('약속을 지켰'), d.end === 'listen')
+    all.add(t)
+  }
+  assert.equal(all.size, 3)
+  d.said = ''
+  assert(!paper().includes('붕어빵'))
+})
+test('수능 날 교문: 직접 싼 가방과 두 번의 만남이 졸업할 때 남고, 예전 기록에는 꾸미지 않는다', () => {
+  const s = ready({ trust: 85 }, { name: '하람', turn: 131 })
+  const first = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'ask' }
+  const now = s.flags.examDay = { ...first, turn: 128, end: 'bag', previous: first }
+  const ways = ['first', 'other', 'tug']
+  const texts = new Set()
+  assert(!e.afterYears.reunion(s))
+  for (const [bag, name] of e.afterYears.bags.entries()) {
+    delete first.reunion
+    for (const met of ways) {
+      now.reunion = { bag, met }
+      const text = e.afterYears.reunion(s)
+      assert(text.includes(name) && !flaws(text).length)
+      texts.add(text)
+    }
+    for (const before of ways) for (const met of ways) {
+      now.reunion = { bag, met }
+      for (const other of [bag, (bag + 1) % 3]) {
+        first.reunion = { bag: other, met: before }
+        const text = e.afterYears.reunion(s)
+        assert.equal(text.includes('두 번 다 ' + name), bag === other)
+        assert(text.includes(name) && text.includes(e.afterYears.bags[other]) && !flaws(text).length)
+        texts.add(text)
+      }
+    }
+  }
+  assert.equal(texts.size, 9 + 54)
+  const r = e.epilogue(e.mendSave(copy(s)), 2)
+  assert.equal(r.credits.reunion, e.afterYears.reunion(s))
+  assert.equal(e.moments.mendEnd(copy(r)).credits.reunion, r.credits.reunion)
+  first.said = ''
+  assert(!e.afterYears.reunion(s).includes('처음엔'))
+  for (now.reunion of [null, { bag: -1, met: 'first' }, { bag: 0, met: 'unknown' }, { bag: '2', met: 'tug' }]) assert(!e.afterYears.reunion(s))
+  now.reunion = { bag: 0, met: 'tug' }
+  now.said = ''
+  assert(!e.afterYears.reunion(s))
 })
 test('결말의 기억: 두 번의 수능 날 귀갓길과 그동안 쌓인 사이가 자막 뒤의 장면을 가른다', () => {
   const all = new Set()

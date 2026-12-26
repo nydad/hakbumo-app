@@ -2731,6 +2731,7 @@ const {
       words: wordsOf(s),
       firstGate: gateOf(s, afterYears.firstExam(s)),
       gate: gateOf(s),
+      reunion: afterYears.reunion(s),
       cookie: cookieOf(s, m, tie, c),
     }
   }
@@ -2748,6 +2749,8 @@ const {
   // 수능 날 아침 교문 앞에서 한 말과, 저녁에 만나서 한 일
   function gateOf(s, day = s.flags.examDay) {
     if (!day) return null
+    // 자동 진행이나 ‘하루를 짧게’에서 넣는 기본값은 부모가 고른 귀갓길로 올리지 않는다.
+    if (!day.said && day.word === 'wave' && day.end === 'bag') return null
     const grade = day.turn === 116 ? 9 : year(s),
       again = grade === 10
     const word = {
@@ -3654,6 +3657,9 @@ const {
             said.map((v) => `<p class="mine"><small>${tell(z, '{나}')}, ${v[1]}</small>“${v[2]}”</p>`).join('') +
             (exam
               ? `<p class="mine"><small>${tell(z, '{나}')}, 수능 날 교문 앞</small>${moments.plain(exam.word)}<br>${moments.plain(exam.end)}</p>`
+              : '') +
+            (exam && exam === gate && r.credits.reunion
+              ? `<p class="mine"><small>${z.name}, 졸업하고 나서야 한 말</small>${moments.plain(r.credits.reunion)}</p>`
               : '') +
             '</section>'
           )

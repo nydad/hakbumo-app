@@ -5,6 +5,7 @@
 //     --size 낮은PC   PC 와 휴대폰 대신 이 크기로. 낮은PC, 큰PC, 작은휴대폰, 안드로이드휴대폰, 홈화면휴대폰,
 //                     폴드가로태블릿, 폴드세로태블릿, 네모폴드태블릿, 네모폴드세로태블릿, 태블릿
 //     --seconds 55    이만큼 지나면 간 데까지만 보고 끝낸다
+//     --expect 졸업   졸업하지 못하면 실패한다. '진행'은 처음 정한 달 수를 다 채워야 한다
 //     --seed 3        다른 집, 다른 손버릇으로. 홀수는 졸업하고 짝수는 재수한다
 //     --end 전문대    마지막 가족회의에서 갈 길. 대학, 재수, 전문대, 다른길. '빈손'이면 낸 원서의 점수를 모두 0으로 바꿔
 //                     한 군데도 못 붙은 집으로 끝까지 간다. --from 고3-9 와 같이 쓴다
@@ -24,9 +25,11 @@ const months = countArg(12),
   from = after('--from'),
   seed = Number(after('--seed')) || 1,
   way = after('--end') || (Number(after('--seed')) % 2 === 0 && has('--seed') ? '재수' : '대학'),
+  expect = after('--expect'),
   began = Date.now(),
   limit = (Number(after('--seconds')) || 55) * 1000,
   shots = after('--shots') && resolve(after('--shots'))
+if (has('--expect') && !['졸업', '진행'].includes(expect)) stop('--expect 뒤에는 졸업 또는 진행을 적는다.')
 
 // 띄울 폴더를 정한다. 빌드한 것으로 볼 때는 임시 폴더에 만들고 끝나면 지운다.
 const temp = join(tmpdir(), 'hakbumo-smoke-' + process.pid)
@@ -49,6 +52,7 @@ const stand = (page) =>
       left: s.queue.length,
       kind: item?.kind || '',
       id: item?.id || '',
+      exam: item?.kind === 'exam' ? item.day?.at : null,
       stamp: stamp(s),
       end: !!s.end,
       // 누르기를 기다리며 서 있나
@@ -186,6 +190,7 @@ if (!roads[way]) stop(`--end 뒤에는 ${Object.keys(roads).join(', ')} 가운�
 // 날짜가 흐르게 두고, 멈추면 고른다. 목표한 달이나 졸업까지 간다. 갇히면 false 를 돌려준다.
 async function live(w, p, until, share, stops) {
   const { page } = w,
+    acts = new Set(),
     shown = new Map()
   let last = '',
     step = 0,
@@ -204,14 +209,20 @@ async function live(w, p, until, share, stops) {
       last = sign
       step = 0
       moved = Date.now()
+      acts.clear()
       p.forget()
+    }
+    // 수능 날은 도시락을 싸기 시작해서 아이를 만나 집에 오기까지 한 사건이다.
+    // 처음 도착한 막에서만 시간을 다시 잰다. 같은 막을 맴돌면 여전히 걸린다.
+    if (at.exam && !acts.has(at.exam)) {
+      acts.add(at.exam)
+      moved = Date.now()
     }
     const label = at.kind || (at.view === 'flow' ? '흐르는 날' : at.view)
     w.at(`${at.stamp} ${label}${at.id ? ' ' + at.id : ''}`)
-    // 수능 날은 다섯 막이 한 화면으로 이어진다. 컴퓨터가 바쁘면 오래 걸려서 더 기다린다.
     if (Date.now() - moved > (at.kind === 'exam' ? 50000 : step > 90 ? 15000 : 25000)) {
       const why = at.view === 'flow' && (await page.evaluate(() => `기다리는 일 ${flow.jobs.length}개${flow.gate ? ', 누르기를 기다림' : ''}${flow.held ? ', 멈춰 있음' : ''}${document.querySelector('.fp-strip[aria-expanded="true"]') ? ', 가족 판이 펼쳐짐' : ''}. `))
-      w.wrong(`'${label}' 화면에서 빠져나오지 못했다. ${why || ''}보이는 단추: ` + (await listOf(p)))
+      w.wrong(`'${label}${at.exam ? ' ' + at.exam : ''}' 화면에서 빠져나오지 못했다. ${why || ''}보이는 단추: ` + (await listOf(p)))
       await w.shoot('갇힌-곳')
       return false
     }
@@ -372,13 +383,18 @@ async function play(w, p, url) {
   else await begin(w, p)
   const first = await stand(page),
     goal = first.turn + months
-  if (first.turn < 0) return '시작하지 못했다'
+  if (first.turn < 0) {
+    w.wrong('가족을 만들지 못해 진행할 수 없다')
+    return '시작하지 못했다'
+  }
   let going = await live(w, p, first.turn + Math.ceil(months / 2), 0.6, stops)
   if (going && !(await stand(page)).end) {
     await reopen(w)
     going = (await stand(page)).turn >= 0 && (await live(w, p, goal, 1, stops))
   }
   const at = await stand(page)
+  if (expect === '졸업' && !at.end) w.wrong('마지막 가족회의를 마치지 못했다')
+  if (expect === '진행' && at.turn < goal) w.wrong(`목표한 ${months}달 중 ${goal - at.turn}달을 남겼다`)
   if (going && at.end) await finale(w, p)
   const short = going && !at.end && at.turn < goal ? ` (시간이 다 됐다. ${goal - at.turn}달을 남겼다)` : ''
   return `${first.stamp}부터 ${at.stamp || '?'}까지${short}${told(stops)}`

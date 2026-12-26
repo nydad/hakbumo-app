@@ -130,6 +130,43 @@ const afterYears = (() => {
     const d = s.flags?.examDay
     return d?.turn === 128 && d.previous?.turn === 116 && playedDay(s, d) && playedDay(s, d.previous) ? d.previous : null
   }
+  // 아침에 골라 준 도시락 가방. 두 해에 걸쳐 직접 찾았으면 아이가 그 차이까지 기억한다.
+  const bags = ['초록 체크', '파란 줄무늬', '노란 하트']
+  function reunion(s) {
+    const day = s.flags?.examDay
+    if (!playedDay(s, day)) return ''
+    const checked = (r) => Number.isInteger(r?.bag) && bags[r.bag] && ['first', 'other', 'tug'].includes(r.met) ? r : null
+    const now = checked(day.reunion)
+    if (!now) return ''
+    const prev = checked(firstExam(s)?.reunion),
+      bag = bags[now.bag] + ' 가방'
+    if (!prev) {
+      if (now.met === 'tug') return `“${bag} 들고 바로 뒤에 서 있었는데. 나도 한참 같이 찾았어, 나를.”`
+      if (now.met === 'other') return `“다른 애한테 인사하는 거 보고 나도 모르게 ${bag}을 머리 위로 번쩍 들었잖아.”`
+      return `“걸음걸이 보고 알았다며. 근데 왜 내 얼굴보다 ${bag}부터 봤어?”`
+    }
+    const watched = prev.bag === now.bag
+      ? `두 번 다 ${bag}이었잖아.`
+      : `처음엔 ${bags[prev.bag]}, 두 번째는 ${bags[now.bag]}. 아직도 기억나.`
+    const said = {
+      first: {
+        first: '이번에도 한눈에 알아보길래 괜히 좀 뭉클하더라.',
+        other: '첫해엔 나부터 찾더니 두 번째는 모르는 애한테 손을 흔들더라?',
+        tug: '첫해엔 한눈에 알아보더니 이번엔 등 뒤에 있어도 모르더라.',
+      },
+      other: {
+        first: '이번에도 남의 애 부르면 모른 척하려고 했는데, 딱 나만 보더라.',
+        other: '두 번째는 아예 누구한테 먼저 인사하나 구경하다 나왔어.',
+        tug: '이번에도 남의 애한테 인사할까 봐 내가 먼저 옷을 잡아당겼어.',
+      },
+      tug: {
+        first: '또 옷자락 잡으려고 손 내밀었는데, 벌써 나를 보고 있더라.',
+        other: '첫해엔 내가 먼저 찾았고, 다음 해엔 엉뚱한 애한테 인사하느라 바쁘셨지.',
+        tug: '두 번째는 나도 웃으면서 옷자락을 잡았는데, 사실 첫해엔 울 뻔했어.',
+      },
+    }
+    return `“${watched} ${said[prev.met][now.met]}”`
+  }
   const walkHome = {
     ask: {
       ask: [
@@ -683,5 +720,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit, replies, extraReplies, keepsake, replyDay }
+  return { spring, echo, firstExam, secondWalk, bags, reunion, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit, replies, extraReplies, keepsake, replyDay }
 })()

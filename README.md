@@ -104,6 +104,8 @@ npm test                 # 규칙, 이야기 글, 빌드, 여러 가족을 끝�
 npm run test:app         # 가짜 휴대폰에서 저장, 뒤로 가기, 떨림
 npm run test:whatif      # ‘다르게 했다면?’
 npm run test:smoke       # 브라우저로 눌러 보기
+npm run test:ends        # 전문대 선택, 전부 불합격, 재수 시작, 두 번째 수능을 PC와 휴대폰으로 확인
+npm run test:reunion     # 도시락 가방과 두 해의 교문 앞 만남이 졸업 앨범에 남는지 확인
 npm run test:keep        # 새로고침해도 하던 데서 이어지는지
 npm run test:safe        # 저장 꺼내기와 넣기
 npm run test:screens     # 화면이 넘치거나 겹치는 곳 찾기
