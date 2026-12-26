@@ -86,7 +86,8 @@ const crises = (() => {
     if (stage(s) > 0) return confidences[['', 'middle', 'high', 'repeat'][stage(s)]]
     if (pastChoice(s, 'ho-w-reasons') === 2) return confidences.photo
     if (pastChoice(s, 'ho-w-rice') === 2) return confidences.bowls
-    return s.temper.competitive ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
+    // 남해 집에는 엘리베이터가 없다.
+    return s.temper.competitive && s.area !== 5 ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
   }
   function confide(s) {
     const last = pastChoice(s, 'h-secret')

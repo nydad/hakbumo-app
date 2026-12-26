@@ -7697,4 +7697,13 @@ test('돌아보는 한 문장: 나빠진 것과 좋아진 것을 이어 말하�
   e.tally.mark(old)
   assert(e.tally.year(old))
 })
+test('남해 집: 아파트를 두고 쓴 글이 마당 있는 집의 말로 읽히고 조사가 맞는다', () => {
+  const s = e.startFamily({ area: 5 }, 9),
+    flat = e.startFamily({ area: 1 }, 9)
+  assert.equal(e.tell(s, '{짝}이/가 베란다로 피했다. 베란다가 춥다.'), e.tell(s, '{짝}') + (e.tell(s, '{짝}') === '남편' ? '이' : '가') + ' 마당으로 피했다. 마당이 춥다.')
+  assert(e.tell(flat, '베란다로 피했다.').includes('베란다로'))
+  // 회사 엘리베이터는 그대로다.
+  assert.equal(e.tell(s, '엘리베이터 앞에서 후배가 전화를 하고 있었다.'), '엘리베이터 앞에서 후배가 전화를 하고 있었다.')
+  for (const x of gameFiles().flatMap((f) => codeOf(f).match(/.{0,2}베란다[가-힣]{0,3}/g) || [])) assert(!/베란다|마당(로|가|를|는|와|랑)(?![가-힣])/.test(e.tell(s, x)), e.tell(s, x))
+})
 finish()

@@ -57,7 +57,7 @@
       ],
     }),
     page('w-moms-hurt-one', {
-      topic: '이웃', place: 'elevator', who: 'moms', tone: 'awkward', alarm: 'talk',
+      topic: '이웃', place: (s) => (s.area === 5 ? 'busStop' : 'elevator'), who: 'moms', tone: 'awkward', alarm: 'talk',
       title: '{이웃} 엄마가 한마디 했다',
       text: (s) => '엘리베이터 문이 닫히는데 {이웃} 엄마가 앞만 보고 말했다. “{친구} 엄마 말은 다 들으셨다면서요. 저한테는 안 물어보시고.” ' + (s.seen['w-moms-mart'] != null ? '마트에서 마주친 뒤로 처음 하는 말이다.' : '모임이 갈라진 뒤로 제일 길게 한 말이다.'),
       pick: [

@@ -501,6 +501,8 @@ for (const options of homes) {
   const parents = ready({}, { offers: [3], registered: 3 }, options)
   for (const row of parents.history) if (row.turn % 2 === 0) row.role = 'us'
   readEnding(parents, 'couple')
+  // 아이와는 가까운데 부부끼리는 말을 안 하는 집
+  readEnding(ready({ bond: 5 }, { offers: [3], registered: 3 }, options), 'sameroof')
   const child = e.makeFamily(options, 12)
   for (const [id, rows] of Object.entries(e.afterYears.replies))
     for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
