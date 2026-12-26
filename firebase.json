@@ -21,7 +21,7 @@
           ]
         },
         {
-          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2)$",
+          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2|jpg)$",
           "headers": [
             {
               "key": "Cache-Control",
@@ -52,7 +52,7 @@
           ]
         },
         {
-          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2)$",
+          "regex": ".*-[a-f0-9]{12}\\.(js|css|webp|woff2|jpg)$",
           "headers": [
             {
               "key": "Cache-Control",
