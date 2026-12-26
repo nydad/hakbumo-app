@@ -21,6 +21,13 @@ try {
       })
       for (const [width, height] of [[390, 664], [320, 510], [432, 825], [820, 600]]) {
         await page.setViewportSize({ width, height })
+        // 낮은 태블릿은 게임이 화면을 960 폭으로 넓혀 다시 그린다(game.js 의 fitText). 자리를 잡은 뒤에 연다.
+        for (let last = '', still = 0; still < 4; ) {
+          await page.waitForTimeout(80)
+          const now = await page.evaluate(() => [innerWidth, innerHeight, visualViewport.scale].join())
+          still = now === last ? still + 1 : 0
+          last = now
+        }
         const { from, to, old, portrait } = await page.evaluate(async () => {
           notebook()
           // 수첩 표시를 붙이는 MutationObserver가 실행된 뒤 첫 프레임과 끝 프레임을 대조한다.
