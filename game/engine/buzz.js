@@ -3,11 +3,12 @@
 //   buzz.week(s)       한 주에 한 번 course.js 의 weekTick 이 부른다. 새 문자나 재촉이 왔으면 그 칸을 돌려준다
 //   buzz.picks(s, r)   지금 보낼 수 있는 답. 없으면 빈 줄
 //   buzz.reply(s, r, i) 답장. 움직인 수치는 r.moved 에 남는다
+//   buzz.morePicks(s, r), buzz.follow(s, r, i) 같은 자리에서 한마디 더. 수치나 날짜는 움직이지 않는다
 //   buzz.line(s)       답을 거듭 안 했을 때 아이가 저녁에 하는 말(흐르는 줄)
 //   buzz.back(s, id)   전에 한 답이 몇 번째였나. 안 했으면 null. 이어지는 문자의 if 에서 쓴다
 // 받은 문자는 s.buzz 에 이름을 넣은 글째로 남는다. 나중에 단짝이 바뀌거나 글을 고쳐도 지난 대화는 그대로다.
 //   { id, turn, week, at 보낸 때, from 보낸 사람, said [[누가, 글]], back 고른 답, sent 처음에 온 말의 수, late 재촉했나, shut 끝났나, seen 열어 봤나, moved, note }
-//   누가: 0 아이, 1 나, 2 사진(장소|설명), 3 읽음 표시
+//   누가: 0 아이, 1 나, 2 사진(장소|설명), 3 읽음 표시, 4 지운 메시지
 //
 // buzzTalks 의 한 갈래(story/buzzlines.js)
 //   id, st [0 초등, 1 중학교, 2 고등학교, 3 재수], if, months
@@ -16,9 +17,9 @@
 //   from   폰이 없을 때 누구 폰으로 보냈나                    at   보낸 때
 //   low    무거운 일이 있을 때도 온다        warm  나랑 사이가 괜찮을 때만        far  나랑 멀어졌을 때만
 //   dorm   기숙사에서 보낸다                 done  수능을 본 뒤에만              work  고3에 회사에 다니는 아이만
-//   soon   때가 되면 다른 문자보다 먼저 온다
+//   soon   때가 되면 다른 문자보다 먼저 온다    quick  이번 주에만 답할 수 있다
 //   lines  글이면 아이가 한 말, ['나', 글] 은 내가 한 말, ['사진', 장소, 설명, 나온 사람/표정]
-//   back   [{ say, then, fx, mark, not: { then, fx } }] not 은 그 방식(mark)을 싫어하는 아이의 대답이다
+//   back   [{ say, then, fx, mark, not: { then, fx }, more: [{ say, then }] }] not 은 그 방식(mark)을 싫어하는 아이의 대답이다
 //   late   답이 없을 때 아이가 하는 말. false 면 재촉하지 않는다
 const buzz = (() => {
   const listOf = (v) => (v == null ? [] : Array.isArray(v) ? v : [v])
@@ -28,7 +29,7 @@ const buzz = (() => {
     return (t) => kept.get(t) ?? kept.set(t, [t.lines, t.from, t.back].map((v) => JSON.stringify(v, (_, x) => (typeof x === 'function' ? String(x) : x))).join(' ')).get(t)
   })()
   // 폰: 0 없다, 1 폴더폰, 2 스마트폰. 중학교 2학년부터는 어느 집이나 스마트폰이 있는 것으로 친다.
-  const phoneOf = (s) => (on(s, 'phone') || s.turn >= 60 ? 2 : on(s, 'folder') ? 1 : 0)
+  const phoneOf = (s) => (hasSmart(s) ? 2 : on(s, 'folder') ? 1 : 0)
   // 문자가 올 수 있는 때인가. 폰을 맡아 두었거나, 기숙 학원과 캠프와 연수에 가 있으면 안 온다.
   const canText = (s) =>
     !(on(s, 'nightTook') || atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn) || (year(s) === 10 && s.repeatMode === 3 && !s.sat))
@@ -70,10 +71,15 @@ const buzz = (() => {
     }
     return best?.t
   }
-  const written = (s, lines) =>
-    listOf(typeof lines === 'function' ? lines(s) : lines).map((l) =>
-      typeof l === 'string' ? [0, tell(s, l)] : l[0] === '사진' ? [2, l[1] + '|' + tell(s, l[2]) + (l[3] ? '|' + l[3] : '')] : [1, tell(s, l[1])],
-    )
+  // 대답을 고르는 사이에 새 학기가 시작되더라도 처음 얘기하던 친구 이름을 쓴다.
+  const sayAt = (s, r, text) => tell(s, text, r.pal ? { 친구: r.pal } : null)
+  const written = (s, r, lines) =>
+    listOf(typeof lines === 'function' ? lines(s) : lines).map((l) => {
+      if (typeof l === 'string') return [0, sayAt(s, r, l)]
+      if (l[0] === '삭제') return [4, '삭제된 메시지입니다.']
+      if (l[0] === '사진') return [2, l[1] + '|' + sayAt(s, r, l[2]) + (l[3] ? '|' + l[3] : '')]
+      return [1, sayAt(s, r, l[1])]
+    })
   // 내리 두 번 답을 못 받은 아이는 재촉도 잘 안 한다.
   const tired = (s) => s.buzz.length > 2 && s.buzz.slice(-3, -1).every((r) => r.back == null) && roll(s, 'buzz/tired' + s.week) < 0.65
   function week(s) {
@@ -81,12 +87,12 @@ const buzz = (() => {
       rows = (s.buzz ||= []),
       last = rows.at(-1)
     if (last && last.back == null && !last.shut) {
-      if (last.late ? now - last.late >= 4 : now - last.week >= lateAfter(s)) {
-        const t = talkOf(last.id)
+      const t = talkOf(last.id)
+      if (last.late ? now - last.late >= 4 : now - last.week >= (t?.quick ? 1 : lateAfter(s))) {
         if (last.late || !t || t.late === false || byRobot() || !canText(s) || s.hush > 0 || tired(s)) last.shut = true
         else {
           last.late = now
-          last.said.push(...written(s, t.late ?? nagWords(s, last.seen)))
+          last.said.push(...written(s, last, t.late ?? nagWords(s, last.seen)))
           last.seen = false
           return last
         }
@@ -105,17 +111,18 @@ const buzz = (() => {
       week: now,
       at: t.at,
       from: !phoneOf(s) && t.from ? tell(s, t.from) : s.name,
-      said: written(s, t.lines),
+      ...(wordsOf(t).includes('{친구}') ? { pal: tell(s, '{친구}') } : {}),
       back: null,
     }
+    row.said = written(s, row, t.lines)
     row.sent = row.said.length
     rows.push(row)
     return row
   }
   // 늦게라도 하는 답. 무슨 얘기였든 통한다.
   const nagWords = (s, seen) => buzzWords.nags[seen ? 'read' : 'unread'][Math.min(2, stage(s))]
-  const optionsOf = (s, r) => (r.back != null || r.shut ? [] : r.late ? buzzWords.sorry[Math.min(2, stage(s))] : talkOf(r.id)?.back || [])
-  const picks = (s, r) => optionsOf(s, r).map((p) => tell(s, p.say))
+  const optionsOf = (s, r) => (r.back != null || r.shut || !s.buzz?.includes(r) ? [] : r.late ? buzzWords.sorry[Math.min(2, stage(r))] : talkOf(r.id)?.back || [])
+  const picks = (s, r) => optionsOf(s, r).map((p) => sayAt(s, r, p.say))
   function reply(s, r, i) {
     const p = optionsOf(s, r)[i]
     if (!p) return null
@@ -125,7 +132,7 @@ const buzz = (() => {
       fx = won.fx || ''
     r.back = i
     r.seen = true
-    r.said.push([1, tell(s, p.say)])
+    r.said.push([1, sayAt(s, r, p.say)])
     // 사이가 많이 멀어진 아이는 읽기만 하고 답을 안 할 때가 많다. 그래도 답을 한 만큼은 남는다.
     const cold = s.신뢰 < 34 && /신뢰\+/.test(fx) && roll(s, 'buzz/cold' + r.id) < 0.6
     if (cold) {
@@ -133,7 +140,8 @@ const buzz = (() => {
       fx = fx.replace(/신뢰\+[\d.]+/, '신뢰+1')
       r.said.push([3, '읽음'])
     }
-    r.said.push(...written(s, then))
+    r.said.push(...written(s, r, then))
+    if (!cold && !r.late && won.more?.length) r.backAt = weekNo(s)
     r.moved = applyEffects(s, fx)
     for (const [k, n] of readEffects(fx))
       if (k === '신뢰') (s.root ||= {}).신뢰 = limit((s.root.신뢰 || 0) + n * 0.25, -22, 14)
@@ -148,23 +156,37 @@ const buzz = (() => {
     if (cold) r.note = tell(s, '{아이}이/가 읽고 답을 안 했다. 그래도 내가 보낸 말은 봤다.')
     return r
   }
+  // 창을 닫았다 다시 열어도 같은 주에는 이어 쓸 수 있다. 다음 주로 넘어가면 옛 대화로 남겨 둔다.
+  function moreOf(s, r) {
+    if (!r || r !== s.buzz?.at(-1) || r.late || r.shut || r.follow != null || r.backAt !== weekNo(s)) return []
+    return talkOf(r.id)?.back[r.back]?.more || []
+  }
+  const morePicks = (s, r) => moreOf(s, r).map((p) => sayAt(s, r, p.say))
+  function follow(s, r, i) {
+    const p = moreOf(s, r)[i]
+    if (!p) return null
+    r.follow = i
+    r.said.push([1, sayAt(s, r, p.say)], ...written(s, r, p.then))
+    return r
+  }
   // 거듭 답을 안 하면 얼굴을 보고 말한다. 한 판에 세 번까지다.
   function line(s) {
     const rows = s.buzz || [],
       told = (s.buzzTold ||= []),
       late = rows.slice(-2)
     if (late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
-    const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && !told.includes('#' + i)))
+    const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && !told.includes('#' + i) && !(on(s, 'separate') && r.t.includes('{다른부모}'))))
     if (!row) return null
     // 문자 이름은 이미 말한 문자, #번호는 이미 한 말
     told.push(...late.map((r) => r.id), '#' + buzzWords.lines.indexOf(row))
     return { place: 'dinner', who: 'me', face: 'sulky', run: 'rest', emote: '...', ...row, act: 'buzz', text: tell(s, row.t), moved: [] }
   }
-  const back = (s, id) => (s.buzz || []).find((r) => r.id === id)?.back ?? null
+  // 뒤늦은 사과는 외박 허락이나 약속으로 세지 않는다.
+  const back = (s, id) => (s.buzz || []).find((r) => r.id === id && !r.late)?.back ?? null
   // 아이가 어릴 때 제 폰으로 처음 보낸 문자. 몇 해 뒤에 다시 꺼낸다.
   const first = (s) => (s.buzz || []).find((r) => year(r) < 6 && r.from === s.name && r.said[0][0] === 0)
   // 아직 안 열어 봤거나, 열어 보고 답을 안 한 것
   const waits = (s) => (s.buzz || []).filter((r) => r.back == null && !r.shut)
   const fresh = (s) => (s.buzz || []).filter((r) => !r.seen).length
-  return { week, picks, reply, line, back, first, waits, fresh, talkOf, fits, phoneOf }
+  return { week, picks, reply, morePicks, follow, line, back, first, waits, fresh, talkOf, fits, phoneOf }
 })()

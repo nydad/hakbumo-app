@@ -73,10 +73,16 @@ const buzzbox = (() => {
       [who, face] = us.split('/')
     return `<figure>${typeof photoWithUs === 'function' ? photoWithUs({ place, who, face, turn: r.turn }, s) : ''}<figcaption>${words}</figcaption></figure>`
   }
-  const bubble = (r, [who, text], late) => {
+  const bubble = (r, [who, text], late, first) => {
     const look = late == null ? '' : ` style="--late:${late}ms"`
     if (who === 3) return `<p class="bz-read"${look}>${text}</p>`
-    return `<div class="bz-say ${who === 1 ? 'mine' : ''}${late == null ? '' : ' new'}"${look}><div>${who === 2 ? photo(r, text) : quoted(text)}</div></div>`
+    const mine = who === 1,
+      portrait = !mine && first && typeof avatar === 'function'
+        ? `<span class="bz-face" aria-hidden="true">${avatar({ ...s, turn: r.turn }, 'child', 'home', 32)}</span>`
+        : '',
+      typing = !mine && first && late > 0 ? '<span class="bz-typing" aria-hidden="true"><i></i><i></i><i></i></span>' : '',
+      content = who === 2 ? photo(r, text) : quoted(text)
+    return `<div class="bz-say${mine ? ' mine' : ''}${who === 4 ? ' erased' : ''}${late == null ? '' : ' new'}"${look}>${portrait}${typing}<div>${content}</div></div>`
   }
   // 한 줄에 하나씩: 누구의 무엇이 몇에서 몇이 됐나
   function gauges(r) {
@@ -93,37 +99,41 @@ const buzzbox = (() => {
       })
     return (rows.length ? `<ul class="bz-moved">${rows.join('')}</ul>` : '') + (r.note ? `<p class="bz-note">${icon('heart', 18)}<span>${r.note}</span></p>` : '')
   }
+  const pace = (l) => l[0] === 1 ? 760 : 490
   function talk(r, fresh = 0) {
     const from = r.said.length - fresh
     let at = 0
     const lines = r.said.map((l, i) => {
-      if (i < from) return bubble(r, l)
+      const first = !i || [1, 3].includes(r.said[i - 1][0])
+      if (i < from) return bubble(r, l, null, first)
       // 내 답이 먼저 가고, 아이 답은 조금 뒤에 하나씩 온다.
-      const html = bubble(r, l, at)
-      at += l[0] === 1 ? 700 : 550
+      const html = bubble(r, l, at, first)
+      at += pace(l)
       return html
     })
-    return `<section><h3>${when(r)}${r.from !== s.name ? ` · ${r.from}으로 보냄` : ''}</h3>${lines.join('')}</section>`
+    return `<section><h3>${when(r)}${r.from !== s.name ? ` · ${r.from}` : ''}</h3>${lines.join('')}</section>`
   }
   function open(answered = null, fresh = 0) {
     if (!s) return
     drop()
     const rows = s.buzz || [],
       live = buzz.waits(s).at(-1),
-      picks = live && !answered ? buzz.picks(s, live) : []
+      last = rows.at(-1),
+      more = buzz.morePicks(s, last),
+      picks = live ? buzz.picks(s, live) : more
     for (const r of rows) r.seen = true
     save()
     spot()
     const most = whole ? rows.length : 3,
       hid = rows.length - most
-    const foot = answered
-      ? gauges(answered) + btn('확인', setClose, 'gold wide')
-      : picks.length
-        ? `<div class="bz-picks">${picks.map((say, i) => btn(quoted(say), () => send(live, i))).join('')}</div>`
-        : ''
+    const delay = fresh ? answered.said.slice(-fresh, -1).reduce((n, l) => n + pace(l), 180) : 0,
+      choices = picks.map((say, i) => btn(quoted(say), () => send(live || last, i, !live))).join(''),
+      foot = (answered ? gauges(answered) : '') +
+        (more.length ? `<div class="bz-another"><b>한마디 더</b>${btn('여기까지', setClose, 'bz-stop')}</div>` : '') +
+        (choices ? `<div class="bz-picks">${choices}</div>` : answered ? btn('확인', setClose, 'gold wide') : '')
     modal(
-      tell(s, '{아이}이/가 보낸 문자'),
-      `<div class="bz${answered ? ' told' : ''}"><div class="bz-talk" tabindex="0">` +
+      tell(s, '{아이}과/와 나눈 대화'),
+      `<div class="bz${answered ? ' told' : ''}" style="--bz-delay:${delay}ms"><div class="bz-talk" tabindex="0" role="log" aria-label="지난 대화와 새 메시지">` +
         (hid > 0 ? btn(`지난 문자 ${hid}개 더 보기`, () => ((whole = true), open(), ($('inside').querySelector('.bz-talk').scrollTop = 0)), 'bz-more') : '') +
         (rows.length
           ? rows
@@ -138,12 +148,12 @@ const buzzbox = (() => {
     // 사진이 뒤늦게 자리를 잡으면 맨 밑이 밀린다.
     requestAnimationFrame(() => (list.scrollTop = whole && !answered && !picks.length ? list.scrollTop : list.scrollHeight))
   }
-  function send(r, i) {
+  function send(r, i, more) {
     const had = r.said.length
-    if (!buzz.reply(s, r, i)) return
-    save()
+    if (!(more ? buzz.follow : buzz.reply)(s, r, i)) return
     open(r, r.said.length - had)
     sfx('chat')
+    if (more) return
     const { moved } = r
     // 창이 닫힌 뒤에 가족 판의 숫자가 움직여야 보인다.
     $('pop').addEventListener(

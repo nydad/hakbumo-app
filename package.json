@@ -41,6 +41,7 @@
     "test:pacing": "node tests/pacing.mjs",
     "test:look": "node tests/appearance.mjs && node tests/release-art.mjs",
     "test:notebook": "node tests/dialog.mjs && node tests/notebook.mjs",
+    "test:messages": "node tests/messages.mjs && node tests/messages-ui.mjs",
     "app:icons": "node tools/app_icons.mjs",
     "app:shots": "node tools/store_shots.mjs",
     "test:app": "node tests/app.mjs"
