@@ -1033,6 +1033,11 @@ function affairAnswer(s, id) {
   if (!said) return -1
   return said.i ?? storyOf(id)?.pick.findIndex((p) => typeof p.say === 'string' && p.say === said.say) ?? -1
 }
+// 창을 닫은 뒤에도 다음 장면에서 쓸 선택이다. 교환한 보기를 원래 보기로 되살리지 않는다.
+function pastAffairChoice(s, id) {
+  const kept = pastChoice(s, id)
+  return kept < 0 && !s.storyAnswers?.[id] ? affairAnswer(s, id) : kept
+}
 function affairChoice(s, e, r, title, say, auto = false, i = -1) {
   const told = { title, say, turn: s.turn, ...(auto ? { auto } : {}) }
   const id = affairByOpen(e.id)

@@ -1637,6 +1637,8 @@ const flatDay = (e) => e.pick.length > 1 && spread(e.pick.map(worthOf)) <= 2 && 
 // 큰일을 잘 넘긴 날 가운데 어느 보기나 다 좋은 이야기는 고르지 않고 보기만 한다. 아이 성향에 맞는 쪽이 저절로 된다. 고를 것이 있으면 -1 이다.
 function shownOnly(s, e) {
   if (affairs[affairIdOf(e.id)]?.good !== e.id || e.pick.length < 2) return -1
+  // 지출이 다르거나 뒤에서 약속을 묻는 날은 둘 다 좋은 결과여도 부모가 고른다.
+  if (e.keepAnswer || e.pick.some((p) => readEffects(p.fx).some(([key, n]) => moneyKeys.includes(key) && n < 0))) return -1
   const list = e.pick.map(worthOf)
   if (Math.min(...list) < 5 || spread(list) > 5 || e.pick.some((p) => p.risk || p.need || p.next || p.board || p.mini || pickReason(s, p))) return -1
   const rank = e.pick.map((p, i) => likes(s, p.mark) * (agrees(p, likes(s, p.mark)) ? 10 : 0) + roll(s, 'end/' + e.id + i, 0))

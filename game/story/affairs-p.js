@@ -2,11 +2,7 @@
 // 큰일과 작은 일(부모 2). 같은 말을 자꾸 하시는 할머니(granny)와 아랫집 인터폰(floor). 규격은 affairs.js 맨 위에 있다.
 // 층간 소음의 원인과 그 집이 직접 확인한 사실은 다르다. 예전 기록은 그날 말이 남은 만큼만 쓴다.
 function floorRecord(s) {
-  const choice = (name) => {
-    const id = 'w-floor-' + name
-    const kept = pastChoice(s, id)
-    return kept < 0 && !s.storyAnswers?.[id] ? affairAnswer(s, id) : kept
-  }
+  const choice = (name) => pastAffairChoice(s, 'w-floor-' + name)
   const open = choice('open'), note = choice('note'), lift = choice('lift')
   const cause = truthOf(s, 'floor')
   const below = choice('hurt-them') === 1 || !!s.affair?.turns?.some((r) => r.say?.includes('방 소리를 같이 듣는다'))

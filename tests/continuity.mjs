@@ -443,12 +443,9 @@ for (const first of [0, 1]) {
   s.seen['w-debt'] = 95
   assert.match(scene(resume(s), 96, 'w-debt-again').text, /두 달도 안/)
   assert.doesNotMatch(scene(resume(s), 98, 'w-debt-again').text, /두 달도 안/)
-  // 이 장면은 성격에 따라 한 보기만 보인다. 두 보기 모두 실제로 보는 집을 찾는다.
-  let good
-  for (let seed = 40; seed < 120; seed++) {
-    good = Object.assign(family(seed), { turn: 103, truths: { debt: 'coin' } })
-    if (e.shownOnly(good, e.storyOf('w-debt-good')) === first) break
-  }
+  // 빚을 다 갚을 때까지 매달 같이 볼지는 다음 편까지 이어진다. 같은 집에서도 양쪽을 다 고를 수 있다.
+  const good = Object.assign(family(40), { turn: 103, truths: { debt: 'coin' } })
+  assert.equal(e.shownOnly(good, e.storyOf('w-debt-good')), -1)
   scene(good, 103, 'w-debt-good', first)
   assert.equal(scene(resume(good), 106, 'w-debt-letter').text.includes('보여 주지 않아도'), first === 0)
   scene(s, 103, 'w-debt-bad', first)
@@ -1508,4 +1505,93 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   }
   for (const set of voices) assert(set.size >= 6)
   console.log('통과 · 학교가 쉬던 금요일부터 첫사랑 고백까지 8명 × 3가지 선택 × 2가지 응답 × 휴대폰 유무')
+}
+
+// 좋은 결말도 비용을 내거나 그 대답을 몇 달 뒤 다시 물으면 두 가지 모두 보인다.
+{
+  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt']
+  for (let n = 0; n < 8; n++) {
+    const s = family(137 + n, 1, n % 2)
+    s.체력 = 100
+    s.현금 = 2000
+    for (const id of families) {
+      const story = e.storyOf('w-' + id + '-good')
+      assert.equal(e.shownOnly(s, story), -1, story.id)
+      const view = scene(s, 39, story.id)
+      assert.equal(view.picks.length, story.pick.length, story.id)
+      assert(view.picks.every((p) => !p.why), story.id)
+    }
+    for (const group of Object.values(e.affairs)) {
+      const story = e.storyOf(group.good)
+      if (!story || e.shownOnly(s, story) < 0) continue
+      assert(!story.keepAnswer)
+      for (const p of story.pick) assert.doesNotMatch(p.fx || '', /(?:현금|대학통장)-/, story.id)
+    }
+    assert(e.shownOnly(s, e.storyOf('w-ai-good')) >= 0)
+  }
+  console.log('통과 · 돈이나 다음 약속이 걸린 열 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
+}
+
+// 필통을 먼저 산 사람, 버린 필통, 주말에 같이 산 것과 내일 다시 들고 갈 것이 뒤섞이지 않아야 한다.
+{
+  const choices = [0, 1, 2], openings = new Set(), snacks = new Set(), voices = new Set()
+  let count = 0
+  for (const cause of ['they', 'ours', 'both']) for (const first of choices) for (const kid of choices) for (const friend of choices) {
+    const s = family(784 + count, 1, count % 3 === 0 ? 0 : 1)
+    s.truths = { copy: cause }
+    const age = (first + kid + friend) % 2 === 0 ? 27 : 53
+    scene(s, age, 'w-copy-open', first)
+    openings.add(e.pencilCase.open(s))
+    const hurt = (home, before) => {
+      const child = scene(home, age + (before ? 0 : 1), 'w-copy-hurt-me', kid, before ? 1 : 3)
+      if (kid === 0) assert.doesNotMatch(child.result.then, /두 달 모았/)
+      if (first === 2) assert.match(child.text, /웃었/)
+      if (first === 1) assert.match(child.text, /처음에 쓰던/)
+    }
+    if (first === 2) hurt(s, true)
+    const gate = scene(s, age, 'w-copy-hurt-you', friend, 2)
+    if (friend === 1) snacks.add(e.pencilCase.snack(s))
+    if (first !== 2) assert.match(gate.text, { they: /저도 이름/, ours: /먼저 쓰던/, both: /오늘은 저/ }[cause])
+    for (const bag of choices) for (const hair of choices) {
+      const z = resume(s)
+      const lips = scene(z, age + 1, 'w-copy-bag', bag)
+      assert.equal(lips.text.includes('어묵'), friend === 1)
+      assert.match(lips.text, age < 48 ? /립밤/ : /틴트/)
+      if (age < 48) assert.doesNotMatch(lips.result.then, /틴트/)
+      const cut = scene(z, age + 1, 'w-copy-hair', hair, 2)
+      assert.equal(cut.text.includes('압수'), bag === 0)
+      assert.equal(cut.text.includes('같이 고른'), bag === 1)
+      if (first !== 2) hurt(z, false)
+      for (const end of ['good', 'bad']) for (const i of [0, 1]) {
+        const home = resume(z), money = home.현금
+        const last = scene(home, age + 2, 'w-copy-' + end, i)
+        const word = e.endWords.of(resume(home), 'copy', end).text
+        voices.add(word)
+        assert(!/[{}]|undefined|NaN|\[object Object\]/.test(word + last.text))
+        if (hair === 1) assert.match(last.text, /핀/)
+        else if (hair === 0 && cause === 'they') assert.match(last.text, /약속/)
+        else if (kid === 1) assert.match(last.text, /고양이랑 별/)
+        else if (friend === 1) assert.match(last.text, /어묵/)
+        if (end === 'good' && !i) {
+          assert.equal(home.현금, money - 1)
+          assert.match(last.result.say, /만 원/)
+          assert.match(last.result.then, /만 원 안에서/)
+          assert.match(word, /천 원씩 열 번/)
+        }
+        if (end === 'bad' && !i) {
+          assert.match(last.result.then, kid === 2 ? /버린 필통.*고무줄/ : /내일 들고 갈래/)
+          assert.match(word, kid === 2 ? /고무줄/ : /갖고 갈래/)
+        }
+        if (kid === 2 && i === 1 && end === 'good') assert.match(last.result.then, /고무줄/)
+        count++
+      }
+    }
+  }
+  assert.equal(openings.size, 4)
+  assert.equal(snacks.size, 4)
+  assert.equal(voices.size, 5)
+  const old = family()
+  assert.doesNotMatch(scene(old, 29, 'w-copy-bag').text, /어묵|교문/)
+  assert.doesNotMatch(e.endWords.of(old, 'copy', 'bad').text, /고무줄|필통/)
+  console.log('통과 · 같은 필통, 세 가지 속사정과 달라지는 네 아이, 두 결말과 버린 뒤의 물건, 꾸밈비와 마지막 말 ' + count + '건')
 }
