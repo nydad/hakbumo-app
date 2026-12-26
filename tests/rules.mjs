@@ -5590,6 +5590,36 @@ test('키: 2월에 미리 본 키와 3월에 잰 키가 같고, 예전에 재 �
   const next = e.heightMark(old)
   assert(next.cm > 150 && next.cm < 162, `${next.cm}`)
 })
+test('두 번 떨어진 승진 심사도 가을부터 다음 해 12월까지 달력에 뜨고 월급이 한 번만 오른다', () => {
+  // 두 해 모두 야근하지 않고 탈락하는 집. 결과를 미리 넣지 않고 심사에서 고른 대로 다음 이야기를 기다린다.
+  const s = at(e.turnOf('중2-8'))
+  let seed = 1
+  while (seed < 1000 && (e.roll({ ...s, seed }, 'rise/1', 0) < 0.4 || e.roll({ ...s, seed }, 'rise/2', 0) < 0.55)) seed++
+  assert(seed < 1000)
+  const z = at(s.turn, seed)
+  z.queue = []
+  e.choose(z, ask(z, e.storyOf('r-rise')), 1)
+  for (const [date, id, answer] of [['중2-12', 'r-rise-miss', 0], ['중3-9', 'r-rise-again', 1], ['중3-12', 'r-rise-end', 0]]) {
+    const turn = e.turnOf(date)
+    assert(z.due.some((d) => d.id === id && d.turn === turn), id)
+    z.turn = turn
+    e.issueMonth(z)
+    const item = z.queue.find((v) => v.id === id)
+    assert(item, id)
+    z.week = item.week
+    z.queue = [item]
+    const v = e.openStory(z, item)
+    assert(v.picks.some((p) => p.i === answer && !p.why))
+    e.choose(z, item, answer)
+    assert.equal(z.seen[id], turn)
+  }
+  assert(!z.flags.riseWin)
+  const before = z.salary[0]
+  e.closeMonth(z)
+  assert.equal(z.salary[0], before + 12)
+  e.closeMonth(z)
+  assert.equal(z.salary[0], before + 12)
+})
 test('월급: 해마다 3월에 오르고 생활비도 늘고, 승진은 발표를 들은 달에 한 번만 오른다', () => {
   for (const diff of [0, 1, 2]) {
     const s = e.startFamily({ name: '채은', girl: 1, mom: 0, diff, area: 2 }, 31),
