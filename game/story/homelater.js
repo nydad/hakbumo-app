@@ -35,6 +35,7 @@ const homeLater = (() => {
 
   // ── 처음 집의 다른 글 ── [글, 자리]. 자리를 안 적으면 endings.js 의 자리 그대로다.
   const again = {
+    ...afterYears.column('again'),
     home: ['금요일 저녁 여섯 시 반이면 현관 번호 누르는 소리가 난다. {아이}은/는 손도 안 씻고 냄비 뚜껑부터 열어 본다. 지난주에는 일이 늦게 끝나서 못 온다고 했다. {짝}과/와 둘이 부대찌개를 먹는데 3인분을 끓이는 바람에 토요일 아침까지 먹었다.'],
     listener: ['{아이}이/가 일 끝나는 시간에 와 줄 수 있냐고 문자를 보냈다. 버스가 있는 시간인데 이유는 안 물었다. 앞자리 문을 열어 줘도 {아이}은/는 뒤로 가서 탄다. 차가 몇 번 서고 나서야 “나 오늘 혼났어” 했다. 집 앞에 다 와서도 얘기가 안 끝나서 동네를 한 바퀴 더 돌았다.'],
     table: ['{아이}은/는 대학에 안 갔고, 일요일이면 우리 집에 갈비찜을 먹으러 온다. 설에는 할머니 댁에도 한 솥을 해 갔다. 친척이 {아이}한테 요즘 뭐 하냐고 물었다. {아이}은/는 하는 일을 자세히 말해 주고 고기를 세 점 더 집어 갔다. 나는 그 옆에서 국물까지 떠 줬다.'],
@@ -55,6 +56,7 @@ const homeLater = (() => {
 
   // ── 둘째를 키운 집 ── 첫째는 다 커서 따로 산다. 첫째와 멀어진 집(elder.far)이면 둘째 줄을 쓴다.
   const second = {
+    ...afterYears.column('second'),
     home: ['금요일이면 {아이}이/가 밥을 먹으러 온다. 먹다가 꼭 {첫째}한테 영상 통화를 걸어서 밥상을 보여 준다. 지난주에는 {첫째}이/가 계란말이가 자기 때보다 두껍다고 따졌다. {아이}은/는 {형} 보라고 제일 큰 걸 집어서 한입에 넣었다. 둘이 하도 떠들어서 금요일에는 텔레비전을 켤 일이 없다.'],
     listener: ['{아이}은/는 할 얘기가 있으면 내 차 뒷자리에 탄다. 거기는 원래 {첫째} 자리였다. 이번에는 {형}이랑/랑 다툰 얘기였다. 우리 부부 여행을 어디로 보내 줄지 둘이 정하다가 싸웠다고 한다. 듣기만 하려고 했는데 내가 갈 여행이라서 한마디 했다. 제주도로 정했다.'],
     table: ['일요일마다 갈비찜을 해서 두 군데로 나눈다. {아이}은/는 와서 먹고, {첫째} 몫은 통에 담아 보낸다. 설에 할머니 댁에서 친척이 둘째는 대학을 어디 갔냐고 물었다. {아이}은/는 안 갔다고 하고 갈비찜부터 먹었다. {첫째}한테 그 얘기를 했더니 {아이}이/가 자기보다 낫다고 했다.'],
@@ -79,6 +81,7 @@ const homeLater = (() => {
 
   // ── 앞 회차의 아이가 부모가 된 집 ── 내가 내 부모님한테 어떤 자식이었나. 앞 회차의 결말 이름(elder.tie)으로 찾는다.
   const grownUp = {
+    ...afterYears.column('parent'),
     home: '나도 스무 살 넘어서 금요일마다 집에 갔다. 그때 {내부모}은/는 내 밥을 늘 넘치게 푸셨다. 요즘 내가 {아이} 밥을 그렇게 푼다.',
     listener: '나도 힘든 날이면 {내부모} 차 뒷자리에 탔었다. {내부모}은/는 왜 그러냐고 묻지 않고 동네를 한 바퀴 더 도셨다. 지금 내 차 뒷자리에는 {아이} 목베개가 있다.',
     table: '나는 대학에 안 가고 일요일마다 {내부모}이/가 해 주시는 갈비찜을 먹으러 갔다. 이제는 갈비찜을 내가 한다. 간장을 얼마나 넣는지 {내부모}한테 전화로 또 물어봤다.',
@@ -157,6 +160,7 @@ const homeLater = (() => {
   }
   const eraOf = (turn) => (turn < 48 ? '초등학교' : turn < 84 ? '중학교' : '고등학교')
   function why(s, { tie, m, c, home, hated, pushy }) {
+    if (afterYears.homes[tie]) return tell(s, afterYears.homes[tie].why)
     // 고른 것 가운데 제일 많은 것. 하나도 안 골랐으면 빈 글이다.
     const best = (...keys) => keys.filter((k) => s.style?.[k] > 0).sort((a, b) => s.style[b] - s.style[a])[0] || '',
       // 그 가운데 하나도 안 고른 집은 어느 집에나 맞는 말로 시작한다. 비워 두면 ‘그래서’부터 나온다.
@@ -370,7 +374,7 @@ const homeLater = (() => {
     const { tie, cold, c, first } = v,
       young = elderKid(s),
       next = nextKid(s),
-      alone = ['twohomes', 'sameroof'].includes(tie),
+      alone = afterYears.apart(tie) || tie === 'sameroof',
       say = (text) => tell(s, text, { 대학: c?.school || '', 내다른부모: next ? (nameTags.내부모(s) === '엄마' ? '아빠' : '엄마') : '' })
     // 장면. 처음 글(first)은 남해 집과 사정에 맞춰 이미 다듬은 것이다.
     const leads = young ? [second[tie]] : [[first.text, first.place], [again[tie][0], again[tie][1]]]
@@ -394,7 +398,7 @@ const homeLater = (() => {
     let me = '',
       kidLine = ''
     if (typeof paths !== 'undefined') {
-      const apart = tie === 'twohomes' || on(s, 'separate'),
+      const apart = afterYears.apart(tie) || on(s, 'separate'),
         shop = (t) => /빵집/.test(t),
         works = (young ? [...paths.works.filter(([, t]) => shop(t)), ...retired] : [...paths.works, ...working]).filter(([ok, t]) => ok(s) && !(apart && t.includes('{짝}')) && !(tie === 'sameroof' && t.includes('{짝}과/와')))
       // 빵집을 낸 집은 전에 본 글이어도 빵집 얘기를 한다. 다른 글을 주면 가게가 없던 일이 된다.
@@ -404,7 +408,9 @@ const homeLater = (() => {
         near = young ? kid.second[cold || s.elder.far ? 'cold' : 'warm'] : next ? kid.next[cold ? 'cold' : 'warm'] : null,
         pool = near ? near : (past.has(mark(own)) ? [] : [own]).concat(kid.first[cold ? 'cold' : 'warm'])
       // 둘째도 나와는 가까운데 첫째하고만 멀어진 집이면 둘째 얘기만 한다.
-      kidLine = say(keep(pick(s, 'kid', young && s.elder.far && !cold ? [own, ...kid.first.warm] : pool)))
+      // 여러 해에 걸쳐 만든 약속의 뒷이야기는 처음 그 결말을 볼 때 꼭 마저 들려준다.
+      kidLine = say(keep(afterYears.homes[tie] && !past.has(mark(own)) ? own :
+        pick(s, 'kid', young && s.elder.far && !cold ? [own, ...kid.first.warm] : pool)))
     }
     return { scene: say(v.ahead + text), before: say(mine), since: say(deed), last: say(last), place: lead[1] || '', me, kid: kidLine }
   }

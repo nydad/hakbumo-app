@@ -1888,7 +1888,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       key: 'walk',
       talk: ['여보, 화요일 저녁 비워 놔.', '왜, 설명회야?', '아니, 둘이 걷는 날이야.'],
       gain: ['부부', 6],
-      fit: (r) => (r.tie === 'twohomes' || stat(r, 'bond') < 42 ? 5 : r.tie === 'couple' ? 4 : 0),
+      fit: (r) => (afterYears.apart(r.tie) || stat(r, 'bond') < 42 ? 5 : r.tie === 'couple' ? 4 : 0),
       say: (r) => [
         '저녁에 부부끼리 걷는다',
         r.tie === 'couple'

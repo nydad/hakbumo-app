@@ -221,6 +221,7 @@ const paths = (() => {
   ]
   // 결말의 ‘몇 년 뒤’ 글과 이어지게 끝 이름(tie)마다 하나씩 적는다.
   const bonds = {
+    ...afterYears.column('ten'),
     home: '{아이}은/는 이제 금요일마다는 못 온다. 대신 올 때 고기를 사 온다. 굽는 것도 {아이}이/가 한다.',
     listener: '이제는 {아이}이/가 운전하고 내가 뒷자리에 탄다. 힘든 얘기는 요즘도 차에서 한다. 듣다가 내가 먼저 존다.',
     table: '{아이}은/는 일이 자리를 잡고 나서도 일요일이면 온다. 갈비찜 간은 이제 {아이}이/가 본다. 내가 하면 짜단다.',
@@ -241,7 +242,7 @@ const paths = (() => {
   const first = (s, list) => list.find(([ok]) => ok(s))?.[1] || ''
   function tenYears(s, m, tie, far) {
     // 따로 사는 집에서는 {짝}과 다니는 글을 쓰지 않는다.
-    const alone = tie === 'twohomes' || on(s, 'separate'),
+    const alone = afterYears.apart(tie) || on(s, 'separate'),
       work = first(s, alone ? works.filter(([, t]) => !t.includes('{짝}')) : works)
     return {
       me: tell(s, work),

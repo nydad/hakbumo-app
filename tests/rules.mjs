@@ -1836,6 +1836,111 @@ function ready(row, more = {}) {
   return s
 }
 const tieOf = (s, id) => e.epilogue(s, id).tie
+test('결말 누적: 같은 집과 같은 대학에서 열두 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
+  const choices = (s, mark, ...months) => {
+    for (const k of [0, 1, 2]) {
+      const list = months.filter((turn) => e.stage({ turn }) === k)
+      if (list.length) (s.familyDays ||= []).push({ id: 'ho-back-r-desk', mark, months: list, t: list[0], title: '책상 밑에 쓴 약속', say: '“그럼 무슨 얘기부터 할까?”' })
+    }
+  }
+  const often = Array.from({ length: 16 }, (_, i) => 25 + 5 * i)
+  const wish = (s) => {
+    s.pledges = 26
+    for (const r of s.history) {
+      r.role = 'near'
+      if (r.turn % 3 === 0 && r.turn < 102) Object.assign(r, { chosen: 'balance', asked: 'balance', agreed: true })
+    }
+  }
+  const hobby = (n) => (s) => {
+    choices(s, '함께', ...often)
+    for (const r of s.history) r.board[1] = 'hobby:' + n
+  }
+  const families = {
+    myturn: wish,
+    groupchat(s) {
+      wish(s)
+      s.flags.separate = 999
+    },
+    keys(s) {
+      choices(s, '맡기기', ...often)
+    },
+    bookmark: hobby(4),
+    screening: hobby(5),
+    coach: hobby(3),
+    coinbox(s) {
+      for (const r of s.history.slice(0, 42)) Object.assign(r, { cash: -80, dir: 'save' })
+    },
+    dayoff(s) {
+      s.seen['h-burnout'] = 55
+      choices(s, '쉬게', ...often)
+    },
+    wednesday(s) {
+      s.seen['h-collapse'] = 55
+      for (const r of s.history) r.dir = 'study'
+    },
+    unlisted(s) {
+      s.temper.candor = false
+      for (const r of s.history) Object.assign(r, { dir: 'study', board: Array(6).fill('academy:2').concat('rest') })
+    },
+    nightshift(s) {
+      for (const r of s.history) r.role = 'work'
+    },
+    doorbell(s) {
+      for (const r of s.record) if (r.turn >= 48 && r.turn < 84) r.trust = 37
+      choices(s, '나서기', ...Array.from({ length: 14 }, (_, i) => 25 + i * 4))
+      choices(s, '기다리기', ...Array.from({ length: 14 }, (_, i) => 85 + i * 2))
+    },
+  }
+  same(Object.keys(families).sort(), Object.keys(e.afterYears.homes).sort())
+  const school = 3
+  for (const [tie, play] of Object.entries(families)) {
+    const far = ['nightshift', 'unlisted'].includes(tie),
+      s = ready(tie === 'unlisted' ? { trust: 26, other: 30 } : far ? { trust: 34, other: 70 } : {}, { offers: [school], registered: school })
+    s.자율 = 80
+    play(s)
+    const before = JSON.stringify(s)
+    const r = e.epilogue(s, school)
+    assert.equal(JSON.stringify(s), before, '미리 보기가 집을 바꿨다')
+    assert.equal(r.tie, tie, tie)
+    assert.equal(r.tie, e.epilogue(copy(s), 9).tie)
+    assert.equal(r.tie, e.epilogue({ ...s, seed: s.seed + 1 }, school).tie)
+    const book = e.afterYears.homes[tie]
+    assert([book.home[1], book.again[0]].map((line) => e.tell(s, line)).includes(r.scene), r.scene)
+    assert.equal(r.why, e.tell(s, book.why))
+    assert.equal(r.ten.kid, e.tell(s, book.ten))
+    assert(r.letter.lines.some((v) => book.letter.some((text) => v.includes(e.tell(s, text)))), tie + ' ' + r.letter.lines.at(-1))
+    assert.equal(e.endingBook.far(r), far)
+    assert.equal(r.letter.kind === 'drawer', far)
+    assert(!flaws([r.scene, r.why, r.call[1], r.ten.kid, ...r.letter.lines].join(' ')).length)
+    const loaded = e.moments.mend(e.mendSave(JSON.parse(before)))
+    assert.equal(tieOf(loaded, school), tie)
+    assert(e.enroll(loaded, school))
+    assert.equal(loaded.end.tie, tie)
+    const heir = e.heirOf(loaded.end)
+    assert.equal(heir.tie, tie)
+    assert.equal(heir.far, far)
+    assert.equal(heir.left.parted, tie === 'groupchat')
+    assert(e.heir.check(heir))
+    if (tie === 'doorbell') {
+      // 고른 방법의 합계와 졸업 때 수치까지 같다. 언제 방향을 바꿨는지만 거꾸로 한다.
+      for (const r of s.familyDays) r.mark = r.mark === '기다리기' ? '나서기' : '기다리기'
+      assert.notEqual(tieOf(s, school), 'doorbell')
+    }
+  }
+})
+test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이 생기지 않고 이별이나 가출을 덮지 않는다', () => {
+  const s = ready({})
+  s.history.at(-1).board = Array(7).fill('hobby:4')
+  assert(!e.afterYears.homes[tieOf(s, 0)])
+  for (const r of s.history) Object.assign(r, { role: 'near', dir: 'balance' })
+  s.pledges = 31
+  assert.equal(tieOf(s, 0), 'myturn')
+  assert.equal(tieOf(s, -1), 'table')
+  assert.equal(tieOf({ ...s, debt: 1700 }, 0), 'debt')
+  assert.equal(tieOf({ ...s, seen: { 'h-runaway': 90 } }, 0), 'comeback')
+  assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
+  assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
+})
 test('사이가 나쁘면 붙어도 떨어져도 따뜻한 결말이 아니고, 사이가 좋으면 떨어져도 식탁이 남는다', () => {
   const cold = ready({ trust: 15, other: 20, bond: 45, stress: 40 }),
     warm = ready({ trust: 86, other: 85, bond: 80, stress: 20 })
@@ -3984,7 +4089,7 @@ test('결말: 같은 이름의 결말을 내리 세 번 받아도 우리 집 글
   // 남의 저장에서 온 이상한 값에도 멈추지 않는다.
   assert(endingAfter([{ tie: 'home', told: 'x' }, null, {}], copy(s)).scene)
 })
-test('결말: 열여섯 결말마다 처음 집의 다른 글, 둘째 집의 글, 다음 세대 집의 글이 있고 어느 것도 이름표가 남지 않는다', () => {
+test('결말: 모든 결말에 처음 집의 다른 글, 둘째 집의 글, 다음 세대 집의 글이 있고 어느 것도 이름표가 남지 않는다', () => {
   const H = e.homeLater,
     ties = Object.keys(e.endings)
   for (const book of [H.again, H.second, H.grownUp]) same(Object.keys(book).sort(), [...ties].sort())
@@ -4002,15 +4107,15 @@ test('결말: 열여섯 결말마다 처음 집의 다른 글, 둘째 집의 글
   for (const s of homes)
     for (const tie of ties)
       for (const mine of [0, 1]) {
-        const far = ['trophy', 'distance'].includes(tie),
+        const far = e.afterYears.distant(tie),
           z = Object.assign(copy(s), { seed: s.seed + mine, affairs: Object.fromEntries(Object.keys(e.affairs).map((id) => [id, mine ? 'good' : 'bad'])) }),
           v = H.page(z, { m: { self: 60 }, tie, cold: far, c: e.colleges[0], home: { hobby: () => 0.2 }, first: { text: e.endings[tie][1], place: '' }, ahead: '' }),
           text = [v.scene, v.before, v.since, v.me, v.kid].join(' ')
         assert(!/[{}]|undefined|이\/가|은\/는/.test(text) && !flaws(text).length, text)
-        if (['twohomes', 'sameroof'].includes(tie)) assert(!v.since.includes(e.tell(z, '{짝}')), '따로 지내는 집인데 ' + v.since)
+        if (e.afterYears.apart(tie) || tie === 'sameroof') assert(!v.since.includes(e.tell(z, '{짝}')), '따로 지내는 집인데 ' + v.since)
       }
 })
-test('결말: 열여섯 결말마다 그 집에서 있던 일로 까닭 한 줄이 나오고, 수도 이름표도 남지 않는다', () => {
+test('결말: 모든 결말에 그 집에서 있던 일로 까닭 한 줄이 나오고, 수도 이름표도 남지 않는다', () => {
   const H = e.homeLater,
     marks = Object.keys(H.did)
   same(marks.sort(), Object.keys(H.ways).sort())
