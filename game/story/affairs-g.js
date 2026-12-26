@@ -80,7 +80,7 @@
       { when: 'hot', place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest',
         t: '{아이} 책상 앞에 붙어 있던 {친구}, {상대}이랑/랑 찍은 사진이 없어졌다. 서랍에 뒤집어 넣어 놓은 걸 보고 얼른 도로 닫았다.' },
       { when: 'hot', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone',
-        t: '{이웃} 엄마가 요즘 {아이}네 세 명은 왜 따로 다니냐고 물었다. 옆집도 아는 일을 나는 며칠 전에야 알았다.' },
+        t: '{이웃} 엄마가 요즘 {아이}네 세 명은 왜 따로 다니냐고 물었다. 남의 집도 아는 일을 나는 며칠 전에야 알았다.' },
       { when: 'hot', place: 'living', who: 'couple', face: 'uneasy', run: 'talk', light: 'night',
         t: '{짝}은/는 애들 일은 며칠이면 풀린다고 하고 나는 벌써 며칠이 지났다고 했다. 말이 길어지니 {아이}이/가 방문을 닫았다.' },
       { when: 'hot', if: phone, place: 'room', who: 'child', face: 'uneasy', run: 'phone', light: 'night',

@@ -6146,4 +6146,44 @@ test('큰일: 할머니 검사 결과가 다른 일이나 결말에 밀리지 �
   e.affairWeek(s)
   assert([e.affairs.granny.good, e.affairs.granny.bad].includes(e.current(s)?.id))
 })
+test('이어짐: 희망퇴직한 짝은 새 회사 첫 월급날까지 쉬는 중이고, 월급이 반인 것은 여섯 달뿐이다', () => {
+  const s = at(89),
+    pay = e.monthMoney(s).salary[1]
+  s.seen['f-threepm'] = 80
+  s.flags.jobless = 85
+  s.due = [{ id: 'f-newcard', turn: 91 }]
+  assert(e.on(s, 'jobless'))
+  assert.equal(e.monthMoney(s).salary[1], pay)
+  Object.assign(s.flags, { movedFar: 88, moved: 88 })
+  assert.doesNotMatch(e.storyOf('h-far-office').text(s), /자리를 옮겨 줬다/)
+  assert(!e.storyOf('r-mate-up').if(s))
+  s.due = []
+  assert(!e.on(s, 'jobless'))
+})
+test('이어짐: 전학 간 학교에는 옛 학교에서 부딪힌 아이가 없고, 남해 집은 기차를 안 탄다', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const s = at(60, seed),
+      names = () => [0, 1].map((n) => e.castName(s, n))
+    s.seen[e.affairs.cast.open] = 30
+    s.affair = { id: 'cast' }
+    const old = names()
+    s.affair = null
+    s.affairs = { cast: 'good' }
+    s.현금 = 9000
+    assert(e.relocate(s, s.area === 5 ? 0 : 5, false))
+    s.turn += 6
+    s.affair = { id: 'bet' }
+    s.seen[e.affairs.bet.open] = s.turn
+    const now = names()
+    assert(now[0] !== now[1] && !now.some((n) => old.includes(n)), `${old} / ${now}`)
+  }
+  const s = at(102),
+    day = e.storyOf('r-branch').pick[2]
+  s.area = 5
+  assert.doesNotMatch(day.then(s), /기차/)
+  // 당일로 다녀오는 집에는 지사 숙소에서 자는 줄이 안 온다.
+  e.putFlags(s, day.flag)
+  s.seen['r-branch'] = 100
+  assert(!e.feedLines.some((r) => /지사 숙소/.test(r.t) && r.if(s)))
+})
 finish()

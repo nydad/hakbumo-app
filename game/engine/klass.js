@@ -50,11 +50,14 @@
   const far = (s) => buddyIn(s)?.same === false
   // ── 오랜만에 나온 친구 ──
   const old = (s) => (stage(s) ? '초등학교 때 같은 반이던' : year(s) > 2 ? '작년에 같은 반이던' : '')
+  const fresh = (s) => s.flags?.newSchool != null && newBuddy(s) && !!s.named && s.named[calledName(buddyName(s))] == null
   // 이름표마다 붙일 말. 빈 글이면 안 붙인다.
   const intros = {
     ...Object.fromEntries(Object.values(paths.tags).map((tag) => [tag, old])),
-    친구: (s) => (palGone(s) ? '' : '단짝'),
-    이웃: () => '옆집 사는',
+    // 전학 와서 사귄 단짝은 처음 나올 때 누구인지 말해 준다.
+    친구: (s) => (palGone(s) ? '' : fresh(s) ? '새 학교에서 사귄' : '단짝'),
+    // {이웃}네는 같은 동 8층이다. 옆집인 것은 남해로 이사한 집뿐이다.
+    이웃: (s) => (s.area !== 5 ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
     // 말문을 닫은 집의 부모는 아직 누구를 좋아하는지 모른다.
     그애: (s) => (!s.heart || !hearts.tells(s) || [affairNow(s), s.omen?.id].includes('leak') ? '' : s.heart.id === 'eraser' ? '초등학교 때 짝꿍이던' : { like: s.heart.id === 'refuse' ? '' : '{아이}이/가 좋아하는', dating: '{아이}이/가 사귀는', over: '{아이}이/가 전에 사귀던' }[hearts.state(s)] || ''),
   }
@@ -69,7 +72,7 @@
     if (!at) return text
     const before = text.slice(0, at.index),
       name = nameTags[at[1]](s),
-      last = s.named?.[name] ?? (at[1] in { 친구: 1, 이웃: 1, 그애: 1 } ? s.turn : s.seen?.['r-class'] ?? s.turn),
+      last = s.named?.[name] ?? (at[1] === '친구' && fresh(s) ? -99 : at[1] in { 친구: 1, 이웃: 1, 그애: 1 } ? s.turn : s.seen?.['r-class'] ?? s.turn),
       // ‘재이가 재이가 좋아하는 유나’가 되지 않게, 같은 문장에 아이가 벌써 나왔으면 이름을 뺀다.
       full = s.turn - last > 4 ? intros[at[1]](s) : '',
       who = before.split(/[.?!”]/).at(-1).includes('{아이}') ? full.replace('{아이}이/가 ', '') : full

@@ -56,6 +56,8 @@ const oldBuddy = (s) => otherName(s, friendNames[s.family.girl ? 1 : 0], 'buddy'
     return gone.at(-1)
   }
 const buddyName = (s) => buddyAt(s, s.turn)
+// 지금 단짝이 나중에 사귄 아이인가. 이런 집에서는 ‘초등학교 때부터’ 같은 말을 안 쓴다.
+const newBuddy = (s) => buddyName(s) !== oldBuddy(s)
 // 큰일마다 나오는 다른 아이 둘. 일이 바뀌면 이름도 바뀐다.
 const castNames = [
   ['지호', '현준', '승민', '태윤', '재민', '윤호', '성빈', '건우', '정후'],
@@ -66,14 +68,20 @@ const castName = (s, n) => {
   let names = castNames[s.family.girl ? 1 : 0].filter((x) => x[0] !== s.name[0])
   const now = affairNow(s),
     began = (id) => s.seen?.[affairs[id]?.open] ?? Infinity
+  // 전학 오기 전 학교에서 부딪힌 아이가 새 학교에 또 있으면 안 된다(affairs.js 의 affairMoved 가 적는다). 남는 이름이 모자라면 예전처럼 고른다.
+  const faces = (began(now) > s.flags?.newSchool && s.flags.oldFaces) || [],
+    fresh = names.filter((x) => !faces.includes(x)),
+    apart = faces.length > 0 && fresh.length > 1
+  if (apart) names = fresh
   // 앞의 큰일 둘에서 나온 아이는 뺀다. 신고한 아이가 다음 해에 스터디를 같이 하자고 하면 말이 안 된다.
   const before = Object.keys(s.affairs || {})
-    .filter((id) => id !== now && began(id) < began(now))
+    .filter((id) => id !== now && began(id) < began(now) && !(apart && began(id) <= s.flags.newSchool))
     .sort((a, b) => began(a) - began(b))
     .slice(-2)
   for (const id of before) {
     const pair = castPair(s, id, names)
-    names = names.filter((x) => !pair.includes(x))
+    const rest = names.filter((x) => !pair.includes(x))
+    if (rest.length > 1) names = rest
   }
   return castPair(s, now, names)[n]
 }
@@ -123,6 +131,8 @@ const nameTags = {
   나: (s) => (s.family.mom ? '엄마' : '아빠'),
   다른부모: (s) => (s.family.mom ? '아빠' : '엄마'),
   짝: (s) => (s.family.mom ? '남편' : '아내'),
+  // 남해는 군이라 구청이 없다.
+  구청: (s) => (s.area === 5 ? '군청' : '구청'),
   딸: (s) => (s.family.girl ? '딸' : '아들'),
   친구: (s) => calledName(buddyName(s)),
   // 한 반이어야 말이 되는 이야기에 나오는 친구. 단짝과 반이 갈린 해에는 옆자리 아이가 대신 나온다(klass.js).
@@ -193,8 +203,11 @@ const classWeek = (s) => !isVacation(s) && !schoolOut(s)
 const recordedGrade = (s) => mean((s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean)))
 const on = (s, flag) => {
   const v = s.flags?.[flag]
-  return v === true || (typeof v === 'number' && v >= s.turn)
+  return v === true || (typeof v === 'number' && v >= s.turn) || (flag === 'jobless' && jobHunting(s))
 }
+// 희망퇴직한 {짝}은 새 회사 첫 월급날(f-newcard)이 올 때까지 쉬는 중이다. 뒷이야기가 밀리면 월급이 반으로 주는 여섯 달보다 길어진다.
+const jobHunting = (s) =>
+  s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))
 // 효과 글: '신뢰+3 현금-5'. 이야기에서는 화면 이름을, 코드에서는 예전 이름을 쓴다.
 const effectAlias = {
   의욕: '열정',

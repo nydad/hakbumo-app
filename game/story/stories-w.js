@@ -18,7 +18,9 @@ const storiesW = (() => {
     ...more,
   })
   const term = [3, 4, 5, 6, 9, 10, 11, 12]
-  const trip = (id, more) => ({ id: 'w-trip-' + id, mine: true, must: true, from: '초5-8', to: '고2-8', months: [8], day: '가족 여행', week: 1, photo: true, topic: '가족', place: 'beach', light: 'day', ...more })
+  // 바닷가에 사는 집은 다른 바다로 간다. 가는 길(play-trip.js)을 본 여름에는 거기서 벌써 말했다.
+  const far = (s) => (eventPlays.last(s, 'trip')?.turn === s.turn ? '' : coastTrip(s)),
+    trip = (id, more) => ({ id: 'w-trip-' + id, mine: true, must: true, from: '초5-8', to: '고2-8', months: [8], day: '가족 여행', week: 1, photo: true, topic: '가족', place: 'beach', light: 'day', ...more, text: (s) => far(s) + (typeof more.text === 'function' ? more.text(s) : more.text) })
   // 여름 사진에 적힐 아이의 한마디
   const photo = (text) => (s) => {
     if (s.holiday?.kind === 4) s.holiday.text = tell(s, text)
@@ -132,7 +134,7 @@ const storiesW = (() => {
       text: (s) =>
         '아홉 시까지 온다던 {아이}이/가 아홉 시 사십 분에 들어왔다. ' +
         (plotIs(s, 'silent')
-          ? '전화를 세 번 걸었는데 안 받았다. {그애}이/가 피아노를 치는 구청 음악회에 가서 끝까지 듣고 왔단다. “걔가 맨 마지막 차례였어.”'
+          ? '전화를 세 번 걸었는데 안 받았다. {그애}이/가 피아노를 치는 {구청} 음악회에 가서 끝까지 듣고 왔단다. “걔가 맨 마지막 차례였어.”'
           : (on(s, 'crushMom') ? '전화를 안 받아서 {그애} 엄마한테 물어보고서야 둘이 그 집 앞에 있다는 걸 알았다. ' : '전화를 세 번 걸었는데 안 받았다. ') + '{그애}을/를 집 앞까지 데려다주고 왔단다. “깜깜한데 혼자 보내?” {아이}이/가 먼저 화를 냈다.'),
       pick: [
         {
@@ -944,6 +946,13 @@ const storiesW = (() => {
     }),
   ]
 })()
+// 바닷가에 사는 집이 다른 바다로 가는 까닭. 여행 사진이 해운대라서 남해 집은 해운대로, 해운대 집은 남해로 간다(yearly.js 의 summerPlace).
+const coastTrip = (s) => {
+  const there = { 5: '해운대', 6: '남해' }[s.area]
+  if (!there) return ''
+  if ((s.holidayHistory || []).some((h) => h.kind === 4 && h.turn < s.turn && h.turn > (s.flags.moved ?? -1))) return `올해도 집 앞 바다를 두고 ${there}로 왔다. `
+  return `집 앞이 바다인데 휴가는 ${there}로 왔다. {아이}이/가 사람 ${s.area === 5 ? '많은' : '없는'} 바다도 가 보고 싶단다. `
+}
 // 이번 여름 여행에서 벌어질 일. 비와 형편이 먼저고, 그다음은 아이 나이다. 한 판에 같은 것은 두 번 안 온다.
 function tripTale(s) {
   const id = (k) => 'w-trip-' + k
@@ -1033,7 +1042,7 @@ function tripTale(s) {
     ],
     'w-trip-wave': [
       { w: 5, t: '그 바다에서 놓쳤던 튜브를 {아이}이/가 아직 방에 걸어 놨다. 바람을 빼자고 해도 안 된단다. 문을 열 때마다 얼굴에 부딪힌다.', place: 'roomDay', who: 'child', face: 'giggle', run: 'walk' },
-      { w: 5, t: '{아이}이/가 일요일 아침 일곱 시에 튜브를 끼고 안방 문을 두드렸다. 바다는 멀리 있다고 했더니 그냥 깨워 보고 싶었단다.', place: 'door', who: 'child', face: 'giggle', run: 'cheer' },
+      { w: 5, t: '{아이}이/가 일요일 아침 일곱 시에 튜브를 끼고 안방 문을 두드렸다. 오늘은 바다에 못 간다고 했더니 그냥 깨워 보고 싶었단다.', place: 'door', who: 'child', face: 'giggle', run: 'cheer' },
       { w: 5, t: '{짝} 등에 여름 바다에서 탄 자국이 아직 남아 있다. {아이}이/가 볼 때마다 구덩이 얘기를 꺼내고 둘이 웃는다. 나만 그 구덩이를 못 봤다.', place: 'living', who: 'partner', face: 'giggle', run: 'talk' },
     ],
     'w-trip-rain': [

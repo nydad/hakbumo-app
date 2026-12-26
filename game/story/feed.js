@@ -8,7 +8,9 @@ const quitMonths = (s) =>
 // 자사고에 다니는 동안의 하루와, 거기서 동네 학교로 옮긴 뒤 한 해쯤의 하루
 const jasaDay = (s) => s.school === jasaSchool && !s.sat,
   leftDay = (s) => s.school !== jasaSchool && s.flags.leftJasa != null && s.turn - s.flags.leftJasa < 14 && !s.sat,
-  localDay = (s) => !!s.school && highKind(s) === 'local' && !s.sat
+  localDay = (s) => !!s.school && highKind(s) === 'local' && !s.sat,
+  // 걸어서 12분인 고등학교에 다니는 아이는 아침에 버스를 안 탄다.
+  onFoot = (s) => stage(s) === 2 && localDay(s) && s.commute === 12
 // 고등학교 입시 줄에 쓰는 물음. 줄은 feed-home.js 맨 끝에 있고 네 묶음이다.
 //   aim       중학생. 냉장고에 목표를 붙여 둔 동안과 원서를 낸 앞뒤
 //   high      고등학생. 다니는 학교의 하루, 회사에 뽑힌 고3의 실습, 일반고로 옮긴 뒤
@@ -7701,9 +7703,9 @@ const feedLines = [
   { act: 'morning', st: [1], place: 'door', face: 'sulky', run: 'walk', emote: '...', light: 'day',
     t: '{아이}이/가 전에는 다녀오겠다고 크게 인사했는데 요즘은 그냥 나간다. 문 닫히는 소리 듣고 간 줄 안다.' },
   { act: 'morning', st: [2], if: (s) => !s.sat, place: 'door', face: 'sleepy', run: 'walk', emote: '땀',
-    t: '셔츠에 {아이}이/가 딸기잼을 묻히고 도로 들어왔다. 갈아입고 나가니 버스는 벌써 갔다. 내가 태워다 줬다.' },
+    t: '셔츠에 {아이}이/가 딸기잼을 묻히고 도로 들어왔다. 갈아입고 나니 벌써 지각할 시간이다. 내가 태워다 줬다.' },
   { act: 'morning', lean: 'detail', st: [2], place: 'door', face: 'sleepy', run: 'rest', emote: '땀', light: 'day',
-    t: '버스가 3분 뒤에 온다는데 {아이}은/는 아직도 앞머리를 만지고 있다. 보는 내가 속이 탄다.' },
+    t: '3분 뒤에는 나가야 하는데 {아이}은/는 아직도 앞머리를 만지고 있다. 보는 내가 속이 탄다.' },
   { act: 'morning', st: [2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat, place: 'kitchen',
     who: 'me', face: 'sleepy', run: 'rest', emote: '...',
     t: '아침 여섯 시 반에 {아이}이/가 국에 밥을 말아 놓고 앉아서 잔다. 깨워도 먹고 있다고 우긴다.' },
@@ -7789,7 +7791,7 @@ const feedLines = [
   { act: 'morning', st: [2, 3], months: [11, 12, 1, 2], if: (s) => !s.sat && s.repeatMode !== 3, place: 'door',
     face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night',
     t: '겨울 아침 일곱 시는 아직 깜깜하다. 잔 것 같지도 않다면서 {아이}이/가 신발을 신는다. 보기가 안쓰럽다.' },
-  { act: 'morning', lean: '-detail', st: [1, 2], place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
+  { act: 'morning', lean: '-detail', st: [1, 2], if: (s) => !onFoot(s), place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
     t: '{아이}이/가 뛰어가는데 버스가 기다려 줬단다. 타고 보니 다른 버스여서 한 정거장 만에 내렸다고 한다.' },
   { act: 'morning', lean: '-order', st: [1], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'chat', who: 'me',
     face: 'uneasy', run: 'phone', emote: '땀', light: 'day',

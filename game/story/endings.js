@@ -957,7 +957,9 @@ const {
       hired = !made && on(s, 'hired'),
       went = wentTo(s),
       // 일반고로 옮긴 뒤에 사귄 단짝인가. 그 뒤로 또 멀어졌으면 아니다.
-      laterFriend = s.high?.left && s.flags.newSchool === s.high.left[0] && s.flags.parted == null
+      laterFriend = s.high?.left && s.flags.newSchool === s.high.left[0] && s.flags.parted == null,
+      // 이사하면서 전학을 가서 사귄 단짝. 방학에 옮긴 집은 첫날을 같이 보냈는지 모르니 뺀다.
+      movedFriend = s.flags.newSchool != null && s.flags.newSchool === s.flags.moved && s.flags.parted == null && ![1, 2, 8].includes(month({ turn: s.flags.newSchool }))
     const grandma = speak(s, 'grandma', [
       [home.apart, '너희 둘이 따로 살아도 명절에는 다 같이 와라. 밥은 한 상에 차릴 거다.', 1],
       [home.ran, '{아이}한테 집 나갔던 얘기는 이제 꺼내지 마라. 들어왔으면 됐지.', 1],
@@ -1037,17 +1039,17 @@ const {
             [hired, '저 수능 보던 날 걔한테 부재중 전화가 세 통 와 있었어요. 점심은 먹었냐고 걸었대요. 시험 중에는 못 받는데 그걸 몰랐나 봐요.', 1],
             [hired, '걔 회사 앞에서 만났는데 작업복 입으니까 진짜 어른 같았어요. 근데 저 보자마자 떡볶이 먹으러 가재요. 하나도 안 변했어요.', 1],
             [went === 'sci' && !laterFriend, '걔 과학고 가고 나서 두 주에 한 번밖에 못 봤잖아요. 이제 제가 자주 놀러 가도 되죠?'],
-            [laterFriend, '걔 전학 온 첫날 제가 급식 같이 먹자고 했잖아요. 그때 말을 한마디도 안 해서 무서운 앤 줄 알았어요.'],
+            [laterFriend || movedFriend, '걔 전학 온 첫날 제가 급식 같이 먹자고 했잖아요. 그때 말을 한마디도 안 해서 무서운 앤 줄 알았어요.'],
             [!made, '걔 걱정은 안 하셔도 돼요. 하고 싶은 거 생기면 진짜 열심히 하는 애잖아요.'],
             [made, '저 {아이}네 집에서 라면 진짜 많이 먹었어요. 걔 대학 가도 저는 놀러 가도 되죠?'],
             [
               made,
               '저 {아이} 문제집 빌려서 풀었는데 답이 다 적혀 있었어요. 그냥 베껴서 냈다가 쌤한테 걸렸어요.',
             ],
-            [made, '초등학교 때부터 급식 나오면 걔가 싫어하는 거 제가 다 먹어 줬어요. 걔는 기억 못 할걸요.'],
+            [made && !newBuddy(s), '초등학교 때부터 급식 나오면 걔가 싫어하는 거 제가 다 먹어 줬어요. 걔는 기억 못 할걸요.'],
             [made, '{아이}이/가 붙은 날 저한테 전화했어요. 둘이 하도 소리를 질러서 낮잠 자던 저희 할머니가 깨셨어요.'],
             [
-              made,
+              made && !newBuddy(s),
               `걔 붙고 나서 저한테 떡볶이 샀어요. ${s.short ? '얻어먹은 거' : year(s) - 1 + '년 만에'} 처음이에요. 더 비싼 거 먹을 걸 그랬어요.`,
             ],
             [

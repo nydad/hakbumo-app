@@ -833,7 +833,8 @@ function monthMoney(s, plain = false) {
   const st = stage(s),
     y = year(s),
     town = towns[s.area],
-    jobless = on(s, 'jobless')
+    // 월급이 반인 것은 여섯 달까지다. 일을 구하는 동안(words.js 의 jobHunting)이 더 길 수 있다.
+    jobless = s.flags.jobless >= s.turn
   const salary = [s.salary[0], Math.round(s.salary[1] * (jobless ? 0.5 : 1))]
   const side = share('side'),
     partnerSide = s.partner.mode === 'work' && !jobless ? 22 : 0,
@@ -1943,7 +1944,7 @@ const RISE = 38,
 function payday(s) {
   const [mine, theirs, prices] = payUps[s.family.diff],
     // 희망퇴직을 한 짝은 새로 구한 일의 월급이라 그대로다.
-    other = on(s, 'jobless') ? 0 : theirs,
+    other = s.flags.jobless >= s.turn ? 0 : theirs,
     up = mine + other
   s.salary[0] += mine
   s.salary[1] += other

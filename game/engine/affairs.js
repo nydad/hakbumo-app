@@ -872,6 +872,9 @@ function affairTale(s) {
 }
 // 이사해서 전학하면 그 학교의 일은 거기서 끝난다. 새 학교 첫 주의 이야기로 맺는다.
 function affairMoved(s) {
+  // 옛 학교에서 큰일로 부딪힌 아이들. 새 학교의 일에는 다른 이름을 쓴다(words.js 의 castName).
+  const were = [...new Set([...Object.keys(s.affairs || {}), s.affair?.id])].filter((id) => affairs[id])
+  s.flags.oldFaces = [...new Set(were.flatMap((id) => besides(id, () => [castName(s, 0), castName(s, 1)])))]
   const e = affairOf(s)
   // 새 학교에서는 옛 학교의 조짐이 이어지지 않는다.
   if (s.omen && affairs[s.omen.id]?.within) s.omen = null

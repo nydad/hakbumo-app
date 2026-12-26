@@ -157,7 +157,7 @@
         { t: '스터디 애들이 우리 집 거실에 모였다. 필기 때문에 서로 말도 안 하던 애들인데, 어찌나 떠드는지 나는 텔레비전도 못 보고 방에 들어가 있었다.', place: 'living', who: 'friend', face: 'giggle', run: 'talk' },
       ],
       bad: [
-        { t: '{아이}이/가 {멀어진친구}이랑/랑 같이 타던 버스를 일부러 한 대 보내고 탄다. 필기 일로 멀어진 뒤로 계속 그러는데, 그러다 지각도 두 번 했다.', place: 'busStop', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
+        { t: '{아이}이/가 {멀어진친구}이랑/랑 같이 다니던 시간을 피해서 일부러 늦게 나간다. 필기 일로 멀어진 뒤로 계속 그러는데, 그러다 지각도 두 번 했다.', place: 'busStop', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
         { t: '결석했던 애가 국어 필기를 보여 달라고 했는데 {아이}은/는 안 적었다고 했단다. 공책에는 빽빽하게 적혀 있다.', place: 'classroom', who: 'child', face: 'uneasy', run: 'write', if: atSchool },
         { t: '스터디가 깨진 뒤로 물어볼 애가 없다며 {아이}이/가 수학 문제를 나한테 들고 왔다. 봐도 모르겠어서 답지만 같이 읽었다.', place: 'kitchenNight', who: 'me', face: 'uneasy', run: 'write', light: 'night' },
         { t: '마트에서 {멀어진친구} 엄마를 만났다. 애들이 요즘 안 노나 봐요, 하길래 바쁜가 봐요, 했다. 필기 일로 틀어진 걸 둘 다 알면서 배춧값 얘기만 하다 왔다.', place: 'store', who: 'moms', face: 'uneasy', run: 'talk' },

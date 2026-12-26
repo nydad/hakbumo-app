@@ -19,7 +19,9 @@ const tripPlay = (() => {
     sore = (s) => !apart(s) && s.부부 < 45,
     north = ['여주', '횡성', '평창', '강릉'],
     south = ['진영', '함안', '진주', '사천'],
-    stops = (s) => ([5, 6].includes(s.area) ? south : north)
+    // 가족 여행은 해운대로 가고, 해운대 집은 남해로 간다(yearly.js 의 summerPlace). 남해 집은 그 길을 거꾸로 온다.
+    stops = (s) => (s.area === 6 ? south : s.area === 5 ? [...south].reverse() : north),
+    sea = (s) => ({ 5: '해운대', 6: '남해' })[s.area] || '바다'
   const clock = (at) => {
     const m = leave + at.t,
       h = Math.floor(m / 60)
@@ -227,10 +229,10 @@ const tripPlay = (() => {
       keep: { how, late: Math.max(0, late), did: at.did || [], times: (last?.times || 0) + 1 },
       album:
         how === 'late'
-          ? '바다까지 ' + span(at.t) + ' 걸렸다. 화분 일곱 개를 들춰서 열쇠를 찾았다.'
+          ? sea(s) + '까지 ' + span(at.t) + ' 걸렸다. 화분 일곱 개를 들춰서 열쇠를 찾았다.'
           : at.did?.[1] === 'back'
-            ? '바다까지 ' + span(at.t) + '. 두고 온 ' + (small(s) ? '토끼 인형을' : '이어폰을') + ' 찾으러 차를 돌렸다.'
-            : '바다까지 ' + span(at.t) + '. 여섯 시 전에 숙소에 도착했다.',
+            ? sea(s) + '까지 ' + span(at.t) + '. 두고 온 ' + (small(s) ? '토끼 인형을' : '이어폰을') + ' 찾으러 차를 돌렸다.'
+            : sea(s) + '까지 ' + span(at.t) + '. 여섯 시 전에 숙소에 도착했다.',
     }
   }
   // 저절로 하는 집은 시간이 남으면 챙기고 빠듯하면 짧은 쪽을 고른다.
@@ -240,7 +242,8 @@ const tripPlay = (() => {
     for (let i = 0; i < 12 && at.step !== 'end'; i++) at = at.step === 'stop' ? act(s, at, guess(s, at)) : at.step === 'lost' ? blame(s, at, 0) : after(at)
     return result(s, at)
   }
-  function opening(s) {
+  const opening = (s) => coastTrip(s).replace('왔다', '간다') + openingOf(s)
+  function openingOf(s) {
     const last = eventPlays.last(s, 'trip')
     if (last?.how === 'late') return '지난번 바다 갈 때는 ' + span(last.late) + ' 늦어서 화분 밑에서 열쇠를 찾았다. {아이}은/는 화분 얘기만 나오면 웃는다. 이번에는 더 일찍 나왔는데 벌써 길이 막힌다.'
     if (last?.did?.[1]) return '지난번 바다 가는 길에는 {아이}이/가 인형을 두고 와서 난리가 났다. 이번에는 {아이}이/가 차에 타기 전에 가방을 두 번이나 확인했다. 휴가철이라 큰길부터 막힌다.'

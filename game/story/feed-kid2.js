@@ -67,7 +67,7 @@ const linesKid2 = (() => {
       { act: 'family', st: [0, 1], place: 'living', who: 'partner', face: 'cheer', run: 'talk', emote: '♪', t: '가위바위보에서 내리 세 번 지고 {아이}이/가 이제 안 한단다. {짝}이/가 한 박자 늦게 내서 져 줬다. 바로 열 판을 더 하자고 한다.' },
       { act: 'school', st: [1], place: 'room', who: 'me', face: 'sulky', run: 'talk', emote: '땀', t: '수업 시간에 책을 읽다가 목소리가 뒤집혔다고 {아이}이/가 전학을 가겠단다. 어느 학교로 가고 싶냐고 물었다. 급식은 지금 학교가 낫다며 그냥 다니겠다고 한다.' },
       { act: 'weekend', st: [1], place: 'dinner', who: 'family', face: 'giggle', run: 'talk', emote: '♥', fx: '스트레스-1', t: '머리를 너무 짧게 잘랐다고 {아이}이/가 집에서도 모자를 쓰고 있다. {짝}이/가 등산 모자를 쓰고 밥상에 앉았다. 나도 하나 찾아 썼다.' },
-      { act: 'morning', st: [1, 2], place: 'door', who: 'me', face: 'sulky', run: 'talk', emote: '땀', light: 'day', t: '눈앞에서 버스를 놓쳤다고 {아이}이/가 집으로 도로 들어왔다. 오늘은 다 끝났단다. 아침 일곱 시 반이다. 차 키를 들고 나갔다.' },
+      { act: 'morning', st: [1, 2], if: (s) => !onFoot(s), place: 'door', who: 'me', face: 'sulky', run: 'talk', emote: '땀', light: 'day', t: '눈앞에서 버스를 놓쳤다고 {아이}이/가 집으로 도로 들어왔다. 오늘은 다 끝났단다. 아침 일곱 시 반이다. 차 키를 들고 나갔다.' },
       { act: 'friend', st: [2], place: 'room', who: 'child', face: 'giggle', run: 'phone', emote: '♪', light: 'night', t: '{친구}한테 보낸 농담에 답이 없다고 {아이}이/가 저녁도 안 먹었다. 밤 열 시에 ‘자다 일어남ㅋㅋㅋ’ 하고 답이 왔다. 바로 밥을 찾는다.' },
       { act: 'rest', st: [2], place: 'snack', who: 'me', face: 'home', run: 'talk', emote: '♥', light: 'night', fx: '신뢰+1', t: '문제 하나가 안 풀린다고 {아이}이/가 책을 다 치워 버렸다. 데리고 나가서 어묵을 먹었다. 국물을 두 컵 마시더니 그 문제만 빼고 하겠단다.' },
     ]),
