@@ -143,7 +143,8 @@ function childCard(s, regular) {
   const t = s.temper
   const choices = colleges.filter(
     (c) =>
-      c.field === mainTrack(s) && suits(s, c) && (regular ? !eligibility(s, c) : !canApply(s, c.id, [])),
+      c.field === mainTrack(s) && suits(s, c) &&
+      (regular ? !eligibility(s, c) && !seniorYear.erased(s, c.id) : !canApply(s, c.id, [])),
   )
   const wish = (c) => {
     const estimate = regular ? regularScore(s, c) : earlyScore(s, c)

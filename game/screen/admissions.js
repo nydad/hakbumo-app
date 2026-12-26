@@ -2556,10 +2556,14 @@ function applicationDesk(regular) {
       const g = groups[i]
       if (entries.some((id) => colleges[id].group === g)) return null
       const { teacher, list } = three(g),
-        wish = list.find((c) => c.id === talk?.id && !talk.turnedDown),
-        dream = i === 2 && list.find((c) => c.field === mainTrack(s) && c !== teacher && levelOf(c.id) > 0),
-        c = item.trust ? wish || teacher : wish || dream || teacher
-      if (!c || !levelOf(c.id)) return null
+        open = (c) => c && !(talk?.turnedDown && talk.id === c.id) && !seniorYear.erased(s, c.id),
+        choices = list.filter(open),
+        planned = seniorYear.wish(s, true),
+        wish = choices.find((c) => c.id === (talk?.id ?? planned?.id)),
+        dream = i === 2 && choices.find((c) => c.field === mainTrack(s) && c !== teacher && levelOf(c.id) > 0),
+        other = open(teacher) ? teacher : choices.find((c) => levelOf(c.id) > 0),
+        c = item.trust ? wish || other : wish || dream || other
+      if (!c || (!levelOf(c.id) && !(c === wish && (talk?.promise || c.id === planned?.id)))) return null
       entries.push(c.id)
       item.fresh = c.id
       const own = c === wish || c === dream
@@ -2889,7 +2893,9 @@ function applicationDesk(regular) {
         (turned
           ? '“{대학} {학과}. 작년에 붙고도 안 간 데 맞아. 이번에는 진짜 가려고.”'
           : regular && tried
-            ? '“{대학} {학과}. 9월에 떨어진 데 맞아. 수능 성적으로 한 번 더 써 보고 싶어.”'
+            ? s.flags.forgone === kid.id
+              ? '“{대학} {학과}. 수시 때는 시험 날이 겹쳐서 못 갔잖아. 이번엔 여기 쓰고 싶어.”'
+              : '“{대학} {학과}. 수시에 떨어진 데 맞아. 수능 성적으로 한 번 더 써 보고 싶어.”'
             : regular && asked
               ? '“{대학} {학과}. 9월에는 원서 안 넣어 줬잖아. 이번에는 넣어 줘.”'
               : regular
@@ -4093,7 +4099,7 @@ function applicationDesk(regular) {
         (c.field === mainTrack(s) ? 0 : 5) +
         Math.abs(p.delta - 1) * 0.35 +
         (p.near ? 0 : 1.5) +
-        (c.id === talk?.id ? -9 : 0)
+        (c.id === talk?.id ? (talk.turnedDown ? 10 : -9) : 0)
       )
     }
     return colleges
@@ -4112,7 +4118,7 @@ function applicationDesk(regular) {
       near = [...all].sort((a, b) => plan(b).delta - plan(a).delta)[0]
     const teacher = best(['안정', '적정']) || near
     const wish =
-      all.find((c) => c.id === talk?.id && !talk.turnedDown) ||
+      all.find((c) => c.id === (talk?.id ?? seniorYear.wish(s, true)?.id) && !talk?.turnedDown) ||
       all.find((c) => !like(c) && c !== teacher && plan(c).real[0] !== '무리') ||
       all.find((c) => c !== teacher && plan(c).real[0] !== '무리')
     const now = entries.map((id) => colleges[id]).find((c) => c.group === g)

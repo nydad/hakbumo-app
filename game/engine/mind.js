@@ -742,7 +742,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       level = (id) => all.find((r) => r.c.id === id)?.level
     // 아이가 고른 한 장. 아이 말대로 하는 집은 무리라도 넣고, 공부 먼저인 집은 아주 먼 곳이면 뺀다.
     const paper = s.flags.autumnWish,
-      agreed = talk?.promise || seniorYear.pairGoal(s)?.id === wish || (paper?.turn === s.turn && paper.shown && paper.id === wish)
+      agreed = talk?.promise || seniorYear.wish(s, false)?.id === wish || (paper?.turn === s.turn && paper.shown && paper.id === wish)
     const hear = wish != null && open(wish) && (agreed || level(wish) > 0 || way === 'like' || roll(s, 'mind/wish') < { study: 0.3, balance: 0.6, easy: 0.7, save: 0.4 }[way])
     if (hear) list.push(wish)
     const count = (n) => list.filter((id) => level(id) === n).length
@@ -775,13 +775,16 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
   }
   function regular(s, asked) {
     const way = wayNow(s, asked, 'regular'),
-      wish = childCard(s, true)?.id ?? null,
+      talk = currentApplicationTalk(s, true),
+      wish = talk?.turnedDown ? null : childCard(s, true)?.id ?? null,
+      agreed = wish != null && (talk?.promise || seniorYear.wish(s, true)?.id === wish),
       list = []
     const groups = ['가', '나', '다'].sort((a, b) => roll(s, 'mind/group/' + a) - roll(s, 'mind/group/' + b))
     groups.forEach((g, k) => {
       const target = winterMix[way][k],
         rows = colleges
-          .filter((c) => c.group === g && !eligibility(s, c) && (suits(s, c) || c.id === wish))
+          .filter((c) => c.group === g && !eligibility(s, c) && (suits(s, c) || c.id === wish) &&
+            !(talk?.turnedDown && talk.id === c.id) && !seniorYear.erased(s, c.id))
           .map((c) => ({ c, ...fitAt(s, c, true) }))
       const rank = (r) =>
         // 노린 칸이 비어 있으면 그 옆 칸에서, 다 멀면 가장 덜 먼 데서 고른다.
@@ -789,7 +792,8 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
         (r.level ? 0 : 9 - r.delta * 0.6) +
         placeRank(s, way, r.c, r, list) +
         (r.c.id === wish && (r.level || way === 'like') ? { study: -4, balance: -8, like: -25, easy: -8, save: -4 }[way] : 0)
-      const best = rows.sort((a, b) => rank(a) - rank(b))[0]
+      // 정시 세 군 중 하나를 약속한 집에서는 그 군의 점수 차로 약속을 뒤집지 않는다.
+      const best = (agreed && rows.find((r) => r.c.id === wish)) || rows.sort((a, b) => rank(a) - rank(b))[0]
       if (best && validRegular(s, [...list, best.c.id])) list.push(best.c.id)
     })
     const levels = list.map((id) => fitAt(s, colleges[id], true).level)

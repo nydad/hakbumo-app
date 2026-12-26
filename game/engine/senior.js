@@ -12,7 +12,7 @@
 //   seniorYear.desk(s)         원서 책상에 적는 줄
 //   seniorYear.teacher(s, 대학) 담임이 그 봉투를 얹으며 하는 말
 //   seniorYear.turnLine(s)     수능만 보기로 한 집이 9월에 마음을 바꾸는 한 줄. turned(s) 그렇게 쓴 원서인가
-//   seniorYear.lost(s)         꿈꾸던 대학을 수시로 못 가게 된 까닭: rec 추천을 못 받음, gone 추천을 넘기거나 뺏김, fail 떨어짐, far 안 씀
+//   seniorYear.lost(s)         꿈꾸던 대학을 수시로 못 가게 된 까닭: rec 추천을 못 받음, gone 추천을 넘기거나 뺏김, fail 떨어짐, missed 시험 불참, far 안 씀
 //   seniorYear.sister(s)       추천이 없어도 되는 같은 대학의 다른 과. 없으면 다른 대학의 같은 과
 //   seniorYear.wish(s, 정시인가), echo(s, 간 대학)  그 이야기에서 정한 원서 한 장과, 결말의 한 줄
 const seniorYear = (() => {
@@ -138,11 +138,12 @@ const seniorYear = (() => {
   function lost(s) {
     const c = dream(s)
     if (!c || year(s) !== 9 || hiredNow(s) || c.special) return ''
+    if (s.offers?.includes(c.id)) return ''
+    if (s.turn >= 117 && s.picks?.includes(c.id)) return s.flags.forgone === c.id ? 'missed' : 'fail'
     if (c.recommended && has(s, 'recGone')) return 'gone'
     if (c.recommended && s.turn > 110 && !s.recommendations?.includes(c.school)) return 'rec'
     if (s.turn < 117 || !s.outcomes?.length) return ''
-    if (s.offers?.includes(c.id)) return ''
-    return s.picks?.includes(c.id) ? 'fail' : 'far'
+    return 'far'
   }
   const sister = (s) => {
     const c = dream(s)
@@ -159,28 +160,39 @@ const seniorYear = (() => {
       exam = s.sat || s.mock?.at(-1)
     return c && exam ? { need: Math.round(c.pct), mine: Math.round(pctNow(exam)), short: Math.round(c.pct) - Math.round(pctNow(exam)), group: c.group } : null
   }
+  const erased = (s, id) => has(s, 'dreamErased') && id === s.goal?.id
   // 꿈꾸던 대학 이야기에서 정한 원서 한 장. 원서 식탁에서 아이가 먼저 말한다(aspiration.js 의 childCard).
   function wish(s, regular) {
     if (year(s) !== 9) return null
     if (!regular) {
-      if (has(s, 'dreamSide')) return sister(s) || null
+      if (has(s, 'dreamSide')) {
+        const c = colleges[s.flags.sideId] || sister(s)
+        return c && !canApply(s, c.id, []) ? c : null
+      }
       const pair = pairGoal(s)
       return pair && !canApply(s, pair.id, []) ? pair : null
     }
     const c = dream(s)
-    return c && has(s, 'dreamWinter') && !eligibility(s, c) ? c : null
+    return c && has(s, 'dreamWinter') && !erased(s, c.id) && !eligibility(s, c) ? c : null
   }
   // 결말의 원서 한 줄. 꿈꾸던 대학에 못 가게 된 뒤에 그 얘기를 다시 꺼낸 집에만 나온다.
   function echo(s, finalId) {
     const c = dream(s)
     if (!c || !['u-dream-bus', 'u-dream-way', 'u-dream-winter'].some((id) => s.seen?.[id] != null)) return ''
-    if (finalId === c.id && s.admission === '정시') return `“${c.school}에 수시로는 못 넣었잖아. 정시로 다시 쓰자고 한 겨울이 제일 떨렸어.”`
-    if (colleges[finalId]?.school === c.school) return `“원래 가려던 과는 아니어도 ${c.school}에 갔잖아. 버스가 정문에 서면 내가 제일 먼저 내렸어.”`
+    if (finalId === c.id) {
+      if (s.admission !== '정시') return `“고1 때부터 가고 싶던 ${c.title}에 붙었잖아. 첫 수업 가던 날 그 앞에서 사진을 찍었어.”`
+      const fall = papersOf(s)
+      const then = fall.picks.has(c.id)
+        ? fall.forgone === c.id ? '수시 때는 시험 날이 겹쳐서 못 갔잖아.' : '수시 때 한 번 떨어졌잖아.'
+        : '수시 때는 원서를 안 냈잖아.'
+      return `“${c.title} 말이야. ${then} 정시로 붙은 날은 정말이지 몇 번을 다시 봤어.”`
+    }
+    if (colleges[finalId]?.school === c.school) return `“${c.major}에 가진 않았어도 ${c.school}에 갔잖아. 버스가 정문에 서면 내가 제일 먼저 내렸어.”`
     // 대학에 안 간 아이는 학교에서 만난 애들 얘기를 할 수 없다.
     const went = colleges[finalId] || s.junior
     return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`
   }
-  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, pairGoal, pairReceipt, teacher, turned, turnLine, dream, lost, sister, gap, wish, echo }
+  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, pairGoal, pairReceipt, teacher, turned, turnLine, dream, lost, sister, gap, erased, wish, echo }
 })()
 // ── 고등학교의 위기(crux) ── 글은 story/stories-hx.js 에 있다.
 // 고1과 고2에는 네 달을 끄는 긴 큰일(affairs.js 의 pickLong)이 한 해에 온다. 위기는 긴 큰일이 없는 다른 한 해에 온다. 고3에는 위의 셋이 안 오는 집에 온다.

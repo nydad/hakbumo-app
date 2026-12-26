@@ -373,3 +373,50 @@ console.log('통과 · 대화가 돌아온 뒤 원서 책상과 지원 조건 �
   assert(e.papersOf(empty, 9).picks.has(c.id))
 }
 console.log('통과 · 고3 등록과 재수 네 가지, 지망 변경과 다시 합격한 집, 예비 전화와 예전 저장')
+
+// 정시 가·나·다군. 지원하겠다고 다시 적은 한 장과 지우개로 지운 한 장을 구분한다.
+{
+  const base = family(11)
+  e.fastForward(base, 118)
+  base.sat ??= e.csat(base)
+  const c = e.colleges.find((x) => x.recommended && !x.special && e.suits(base, x))
+  Object.assign(base, { turn: 118, goal: { id: c.id, turn: 85 }, recommendations: [], conversations: [], picks: [], regular: [], registered: null, offers: [], outcomes: [], queue: [], submissions: [] })
+  for (const key of ['dreamWinter', 'dreamErased', 'dreamSide', 'sideId', 'autumnWish', 'recGone', 'forgone']) delete base.flags[key]
+  for (const answer of [0, 1, 2]) {
+    const s = resume(base)
+    const winter = scene(s, 118, 'u-dream-winter', answer)
+    assert.match(winter.text, /한 장도 내지 않았다/)
+    assert.doesNotMatch(winter.text, /떨어졌다/)
+    const z = resume(s)
+    z.queue = [{ kind: 'regular', week: 0 }]
+    assert.equal(e.childCard(z, true)?.id === c.id, answer !== 1)
+    for (const way of e.autoWays) {
+      const { ids } = e.autoOther(z, z.queue[0], way.key)
+      assert(e.validRegular(z, ids), way.key)
+      assert.equal(ids.includes(c.id), answer !== 1, way.key)
+    }
+    z.turn = 119
+    z.admission = '정시'
+    z.regular = [c.id]
+    z.offers = [c.id]
+    z.registered = c.id
+    assert.match(e.seniorYear.echo(z, c.id), /원서를 안 냈/)
+    z.picks.push(c.id)
+    assert.match(e.seniorYear.echo(z, c.id), /한 번 떨어졌/)
+    z.flags.forgone = c.id
+    assert.match(e.seniorYear.echo(z, c.id), /시험 날이 겹쳐/)
+    z.admission = '추가모집'
+    assert.doesNotMatch(e.seniorYear.echo(z, c.id), /원래 가려던 과는 아니/)
+  }
+  const side = resume(base)
+  const alt = e.seniorYear.sister(side)
+  assert(alt)
+  const page = scene(side, 112, 'u-dream-way', 0)
+  assert(page.text.includes(alt.title))
+  const next = resume(side)
+  next.turn = 114
+  assert.equal(next.flags.sideId, alt.id)
+  assert.equal(e.childCard(next, false).id, alt.id)
+  for (const way of e.autoWays) assert(e.autoOther(next, { kind: 'apply' }, way.key).ids.includes(alt.id))
+}
+console.log('통과 · 추천 없는 수시 한 장, 정시를 앞둔 세 선택과 세 군, 원서를 안 낸 날과 시험이 겹친 날')
