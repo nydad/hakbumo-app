@@ -1359,3 +1359,57 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   }
   console.log('통과 · 저녁을 맡긴 192집에서 첫 봄과 다음 저녁 일곱 가지, 석 달 약속 시작 주와 만료 주')
 }
+
+{
+  const when = (s, t, week = 0) => Object.assign(s, { turn: t, week, queue: [] })
+  const lead = e.storyOf('f-leader'), helper = e.storyOf('m-sitter')
+  const late = e.forks.book.find((f) => f.id === 'late5')
+  const replies = new Set()
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 24; k++) {
+    const s = family(5571 + k * 13, k % 2, (k >> 1) % 2)
+    s.현금 = 1000
+    scene(s, 38, 'm-sitter', i, k % 4)
+    const z = when(resume(s), 40, 3)
+    assert(!lead.if(z))
+    z.turn = 42
+    assert(lead.if(z))
+    const moved = scene(z, 42, 'h-work-1', 1)
+    assert.match(moved.text, [/세 달이 끝났다/, /다음 달 내 이름/, /전화하고/][i])
+    assert.match(moved.result.then, [/모레/, /동그라미/, /문 좀 열어/][i])
+    assert.match(moved.result.then, /15만 원/)
+    assert(!lead.if(when(z, 43)))
+    assert(lead.if(when(z, 45)))
+    z.부부 = 90
+    const accepted = scene(z, 45, 'f-leader', 2)
+    assert.match(accepted.text, /복사기 옆/)
+    assert.match(accepted.result.then, /김치볶음밥/)
+    const next = when(resume(z), 46)
+    assert(!helper.if(next))
+    assert(!late.if(next))
+    assert(e.supperPlans.offered(when(next, 52)))
+    const note = scene(next, 53, 'f-approval', k % 3)
+    assert.match(note.lines.join(' '), /김치볶음밥/)
+    if (note.result.slipped) assert.match(note.result.then, /내 몫으로 남겨 놓은 김치볶음밥/)
+    assert.equal(next.현금, 1000 + [-270, -90, 0][i] - 15 - [2, 1, 0][k % 3])
+    replies.add(k % 3 + '/' + !!note.result.slipped)
+    const apart = resume(z)
+    apart.flags.separate = true
+    assert(!scene(apart, 53, 'f-approval').lines.join(' ').includes('김치볶음밥'))
+    assert(!e.supperPlans.offered(when(next, 56)))
+  }
+  assert.equal(replies.size, 4)
+  const s = family(6107)
+  when(s, 42)
+  s.queue.push({ kind: 'story', id: 'm-sitter', week: 3 })
+  assert(!lead.if(s))
+  s.queue[0].id = 'f-leader'
+  assert(e.supperPlans.offered(s) && !helper.if(s) && !late.if(s))
+  s.queue = []
+  s.부부 = 88
+  scene(s, 25, 'ho-w-rice', 1)
+  scene(s, 33, 'ho-back-w-rice', 1)
+  const alone = scene(s, 39, 'f-leader', 0)
+  assert.match(alone.text, /당번표/)
+  assert(!scene(resume(s), 47, 'f-approval').lines.join(' ').includes('김치볶음밥'))
+  console.log('통과 · 저녁 당번표와 퇴근 약속, 팀장 제안, 8개월 뒤 아이 메모와 실제 잔액 72건')
+}

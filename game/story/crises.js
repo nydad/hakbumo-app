@@ -5168,7 +5168,7 @@ const crises = (() => {
     // 팀장 자리(f-leader)가 올 때 이날 고른 것을 본다.
     keepAnswer: true,
     // 팀장을 맡은 집은 찾는 사람이 많아서 이런 일이 안 생긴다.
-    crisis: (s) => workTurn(s, 1) && !supperPlans.care(s) && !supperPlans.late(s) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && !on(s, 'remote') && together(s) && year(s) <= 3,
+    crisis: (s) => workTurn(s, 1) && !supperPlans.offered(s) && !supperPlans.care(s) && !supperPlans.late(s) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && !on(s, 'remote') && together(s) && year(s) <= 3,
     gap: 120,
     level: 2,
     topic: '직장',
@@ -5184,7 +5184,7 @@ const crises = (() => {
       ['나', '저 지금 그 책상에 앉아 있는데요'],
       ['총무팀', '앗, 나오고 계셨어요? 죄송합니다'],
     ],
-    text: '{아이} 일로 자주 나가다 보니 회사 메신저를 아예 ‘자리 비움’으로 해 놓고 산다. 그동안 급한 일은 다른 사람들이 다 받아 줬다. 나는 찾는 사람이 없어서 편하다고만 생각했다.',
+    text: (s) => supperPlans.desk(s) + '{아이} 일로 자주 나가다 보니 회사 메신저를 아예 ‘자리 비움’으로 해 놓고 산다. 그동안 급한 일은 다른 사람들이 다 받아 줬다.',
     pick: [
       {
         say: '‘자리 비움’을 끄고 내 일을 도로 받는다',
@@ -5198,7 +5198,7 @@ const crises = (() => {
         say: '책상을 비워 주고 복사기 옆 자리로 옮긴다',
         mark: '기다리기',
         fx: '신뢰+4 체력+4 현금-15 짜증+6',
-        then: '내가 맡던 일도, 거기 붙던 수당 15만 원도 새로 온 사람한테 갔다. 할 일이 줄어서 여섯 시면 나와 {아이}과/와 저녁을 먹는다. 집은 편해졌지만 회사에서는 다들 바쁜데 나만 한가해서 자꾸 눈치가 보인다.',
+        then: (s) => supperPlans.dinner(s),
         who: 'boss',
       },
       {

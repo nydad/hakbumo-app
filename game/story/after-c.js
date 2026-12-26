@@ -215,7 +215,7 @@ Object.assign(afterBook, {
   'h-work-1': [
     { t: '야근하고 들어와서 {아이} 방문을 두드렸더니 졸리니까 내일 얘기하자고 한다. 며칠째 저러는 걸 보니 단단히 토라졌다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', fx: '신뢰-1' },
     { t: '복사기 옆으로 자리를 옮긴 뒤로 종이만 걸리면 다들 나를 부른다. 이제 어느 뚜껑을 열면 되는지 다 안다. 그 대신 저녁은 날마다 집에서 먹는다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '?' },
-    { t: '회사 메신저에 ‘여섯 시까지만 있음’이라고 써 놨더니 다들 일찍부터 서류를 들고 온다. 바빠서 점심을 또 걸렀다. 그래도 저녁은 {아이}과/와 같이 먹었다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', light: 'dusk' },
+    { t: '저녁을 먹다 말고 {아이}이/가 밥을 한 숟갈 덜어 김에 말았다. “이건 내일 점심.” 점심도 못 먹고 일하지 말라고 손바닥만 한 주먹밥을 싸 줬다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', light: 'dusk' },
   ],
   'h-work-2': [
     { t: '야근하는 저녁마다 {아이}이/가 영상 통화를 걸어서 빈 밥그릇을 보여 준다. 다 먹었다는 거다. 박 부장이 불러서 길게도 못 했다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone', light: 'night' },

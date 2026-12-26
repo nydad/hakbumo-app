@@ -10,6 +10,39 @@ const supperPlans = (() => {
   const care = (s) => (s.turn - (s.seen['m-sitter'] ?? -99)) * 4 + (s.week || 0) - (s.flags.sitterWeek || 0) < 12 || booked(s, 'm-sitter')
   const early = (s) => s.turn - (s.seen['h-work-1'] ?? -99) < 6 || booked(s, 'h-work-1')
   const late = (s) => s.turn - (s.forks?.late5?.turn ?? -99) < 3
+  // 돈 이야기는 약속을 세우는 달에 먼저 잡힌다. 반대로 승진 제안이 이미 잡혀 있어도 같은 저녁을 두 번 묻지 않는다.
+  const offered = (s) => booked(s, 'f-leader') || s.turn - (s.seen['f-leader'] ?? -99) < 3 ||
+    (on(s, 'raise') && s.turn - s.seen['f-leader'] < 12 && (s.seen['f-approval'] == null || s.turn - s.seen['f-approval'] < 3))
+  const ready = (s) => !care(s) && !late(s) && !booked(s, 'h-work-1') && !(s.turn - s.seen['h-work-1'] < 3)
+  const recently = (s) => s.turn - s.seen['m-sitter'] < 7 ? pastChoice(s, 'm-sitter') : -1
+  function desk(s) {
+    const before = recently(s)
+    if (before === 0) return '저녁을 부탁드렸던 세 달이 끝났다. {아이}이/가 “그럼 오늘은 누가 와?” 하고 물었다. '
+    if (before === 1) return '번갈아 일찍 들어오기로 한 세 달이 지났다. 달력에 {아이}이/가 다음 달 내 이름까지 써 놨다. '
+    if (before === 2) return '혼자 밥 먹는 {아이}한테 전화하고 자리에 돌아오니 메신저가 깜빡였다. '
+    return ''
+  }
+  function dinner(s) {
+    const before = recently(s)
+    const cost = '내가 맡던 일도 수당 15만 원도 새로 온 사람한테 갔다. '
+    if (before === 0) return cost + '여섯 시에 나와 현관에서 “오늘은 나야” 했더니 {아이}이/가 가방을 받아 줬다. “내일은?” “내일도.” 가방을 내려놓더니 모레까지 묻는다.'
+    if (before === 1) return cost + '여섯 시에 나와 {아이}이/가 써 놓은 달력을 봤다. 내 이름 옆에 일찍 온 날은 동그라미란다. 이번 주에 다섯 개를 받았다.'
+    if (before === 2) return cost + '여섯 시에 나왔다. 집에 다 왔는데 {아이}한테 전화가 왔다. “왜 오늘은 밥 먹었냐고 안 물어봐?” “문 좀 열어 봐.” 전화기에서 먼저 웃음소리가 났다.'
+    if (pastChoice(s, 'ho-w-rice') === 1) return cost + '여섯 시에 나와서 저녁에 식탁 맞은편에 앉았다. {아이}이/가 손을 뻗어 내 코를 눌렀다. “영상 통화 할 때는 이게 안 되잖아.”'
+    return cost + '여섯 시에 나와 {아이}과/와 저녁을 먹는다. 밥 먹다가 회사 얘기를 했더니 {아이}이/가 묻는다. “그럼 복사기 옆이 제일 좋은 자리 아니야?”'
+  }
+  function offer(s) {
+    const spring = s.flags.first?.spring
+    const schedule = (spring?.[0] === 'w-rice' && spring[1] === 1) || pastChoice(s, 'ho-back-w-rice') === 1
+      ? '냉장고 당번표에 내 이름이 없는 두 날이다. 그날은 {아이}이랑/랑 남은 반찬을 꺼내 먹기로 했는데.'
+      : pastChoice(s, 'h-work-1') === 2
+        ? '메신저에는 아직도 ‘여섯 시까지만 있음’이라고 적혀 있다.'
+        : pastChoice(s, 'h-work-1') === 1
+          ? '여섯 시에 집에 가려고 복사기 옆으로 옮겼는데 일주일에 두 번은 {아이} 얼굴도 못 보고 자게 생겼다.'
+          : '화요일하고 목요일은 내가 {아이} 저녁을 챙기던 날이다.'
+    return '월급은 22만 원 오르는데 화요일하고 목요일은 늦게 끝난다고 한다. ' + schedule + ' 금요일까지 대답해야 한다.'
+  }
+  const packed = (s) => pastChoice(s, 'f-leader') === 2 && !on(s, 'separate')
   const worry = (s) => {
     const rice = pastChoice(s, 'ho-w-rice')
     if (rice === 0) return '밥을 해 놓고 식탁에서 잠들었던 {아이} 생각이 났다. '
@@ -108,7 +141,7 @@ const supperPlans = (() => {
     if (Object.hasOwn(replies, record)) return replies[record][1]
     return '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 이불을 덮어 주는데 미안했다.'
   }
-  return { care, early, late, worry, hire, home, visit, book, then, leave, later }
+  return { care, early, late, offered, ready, desk, dinner, offer, packed, worry, hire, home, visit, book, then, leave, later }
 })()
 const storiesM = [
   {
@@ -117,7 +150,7 @@ const storiesM = [
     to: '중1-12',
     money: 300,
     // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
-    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
     keepAnswer: true,
     topic: '집',
     place: 'dinner',

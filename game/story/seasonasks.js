@@ -45,7 +45,7 @@ const forks = (() => {
     },
     {
       id: 'late5', at: [T(M5, 여름), T(M5, 가을), T(M5, 겨울), T(M6, 가을)],
-      if: (s) => !supperPlans.care(s) && !supperPlans.early(s) && !on(s, 'remote'),
+      if: (s) => !supperPlans.care(s) && !supperPlans.early(s) && !supperPlans.offered(s) && !on(s, 'remote'),
       ask: '회사에 야근 일정이 붙었다. 달력에 옮겨 적다 보니 {아이} 혼자 저녁을 먹어야 하는 날이 꽤 된다.',
       picks: [
         ['늦는 날에 학원 수업을 잡는다', '배우는 것도 늘고 마음이 놓여요', '집밥을 같이 먹는 날이 줄어요', 'study', 'work', '수학+2 현금+30 신뢰-3 꾸준+2', '+academy:0', '뒤늦게 다 같이 저녁을 먹는데 {아이}이/가 밥을 다섯 숟갈쯤 뜨고 벌떡 일어났다. “이제 학원 안 가도 되네.” 손은 벌써 가방을 찾고 있었다.', '신뢰-1', 'dinner', 'quiet'],
