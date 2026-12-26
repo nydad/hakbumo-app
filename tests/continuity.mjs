@@ -136,6 +136,44 @@ function scene(s, turn, id, i, week = 0) {
   console.log('통과 · 장바구니와 차용증, 야간 배달, 비상금을 고른 앞뒤 ' + n + '가지와 학원비, 답이 없는 저장')
 }
 
+// 적금에 말을 적은 날과 16개월 뒤 같은 통장. 묻고 난 뒤의 이름 칸, 되돌려 보낸 2만 원을 기억한다.
+{
+  let n = 0
+  for (const who of [0, 1]) for (const answer of [0, 1, 2]) for (const later of [0, 1]) {
+    const s = family(630 + n, 1 - who, who)
+    s.현금 = 180
+    const early = scene(s, 101, 'o-savings', answer)
+    assert.match(early.result.then, [/회도먹자/, /별말을 안 적는다/, /받지마/][answer])
+    assert.equal(s.현금, answer === 1 ? 180 : 178)
+    for (const old of [false, true]) {
+      const z = resume(s)
+      if (old) delete z.storyAnswers
+      else {
+        z.log = []
+        z.album = []
+      }
+      z.sat = { total: 250 }
+      const train = scene(z, 117, 'o-savings-trip', later)
+      const words = train.text + train.result.then
+      assert.equal(train.text.includes('회도먹자'), answer === 0)
+      assert.equal(train.text.includes('이름만 찍혀'), answer === 1)
+      assert.equal(train.text.includes('받지마'), answer === 2)
+      assert.doesNotMatch(words, /오늘은못넣음|이름 칸마다 말/)
+      if (later === 0) assert.match(train.result.then, [/탕은네개로/, /맨 끝은 통장 말고/, /10분 부자/][answer])
+      else assert.equal(train.result.then.includes('2만 원 다시 보낸'), answer === 2)
+      assert.equal(z.현금, s.현금 - [22, 31][later])
+      n++
+    }
+  }
+  const empty = family()
+  empty.seen['o-savings'] = 102
+  for (const i of [0, 1]) {
+    const v = scene(resume(empty), 118, 'o-savings-trip', i)
+    assert.doesNotMatch(v.text + v.result.then, /탕은네개로|언제출발해|받지마|10분 부자|2만 원 다시/)
+  }
+  console.log('통과 · 여행 적금에 쓴 글과 답, 16개월 뒤의 기차와 방 ' + n + '가지, 답이 사라진 옛 저장')
+}
+
 // 공책만 본 날에는 아직 누구 숙제를 누가 썼는지 짝꿍이나 선생님한테 듣지 못했다.
 for (const steps of [0, 1, 2, 4]) for (const i of [0, 1, 2]) {
   const s = family(112 + i, i % 2, steps % 2)
