@@ -2032,13 +2032,13 @@ function pickStory(item, v, i) {
     others = autoOn() || v.only ? [] : moments.others(s, item, i, v),
     r = choose(s, item, i)
   if (!r) return
-  if (!autoOn() && !v.only) moments.keep(s, item.id, { ...r, title: v.title })
+  if (!moments.delegated() && !v.only) moments.keep(s, item.id, { ...r, title: v.title })
   // 눈물이 난 이야기, 큰일이 끝난 날, 약속을 붙인 날에는 묻지 않는다.
   const heavy = v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || v.big || r.affair || r.rule
   if (others.length && !heavy && !r.slipped && !r.learned?.nature) r.others = others
   // 자동 플레이가 고른 것은 내가 고른 것으로 치지 않는다.
   // 승부수와 아이가 나서는 보기는 다음 집에 없을 수 있어서 적지 않는다.
-  if (typeof recall !== 'undefined' && !autoOn() && !v.only && !r.dare && !r.gift) recall.keep(s, item.id, i, !!v.picks.find((p) => p.i === i)?.again, r)
+  if (typeof recall !== 'undefined' && !moments.delegated() && !v.only && !r.dare && !r.gift) recall.keep(s, item.id, i, !!v.picks.find((p) => p.i === i)?.again, r)
   // 조금만 더 했으면 아이가 직접 나섰을 일
   if (typeof gifts !== 'undefined' && !autoOn() && !v.only) r.near = gifts.near(s, storyOf(item.id)) || ''
   if (r.dare) r.dare.from = { place: v.place, tag: v.tag, who: v.who, light: v.light }

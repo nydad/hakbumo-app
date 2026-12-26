@@ -2570,7 +2570,7 @@ function setSeason(s, choice = {}) {
     mine = swapsOf(s, plan, choice.mine)
   s.since = {
     ...before, turn: s.turn, ...(mine.length ? { mine } : {}),
-    ...(typeof autoOn === 'function' && autoOn() ? { auto: true } : {}),
+    ...(moments.delegated() ? { auto: true } : {}),
     ...(!only && Object.hasOwn(childDirs, s.wishDir) ? { asked: s.wishDir, chosen: s.dir, heard } : {}),
   }
   s.unheard = heard ? 0 : s.unheard + 1

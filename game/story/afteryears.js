@@ -217,7 +217,7 @@ const afterYears = (() => {
   }
   function echo(s, far) {
     const pick = s.flags?.first?.spring
-    if (s.short || !Array.isArray(pick)) return gateEcho(s, far)
+    if (s.short || !Array.isArray(pick) || s.flags.first.springAuto) return gateEcho(s, far)
     const [id, i] = pick
     if (!Object.hasOwn(spring, id) || ![0, 1].includes(i)) return null
     const key = 'ho-back-' + id,
@@ -242,14 +242,16 @@ const afterYears = (() => {
     ...(s.familyScenes || []).filter((r) => subject.get(r.id) === 'health').map((r) => r.t),
   )
   function branch(s, m, home, base) {
-    const h = s.history
-    if (s.short || s.jumped != null || h.length < 24) return base
+    if (s.short || s.jumped != null || s.history.length < 24) return base
+    // 이 집에 일어난 일은 그대로 둔다. 그중 부모가 직접 쌓아 온 습관은 졸업식에서 세는 달과 맞춘다.
+    const h = s.history.filter((r) => !r.auto)
     const kept = (ok, need, span = 3) => {
       const months = h.filter(ok).map((v) => v.turn)
       return months.length >= need && years(months) >= span
     }
     // 옛 저장에는 어떤 계절이었는지는 없어도 들어준 계절 수가 있다.
-    const heard = home.heard >= 0.65 && (kept((r) => r.asked && r.agreed, 12, 4) || s.pledges >= 17)
+    const heard = home.heard >= 0.65 && (kept((r) => r.asked && r.agreed && r.chosen === r.asked, 12, 4) ||
+      (h.length === s.history.length && s.pledges >= 17))
     if (base === 'twohomes') return heard && Math.min(m.self, m.partner) >= 57 ? 'groupchat' : base
     if (['table', 'debt', 'comeback', 'myside', 'sameroof', 'trophy', 'listener', 'couple'].includes(base)) return base
     if (base === 'distance') {
@@ -262,7 +264,7 @@ const afterYears = (() => {
     }
     const at = strain(s)
     if (base === 'breath') {
-      const since = h.filter((r) => !r.auto && r.turn > at)
+      const since = h.filter((r) => r.turn > at)
       if (since.length < 9) return base
       if (since.filter((r) => r.dir === 'study').length >= since.length * 0.75 && home.heard < 0.3) return 'wednesday'
       if (since.filter(lighter).length >= Math.max(6, since.length / 2) && monthsOf(s, '쉬게', '기다리기').filter((t) => t > at).length >= 3) return 'dayoff'
@@ -288,7 +290,7 @@ const afterYears = (() => {
     // 여러 취미를 오래 했다면 가장 많은 달에 이어 온 일을 고른다.
     // 친구와 노는 저녁은 수능 뒤에도 기본으로 들어가므로, 초등학교 때부터 꼬박 네 해 분량을 둔 집에서만 본다.
     const practice = Object.entries(interests)
-      .map(([tie, n]) => [tie, h.filter((r) => !r.auto && hasHobby(r, n)).map((r) => r.turn)])
+      .map(([tie, n]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
       .filter(([tie, months]) => tie === 'extraChair'
         ? months.length >= 48 && years(months) >= 5 && months.some((t) => t < 48)
         : months.length >= 36 && years(months) >= 4)

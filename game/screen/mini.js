@@ -1064,7 +1064,7 @@ function examView(item) {
           .map((b, i) =>
             btn(bagArt(b) + '<span>' + b[0] + '</span>', () => {
               day.bag = i
-              day.packed = !autoOn()
+              day.packed = !moments.delegated()
               sfx('pop')
               go('gate')
             })
@@ -1164,7 +1164,7 @@ function examView(item) {
       if (day.word) return
       day.word = w.id
       // 직접 누른 보기만 결말에 남긴다. 하루를 짧게 보내면 이 칸은 없다.
-      if (!autoOn()) day.said = w.id === 'wave' ? '말없이 손을 흔든다' : wordText(w)
+      if (!moments.delegated()) day.said = w.id === 'wave' ? '말없이 손을 흔든다' : wordText(w)
       miniRun = { clock: miniClock() }
       sfx(w.trust < 0 ? 'bad' : 'heart')
       const bubble = el('word')
@@ -1785,7 +1785,7 @@ function examView(item) {
     const total = Math.round(
       trust + (word?.trust || 0) + kept() + (day.cheer === worry ? 2 : 0) + (!day.found ? 0 : day.wrong ? 1 : 2)
     )
-    const manual = day.said && !autoOn()
+    const manual = day.said && !moments.delegated()
     // 지난 저장을 열 때 정해 주는 기본 가방과 직접 고른 가방을 구별한다.
     const reunion = manual && day.packed && typeof day.found === 'boolean'
       ? { bag: day.bag, met: !day.found ? 'tug' : day.wrong ? 'other' : 'first' }

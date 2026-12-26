@@ -9,6 +9,7 @@
 // 저장
 //   s.moments = [{ id, t(달), title, say, got, mark, fit(1 맞았다, -1 어긋났다), n(크기) }]   s.peeks = { y(학년), n(본 수) }   s.roads = [{ t, title, say, other, got }]
 const moments = (() => {
+  const delegated = () => typeof auto !== 'undefined' && auto.picking === true
   const most = 24,
     yearly = 3,
     // 한 학년에 셋, 일곱 학년이면 다 담긴다.
@@ -46,7 +47,7 @@ const moments = (() => {
   // 성향을 이미 알아냈어도 남기되, 맡긴 일과 구경만 한 장면을 내가 고른 것으로 적지 않는다.
   const era = (turn) => stage({ turn })
   function rememberChoice(s, e, p, view, say, slipped) {
-    if (view.only || p.dare || !say || (typeof autoOn === 'function' && autoOn())) return
+    if (view.only || p.dare || !say || delegated()) return
     // 직접 고른 '아이가 나서는' 보기에는 아이 몫의 뒷이야기가 있다. 부모가 그렇게 한 달로는 세지 않는다.
     if (p.gift && !afterYears.extraReplies[e.id]?.[p.gift.key]) return
     if (p.nightLine && !p.gift && !p.again && !slipped) keepNightReply(s, e, say)
@@ -193,5 +194,5 @@ const moments = (() => {
     if ('roads' in r) r.roads = roadRows(r.roads)
     return r
   }
-  return { keep, rememberChoice, pick, yearOf, others, left, saw, mend, mendEnd, plain, elsewhere, yearly }
+  return { keep, delegated, rememberChoice, pick, yearOf, others, left, saw, mend, mendEnd, plain, elsewhere, yearly }
 })()

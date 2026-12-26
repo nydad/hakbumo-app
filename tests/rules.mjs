@@ -2000,6 +2000,21 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
 })
+test('결말 누적: 대신 정한 계절만 오래 이어져도 내가 지켜 온 습관으로 쓰지 않는다', () => {
+  const habits = ['myturn', 'groupchat', 'coinbox', 'nightshift', 'unlisted']
+  for (const { s, tie } of familyLives()) {
+    if (!habits.includes(tie)) continue
+    assert.equal(tieOf(s, 3), tie)
+    for (const row of s.history) row.auto = true
+    const z = e.moments.mend(e.mendSave(copy(s)))
+    assert.notEqual(tieOf(z, 3), tie, tie)
+    assert.equal(e.afterYears.counted(z, tie), '', tie)
+    same(e.afterYears.scenes(z, tie), [], tie)
+    // 직접 정한 계절이 길면 중간에 한 계절쯤 맡겨도 사라지지 않는다.
+    for (const row of z.history) if (row.turn >= 27) delete row.auto
+    assert.equal(tieOf(z, 3), tie)
+  }
+})
 test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 달만 세고 계절을 맡긴 달과 한 달의 여러 칸은 뺀다', () => {
   const s = ready({})
   s.familyDays = [{ id: 'a-essay', mark: '함께', title: '책', say: '같이 읽는다', t: 25, months: Array.from({ length: 12 }, (_, i) => 25 + i) }]
@@ -6117,6 +6132,14 @@ test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤
     const r = e.epilogue(s, 0)
     same(r.ten.echo, e.afterYears.echo(s, trust < 40))
     same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
+    // 자동으로 넘긴 첫봄 대신 직접 골랐던 수능 날의 말을 돌려준다.
+    s.flags.first.springAuto = true
+    assert.equal(e.afterYears.echo(s, false), null)
+    s.flags.examDay = { turn: 116, word: 'wave', said: '말없이 손을 흔든다', end: 'bag' }
+    const done = e.epilogue(e.mendSave(copy(s)), 0)
+    assert.equal(done.ten.echo.t, 116)
+    assert.equal(done.ten.echo.say, s.flags.examDay.said)
+    same(e.moments.mendEnd(copy(done)).ten.echo, done.ten.echo)
   }
 })
 test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 지켰는지와 십 년 뒤 사이에 따라 달라진다', () => {
