@@ -197,6 +197,20 @@
     display: none;
   }
 }
+/* 뒤로와 수첩 사이가 좁은 기기에서 세 줄로 밀려 첫 줄이 가리는 일을 막는다. */
+@media (max-width: 365px) {
+  .sm-head {
+    gap: 5px;
+  }
+  .sm-head h1 {
+    font-size: 16px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .sm-pick b {
+    font-size: 14px;
+  }
+}
 /* 두 걸음 가운데 몇째인가 */
 .sm-step {
   display: inline-block;

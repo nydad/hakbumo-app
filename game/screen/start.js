@@ -2617,7 +2617,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       })
   }
   // ── 초5 첫날 ──────────────────────────────────────────
-  // 해가 지는 거실, 저녁 식탁, 밤 부엌, 아이 방 순서로 하루가 간다. art 의 셋째 값은 아들일 때의 칸이다.
+  // 부부가 졸업까지 몇 년인지 세고 나면 바로 그 집의 첫 사건으로 간다. 준비물을 찾는 일을 두 번 시키지 않는다.
   const couple = { art: ['daily', 1], cast: rows('years,me,left family,partner,right') }
   const tale = [
     {
@@ -2644,14 +2644,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       years: 1,
       both: { left: '8년밖에 안 남았네.', right: '8년이나 남았네.' },
       text: '고3까지 몇 년인지 손가락으로 세어 봤다.\n둘이 동시에 말했다.',
-    },
-    {
-      art: ['rooms', 0, 3],
-      night: 1,
-      cast: rows('uneasy,kid,mid'),
-      noise: 'knock',
-      turns: ['mid'],
-      text: '밤 열 시에 방문이 열렸다.\n“{나}, 나 내일 리코더 가져가야 돼.”',
     },
   ]
   // 경력직 학부모는 같은 하루를 조금 다르게 산다.
@@ -2682,14 +2674,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
                   turns: ['left', 'right', 'left'],
                   text: `“${talk[0]}”\n“${talk[1]}” “${talk[2]}”`,
                 }
-              : v.noise === 'knock'
-                ? {
-                    ...v,
-                    text:
-                      '밤 열 시에 방문이 열렸다. “{나}, 나 내일 리코더 가져가야 돼.”\n' +
-                      '저번에 하도 고생해서 이번에는 리코더를 미리 가방에 넣어 놨다.',
-                  }
-                : v,
+              : v,
         )
   }
   const eight = ['초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3']
@@ -2743,7 +2728,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   const openDay = firstSpring.openDay
   function prologue(brief) {
-    // 다시 하는 사람은 첫날 이야기를 벌써 봤다. 지난번 집과 달라진 것 한 장(vowcard.js)으로 바로 간다.
+    // 다시 하는 사람은 새 아이의 첫마디를 집 소개(vowcard.js)에서 바로 듣는다.
     if (roundOf(s) > 1 && !autoOn()) {
       fence()
       turn++

@@ -153,3 +153,35 @@ const oldHome = e.startFamily(opts, 77)
 assert.equal(e.firstSpring.prize(oldHome), null)
 assert(e.firstSpring.graduation(oldHome).includes('우산상'))
 console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3개씩과 상장·수첩·그 뒤의 말 대조 통과')
+
+// 같은 계절에 버튼을 다시 눌러도 그대로, 집이 바뀌거나 시간이 지나면 다른 말.
+// 좋아하는 것과 부모가 데리러 갈 수 있는 날은 따로 확인한다.
+{
+  const dayOne = new Set()
+  for (const [voice, seed] of children) {
+    const s = e.startFamily(opts, seed)
+    e.firstSpring.sign(s, '하고 싶은 거')
+    const initial = e.schoolCards(s, 'like', true)
+    dayOne.add(initial)
+    assert.equal(e.schoolCards({ ...s, flags: { fronted: true } }, 'like'), initial, voice)
+    for (const key of [...Object.keys(e.childDirs), ...Object.keys(e.meRoles)]) {
+      for (const wanted of key in e.childDirs ? [true, false] : [false]) {
+        const lines = new Set()
+        for (let n = 0; n < 8; n++) {
+          const z = { ...s, turn: e.START + 3 * n }
+          const line = e.schoolCards(z, key, wanted)
+          assert(line && line.length <= 16 && !/[{}]/.test(line), line)
+          assert.equal(e.schoolCards(structuredClone(z), key, wanted), line)
+          if (key === 'near') {
+            assert.doesNotMatch(line, /데리러|기다릴|수업 끝/)
+            assert.notEqual(line, e.schoolCards(z, key, false, true))
+          }
+          assert(!lines.has(line), [voice, key, line].join(' '))
+          lines.add(line)
+        }
+      }
+    }
+  }
+  assert.equal(dayOne.size, 8)
+  console.log('초등 8계절의 방향·부모 역할과 원하는 선택, 여덟 아이와 새 집 첫마디 대조 통과')
+}
