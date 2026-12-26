@@ -1059,3 +1059,53 @@ console.log('통과 · 아이가 털어놓은 비밀 다섯 가지와 지난 약
   }
 }
 console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를 다시 붙인 21가지, 학부모 모임과의 충돌')
+
+// 사진을 직접 내려 달라고 한 날, 이미 지운 날, 신문에서 빼 달라고만 한 날을 헷갈리지 않는다.
+{
+  let count = 0
+  for (const truth of ['self', 'made', 'both']) for (const first of [0, 1, 2]) for (const next of [0, 1, 2]) {
+    const s = family(812 + first, first % 2, next % 2)
+    s.truths = { meme: truth }
+    scene(s, 57, 'w-meme-open', first)
+    const changed = scene(s, 57, 'w-meme-new', next, 2)
+    if (next === 1) assert([0, 2].every((n) => s.affair.got.includes(n)))
+    if (next === 2 && truth === 'both') assert.match(changed.result.then, /사진부터 지웠다/)
+    for (const last of [-1, 0, 1, 2]) {
+      const home = resume(s)
+      if (last >= 0) {
+        const paper = scene(home, 58, 'w-meme-last', last)
+        assert.equal(paper.text.includes('선생님이 말씀하신 뒤로'), next === 1, paper.text)
+        if (next === 0) assert.match(paper.text, /그만 쓰자고/)
+        if (next === 1) assert.doesNotMatch(paper.text, /선생님은.*모르신|자기는 아니라고/)
+      }
+      for (const ending of ['good', 'bad']) {
+        const z = resume(home)
+        const id = 'w-meme-' + ending
+        const { text, picks } = scene(z, 58, id, null, 2)
+        scene(z, 58, id, picks.find((p) => !p.why).i, 2)
+        if (truth === 'self') {
+          if (next === 0) assert.match(text, /그날 알았다고|알았어/, text)
+          else if (last === 1) assert.match(text, /신문/, text)
+          if (next === 0 || last === 1) assert.doesNotMatch(text, /말을 못|싫어하는 줄도 모르고|한 번도 안 올라/)
+        } else if (truth === 'both') {
+          if (next === 1) assert.match(text, /선생님 앞에서/, text)
+          if (next === 2) assert.match(text, /다음 날/, text)
+          if (next !== 0) assert.doesNotMatch(text, /그걸 지우고|네가 먼저 내리라고/)
+        } else if (ending === 'good' && first === 1) assert.match(text, /전화해서 내린/)
+        count++
+      }
+      if (next === 1 || last === 1) {
+        delete home.storyAnswers
+        delete home.affair.says
+        if (truth === 'self' && last === 1 && next !== 0) assert.match(scene(resume(home), 58, 'w-meme-bad').text, /신문/)
+        // 반 신문에 보낸 말은 옛 저장에서 일기마저 없으면 알 수 없다. 못 했다고 단정하지 않는다.
+        home.log = home.album = []
+        const past = scene(resume(home), 58, 'w-meme-bad').text
+        if (truth === 'both' && next === 1) assert.match(past, /선생님 앞에서/)
+        if (truth === 'self' && last === 1 && next !== 0) assert.doesNotMatch(past, /말을 못|말하지 못|거절한 적이|싫어하는 줄도 모르고/, past)
+      }
+    }
+  }
+  assert.equal(count, 216)
+  console.log('통과 · 단톡방 사진을 만든 경위와 아이가 쓴 말, 반 신문, 예전 저장까지 ' + count + '가지')
+}
