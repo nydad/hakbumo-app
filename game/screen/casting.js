@@ -77,12 +77,32 @@
     return hit && dice('nook/' + o.turn + text.length) < hit[6] ? hit[0] : ''
   }
 
+  // 'paper'의 원래 그림은 빨간 펜으로 채점한 시험지다. 가정통신문과 영수증에는 맞지 않는다.
+  // 첫 장면과 답을 고른 뒤에 남는 물건이 다를 수 있어 그때 읽는 글만 본다.
+  function paperOf(text, has) {
+    if (/학생증/.test(text)) return 'moments13:4'
+    if (/급식(에 나온 | )가지/.test(text)) return 'moments13:5'
+    if (/체험학습.{0,16}버스|버스는 둘씩/.test(text)) return 'moments13:7'
+    if (/안경값|안경.{0,8}영수증|때린 지 두 주.{0,30}영수증/.test(text)) return 'moments13:3'
+    if (/붓만 여덟|물감과 붓|붓과 물감/.test(text)) return 'moments13:9'
+    if (/달력|방학 계획표|공부 계획표/.test(text)) return 'moments13:8'
+    if (/고등학교 다섯 군데|학교를 하나씩 알아|대학 안내|안내문 (세|네) 장|제주에 있는 대학/.test(text)) return 'moments13:2'
+    if (/심의 결과|학폭위|확인서|신청서|희망 대학|사과문|서류|원서 칸|여섯 칸|조사서|동의서|접수증|지원서|가정통신문|보고서|생활기록부|담임 선생님이 상담|상담을 앞두고/.test(text)) return 'moments13:1'
+    if (has('moments4') && /등록금|연수비|영수증|병원비|명세서|할부금|가계부|카드값|생활비|대비반값|회비를|용돈을 반으로/.test(text)) return 'moments4:3'
+    if (/채점|시험(지|에서|에는|에 |을| 결과)|모의고사|중간고사|기말고사|단원 평가|틀린 (것|문제)|깎였|서술형|문제집|학습지|쪽지 시험|해마다 쓴 공책|공책 (여덟|아홉) 권/.test(text)) return ''
+    return 'moments13:6'
+  }
+
   function placeOf(scene, o, has) {
     const { place, light = '', who, run } = scene,
       text = (scene.title || '') + ' ' + (scene.text || ''),
       main = !!scene.title && !run,
       day = light === 'day'
     if (typeof place !== 'string') return place
+    if (place === 'paper' && has('moments13')) {
+      const paper = paperOf(text, has)
+      if (paper) return paper
+    }
     if (has('moments12')) {
       if (place === 'door' && /리코더 시험은 모레/.test(text)) return 'moments12:4'
       if (place === 'desk' && /칠해 봤는데.{1,18}밀렸다/.test(text)) return 'moments12:5'

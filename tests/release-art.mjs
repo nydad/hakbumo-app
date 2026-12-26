@@ -6,7 +6,7 @@ import { createContext, runInContext } from 'node:vm'
 import { engine as e } from './engine.mjs'
 import { codeOf, root } from '../build/web.mjs'
 
-for (const name of ['moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11', 'moments12', 'teachers2']) {
+for (const name of ['moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11', 'moments12', 'moments13', 'teachers2']) {
   assert(existsSync(join(root, 'assets', name + '.webp')), name)
   assert(codeOf('artlist.js').includes(`'${name}'`), name)
 }
@@ -35,6 +35,22 @@ assert.equal(picture(e.storyOf('a-newyear').pick.find((p) => p.then.includes('�
 assert.equal(picture(e.storyOf('a-recorder'), () => false), 'door')
 const messages = JSON.stringify(e.buzzTalks)
 for (const n of [1, 2, 7, 8, 9]) assert(messages.includes('"moments12:' + n + '"'), '톡 사진 ' + n)
+// 'paper'를 쓰는 모든 장면이 채점한 시험지는 아니다.
+for (const [id, n] of Object.entries({
+  'w-skip-card': 1, 'w-susi-form': 1, 'w-accused-result': 1, 'l-library-apply': 2,
+  's-idphoto': 4, 's-eggplant': 5, 'w-three-bus': 7,
+})) {
+  const story = e.storyOf(id)
+  assert.equal(picture(story), 'moments13:' + n, id)
+  assert.equal(picture(story, () => false), 'paper', id + ' 그림을 받기 전')
+}
+for (const [line, n] of [['병원비와 안경값', 3], ['용돈 얘기를 종이에 써 놨다', 6], ['달력을 폈다', 8], ['준비물 목록에 붓만 여덟 가지다', 9]]) {
+  assert.equal(picture({ place: 'paper', text: line }), 'moments13:' + n)
+}
+assert.equal(picture(e.storyOf('b-blank')), 'paper')
+assert.equal(picture(e.storyOf('g-lang-fee')), 'moments4:3')
+assert.match(e.storyOf('s-idphoto').pick[0].say, /3만 원/)
+assert.match(e.storyOf('s-idphoto').pick[0].fx, /현금-3\b/)
 const testHome = (turn, girl, mom) => {
   const s = e.makeFamily({ girl, mom, name: '하린', diff: 1 }, 71)
   s.turn = turn
