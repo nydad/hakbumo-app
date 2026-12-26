@@ -504,6 +504,8 @@ const storiesU = (() => {
     }),
     tale('four', '고2-1', '고3-3', '몸', {
       must: true,
+      // 겨울에 한 글자도 안 읽히던 아이(stories-hx.js 의 empty)가 곧바로 잠부터 줄이겠다고 하지는 않는다.
+      if: (s) => s.cruxes?.empty == null,
       odds: 0.8,
       months: [1, 2, 3],
       place: 'room',
@@ -874,6 +876,7 @@ const storiesU = (() => {
     }),
     tale('campus', '고2-1', '고2-2', '꿈', {
       must: true,
+      if: (s) => s.cruxes?.empty?.end !== 'lost',
       odds: 0.85,
       place: 'univ',
       who: 'child',

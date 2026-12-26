@@ -64,6 +64,7 @@ const affairLow = (s) => affairHeavy(s) || (affairOf(s)?.who === 'child' && affa
 // 큰일이 이어지는 동안에는 말이 안 되는 이야기(clash)를 부르지 않는다.
 // 한창일 때는 신난 이야기도, 아이가 겪는 일이면 친구랑 노는 이야기도 지나갈 때까지 기다린다.
 const affairHushes = (s, e) => {
+  if (typeof crux !== 'undefined' && crux.clashes(s, e.id)) return true
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)

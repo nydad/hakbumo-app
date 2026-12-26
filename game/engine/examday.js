@@ -23,11 +23,13 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   }
   // 고등학교 시험은 하나하나가 내신이라 전날 밤마다 목표를 걸고, 점수가 나오면 넘었는지 본다.
   const inHigh = (turn) => turn >= 84 && turn < 120
-  const planned = (s, turn) => !!examName({ turn }) && (opens(turn) || inHigh(turn) || !!betAt(s, turn))
+  // 학교에 안 나가는 동안에 본 시험에는 멈추지 않는다(senior.js 의 crux). 점수는 흐르는 줄로 나온다.
+  const skips = (s, turn) => turn === s.turn && crux.away(s) && !betAt(s, turn)
+  const planned = (s, turn) => !!examName({ turn }) && !skips(s, turn) && (opens(turn) || inHigh(turn) || !!betAt(s, turn))
   const examPlanned = (s) => planned(s, s.turn)
   // 점수가 나온 날 멈출까. 멈춘 시험에는 표시를 남기고, 왜 그 점수가 나왔는지 들려줄 그날의 형편도 적어 둔다.
   function examStops(s, slip) {
-    if (!slip?.rows?.length || !examName(slip)) return false
+    if (!slip?.rows?.length || !examName(slip) || skips(s, slip.turn)) return false
     const log = s.marksLog || [],
       at = log.findIndex((r) => r.turn === slip.turn && r.name === slip.name),
       before = at < 0 ? log.at(-1) : log[at - 1],

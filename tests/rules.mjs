@@ -6263,4 +6263,41 @@ test('이어짐: 앞에서 고른 말과 겪은 장면이 큰일의 끝 글에 �
   differs('w-meme-good', 'meme', 'both', 58, { said: ['담임 선생님께 단톡방 화면을 보내 드린다'] })
   differs('w-floor-good', 'floor', 'ours', 74, { said: ['“저희도 자고 있었어요”라고 답장을 붙인다'] })
 })
+test('이어짐: 학교를 그만두겠다며 안 나가는 동안에는 시험 전날 밤도 무대도 학교 이야기도 오지 않고, 점수는 흐르는 줄로 나온다', () => {
+  for (const seed of [3, 11, 24]) {
+    const s = e.makeFamily({ name: '하린' }, seed)
+    s.turn = 103
+    s.board = e.planBoard(s, 'balance')
+    s.crux = { id: 'quit', step: 4, from: e.weekNo(s) - 4, at: e.weekNo(s), how: [1, 1, 1], score: 0, k: 1, told: null }
+    e.issueMonth(s)
+    assert(!s.queue.some((q) => q.kind === 'eve'))
+    assert(e.affairHushes(s, e.storyOf('d-baby')) && !e.affairHushes(s, e.storyOf('r-pal-night')))
+    s.queue = s.queue.filter((q) => q.kind === 'stageday')
+    assert.equal(s.queue.length, 1)
+    // 다음 장면이 이 달을 넘기지 않게 붙잡아 둔다.
+    const said = []
+    for (let i = 0; i < 4; i++) {
+      s.crux.at = e.weekNo(s)
+      said.push(...e.weekTick(s).lines.map((l) => l.text))
+      s.queue = s.queue.filter((q) => q.kind === 'stageday')
+    }
+    assert(said.some((t) => t.includes('시험만 보고 바로 집에 왔다')) && said.some((t) => t.includes('날인데 하린이는 학교에 안 갔다')), said.join('\n'))
+    assert(s.marksLog.at(-1).turn === 103 && !s.marksLog.at(-1).stop)
+  }
+})
+test('이어짐: 벌써 망했다며 그만두겠다는 말은 성적이 나쁘거나 떨어진 아이만 하고, 시험을 새로 봐도 그 말이 안 바뀐다', () => {
+  const sides = [1, 5].map((band) =>
+    Array.from({ length: 12 }, (_, seed) => {
+      const s = e.makeFamily({}, seed + 40)
+      Object.assign(s, { turn: 102, week: 0, queue: [], cruxPlan: [{ y: 8, id: 'quit', from: 102, to: 103 }] })
+      s.marksLog = [{ turn: 100, rows: Array.from({ length: 5 }, () => ({ score: 100 - band * 10, band })) }]
+      assert(e.crux.start(s))
+      const was = e.crux.side(s, 'quit')
+      s.marksLog.push({ turn: 103, rows: Array.from({ length: 5 }, () => ({ score: 70, band: 3 })) })
+      assert.equal(e.crux.side(s, 'quit'), was)
+      return was
+    }),
+  )
+  assert(sides[0].every((n) => n === 0) && sides[1].includes(1) && sides[1].includes(0))
+})
 finish()

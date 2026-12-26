@@ -127,7 +127,7 @@ const seniorYear = (() => {
 // ── 고등학교의 위기(crux) ── 글은 story/stories-hx.js 에 있다.
 // 고1과 고2에는 네 달을 끄는 긴 큰일(affairs.js 의 pickLong)이 한 해에 온다. 위기는 긴 큰일이 없는 다른 한 해에 온다. 고3에는 위의 셋이 안 오는 집에 온다.
 // 다섯 장면을 한두 주에 하나씩 겪고 여섯 번째에 끝난다. 한 집에 한 해 하나까지다.
-//   s.crux     { id, step 다음 장면, from 시작한 주, at 마지막으로 고른 주, how [장면마다 고른 자리], score 고른 것의 몫, k 걸린 과목, told }
+//   s.crux     { id, step 다음 장면, from 시작한 주, at 마지막으로 고른 주, how [장면마다 고른 자리], score 고른 것의 몫, k 걸린 과목, side 속마음, told }
 //   s.cruxes   { 이름: { end: good · scar · lost, turn 끝난 달, from 시작한 달, k } }     s.cruxPlan [{ y 몇 학년, id, from, to }]
 //   s.cruxWake 끝난 뒤 흐를 줄     s.cruxDrop 앞으로 받을 성적표에서 깎일 과목     s.cruxMute 아이가 먼저 말을 안 거는 세 달
 // 갈림길에서 아이가 앞에서 한 말에 맞게 고르고 그동안 고른 것도 괜찮았으면 good, 하나만 되면 scar, 둘 다 안 되면 lost 다.
@@ -143,7 +143,8 @@ const crux = (() => {
   // 위기마다 시작할 수 있는 달 [처음, 끝]
   const spans = {
     report: [[89, 92]],
-    quit: [[90, 92], [97, 99], [102, 104]],
+    // 끝까지 두 달 넘게 걸린다. 더 늦게 시작하면 학교에 안 가는 장면이 방학에 걸린다.
+    quit: [[90, 91], [97, 98], [102, 103]],
     paper: [[97, 99], [102, 104]],
     empty: [[105, 107]],
     pair: [[110, 111]],
@@ -207,6 +208,12 @@ const crux = (() => {
     const rows = (s.marksLog || []).filter((r) => r.turn >= 84).at(-1)?.rows
     return rows ? rows.reduce((a, r, k) => ((r.band ?? 0) > (rows[a].band ?? 0) || (r.band === rows[a].band && r.score < rows[a].score) ? k : a), 0) : Math.max(0, skills.slice(0, 5).reduce((a, n, k) => (s[n] < s[skills[a]] ? k : a), 0))
   }
+  // 고등학교 성적이 낮거나 지난 시험보다 뚝 떨어졌나. 아직 시험을 안 봤으면 그렇다고 친다.
+  const slump = (s) => {
+    const [was, now] = [null, ...(s.marksLog || []).filter((r) => r.turn >= 84)].slice(-2),
+      five = (r, key) => mean(r.rows.slice(0, 5).map((q) => q[key] ?? 3))
+    return !now || five(now, 'band') >= 2.8 || (!!was && five(now, 'score') <= five(was, 'score') - 4)
+  }
   function start(s) {
     if (year(s) < 7 || year(s) > 9 || s.sat || s.week > 2 || s.crux) return false
     const row = due(s)
@@ -214,7 +221,9 @@ const crux = (() => {
     const { id } = row,
       page = storyOf(`hx-${id}-1`)
     if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s))) return false
-    s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), told: null }
+    // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
+    const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
+    s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
     return open(s, page.id)
   }
   // 벌어지고 있는 위기의 한 주. 때가 되면 다음 장면을 줄에 세운다. 위기가 있으면 true
@@ -232,12 +241,18 @@ const crux = (() => {
       wait = weekNo(s) - c.at - gaps[c.step - 1],
       late = wait > 0 || (year(s) === 9 && c.id !== 'empty' && weekNo(s) > latest - (6 - c.step) * 1.5)
     if (awayNow(s) || examWeek(s) === s.week || (wait < 0 && !late)) return true
+    // 시험지를 펴 보고 좋아한 바로 그 주에 학교를 안 가겠다고 하면 앞뒤가 안 맞는다.
+    if (c.id === 'quit' && s.queue.some((q) => q.kind === 'marks' && q.week <= s.week + 1)) return true
     if (late || !weekTaken(s)) open(s, id, c.told)
     return true
   }
   const helpDirs = (id) => book()[id]?.dirs || ['easy']
   // 아이의 속마음은 둘 가운데 하나다. 0 이면 갈림길의 첫째 보기, 1 이면 둘째 보기가 맞는다.
-  const side = (s, id) => +(roll(s, 'crux/side/' + id, 0) < 0.5)
+  const side = (s, id) => (s.crux?.id === id ? s.crux.side : null) ?? +(roll(s, 'crux/side/' + id, 0) < 0.5)
+  // 교복을 안 입은 월요일부터 끝 장면까지 학교에 안 나가는 때
+  const away = (s) => s.crux?.id === 'quit' && s.crux.step > 3
+  // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
+  const clashes = (s, id) => !!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)
   const fits5 = (s, id, i) => i === side(s, id)
   // stories-hx.js 의 보기가 고를 때마다 부른다. step 은 1~5 이거나 끝의 이름이다.
   function chose(s, id, step, i, n, title, say) {
@@ -251,6 +266,8 @@ const crux = (() => {
     c.told = { title, say, turn: s.turn }
     // 위기가 커진 주에 벌써 잡혀 있던 신난 이야기는 지나갈 때까지 미룬다.
     hushQueue(s, `hx-${id}-${step}`)
+    // 학교에 안 가는 아이와 시험 전날 밤에 목표를 걸지 않는다. 시험은 보러 가고 점수는 흐르는 줄로 나온다. 약속이 걸린 시험만 그대로 둔다.
+    if (away(s) && s.bet?.turn !== s.turn) s.queue = s.queue.filter((q) => q.kind !== 'eve')
     if (step < 5) return
     const total = c.score + (s.신뢰 >= 68 ? 1 : s.신뢰 < 42 ? -1 : 0)
     c.end = fits5(s, id, i) ? (total >= 2 ? 'good' : 'scar') : total >= 1.5 ? 'scar' : 'lost'
@@ -375,5 +392,5 @@ const crux = (() => {
     }
     return ''
   }
-  return { start, week, hold, early, tick, line, heavy, senior, side, sub, fits: fits5, chose, trouble, note, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, line, heavy, away, slump, clashes, senior, side, sub, fits: fits5, chose, trouble, note, bars, bonus, desk, echo, past }
 })()
