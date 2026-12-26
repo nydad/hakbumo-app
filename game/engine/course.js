@@ -1561,6 +1561,8 @@ function otherLines(s, nights, must) {
   // 여느 줄이 두 번 잇달았으면 이번에는 우리 집 일부터 본다.
   const ours = () => put(affairLine(s)) || put(clueLine(s, true)) || put(afterLine(s)) || put(wakeLine(s))
   if (!must && (calm || (s.plainRow || 0) > 1) && ours()) return lines
+  // 원서 얘기를 피하는 일은 조짐이 뜬 지 한두 주 만에 터진다. 다른 줄이 앞서면 조짐을 못 본다.
+  if (!must && s.omen?.id === 'susi' && !s.omen.used?.length && put(affairLine(s))) return lines
   if (!must && !(young && s.week % 2) && typeof homeThings !== 'undefined' && put(homeThings.line(s))) return lines
   if (!must && typeof gifts !== 'undefined' && put(gifts.echo(s))) return lines
   if (!must && !calm && put(lifeLine(s))) return lines
