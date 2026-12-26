@@ -458,3 +458,38 @@ for (const first of [0, 1]) {
   assert.doesNotMatch(scene(old, 107, 'w-debt-half').text, /내가 다 내겠다고|반씩 냈다|누가 낼지/)
 }
 console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래, 배우자와 통장을 보는 약속과 일지가 남은 옛 집')
+
+// 빚으로 지출을 가른 뒤의 결말. 함께 쓰는 통장 하나나 사건 전의 산책만으로 화해를 꾸미지 않는다.
+{
+  const s = Object.assign(family(803), {
+    turn: 119, 신뢰: 82, 다른신뢰: 83, 부부: 86, 스트레스: 24, 현금: 2000, 자율: 65,
+    registered: 3, affairs: { debt: 'bad' }, style: { 맡기기: 9, 웃기: 8, 쉬게: 8, 함께: 9, 기다리기: 6 },
+    history: Array.from({ length: 96 }, (_, i) => ({ turn: i + 24, dir: 'balance', role: i < 72 ? 'us' : 'near', board: [], cash: 2000 })),
+  })
+  s.seen['w-debt-bad'] = 96
+  s.seen['w-debt-half'] = 99
+  const m = e.endingMetrics(s)
+  for (const i of [0, 1, 2]) {
+    s.storyAnswers = { 'w-debt-bad': { i: 1, turn: 96 }, 'w-debt-half': { i, turn: 99 } }
+    const z = resume(s)
+    assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
+    assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
+    for (const row of z.history.slice(-9)) row.role = 'us'
+    const together = e.homeLater.afterBills(z, m, 'couple')
+    assert.match(together, /산책/)
+    assert.match(together, [/28만 원/, /준비물값/, /안내문/][i])
+    assert.equal(e.homeLater.afterBills(z, m, 'twohomes'), '')
+    assert.equal(e.homeLater.afterBills(z, m, 'sameroof'), '')
+    z.부부 = 22
+    assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
+    assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
+  }
+  const wake = e.affairs.debt.wake.bad.at(-1)
+  for (const i of [0, 1, 2]) {
+    s.storyAnswers['w-debt-half'].i = i
+    const line = e.sceneLine(s, 'wake', wake).text
+    assert.equal(line.includes('두 번 받아도'), i === 1, line)
+    assert.equal(line.includes('휴지'), i !== 1, line)
+  }
+}
+console.log('통과 · 돈을 나눈 뒤 함께한 계절과 생활비 세 갈래, 다시 가까워진 집과 따로 지내는 집')

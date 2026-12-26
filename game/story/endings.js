@@ -298,14 +298,16 @@ const {
     if (hated && m.self < 66) return 'repair'
     // 싸운 적은 없는데 내가 옆에 없던 집. 아이는 옆에 있던 사람한테 먼저 말한다.
     if (gap >= 2 && home.near < 0.15 && together < 0.27 && warmth < 64) return pushy ? 'repair' : 'uneven'
+    const bills = homeLater.bills(s)
+    const close = !bills || (bills.walks && s.부부 >= 46)
     if (warmth < 61) {
       if (m.steady >= 58 && s.자율 >= 52 && home.share('묻기', '웃기') < 0.2 && !s.temper.candor) return 'quiet'
       if (pushy || warmth < 54) return 'repair'
-      return m.bond >= 72 ? 'couple' : 'separate'
+      return close && m.bond >= 72 ? 'couple' : 'separate'
     }
     // 회사에 먼저 뽑힌 아이는 대학에 떨어진 집이 아니다.
     if (!made && !on(s, 'hired')) return 'table'
-    if (m.bond >= 56 && home.share('맡기기', '쉬게', '웃기', '아끼기') >= 0.26) return 'couple'
+    if (close && m.bond >= 56 && home.share('맡기기', '쉬게', '웃기', '아끼기') >= 0.26) return 'couple'
     if (home.near > 0.34 && home.share('함께', '기다리기', '묻기') >= 0.4)
       // 똑같이 옆에 있어 줬어도 아이마다 다르게 자란다. 혼자 서는 아이는 일찍 나가고, 서운함을 안 담아 두는 아이는 금요일마다 온다.
       return !s.temper.social && s.자율 >= 74 ? 'separate' : !s.temper.sensitive && (s.temper.social || s.temper.candor) ? 'home' : 'listener'
@@ -3293,6 +3295,8 @@ const {
         '{짝}은/는 세 달 파견을 다녀온 뒤로 집에서도 말이 없다. 돌아온 날 잘 왔다고 한마디라도 할 걸 그랬다.',
     ].filter(Boolean)
     if (left.length) return homeLater.choose(s, 'ending/pair', left)
+    const bills = tie !== 'couple' && homeLater.afterBills(s, m, tie)
+    if (bills) return bills
     if (tie === 'couple')
       return homeLater.choose(s, 'ending/pair', [
         '산책하면서 하는 얘기의 절반은 아직 {아이} 얘기다.',
