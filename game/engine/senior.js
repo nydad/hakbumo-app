@@ -354,6 +354,8 @@ const crux = (() => {
     if (typeof step === 'string') {
       finish(s, id, step)
       if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i })
+      // 갈림길 뒤에 실제로 한 약속은 how[4]와 다르다. 토요일에 그때의 답을 돌려준다.
+      if (id === 'empty') s.cruxes.empty.reply = i
       return
     }
     c.how[step - 1] = i

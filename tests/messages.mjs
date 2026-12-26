@@ -153,6 +153,45 @@ function continuity() {
     s.since.turn = s.turn + 1
     assert(!fits(s, id))
   }
+  // 이번 계절의 쪽지나 통화다. 이미 이달 기록이 붙어도 다음번 말로 한 칸 더 넘어가지 않는다.
+  for (const [id, lines] of [
+    ['goodnight', [/잘 자라고 해 준댔잖아/, /기다리지 말고/, /문 두 번/]],
+    ['hallwaycall', [/급한 일/, /먼저 끊어도/, /설거지/]],
+  ]) {
+    const t = chat.talkOf(id)
+    for (const n of [0, 1, 2, 3, 4]) {
+      const s = ready(id)
+      s.turn += 12
+      s.since.turn = s.turn
+      const step = (turn) => ({ turn, parentDay: days[id] })
+      s.history = Array.from({ length: n }, (_, j) => step(s.turn - (n - j) * 3))
+      s.history.push({ turn: s.turn - 1, parentDay: 'snack' })
+      const check = (z) => {
+        e.buzzTalks.splice(0, e.buzzTalks.length, t)
+        const row = chat.week(z)
+        assert.equal(row?.id, id)
+        assert.match(row.said[0][1], lines[[0, 1, 2, 1, 2][n]])
+        e.buzzTalks.splice(0, 1, ...bank)
+      }
+      check(reload(s))
+      s.history.push(step(s.turn))
+      if (id === 'hallwaycall') s.turn++
+      check(reload(s))
+    }
+  }
+  for (const mode of [0, 1, 2, 3]) {
+    const s = ready('snore')
+    s.repeatMode = mode
+    assert.equal(fits(s, 'snore'), mode < 2)
+    if (mode < 2) {
+      e.buzzTalks.splice(0, e.buzzTalks.length, chat.talkOf('snore'))
+      assert.match(chat.week(s).said[0][1], mode ? /독서실/ : /도서관/)
+      e.buzzTalks.splice(0, 1, ...bank)
+    } else if (mode === 3) {
+      s.buzzAt = 0
+      assert.equal(chat.week(s), null, '재수 기숙 학원에선 수능 전 톡이 없다')
+    }
+  }
   for (const id of ['homework', 'eraserbits', 'october']) {
     const s = ready(id)
     assert(fits(s, id))

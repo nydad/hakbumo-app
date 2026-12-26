@@ -391,7 +391,13 @@ const parentDays = (() => {
   const get = (s, role, key) => key && options(s, role).find((d) => d.key === key)
   const times = (s, d) => s.history.filter((h) => h.parentDay === d.key).length
   // 내가 하는 첫마디. 처음에는 say 를, 두 번째부터는 more 를 차례로 쓴다.
-  const sayOf = (s, d) => ((n) => (n ? d.more[(n - 1) % d.more.length] : d.say))(times(s, d))
+  const sayIndex = (d, n) => n ? 1 + (n - 1) % d.more.length : 0
+  const sayOf = (s, d) => [d.say, ...d.more][sayIndex(d, times(s, d))]
+  // 톡이 다음 달에 와도 이번 계절을 고르기 전에 몇 번 했는지로 센다.
+  function opening(s) {
+    const d = book[s.since?.parentDay]
+    return d ? sayIndex(d, s.history.filter((h) => h.turn < s.since.turn && h.parentDay === d.key).length) : 0
+  }
   // 아직 안 쓴 줄 가운데 이번에 쓸 번호. 차례는 집마다 다르고, 앞 회차에서 본 줄은 뒤로 보낸다. 다 썼으면 -1 이다.
   function nextOf(s, d, rows, mark, used) {
     const again = times(s, d) > 0,
@@ -435,5 +441,5 @@ const parentDays = (() => {
     }
     return [...past.values()].sort((a, b) => b.count - a.count)[0]
   }
-  return { book, options, away, get, take, answer, memory }
+  return { book, options, away, get, take, answer, memory, opening }
 })()

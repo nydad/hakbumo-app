@@ -29,6 +29,11 @@ const storiesE = (() => {
       last = s.lastMock?.at(-1)
     return !!now && !!last && now.mean - last.mean < 3.5 && now.scores[0].grade + now.scores[1].grade > 2
   }
+  // 재수 6월 모평 수학은 한 문항에 최소 2점이다. 성적이 없는 저장에서는 연습 문제로 돌린다.
+  const missedMath = (s) => {
+    const score = s.mock?.find((test) => test.turn === 123)?.scores?.[1]?.raw
+    return Number.isFinite(score) && score <= 98
+  }
   // 재수하면서 만난 나이 많은 사람(e-oldmate). 아이와 같은 여자이거나 같은 남자다.
   const elder = (s, pair) => (s.family.girl ? '언니' : '형') + (pair ? particle(s.family.girl ? '언니' : '형', pair) : ''),
     // 기숙 학원에 있는 아이의 얘기는 전화로 듣는다.
@@ -3868,6 +3873,7 @@ const storiesE = (() => {
           face: 'home',
           miss: {
             fx: '집중+3 신뢰-5 스트레스+4',
+            flag: 'mateTalk',
             then: (s) => `“공부하러 가서 말도 못 해?” {아이}은/는 종일 입을 여는 게 그 ${elder(s)}한테 한 문제 가르쳐 줄 때뿐이라고 했다. 그건 몰랐다. ` + (boards(s) ? '전화는 거기서 끊겼다.' : '{아이}은/는 물만 마시고 방에 들어갔다.'),
             face: 'sulky',
           },
@@ -3899,10 +3905,13 @@ const storiesE = (() => {
       alarm: 'talk',
       title: '가르쳐 준 {아이}만 틀린 문제',
       text: (s) =>
-        `6월 모의고사에 {아이}이/가 그 서른한 살 ${elder(s)}한테 가르쳐 준 것과 똑같은 이차함수 문제가 나왔다. 그 ${elder(s, '은/는')} 맞고 {아이}은/는 틀렸다. ` +
-        (on(s, 'mateBook') ? '딸 보라고 그림책을 보내 준 그 사람이다. ' : on(s, 'mateOne') ? '하루에 하나씩 봐 주던 문제다. ' : '') +
+        (missedMath(s) ? '6월 모의고사에 ' : '둘이 시간을 재고 푼 연습 문제에 ') +
+        `{아이}이/가 그 서른한 살 ${elder(s)}한테 가르쳐 준 것과 똑같은 이차함수 문제가 나왔다. 그 ${elder(s, '은/는')} 맞고 {아이}은/는 틀렸다. ` +
+        (on(s, 'mateBook') ? '딸 보라고 그림책을 보내 준 그 사람이다. '
+          : on(s, 'mateOne') ? '하루에 하나씩 봐 주던 문제다. '
+          : on(s, 'mateTalk') ? '하루에 한 문제만 봐 주랬더니 말도 못 하냐고 {아이}이/가 따지던 날이 생각났다. ' : '') +
         '“내가 가르쳐 줬는데 내가 틀렸어.” ' +
-        (boards(s) ? '전화기 너머에서 한숨 소리가 났다.' : '{아이}이/가 시험지를 식탁에 엎어 놨다.'),
+        (boards(s) ? '전화기 너머에서 한숨 소리가 났다.' : missedMath(s) ? '{아이}이/가 시험지를 식탁에 엎어 놨다.' : '{아이}이/가 문제집을 식탁에 엎어 놨다.'),
       pick: [
         {
           say: '“네가 잘 가르쳤네” 하고 웃는다',

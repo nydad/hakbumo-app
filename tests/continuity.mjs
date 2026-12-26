@@ -2395,3 +2395,70 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 초5와 초6에서 담임의 부탁 네 가지가 학년 말에 세 번 돌아오는 문구 128조합')
 }
+// 겨울 고비의 마지막 답을 불러온다. 한 시간마다 쉬던 아이와 토요일을 통째로 쉬던 아이의 약속은 다르다.
+{
+  const replies = { good: [/세 그릇/, /네 장/], scar: [/알람/, /하루 종일/], lost: [/한 달/, /병실/] }
+  let count = 0
+  for (const end of Object.keys(replies)) for (const i of [0, 1]) {
+    const winter = family(301 + i, i, 1 - i)
+    winter.crux = { id: 'empty', from: 423, at: 428, how: [0, 1, 2, 1, 2], score: 0, step: 6, end, k: 1, side: i }
+    scene(winter, 107, 'hx-empty-' + end, i, 3)
+    const old = resume(winter)
+    assert.equal(old.cruxes.empty.reply, i)
+    delete old.cruxes.empty.reply
+    assert.doesNotMatch(scene(old, 110, 'u-sat').text, /세 그릇|네 장|알람|하루 종일|한 달|병실/)
+    for (const may of [0, 1, 2]) for (const june of [0, 1, 2]) {
+      let s = resume(winter)
+      const start = scene(s, 110, 'u-sat', may, 2)
+      assert.match(start.text, replies[end][i])
+      assert.match(start.text, /저녁 여섯 시/)
+      s = resume(s)
+      if (may !== 2) s.mock = [{ turn: 111, scores: [{ grade: 1 }, { grade: may ? 1 : 5 }] }]
+      const next = scene(s, 111, 'u-sat-june', june, 3)
+      if (may === 1) {
+        assert.match(next.text, /둘 다 1등급/)
+        assert.doesNotMatch(next.text, /어디에 원서/)
+        if (june === 0) assert.match(next.result.then, /열두 문제/)
+      }
+      if (may === 2) assert.doesNotMatch(next.text + next.result.then, /성적표|이 점수/)
+      assert.doesNotMatch(next.result.then, /먼저 어긴/)
+      const late = scene(resume(s), 113, 'u-sat-aug', 0, 2)
+      assert.match(late.text, june === 0 ? /열 시에 깨운/ : may === 1 ? /열두 문제/ : /거의 다 쉬었다/)
+      if (june === 0) assert.doesNotMatch(late.result.say, /그대로/)
+      count++
+    }
+  }
+  console.log('통과 · 겨울을 넘긴 여섯 가지 방법과 봄부터 여름까지 토요일 약속 ' + count + '조합')
+}
+// 같은 재수 친구와도 공부하는 곳과 주고받은 물건은 다르다. 수학 만점이면 시험과 연습 문제를 구분한다.
+{
+  let count = 0
+  const reactions = new Set()
+  for (const mode of [0, 1, 2, 3]) for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) for (const raw of [null, 97, 99, 100]) {
+    let s = family(710 + i + j, (i + j) % 2, mode % 2)
+    s.repeatMode = mode
+    const april = scene(s, 121, 'e-oldmate', i)
+    assert.match(april.text, [/도서관/, /독서실/, /반에/, /같은 방/][mode])
+    s = resume(s)
+    s.mock = [{ turn: 111, scores: [{}, { raw: 70 }] }]
+    if (raw != null) s.mock.push({ turn: 123, scores: [{}, { raw }] })
+    const june = scene(s, 123, 'e-oldmate-june', j, 3)
+    assert.match(june.text, raw === 97 ? /6월 모의고사/ : /연습 문제/)
+    assert.equal(june.text.includes('그림책'), i === 0)
+    const upset = april.result.then.includes('말도 못 해?')
+    if (i === 1) reactions.add(upset)
+    assert.equal(june.text.includes('하루에 하나'), i === 1 && !upset)
+    assert.equal(june.text.includes('말도 못 하냐고'), upset)
+    assert.equal(june.text.includes('전화기'), mode === 3)
+    const aug = scene(s, 125, 'e-oldmate-aug', j)
+    assert.equal(aug.text.includes('인사만'), j === 2)
+    const sept = scene(s, 126, 'e-oldmate-sept', i)
+    assert.equal(sept.text.includes('편지가 왔는데'), mode === 3)
+    const nov = scene(resume(s), 128, 'e-oldmate-nov', (i + j) % 3)
+    assert.equal(nov.text.includes('돌려준 그림책'), i === 0)
+    assert.match(nov.text, [/도서관 앞/, /독서실 앞/, /학원 앞/, /학원으로/][mode])
+    count++
+  }
+  assert.equal(reactions.size, 2, '하루 한 문제 제안을 받아들인 집과 화낸 집')
+  console.log('통과 · 네 곳에서 만난 재수 친구, 수학 성적과 공부를 봐 준 약속, 돌려받은 그림책 ' + count + '조합')
+}

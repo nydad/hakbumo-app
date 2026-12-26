@@ -791,7 +791,7 @@ const soonLines = (() => {
     { id: 'y9-9b', if: at(9, 9, has('exam')), t: '수능 날 도시락에 뭘 넣을 거냐고 {아이}이/가 벌써 묻는다. 국은 싫고 귤은 두 개란다.', scene: 'kitchen|child|home' },
     { id: 'y9-12', if: at(9, 12, (s) => has('decisions')(s) && !!s.picks?.length), t: '수시 합격자 발표는 금요일 다섯 시다. {짝}이/가 그날 반차를 냈다. {아이}한테는 병원에 갈 일이 있다고 둘러댔다.', scene: 'living|partner|uneasy' },
     { id: 'y9-12b', if: at(9, 12), t: '{아이}이/가 졸업식까지 교복을 몇 번 더 입는지 세어 봤다. 열 번도 안 된다.', scene: 'door|child|quiet' },
-    { id: 'y10-3s', if: at(10, 3, (s) => s.repeatMode < 2), t: '{아이}이/가 독서실 자리를 벌써 정해 놨다. 화장실에서 제일 멀고 벽을 보는 자리란다.', scene: 'studyCafe|child|focus' },
+    { id: 'y10-3s', if: at(10, 3, (s) => s.repeatMode < 2), t: (s) => '{아이}이/가 ' + (s.repeatMode === 0 ? '도서관' : '독서실') + ' 자리를 벌써 정해 놨다. 화장실에서 제일 멀고 벽을 보는 자리란다.', scene: 'studyCafe|child|focus' },
     { id: 'y10-3', if: at(10, 3, (s) => s.repeatMode >= 2), t: '{아이}이/가 재수학원 첫날 앉을 자리를 미리 보고 왔다. 화장실에서 제일 먼 자리로 정했다.', scene: 'academyDesk|child|focus' },
     { id: 'y10-6', if: at(10, 6, has('mock')), t: '{아이}이/가 작년 6월 모의고사 성적표를 아직 갖고 있냐고 물었다. 있다고 하니 이번 것 나오면 같이 보잔다.', scene: 'desk|child|focus' },
     { id: 'y10-9', if: at(10, 9, has('apply')), t: '올해는 어디에 원서를 쓸까. {아이}이/가 작년에 쓴 종이를 뒤집어 그 뒷장에 새로 적는다.', scene: 'desk|child|focus' },

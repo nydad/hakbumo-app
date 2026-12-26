@@ -4595,11 +4595,11 @@ function shortlistView(item = s.queue[0]) {
   const seen = list.slice(0, n).map(invited),
     now = seen.at(-1),
     yes = seen.filter(Boolean).length
-  // 재수하는 해에는 학교가 아니라 학원이나 독서실에서 전화한다. 기숙 학원은 휴대폰을 맡겨서 사무실 전화를 쓴다.
+  // 재수하는 해에는 도서관, 독서실, 학원에서 전화한다. 기숙 학원은 휴대폰을 맡겨서 사무실 전화를 쓴다.
   const again = year(s) >= 10,
     dorm = again && s.repeatMode === 3,
     away = {
-      어디: s.repeatMode === 2 ? '학원' : '독서실',
+      어디: ['도서관', '독서실', '학원', '기숙 학원'][s.repeatMode] || '학원',
       해: again ? '3' : '2',
     }
   // 명단은 하루 동안 학교마다 다른 때에 뜬다. 순간마다 자리도 듣는 사람도 달라서 같은 말이 두 번 나올 일이 없다.
