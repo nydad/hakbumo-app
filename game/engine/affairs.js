@@ -1460,6 +1460,17 @@ const calmLines = {
   fee: ['회사 얘기를 안 하던 {짝}이/가 오늘은 부장 흉을 봤다. 회사에서 사람을 줄인다는 말은 없던 일이 됐다고 한다.'],
   debt: ['돈 얘기만 나오면 말을 돌리던 {짝}이/가 오늘은 카드 명세서를 먼저 펴 놓고 같이 보자고 했다. 별일은 없었던 모양이다.'],
 }
+// 일이 잠잠해진 뒤 새로 시작해도, 예고나 지난주에 읽은 조짐은 되풀이하지 않는다.
+// 다 읽은 뒤 같은 걱정이 돌아온 집도 한 번은 물어볼 수 있게 가장 오래된 줄 하나만 허용한다.
+function nextOmenSign(s, id, gone, preview = false) {
+  const shown = typeof tease === 'undefined' ? [] : tease.used(s, id),
+    last = s.signWeeks?.[id] || [],
+    canAsk = !preview && !gone.length && affairs[id].ask
+  return (affairs[id].signs || [])
+    .map((r, i) => ({ r, i, at: roll(s, 'sign/' + id + i, 0) }))
+    .filter(({ r, i }) => !gone.includes(i) && !shown.includes(i) && (last[i] == null || canAsk) && (!r.if || r.if(s)) && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|세 식구/.test(r.t)))
+    .sort((a, b) => (last[a.i] ?? -1) - (last[b.i] ?? -1) || !!b.r.first - !!a.r.first || a.at - b.at)[0]
+}
 function signLine(s) {
   // 조짐만 보이고 아무 일도 안 일어난 집. 걱정하던 것이 어떻게 됐는지는 알려 준다.
   if (s.calm) {
@@ -1473,14 +1484,10 @@ function signLine(s) {
   if (!rows || awayNow(s)) return null
   const now = weekNo(s)
   if (now - (o.line ?? -9) < 2) return null
-  // 계절 끝에 이어질 장면으로 벌써 본 줄은 다시 안 나온다.
-  const shown = typeof tease === 'undefined' ? [] : tease.used(s, o.id)
-  const [best] = rows
-    .map((r, i) => ({ r, i, at: roll(s, 'sign/' + o.id + i, 0) }))
-    .filter(({ r, i }) => !o.used.includes(i) && !shown.includes(i) && (!r.if || r.if(s)) && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t)))
-    .sort((a, b) => !!b.r.first - !!a.r.first || a.at - b.at)
+  const best = nextOmenSign(s, o.id, o.used)
   if (!best) return null
   o.used.push(best.i)
+  ;((s.signWeeks ||= {})[o.id] ||= [])[best.i] = now
   o.line = now
   const line = sceneLine(s, 'sign', best.r, { sign: true })
   // 일이 터진 날 고르는 화면에 도로 떠오른다.

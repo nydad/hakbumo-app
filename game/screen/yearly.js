@@ -600,10 +600,7 @@ const {
     ['이건 할 수 있어.', '이거면 할게.', '이건 혼자 연습해도 되니까.'],
   ]
   // 신청서는 9월 첫째 주에 오고 무대는 10월에 선다. 그 사이 저녁에 무엇을 시켰는지가 그대로 연습이 된다.
-  const signedAct = (day) => {
-    const kept = s.flags.stagePick
-    return kept && Math.floor(kept.turn / 12) === year(s) && day.acts.find((a) => a.key === kept.key)
-  }
+  const signedAct = (day) => yearDays.signedAct(s, day)
   function stageFormView(item = {}) {
     const day = stageDayOf(s)
     if (!day) return done()
@@ -624,7 +621,7 @@ const {
     return quick(day) ? playDay(item, day) : homeView(item, day)
   }
   // 결과 한 장으로 끝나는 해
-  const quick = (day) => day.year < 8 && !yearDays.talkOn(day.year)
+  const quick = yearDays.quick
   // 집에서 하는 연습까지 보고 난 다음. 하다 만 것은 그 자리부터 이어진다.
   function playDay(item, day) {
     if (item.show.shot) return bowView(item, day)

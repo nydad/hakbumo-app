@@ -63,10 +63,7 @@
   const sceneOf = (r) => [r.place || 'living', r.who || 'child', r.face || '', r.light || ''].join('|')
   // 3과 4. 조짐. 흐르는 화면이 고르는 차례(affairs.js 의 signLine)와 같은 차례로 고른다.
   function sign(s, id, gone) {
-    const [best] = (affairs[id].signs || [])
-      .map((r, i) => ({ r, i, at: roll(s, 'sign/' + id + i, 0) }))
-      .filter(({ r, i }) => !gone.includes(i) && !used(s, id).includes(i) && (!r.if || r.if(s)) && !apart(s, r.t))
-      .sort((a, b) => !!b.r.first - !!a.r.first || a.at - b.at)
+    const best = nextOmenSign(s, id, gone, true)
     // 다른 아이 이름은 큰일마다 다르다. 그 일이 벌어진 것으로 보고 이름을 부른다.
     return best ? besides(id, () => ({ key: `sign/${id}/${best.i}`, id, n: best.i, text: tell(s, best.r.t), scene: sceneOf(best.r) })) : null
   }
