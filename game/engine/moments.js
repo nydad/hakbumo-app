@@ -166,6 +166,11 @@ const moments = (() => {
   }
   // 졸업 기록
   function mendEnd(r) {
+    if (r.ten?.echo) {
+      const { t, title, say, text } = r.ten.echo
+      r.ten.echo = turnOk(t) && !r.short && [title, say, text].every((v) => plain(v))
+        ? { t, title: plain(title), say: plain(say), text: plain(text) } : null
+    }
     if ('because' in r)
       r.because = rowsOf(r.because, 3)
         .filter((m) => turnOk(m.t))

@@ -3421,7 +3421,10 @@ const {
       since: later.since,
       homePlace: later.place || endings[tie][3],
       // 졸업하고 10년. 내가 무엇을 하고 사는지, 아이와 어떤지, 초5 때 넷이 어디 있는지(paths.js)
-      ten: typeof paths !== 'undefined' ? { ...paths.tenYears(s, metrics, tie, hearsay), ...(s.short && { pals: [] }), me: later.me, kid: later.kid, last: later.last } : null,
+      ten: typeof paths !== 'undefined' ? {
+        ...paths.tenYears(s, metrics, tie, hearsay), ...(s.short && { pals: [] }),
+        me: later.me, kid: later.kid, last: later.last, echo: afterYears.echo(s, hearsay),
+      } : null,
       day,
       dayWords,
       daySpot,
@@ -4316,8 +4319,16 @@ const {
   const homeTurn = (tie) => endings[tie]?.[6] || 109
   const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
   // 졸업하고 10년 뒤의 글. 옛 기록에는 없다.
-  const tenYears = (ten) =>
-    ten ? `<h3 class="finTen">졸업하고 10년</h3><p>${ten.me}</p><p>${[ten.kid, innerWidth > 810 && ten.body].filter(Boolean).join(' ')}</p>${ten.last ? `<p>${ten.last}</p>` : ''}` : ''
+  function tenYears(ten) {
+    if (!ten) return ''
+    const echo = ten.echo
+    return (
+      `<h3 class="finTen">졸업하고 10년</h3><p>${ten.me}</p>` +
+      `<p>${[ten.kid, innerWidth > 810 && ten.body].filter(Boolean).join(' ')}</p>` +
+      (ten.last ? `<p>${ten.last}</p>` : '') +
+      (echo?.text ? `<h3 class="finThen"><small>${stamp({ turn: echo.t })} · ${moments.plain(echo.title)}</small>${moments.plain(echo.say)}</h3><p>${moments.plain(echo.text)}</p>` : '')
+    )
+  }
   // 넷의 소식은 엔딩 크레딧에서 올라가고 앨범에도 남는다. 결말에 넘길 화면을 더 만들지 않는다.
   const tenPals = (ten) =>
     ten?.pals?.length

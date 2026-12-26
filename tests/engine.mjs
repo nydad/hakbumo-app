@@ -8,7 +8,7 @@ import { stop } from './kit.mjs'
 
 // 읽는 것만으로는 화면(DOM)을 건드리지 않는 파일. 순서는 index.html 에서 가져온다.
 const plain = new Set(
-  `base words locations highs school aspiration careers endings homelater memories
+  `base words locations highs school aspiration careers endings homelater afteryears memories
   stories-a stories-b stories-c stories-d stories-e stories-f stories-z stories-g stories-p stories-q stories-m stories-n stories-y stories-r stories-s stories-l feed feed-home feed-n feed-y feed-r feed-l feed-kid feed-kid2 crises
   spells promises slides affairs forms senior affairs-a affairs-b affairs-c affairs-d affairs-e affairs-f affairs-g affairs-h affairs-i affairs-j affairs-k affairs-l affairs-m affairs-n affairs-o affairs-p affairs-q affairs-r affairs-s affairs-t affairs-u hear house nature leans clues-a clues-b clues-c clues-d clues-e clues-f after-a after-b after-c after-d yeardays backthen heir recall moments vows things buzz paths hearts bold gifts asks klass tease giftlines giftpicks asklines doorlines soonlines stories-u stories-v stories-w stories-q2 stories-z2 stories-hx stories-ho stories-i dares playdays plays play-home play-love play-match play-trip again diary thinglist buzzlines outlook course calendar examday once onlys seasonasks handed fund mind awards deadline lastyear`.split(/\s+/),
 )

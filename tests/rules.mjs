@@ -5719,6 +5719,46 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
     same(e.epilogue(copy(s), -1), two)
   }
 })
+test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤까지 가고 사이에 따라 다른 장면이 된다', () => {
+  const keys = Object.keys(e.afterYears.spring)
+  assert.equal(keys.length, 7)
+  for (const [name, mom, girl] of [['나윤', 0, 1], ['지우', 1, 0], ['Jay', 1, 1]]) {
+    const texts = new Set()
+    for (const key of keys) {
+      for (const i of [0, 1]) {
+        const s = e.startFamily({ name, mom, girl }, 22)
+        s.turn = key === 'support' ? 54 : 35
+        const item = { kind: 'story', id: 'ho-back-' + key, week: 0 }
+        s.queue = [item]
+        s.flags.springPick = 1
+        const v = e.openStory(s, item)
+        assert(e.choose(s, item, i))
+        const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+        z.turn = 119
+        for (const far of [false, true]) {
+          const shot = e.afterYears.echo(z, far)
+          assert.equal(shot.title, v.title)
+          assert.equal(shot.say, v.picks.find((p) => p.i === i).say)
+          assert.equal(shot.t, s.turn)
+          assert(!flaws(shot.text).length && !/[{}]|undefined/.test(shot.text), shot.text)
+          texts.add(shot.text)
+        }
+        assert.equal(e.afterYears.echo({ ...z, short: true }, false), null)
+        assert.equal(e.afterYears.echo({ ...z, seen: {} }, false), null)
+        assert.equal(e.afterYears.echo({ ...z, flags: { first: { spring: ['constructor', i] } } }, true), null)
+      }
+    }
+    assert.equal(texts.size, keys.length * 4)
+  }
+  for (const trust of [15, 85]) {
+    const s = ready({ trust, other: trust })
+    s.seen['ho-back-p-wash'] = 34
+    s.flags.first = { spring: ['p-wash', 0] }
+    const r = e.epilogue(s, 0)
+    same(r.ten.echo, e.afterYears.echo(s, trust < 40))
+    same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
+  }
+})
 test('우리 집의 첫 봄: 세 선택의 뒷이야기가 다르고, 두 번째 선택은 고등학생이 돼서도 딱 한 번 기억한다', () => {
   const starts = e.storiesHo.filter((x) => /^ho-[rwp]-/.test(x.id))
   assert.equal(starts.length, 6)
