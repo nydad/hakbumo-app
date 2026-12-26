@@ -304,9 +304,15 @@ const schoolNickname = (() => {
   }
   function key(s) {
     if (s.flags.schoolWord) return s.flags.schoolWord
-    if (s.role === 'info') return 'who'
-    if (s.role === 'work') return 'wait'
-    return { coach: 'who', shop: 'find', radio: 'wait', diner: 'photo', record: 'photo', beetle: 'find', comic: 'who', rich: 'wait' }[firstSpring.key(s)]
+    // 같은 역할을 해도 아이마다 귀에 남는 말이 다르다. 정보만 모은 집이 전부 ‘누구랑’이 되지 않도록 한다.
+    const ear = { coach: 0, shop: 1, radio: 2, diner: 3, record: 3, beetle: 1, comic: 0, rich: 2 }[firstSpring.key(s)]
+    const habit = {
+      near: ['who', 'find', 'wait', 'photo'],
+      info: ['photo', 'who', 'find', 'wait'],
+      work: ['wait', 'photo', 'who', 'find'],
+      us: ['find', 'wait', 'photo', 'who'],
+    }
+    return (habit[s.role] || habit.near)[ear]
   }
   const today = (s) => words[key(s)] || words.wait
   function leave(s) {
@@ -438,6 +444,7 @@ const storiesA = [
     pick: [
       {
         say: '하트를 ‘최상위’ 칸에 붙인다',
+        thought: '응원일까, 부담일까?',
         mark: '밀기', plain: true,
         fx: '의욕+4 스트레스+5',
         flag: 'chart',
@@ -459,6 +466,7 @@ const storiesA = [
       },
       {
         say: '“아직 초5야.” 하트를 ‘수도권’ 칸에 붙인다',
+        thought: '목표를 좀 느슨하게 잡을까?',
         mark: '쉬게', plain: true,
         fx: '스트레스-4 의욕-2 짝신뢰-1',
         flag: 'chart',
@@ -2862,6 +2870,7 @@ const storiesA = [
     pick: [
       {
         say: '온 식구가 나눠서 푼다',
+        thought: '오늘 다 끝낼 수 있을까?',
         mark: '함께',
         fx: '부부+4 스트레스-4 스스로-4 체력-5',
         place: 'living',
@@ -2871,6 +2880,7 @@ const storiesA = [
       },
       {
         say: '선생님께 사실대로 말하게 한다',
+        thought: '직접 털어놓을 수 있을까?',
         mark: '규칙', plain: true,
         fx: '스스로+5 꾸준+3 스트레스+5',
         face: 'quiet',
@@ -2878,6 +2888,7 @@ const storiesA = [
       },
       {
         say: '이참에 학습지를 그만둔다',
+        thought: '쉬면 다시 하고 싶어질까?',
         mark: '쉬게',
         fx: '스트레스-6 현금+4 꾸준-4',
         face: 'cheer',
@@ -2970,6 +2981,7 @@ const storiesA = [
       },
       {
         say: '내가 전화해서 그만둔다고 한다',
+        thought: '내가 대신 말해도 될까?',
         mark: '나서기',
         fx: '스트레스-5 신뢰+2 스스로-5',
         place: 'busStop',
@@ -3051,6 +3063,7 @@ const storiesA = [
       },
       {
         say: '“세 달 동안 네 방 청소부터 해 봐”',
+        thought: '꾸준히 돌볼 수 있을까?',
         mark: '규칙',
         fx: '꾸준+2 스스로+3 의욕-4',
         place: 'room',
@@ -4038,6 +4051,7 @@ const storiesA = [
       },
       {
         say: '“혹시 다른 일은 없죠?”라고 묻는다',
+        thought: '더 들어 둘 얘기가 있을까?',
         mark: '정보', plain: true,
         fx: '꾸준+4 스트레스+3 신뢰-3',
         then: '선생님이 “그럼 말 나온 김에…” 하시더니 {아이}이/가 깬 창문 한 장에 급식판 두 개, 지각 네 번까지 말씀하셨다. 저녁에 나는 창문 얘기부터 꺼냈다. 업어 준 얘기는 {아이}이/가 잠든 뒤에야 생각났다.',
@@ -4240,6 +4254,7 @@ const storiesA = [
     pick: [
       {
         say: '‘불 꺼’를 그대로 써서 보낸다',
+        thought: '이것도 가훈이 될까?',
         mark: '웃기',
         fx: '의욕+4 신뢰+3 짜증+2',
         place: 'classroom',
@@ -4249,6 +4264,7 @@ const storiesA = [
       },
       {
         say: '인터넷에서 좋은 말을 찾아 준다',
+        thought: '우리 집이랑 어울릴까?',
         mark: '정보', plain: true,
         fx: '국어+1 스트레스-2 신뢰-3',
         face: 'focus',
@@ -4256,6 +4272,7 @@ const storiesA = [
       },
       {
         say: '셋이 하나씩 내고 투표한다',
+        thought: '누구 말이 뽑힐까?',
         mark: '함께',
         fx: '스스로+3 의욕+3 부부-2 현금-3',
         face: 'cheer',
@@ -4285,6 +4302,7 @@ const storiesA = [
     pick: [
       {
         say: '“네 장점이 뭐야?” 하고 묻는다',
+        thought: '뭐부터 말할까?',
         mark: '묻기',
         fx: '신뢰+3 의욕+3 짜증+2',
         face: 'cheer',
@@ -4327,6 +4345,7 @@ const storiesA = [
     pick: [
       {
         say: '턱 사진을 그대로 준다',
+        thought: '친구들이 보면 웃을까?',
         mark: '웃기',
         fx: '의욕+4 신뢰+2 짜증+3',
         place: 'classroom',
@@ -4336,6 +4355,7 @@ const storiesA = [
       },
       {
         say: '지금 셋이서 한 장 찍는다',
+        thought: '지금 표정도 괜찮을까?',
         mark: '함께',
         fx: '부부+3 신뢰+4 체력-3',
         who: 'family',
@@ -4370,6 +4390,7 @@ const storiesA = [
     pick: [
       {
         say: '새 휴지 네 통을 다 푼다',
+        thought: '지금 같이 준비할까?',
         mark: '함께',
         fx: '부부+4 신뢰+3 체력-4 현금-1',
         place: 'living',
@@ -4387,6 +4408,7 @@ const storiesA = [
       },
       {
         say: '한 개만 들려 보낸다',
+        thought: '한 개로 뭘 만들 수 있을까?',
         mark: '규칙', plain: true,
         fx: '스스로+5 표현+1 스트레스+4',
         place: 'classroom',

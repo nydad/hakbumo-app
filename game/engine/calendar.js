@@ -1407,6 +1407,7 @@ function openStory(s, item) {
       // 고르면 까닭을 하나 알게 되는 보기. 벌써 짐작하는 집에는 붙이지 않는다.
       clue: !known && cluesUs(s, e, pickNow(s, e, raw)),
       say: tell(s, p.say),
+      ...(raw.thought && { thought: tell(s, raw.thought) }),
       mark: p.mark,
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
       ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5) } : {}),

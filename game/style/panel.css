@@ -1545,6 +1545,7 @@ button.fp-next:hover:enabled {
 .fp-purse {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   justify-items: end;
   text-align: right;
@@ -1719,8 +1720,8 @@ button.fp-next:hover:enabled {
   margin: 0;
   padding: 6px 22px 7px;
 }
-/* 작은 휴대폰 */
-@media (max-width: 374px) {
+/* 휴대폰에서는 통장 잔액이 억 단위로 넘어가도 부부 하트를 가리지 않는다. */
+@media (max-width: 392px) {
   .fp-strip {
     --zf: 36px;
     --zh: 27px;
@@ -3556,16 +3557,21 @@ button.fp-next:hover:enabled {
     padding: 3px 7px;
   }
 }
-/* 글자를 크게 켠 작은 휴대폰(폭 330px 쯤). 통장 숫자가 판 밖으로 나가지 않게 얼굴과 하트를 조금 줄인다. */
-@media (max-width: 345px) {
+/* 작은 휴대폰. 억 단위 잔액과 펼치기 버튼이 판 밖으로 나가지 않도록 여백을 나눈다. */
+@media (max-width: 359px) {
   #book .fp:not([data-open="true"]) .fp-strip {
+    padding-inline: 6px;
+    column-gap: 6px;
+  }
+  /* 이야기 화면의 기본 크기보다 이 줄의 실제 너비가 우선이다. */
+  #book .fp-chain {
     --zf: 32px;
     --zh: 25px;
-    padding-inline: 8px;
-  }
-  #book .fp-chain {
     grid-template-columns: var(--zf) var(--zh) 44px calc(var(--zh) + 21px) var(--zf) var(--zh);
     gap: 2px;
+  }
+  #book .fp-purse .fp-n {
+    letter-spacing: clamp(-0.8px, calc((8 - var(--len, 6)) * 0.5px), 0px);
   }
   /* 화면이 1.15배로 커져 있어서 눈에는 12px 로 보인다. */
   #book .fp-both i {
