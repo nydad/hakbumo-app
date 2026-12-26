@@ -2060,6 +2060,40 @@ test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 �
   assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 47개월')
   assert.notEqual(tieOf(s, 0), 'extraChair')
 })
+test('결말: 옆에 붙어 있던 집은 둘이 남은 식탁이 아니고, 맡긴 집의 열쇠는 맡기는 걸 좋아하는 아이한테만 간다', () => {
+  const marks = ['나서기', '기다리기', '밀기', '쉬게', '돈', '아끼기', '함께', '규칙', '웃기', '묻기', '정보', '맡기기'],
+    home = (style, more = {}) => Object.assign(ready({}), { 부부: 85, 신뢰: 70, 자율: 60, style }, more),
+    even = Object.fromEntries(marks.map((k) => [k, 10]))
+  // 맡기고 쉬게 한 날이 셋에 하나여도 같이 하고 기다린 날이 더 많으면 아니다.
+  assert.notEqual(tieOf(home({ ...even, 함께: 25, 기다리기: 20 }), 3), 'couple')
+  const easy = { ...even, 맡기기: 20, 쉬게: 20, 웃기: 20 }
+  assert.equal(tieOf(home(easy), 3), 'couple')
+  // 돈을 가른 채로 끝난 집은 둘이 남은 식탁이 아니다. 다시 합친 집은 된다.
+  assert.notEqual(tieOf(home(easy, { affairs: { debt: 'bad' } }), 3), 'couple')
+  assert.equal(tieOf(home(easy, { affairs: { debt: 'bad' }, looseEnds: { debt: 100 } }), 3), 'couple')
+  const keys = familyLives({}, 3).find((r) => r.tie === 'keys').s,
+    order = copy(keys)
+  order.temper.order = true
+  assert.equal(tieOf(keys, 3), 'keys')
+  assert.notEqual(tieOf(order, 3), 'keys')
+})
+test('이어짐: 빚 때문에 가른 돈은 부부 사이가 나아진 뒤에 한 번만 합치고, 그 뒤로는 각자 낸다는 줄이 안 나온다', () => {
+  const house = (부부, more = {}) => Object.assign(at(90, 5), { week: 1, queue: [], due: [], hush: 0, 부부, affair: null, affairs: { debt: 'bad' }, ...more }),
+    s = house(75)
+  Object.assign(s.seen, { 'w-debt-bad': 80, 'w-debt-half': 83 })
+  Object.assign(s, { wake: { id: 'debt', how: 'bad' }, scar: { id: 'debt', until: 9999 }, after: [{ id: 'w-debt-half', at: 0 }] })
+  const cool = Object.assign(copy(s), { 부부: 50 }),
+    soon = copy(s)
+  soon.seen['w-debt-half'] = 89
+  assert.equal(e.looseEnds.line(cool), null)
+  assert.equal(e.looseEnds.line(soon), null)
+  assert(e.looseEnds.split(s))
+  assert.match(e.looseEnds.line(s).text, /한 통장/)
+  assert(!s.wake && !s.scar && !s.after.length && !e.looseEnds.split(s) && e.looseEnds.joined(s))
+  assert.equal(e.looseEnds.line(s), null)
+  // 저장했다가 다시 열어도 합친 집이다.
+  assert(e.looseEnds.joined(e.mendSave(copy(s))))
+})
 test('결말 누적: 실제 고른 말과 저녁 시간표를 학년순으로 펼친다. 첫봄은 십 년 뒤에만 쓴다', () => {
   const s = ready({})
   const line = (t, mark, say) => ({ id: 'test-' + t, t, title: t + '번째 날', say, mark, months: [t] })
@@ -4371,8 +4405,10 @@ test('결말: 장마다 앞뒤가 맞는다. 대학에 안 간 아이, 전해 �
   const s = ready({})
   s.goal = { id: 3 }
   s.seen['u-dream-bus'] = 110
-  assert(!e.seniorYear.echo(s, -1).includes('다닌 학교'))
-  assert(e.seniorYear.echo({ ...s, junior: e.juniorPlaces(s)[0] }, -1).includes('다닌 학교'))
+  const echoes = (more) => Array.from({ length: 24 }, (_, seed) => e.seniorYear.echo({ ...copy(s), ...more, seed }, -1))
+  assert(!echoes().some((t) => t.includes('다닌 학교')))
+  assert(echoes({ junior: e.juniorPlaces(s)[0] }).some((t) => t.includes('다닌 학교')))
+  assert(new Set(echoes()).size === 3, '꿈꾸던 대학 얘기가 늘 같은 말이다')
   // 멀어진 집과 {짝}한테만 전화하는 집에서는 명함 첫 장을 받거나 자취방을 치워 주지 않는다.
   let far = 0
   for (let seed = 0; seed < 24; seed++) {
@@ -6640,6 +6676,12 @@ test('이어짐: 못 간 대학 이야기를 한 날에 고른 말과 졸업하�
     Object.assign(s, { goal: { id: goal.id, turn: 85 }, conversations: [], outcomes: [], offers: [other.id], registered: other.id })
     s.queue = []
     e.choose(s, ask(s, story), i)
+    // 끝까지 들어 준 집에만 들어 줬다고 하고, 깃발이 없는 옛 저장은 예전 말을 한다.
+    if (i === 0) {
+      assert.match(e.applicationEcho(s, other.id), /말 안 했으면|듣기만|라면|들어 준/)
+      delete s.flags.dreamHeard
+      assert.match(e.applicationEcho(s, other.id), /말 안 했으면/)
+    }
     return e.applicationEcho(s, other.id)
   })
   assert.equal(new Set(says).size, 3)

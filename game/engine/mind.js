@@ -1299,14 +1299,14 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       first = moves.length > 1 ? colleges[moves.at(-2)].title : ''
     return hand(s, item, {
       title: colleges[id].title + particle(colleges[id].title, '으로/로') + ' 정했다',
-      body: moves.length
+      body: (moves.length
         ? before == null && moves.length > 1
           ? // 등록한 데가 없던 집에 전화가 두 통 온 날이다. 취소할 대학이 없다.
             '추가 합격 전화가 이틀 사이에 ' + (moves.length > 2 ? '여러 통' : '두 통') + ' 왔다. 먼저 온 데는 ' + first + (hasTail(first) ? '이었다' : '였다') + '. 거기로 가려고 했는데 다음 날 ' + colleges[id].title + '에서도 전화가 왔다. {아이}이/가 “네, 네” 하고 끊더니 소리를 질렀다.'
           : '추가 합격 전화가 왔다. {아이}이/가 “네, 네” 하고 끊더니 소리를 질렀다. ' + (before != null ? '먼저 등록한 대학은 취소하고 옮겼다.' : '셋이 얼싸안았다.')
         : s.offers.length > 1
           ? '붙은 곳이 ' + s.offers.length + '곳이라 저녁 내내 이야기했다. ' + why.replace(/서$/, '서') + ' 여기로 정했다.'
-          : '붙은 곳이 하나라 고를 것이 없었다. 등록 버튼은 {아이}이/가 눌렀다.',
+          : '붙은 곳이 하나라 고를 것이 없었다. 등록 버튼은 {아이}이/가 눌렀다.') + (wonBefore(s, id) ? ' “여기 작년에도 붙은 데야. 한 바퀴 돌아서 왔네.” {아이}이/가 웃었다.' : ''),
       fx: '신뢰+3 스트레스-3',
       scene: { place: 'kitchenNight', who: 'family', face: 'cheer', tone: 'smile' },
       keep: true,

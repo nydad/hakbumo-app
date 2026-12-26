@@ -1,0 +1,69 @@
+'use strict'
+// 벌어진 채로 남은 일을 조용한 주에 한 줄로 매듭짓는다. 한 집에 한 번씩만 나온다.
+//   looseEnds.line(s)     이번 주에 나올 줄. 없으면 null
+//   looseEnds.split(s)    빚 때문에 돈을 가른 채로 아직 안 합친 집인가. 결말의 부부 글이 이걸 보고 갈린다
+//   looseEnds.joined(s)   갈랐다가 다시 합친 집인가
+//   s.looseEnds = { 이름: 나온 달 }. 옛 저장에는 없다
+const looseEnds = (() => {
+  const told = (s, key) => s.looseEnds?.[key] != null,
+    joined = (s) => told(s, 'debt'),
+    split = (s) => s.affairs?.debt === 'bad' && !joined(s),
+    // 고3 원서를 다 낸 9월부터 11월까지
+    sent = (s) => s.turn >= 114 && s.turn <= 116 && s.picks?.length > 0 && !on(s, 'hired') && !s.queue.some((q) => q.kind === 'apply')
+  // 점집에 다녀온 집의 세탁기에서 나온 과(stories-d.js 의 d-laundry). 원서에는 없는 과라서 왜 지웠는지 적는다.
+  const washed = [
+    '낸 원서에 고고학과는 없었다. 유물 사진이 멋있어서 적어 본 건데 한여름에도 땅을 판다는 걸 알고 지웠단다.',
+    '낸 원서에 해양학과는 없었다. 고래가 보고 싶어서 적어 본 건데 뱃멀미가 난다는 게 나중에 생각났단다.',
+    '낸 원서에 수의학과는 없었다. 강아지가 좋아서 적어 본 건데 합격선을 찾아보고 혼자 지웠단다.',
+    '낸 원서에 무대미술과는 없었다. 축제 무대를 보고 적어 본 건데 실기 시험이 있는 줄은 몰랐단다.',
+  ]
+  const ends = {
+    // 나쁘게 끝난 빚은 흉터만 글 없이 사라졌다. 부부 사이가 나아진 집에는 다시 합치는 날이 있어야 한다.
+    debt: {
+      if: (s) => {
+        const from = s.seen?.['w-debt-bad'],
+          half = s.seen?.['w-debt-half']
+        return split(s) && from != null && s.turn - from >= (half != null ? 4 : 6) && s.turn - (half ?? from) >= 2 && s.부부 >= 62 && !on(s, 'separate') && ![...s.queue, ...(s.due || [])].some((q) => q.id === 'w-debt-half')
+      },
+      row: () => ({ t: '냉장고에 붙어 있던 전기세, 관리비 종이를 {짝}이/가 뗐다. “이거 이제 떼도 되지?” 빚은 아직 남았지만 다음 달부터는 한 통장에서 내기로 했다. 자석 자국만 두 개 남았다.', place: 'fridge', who: 'couple', face: 'home', run: 'talk' }),
+      then(s) {
+        // 돈을 각자 쓴다는 뒷줄과 걱정거리도 여기서 끝난다.
+        if (s.wake?.id === 'debt') s.wake = null
+        if (s.scar?.id === 'debt') s.scar = null
+        if (s.after) s.after = s.after.filter((x) => affairIdOf(x.id) !== 'debt')
+      },
+    },
+    // 좋아하던 아이를 두고 전학한 집. 말없이 사라지지 않게 한다. 좋아한다는 말을 안 한 집(silent)에는 문자가 올 일이 없다. 여름에 옮기기로 한 집은 2학기에 첫날이 온다.
+    love: {
+      if: (s) => {
+        const at = Math.max(s.flags?.newSchool ?? -99, s.flags?.movedFar ?? -99)
+        return !!s.heart && s.heart.id !== 'silent' && hearts.state(s) === 'gone' && ['like', 'dating'].includes(s.heart.state) && s.turn - at >= 1 && s.turn - at <= 3 && !isVacation(s) && !schoolOut(s) && hasCell(s) && hearts.tells(s) && s.신뢰 >= 40
+      },
+      row: () => ({ t: '{아이}이/가 새 학교 첫날 {그애}한테 온 문자를 보여 줬다. ‘거기 급식은 어때?’ 답을 세 번 고쳐서 보냈다는데, 그 뒤로는 문자 얘기를 안 한다.', place: 'room', who: 'child', face: 'quiet', run: 'phone' }),
+    },
+    // 고2 때 진로 칸을 두고 싸우다 아이가 져 준 집(hx-paper-lost)
+    paper: {
+      if: (s) => sent(s) && s.cruxes?.paper?.end === 'lost',
+      row: (s) => ({ t: `원서를 다 냈는데 ${dreamMajor(s)}는 한 장도 없다. 괜찮냐고 물으니 {아이}이/가 “이제 됐어” 했다.`, place: 'desk', who: 'child', face: 'quiet', run: 'rest' }),
+    },
+    laundry: {
+      // 진로 칸 얘기가 나온 달에 같은 말을 또 하지 않는다.
+      if: (s) => sent(s) && s.looseEnds?.paper !== s.turn && s.seen?.['d-fortune'] != null && s.seen?.['d-laundry'] != null && s.turn - s.seen['d-laundry'] <= 2,
+      row: (s) => ({ t: washed[mainTrack(s)] || washed[0], place: 'kitchen', who: 'child', face: 'home', run: 'talk' }),
+    },
+  }
+  // 진로 칸에 아이가 적었던 과. 옛 저장에는 안 적혀 있어서 지금 좋아하는 쪽으로 찾는다.
+  const dreamMajor = (s) => s.cruxes?.paper?.major || cruxText.majors(s)[0]
+  function line(s) {
+    if (s.hush > 0 || s.week < 1 || examPhase(s) === 0 || awayNow(s)) return null
+    for (const [key, end] of Object.entries(ends)) {
+      // 아이가 기숙사에 있는 동안에는 부부 둘의 일만 매듭짓는다.
+      if (told(s, key) || (key !== 'debt' && dormTerm(s)) || !end.if(s)) continue
+      ;(s.looseEnds ||= {})[key] = s.turn
+      end.then?.(s)
+      return sceneLine(s, 'after', end.row(s))
+    }
+    return null
+  }
+  return { line, split, joined, dreamMajor }
+})()

@@ -352,21 +352,57 @@ function nightEcho(s, finalId) {
   }[n.how]
   return tell(s, `“${then} ${later}”`)
 }
+// 고3 때 벌써 붙었던 곳인가
+const wonBefore = (s, id) => year(s) === 10 && papersOf(s, 9).offers.has(id)
 // 원서를 두고 따로 한 이야기가 없는 집은 발표 뒤에 이야기한 꿈의 대학이 남는다.
 function dreamEcho(s, finalId) {
   const back = retakeEcho(s, finalId)
   if (back) return back
   const c = colleges[s.goal?.id]
   if (!c || !['q2-dream-go', 'q2-dream-won', 'q2-dream-lost'].some((id) => s.seen?.[id] != null)) return ''
-  if (finalId === c.id) return `“고1 때 책상 앞에 ${c.school} 적어서 붙였잖아. 입학하는 날 그 종이 사진부터 다시 봤어.”`
+  // 그날 고른 말마다 여러 줄을 두고 지난 집이 받은 줄은 피한다(homelater.js).
+  const say = (key, ...list) => tell(s, homeLater.choose(s, 'dream/' + key, list, undefined, 0), { 대학: c.school, 붙인곳: c.title })
+  if (finalId === c.id)
+    return say(
+      'here',
+      '“고1 때 책상 앞에 {대학} 적어서 붙였잖아. 입학하는 날 그 종이 사진부터 다시 봤어.”',
+      ...(s.seen['q2-dream-go'] != null ? ['“{대학} 붙고 나서 합격 화면 여섯 번 봤다고 했잖아. 사실은 자기 전에 몇 번 더 봤어.”'] : []),
+    )
   if (colleges[finalId]?.school === c.school)
     return `“${c.school}에서 ${c.major} 강의실 앞을 지날 때마다 고1 때 책상 앞에 붙인 종이가 생각났어. 나 저기 앉아 있을 줄 알았거든.”`
-  if (s.seen['q2-dream-won'] != null) return `“나 ${c.school}도 붙었는데 안 갔잖아. 그 합격 화면 아직도 안 지웠어.”`
-  // 같은 학교 다른 과에 간 집은 못 간 것이 학교가 아니라 과다. 그날 내가 뭐라고 했는지는 깃발에 있고, 옛 저장에는 없다.
-  const lost = c.title
-  if (on(s, 'dreamHushed')) return tell(s, `“${lost} 못 간 거 {나}한테 얘기 꺼냈다가 만 날 있잖아. 그날 말을 다 못 해서 좀 오래 갔어. 이제는 뉴스에 나와도 아무렇지도 않아.”`)
-  if (on(s, 'dreamSorry')) return tell(s, `“${lost} 못 간 거 얘기한 날 {나}이/가 나보다 더 울려고 했잖아. 그거 달래느라 나는 속상한 것도 까먹었어.”`)
-  return tell(s, `“${lost} 못 간 거 {나}한테 얘기한 날 있잖아. 그날 말 안 했으면 더 오래 속상했을 거야.”`)
+  if (s.seen['q2-dream-won'] != null || s.seen['q2-dream-go'] != null)
+    return say(
+      'won',
+      '“나 {대학}도 붙었는데 안 갔잖아. 그 합격 화면 아직도 안 지웠어.”',
+      '“나 {대학} 붙긴 붙었잖아. 친구들 만나면 아직도 그 얘기부터 해.”',
+    )
+  // 그날 내가 뭐라고 했는지는 깃발에 있고, 옛 저장에는 없다. 못 간 것은 과까지 적는다.
+  if (on(s, 'dreamHushed'))
+    return say(
+      'hushed',
+      '“{붙인곳} 못 간 거 {나}한테 얘기 꺼냈다가 만 날 있잖아. 그날 말을 다 못 해서 좀 오래 갔어. 이제는 뉴스에 나와도 아무렇지도 않아.”',
+      '“{붙인곳} 얘기 꺼냈더니 {나}이/가 3월 준비나 하자고 했잖아. 그날은 서운했는데 3월이 진짜 금방 오더라.”',
+      '“{붙인곳} 못 간 얘기, 그날 밤에 {다른부모}한테 마저 했어. {나}한테는 말 안 하려고 했는데 이제는 해도 될 것 같아서.”',
+    )
+  if (on(s, 'dreamSorry'))
+    return say(
+      'sorry',
+      '“{붙인곳} 못 간 거 얘기한 날 {나}이/가 나보다 더 울려고 했잖아. 그거 달래느라 나는 속상한 것도 까먹었어.”',
+      '“{붙인곳} 못 간 거 말한 날, {나}이/가 자꾸 미안하다고 했잖아. 괜찮다는 말을 하도 하다 보니까 진짜 좀 괜찮아졌어.”',
+      '“{붙인곳} 못 간 거 {나} 탓 아니라고 그날 말했잖아. 달래려고 한 말 아니야. 진짜 그렇게 생각해.”',
+      '“{붙인곳} 얘기한 날 내가 설거지하면서 물을 세게 틀었잖아. {나} 우는 거 모른 척하려고 그런 거야.”',
+    )
+  return say(
+    'heard',
+    '“{붙인곳} 못 간 거 {나}한테 얘기한 날 있잖아. 그날 말 안 했으면 더 오래 속상했을 거야.”',
+    ...(on(s, 'dreamHeard')
+      ? [
+          '“{붙인곳} 못 간 거 얘기한 날 {나}이/가 끝까지 듣기만 했잖아. 그날 밤에는 잘 잤어.”',
+          '“{붙인곳} 못 갔다고 울다가 밤 열한 시에 라면 먹었잖아. 그 라면 진짜 맛있었어. 울고 나면 배고픈 거 그때 알았어.”',
+          '“{붙인곳} 못 가서 울 때 {나}이/가 고무장갑 벗고 등 쓸어 줬잖아. 손이 차가워서 깜짝 놀랐는데 가만히 있었어.”',
+        ]
+      : []),
+  )
 }
 // ── 고1 때 책상 앞에 적어 붙인 대학이 어떻게 됐나 ──
 //   go 그 대학에 간다 · won 붙었는데 안 간다 · near 같은 학교 다른 과에 간다 · fail 냈는데 떨어졌다 · none 원서를 못 냈다 · '' 아직 모른다

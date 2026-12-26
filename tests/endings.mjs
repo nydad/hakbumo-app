@@ -1,5 +1,5 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
-// node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판
+// node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판 + 쉬엄쉬엄 키우는 자동 부모 8판
 // node tests/endings.mjs --pairs  같은 아이로 두 대답, 다섯 취미를 따로 끝까지 키워 본다
 // node tests/endings.mjs --family 구버전에서 시작한 가족을 졸업까지 진행해 저장 호환성을 확인한다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
@@ -52,7 +52,7 @@ function play(n, way, { answer, hobby, child } = {}) {
   if (way === '절약') options.diff = 2
   const wanted = hobby ? focus.운동 : focus[way],
     s = child ?? e.startFamily(options, seed + (focus[way] ? 234 : 1337)),
-    policy = policyOf(wanted ? '골고루' : way),
+    policy = way === '쉬엄쉬엄' ? { ...e.autoPolicy('easy'), item: undefined, pass: false } : policyOf(wanted ? '골고루' : way),
     { pick, season } = policy,
     log = []
   if (wanted) policy.season = (s) => plan(s, hobby ? '운동' : way, season, hobby)
@@ -197,6 +197,8 @@ function ordinaryGames() {
     for (let n = 18; n < 126; n++) play(n, ways[(n - 18) % ways.length])
     summary()
     for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) play(i + 6, goal)
+    // 부부 사이까지 챙기면서 아이를 놓아두는 집. 둘이 남은 식탁은 이런 집에만 온다.
+    for (let n = 0; n < 8; n++) play(n, '쉬엄쉬엄')
     summary()
   }
   for (const [way, counts] of byWay) console.log(way, [...counts].map(([tie, n]) => e.endings[tie][0] + ' ' + n).join(' · '))
@@ -205,6 +207,9 @@ function ordinaryGames() {
   if (long) {
     assert.equal(echoes, games, '십 년 뒤 장면에서 첫봄의 선택이 빠졌다')
     assert(answers > 0, '취미를 함께한 날의 대답이 한 번도 돌아오지 않았다')
-    assert.deepEqual(missing, [], '첫날부터 진행한 198판에서 못 본 결말이 있다. 조건과 표본을 확인한다')
+    // 한 결말이 거의 다 가져가면 어떻게 키워도 똑같이 끝나는 게임이 된다.
+    const most = Math.max(...[...seen.values()].map(Number))
+    assert(most <= games * 0.4, '한 결말이 ' + most + '판')
+    assert.deepEqual(missing, [], '첫날부터 진행한 206판에서 못 본 결말이 있다. 조건과 표본을 확인한다')
   }
 }

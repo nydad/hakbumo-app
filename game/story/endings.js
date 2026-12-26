@@ -301,12 +301,16 @@ const {
     if (warmth < 61) {
       if (m.steady >= 58 && s.자율 >= 52 && home.share('묻기', '웃기') < 0.2 && !s.temper.candor) return 'quiet'
       if (pushy || warmth < 54) return 'repair'
-      return m.bond >= 72 ? 'couple' : 'separate'
+      return m.bond >= 72 && !looseEnds.split(s) ? 'couple' : 'separate'
     }
     // 회사에 먼저 뽑힌 아이는 대학에 떨어진 집이 아니다.
     if (!made && !on(s, 'hired')) return 'table'
-    if (m.bond >= 56 && home.share('맡기기', '쉬게', '웃기', '아끼기') >= 0.26) return 'couple'
-    if (home.near > 0.34 && home.share('함께', '기다리기', '묻기') >= 0.4)
+    // 아이한테 매달리지 않은 말이 옆에 붙어 있던 말보다 많고 부부 사이도 좋은 집만 둘이 남은 식탁이다.
+    // 열두 가지 방식 가운데 넷을 세는 것이라 문턱이 낮으면 아무렇게나 골라도 다 걸리고, 아이 성격을 보는 아래 줄에 차례가 안 온다.
+    const easy = home.share('맡기기', '쉬게', '웃기', '아끼기'),
+      beside = home.share('함께', '기다리기', '묻기')
+    if (m.bond >= 62 && easy >= 0.3 && easy >= beside && !looseEnds.split(s)) return 'couple'
+    if (home.near > 0.24 && beside >= 0.36)
       // 똑같이 옆에 있어 줬어도 아이마다 다르게 자란다. 혼자 서는 아이는 일찍 나가고, 서운함을 안 담아 두는 아이는 금요일마다 온다.
       return !s.temper.social && s.자율 >= 74 ? 'separate' : !s.temper.sensitive && (s.temper.social || s.temper.candor) ? 'home' : 'listener'
     if (s.자율 >= 74 && together < 0.37) return 'separate'
@@ -454,7 +458,16 @@ const {
     2: '“그 과 안 나와도 아픈 사람은 챙길 수 있잖아” 하더니 지금도 약 봉투를 보면 끝까지 다 읽는다고 한다.',
     3: '“그건 따로 해도 돼” 하더니 지금도 저녁마다 하고 있다고 한다.',
   }
-  function detourLine(s, c, headline) {
+  function detourLine(s, c, headline, far) {
+    // 고2 때 진로 칸을 두고 몇 달을 싸운 집은 그 과가 먼저다. 그때 읽던 책을 내가 내다 버린 집에는 남은 책이 없다. 고른 말(how)을 모르는 옛 저장은 책 얘기를 안 한다.
+    const paper = s.cruxes?.paper
+    if (paper?.how) {
+      const major = looseEnds.dreamMajor(s),
+        when = grades[Math.floor(paper.from / 12)]
+      if (paper.how[2] === 2) return ''
+      if (paper.end === 'good') return ` ${when} 때 새벽 세 시까지 얘기하던 ${major} 책 열한 권은 이제 스무 권이 넘었다.`
+      return ` ${when} 때 버리려던 ${major} 책 열한 권은 ` + (far ? '집에서 짐을 뺄 때 {아이}이/가 다 싸 갔다.' : '아직 {아이} 책장에 있다. 다른 책은 다 버려도 그건 안 버린다.')
+    }
     const goal = colleges[s.goal?.id]
     // 뭘 좋아하는지 대답을 못 하던 아이(목공)한테는 안 맞는다.
     if (!goal || !c || goal.field === c.field || goal.major === '자율전공' || headline === '퇴근하고 배우는 목공') return ''
@@ -505,6 +518,7 @@ const {
     '다큐멘터리 만드는 일': 'editRoom 2 5',
     '첫 책을 낸 작가': 'library - 10 동네 서점',
     '사투리 모으는 일': 'works:5 - 5 전통 시장',
+    '국어 자습서 만드는 일': 'works:6 1 5 출판사',
     '버스 노선 정하는 일': 'busStop 1 5',
     '용돈 쓰는 법 가르치는 일': 'classroom 1 10',
     '반도체 공장 검사실': 'works:3 1 5 반도체 공장',
@@ -2294,7 +2308,7 @@ const {
   // 몇 달을 끈 큰일은 한 문장씩 적혀 있다(affairs-*.js 의 letter). 잘 넘겼으면 그 얘기를, 못 막았으면 그때 못 한 말을 쓴다.
   function affairEcho(s, sad) {
     const said = Object.entries(s.affairs || {}).flatMap(([id, how]) => {
-      const text = (!sad || how === 'bad') && affairs[id]?.letter?.[how]
+      const text = (!sad || how === 'bad') && affairs[id]?.letter?.[id === 'debt' && looseEnds.joined(s) ? 'joined' : how]
       return text ? [[id, text]] : []
     })
     // 몇 주 만에 지나간 작은 일보다 몇 달을 끈 일이 오래 남는다.
@@ -2564,6 +2578,11 @@ const {
       '중3 때 {그학교} 떨어진 날 밥 안 먹는다고 하고 방에 들어갔잖아. 새벽에 나와서 다 먹었어. 식탁에 그대로 차려 놔 줘서.',
       '{그학교} 떨어진 날, 나도 붙고 싶었어. 다들 {나}한테만 아깝겠다고 하더라.',
     ],
+    // 과학고에 떨어진 저녁에 일반고로 가자고 한 집. 친구가 붕어빵을 사 들고 왔다(stories-p.js 의 p-sci-dec).
+    visit: [
+      '중3 때 {그학교} 떨어진 날 붕어빵 사 들고 온 애 있었잖아. 걔 가고 나니까 갑자기 배가 고픈 거야. 새벽에 나왔더니 저녁이 식탁에 그대로 있더라. 다 먹었어.',
+      '{그학교} 떨어진 날, 나도 붙고 싶었어. 다들 {나}한테만 아깝겠다고 하더라.',
+    ],
   }
   function highSay(s, sad) {
     // 고3 한 해만 한 집은 고등학교를 정하던 때를 겪지 않았다.
@@ -2572,7 +2591,7 @@ const {
       sent = s.high?.sent || {},
       lost = Object.keys(sent).findLast((k) => sent[k].in === false && !sent[k].gone),
       skip = ['lang', 'jasa'].find((k) => sent[k]?.gone),
-      kind = left != null ? 'left' : wentTo(s) !== 'local' ? wentTo(s) : lost ? 'lost' : skip ? 'skip' : ''
+      kind = left != null ? 'left' : wentTo(s) !== 'local' ? wentTo(s) : lost === 'sci' && s.seen?.['p-sci-dec'] != null && !sent.jasa ? 'visit' : lost ? 'lost' : skip ? 'skip' : ''
     // 서랍에서 나온 편지는 고2 때 썼으니 그 뒤에 옮긴 얘기는 없다.
     if (!kind || (sad && left >= 105)) return ''
     return highSays[kind][+sad].replaceAll('{그학교}', highName(s, lost || skip))
@@ -2704,6 +2723,7 @@ const {
       )
     if (lost.length)
       return `${subjectName(lost[0].sub)} ${lost[0].goal}점 못 넘었다고 진짜로 저녁에 그 과목 공부를 하루 더 넣었잖아. 그날 방에서 {나} 욕했어. 미안.`
+    if (all.length === 1) return '시험 점수 걸고 한 약속, 그거 내가 이겼잖아. 그때 {나}이/가 좋아하던 거 아직 생각나.'
     return '시험 점수 걸고 한 약속은 내가 다 이겼잖아. 그때 {나}이/가 좋아하던 거 아직 생각나.'
   }
   function habitSay(s, sad) {
@@ -3213,6 +3233,8 @@ const {
           : `수시 ${kinds[c.kind] || c.kind} 전형으로`
     // 수능만 보겠다던 집이 수시로 붙었으면 언제 마음을 바꿨는지도 적는다.
     const turn = how.startsWith('수시') && year(s) === 9 && seniorYear.turned(s) ? ` 수능만 보겠다고 했다가 ${on(s, 'essayFirst') && c.kind === '논술' ? '6월' : '9월'}에 마음을 바꿔서 쓴 원서다.` : ''
+    // 고3 때 붙고도 안 간 곳에 재수해서 간 집
+    if (year(s) === 10 && wonBefore(s, c.id)) return `고3 때도 붙은 곳에 한 해 더 준비해서 ${how} 다시 붙었다.`
     return `${when} ${how} 붙었다.${turn}`
   }
 
@@ -3293,6 +3315,8 @@ const {
         '{짝}은/는 세 달 파견을 다녀온 뒤로 집에서도 말이 없다. 돌아온 날 잘 왔다고 한마디라도 할 걸 그랬다.',
     ].filter(Boolean)
     if (left.length) return homeLater.choose(s, 'ending/pair', left)
+    // 빚 때문에 가른 돈을 끝내 안 합친 집이 갑자기 기타를 배우고 여행을 가지는 않는다.
+    if (looseEnds.split(s) && tie !== 'sameroof') return homeLater.keep(homeLater.affair.debt.bad)
     if (tie === 'couple')
       return homeLater.choose(s, 'ending/pair', [
         '산책하면서 하는 얘기의 절반은 아직 {아이} 얘기다.',
@@ -3367,6 +3391,7 @@ const {
       metrics = endingMetrics(s),
       tie = relationshipEnding(s, metrics, id)
     const [headline, work, place] = careerEnding(run, c, metrics)
+    homeLater.keep(work)
     // 따로 살거나 말을 안 하는 부부가 아이 일을 둘이 보러 다니지는 않는다.
     const body = !afterYears.apart(tie) && tie !== 'sameroof'
       ? work
@@ -3397,7 +3422,7 @@ const {
           t.social
             ? [
                 '사람을 좋아해서 같이 일하는 사람들하고도 금방 친해졌다. 주말에도 약속이 많아서 얼굴 보기가 힘들다.',
-                '회사 근처 식당 아주머니하고도 금방 친해져서 반찬을 얻어 온다. 밥은 굶고 다니지 않겠다 싶어서 안심이다.',
+                '집 근처 식당 아주머니하고도 금방 친해져서 반찬을 얻어 온다. 밥은 굶고 다니지 않겠다 싶어서 안심이다.',
                 '전화를 하면 뒤가 늘 시끄럽다. 누구랑 있냐고 물으면 매번 모르는 이름이 나온다.',
               ]
             : [
@@ -3488,7 +3513,7 @@ const {
       promise: promiseLine(s),
       chosen: applicationEcho(s, id),
       headline: tell(s, headline),
-      body: tell(s, body + detourLine(s, c, headline)),
+      body: tell(s, body + detourLine(s, c, headline, cold(tie, metrics))),
       // 어른이 된 아이가 서 있는 그림. turn 은 그 그림의 달이고 앨범도 이 달로 보여 준다.
       ...workOf(headline, place, habit.includes('지금은 10월') ? 10 : 5),
       tie,

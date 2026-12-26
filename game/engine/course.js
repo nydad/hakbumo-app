@@ -1508,6 +1508,8 @@ function stageOffLine(s) {
 function otherLines(s, nights, must) {
   const lines = [],
     put = (line) => line && lines.push(line)
+  // 벌어진 채로 남은 일을 매듭짓는 줄. 다른 얘기에 밀려 철이 지나면 거짓말이 된다(looseends.js).
+  if (put(looseEnds.line(s))) return lines
   if (dormTerm(s)) return dormLines(s)
   // 기숙사에 살던 고3은 수능 달에 짐을 싸서 집에 온다.
   if (s.turn === suneungMonth && s.week === 0 && highs[highKind(s)].dorm && put(feedLine(s, 'dormback'))) return lines

@@ -5228,6 +5228,8 @@ const admitLines = (() => {
       '“…합격이래. 합격이래, {나}.” 말하는 {아이}도 듣는 나도 울먹였다.',
       '“{나}, 나 붙었어. 하나 붙었어.” {아이}이/가 의자에 앉은 채로 내 허리를 안았다.',
     ],
+    // 고3 때 붙고도 안 간 곳에 재수해서 또 붙은 날
+    twice: '“{나}, 여기 작년에도 붙은 데야.” {아이}이/가 화면을 보다가 웃었다. “한 바퀴 돌아서 왔네.”',
     again: '“{나}, 나 이제 재수생 아니야.” 얼마나 하고 싶었던 말일까 싶어서 눈물이 났다.',
     loud: '“됐어! {나}, 됐다고!” 내 팔을 잡고 하도 흔들어서 화면에 뭐라고 쓰여 있는지 못 읽었다.',
     car: '“됐어! {나}, 됐다고!” {아이}이/가 차 안에서 소리를 질렀다. 나도 같이 소리를 질렀다. 운전할 정신이 없어서 한참 서 있었다.',
@@ -7065,6 +7067,8 @@ function decisionsView(item) {
       win: () =>
         cold
           ? line('win.cold', L.win.cold)
+          : again && wonBefore(s, id) && !item.order.slice(0, item.at).some((v) => stateOf(v.id) === 'win' && wonBefore(s, v.id))
+          ? L.win.twice
           : wish
             ? line('win.wish', L.win.wish)
             : n
@@ -7146,7 +7150,8 @@ function decisionsView(item) {
       tears: state === 'win' && back,
       child: T(child, extra),
       mate: mate ? T(mate, extra) : '',
-      words: words?.map((v) => ({ ...v, say: T(v.say, extra), then: T(v.then, extra) })) || null,
+      // 작년에 붙은 데가 있던 집에서는 ‘작년에 붙었으면’이라는 말이 안 맞는다.
+      words: words?.filter((v) => !(v.say.includes('작년에 붙었으면') && s.lastOutcomes?.some((r) => wonBefore(s, r.id)))).map((v) => ({ ...v, say: T(v.say, extra), then: T(v.then, extra) })) || null,
       idle: words || mate ? '' : T(K.fresh(item, 'idle' + item.at, 'idle', L.idle)),
     }
   }

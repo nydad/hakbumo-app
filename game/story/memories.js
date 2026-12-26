@@ -214,6 +214,8 @@ const {
       lost = all.length - won,
       eased = all.filter((r) => !r.won && r.forgave).length
     if (!all.length) return ''
+    if (all.length === 1)
+      return tell(s, '시험 점수를 걸고 약속을 딱 한 번 했다. ' + (won ? '{아이}이/가 지켰다.' : eased ? '점수가 모자랐는데 그냥 봐줬다.' : '점수가 모자라서 약속대로 했다.'))
     const kept = !won ? '한 번도 못 지켰다' : !lost ? '다 지켰다' : `${times(won)} 지켰다`
     const mine = !lost
       ? ''
@@ -658,7 +660,9 @@ const {
     if (care && last != null && !(before.why && before.care > 0 === care > 0) && !(care > 0 && roughYear(s, grade)))
       mark.why = care > 0 ? wellSlept[s.heights.filter((r) => r.why).length % 3](care) : poorSlept(care)
     mark.over = cm > myHeight(s) && !s.heights.some((r) => r.over || r.cm > myHeight(s))
-    const pool = measured.find(([fits]) => fits(mark))[1]
+    // 사귄 지 한 해가 안 된 단짝의 작년 키는 {아이}도 모른다.
+    const newPal = [s.flags?.newSchool, s.flags?.parted].some((t) => t != null && s.turn - t < 12)
+    const pool = measured.find(([fits]) => fits(mark))[1].filter((t) => !(newPal && t.includes('걔가 작년에')))
     const fresh = pool.filter((t) => !s.heights.some((r) => r.line === tell(s, t)))
     mark.line = tell(s, pickOne(s, 'height/line', fresh.length ? fresh : pool))
     s.heights.push(mark)

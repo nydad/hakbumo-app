@@ -55,6 +55,7 @@ export function* familyLives(options = {}, school = 3) {
       s.flags.separate = 999
     },
     keys(s) {
+      s.temper.order = false
       choices(s, '맡기기', ...often)
     },
     bookmark: hobby(4),

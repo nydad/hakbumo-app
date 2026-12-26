@@ -1360,6 +1360,8 @@ function afterLine(s, only = null) {
     // 단톡방에서 나간 사람이 그 주에 우리 부엌에 서 있지 않는다. 그 큰일에 딸린 줄은 그대로 나온다.
     if (r && affairMutes(s, affairIdOf(x.id)).some((m) => m.test(String(r.t)))) continue
     if (!r || (r.if && !r.if(s)) || (heavy && sunny(r)) || amiss(s, String(r.t))) continue
+    // 전학이나 이사로 끊긴 첫사랑이 이번 주에 도서관에 같이 가지는 않는다.
+    if (x.id.startsWith('w-love-') && hearts.state(s) === 'gone') continue
     if (on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) continue
     if (on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t)) continue
     s.after.splice(s.after.indexOf(x), 1)

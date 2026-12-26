@@ -144,6 +144,12 @@ const workingLives = {
         '많아서 반가웠다.',
       'library',
     ],
+    [
+      '국어 자습서 만드는 일',
+      '출판사에서 중학교 국어 자습서를 만든다. 책이 나오기 전에 틀린 글자가 없는지 네 번씩 읽는다고 한다. 서점에 간 김에 한 권 펴 봤더니 맨 뒷장에 {아이} 이름이 작게 ' +
+        '적혀 있었다. 그 장을 사진으로 찍어 왔다.',
+      'library',
+    ],
   ],
   경제학: [
     '탐구',
@@ -546,7 +552,10 @@ function workAfterSchool(s, c, m, practice) {
     탐구: practice.experiments >= 10 || (t.reason && m.steady >= 55),
     발표: t.social || (s.표현 > 84 && m.spirit >= 72),
   }
-  return work[style[work[0]] ? 1 : 2] || work[1]
+  // 셋째 장면이 있는 전공에서는 그 일을 저녁마다 하지는 않았는데 꼼꼼해서 그 길로 간 아이가 셋째로 간다. 글을 안 쓰던 아이가 갑자기 책을 내지는 않는다.
+  const first = work[style[work[0]] ? (work[3] && practice.story < 11 ? 3 : 1) : 2] || work[1]
+  // 지난 집의 아이가 한 일은 되도록 피한다(homelater.js).
+  return homeLater.fresh([first, ...work.slice(1).filter((w) => w !== first)], (w) => w[1])[0]
 }
 // 공고를 나와 대학 원서 대신 회사를 고른 아이(깃발 hired). 고3 때 뽑힌 곳은 공장 기계를 고치는 회사다(stories-q.js 의 g-work-fork).
 // [가까운 집의 장면, 멀어진 집의 장면]. 장면은 위와 같은 [제목, 글, 장소]다.

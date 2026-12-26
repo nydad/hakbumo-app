@@ -74,6 +74,7 @@ const storiesQ2 = (() => {
           say: '“많이 가고 싶었지?” 하고 들어 준다',
           mark: '기다리기',
           fx: '신뢰+10 스트레스-9 체력-6',
+          flag: 'dreamHeard',
           then: (s) =>
             (end(s) === 'near'
               ? `“응. ${dream(s).major} 시간표까지 찾아봤거든. 첫날에 무슨 수업 들을지도 정해 뒀어.”`

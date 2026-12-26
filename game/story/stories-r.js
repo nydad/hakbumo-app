@@ -9,7 +9,9 @@ const storiesR = (() => {
   const four = (s) => paths.four(s),
     way = (s, kind) => paths.way(s, kind),
     near = (s) => paths.near(s),
-    chat = (s) => paths.chat(s)
+    chat = (s) => paths.chat(s),
+    // 단톡방에서 놀림받을 때 옆에 아무도 없던 집. 그 뒤로 넷과 놀던 사이가 아니다.
+    leftAlone = (s) => s.seen['w-left-bad'] != null
   // 아이가 학교 일로 한창 힘들 때는 친구가 놀러 오는 이야기를 꺼내지 않는다.
   // 다음 주가 시험이라고 해도 되는 달
   const examNear = (s) => [4, 6, 9, 10, 11].includes(month(s))
@@ -669,14 +671,16 @@ const storiesR = (() => {
       topic: '친구',
       place: 'chat',
       who: 'child',
-      face: 'giggle',
+      face: 'home',
       alarm: 'chat',
       form: 'chat',
       title: '5학년 때 그 넷이 모일 곳',
-      lines: (s) => [['{아이}', '야 너네 이제 다들 어디로 가?'], ...chat(s)],
+      lines: (s) => (leftAlone(s) ? [['{공구친구}', '초5 때 옆에 못 있어 줘서 미안했어. 이달에 다 같이 한번 볼래?']] : [['{아이}', '야 너네 이제 다들 어디로 가?'], ...chat(s)]),
       text: (s) =>
-        s.flags.met?.includes('r-four')
-          ? '밥을 먹는데 {아이} 휴대폰이 자꾸 울린다. 초5 때 같이 놀던 그 넷이다. 이달에 다 같이 되는 날이 하루 있다는데 어디서 볼지는 아직 못 정했단다.'
+        leftAlone(s)
+          ? '{아이}이/가 휴대폰을 보여 줬다. 초5 때 반 사진 뒤에 이름을 적어 줬던 그 넷이다. 한 애가 먼저 연락해서 그때 옆에 못 있어 줘서 미안했다고 했단다. {아이}은/는 며칠 답을 안 하다가 이달에 한번 보기로 했다. 어디서 볼지는 아직 못 정했다.'
+          : s.flags.met?.includes('r-four')
+            ? '밥을 먹는데 {아이} 휴대폰이 자꾸 울린다. 초5 때 같이 놀던 그 넷이다. 이달에 다 같이 되는 날이 하루 있다는데 어디서 볼지는 아직 못 정했단다.'
           : '{아이}이/가 웃으면서 휴대폰을 보여 줬다. 초5 때 같이 놀던 그 넷이다. 이달에 한번 모이기로 했는데 어디서 볼지 아직 못 정했단다.',
       pick: [
         {

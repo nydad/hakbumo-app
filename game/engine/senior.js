@@ -190,7 +190,15 @@ const seniorYear = (() => {
     if (colleges[finalId]?.school === c.school) return `“${c.major}에 가진 않았어도 ${c.school}에 갔잖아. 버스가 정문에 서면 내가 제일 먼저 내렸어.”`
     // 대학에 안 간 아이는 학교에서 만난 애들 얘기를 할 수 없다.
     const went = colleges[finalId] || s.junior
-    return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`
+    return tell(
+      s,
+      homeLater.choose(s, 'dream/bus', [
+        `“버스가 {대학} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`,
+        '“{대학} 이름 들으면 아직도 좀 반가워. 뉴스에 나오면 나도 모르게 소리를 키워.”',
+        '“고3 때 {대학} 얘기 진짜 많이 했잖아. 막상 지금은 거기 왜 그렇게 가고 싶었는지 잘 생각이 안 나.”',
+      ], undefined, 0),
+      { 대학: c.school },
+    )
   }
   return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, pairGoal, pairReceipt, teacher, turned, turnLine, dream, lost, sister, gap, erased, wish, echo }
 })()
@@ -198,7 +206,7 @@ const seniorYear = (() => {
 // 고1과 고2에는 네 달을 끄는 긴 큰일(affairs.js 의 pickLong)이 한 해에 온다. 위기는 긴 큰일이 없는 다른 한 해에 온다. 고3에는 위의 셋이 안 오는 집에 온다.
 // 다섯 장면을 한두 주에 하나씩 겪고 여섯 번째에 끝난다. 한 집에 한 해 하나까지다.
 //   s.crux     { id, step 다음 장면, from 시작한 주, at 마지막으로 고른 주, how [장면마다 고른 자리], score 고른 것의 몫, k 걸린 과목, side 속마음, told }
-//   s.cruxes   { 이름: { end: good · scar · lost, turn 끝난 달, from 시작한 달, k } }     s.cruxPlan [{ y 몇 학년, id, from, to }]
+//   s.cruxes   { 이름: { end: good · scar · lost, turn 끝난 달, from 시작한 달, k, how 고른 보기, major 진로 칸에 아이가 적은 과 } } (뒤의 둘은 옛 저장에 없다)     s.cruxPlan [{ y 몇 학년, id, from, to }]
 //   s.cruxWake 끝난 뒤 흐를 줄     s.cruxDrop 앞으로 받을 성적표에서 깎일 과목     s.cruxMute 아이가 먼저 말을 안 거는 세 달
 // 갈림길에서 아이가 앞에서 한 말에 맞게 고르고 그동안 고른 것도 괜찮았으면 good, 하나만 되면 scar, 둘 다 안 되면 lost 다.
 const crux = (() => {
@@ -356,7 +364,7 @@ const crux = (() => {
     c.end = fits5(s, id, i) ? (total >= 2 ? 'good' : 'scar') : total >= 1.5 ? 'scar' : 'lost'
   }
   function finish(s, id, end) {
-    ;(s.cruxes ||= {})[id] = { end, turn: s.turn, from: Math.floor(s.crux.from / 4), k: s.crux.k }
+    ;(s.cruxes ||= {})[id] = { end, turn: s.turn, from: Math.floor(s.crux.from / 4), k: s.crux.k, how: s.crux.how, ...(id === 'paper' && { major: cruxText.majors(s)[0] }) }
     s.crux = null
     s.affairEnd = weekNo(s)
     s.affairRest = 10
