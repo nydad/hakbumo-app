@@ -2321,6 +2321,9 @@ dialog:has(.bookWide) {
     gap: 6px;
     margin-top: 6px;
   }
+  #book.fin-short .finBody .finAgain {
+    grid-template-columns: 1fr 1fr;
+  }
   #book.fin-short .finMore button {
     grid-column: auto;
     min-width: 0;
@@ -2470,7 +2473,7 @@ dialog:has(.bookWide) {
   .fin-one .finMore {
     grid-template-columns: 1fr 1fr;
   }
-  .fin-one .finMore .finSend {
+  .fin-one .finMore:not(.finAgain) .finSend {
     grid-column: 1 / -1;
   }
   .fin-one .finFrame,

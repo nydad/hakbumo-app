@@ -1,5 +1,6 @@
 // node tests/endings.mjs          보통 플레이 18판 (pacing.mjs와 같은 집)
 // node tests/endings.mjs --long   여섯 방식 126판 + 한 가지를 꾸준히 고르는 집 72판
+// node tests/endings.mjs --pairs  같은 아이로 두 대답, 세 취미를 따로 끝까지 키워 본다
 // 결말을 주입하지 않는다. 첫날부터 졸업까지 보낸 뒤 그 집이 실제로 보았던 보기와 대조한다.
 import assert from 'node:assert/strict'
 import { engine as e, familyOf, leaveSchool, policyOf } from './engine.mjs'
@@ -12,30 +13,50 @@ const focus = {
   경청: ['묻기', '함께', '기다리기'],
   절약: ['아끼기', '함께'],
 }
-function plan(s, goal, ordinary) {
+function plan(s, goal, ordinary, hobby = 3) {
   const c = ordinary(s)
   if (goal === '운동') {
     const board = [...e.planBoard(s, c.dir)]
-    board[Math.max(0, board.findIndex((k) => k.startsWith('hobby:')))] = 'hobby:3'
+    board[Math.max(0, board.findIndex((k) => k.startsWith('hobby:')))] = 'hobby:' + hobby
     return { ...c, board }
   }
   if (goal === '경청') return { dir: s.wishDir === 'study' ? 'balance' : s.wishDir, role: s.turn % 12 === 9 ? 'us' : 'near' }
   return { dir: s.turn < 51 ? 'balance' : 'save', role: s.turn >= 51 && s.현금 < 300 ? 'work' : c.role }
 }
+// 대사가 아닌 회상도 그 달의 시간표, 요일, 아이가 부탁한 일과 실제 선택에 맞아야 한다.
+const hobbies = { coach: 3, bookmark: 4, screening: 5 }
+function inPlan(s, r) {
+  const h = s.history.find((h) => h.turn === r.t && !h.auto)
+  if (!h) return false
+  const day = e.weekdays.indexOf(r.say[0]), chosen = h.board?.[day], agreed = h.agreed && h.asked === h.chosen
+  switch (r.title) {
+    case '저녁 시간표':
+      if (r.say.includes('푹 쉬도록')) return chosen === 'rest'
+      if (r.say.includes('가족과 함께')) return chosen === 'family'
+      if (r.say.includes('수업이 있었다')) return h.dir === 'study' && r.say.startsWith(['일주일에 나흘', '일주일에 닷새', '일주일에 엿새', '매일'][e.lessonCount(h.board) - 4])
+      return chosen === 'hobby:' + hobbies[s.end.tie]
+    case '좋아하는 걸 더 하고 싶다던 날': return agreed && h.asked === 'like' && chosen === 'hobby:' + hobbies[s.end.tie]
+    case '아이의 부탁을 들어준 날': return agreed && r.say.includes(e.childDirs[h.asked].name)
+    case '조금 쉬고 싶다던 날': return h.asked === 'easy' && h.chosen === 'study'
+    case '내가 맡은 일': return h.role === 'work'
+    case '새 시간표를 짜던 날': return h.dir === (r.say.includes('교육비') ? 'save' : 'study')
+    default: return false
+  }
+}
 const seen = new Map(), byWay = new Map()
 let games = 0, scenes = 0, exact = 0, echoes = 0
-function play(n, way) {
+function play(n, way, { answer, hobby } = {}) {
   const { options, seed } = familyOf(n)
   if (way === '절약') options.diff = 2
-  const wanted = focus[way],
-    s = e.startFamily(options, seed + (wanted ? 234 : 1337)),
+  const wanted = hobby ? focus.운동 : focus[way],
+    s = e.startFamily(options, seed + (focus[way] ? 234 : 1337)),
     policy = policyOf(wanted ? '골고루' : way),
     { pick, season } = policy,
     log = []
-  if (wanted) policy.season = (s) => plan(s, way, season)
+  if (wanted) policy.season = (s) => plan(s, hobby ? '운동' : way, season, hobby)
   policy.pick = (s, v) => {
     const preferred = wanted?.map((mark) => v.picks.find((p) => p.mark === mark && !p.why)).find(Boolean)
-    const i = preferred?.i ?? pick(s, v)
+    const i = answer != null && v.id.startsWith('ho-back-') ? answer : preferred?.i ?? pick(s, v)
     const chosen = v.picks.find((p) => p.i === i)
     assert(chosen && !chosen.why, v.id)
     log.push({ id: v.id, t: s.turn, title: v.title, say: chosen.say })
@@ -59,31 +80,62 @@ function play(n, way) {
   for (const [i, r] of choices.entries()) {
     assert(!i || r.t > choices[i - 1].t, where)
     if (actual(r)) exact++
-    else assert(s.history.some((h) => h.turn === r.t && !h.auto), where + ' ' + r.say)
+    else assert(inPlan(s, r), where + ' ' + r.say)
     scenes++
+  }
+  if (hobbies[tie]) {
+    const months = s.history.filter((h) => !h.auto && h.board.includes('hobby:' + hobbies[tie])).length
+    assert(choiceNote.endsWith(' · ' + months + '개월'), where + ' ' + choiceNote)
   }
   if (ten.echo) {
     assert(actual(ten.echo), where + ' ' + ten.echo.say)
     assert(!choices.some((r) => r.t === ten.echo.t && r.title === ten.echo.title), where)
     echoes++
   }
-  const lines = [s.end.scene, s.end.why, s.end.call[1], ...s.end.letter.lines, ten.kid, ten.echo?.text, choiceNote, ...choices.flatMap((r) => [r.title, r.say])]
+  const lines = [s.end.scene, s.end.why, s.end.call[1], s.end.credits.cookie, ...s.end.letter.lines, ten.kid, ten.echo?.text, choiceNote, ...choices.flatMap((r) => [r.title, r.say])]
   for (const line of lines.filter(Boolean)) assert.deepEqual(flaws(line), [], where + ' ' + line)
   seen.set(tie, (seen.get(tie) || 0) + 1)
   if (!byWay.has(way)) byWay.set(way, new Map())
   const row = byWay.get(way)
   row.set(tie, (row.get(tie) || 0) + 1)
   games++
+  return s.end
 }
 const summary = () => console.log(games + '판 · 가족 결말 ' + seen.size + '종 · 선택 ' + scenes + '개(대사와 행동 ' + exact + '개) · 십 년 뒤 회상 ' + echoes + '판')
-for (let n = 0; n < 18; n++) play(n, ways[Math.floor(n / 6)])
-summary()
-if (long) {
-  for (let n = 18; n < 126; n++) play(n, ways[(n - 18) % ways.length])
+if (process.argv.includes('--pairs')) pairedGames()
+else ordinaryGames()
+
+function pairedGames() {
+  let same = 0, different = 0, sameJob = 0
+  for (let n = 0; n < 16; n++) {
+    const [a, b] = [0, 1].map((answer) => play(n, '골고루', { answer }).ten.echo)
+    assert(a && b && a.title === b.title && a.t === b.t && a.say !== b.say && a.text !== b.text, '봄의 대답 ' + n)
+    const group = [3, 4, 5].map((hobby) => play(n, '골고루', { hobby }))
+    for (const [i, one] of group.entries()) for (const two of group.slice(i + 1)) {
+      if (one.tie !== two.tie) assert.notEqual(one.ten.kid, two.ten.kid)
+      if (one.title !== two.title) continue
+      same++
+      if (one.tie !== two.tie) {
+        different++
+        if (one.headline === two.headline) sameJob++
+      }
+    }
+  }
   summary()
-  for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) play(i + 6, goal)
-  summary()
+  console.log('첫봄의 두 대답 16쌍 · 취미를 달리한 48쌍 중 입시 결과가 같은 ' + same + '쌍, 그중 가족 결말이 다른 ' + different + '쌍, 일까지 같은 ' + sameJob + '쌍')
+  assert(different > 0)
 }
-for (const [way, counts] of byWay) console.log(way, [...counts].map(([tie, n]) => e.endings[tie][0] + ' ' + n).join(' · '))
-const missing = Object.keys(e.endings).filter((k) => !seen.has(k))
-if (missing.length) console.log('이번에 만나지 못한 결말', missing.map((k) => e.endings[k][0]).join(' · '))
+
+function ordinaryGames() {
+  for (let n = 0; n < 18; n++) play(n, ways[Math.floor(n / 6)])
+  summary()
+  if (long) {
+    for (let n = 18; n < 126; n++) play(n, ways[(n - 18) % ways.length])
+    summary()
+    for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) play(i + 6, goal)
+    summary()
+  }
+  for (const [way, counts] of byWay) console.log(way, [...counts].map(([tie, n]) => e.endings[tie][0] + ' ' + n).join(' · '))
+  const missing = Object.keys(e.endings).filter((k) => !seen.has(k))
+  if (missing.length) console.log('이번에 만나지 못한 결말', missing.map((k) => e.endings[k][0]).join(' · '))
+}
