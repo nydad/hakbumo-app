@@ -2936,6 +2936,8 @@ function flowBoot() {
         e.stopPropagation()
         return e.preventDefault()
       }
+      // ‘자세히’는 선택하지 않고 설명만 여닫는다. 글을 방금 넘긴 손으로도 바로 읽을 수 있게 한다.
+      if (e.target.closest('#under button.fl-detail')) return
       if (view === 'flow' || !e.detail || $('pop').open || (since > 700 && !drum)) return
       flow.tapped = now
       e.stopPropagation()

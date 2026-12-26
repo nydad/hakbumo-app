@@ -158,6 +158,32 @@ try {
     if (id === 'a-graduation') assert.equal(out.cost, -32)
   }
   console.log('○ 개구리, 학부모 총회, 졸업식 고깃값, 휴대폰 고장까지 선택 전후 확률과 경보 대조')
+  // 앞 글을 넘긴 직후에도 ‘자세히’로 내용을 읽을 수 있다. 같은 손이 답까지 고르면 안 된다.
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.evaluate(() => {
+    s = startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, 20261226)
+    s.turn = 25
+    view = 'game'
+    const item = { kind: 'story', id: 'ho-w-reasons', week: 0, shown: true }
+    s.queue = [item]
+    put(marksKey, false)
+    storyView(item)
+  })
+  await page.waitForFunction(() => flow.step != null && document.querySelector('#under .fl-detail'))
+  const tap = await page.evaluate(() => {
+    if (flow.step === 'read') storyTap(true)
+    const press = (selector) => {
+      const b = document.querySelector('#under ' + selector)
+      const { x, y } = b.getBoundingClientRect()
+      flow.skipped = flow.tapped = performance.now()
+      return b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x + 5, clientY: y + 5 }))
+    }
+    const allowed = press('.fl-detail i')
+    const blocked = !press('.fl-pick')
+    return { allowed, blocked, expanded: document.getElementById('book').classList.contains('all-marks'), waiting: current(s)?.id }
+  })
+  assert.deepEqual(tap, { allowed: true, blocked: true, expanded: true, waiting: 'ho-w-reasons' })
+  console.log('○ 글을 막 넘겨도 자세히는 한 번에 열리고, 연달아 누른 선택은 보류')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
