@@ -148,7 +148,10 @@ for (const [id, original] of openers) {
         const page = e.recall.days({ origin: { name: saved.name, family: saved.family }, diaryDates: e.recall.datesOf(saved), diaryWays: e.recall.dayWays(saved) })
           .find((x) => x.key === 'day/a-graduation')
         assert(page)
-        if (!result.slipped) assert.match(page.text, [/액자/, /고기/, /토끼/][j], [track, j])
+        const afternoon = id === 's-order' ? ['phone', /사장님/, /사랑합니다/] :
+          id === 's-spelling' ? ['note', /하트/, /하트/] : ['rabbit', /토끼/, /토끼/]
+        if (j === 2) assert.equal(saved.flags.gradWalk, afternoon[0], track)
+        if (!result.slipped) assert.match(page.text, [/액자/, /고기/, afternoon[1]][j], [track, j])
         const after = saved.after?.find((x) => x.id === grad.id)
         assert(after, track)
         saved.turn = Math.floor(after.at / 4)
@@ -156,7 +159,7 @@ for (const [id, original] of openers) {
         const line = e.afterLine(saved, (x) => x.id === grad.id)
         assert(line && !/우산|[{}]/.test(line.text), [track, j, line?.text])
         if (!j) assert(line.text.includes(memory.name) && line.text.includes('액자'), track)
-        if (j === 2) assert.match(line.text, /토끼/)
+        if (j === 2) assert.match(line.text, afternoon[2])
         if (result.slipped) assert.match(line.text, /절반/)
       }
       if (!choice.risk && !choice.miss && !p.dare) break

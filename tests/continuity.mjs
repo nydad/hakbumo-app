@@ -1128,6 +1128,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     last: [/모퉁이/, /일곱 바퀴/, /일곱 바퀴/],
     phone: [/사랑한다고/, /사랑합니다/, /사장님/],
     photo: [/네 컷/, /눈을 감고/, /눈을 감고/],
+    note: [/하트가 세 개/, /하트가 하나/, /하트/],
     rabbit: [/토끼/, /토끼/, /토끼/],
     fence: [/잘 가라고/, /잘 가랑/, /잘 가라고/],
   }
@@ -1143,10 +1144,16 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     }
     assert.match(result.then, /벨/)
     rides.add(e.storyOf('a-assign').pick[0].then(z))
-    for (const kind of ['plain', 'call', 'draw', 'part', 'cut']) {
+    for (const kind of ['plain', 'call', 'draw', 'part', 'cut', 'note']) {
       const s = resume(z)
       if (kind === 'call') scene(s, 46, 's-order', 0)
       if (kind === 'draw') scene(s, 46, 's-gacha', 0)
+      if (kind === 'note') {
+        delete s.flags.kidsOut
+        delete s.flags.kidsRide
+        delete s.flags.kidsHouse
+        scene(s, 46, 's-spelling', k % 3)
+      }
       if (kind === 'part') e.partNow(s)
       if (kind === 'cut') s.affair = { id: 'cut', heat: 30, turns: [], truth: 'held', clues: [] }
       const { result } = scene(s, 47, 'a-graduation', 2, 1)
@@ -1155,6 +1162,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
       days.add(w)
       assert.match(result.then, lines[w][0], w)
       if (kind === 'cut') assert.equal(w, 'fence')
+      if (kind === 'note') assert.equal(w, 'note')
       if (kind === 'part') assert.notEqual(w, 'photo')
       for (const change of [true, false]) {
         const home = resume(s), a = home.after.find((x) => x.id === 'a-graduation')
@@ -1177,10 +1185,10 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
       }
     }
   }
-  assert.equal(days.size, 7)
+  assert.equal(days.size, 8)
   assert.equal(rides.size, 8)
   assert.equal(photos.size, 8)
-  console.log('통과 · 중학교 배정 뒤 버스 여덟 길과 졸업식 오후 일곱 가지, 저장·절교·새 단짝 뒤의 대사와 일기 640건')
+  console.log('통과 · 중학교 배정 뒤 버스 여덟 길과 졸업식 오후 여덟 가지, 저장·절교·새 단짝 뒤의 대사와 일기 768건')
 }
 
 {
@@ -1298,4 +1306,56 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     assert(!e.supperPlans.late(z))
   }
   console.log('통과 · 저녁 통화 다섯 가지와 첫 봄의 선택, 저장 후 이어지는 대화 160가지, 석 달간 저녁 돌봄과 퇴근 약속')
+}
+
+{
+  const cues = {
+    rice: [/진밥/, /밥물/],
+    video: [/영상 통화/, /거치대/],
+    menu: [/김을 자른다/, /단골/],
+    show: [/인형들/, /공연표/],
+    clock: [/여덟 시/, /십 분/],
+    team: [/별명/, /일등/],
+    quiet: [/학교에서/, /체육 시간|안 자지/],
+  }
+  const routes = new Set()
+  for (let k = 0; k < 32; k++) for (const id of ['ho-w-rice', 'ho-w-reasons']) for (const i of [0, 1, 2]) {
+    const s = family(973 + k, k % 2, (k >> 1) % 2)
+    scene(s, 25, id, i)
+    const z = resume(s)
+    z.현금 = 500
+    const { result } = scene(z, k % 2 ? 30 : 33, 'm-sitter', 0, 3)
+    const route = z.flags.supperCare
+    assert(cues[route])
+    routes.add(route)
+    if (id === 'ho-w-rice') assert.equal(route, ['rice', 'video', 'clock'][i])
+    else if (!i && z.flags.freeFriday !== 'list') assert.equal(route, z.flags.freeFriday)
+    else assert(['team', 'quiet'].includes(route))
+    assert.match(result.then, cues[route][0], route)
+    const home = resume(z)
+    home.storyAnswers = {}
+    home.flags.freeFriday = ''
+    home.temper.social = !home.temper.social
+    const after = home.after.find((q) => q.id === 'm-sitter')
+    home.turn = Math.floor(after.at / 4)
+    home.week = after.at % 4
+    const line = e.afterLine(home, (x) => x.id === 'm-sitter')
+    assert(line && line.pick === result.say)
+    assert.match(line.text, cues[route][1], route)
+    assert(!/[{}]|undefined|NaN/.test(line.text))
+  }
+  assert.equal(routes.size, 7)
+  for (let week = 0; week < 4; week++) for (let i = 0; i < 3; i++) {
+    const s = family()
+    s.현금 = 500
+    scene(s, 30, 'm-sitter', i, week)
+    const z = resume(s)
+    z.queue = []
+    for (let gap = 0; gap < 14; gap++) {
+      z.turn = 30 + Math.floor((gap + week) / 4)
+      z.week = (gap + week) % 4
+      assert.equal(e.supperPlans.care(z), gap < 12)
+    }
+  }
+  console.log('통과 · 저녁을 맡긴 192집에서 첫 봄과 다음 저녁 일곱 가지, 석 달 약속 시작 주와 만료 주')
 }

@@ -105,7 +105,7 @@ Object.assign(afterBook, {
   ],
   // ── m ──
   'm-sitter': [
-    { t: '저녁에 와 주시는 분이 {아이}이/가 요즘 체육 시간을 싫어한다고 알려 주셨다. 나는 처음 듣는 얘기였다. 자기 전에 물어봤더니 이제는 괜찮다고 한다.', place: 'living', who: 'me', face: 'home', run: 'talk', fx: '신뢰+1' },
+    { t: supperPlans.visit, place: 'living', who: 'me', face: 'home', run: 'talk', fx: '신뢰+1' },
     { t: '여섯 시에 퇴근하려고 가방을 싸는데 박 부장이 회의를 잡았다. {짝}한테 전화했더니 그쪽도 못 나온다고 한다. 결국 {아이} 저녁은 또 편의점이었다.', place: 'office', who: 'boss', face: 'uneasy', run: 'phone', emote: '땀', w: 4 },
     { t: supperPlans.later, place: 'living', who: 'child', face: 'home', run: 'phone', light: 'night' },
   ],

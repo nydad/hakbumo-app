@@ -292,6 +292,11 @@ const gradWalk = (() => {
       later: '동네 한 바퀴만 걷자고 했더니 {아이}이/가 운동화 끈을 단단히 맨다. “진짜 한 바퀴? 졸업식 날에는 그러고 일곱 바퀴 돌았는데.”',
       diary: '학교 담을 일곱 바퀴나 돌았다. 다리가 아팠다. 집에 가고 싶다는 애가 하나만 있어도 갔을 텐데 아무도 그 말을 안 했다. 나도 안 했다.',
     },
+    note: {
+      then: '친구들이랑 놀다 온 {아이}이/가 냉장고에 쪽지를 붙였다. ‘{나}도 졸업 축하해.’ 한 글자씩 짚어 보더니 나를 올려다봤다. “이번엔 맞게 썼지?” ‘빨리 낳아’라고 써 줬던 날처럼 밑에 하트가 세 개다.',
+      later: '냉장고에 붙은 졸업 축하 쪽지에 하트가 하나 늘었다. “저건 뭐야?” “중학생 {나} 된 거 축하하는 거.” 나도 그 옆에 하트를 하나 그렸다.',
+      diary: '졸업 축하한다고 쓸 때 ‘해’인지 ‘헤’인지 나도 안다. 근데 {나}한테 보여 주니까 갑자기 둘 다 이상해 보였다. 하트는 한 번에 그렸다.',
+    },
     rabbit: {
       then: '어른들끼리 갈비탕을 먹고 먼저 들어왔다. 조금 서운했다. 해가 지고 들어온 {아이}은/는 인형 뽑기에 용돈을 다 썼다면서, 하나 뽑은 토끼 인형을 할머니께 드렸다. 할머니는 그걸 가방에 달고 가셨다.',
       later: '할머니가 전화를 하셨다. “졸업식 날 네가 뽑아 준 토끼 있지? 버스에서 어떤 애가 자꾸 만진다.” {아이}이/가 빙그레 웃었다. “그거 뽑기 되게 힘든 건데.”',
@@ -302,14 +307,14 @@ const gradWalk = (() => {
     if (s.affair?.id === 'cut') return 'fence'
     if (on(s, 'kidsHouse')) return 'gate'
     if (on(s, 'kidsRide')) return 'crown'
-    if (!on(s, 'kidsOut')) return 'rabbit'
-    // 교복 입고 다시 찍기로 한 아이는 그 약속을 먼저 본다. 처음 전화 주문을 망설이던 아이는 이번에는 자기가 나선다.
-    const together = s.flags.kidsPhoto === buddyName(s)
+    // 어린이날을 따로 겪지 않은 집에도 처음 전화로 주문하거나 냉장고에 쪽지를 붙인 날이 있다.
+    const together = on(s, 'kidsOut') && s.flags.kidsPhoto === buddyName(s) && !palSoreNow(s)
     if (together && firstSpring.key(s) === 'record') return 'photo'
     if (s.seen['s-order'] != null) return 'phone'
     if (together && s.temper.detail) return 'photo'
+    if (s.seen['s-spelling'] != null) return 'note'
     if (s.seen['s-gacha'] != null || s.temper.competitive) return 'rabbit'
-    return 'last'
+    return on(s, 'kidsOut') || (s.temper.social && s.seen['r-class'] != null) ? 'last' : 'rabbit'
   }
   const way = (s) => Object.hasOwn(scenes, s.flags.gradWalk) ? s.flags.gradWalk : 'rabbit'
   const leave = (s) => { s.flags.gradWalk = choose(s) }
