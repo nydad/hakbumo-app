@@ -496,3 +496,35 @@ console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래,
   }
 }
 console.log('통과 · 돈을 나눈 뒤 함께한 계절과 생활비 세 갈래, 다시 가까워진 집과 따로 지내는 집')
+
+// 대회에 나가고, 설명회로 가고, 혼자 새벽에 뛰고, 아이와 같이 뛴 네 경우.
+for (const mode of [0, 1, 2, 3]) {
+  const s = family(906)
+  scene(s, 56, 'r-run', mode % 2)
+  if (mode === 3) s.history = Array.from({ length: 24 }, (_, n) => ({ turn: 60 + n, board: ['hobby:3', 'hobby:3', 'rest', 'rest', 'rest', 'rest', 'rest'] }))
+  const { result } = scene(s, 86, 'r-race', mode === 3 ? 1 : mode)
+  if (mode === 3) assert.match(result.then, /둘이 메달/)
+  if (mode === 2) assert.match(result.then, /메달은 없고/)
+  const z = resume(s)
+  z.turn = 92
+  z.hush = 0
+  const medal = () => e.feedLine(z, 'life', { only: (r) => String(r.t).includes('대회에서 받은 메달') })
+  assert.equal(e.pastChoice(z, 'r-race'), mode === 3 ? -1 : mode)
+  assert.equal(!!medal(), mode === 0)
+  const body = (far) => e.paths.tenYears(z, {}, far ? 'distance' : 'home', far).body
+  for (const far of [true, false]) {
+    assert.doesNotMatch(body(far), /혈압약/)
+    if (mode === 2) {
+      assert.match(body(far), /10\.02km/)
+      assert.doesNotMatch(body(far), /메달|결승선/)
+    }
+  }
+  delete z.storyAnswers
+  z.log = []
+  z.album = []
+  z.feed = {}
+  z.feedSaid = {}
+  assert(!medal())
+  assert.doesNotMatch(body(true), /메달|결승선|10\.02/)
+}
+console.log('통과 · 대회와 설명회, 새벽에 혼자 뛴 날과 아이와 완주한 날의 메달')

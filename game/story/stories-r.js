@@ -870,6 +870,7 @@ const storiesR = (() => {
     },
     {
       id: 'r-race',
+      keepAnswer: true,
       from: '고1-3',
       to: '고3-5',
       months: [3, 4, 5, 9, 10],
