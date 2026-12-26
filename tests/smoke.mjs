@@ -12,6 +12,7 @@
 //     --built         빌드한 결과물로. 내용 보안 규칙까지 함께 본다
 //     --url 주소      이미 떠 있는 게임으로
 //     --shots 폴더    지나가는 화면을 찍어 둔다
+//     --steps         수능과 추가 합격 발표에서 처음 도착한 단계와 걸린 시간을 적는다
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -45,6 +46,14 @@ const stand = (page) =>
   page.evaluate(() => {
     if (!s) return { view, turn: -1 }
     const item = current(s)
+    let act = item?.kind === 'exam' ? item.day?.at : null
+    if (item?.kind === 'wait') {
+      act = item.step || 'notice'
+      if (act === 'notice' && item.night) act += '/' + item.night.step
+      if (act === 'notice' && item.picked) act += '/picked'
+      if (act === 'count') act += '/' + (item.day || 0)
+      if (act === 'last') act += '/' + item.n + '/' + item.mode + (item.again ? '/again' : '')
+    }
     return {
       view,
       turn: s.turn,
@@ -52,7 +61,7 @@ const stand = (page) =>
       left: s.queue.length,
       kind: item?.kind || '',
       id: item?.id || '',
-      exam: item?.kind === 'exam' ? item.day?.at : null,
+      act,
       stamp: stamp(s),
       end: !!s.end,
       // 누르기를 기다리며 서 있나
@@ -182,9 +191,9 @@ async function controls(w, p) {
 const roads = {
   대학: /대에 간다|가지 않는다|입학한다|다른 길로 간다/,
   재수: /다른 길도 이야기|한 해 더|재수를 시작한다/,
-  전문대: /전문대|년 과정|입학한다/,
-  다른길: /가지 않는다|다른 길로 간다/,
-  빈손: /가지 않는다|다른 길로 간다/,
+  전문대: /다른 길도 이야기|전문대|년 과정|이 학과로 정한다|입학한다/,
+  다른길: /다른 길도 이야기|가지 않는다|다른 길로 간다/,
+  빈손: /다른 길도 이야기|가지 않는다|다른 길로 간다/,
 }
 if (!roads[way]) stop(`--end 뒤에는 ${Object.keys(roads).join(', ')} 가운데 하나를 적는다.`)
 // 날짜가 흐르게 두고, 멈추면 고른다. 목표한 달이나 졸업까지 간다. 갇히면 false 를 돌려준다.
@@ -212,17 +221,18 @@ async function live(w, p, until, share, stops) {
       acts.clear()
       p.forget()
     }
-    // 수능 날은 도시락을 싸기 시작해서 아이를 만나 집에 오기까지 한 사건이다.
-    // 처음 도착한 막에서만 시간을 다시 잰다. 같은 막을 맴돌면 여전히 걸린다.
-    if (at.exam && !acts.has(at.exam)) {
-      acts.add(at.exam)
+    // 수능 날은 도시락부터 귀갓길까지, 추가 합격은 예비 번호 확인부터 마지막 전화까지 한 사건이다.
+    // 날짜와 통화 단계가 처음 바뀔 때만 시간을 다시 잰다. 시계가 움직이거나 같은 막을 맴돌면 여전히 걸린다.
+    if (at.act && !acts.has(at.act)) {
+      if (has('--steps')) console.log(w.name, at.stamp, at.kind, at.act, Date.now() - moved, 'ms')
+      acts.add(at.act)
       moved = Date.now()
     }
     const label = at.kind || (at.view === 'flow' ? '흐르는 날' : at.view)
     w.at(`${at.stamp} ${label}${at.id ? ' ' + at.id : ''}`)
     if (Date.now() - moved > (at.kind === 'exam' ? 50000 : step > 90 ? 15000 : 25000)) {
       const why = at.view === 'flow' && (await page.evaluate(() => `기다리는 일 ${flow.jobs.length}개${flow.gate ? ', 누르기를 기다림' : ''}${flow.held ? ', 멈춰 있음' : ''}${document.querySelector('.fp-strip[aria-expanded="true"]') ? ', 가족 판이 펼쳐짐' : ''}. `))
-      w.wrong(`'${label}${at.exam ? ' ' + at.exam : ''}' 화면에서 빠져나오지 못했다. ${why || ''}보이는 단추: ` + (await listOf(p)))
+      w.wrong(`'${label}${at.act ? ' ' + at.act : ''}' 화면에서 빠져나오지 못했다. ${why || ''}보이는 단추: ` + (await listOf(p)))
       await w.shoot('갇힌-곳')
       return false
     }
@@ -395,9 +405,12 @@ async function play(w, p, url) {
   const at = await stand(page)
   if (expect === '졸업' && !at.end) w.wrong('마지막 가족회의를 마치지 못했다')
   if (expect === '진행' && at.turn < goal) w.wrong(`목표한 ${months}달 중 ${goal - at.turn}달을 남겼다`)
+  const road = at.end && await page.evaluate(() => !s.end.made ? '다른 길' : s.junior ? '전문대' : '대학')
+  const target = { 빈손: '다른 길', 다른길: '다른 길', 전문대: '전문대' }[way]
+  if (expect === '졸업' && road && target && road !== target) w.wrong(`목표한 길은 ${target}인데 실제 졸업 결과는 ${road}`)
   if (going && at.end) await finale(w, p)
   const short = going && !at.end && at.turn < goal ? ` (시간이 다 됐다. ${goal - at.turn}달을 남겼다)` : ''
-  return `${first.stamp}부터 ${at.stamp || '?'}까지${short}${told(stops)}`
+  return `${first.stamp}부터 ${at.stamp || '?'}까지${short}${road ? ' · 졸업 ' + road : ''}${told(stops)}`
 }
 // 창 하나를 열어 맡긴 일을 하고 닫는다. 도중에 시험이 넘어져도 거기까지 본 것은 남긴다.
 async function visit(browser, url, name) {
