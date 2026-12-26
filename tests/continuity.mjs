@@ -76,6 +76,66 @@ function scene(s, turn, id, i, week = 0) {
   console.log('통과 · 학습지와 남의 공책, 교복 바지, 어린이날 네 가지와 점수표를 내민 앞뒤 ' + cases + '가지, 답이 없는 저장')
 }
 
+// 마이너스를 메운 날. 부모가 샀거나 못 산 과자와 아이의 이자, 내다 판 배달 가방을 구별한다.
+{
+  let n = 0
+  for (const shop of [0, 1, 2]) for (const delivery of [0, 1, 2]) for (const answer of [0, 1, 2]) {
+    const s = family(510 + n, shop % 2, answer % 2)
+    s.현금 = -75
+    const day = scene(s, 35, 'z2-red-mart', shop)
+    assert.equal(day.result.then.includes('차용증'), shop === 2)
+    assert.equal(s.현금, -75 + [-1, 25, 0][shop])
+    const before = s.현금
+    const ride = scene(s, 44, 'z2-red-mate', delivery)
+    assert.equal(ride.result.then.includes('중고'), delivery === 2)
+    assert.equal(s.현금 - before, [0, 30, 20][delivery])
+    assert.match(ride.result.then, [/찌개/, /닷새를 뛰어 30만 원/, /20만 원/][delivery])
+    assert.doesNotMatch(ride.text + ride.result.then, /헬멧/)
+    for (const old of [false, true]) {
+      const z = resume(s)
+      if (old) delete z.storyAnswers
+      else {
+        z.log = []
+        z.album = []
+      }
+      assert.equal(e.pastChoice(z, 'z2-red-mart'), shop)
+      assert.equal(e.pastChoice(z, 'z2-red-mate'), delivery)
+      const late = scene(resume(z), 53, 'h-rider')
+      assert.match(late.text, [/찌개/, /조수석/, /중고로 판/][delivery])
+      z.현금 = 50
+      if (delivery === 1) z.flags.moved = 48
+      const back = scene(z, 59, 'z2-black', answer)
+      assert.match(back.text, [/두부랑 같이 산/, /마트에 두고 온/, /3만 원은 봉투째/][shop])
+      assert.equal(back.result.then.includes('차용증'), shop === 2)
+      assert.equal(back.result.then.includes('배달 가방'), delivery === 2 && answer === 2)
+      assert.equal(z.현금, answer === 0 ? 46 : 50)
+      if (answer === 0) {
+        assert.equal(back.result.then.includes('이 동네'), delivery === 1)
+        assert.match(back.result.then, [/내 거 먼저/, /그날 도로 갖다 놓은/, /이자까지/][shop])
+      }
+      n++
+    }
+  }
+  for (const i of [0, 1, 2]) {
+    let s = family(32 + i)
+    s.현금 = -40
+    scene(s, 48, 'z2-red-fee', i)
+    s = resume(s)
+    s.현금 = 16
+    assert.match(scene(s, 63, 'z2-black').text, [/문제집 살 때/, /가계부 썼는데/, /다 맞은 시험지/][i])
+    delete s.storyAnswers
+    s.log = []
+    s.album = []
+    assert.match(scene(s, 63, 'z2-black').text, /안내문에 숫자/)
+    s.seen['z2-red-mate'] = 50
+    s.seen['z2-red-mart'] = 59
+    const old = scene(s, 63, 'z2-black', i)
+    assert.doesNotMatch(old.text + old.result.then, /중고|차용증|두부|한 봉지|조수석/)
+    assert.doesNotMatch(scene(s, 64, 'h-rider').text, /찌개|조수석|중고로 판/)
+  }
+  console.log('통과 · 장바구니와 차용증, 야간 배달, 비상금을 고른 앞뒤 ' + n + '가지와 학원비, 답이 없는 저장')
+}
+
 // 공책만 본 날에는 아직 누구 숙제를 누가 썼는지 짝꿍이나 선생님한테 듣지 못했다.
 for (const steps of [0, 1, 2, 4]) for (const i of [0, 1, 2]) {
   const s = family(112 + i, i % 2, steps % 2)
