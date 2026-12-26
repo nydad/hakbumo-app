@@ -166,6 +166,10 @@ const moments = (() => {
   }
   // 졸업 기록
   function mendEnd(r) {
+    if ('choices' in r)
+      r.choices = rowsOf(r.choices, 3)
+        .filter((v) => turnOk(v.t) && (!r.short || v.t >= 108) && plain(v.title) && plain(v.say))
+        .map(({ t, title, say }) => ({ t, title: plain(title, 120), say: plain(say, 180) }))
     if (r.ten?.echo) {
       const { t, title, say, text } = r.ten.echo
       r.ten.echo = turnOk(t) && !r.short && [title, say, text].every((v) => plain(v))

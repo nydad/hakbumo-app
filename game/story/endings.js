@@ -3422,6 +3422,7 @@ const {
       scene: later.scene,
       // 왜 이 결말이 됐나 한 줄(homelater.js). 옛 기록에는 없다.
       why: homeLater.why(s, { tie, m: metrics, c, home, hated: disliked(s, home), pushy: pushyHome(home) }),
+      choices: afterYears.scenes(s, tie),
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.
       before: later.before,
       since: later.since,
@@ -3810,6 +3811,7 @@ const {
           `<h3>몇 년 뒤, 우리 집</h3><p><b>${home[0]}</b></p>${whyLine(r)}<p>${r.scene || tell(z, home[1])}</p>` +
           [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') +
           (r.duo ? `<p>${r.duo}</p>` : '') +
+          (r.choices?.length ? '<h3>그때 우리 집의 선택</h3>' + choiceDays(r) : '') +
           tenYears(r.ten) +
           tenPals(r.ten),
       ) +
@@ -3932,7 +3934,7 @@ const {
 
   // ── 휴대폰에서 한 장을 한 화면씩 ──
   // 그림과 단추는 제자리에 두고 가운데 글만 바뀐다. 글자를 줄이는 대신 들어가는 만큼 담고 나머지는 다음 화면으로 넘긴다.
-  const holders = '.finLetter, .finBecause, .finBill, .finVoices, .finOwed, .finSnaps, .finAwards, .finSide, .bookPages, .bookPages > div, .bookPages section'
+  const holders = '.finLetter, .finBecause, .finDays, .finBill, .finVoices, .finOwed, .finSnaps, .finAwards, .finSide, .bookPages, .bookPages > div, .bookPages section'
   // 정해진 높이의 자리(body)에 들어가는 만큼씩 글 덩어리를 나눈다. before(몇 번째) 는 재기 전에 자리를 맞추는 일이다.
   // 앨범에서 한 권을 넘겨 볼 때도 쓴다. 돌려주는 lay(i) 는 i 번째 화면만 보여 준다.
   // skip 은 세지 않고 지나칠 덩어리다(시상식에서는 앞에서 이미 본 상장).
@@ -4324,6 +4326,20 @@ const {
   // 몇 년 뒤 우리 집 그림의 달. 결말 글이 설날이면 겨울이고, 나머지는 봄이다.
   const homeTurn = (tie) => endings[tie]?.[6] || 109
   const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
+  // 결말을 읽다 원할 때만 펼쳐 본다. 앨범에서는 그 장의 글과 함께 넘긴다.
+  function choiceDays(r) {
+    return '<ol class="finDays">' + r.choices.map(({ t, title, say }) =>
+      `<li><small>${stamp({ turn: t })}</small><span>${moments.plain(title)}</span><b>${moments.plain(say)}</b></li>`,
+    ).join('') + '</ol>'
+  }
+  function choicesLink(r) {
+    if (!r.choices?.length) return ''
+    const when = r.choices.map(({ t }) => r.short ? month({ turn: t }) + '월' : grades[Math.floor(t / 12)])
+    return btn(
+      icon('album', 18) + ' 그때 우리 집의 선택 <small>' + when.join(' · ') + '</small> <span aria-hidden="true">›</span>',
+      () => modal('그때 우리 집의 선택', choiceDays(r) + whyLine(r)), 'finDaysLink',
+    )
+  }
   // 졸업하고 10년 뒤의 글. 옛 기록에는 없다.
   function tenYears(ten) {
     if (!ten) return ''
@@ -4360,7 +4376,8 @@ const {
       r.call[1],
       '몇 년 뒤',
       // 휴대폰에서는 누르는 횟수가 늘지 않게 부부 얘기와 문틀은 앨범에서 본다.
-      header('몇 년 뒤　/　우리 집', home[0]) + whyLine(r) + `<p>${r.scene}</p>` + [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') + (r.before || (r.ten && innerWidth <= 810) ? '' : `<p>${r.duo}</p>`) +
+      header('몇 년 뒤　/　우리 집', home[0]) + whyLine(r) + `<p>${r.scene}</p>` + choicesLink(r) +
+        [r.before, r.since].map((v) => (v ? `<p>${v}</p>` : '')).join('') + (r.before || (r.ten && innerWidth <= 810) ? '' : `<p>${r.duo}</p>`) +
         // 10년 뒤는 새 화면에서 연다. 앞 글에 붙이면 문단 가운데서 잘려 넘어간다.
         (r.ten ? cut : '') + tenYears(r.ten),
       '편지 읽기',

@@ -2047,6 +2047,7 @@ function closeMonth(s) {
     actions: [],
     // 계절을 정한 달만. 옛 기록의 agreed: false 는 거절로 세면 안 된다.
     agreed: s.since?.turn === s.turn && !!s.since.heard,
+    ...(s.since?.auto ? { auto: true } : {}),
     ...(s.since?.turn === s.turn && s.since.asked ? { asked: s.since.asked, chosen: s.since.chosen } : {}),
     dir: s.dir,
     role: s.role,
@@ -2564,6 +2565,7 @@ function setSeason(s, choice = {}) {
     mine = swapsOf(s, plan, choice.mine)
   s.since = {
     ...before, turn: s.turn, ...(mine.length ? { mine } : {}),
+    ...(typeof autoOn === 'function' && autoOn() ? { auto: true } : {}),
     ...(!only && Object.hasOwn(childDirs, s.wishDir) ? { asked: s.wishDir, chosen: s.dir, heard } : {}),
   }
   s.unheard = heard ? 0 : s.unheard + 1

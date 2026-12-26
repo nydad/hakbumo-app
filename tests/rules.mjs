@@ -1767,12 +1767,14 @@ test('논술: 꾸준히 책 읽은 달은 어느 학교든 한 번씩만 보태�
     if (kind !== 'local') e.enterHigh(z, kind)
     const initial = e.earlyScore(z, c)
     z.history = months(18)
-    near(e.readingForEssay(z), 1.3)
+    near(e.readingForEssay(z), 1.5)
     z.history = months(36)
-    near(e.earlyScore(z, c) - initial, 2.5)
+    near(e.earlyScore(z, c) - initial, 3)
     assert(e.besideGrade(z, c).includes('책'))
+    z.history = months(48)
+    near(e.earlyScore(z, c) - initial, 4)
     z.history = months(64)
-    near(e.earlyScore(z, c) - initial, 2.5)
+    near(e.earlyScore(z, c) - initial, 4)
     z.history = months(12)
     z.picks = [c.id]
     e.freezePapers(z, false)
@@ -1940,6 +1942,39 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, seen: { 'h-runaway': 90 } }, 0), 'comeback')
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
+})
+test('결말 누적: 실제 고른 말과 저녁 시간표를 학년순으로 펼친다. 첫봄은 십 년 뒤에만 쓴다', () => {
+  const s = ready({})
+  const line = (t, mark, say) => ({ id: 'test-' + t, t, title: t + '번째 날', say, mark, months: [t] })
+  s.familyDays = [
+    line(87, '묻기', '“네 생각은 어때?”'),
+    line(32, '함께', '“같이 가자.”'),
+    line(77, '웃기', '“농담이야.”'),
+    { ...line(24, '함께', '“처음 해 본 약속”'), id: 'ho-back-r-desk' },
+  ]
+  s.flags.first = { spring: ['r-desk', 0] }
+  s.history.find((h) => h.turn === 58).board[3] = 'hobby:4'
+  const read = e.afterYears.scenes(s, 'bookmark')
+  same(read.map((r) => [r.t, r.say]), [[32, '“같이 가자.”'], [58, '목요일 저녁에는 책을 읽기로 했다.'], [87, '“네 생각은 어때?”']])
+  const before = copy(s)
+  same(e.afterYears.scenes(s, 'bookmark'), read)
+  same(s, before)
+  const r = e.epilogue(s, 2)
+  same(r.choices, e.afterYears.scenes(s, r.tie))
+  same(e.moments.mendEnd(copy(r)).choices, r.choices)
+  s.history = [
+    { turn: 26, asked: 'easy', chosen: 'easy', agreed: true, auto: true },
+    { turn: 53, asked: 'study', chosen: 'study', agreed: false },
+    { turn: 84, asked: 'like', chosen: 'like', agreed: true },
+  ]
+  delete s.familyDays
+  same(e.afterYears.scenes(s, 'myturn').map((r) => r.t), [84])
+  same(e.afterYears.scenes({ ...s, short: true, jumped: 108 }, 'myturn'), [])
+  const old = {}
+  same(e.moments.mendEnd(old), {})
+  same(e.moments.mendEnd({ choices: '고장' }).choices, [])
+  same(e.moments.mendEnd({ short: true, choices: [null, ...read, { t: 110, title: '<그날>', say: '“봄”' }] }).choices,
+    [{ t: 110, title: '그날', say: '“봄”' }])
 })
 test('사이가 나쁘면 붙어도 떨어져도 따뜻한 결말이 아니고, 사이가 좋으면 떨어져도 식탁이 남는다', () => {
   const cold = ready({ trust: 15, other: 20, bond: 45, stress: 40 }),

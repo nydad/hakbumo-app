@@ -597,6 +597,56 @@ button.fridgeStrip:hover:enabled {
 .finWhy {
   color: var(--pine);
 }
+button.finDaysLink {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 43px;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 7px 11px;
+  background: #eff5e9;
+  border: 1px solid #adbfaa;
+  color: var(--pine);
+  font-size: .9em;
+}
+.finDaysLink small {
+  margin-left: auto;
+  font-size: .84em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.finDaysLink span {
+  font-size: 1.4em;
+  line-height: 1;
+}
+.finDays {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.finDays li {
+  padding: 10px 14px;
+  margin-bottom: 7px;
+  border-left: 3px solid #90b29a;
+  background: #a7c9b21f;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.finDays small {
+  display: inline-block;
+  margin-right: 9px;
+  color: var(--pine);
+  font-weight: bold;
+}
+.finDays span {
+  font-size: .86em;
+}
+.finDays b {
+  display: block;
+  margin-top: 3px;
+}
 /* 10년 뒤의 장면을 열어 주는 학창 시절의 한마디 */
 .bookPages h3.finThen,
 h3.finThen {

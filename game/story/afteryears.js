@@ -141,13 +141,74 @@ const afterYears = (() => {
     if (s.자율 >= 74 && own.length >= 12 && years(own) >= 5) return 'keys'
     if (home.red >= 18 && home.owes < 100 && (monthsOf(s, '아끼기').length >= 6 || kept((r) => r.dir === 'save', 18))) return 'coinbox'
     // 여러 취미를 오래 했다면 가장 많은 달에 이어 온 일을 고른다.
-    const practice = [[4, 'bookmark'], [3, 'coach'], [5, 'screening']]
-      .map(([n, tie]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
+    const practice = Object.entries(interests)
+      .map(([tie, n]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
       .filter(([, months]) => months.length >= 36 && years(months) >= 4)
       .sort((a, b) => b[1].length - a[1].length)
     if (practice.length && monthsOf(s, '함께', '묻기').length >= 12) return practice[0][0]
     if (heard && kept((r) => r.role === 'near', 36, 4)) return 'myturn'
     return base
+  }
+  // 결말에서 다시 펼칠 장면. 날짜와 말은 그날 기록에서 가져오고, 그 뒤의 성격이나 학교로 재구성하지 않는다.
+  const interests = { bookmark: 4, coach: 3, screening: 5 }
+  const byTie = {
+    myturn: ['묻기', '함께', '맡기기'], groupchat: ['묻기', '함께', '기다리기'],
+    keys: ['맡기기'], coinbox: ['아끼기'], nightshift: ['맡기기', '기다리기'],
+    unlisted: ['밀기', '규칙'], trophy: ['밀기', '규칙'], debt: ['돈', '아끼기'],
+    listener: ['묻기', '기다리기'], quiet: ['맡기기', '기다리기'], separate: ['맡기기'],
+    breath: ['쉬게', '기다리기'], home: ['함께', '웃기'], myside: ['묻기', '함께'],
+  }
+  function scenes(s, tie) {
+    const list = [],
+      at = strain(s),
+      hobby = interests[tie],
+      start = s.jumped ?? (s.short ? 108 : 0),
+      chapter = (t) => s.short ? Math.floor((t - start) / 3) : stage({ turn: t }),
+      add = (t, title, say, value) => {
+        if (Number.isInteger(t) && t >= start && t <= s.turn && title && say) list.push({ t, title, say, value })
+      }
+    for (const r of s.familyDays || s.moments || []) {
+      // 책상 밑에서 한 약속 같은 첫 봄 이야기는 십 년 뒤 장면에 따로 나온다.
+      if (r.id === 'ho-back-' + s.flags?.first?.spring?.[0]) continue
+      const wanted = tie === 'doorbell'
+        ? r.t < 84 ? ['밀기', '규칙', '나서기'] : ['기다리기', '묻기', '맡기기']
+        : tie === 'dayoff' || tie === 'wednesday'
+          ? r.t < at || tie === 'wednesday' ? ['밀기', '규칙'] : ['쉬게', '기다리기']
+          : hobby ? ['함께', '묻기'] : byTie[tie] || []
+      const value = (wanted.includes(r.mark) ? 20 : 3) + (r.say?.includes('“') ? 2 : 0) + Math.min(5, r.months?.length || 1)
+      add(r.t, r.title, r.say, value)
+    }
+    // 그 달 시간표에 실제로 있던 요일만 꺼낸다. 계절 소원과 그 대답이 들어오기 전 저장은 소원을 짐작하지 않는다.
+    const liked = { 3: '운동하러 가기로 했다.', 4: '책을 읽기로 했다.', 5: '그림을 그리거나 영상을 만들기로 했다.' }
+    for (const h of s.history) {
+      if (h.auto) continue
+      const t = h.turn,
+        board = Array.isArray(h.board) ? h.board : [],
+        slot = board.indexOf('hobby:' + hobby),
+        when = (day) => weekdays[day] + '요일 저녁',
+        season = '새 시간표를 짜던 날'
+      if (hobby && slot >= 0) add(t, '저녁 시간표', when(slot) + '에는 ' + liked[hobby], 35)
+      if (tie === 'nightshift' && h.role === 'work') add(t, '내가 맡은 일', '야근도 하고 주말 일도 받기로 했다.', 35)
+      if (tie === 'coinbox' && h.dir === 'save') add(t, season, '이번에는 교육비를 좀 아껴 보기로 했다.', 35)
+      if (tie === 'unlisted' && h.dir === 'study' && lessonCount(board) >= 4) {
+        const days = ['나흘은', '닷새는', '엿새는'][lessonCount(board) - 4]
+        add(t, '저녁 시간표', (days ? '일주일에 ' + days + ' 저녁에' : '매일 저녁') + ' 수업이 있었다.', 35)
+      }
+      if (t > at && tie === 'wednesday' && h.dir === 'study') add(t, season, '이번에도 공부에 힘을 주기로 했다.', 35)
+      if (t > at && tie === 'dayoff' && lighter(h)) {
+        const free = board.includes('rest')
+        add(t, '저녁 시간표', when(board.indexOf(free ? 'rest' : 'family')) + (free ? '은 푹 쉬도록 비워 뒀다.' : '은 가족과 함께 보내기로 했다.'), 35)
+      }
+      if (h.agreed && h.asked === h.chosen && Object.hasOwn(childDirs, h.asked))
+        add(t, '아이의 부탁을 들어준 날', '아이 말대로 ‘' + childDirs[h.asked].name + '’를 골랐다.', ['myturn', 'groupchat'].includes(tie) ? 34 : 4)
+    }
+    const chosen = []
+    for (const r of list.sort((a, b) => b.value - a.value || a.t - b.t)) {
+      if (chosen.some((v) => chapter(v.t) === chapter(r.t) || v.say === r.say || v.title === r.title)) continue
+      chosen.push(r)
+      if (chosen.length >= 3) break
+    }
+    return chosen.sort((a, b) => a.t - b.t).map(({ t, title, say }) => ({ t, title, say }))
   }
   // 한 결말에서 이어지는 글을 함께 둔다. 집을 다시 키워도, 둘째를 키워도 같은 물건이나 버릇이 남는다.
   // home 은 endings.js 의 액자, again 은 다시 본 집, second 는 둘째 집, parent 는 이 아이가 부모가 된 집이다.
@@ -159,7 +220,7 @@ const afterYears = (() => {
         '계절마다 아이한테 뭘 하고 싶은지 먼저 물어봐 준 집이 있었다.',
         'kitchen', 'visit', 'smile',
       ],
-      why: '새 시간표를 짤 때마다 {아이}이/가 바라던 쪽으로 저녁을 내줬다. 이번에는 {아이}이/가 내 대답을 기다렸다.',
+      why: '시간표를 짤 때면 저녁에 뭘 할지 되도록 {아이} 뜻에 따랐다. 이번에는 {아이}이/가 내 대답을 기다렸다.',
       again: ['수영을 배워 볼까 했더니 {아이}이/가 새벽반이 좋으냐 저녁반이 좋으냐고 물었다. 예전에 내가 물어보던 말투하고 똑같았다. 저녁반으로 골랐다. 첫날 수업을 마치고 나오니 유리문에 코를 바짝 대고 나를 찾고 있었다.', 'door'],
       second: ['“{형} 때도 물어봤어?” {아이}이/가 수영 강습 신청서를 내 쪽으로 밀며 물었다. 뭘 말이냐니까, 내가 뭘 배우고 싶어 하는지 누가 물어봐 준 적 있느냐고 했다. 생각해 보니 오늘이 처음이었다.'],
       parent: '예전에 {내부모}한테 뭘 배우고 싶냐고 물었다가 수영장에 같이 갔다. 그날 {내부모}이/가 새 수경을 집에서부터 쓰고 나오신 얘기를 {아이}이/가 제일 좋아한다.',
@@ -268,7 +329,7 @@ const afterYears = (() => {
       again: ['{아이}이/가 종일 비워 두라기에 어디를 가나 했다. 점심을 다 먹고도 안 나가길래 물었다. “오늘 어디 가는 날 아니었어?” “아니. 그냥 같이 쉬려고.” 나는 어제 밤새 찾아본 맛집 지도를 닫았다.'],
       second: ['달력에 쳐 놓은 가위표를 보고 내가 {첫째} 때 쓰던 빨간 펜을 꺼냈다. {아이}이/가 내 손을 잡았다. “거긴 채우는 칸 아니야.” 알았다고 했다. 펜으로는 둘이 먹을 국수에 넣을 것만 적었다.'],
       parent: '내가 힘들어하던 때 {내부모}이/가 내 시간표에서 하루를 비워 주셨다. 요즘은 바쁜 철이 오면 나도 달력에 가위표를 하나 쳐 둔다. {아이}도 그날만은 늦잠을 잔다.',
-      call: ['{아이}한테서 온 전화', '“{나}, 내일 집에 있어? 나도 가서 좀 아무것도 안 하게.”'],
+      call: ['{아이}한테서 온 전화', '“{나}, 내일 집에 있어? 나 갈까? 우리 그냥 아무것도 하지 말자.”'],
       letter: ['쉬라고 해 놓고 진짜로 안 깨웠던 날 있잖아. 사실 중간에 한 번 깼어. 아무 소리도 안 나서 다시 잤어. 그게 참 좋았어.', '여긴 아침에 다 같이 일어나야 돼. 휴가 나가면 하루만 푹 자게 해 줘. 그다음 날은 내가 아침 할게.'],
       ten: '나는 여전히 쉬는 날도 달력에 적어야 마음이 놓인다. {아이}이/가 옆에다 작게 써 놓았다. ‘오늘 할 일, 낮잠 한 번.’',
     },
@@ -334,5 +395,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, branch, apart, distant, homes, column }
+  return { spring, echo, branch, apart, distant, homes, column, scenes }
 })()
