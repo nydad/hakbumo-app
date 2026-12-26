@@ -5729,6 +5729,15 @@ test('두 번 떨어진 승진 심사도 가을부터 다음 해 12월까지 달
     z.week = item.week
     z.queue = [item]
     const v = e.openStory(z, item)
+    assert(v.echo?.when && v.echo.say && !flaws(v.echo.when + v.echo.say).length, id)
+    if (id === 'r-rise-miss') {
+      assert.equal(v.echo.say, '하던 대로 하고 저녁은 집에서 먹는다')
+      const old = e.openStory(z, { ...item, from: 'r-rise' }).echo
+      assert.equal(old.when, v.echo.when)
+      assert.equal(old.title, '올해 승진 대상자')
+      assert(!old.say)
+      assert.equal(e.openStory(z, { ...item, from: 'missing-key' }).echo, null)
+    }
     assert(v.picks.some((p) => p.i === answer && !p.why))
     e.choose(z, item, answer)
     assert.equal(z.seen[id], turn)

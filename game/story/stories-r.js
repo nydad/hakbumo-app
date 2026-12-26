@@ -21,12 +21,12 @@ const storiesR = (() => {
     riseOdds = (s, base) => Math.min(0.95, base + (lateYears(s) ? 0.1 : 0) + (s.flags.rise ? 0.15 : 0)),
     riseSays = (base) => (s) => `승진 가능성 ${Math.round(riseOdds(s, base) * 100)}%`,
     // 붙었는지는 고른 날 정하고 12월에 듣는다. 그래서 뒷이야기도 여기서 고른다.
-    riseTry = (base) => (s) => {
+    riseTry = (base) => (s, from) => {
       const odds = riseOdds(s, base)
       s.flags.rise = (s.flags.rise || 0) + 1
       if (roll(s, 'rise/' + s.flags.rise, 0) < odds) s.flags.riseWin = true
       const last = s.flags.rise > 1
-      queueKey(s, s.flags.riseWin ? (last ? 'r-rise-late' : 'r-rise-win') : last ? 'r-rise-end' : 'r-rise-miss', Math.max(1, 12 - month(s)), last ? 'r-rise-again' : 'r-rise')
+      queueKey(s, s.flags.riseWin ? (last ? 'r-rise-late' : 'r-rise-win') : last ? 'r-rise-end' : 'r-rise-miss', Math.max(1, 12 - month(s)), from)
     }
   // 초5 때 {아이}이/가 사진 뒤에 적어 온 한 줄
   const notes = {
