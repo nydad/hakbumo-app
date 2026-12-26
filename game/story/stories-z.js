@@ -102,7 +102,7 @@ const storiesZ = [
   },
   {
     id: 'z-eun-walk',
-    from: '초5-4',
+    from: '초5-12',
     to: '고2-12',
     weight: 3.4,
     if: (s) => s.area === 0 && !on(s, 'separate'),

@@ -260,7 +260,7 @@ export function build({ dir = root, out = resolve(home, 'dist') } = {}) {
       if (/^game-[a-f0-9]{12}\.(css|js)$/.test(file)) rmSync(resolve(out, file))
     if (existsSync(resolve(out, 'assets')))
       for (const file of readdirSync(resolve(out, 'assets')))
-        if (/^[\w-]+-[a-f0-9]{12}\.(woff2|webp)$/.test(file)) rmSync(resolve(out, 'assets', file))
+        if (/^[\w-]+-[a-f0-9]{12}\.(woff2|webp|jpg)$/.test(file)) rmSync(resolve(out, 'assets', file))
   }
   for (const path of new Set([...output.keys()].map(dirname))) mkdirSync(resolve(out, path), { recursive: true })
   let bytes = 0

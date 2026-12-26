@@ -441,7 +441,8 @@ function poolPick(s, taken, salt, around = () => true) {
       !s.due.some((d) => d.id === r.e.id) &&
       !outbid(s, r.e) &&
       // 동네 이야기는 서너 개뿐이라 다 부르면 같은 동네의 두 번째 판이 똑같다. 집마다 하나쯤 빠진다.
-      (!r.e.id.startsWith('z-') || roll(s, 'comes/' + r.e.id, 0) < (s.flags.met?.includes(r.e.id) ? 0.35 : 0.6)) &&
+      // 초5 첫 학기 동네 이야기는 homeTale에서 이미 골랐다. 같은 동네 얘기로 첫 계절을 채우지 않는다.
+      (!r.e.id.startsWith('z-') || (s.turn >= START + 6 && roll(s, 'comes/' + r.e.id, 0) < (s.flags.met?.includes(r.e.id) ? 0.35 : 0.6))) &&
       !affairHushes(s, r.e) &&
       fits(s, r.e) &&
       around(r.e),
@@ -573,7 +574,7 @@ function comesTo(s, e) {
   if (s.elder && e.id.startsWith('i-') && roll(s, 'kin/' + e.id, 0) < 0.5) return false
   // odds 는 이 집에 올 확률이다. 앞에 키운 아이와 겪은 일은 그 넷에 하나만 온다.
   if (e.odds != null && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
-  if (guides.includes(e.id) && met.includes(e.id)) return roll(s, 'comes/' + e.id, 0) < (e.odds != null ? 0.4 : 0.1)
+  if (guides.includes(e.id) && e.odds == null && met.includes(e.id)) return roll(s, 'comes/' + e.id, 0) < 0.1
   if (e.arc) {
     // 여러 해 이어지는 갈래는 통째로 오거나 통째로 빠진다. 넷 가운데 하나가 빠지고, 셋에 한 집과 다 겪어 본 집은 둘이 빠진다.
     if (!arcs.includes(e.arc)) return !met.includes(e.id) || roll(s, 'comes/' + e.arc, 0) < 0.4
@@ -773,7 +774,7 @@ function issueMonth(s) {
   }
   // 소소한 하루가 먼저 자리를 잡고, 그만큼 아래의 다른 이야기가 비킨다.
   // 앞 회차를 이은 집은 그 집에만 오는 소소한 이야기가 따로 있어서 반년 걸러 한 번만 부른다.
-  const homely = !(typeof homeTale !== 'undefined' && !s.elder && s.turn > START && s.turn < START + 4) && typeof hearts !== 'undefined' && !s.sat && !finished(s) && !seniorYear.full(s) && !(s.elder && roll(s, 'small/kin' + Math.floor(s.turn / 6), 0) < 0.5) && hearts.small(s, taken, around)
+  const homely = !(ours && !s.elder) && typeof hearts !== 'undefined' && !s.sat && !finished(s) && !seniorYear.full(s) && !(s.elder && roll(s, 'small/kin' + Math.floor(s.turn / 6), 0) < 0.5) && hearts.small(s, taken, around)
   if (homely) {
     taken.push(homely)
     add({ kind: 'story', id: homely, week: storyWeek(s, storyOf(homely)) })
@@ -2050,7 +2051,7 @@ function choose(s, item, i, by = '') {
     if (Math.abs(n) >= 5) (s.why ||= {})[k] = { say: affair.name, by: n, from: s.turn, until: s.turn + 2 }
   }
   const clue = affairClue(s, r.clue ?? p.clue)
-  if (!told && !swapped) afterChoice(s, e, i, slipped, view.title, !!by)
+  if (!told && !swapped) afterChoice(s, e, i, slipped, view.title, !!by, p, say)
   let later = false
   if (r.next) {
     const [id, months] = r.next.split(':'),
@@ -2067,10 +2068,13 @@ function choose(s, item, i, by = '') {
   const quiet = quietWeeks[e.as || e.id]
   if (quiet) s.hush = Math.max(s.hush || 0, quiet)
   s.seen[e.id] = s.turn
+  // 초5 첫날 직접 고른 일만 초6 상장에 쓴다. 다른 보기가 끼어든 날은 원래 대답으로 기록하지 않는다.
+  if (!by && !p.gift && !p.again && s.flags.beganWith === e.id) firstSpring.remember(s, e.id, i, p, slipped)
   if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = { turn: s.turn, i: swapped || slipped ? -1 : i }
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
-  const thing = typeof homeThings === 'undefined' || p.again ? null : homeThings.fromStory(s, e.id, swapped || e.worn ? -1 : i, slipped)
+  // 졸업식이 끝나고 식사를 어떻게 해도 식장에서 받은 상장은 갖고 온다.
+  const thing = typeof homeThings === 'undefined' || (p.again && e.id !== 'a-graduation') ? null : homeThings.fromStory(s, e.id, swapped || e.worn ? -1 : i, slipped)
   s.topics.push(e.topic)
   for (const k of motifsOf(e)) (s.motif ||= {})[k] = s.turn
   s.topics = s.topics.slice(-8)

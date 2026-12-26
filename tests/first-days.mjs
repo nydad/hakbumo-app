@@ -1,0 +1,187 @@
+// node tests/first-days.mjs
+// 같은 아이에게 다르게 답한 집, 같은 답을 한 다른 집. 부모가 실제로 고른 말과 아이가 나중에 꺼내는 말을 함께 본다.
+import assert from 'node:assert/strict'
+import { engine as e } from './engine.mjs'
+
+const opts = { mom: 1, girl: 1, diff: 1, name: '하린', area: 0 }
+const children = new Map()
+for (let k = 0; k < 256; k++) {
+  const seed = 20261226 + 9703 * k
+  children.set(e.firstSpring.key(e.makeFamily(opts, seed)), seed)
+}
+assert.equal(children.size, 8)
+const replies = new Set(), echoes = new Set()
+for (const [key, seed] of children) {
+  for (const [name, mom, girl] of [['하린', 1, 1], ['시우', 0, 0], ['준', 1, 0], ['수아', 0, 1]]) {
+    const start = e.startFamily({ ...opts, name, mom, girl }, seed)
+    const { hello, dream, picks } = e.firstSpring.form(start)
+    assert.equal(e.firstSpring.key(start), key)
+    assert(hello && dream && picks.length === 3)
+    for (const [word, text] of picks) {
+      // 처음엔 고르지 않은 집, 옛날 저장에는 답을 지어내지 않는다.
+      const s = structuredClone(start)
+      e.firstSpring.sign(s, word)
+      assert.equal(s.flags.hope, word)
+      assert.equal(s.flags.survey, key)
+      assert.equal(e.firstSpring.echo(s), null)
+      const log = s.album.at(-1).body
+      assert(log.includes(dream) && log.includes(word))
+      const line = e.tell(s, text).replace('\n', ' ')
+      assert(log.includes(line))
+      const old = structuredClone(s)
+      delete old.flags.survey
+      old.week = 2
+      assert.equal(e.firstSpring.echo(old), null)
+      // 저장했다 다시 열어도 같은 시간에 딱 한 번, 내가 고른 대사만 돌아온다.
+      const at = JSON.parse(JSON.stringify(s))
+      at.week = 2
+      const result = e.firstSpring.echo(at)
+      assert(result.ago && result.pick.includes(word))
+      assert(!/[{}]|undefined|NaN|이\/가|은\/는/.test(log + result.text), log)
+      assert.equal(e.firstSpring.echo(at), null)
+      if (name === '하린') {
+        replies.add(line)
+        echoes.add(result.text)
+        const policy = e.autoPolicy('balance')
+        const got = []
+        for (let k = 0; k < 60 && s.turn < e.START + 2; k++) {
+          const item = e.current(s)
+          if (item) e.autoItem(s, item, policy)
+          else for (const v of e.weekTick(s)?.lines || []) if (v.back === result.back) got.push(v)
+        }
+        assert.deepEqual(got.map((x) => x.text), [result.text], key + ' ' + word)
+      }
+    }
+  }
+}
+assert.equal(replies.size, 24)
+assert.equal(echoes.size, 24)
+console.log('첫날 여덟 아이 × 부모 대답 셋 × 네 가족, 실제 첫 두 달과 저장 후 대조 통과')
+
+// 그 전 집과 닮은 아이로 돌아가는지도 본다. 같은 아이를 다시 키울 때는 집을 새로 뽑지 않는다.
+const last = []
+for (let n = 0; n < 90; n++) {
+  const seed = e.heir.apart(last[0], 20261226 + n * 15991, last)
+  const z = e.makeFamily(opts, seed)
+  for (const prior of last) {
+    assert.notEqual(z.affinity, prior.affinity)
+    assert.notEqual(e.firstSpring.key(z), e.firstSpring.key(prior))
+    assert(Object.keys(z.temper).filter((k) => z.temper[k] !== prior.temper[k]).length >= 4)
+  }
+  last.unshift({ origin: { family: z.family, seed, area: z.area }, temper: z.temper, affinity: z.affinity })
+  last.length = Math.min(2, last.length)
+}
+console.log('새 집 90번, 앞 두 아이와 첫날 모습·성향·좋아하는 과목 대조 통과')
+
+// 첫 사건부터 졸업식, 수첩의 물건과 중학교의 회상까지. 화면에서 순서를 섞어도 보기에 붙은 번호로 대답한다.
+const openers = new Map()
+for (let n = 0; n < 144; n++) {
+  const s = e.firstSpring.openDay(e.startFamily(opts, 20261226 + 9703 * n))
+  const first = e.current(s)
+  assert.equal(first?.kind, 'story')
+  assert.equal(first.week, 0)
+  assert(first.id === s.flags.beganWith && !e.passOf(s, first), first.id)
+  assert.equal(s.queue.filter((q) => q.id === first.id).length, 1)
+  assert(!s.queue.some((q) => q.id === 'a-chart' || q.id === 'a-dream'))
+  if (!openers.has(first.id)) openers.set(first.id, s)
+}
+assert.equal(openers.size, 12)
+const tracks = new Set(), cards = new Set()
+for (const [id, original] of openers) {
+  const repeated = new Set()
+  for (let n = 0; n < 12; n++) {
+    const day = e.startFamily(opts, original.seed)
+    day.flags.met = [...repeated]
+    e.firstSpring.openDay(day)
+    assert(!repeated.has(day.flags.beganWith), id)
+    repeated.add(day.flags.beganWith)
+  }
+  const scene = e.storyOf(id)
+  const total = new Set()
+  for (const [i, choice] of scene.pick.entries()) {
+    for (let k = 0; k < 40; k++) {
+      // 같은 보기에서 성향 때문에 달라지는 대답, 승부수가 통하는 경우와 안 통하는 경우를 모두 찾는다.
+      const s = structuredClone(original)
+      if (k) {
+        const other = e.makeFamily(opts, original.seed + k * 3709)
+        s.seed = other.seed
+        s.temper = other.temper
+      }
+      const item = e.current(s)
+      const p = e.picksOf(s, scene)[i]
+      const outcome = e.choose(s, item, i)
+      assert(outcome, id + ' ' + i)
+      const key = s.flags.firstDayAnswer
+      assert(key != null, [id, i, outcome.say, outcome.then].join(' '))
+      const track = id + '/' + key
+      if (total.has(key)) continue
+      total.add(key)
+      tracks.add(track)
+      const back = e.mendSave(JSON.parse(JSON.stringify(s)))
+      const memory = e.firstSpring.prize(back)
+      assert(memory && !cards.has(memory.line), track)
+      if (outcome.dare) assert.equal(key, outcome.dare.won ? 'win' : 'lose')
+      else if (outcome.slipped) assert.equal(key, i + ':slip')
+      else if (p.miss && e.likes(s, p.mark) < 0) assert.equal(key, i + ':miss')
+      else assert.equal(key, String(i))
+      cards.add(memory.line)
+      for (let j = 0; j < 3; j++) {
+        const z = structuredClone(back)
+        z.turn = e.turnOf('초6-2')
+        z.week = 1
+        const grad = { kind: 'story', id: 'a-graduation', week: 1 }
+        z.queue = [grad]
+        const shown = e.openStory(z, grad)
+        const sentence = e.tell(z, memory.line)
+        assert(shown.text.includes(sentence) && shown.text.includes(memory.name), track)
+        const result = e.choose(z, grad, j)
+        assert(result && !/우산상|우산을 안/.test(result.then), track)
+        const saved = e.mendSave(JSON.parse(JSON.stringify(z)))
+        const thing = e.homeThings.rows(saved).find((t) => t.id === 'umbrellaprize')
+        assert(thing && thing.say.includes(sentence) && thing.name === memory.name, [track, j, result.slipped])
+        const later = e.homeThings.byId(thing.id, saved).later.t
+        assert(later.includes(thing.name) && !/우산상/.test(later))
+        assert(!/[{}]|undefined|NaN/.test(thing.say))
+      }
+      if (!choice.risk && !choice.miss && !p.dare) break
+    }
+  }
+}
+assert.equal(tracks.size, 45, [...tracks].join(', '))
+assert.equal(cards.size, tracks.size)
+const oldHome = e.startFamily(opts, 77)
+assert.equal(e.firstSpring.prize(oldHome), null)
+assert(e.firstSpring.graduation(oldHome).includes('우산상'))
+console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3개씩과 상장·수첩·그 뒤의 말 대조 통과')
+
+// 같은 계절에 버튼을 다시 눌러도 그대로, 집이 바뀌거나 시간이 지나면 다른 말.
+// 좋아하는 것과 부모가 데리러 갈 수 있는 날은 따로 확인한다.
+{
+  const dayOne = new Set()
+  for (const [voice, seed] of children) {
+    const s = e.startFamily(opts, seed)
+    e.firstSpring.sign(s, '하고 싶은 거')
+    const initial = e.schoolCards(s, 'like', true)
+    dayOne.add(initial)
+    assert.equal(e.schoolCards({ ...s, flags: { fronted: true } }, 'like'), initial, voice)
+    for (const key of [...Object.keys(e.childDirs), ...Object.keys(e.meRoles)]) {
+      for (const wanted of key in e.childDirs ? [true, false] : [false]) {
+        const lines = new Set()
+        for (let n = 0; n < 8; n++) {
+          const z = { ...s, turn: e.START + 3 * n }
+          const line = e.schoolCards(z, key, wanted)
+          assert(line && line.length <= 16 && !/[{}]/.test(line), line)
+          assert.equal(e.schoolCards(structuredClone(z), key, wanted), line)
+          if (key === 'near') {
+            assert.doesNotMatch(line, /데리러|기다릴|수업 끝/)
+            assert.notEqual(line, e.schoolCards(z, key, false, true))
+          }
+          assert(!lines.has(line), [voice, key, line].join(' '))
+          lines.add(line)
+        }
+      }
+    }
+  }
+  assert.equal(dayOne.size, 8)
+  console.log('초등 8계절의 방향·부모 역할과 원하는 선택, 여덟 아이와 새 집 첫마디 대조 통과')
+}

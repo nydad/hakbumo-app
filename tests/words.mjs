@@ -355,7 +355,7 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
   }
   const turns = story ? turnsOf(story) : Array.from({ length: apart[1] }, (_, i) => apart[0] + i)
   for (const [i, row] of rows.entries())
-    for (const [part, r] of [['', row], [' 틀어진 뒤', row?.slip]]) if (r) each(`afterBook ${id} ${i + 1}번 보기${part}`, r.t, { turn: (h) => turns[h % turns.length], if: r.if })
+    for (const [part, r] of [['', row], [' 틀어진 뒤', row?.slip], [' 아이 반응이 달랐던 뒤', row?.miss && { ...row, ...row.miss }]]) if (r) each(`afterBook ${id} ${i + 1}번 보기${part}`, r.t, { turn: (h) => turns[h % turns.length], if: r.if })
 }
 // 내리막의 내레이션에는 지금 수치와 지난번에 적은 수치가 들어간다. 받침이 있는 수와 없는 수를 다 넣어 본다.
 const falls = [[47, 42], [44, 40], [41, 38], [36, 33], [30, 27], [17, 14]]

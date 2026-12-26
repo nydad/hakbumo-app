@@ -504,7 +504,7 @@ const pickNow = (s, e, p) => {
   // 고등학교의 위기에서 앞에 들은 말에 맞게 골랐는지로 갈리는 보기(stories-hx.js 의 forks)
   if (p?.forks) return { ...p, ...p.forks[crux.fits(s, e.id.split('-')[1], e.pick.indexOf(p)) ? 'right' : 'wrong'] }
   const row = p?.by?.[truthOf(s, affairIdOf(e.id))],
-    now = row ? { ...p, ...row } : p?.miss && likes(s, p.mark) < 0 ? { ...p, ...p.miss } : p,
+    now = row ? { ...p, ...row } : p?.miss && likes(s, p.mark) < 0 ? { ...p, ...p.miss, missed: true } : p,
     heat = now?.heat ? bigForms.heatOf(s, e, e.pick.indexOf(p), now.heat) : now?.heat
   return heat === now?.heat ? now : { ...now, heat }
 }
@@ -1362,16 +1362,32 @@ function edgeNote(s) {
 
 // ── 그 뒤 ──
 // afterBook[이야기 id] = 보기마다 한 줄(없으면 null). w 는 몇 주 뒤인지(기본 두세 주), keep 은 그 뒤로 몇 주까지 기다리는지(기본 다섯 주), slip 은 일이 틀어졌을 때의 줄이다.
+// 같은 보기라도 아이의 반응이 엇갈린다. 그날의 반응으로 뒷이야기를 고른다.
+// 반응을 따로 안 적던 저장은 성향으로 갈린 보기만 원래 식대로 찾는다.
+function afterRow(s, x) {
+  const row = faceRow(s, x.id, x.i)
+  if (x.slipped) return row?.slip
+  if (!row?.miss) return row
+  const e = faceTale(s, storyOf(x.id))
+  const missed = x.missed ?? pickNow(s, e, e?.pick?.[x.i])?.missed
+  return missed ? { ...row, ...row.miss } : row
+}
 // by: 내가 멈춰서 고른 것이 아니라 저절로 지나간 일이다. 그런 일을 두고 ‘고른 것’이라고 하지 않는다.
-function afterChoice(s, e, i, slipped, title, by = false) {
-  const row = afterRow(s, e.id, i),
+function afterChoice(s, e, i, slipped, title, by = false, picked = null, say = '') {
+  const row = faceRow(s, e.id, i),
     r = slipped ? row?.slip : row
   // 되풀이해 오는 고비는 뒷이야기까지 되풀이하지 않는다.
   if (!r || s.count['after/' + e.id + i]) return
-  ;(s.after ||= []).push({ id: e.id, i, slipped: slipped || undefined, at: weekNo(s) + (r.w || 2 + Math.floor(roll(s, 'after/' + e.id) * 2)), from: weekNo(s), title, ...(r.keep && { keep: r.keep }), ...(by && { by }) })
+  const at = weekNo(s) + (r.w || 2 + Math.floor(roll(s, 'after/' + e.id) * 2))
+  ;(s.after ||= []).push({
+    id: e.id, i, slipped: slipped || undefined, at, from: weekNo(s), title,
+    ...(picked?.miss && { missed: !!picked.missed }),
+    ...(typeof e.pick?.[i]?.say === 'function' && say && { say }),
+    ...(r.keep && { keep: r.keep }), ...(by && { by }),
+  })
 }
 // 다른 꼴로 온 이야기(base.js 의 faceStory)는 그 꼴에 적힌 줄을 먼저 본다.
-const afterRow = (s, id, i) => {
+const faceRow = (s, id, i) => {
   const own = faceTale(s, storyOf(id))?.worn?.after
   return own?.[i] === undefined ? afterBook[id]?.[i] : own[i]
 }
@@ -1387,8 +1403,7 @@ function afterLine(s, only = null) {
   const heavy = s.hush > 0 || affairLow(s)
   for (const x of s.after) {
     if (x.at > now || (only && !only(x))) continue
-    const row = afterRow(s, x.id, x.i),
-      r = x.slipped ? row?.slip : row
+    const r = afterRow(s, x)
     // 단톡방에서 나간 사람이 그 주에 우리 부엌에 서 있지 않는다. 그 큰일에 딸린 줄은 그대로 나온다.
     if (r && affairMutes(s, affairIdOf(x.id)).some((m) => m.test(String(r.t)))) continue
     if (!r || (r.if && !r.if(s)) || (heavy && sunny(r)) || amiss(s, String(r.t))) continue
@@ -1402,7 +1417,7 @@ function afterLine(s, only = null) {
     if (r.met && typeof meetStory === 'function') meetStory(r.met)
     // 몇 달을 건너 돌아오는 줄(교복)은 그때를 적어 둔 대로 부른다.
     const ago = x.ago || agoWords(now - x.from)
-    return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '') })
+    return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: x.say || tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '') })
   }
   return null
 }

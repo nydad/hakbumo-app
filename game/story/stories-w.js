@@ -1012,7 +1012,10 @@ function tripTale(s) {
     'w-love-study': [
       { w: 4, t: '시험공부 계획표 밑에 ‘졸면 음료수 사기’라는 줄이 새로 생겼다. {아이}이/가 이번 주에 벌써 두 번 샀단다.', place: 'studyCafe', who: 'child', face: 'sleepy', run: 'write' },
       { w: 4, t: '{아이}이/가 이제 {그애}이랑/랑 같이 공부해도 되냐고 다시 물었다. 이번에는 쉬는 시간을 두 번으로 줄인 계획표를 들고 왔다.', place: 'desk', who: 'child', face: 'focus', run: 'talk' },
-      { w: 4, t: '{그애}이/가 우리 집 식탁에 두고 간 지우개를 {아이}이/가 필통에 넣고 다닌다. 왜 안 돌려주냐고 하니 볼 때마다 까먹는단다.', place: 'moments5:1', who: 'child', face: 'shy', run: 'write' },
+      {
+        w: 4, t: '{그애}이/가 우리 집 식탁에 두고 간 지우개를 {아이}이/가 필통에 넣고 다닌다. 왜 안 돌려주냐고 하니 볼 때마다 까먹는단다.', place: 'moments5:1', who: 'child', face: 'shy', run: 'write',
+        miss: { t: '식탁 밑에서 주운 시험공부 계획표를 돌려줬다. “다음엔 나 없을 때 여기서 해.” {아이}이/가 나를 빤히 보더니 물었다. “몇 시까지 없을 건데?”', face: 'shy', who: 'child', place: 'dinner', run: 'talk' },
+      },
     ],
     'w-love-moms': [
       { w: 6, t: '{그애} 엄마가 요즘 애가 방문을 닫고 산다고 문자를 보냈다. 우리 집도 그렇다고 답했다. 애들은 빼고 어른들끼리만 친해졌다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone' },
@@ -1020,18 +1023,27 @@ function tripTale(s) {
       { w: 6, t: '{아이}이/가 책을 한 권 빌려 왔다. 내가 {그애} 엄마한테 책을 많이 읽는다고 말해 버려서 이제 진짜로 읽어야 한단다. 2주째 40쪽이다.', place: 'desk', who: 'child', face: 'sleepy', run: 'write' },
     ],
     'w-love-fight': [
-      { w: 5, t: '약속을 잊어서 {그애}이랑/랑 싸운 뒤로 {아이}이/가 약속을 달력에 적는다. 토요일 칸에 우리 집 외식도 적혀 있는데 거기에는 물음표가 붙어 있다.', place: 'fridge', who: 'child', face: 'focus', run: 'write' },
+      {
+        w: 5, t: '약속을 잊어서 {그애}이랑/랑 싸운 뒤로 {아이}이/가 약속을 달력에 적는다. 토요일 칸에 우리 집 외식도 적혀 있는데 거기에는 물음표가 붙어 있다.', place: 'fridge', who: 'child', face: 'focus', run: 'write',
+        miss: { t: '그날 새벽 두 시까지 {아이}이/가 뭘 썼는지 이제야 들었다. ‘기다리게 해서 미안해.’ 그 말 한 줄을 썼다 지웠다 했단다. 나도 그날 괜히 한마디 보태서 미안하다고 했다.', face: 'quiet', who: 'child', place: 'living', run: 'talk' },
+      },
       { w: 5, t: '{아이}이/가 국수를 또 끓여 달라고 한다. 이번에는 싸운 게 아니고 그냥 배가 고프단다. {그애}도 국수를 좋아한다는 말을 옆에 붙였다.', place: 'kitchen', who: 'child', face: 'giggle', run: 'talk' },
       { w: 5, t: '{아이}이/가 열한 시에 휴대폰을 제 손으로 거실에 놓고 들어간다. {그애}한테는 그 뒤로 답장을 못 한다고 미리 말해 놨단다.', place: 'living', who: 'child', face: 'home', run: 'walk', light: 'night' },
     ],
     'w-love-grade': [
       { w: 4, if: school, t: '{아이}이/가 단어 시험지 뒷장을 지우개로 다 지워서 보여 줬다. 자국이 남아서 {그애} 이름이 그대로 읽힌다. 나는 앞장만 봤다고 했다.', place: 'moments5:1', who: 'child', face: 'shy', run: 'write' },
       { w: 4, if: school, t: '{아이}이/가 단어 시험에서 스무 개를 다 맞혔다. 잘했다고 했더니 “이제 됐지?” 하고 방에 들어갔다. 시험지는 식탁에 두고 갔다.', place: 'paper', who: 'child', face: 'sulky', run: 'walk' },
-      { w: 4, if: school, t: '{아이}이/가 단어 시험에서 열아홉 개를 맞혔다. 틀린 하나가 뭐냐고 물으니 ‘마음’이란다. {그애} 이름은 이번에도 뒷장에 있었다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' },
+      {
+        w: 4, if: school, t: '{아이}이/가 단어 시험에서 열아홉 개를 맞혔다. 틀린 하나가 뭐냐고 물으니 ‘마음’이란다. {그애} 이름은 이번에도 뒷장에 있었다.', place: 'desk', who: 'child', face: 'giggle', run: 'write',
+        miss: { t: '영어 단어 시험지에서 {아이}이/가 뒷장만 뜯어 내고 나한테 앞장을 줬다. 이번엔 점수만 봤다. 돌려주려는데 {아이}이/가 웃었다. “궁금하지?”', face: 'shy' },
+      },
     ],
     'w-love-school': [
       { w: 5, t: '새벽에 같이 타 본 버스 번호를 {아이}이/가 아직 외우고 있다. 3년을 타면 길에서 보내는 시간이 얼마인지 계산해 보더니 놀라서 연필을 놓았다.', place: 'desk', who: 'child', face: 'startled', run: 'write' },
-      { w: 5, t: '냉장고에 고등학교 급식표가 두 장 붙었다. 하나는 {그애}이/가 쓴다는 학교, 하나는 우리 동네 학교다. 돈가스는 우리 동네가 한 번 적다.', place: 'fridge', who: 'child', face: 'focus', run: 'talk' },
+      {
+        w: 5, t: '냉장고에 고등학교 급식표가 두 장 붙었다. 하나는 {그애}이/가 쓴다는 학교, 하나는 우리 동네 학교다. 돈가스는 우리 동네가 한 번 적다.', place: 'fridge', who: 'child', face: 'focus', run: 'talk',
+        miss: { t: '{친구}이/가 미안하다고 사 왔던 빵이 또 식탁에 있다. 무슨 일이냐고 물었더니 “그때 맛있어서 이번엔 내가 샀어.” 학교 얘기는 내가 먼저 안 꺼냈다.', face: 'home', who: 'child', place: 'dinner', run: 'talk' },
+      },
       { w: 5, t: '{그애}이/가 멀다고 결국 집 가까운 학교를 썼다는 얘기를 {친구}이/가 해 줬다. {아이}은/는 “그래?” 하고 밥을 먹다가 혼자 웃었다.', place: 'dinner', who: 'child', face: 'shy', run: 'rest' },
     ],
     'w-love-fest': [
@@ -1045,7 +1057,10 @@ function tripTale(s) {
       { w: 6, t: '{아이}이/가 빵집 앞에서 과자를 한 봉지 샀다. {그애}한테 돌려준 과자가 자꾸 생각난단다. 먹어 보더니 그때 그게 더 맛있어 보였다고 한다.', place: 'street', who: 'child', face: 'quiet', run: 'walk' },
     ],
     'w-love-night': [
-      { w: 5, t: '{아이}이/가 {그애} 때문에 제일 좋았던 날을 하나 더 말해 줬다. 이제 다섯 번이란다. 그만두고 싶다는 얘기는 그 뒤로 안 나온다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'talk', light: 'night' },
+      {
+        w: 5, t: '{아이}이/가 {그애} 때문에 제일 좋았던 날을 하나 더 말해 줬다. 이제 다섯 번이란다. 그만두고 싶다는 얘기는 그 뒤로 안 나온다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'talk', light: 'night',
+        miss: { t: '한밤중에 또 물 마시러 나온 {아이}한테 “그날 대답 못 해 줘서 미안해” 했다. {아이}이/가 찬장에서 컵을 하나 더 꺼냈다. 이번엔 나랑 마주 앉아 물을 마셨다.', face: 'quiet' },
+      },
       { w: 5, t: (s) => (dating(s) ? '{아이}이/가 토요일에는 {그애}을/를 만나고 일요일은 혼자 지내기로 했단다. 일요일 오후에 방에서 노래를 따라 부르는 소리가 났다.' : '{아이}이/가 {그애} 얘기는 3일에 한 번만 하기로 했단다. 오늘이 3일째라면서 저녁을 먹자마자 시작했다.'), place: 'room', who: 'child', face: 'home', run: 'talk' },
       { w: 5, t: '{아이} 방 불이 열한 시에 꺼진다. 물을 갖다 놓으려고 문을 여니 이불 속에서 휴대폰 불빛이 샌다. {그애} 이름이 보였는데 컵만 놓고 나왔다.', place: 'room', who: 'child', face: 'startled', run: 'phone', light: 'night' },
     ],
@@ -1065,7 +1080,10 @@ function tripTale(s) {
       { w: 5, t: '{짝}이/가 물건값을 깎다가 나를 부른다. 여름에 숙소에서 4만 원을 깎은 사람이라고 가게 주인한테 소개했다. {아이}은/는 벌써 멀리 가 있다.', place: 'store', who: 'partner', face: 'giggle', run: 'talk' },
     ],
     'w-trip-phone': [
-      { w: 5, t: '{아이}이/가 여름 바다에서 들려준 노래를 내가 설거지하면서 흥얼거렸다. {아이}이/가 가사가 다 틀렸다며 나와서 한 줄을 가르쳐 줬다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk' },
+      {
+        w: 5, t: '{아이}이/가 여름 바다에서 들려준 노래를 내가 설거지하면서 흥얼거렸다. {아이}이/가 가사가 다 틀렸다며 나와서 한 줄을 가르쳐 줬다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk',
+        miss: { t: '설거지하는데 {아이}이/가 휴대폰을 내 귀에 갖다 댔다. 철썩, 철썩. 그날 말없이 둘이 누워서 듣던 파도 소리다. 언제 녹음했냐니까 내가 코 골 때란다.', face: 'giggle' },
+      },
       { w: 5, t: '{아이}이/가 휴대폰 첫 화면을 바꿨다. 여름에 바다에서 물을 뒤집어쓴 셋이 찍힌 사진이다. 머리가 망했다고 화내던 그날이다.', place: 'living', who: 'child', face: 'home', run: 'phone' },
       { w: 5, t: '할머니가 전화하셔서 바다에서 튜브 타던 영상을 또 봤다고 웃으신다. {아이}이/가 보낸 영상을 경로당에서도 보여 주셨단다.', place: 'living', who: 'meOnly', face: 'shy', run: 'phone' },
     ],

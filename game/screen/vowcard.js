@@ -53,6 +53,8 @@ const vowCard = (() => {
       was = last?.origin && { ...recordFamily(last), ...last.origin },
       town = towns[z.area],
       home = presets[z.family.diff],
+      // 두 번째 집부터는 조사서 장면을 건너뛴다. 이번 아이가 현관에서 한 말부터 들려준다.
+      [hello, action] = tell(z, firstSpring.form(z).hello).split('\n'),
       // 지난번 아이와 다른 데를 먼저 보여 준다.
       side = (k, who) => +natures.find((n) => n.key === k).is(who),
       keys = Object.keys(hints).sort((a, b) => randomAt(z.seed, 'front/' + a) - randomAt(z.seed, 'front/' + b)),
@@ -72,10 +74,10 @@ const vowCard = (() => {
     write(`<section class="vw vw-front"><h1>${roundOf(z)}회차, 이번에는 이런 집이에요</h1>
       <div class="vw-kid">${avatar(z, 'child', 'smile', 84)}<p><b>${z.name}</b><span>${tell(z, '초5 {딸}, 나는 {나}')}</span></p></div>
       <ul class="vw-news">
+        ${row('heart', '첫날', hello, '', action + '<br>' + clue.map((k) => hints[k][side(k, z)]).join('<br>'))}
         ${row('home', '동네', town[0], !was ? '' : was.area === z.area ? '지난번과 같은 동네' : `지난번은 ${towns[was.area]?.[0]}`, town[6])}
         ${row('현금', '형편', home.name, !was ? '' : was.family.diff === z.family.diff ? '지난번과 같은 형편' : `지난번은 ${presets[was.family.diff]?.name}`, purseSaid[z.family.diff])}
-        ${row('heart', '아이', other.length ? tell(was, '{아이}과/와는 다른 아이') : '어떤 아이일까', '', clue.map((k) => hints[k][side(k, z)]).join('<br>'))}
-        ${row('bookmark', '새로 열린 것', '냉장고에 붙이는 다짐', '', `지키면 해마다 2월에 상을 받아요.${left > 0 ? ` 아직 못 겪은 큰일도 ${left}가지 남았어요.` : ''}`)}
+        ${row('bookmark', '선택', '냉장고에 붙이는 다짐', '', `지키면 해마다 2월에 상을 받아요.${left > 0 ? ` 아직 못 겪은 큰일도 ${left}가지 남았어요.` : ''}`)}
       </ul>
       <div class="vw-foot">${btn('다짐부터 붙이기', () => go(() => draw(z)))}${btn('바로 시작하기', () => go(() => (vows.start(z, []), save(), render())), 'gold vw-go')}</div></section>`)
   }

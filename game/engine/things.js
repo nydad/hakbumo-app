@@ -12,7 +12,14 @@ const homeThings = (() => {
   const most = { room: 5, living: 5 }
   const slotsIn = { room: ['wall', 'hook', 'sill', 'shelf', 'bed', 'desk', 'floor', 'lean'], living: ['case', 'coffee', 'dining', 'glass', 'pot'] }
   const ready = () => typeof thingList !== 'undefined'
-  const byId = (id) => thingList.find((t) => t.id === id)
+  const version = (s, thing) => {
+    const variant = thing?.variant?.(s)
+    return variant ? { ...thing, ...variant } : thing
+  }
+  const byId = (id, s) => {
+    const thing = thingList.find((t) => t.id === id)
+    return s ? version(s, thing) : thing
+  }
   const owns = (s, id) => (s.things || []).some((t) => t.id === id)
   const turnAt = (text) => {
     const [g, m] = text.split('-')
@@ -44,7 +51,7 @@ const homeThings = (() => {
     const keys = [`${id}:${i}`, `${id}:*`].flatMap((k) => (slipped ? [k + '!'] : [k, k + '!']))
     const thing = thingList.find((t) => t.from?.some((f) => keys.includes(f)) && !owns(s, t.id) && (!t.if || t.if(s)))
     if (!thing) return null
-    return keep(s, thing, thing.from.find((f) => keys.includes(f)))
+    return keep(s, version(s, thing), thing.from.find((f) => keys.includes(f)))
   }
   // 고르지 않아도 생기는 물건이 이번 주에 올 차례인가
   function due(s, t) {
@@ -97,13 +104,13 @@ const homeThings = (() => {
     }
     if (since < (early(s) ? 5 : 7)) return null
     const old = (s.things || []).find((row) => {
-      const later = byId(row.id)?.later
+      const later = byId(row.id, s)?.later
       return later && !row.told && s.turn - row.turn >= later.after && fitting(s, later)
     })
     if (old && (!petOf(s) || roll(s, 'thing/turn/' + s.week) < 0.55)) {
       s.thingAt = now
       old.told = s.turn
-      return say(s, 'family', byId(old.id).later, { kept: true })
+      return say(s, 'family', byId(old.id, s).later, { kept: true })
     }
     const row = petLine(s)
     if (row) s.thingAt = now
@@ -133,7 +140,7 @@ const homeThings = (() => {
   const rows = (s) =>
     (ready() ? s.things || [] : [])
       .filter((row) => byId(row.id))
-      .map((row) => ({ ...row, name: byId(row.id).name, at: byId(row.id).at }))
+      .map((row) => ({ ...row, name: byId(row.id, s).name, at: byId(row.id).at }))
       .sort((a, b) => b.turn - a.turn)
   const roomOf = (row) => (slotsIn.room.includes(row.at[0]) ? 'room' : 'living')
   // 꺼내 놓은 것이 먼저고 그다음이 새것이다. 앞자리가 찼으면 다음 자리, 다 찼으면 서랍에 있다.
