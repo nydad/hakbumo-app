@@ -192,7 +192,7 @@ const homeLater = (() => {
       // 그 가운데 하나도 안 고른 집은 어느 집에나 맞는 말로 시작한다. 비워 두면 ‘그래서’부터 나온다.
       way = (...keys) => did[best(...(keys.length ? keys : Object.keys(did)))] || '{아이}과/와 매일 이런저런 얘기를 하며 살았다.',
       busy = home.near < 0.15 && paths.share(s, 'work') >= 0.3,
-      fought = s.count?.['h-fight'] > 0 || ['good', 'bad'].includes(s.affairs?.debt),
+      fought = ['h-fight', 'h-fight-car', 'h-fight-clean'].some((id) => s.seen?.[id] != null || s.count?.[id] > 0),
       // 아이와 멀어지기 시작한 때. 처음부터 끝까지 가까웠던 집과 고3 한 해만 한 집은 비운다.
       rows = (s.record || []).map((r) => [eraOf(r.turn), r.trust]),
       cooled = s.short ? '' : [...new Set(rows.map(([era]) => era))].find((era) => mean(rows.filter(([at]) => at === era).map(([, v]) => v)) < 48) || '',
@@ -218,9 +218,8 @@ const homeLater = (() => {
       },
       couple: () =>
         afterBills(s, m, tie) ||
-        way('맡기기', '쉬게', '웃기', '아끼기') +
-        (paths.share(s, 'us') >= 0.3 ? ' 그러면서 {짝}과/와 둘이 보내는 시간도 챙겼다.' : '') +
-        (fought ? ' 우리 둘은 크게 싸운 적도 있지만 끝까지 등을 돌리지는 않았다.' : ' {아이} 일로 우리 둘이 크게 싸운 적도 없었다.'),
+        (fought ? '말다툼하고 나면 한참을 말없이 걷기도 했다. ' : '') +
+        '저녁에 {짝}과/와 둘이 걷는 날이 많았다. 나갈 때는 {아이} 얘길 하다가도 집에 올 때쯤엔 서로의 하루를 묻곤 했다.',
       separate: () =>
         s.자율 >= 70
           ? (busy ? '내가 늦게 들어와서 {아이}이/가 혼자 보낸 저녁이 많았다.' : home.share('맡기기') >= 0.12 ? did.맡기기 : '{아이}은/는 뭐든 제 손으로 정하고 싶어 했다.') + ' 그렇게 일찍부터 혼자 하는 데 익숙해졌다.'

@@ -2032,6 +2032,33 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
 })
+test('결말 누적: 부부가 가깝고 같은 대학에 가도 아이가 오래 고른 저녁과 부탁이 먼저다', () => {
+  const pair = (s) => {
+    s.style = { 웃기: 20, 맡기기: 20, 쉬게: 20, 아끼기: 20 }
+    for (const r of s.history) if (r.turn % 2 === 0) r.role = 'us'
+    return s
+  }
+  const s = pair(ready({}))
+  const ending = e.epilogue(s, 3)
+  assert.equal(ending.tie, 'couple')
+  assert.equal(ending.choiceNote, '부부가 함께 시간을 보낸 달 · 48개월')
+  assert.match(ending.why, /둘이 걷는 날/)
+  for (const r of s.history) if (r.turn >= 95) r.role = 'near'
+  assert.notEqual(tieOf(s, 3), 'couple')
+  for (const r of s.history) r.auto = true
+  assert.notEqual(tieOf(s, 3), 'couple')
+  for (const { s, tie } of familyLives()) {
+    if (!['bookmark', 'screening', 'coach', 'workbench', 'extraChair', 'myturn', 'keys', 'coinbox', 'doorbell', 'groupchat'].includes(tie)) continue
+    const z = pair(s)
+    const end = e.epilogue(z, 3)
+    assert.equal(end.tie, tie)
+    assert.equal(tieOf(e.moments.mend(e.mendSave(copy(z))), 3), tie)
+    if (tie === 'extraChair') {
+      for (const r of z.history.slice(0, 39)) r.board[2] = 'hobby:3'
+      assert.equal(tieOf(z, 3), 'coach')
+    }
+  }
+})
 test('결말 누적: 대신 정한 계절만 오래 이어져도 내가 지켜 온 습관으로 쓰지 않는다', () => {
   const habits = ['myturn', 'groupchat', 'coinbox', 'nightshift', 'unlisted']
   for (const { s, tie } of familyLives()) {
@@ -2060,22 +2087,12 @@ test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 �
   assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 47개월')
   assert.notEqual(tieOf(s, 0), 'extraChair')
 })
-test('결말: 옆에 붙어 있던 집은 둘이 남은 식탁이 아니고, 맡긴 집의 열쇠는 맡기는 걸 좋아하는 아이한테만 간다', () => {
-  const marks = ['나서기', '기다리기', '밀기', '쉬게', '돈', '아끼기', '함께', '규칙', '웃기', '묻기', '정보', '맡기기'],
-    home = (style, more = {}) => Object.assign(ready({}), { 부부: 85, 신뢰: 70, 자율: 60, style }, more),
-    even = Object.fromEntries(marks.map((k) => [k, 10]))
-  // 맡기고 쉬게 한 날이 셋에 하나여도 같이 하고 기다린 날이 더 많으면 아니다.
-  assert.notEqual(tieOf(home({ ...even, 함께: 25, 기다리기: 20 }), 3), 'couple')
-  const easy = { ...even, 맡기기: 20, 쉬게: 20, 웃기: 20 }
-  assert.equal(tieOf(home(easy), 3), 'couple')
-  // 돈을 가른 채로 끝난 집은 둘이 남은 식탁이 아니다. 다시 합친 집은 된다.
-  assert.notEqual(tieOf(home(easy, { affairs: { debt: 'bad' } }), 3), 'couple')
-  assert.equal(tieOf(home(easy, { affairs: { debt: 'bad' }, looseEnds: { debt: 100 } }), 3), 'couple')
-  const keys = familyLives({}, 3).find((r) => r.tie === 'keys').s,
-    order = copy(keys)
-  order.temper.order = true
-  assert.equal(tieOf(keys, 3), 'keys')
-  assert.notEqual(tieOf(order, 3), 'keys')
+test('결말: 가른 돈을 끝내 안 합친 집은 둘이 남은 식탁이 아니고, 졸업 전에 다시 합친 집은 된다', () => {
+  const s = Object.assign(ready({}), { 부부: 85, affairs: { debt: 'bad' }, style: { 웃기: 20, 맡기기: 20, 쉬게: 20, 아끼기: 20 } })
+  for (const r of s.history) if (r.turn % 2 === 0) r.role = 'us'
+  // 돈을 가른 날이 안 적힌 저장이라 그 뒤에 둘이 보낸 날을 셀 수 없다.
+  assert.notEqual(tieOf(s, 3), 'couple')
+  assert.equal(tieOf({ ...s, looseEnds: { debt: 100 } }, 3), 'couple')
 })
 test('이어짐: 빚 때문에 가른 돈은 부부 사이가 나아진 뒤에 한 번만 합치고, 그 뒤로는 각자 낸다는 줄이 안 나온다', () => {
   const house = (부부, more = {}) => Object.assign(at(90, 5), { week: 1, queue: [], due: [], hush: 0, 부부, affair: null, affairs: { debt: 'bad' }, ...more }),
