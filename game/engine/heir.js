@@ -118,7 +118,7 @@ const { heirOf, heir } = (() => {
       debt = Math.min(owed, debtMost[diff]),
       deposit = towns[area][1],
       before = whole(r.metrics?.bond, 55),
-      parted = !!r.apart || r.tie === 'twohomes'
+      parted = !!r.apart || afterYears.apart(r.tie)
     return {
       cash: cash + saved,
       saved,

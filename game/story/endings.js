@@ -155,6 +155,7 @@ const endings = {
     109,
     '반찬 싸는 부엌',
   ],
+  ...afterYears.column('home'),
 }
 
 // 여덟 해 전체와 마지막 두 해, 지금을 함께 본다. 졸업 직전 한 달만 잘해서는 바뀌지 않는다.
@@ -260,9 +261,11 @@ const {
   }
   // 세 번째 인자를 안 주면 등록한 학교로 합격 여부를 본다.
   function relationshipEnding(s, m, id = s.registered ?? -1) {
-    const made = !!schoolOf(s, id),
-      home = livedAs(s),
-      gap = m.partner - m.self,
+    const home = livedAs(s)
+    return afterYears.branch(s, m, home, familyTie(s, m, home, !!schoolOf(s, id)))
+  }
+  function familyTie(s, m, home, made) {
+    const gap = m.partner - m.self,
       together = home.share('함께', '묻기', '웃기'),
       pushy = pushyHome(home),
       hated = disliked(s, home)
@@ -933,9 +936,9 @@ const {
   // ── 주변 사람들의 한마디 ──
   // 나와 정말 멀어진 집인가. 짝에게 먼저 전화할 뿐인 집은 여기 넣지 않는다.
   const cold = (tie, m) =>
-    ['trophy', 'distance'].includes(tie) ||
+    afterYears.distant(tie) ||
     (tie === 'uneven' && !(m?.self >= 48)) ||
-    (tie === 'twohomes' && m?.self < 42)
+    (afterYears.apart(tie) && m?.self < 42)
   // 앞에서부터 맞는 것을 모아 하나를 고른다. 큰일을 겪은 집은 그 이야기가 먼저다.
   function speak(s, key, rows) {
     const strong = rows.filter(([ok, , first]) => first && ok),
@@ -2308,6 +2311,7 @@ const {
   }
   // [보통 편지의 끝인사, 훈련소에서 쓸 때의 끝인사]
   const farewells = {
+    ...afterYears.column('letter'),
     home: [
       '금요일에 갈게. 밥은 내가 살게. 아니다, 집밥 해 줘. 밖에서 먹는 밥은 다 똑같은 맛이야.',
       '수료식 날 올 거지? 다 똑같이 까까머리라 못 찾을 수도 있어. 제일 먼저 손 흔드는 애가 나야.',
@@ -2581,7 +2585,7 @@ const {
       sad ? '' : turnSay(s),
       !sad && s.short && '고3 되기 전 얘기는 만나서 할게. 쓰기 시작하면 끝이 없어.',
       thanks && '싫은 것만 쓴 것 같아서 하나만 더 쓸게. ' + thanks.say,
-      sad && tie === 'twohomes'
+      sad && afterYears.apart(tie)
         ? s.seen?.['h-separate'] < 108
           ? '두 사람 따로 지낼 때 나보고 괜찮냐고 물었잖아. 괜찮다고 했는데 안 괜찮았어. 이 편지도 내일 되면 버릴 거야.'
           : farewells.distance[0]
@@ -2603,7 +2607,7 @@ const {
             ? ['이사 가게 되면 문틀에 키 잰 거 사진 찍어 놔. 나중에 보고 싶을 것 같아.']
             : []),
         ]
-    const after = sad && tie === 'uneven' ? 'known' : !sad && tie === 'twohomes' ? 'apart' : !sad && tie === 'sameroof' ? tie : kind
+    const after = sad && tie === 'uneven' ? 'known' : !sad && afterYears.apart(tie) ? 'apart' : !sad && tie === 'sameroof' ? tie : kind
     return {
       kind,
       title,
@@ -2710,7 +2714,7 @@ const {
     const cast = [
       ['주연', '{이름}'],
       ['밥, 잔소리', '{나}'],
-      [tie === 'twohomes' ? '두 번째 집' : '야식, 눈치 보기', '{다른부모}'],
+      [afterYears.apart(tie) ? '두 번째 집' : '야식, 눈치 보기', '{다른부모}'],
       [s.seen?.['f-refill'] != null ? '제육볶음' : '급식 이야기', '{친구이름}'],
       once(s, 'jasa') && ['자기소개서 첫 줄', '‘급식이 맛있다고 들었습니다’'],
       ...(s.short ? [] : highCredits(s)),
@@ -2783,7 +2787,7 @@ const {
         1,
       ],
       [
-        tie === 'twohomes',
+        afterYears.apart(tie),
         '{짝}한테서 전화가 왔다. 옛날 휴대폰에 {아이} 걸음마 찍은 게 있는데 맞는 충전기가 없다고 했다. 충전기는 우리 집 서랍에 있었다. 토요일에 셋이 모여서 같이 봤다.',
         1,
       ],
@@ -3171,6 +3175,7 @@ const {
   // 전화가 오지 않는 집에서는 {짝}과 나누는 말로 대신한다. [누가, 하는 말]
   function homeCall(s, m, tie) {
     const lines = {
+      ...afterYears.column('call'),
       trophy: ['{짝}', '“{아이}한테서 답 왔어?” “아직.” “바쁜가 보지. 주말에 한 번 더 보내 봐.”'],
       distance: ['{짝}', '“{아이}은/는 이번 설에 온대?” “아직 안 물어봤어.” “물어봐.” “당신이 물어봐.”'],
       uneven: ['{짝}', '“{아이}이/가 전화 끊을 때마다 당신 안부 물어. 진짜야. 매번 물어.”'],
@@ -3195,7 +3200,8 @@ const {
     [(s, m) => m.self >= 45 && m.spirit < 55, '“솔직히 좀 힘들어. 그래도 일단 다녀 보려고.”'],
   ]
   function pairLine(s, m, tie) {
-    if (tie === 'twohomes')
+    if (tie === 'groupchat') return '{짝}하고 나는 아직도 서로 높임말을 쓴다. 셋이 있는 대화방에서만 가끔 말이 짧아진다.'
+    if (afterYears.apart(tie))
       return homeLater.choose(s, 'ending/pair', [
         '{짝} 집까지는 버스로 여섯 정거장이다. 할머니가 김치를 보내 주시면 반을 덜어서 갖다준다.',
         '{짝}이랑/랑은 {아이} 일이 있을 때만 연락한다. 그래도 이제 전화로 싸우지는 않는다.',
@@ -3289,7 +3295,7 @@ const {
       tie = relationshipEnding(s, metrics, id)
     const [headline, work, place] = careerEnding(run, c, metrics)
     // 따로 살거나 말을 안 하는 부부가 아이 일을 둘이 보러 다니지는 않는다.
-    const body = !['twohomes', 'sameroof'].includes(tie)
+    const body = !afterYears.apart(tie) && tie !== 'sameroof'
       ? work
       : work
           .replace(/\{짝\}이랑\/랑 /, '')
@@ -3353,7 +3359,7 @@ const {
       (t.reason ? '왜 해야 하는지 알아야 움직였다.' : '내 기분이 안 좋은 날은 금방 알아챘다.')
     // 졸업할 때는 같이 살고 있던 집이면 그 뒤 일을 한 줄 먼저 알려 준다.
     const ahead =
-      tie !== 'twohomes' || livedAs(s).apart
+      !afterYears.apart(tie) || livedAs(s).apart
         ? ''
         : once(s, 'partAfter')
           ? '{아이}이/가 졸업하고 나서 {짝}과/와 나는 잠깐만 따로 살아 보기로 했다. 그런데 그대로 몇 해가 지났다. '
@@ -3442,7 +3448,7 @@ const {
         s,
         pairLine(s, metrics, tie) +
           // 아이 탐구 보고서에 이름이 올라간 사람
-          (s.flags.labHonest && tie !== 'twohomes' && metrics.bond >= 46
+          (s.flags.labHonest && !afterYears.apart(tie) && metrics.bond >= 46
             ? ' {아이}이/가 물 온도 재는 숙제를 할 때 우리가 모르고 찬물을 부어서 망칠 뻔한 적이 있는데, {짝}은/는 아직도 물을 끓일 때마다 그 얘기를 한다.'
             : ''),
       ),
@@ -4147,7 +4153,7 @@ const {
         place: again ? 'living' : z.family.girl ? 'graduation' : 'hall',
         who: 'family',
         face: far ? 'quiet' : 'cheer',
-        tone: r.tie === 'twohomes' || far ? 'awkward' : 'smile',
+        tone: afterYears.apart(r.tie) || far ? 'awkward' : 'smile',
         big: true,
         ...r.daySpot,
       },
@@ -4373,7 +4379,7 @@ const {
       {
         // 자취방에서 온 편지에는 짐을 들고 나가던 날의 뒷모습을 함께 보여 준다.
         place: { drawer: 'drawer', room: 'dorm' }[r.letter.kind] || 'living',
-        who: r.apart || r.tie === 'twohomes' ? 'meOnly' : 'couple',
+        who: r.apart || afterYears.apart(r.tie) ? 'meOnly' : 'couple',
         tone: 'tears',
         tag: { drawer: tell(z, '{아이} 책상 서랍'), room: '짐을 들고 나가던 날' }[r.letter.kind],
         // 봄과 여름의 거실에는 책가방이 걸려 있다. 아이가 떠난 뒤라 겨울 저녁의 거실로 연다.
@@ -4392,7 +4398,7 @@ const {
   }
   function creditPage(r, z, part) {
     // 나란히 걷는 두 그림자. 따로 살거나 앞 장에서 이미 보여 준 집은 살던 동네를 보여 준다.
-    const alone = r.apart || ['twohomes', 'sameroof'].includes(r.tie)
+    const alone = r.apart || afterYears.apart(r.tie) || r.tie === 'sameroof'
     paper(
       part,
       {

@@ -7,7 +7,7 @@ const linesY = (() => {
     byStyle = (texts, other) => ({ ...texts, '': other }),
     far = (s) => !!my(s).far,
     near = (s) => !my(s).far,
-    split = (s) => my(s).tie === 'twohomes',
+    split = (s) => afterYears.apart(my(s).tie),
     both = (s) => !split(s),
     sib = (s) => !!my(s).sib,
     // 앞 회차에서도 재수를 한 집. 재수한 해까지 치면 아홉 살 터울이다(heir.js 의 gap).
