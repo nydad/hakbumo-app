@@ -46,9 +46,9 @@ const moments = (() => {
   // 성향을 이미 알아냈어도 남기되, 맡긴 일과 구경만 한 장면을 내가 고른 것으로 적지 않는다.
   const era = (turn) => stage({ turn })
   function rememberChoice(s, e, p, view, say) {
-    if (view.only || p.gift || p.dare || !say || !Object.hasOwn(elsewhere, p.mark) ||
-        (typeof autoOn === 'function' && autoOn()) || !childThere(s, e, p) ||
-        adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
+    if (view.only || p.gift || p.dare || !say || (typeof autoOn === 'function' && autoOn())) return
+    afterYears.storeScene(s, e.id, view.title, say)
+    if (!Object.hasOwn(elsewhere, p.mark) || !childThere(s, e, p) || adultsOnly.has(view.who) || adultsOnly.has(p.who)) return
     const rows = s.familyDays || [],
       old = rows.find((r) => era(r.t) === stage(s) && r.mark === p.mark),
       months = old?.months || [],
@@ -143,6 +143,11 @@ const moments = (() => {
     roadRows = (list) => rowsOf(list, roadMost).filter((r) => turnOk(r.t)).map((r) => ({ t: r.t, title: plain(r.title), say: plain(r.say), other: plain(r.other), got: plain(r.got) }))
   // 하던 집
   function mend(z) {
+    if ('familyScenes' in z)
+      z.familyScenes = rowsOf(z.familyScenes, 32)
+        .filter((v) => turnOk(v.t) && v.t >= (z.jumped ?? 0) && v.t <= z.turn && afterYears.subject.has(v.id))
+        .map(({ id, t, title, say }) => ({ id, t, title: plain(title, 120), say: plain(say, 180) }))
+        .filter((v) => v.title && v.say)
     if ('familyDays' in z)
       z.familyDays = rowsOf(z.familyDays, 4 * Object.keys(elsewhere).length)
         .filter((m) => turnOk(m.t) && m.t <= z.turn && Object.hasOwn(elsewhere, m.mark) && /^[\w-]{1,80}$/.test(m.id))
@@ -166,13 +171,14 @@ const moments = (() => {
   }
   // 졸업 기록
   function mendEnd(r) {
+    if ('choiceNote' in r) r.choiceNote = plain(r.choiceNote, 120)
     if ('choices' in r)
       r.choices = rowsOf(r.choices, 3)
         .filter((v) => turnOk(v.t) && (!r.short || v.t >= 108) && plain(v.title) && plain(v.say))
         .map(({ t, title, say }) => ({ t, title: plain(title, 120), say: plain(say, 180) }))
     if (r.ten?.echo) {
       const { t, title, say, text } = r.ten.echo
-      r.ten.echo = turnOk(t) && !r.short && [title, say, text].every((v) => plain(v))
+      r.ten.echo = turnOk(t) && (!r.short || [116, 128].includes(t)) && [title, say, text].every((v) => plain(v))
         ? { t, title: plain(title), say: plain(say), text: plain(text) } : null
     }
     if ('because' in r)

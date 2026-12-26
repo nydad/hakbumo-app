@@ -3423,6 +3423,7 @@ const {
       // 왜 이 결말이 됐나 한 줄(homelater.js). 옛 기록에는 없다.
       why: homeLater.why(s, { tie, m: metrics, c, home, hated: disliked(s, home), pushy: pushyHome(home) }),
       choices: afterYears.scenes(s, tie),
+      choiceNote: afterYears.counted(s, tie),
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.
       before: later.before,
       since: later.since,
@@ -4328,16 +4329,17 @@ const {
   const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
   // 결말을 읽다 원할 때만 펼쳐 본다. 앨범에서는 그 장의 글과 함께 넘긴다.
   function choiceDays(r) {
-    return '<ol class="finDays">' + r.choices.map(({ t, title, say }) =>
+    const count = r.choiceNote ? '<p class="finCount">' + moments.plain(r.choiceNote) + '</p>' : ''
+    return count + '<ol class="finDays">' + r.choices.map(({ t, title, say }) =>
       `<li><small>${stamp({ turn: t })}</small><span>${moments.plain(title)}</span><b>${moments.plain(say)}</b></li>`,
     ).join('') + '</ol>'
   }
   function choicesLink(r) {
     if (!r.choices?.length) return ''
-    const when = r.choices.map(({ t }) => r.short ? month({ turn: t }) + '월' : grades[Math.floor(t / 12)])
+    const when = [...new Set(r.choices.map(({ t }) => r.short ? month({ turn: t }) + '월' : grades[Math.floor(t / 12)]))]
     return btn(
       icon('album', 18) + ' 그때 우리 집의 선택 <small>' + when.join(' · ') + '</small> <span aria-hidden="true">›</span>',
-      () => modal('그때 우리 집의 선택', choiceDays(r) + whyLine(r)), 'finDaysLink',
+      () => modal('그때 우리 집의 선택', choiceDays(r) + (r.choiceNote ? '' : whyLine(r))), 'finDaysLink',
     )
   }
   // 졸업하고 10년 뒤의 글. 옛 기록에는 없다.

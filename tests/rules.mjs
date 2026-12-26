@@ -1828,6 +1828,25 @@ test('결말의 기억: 계절을 정한 달에만 아이가 바란 것과 정�
   e.fastForward(s, 27, policyOf('아이 말대로'))
   same(s.history.filter((r) => r.asked).map((r) => [r.turn, r.asked, r.chosen, r.agreed]), [[24, dir, dir, true]])
 })
+test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 바꾼 날을 함께 기억한다', () => {
+  for (const id of e.afterYears.subject.keys()) assert(e.storyOf(id), id)
+  const s = e.startFamily({ name: '민준' }, 23)
+  s.turn = 56
+  const item = { kind: 'story', id: 'h-collapse', week: 0 }
+  s.queue = [item]
+  const v = e.openStory(s, item)
+  const p = v.picks.find((p) => p.mark === '쉬게')
+  assert(e.choose(s, item, p.i))
+  same(s.familyScenes, [{ id: item.id, t: 56, title: v.title, say: p.say }])
+  assert(!s.familyDays?.length)
+  s.turn = 64
+  s.history = [57, 58, 59, 60].map((turn) => ({ turn, board: ['self:1', 'rest'], dir: 'easy', auto: turn === 57 }))
+  const z = e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
+  same(e.afterYears.scenes(z, 'dayoff').map((r) => [r.t, r.say]), [[56, p.say], [58, '화요일 저녁은 푹 쉬도록 비워 뒀다.']])
+  assert.match(e.afterYears.counted(z, 'dayoff'), /3개월$/)
+  e.lastYear.settle(z)
+  assert(!z.familyScenes)
+})
 const memory = (n, row) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, trust: 80, other: 80, stress: 25, bond: 75, drive: 70, diligence: 65, tired: 30, ...row }))
 function ready(row, more = {}) {
   const s = graduate()
@@ -5927,6 +5946,39 @@ test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤
     same(r.ten.echo, e.afterYears.echo(s, trust < 40))
     same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
   }
+})
+test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 지켰는지와 십 년 뒤 사이에 따라 달라진다', () => {
+  const s = ready({ trust: 86 }, { name: '민준' })
+  s.turn = 108
+  e.lastYear.settle(s)
+  s.turn = 119
+  s.flags.first = { spring: ['r-desk', 1] }
+  s.seen['ho-back-r-desk'] = 37
+  const day = s.flags.examDay = { word: 'promise', said: '“시험 끝나면 네 얘기부터 들을게.”', turn: 116 }
+  const all = new Set()
+  for (const end of ['ask', 'listen', 'bag']) {
+    day.end = end
+    for (const far of [false, true]) {
+      const echo = e.afterYears.echo(e.lastYear.own(s), far)
+      assert.equal(echo.t, 116)
+      assert.equal(echo.say, day.said)
+      assert(!flaws(echo.text).length)
+      all.add(echo.text)
+    }
+    const r = e.epilogue(s, 2)
+    assert(r.short)
+    assert.equal(r.ten.echo.say, day.said)
+    same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
+  }
+  assert.equal(all.size, 6)
+  day.turn = 128
+  assert(!e.afterYears.echo(e.lastYear.own(s), false))
+  s.turn = 131
+  day.word = 'usual'
+  day.said = '“작년 생각은 하지 마.”'
+  assert.match(e.afterYears.echo(e.lastYear.own(s), false).text, /작년/)
+  s.flags.examDay = { word: 'wave', end: 'bag' }
+  assert(!e.afterYears.echo(e.lastYear.own(s), false))
 })
 test('우리 집의 첫 봄: 세 선택의 뒷이야기가 다르고, 두 번째 선택은 고등학생이 돼서도 딱 한 번 기억한다', () => {
   const starts = e.storiesHo.filter((x) => /^ho-[rwp]-/.test(x.id))
