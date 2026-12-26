@@ -110,6 +110,7 @@ npm run test:keep        # 새로고침해도 하던 데서 이어지는지
 npm run test:safe        # 저장 꺼내기와 넣기
 npm run test:screens     # 화면이 넘치거나 겹치는 곳 찾기
 npm run test:webkit      # 사파리와 같은 엔진으로 열어 보기
+node tests/dialog.mjs    # 새 브라우저와 구형 브라우저에서 수첩 사진과 닫기 단추의 위치 확인
 npm run test:balance     # 방식별 성적, 사이, 통장 표
 node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종
 node tests/endings.mjs --long  # 졸업 198판, 대사와 시간표 대조, 저장 전후 결말 비교

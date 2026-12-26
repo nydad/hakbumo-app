@@ -1949,6 +1949,11 @@ button.fp-next:hover:enabled {
 .fp-pop {
   animation: fp-pop 0.3s;
 }
+/* dialog를 직접 흉내 내는 화면은 translateY(-50%)로 가운데에 놓는다.
+   첫 프레임에 이 위치가 덮이면 닫기 버튼이 수첩 높이의 절반만큼 뛰어오른다. */
+.oldPop dialog.fp-pop {
+  animation: none;
+}
 @keyframes fp-pop {
   0% {
     opacity: 0;

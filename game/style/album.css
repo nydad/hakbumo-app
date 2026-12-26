@@ -95,12 +95,10 @@
   box-shadow: none;
 }
 /* 사진 속 식구. 배경 앞에 바짝 붙어 찍은 사진처럼 아래쪽에 크게 세운다. */
-.photo:has(> .us) {
-  position: relative;
-}
 .photo .us {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 .photo .us .mug {
   position: absolute;
@@ -143,11 +141,13 @@
   right: min(2%, 45cqw - 56cqh);
 }
 .photo .us3 .mug:nth-child(3) {
+  left: calc(50% - 26px);
   left: calc(50% - min(40cqh, 29cqw));
   width: min(80cqh, 58cqw) !important;
   height: min(80cqh, 58cqw) !important;
 }
-.photo .us1 .mug {
+.photo .us1 .mug:only-child {
+  left: calc(50% - 26px);
   left: calc(50% - 47cqh);
   width: 94cqh !important;
   height: 94cqh !important;
