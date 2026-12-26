@@ -8,6 +8,7 @@ import { codeOf, gameFiles, root } from '../build/web.mjs'
 import { engine as e, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, ledger } from './kit.mjs'
 import { familyLives, ready } from './graduates.mjs'
+import { storyHome } from './story-homes.mjs'
 
 // 두 집은 둘째를 키운다. 그래야 stories-n.js 와 feed-n.js 의 글도 읽는다.
 const homes = [
@@ -155,6 +156,7 @@ function readDone(where, s, text) {
 // 1. 이야기와 위기. 실제 함수로 펼치고, 선택지를 하나씩 다 골라 본다.
 const book = e.storyBook()
 const unmet = []
+let specialStories = 0, specialHomes = 0, specialChoices = 0
 // 큰일의 이야기는 속사정에 따라 글이 갈린다. 그 이야기가 어느 큰일의 것인지, 큰일이 끝난 뒤에 오는 것인지 안다.
 const affairIn = new Map()
 for (const [id, a] of Object.entries(e.affairs)) for (const story of e.pagesOfAffair(a)) affairIn.set(story, id)
@@ -172,9 +174,7 @@ for (const story of book.all.values()) {
     // () => false 는 엔진이 때를 보아 직접 부르는 고비다.
     test = [story.crisis, story.if].find((f) => f && !/=> false$/.test(String(f)))
   let met = !test
-  homes.forEach((_, h) => {
-    const s = stateFor(shots[h], turns[h % turns.length], test)
-    if (!s.forced) met = true
+  function readStory(s, h, special = false) {
     const big = affairIn.get(story.id),
       kinds = Object.keys(e.affairs[big]?.truths || {})
     if (kinds.length) s.truths = { ...s.truths, [big]: kinds[h % kinds.length] }
@@ -209,12 +209,29 @@ for (const story of book.all.values()) {
       try {
         const r = e.choose(z, item, p.i)
         if (!r) return faults.add(`${story.id} 선택 ${p.i + 1}: 고를 수 있다더니 받아 주지 않는다`, s.name)
+        if (special) specialChoices++
         for (const t of [r.say, r.then, r.clue?.text, r.learned?.text, ...r.board]) if (t) readDone(where(`선택 ${p.i + 1} 뒤`), s, t)
       } catch (error) {
         faults.add(`${story.id} 선택 ${p.i + 1}: 고르는 중 오류 ${error.message}`, s.name)
       }
     })
+  }
+  homes.forEach((_, h) => {
+    const s = stateFor(shots[h], turns[h % turns.length], test)
+    if (!s.forced) met = true
+    readStory(s, h)
   })
+  // 앞의 여덟 집 검사를 다 유지하고, 해당 조건에 맞는 가족이 한 집도 없으면 더 읽는다.
+  if (!met) {
+    for (const [h, list] of shots.entries()) {
+      const s = storyHome(story, list[0], turns[h % turns.length])
+      if (!s || !test(s)) continue
+      met = true
+      specialHomes++
+      readStory(s, h, true)
+    }
+    if (met) specialStories++
+  }
   if (!met) unmet.push(story.id)
 }
 
@@ -542,6 +559,7 @@ const unseen = Object.keys(e.endings).filter((tie) => !ends.has(tie))
 if (unseen.length) console.log(`! 만나지 못한 결말 ${unseen.length}가지: ${unseen.join(' ')}`)
 const unread = e.awardShelf().names.filter((a) => !papers.has(a.id))
 if (unread.length) console.log(`! 읽지 못한 상장 ${unread.length}장: ${unread.map((a) => a.id).join(' ')}`)
+console.log(`학교와 앞선 사건을 따로 마련해 조건을 확인한 이야기 ${specialStories}개 · ${specialHomes}가지 상황 · 선택 ${specialChoices}개`)
 if (unmet.length) console.log(`! 조건에 맞는 상태를 만나지 못해 글만 읽은 이야기 ${unmet.length}개: ${unmet.join(' ')}`)
 const showAt = process.argv.indexOf('--show')
 if (showAt >= 0) {
