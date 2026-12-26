@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { engine as e } from './engine.mjs'
 import { codeOf, root } from '../build/web.mjs'
 
-for (const name of ['moments6', 'moments7', 'moments8', 'teachers2']) {
+for (const name of ['moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11', 'teachers2']) {
   assert(existsSync(join(root, 'assets', name + '.webp')), name)
   assert(codeOf('artlist.js').includes(`'${name}'`), name)
 }

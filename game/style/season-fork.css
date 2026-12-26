@@ -210,6 +210,36 @@
 #book .sf-row[data-kind='lose'] span {
   color: #963427;
 }
+#book .sf-role {
+  align-items: center;
+}
+#book .sf-how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 8px;
+  text-align: left;
+  font: inherit;
+  line-height: 1.35;
+  word-break: keep-all;
+  border: 1px solid #93613b;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #ffefc3;
+  box-shadow: 0 2px #d99b5f;
+}
+#book .sf-how b {
+  flex: none;
+  max-width: 48%;
+  text-align: right;
+  color: #773923;
+  font: 400 14px/1.4 Gal, monospace;
+}
+#book .sf-how:hover:enabled {
+  background: #ffe195;
+}
 .sf-moves {
   display: flex;
   flex-wrap: wrap;

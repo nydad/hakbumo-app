@@ -3480,10 +3480,14 @@ test('그림: 새 그림이 없으면 장소는 지금 것 그대로이고, 등�
     ['dinner', '남은 피자가 두 조각이다.', 'meals:3'],
     ['dinner', '갈비찜을 했다.', 'meals:1'],
     ['dinner', '생일이라 케이크에 초를 꽂았다.', 'meals:6'],
+    ['moms', '창가에서 커피를 마시며 한참 얘기했다.', 'moments11:5'],
   ]) {
     assert.equal(c.placeOf({ place, text }, o, all), cell, text)
     assert.equal(c.placeOf({ place, text }, o, none), place, text)
   }
+  const fruit = (month) => c.placeOf({ place: 'kitchen', text: '둘이 앉아서 귤을 까먹었다.' }, { ...o, month }, all)
+  assert.equal(fruit(1), 'moments11:7')
+  assert(!/moments11:7|meals:9/.test(fruit(7)))
   for (const key of ['door', 'kitchen', 'living', 'desk', 'shutDoor']) assert(!c.viewOf(key, { text: '비가 온다.', light: 'rain' }, o, none), key)
   // 발밑과 키를 맞추는 셈이 학년마다 있어야 한다. 5~8번 칸은 아들이다.
   for (let y = 2; y < 13; y++)
@@ -6061,6 +6065,64 @@ test('놀이: 첫사랑을 알아낸 날이 그 뒤의 말문을 한 번만 바�
   same(lean(0), [1, 2])
   same(lean(1), [2, 2])
   same(lean(-1), [0, 1])
+})
+test('부모가 따로 정하는 하루는 그 집에서 가능한 일만, 계절을 시작할 때 한 번만 적용한다', () => {
+  const paths = e.parentDays, normal = at(24), away = at(120), apart = at(54)
+  away.repeatMode = 3
+  apart.flags.separate = 999
+  const names = (s, key) => paths.options(s, key).map((d) => d.key)
+  same(names(normal, 'near'), ['walk', 'snack'])
+  same(names(away, 'near'), ['parcel', 'listen'])
+  same(names(apart, 'us'), ['bench', 'seam'])
+  same(names(normal, 'us'), ['tea', 'invite'])
+  same(names(normal, '__proto__'), [])
+  assert(!paths.get(away, 'near', 'walk') && !paths.get(apart, 'us', 'tea'))
+  for (const day of Object.values(paths.book)) {
+    const s = copy([normal, away, apart].find((h) => paths.get(h, day.role, day.key)))
+    assert(s, day.key)
+    const z = copy(s), p = { dir: 'balance', role: day.role }
+    e.setSeason(z, p)
+    e.applyEffects(z, day.fx)
+    e.setSeason(s, { ...p, parentDay: day.key })
+    for (const k of [...e.bodyKeys, '현금', '정보']) near(s[k], z[k], day.key + '/' + k)
+    assert.equal(s.since.parentDay, day.key)
+    assert.equal(s.album.filter((r) => r.title === day.name).length, 1)
+    const mine = (x) => x.id === 'only-parent-' + day.key
+    assert.equal(s.after.filter(mine).length, 1)
+    assert.equal(e.afterLine(s, mine), null)
+    s.week += 2
+    const line = e.afterLine(s, mine)
+    assert(line && line.text && !flaws(line.text).length, day.key)
+    assert.equal(e.afterLine(s, mine), null)
+  }
+})
+test('부모가 정한 하루도 다시 정하기로 돌리고, 내버려 두면 다음 계절에는 따라오지 않는다', () => {
+  const s = e.startFamily({ name: '솔' }, 4), policy = policyOf('골고루')
+  while (e.current(s)?.kind !== 'season') e.current(s) ? e.autoItem(s, e.current(s), policy) : e.weekTick(s)
+  const p = { dir: 'balance', role: 'near', parentDay: 'walk', board: [...s.board] },
+    item = e.current(s), before = [s.체력, s.신뢰, s.album.length, s.after?.length || 0]
+  e.holdSeason(s, item, p)
+  e.setSeason(s, p)
+  const z = JSON.parse(JSON.stringify(s))
+  assert(e.undoSeason(z, e.current(z)))
+  same([z.체력, z.신뢰, z.album.length, z.after?.length || 0], before)
+  assert.equal(e.current(z).pick.parentDay, 'walk')
+  const y = copy(z)
+  e.setSeason(y, { ...p, role: 'info' })
+  assert(!y.since.parentDay)
+  const auto = copy(z)
+  try {
+    globalThis.auto = { picking: true }
+    e.setSeason(auto, p)
+    assert(!auto.since.parentDay)
+  } finally {
+    delete globalThis.auto
+  }
+  e.fastForward(z, 34, { ...policy, season: (h) => h.turn < 30 ? p : policy.season(h) })
+  same(z.history.filter((h) => h.parentDay).map((h) => h.turn), [24, 27])
+  assert.equal(z.album.filter((r) => r.title === e.parentDays.book.walk.name).length, 1)
+  assert.equal(e.parentDays.memory(z)?.count, 2)
+  assert(e.afterYears.scenes(z, 'home').some((r) => r.say === e.parentDays.book.walk.say))
 })
 test('다시 정하기: 껐다 켠 뒤에도 수치와 돈과 시간표가 정하기 전으로 돌아오고, 그 일이 끝나면 없어진다', () => {
   let s = at(48, 7),

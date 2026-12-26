@@ -469,6 +469,9 @@ const afterYears = (() => {
       if ((hobby || recovery) && !wanted.includes(r.mark)) continue
       add(r.t, r.title, r.say, value)
     }
+    // 계절마다 부모가 따로 골랐던 말 가운데 가장 자주 한 말. 한 번 고른 것은 그해의 큰일에 자리를 양보한다.
+    const day = parentDays.memory(s)
+    if (day) add(day.t, day.d.name, day.d.say, day.count > 1 ? 42 : 18)
     // 그 달 시간표에 실제로 있던 요일만 꺼낸다. 계절 소원과 그 대답이 들어오기 전 저장은 소원을 짐작하지 않는다.
     for (const h of s.history) {
       if (h.auto) continue

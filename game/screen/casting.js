@@ -30,7 +30,7 @@
     [1, /갈비|불고기|잡채/, /닭갈비|떡갈비|얼려|싸 줬|세 통|먹고 싶다|죽을 (먹|쑤)|순식간|회식/],
     [7, /볶음밥|계란밥|오므라이스/, /제육|어제 계란밥|아침|급식|내일은|한 달을|전화했다|만든다|계란은/],
     [8, /셋이 따로 먹|(저녁|밥)을 혼자|혼자 (늦게 )?(저녁|밥)을? ?(먹|차)|식은 (밥|국)을? ?(먹|데워|마저|두 )|덮어 (둔|놨|뒀)|(밥|국|곰국)을 데워|국은 다 식어/, /급식|점심|자습|댓글|같이 먹/],
-    [9, /반찬 ?통|반찬을 (담|싸|꺼)|귤을 (까|먹)|귤만|(배|사과|감)[를을]? 깎|과일/, /반찬 ?통이 안|과일도|과일 맞/],
+    [9, /반찬 ?통|반찬을 (담|싸|꺼)|사과[를]? 깎|과일/, /반찬 ?통이 안|빈 반찬 ?통|과일도|과일 맞|수박|귤|포도|딸기|참외/],
   ]
   function mealOf(text) {
     const hit = meals.find(([, yes, no]) => yes.test(text) && !no?.test(text))
@@ -83,6 +83,14 @@
       main = !!scene.title && !run,
       day = light === 'day'
     if (typeof place !== 'string') return place
+    // 생긴 일이 물건에 남은 줄만 가까이 본다. 여름에 눈이 온 창문을 보여 주지 않는다.
+    if (!main && has('moments11')) {
+      if ((kitchens.has(place) || place === 'dinner' || place === 'living') &&
+        (o.month <= 2 || o.month === 12) && /귤(을|만|도)? (까|먹|한 조각)|귤껍질/.test(text) &&
+        !/베란다|마트|시장|버스|길거리|과일가게|귤을 안/.test(text)) return 'moments11:7'
+      if (place === 'moms' && !/밤|테이크아웃|들고|회사/.test(text) && /커피 두 잔|커피가 식|커피를 마시며/.test(text)) return 'moments11:5'
+      if (place === 'desk' && /지갑(을|에|에서| 속).{0,18}(편지|쪽지|종이)/.test(text)) return 'moments11:3'
+    }
     // 중국집에 가서 먹은 날. 집에서 시켜 먹은 날은 아니다.
     if (has('noodles') && ['snack', 'dinner'].includes(place) && /중국집(에서|에 갔|에 가면|으로 갔)/.test(text)) return 'noodles:1'
     if (has('moments5')) {
