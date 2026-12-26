@@ -2153,3 +2153,52 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 라면을 끓여 준 아이가 앞에서 한 간호, 밥 먹던 날의 톡과 불을 쓰는 약속을 네 가족에서 대조')
 }
+
+// 살림 통장 잔액을 읽고, 대학 통장의 돈을 실제로 빌려준 집에서만 다섯 달 뒤에 갚으라는 말이 나온다.
+{
+  for (const cash of [0, 88, 89, 399, 400, 3944]) {
+    const s = family(7111, 0, 1)
+    e.openFund(s, 30)
+    s.현금 = cash
+    s.대학통장 = 856
+    const mine = scene(s, 75, 'u-mine')
+    assert.equal(mine.text.includes('돈이 모자란다'), cash < 89)
+    const home = scene(s, 75, 'u-uncle')
+    assert.equal(home.text.includes('살림 통장으로는 모자란다'), cash < 400)
+    assert.equal(home.text.includes('생활비는 그대로'), cash >= 400)
+    for (const p of home.picks.filter((p) => !p.why)) {
+      const z = resume(s)
+      scene(z, 75, 'u-uncle', p.i)
+      assert.equal(z.대학통장, p.i === 0 ? 456 : 856)
+      assert.equal(z.현금, p.i === 1 ? cash - 100 : cash)
+      const due = resume(z).due?.find((r) => r.id === 'u-uncle-back')
+      assert.equal(!!due, p.i === 0)
+      if (!due) continue
+      assert.equal(due.turn, 80)
+      const back = resume(z)
+      scene(back, 80, 'u-uncle-back', 1)
+      assert.equal(back.대학통장, 856)
+    }
+  }
+  const read = globalThis.read
+  try {
+    globalThis.read = (key, def) => key === 'hakbumo-picks' ? { 'u-cut': [[1, 2, 0, '배달 앱을 지웠다.']] } : def
+    for (const n of [5, 10, 20, 30, 50]) {
+      const s = family(51)
+      s.round = 2
+      e.openFund(s, n)
+      s.fund.missed = 3
+      const view = scene(s, 75, 'u-cut')
+      const changed = view.picks.find((p) => p.again)
+      assert.equal(!!changed, n > 10, '수첩에서 정한 납입액 ' + n)
+      assert(view.picks.filter((p) => !p.why).length >= 2)
+      if (!changed) continue
+      assert.match(changed.say, /10만 원/)
+      assert.match(scene(s, 75, 'u-cut', changed.i).result.then, /10만 원/)
+      assert.equal(resume(s).fund.each, 10)
+    }
+  } finally {
+    globalThis.read = read
+  }
+  console.log('통과 · 노트북과 보증금, 89만 원과 400만 원 경계, 다섯 달 뒤의 입금과 수첩의 납입액 다섯 가지')
+}
