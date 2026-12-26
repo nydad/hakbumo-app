@@ -339,7 +339,7 @@ Object.assign(afterBook, {
     { t: '일요일 저녁을 같이 못 먹으면 내는 벌금을 5만 원으로 올렸더니 {짝}이/가 약속도 안 잡고 여섯 시면 뛰어 들어온다. 덕분에 요즘은 셋이 같이 저녁을 먹는다.', place: 'door', who: 'partner', face: 'startled', run: 'walk', emote: '땀' },
   ],
   'd-lastexam': [
-    { t: '{짝}이/가 계산해서 골라 둔 대학이 열 군데였는데, 선생님이 알려 주신 내신 평균을 넣으니 세 군데만 남았다. 속은 쓰리지만 원서 쓰기 전에 알아서 다행이다.', place: 'screen', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
+    { if: (s) => !csatOnly(s), t: '{짝}이/가 계산해서 골라 둔 대학이 열 군데였는데, 선생님이 알려 주신 내신 평균을 넣으니 세 군데만 남았다. 속은 쓰리지만 원서 쓰기 전에 알아서 다행이다.', place: 'screen', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
     { t: '입시 사이트에 내신을 넣은 날부터 {아이} 폰에 대학 문자가 날마다 온다. {짝}이랑/랑 나는 아직도 평균 내는 법을 두고 다툰다.', place: 'chat', who: 'couple', run: 'phone', emote: '욱' },
     { t: '{아이}이/가 모의시험을 보고 왔다. 시험 날마다 배가 아프다더니 이번에는 화장실에 한 번도 안 갔다고 한다. 점수는 저번이랑 똑같지만 덜 떨었다니 됐다.', place: 'door', who: 'me', face: 'home', run: 'walk' },
   ],
@@ -359,7 +359,8 @@ Object.assign(afterBook, {
       slip: { t: '{아이}이/가 영화관에서 할인받으려고 수험표를 냈는데 뒤에 내가 몰래 채점하면서 친 빨간 동그라미가 그대로 있었다. 친구들이 다 봤다고 저녁 내내 툴툴거렸다.', place: 'door', who: 'me', face: 'giggle', run: 'walk', emote: '땀' },
     },
     { t: '{아이}이/가 수능 성적표를 내놓고, 수험표 뒤에 적어 온 답하고 같이 맞춰 보자고 했다. 국어는 지난번에 나랑 채점한 그대로였다. 수학은 혼자 보겠다고 했다.', place: 'kitchenNight', who: 'me', face: 'uneasy', run: 'rest', light: 'night' },
-    { t: '채점해 봤냐고 둘이 짜고 물어본 걸 들킨 뒤로 {아이} 앞에서 대학 얘기는 안 꺼내기로 했다. 그래 놓고 {짝}이/가 오늘 아침에 또 물어서 내가 눈치를 줬다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'talk', emote: '?' },
+    // 붙은 데가 나온 집에서는 대학 얘기를 숨길 까닭이 없다.
+    { if: (s) => !s.offers?.length, t: '채점해 봤냐고 둘이 짜고 물어본 걸 들킨 뒤로 {아이} 앞에서 대학 얘기는 안 꺼내기로 했다. 그래 놓고 {짝}이/가 오늘 아침에 또 물어서 내가 눈치를 줬다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'talk', emote: '?' },
   ],
   'e-booksout': [
     { t: '성적표가 나오자 {아이}이/가 김치냉장고 뒤에 숨겨 둔 수학 문제집 두 권을 꺼내 왔다. 틀린 문제를 확인해 보겠다는데 옆에서 말도 못 붙였다.', place: 'dinner', who: 'me', face: 'quiet', run: 'write', light: 'night' },

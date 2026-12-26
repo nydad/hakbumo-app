@@ -86,7 +86,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'petal', name: '벚꽃 한 장', at: ['desk', 'hook'], from: ['d-cherry:2'],
       got: '고3 봄에 {아이}이/가 달리는 차 창밖으로 손을 뻗어 잡은 꽃잎이다. 잡으면 대학에 붙는다고 했다.',
-      later: { after: 5, place: 'desk', who: 'child', face: 'focus', run: 'write', t: '{아이} 책상에 벚꽃 한 장이 투명 테이프로 붙어 있다. 색은 다 바랬다. 문제집을 바꿀 때마다 떼지도 않고 피해서 놓는다.' },
+      later: { after: 5, place: 'desk', who: 'child', face: 'focus', run: 'write', t: '{아이} 책상에 벚꽃 한 장이 투명 테이프로 붙어 있다. 색은 다 바랬다. 책상을 닦을 때도 떼지 않고 피해서 닦는다.' },
     },
     {
       id: 'picdiary', name: '여덟 살 그림일기', at: ['shelf', 'bed'], from: ['d-cleanup:0'],

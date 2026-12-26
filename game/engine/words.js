@@ -233,6 +233,8 @@ const on = (s, flag) => {
 // 희망퇴직한 {짝}은 새 회사 첫 월급날(f-newcard)이 올 때까지 쉬는 중이다. 뒷이야기가 밀리면 월급이 반으로 주는 여섯 달보다 길어진다.
 const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))
+// 학교 시험은 버리고 수능만 보기로 한 집. 고2 때(d-bet)나 고3 봄(u-nosusi)에 정하고, 여름에 풀거나 9월 원서 앞에서 마음을 바꾼다(senior.js 의 turned).
+const csatOnly = (s) => on(s, 'jeongsi') && year(s) < 10 && s.turn < 115
 // 효과 글: '신뢰+3 현금-5'. 이야기에서는 화면 이름을, 코드에서는 예전 이름을 쓴다.
 const effectAlias = {
   의욕: '열정',

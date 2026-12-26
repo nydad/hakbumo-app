@@ -380,6 +380,8 @@ const storiesF = [
     id: 'f-yeot',
     arc: '할머니',
     chain: true,
+    // 다른 일에 밀려 수능이 끝난 뒤로 넘어가면 엿도 떡도 늦었다.
+    if: (s) => !s.sat,
     topic: '할머니',
     place: 'kitchen',
     who: 'me',

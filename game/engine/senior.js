@@ -11,6 +11,7 @@
 //   seniorYear.aid(s)          미리 신청해 둔 장학금(한 학기, 만 원)
 //   seniorYear.desk(s)         원서 책상에 적는 줄
 //   seniorYear.teacher(s, 대학) 담임이 그 봉투를 얹으며 하는 말
+//   seniorYear.turnLine(s)     수능만 보기로 한 집이 9월에 마음을 바꾸는 한 줄. turned(s) 그렇게 쓴 원서인가
 //   seniorYear.lost(s)         꿈꾸던 대학을 수시로 못 가게 된 까닭: rec 추천을 못 받음, gone 추천을 넘기거나 뺏김, fail 떨어짐, far 안 씀
 //   seniorYear.sister(s)       추천이 없어도 되는 같은 대학의 다른 과. 없으면 다른 대학의 같은 과
 //   seniorYear.wish(s, 정시인가), echo(s, 간 대학)  그 이야기에서 정한 원서 한 장과, 결말의 한 줄
@@ -39,7 +40,7 @@ const seniorYear = (() => {
   }
   // 6월에 원서 얘기를 피하기 시작할 집인가. 그런 집에는 아이가 밥상에서 원서를 두고 맞서는 이야기(u-june)가 안 온다.
   function quiet(s) {
-    if (year(s) !== 9 || s.turn > 111 || hiredNow(s) || crux.senior(s) || s.affair || ids().some((id) => s.affairs?.[id] != null) || roll(s, 'senior', 0) >= odds) return false
+    if (year(s) !== 9 || s.turn > 111 || csatOnly(s) || hiredNow(s) || crux.senior(s) || s.affair || ids().some((id) => s.affairs?.[id] != null) || roll(s, 'senior', 0) >= odds) return false
     const at = (id) => roll(s, 'senior/' + id, 0) ** (1 / weigh(s, id))
     return !affairs.rival.when(s) || at('susi') > at('rival')
   }
@@ -78,6 +79,20 @@ const seniorYear = (() => {
     if (has(s, 'homeOnly')) return '“집에서 다닐 데로만 골랐어요. {아이}이/가 그러자고 해서요.”'
     if (has(s, 'feeSet')) return '“장학금 서류는 벌써 내셨다면서요. 여기도 넣어 보세요.”'
     return ''
+  }
+  // 학교 시험을 버리고 수능만 보겠다던 집도 9월 원서는 쓸 수 있다. 까닭 없이 쓰지 않게 그 앞에 한 줄이 온다.
+  const turned = (s) => on(s, 'jeongsi') || on(s, 'jeongsiTurn')
+  function turnLine(s) {
+    if (s.turn !== 114 || !csatOnly(s) || !s.queue.some((q) => q.kind === 'apply')) return null
+    delete s.flags.jeongsi
+    s.flags.jeongsiTurn = true
+    return sceneLine(s, 'after', {
+      t: '담임 선생님이 원서 때문에 전화하셨다. 수시를 안 쓰면 여섯 장이 그냥 없어진다고 하신다. 수능만 보겠다던 {아이}이/가 옆에서 듣다가 “그럼 몇 장은 써 볼게” 했다.',
+      place: 'living',
+      who: 'me',
+      face: 'home',
+      run: 'phone',
+    })
   }
   // ── 꿈꾸던 대학 ──
   const dream = (s) => colleges[s.goal?.id]
@@ -122,7 +137,7 @@ const seniorYear = (() => {
     const went = colleges[finalId] || s.junior
     return `“버스가 ${c.school} 앞에 서면 나 아직도 창밖을 봐. ${went ? '그래도 내가 다닌 학교에서 만난 애들이 더 많이 생각나.' : '속상해서 그러는 건 아니고, 그냥 한 번 보게 돼.'}”`
   }
-  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, teacher, dream, lost, sister, gap, wish, echo }
+  return { pick, quiet, full, close, latest, letters, bars, bonus, aid, desk, teacher, turned, turnLine, dream, lost, sister, gap, wish, echo }
 })()
 // ── 고등학교의 위기(crux) ── 글은 story/stories-hx.js 에 있다.
 // 고1과 고2에는 네 달을 끄는 긴 큰일(affairs.js 의 pickLong)이 한 해에 온다. 위기는 긴 큰일이 없는 다른 한 해에 온다. 고3에는 위의 셋이 안 오는 집에 온다.

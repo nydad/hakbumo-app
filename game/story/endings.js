@@ -3179,7 +3179,9 @@ const {
         : s.admission === '추가모집'
           ? '마지막 추가모집에서'
           : `수시 ${kinds[c.kind] || c.kind} 전형으로`
-    return `${when} ${how} 붙었다.`
+    // 수능만 보겠다던 집이 수시로 붙었으면 언제 마음을 바꿨는지도 적는다.
+    const turn = how.startsWith('수시') && year(s) === 9 && seniorYear.turned(s) ? ' 수능만 보겠다고 했다가 9월에 마음을 바꿔서 쓴 원서다.' : ''
+    return `${when} ${how} 붙었다.${turn}`
   }
 
   // 아이가 전화로 하는 말. 결말 화면의 그림 아래에 뜬다.

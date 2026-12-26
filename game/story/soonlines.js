@@ -762,7 +762,7 @@ const soonLines = (() => {
     { id: 'y9-3', if: at(9, 3, (s) => !on(s, 'hired')), t: '{아이}이/가 책상 앞에 붙은 사진을 다 떼고 달력만 남겼다. 11월 장은 뒤로 접어 놔서 안 보인다.', scene: 'desk|child|focus' },
     { id: 'y9-6', if: at(9, 6, has('mock')), t: '{아이}이/가 6월 모의고사 날 아침에는 미역국을 끓이지 말라고 한다. 할머니도 벌써 전화로 같은 말을 하셨다.', scene: 'kitchen|child|uneasy' },
     { id: 'y9-9h', if: at(9, 9, (s) => on(s, 'hired')), t: '{아이}이/가 회사에 신고 갈 안전화를 현관에 꺼내 놨다. 끈을 세 번이나 다시 묶었다.', scene: 'door|child|proud' },
-    { id: 'y9-9', if: at(9, 9, has('apply')), t: '수시 원서는 여섯 장이다. {아이}이/가 종이에 1부터 6까지 적고 1번 옆만 비워 놨다.', scene: 'desk|child|uneasy' },
+    { id: 'y9-9', if: at(9, 9, (s) => has('apply')(s) && !csatOnly(s)), t: '수시 원서는 여섯 장이다. {아이}이/가 종이에 1부터 6까지 적고 1번 옆만 비워 놨다.', scene: 'desk|child|uneasy' },
     { id: 'y9-9b', if: at(9, 9, has('exam')), t: '수능 날 도시락에 뭘 넣을 거냐고 {아이}이/가 벌써 묻는다. 국은 싫고 귤은 두 개란다.', scene: 'kitchen|child|home' },
     { id: 'y9-12', if: at(9, 12, (s) => has('decisions')(s) && !!s.picks?.length), t: '수시 합격자 발표는 금요일 다섯 시다. {짝}이/가 그날 반차를 냈다. {아이}한테는 병원에 갈 일이 있다고 둘러댔다.', scene: 'living|partner|uneasy' },
     { id: 'y9-12b', if: at(9, 12), t: '{아이}이/가 졸업식까지 교복을 몇 번 더 입는지 세어 봤다. 열 번도 안 된다.', scene: 'door|child|quiet' },

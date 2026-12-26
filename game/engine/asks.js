@@ -199,7 +199,8 @@
     return kind && !said.includes(kind) ? { ...at, kind } : null
   }
   function line(s) {
-    if (s.hush > 0 || s.week > 1 || finished(s) || awayNow(s) || affairHeavy(s)) return null
+    // 수능 달에는 남은 달을 세지 않는다. ‘세 달 남았는데’가 수능 얘기로 들린다.
+    if (s.hush > 0 || s.week > 1 || finished(s) || s.turn === suneungMonth || awayNow(s) || affairHeavy(s)) return null
     const at = moment(s)
     if (!at || (at.row.who === 'child' && dormWeek(s))) return null
     ;(s.asks.said ||= []).push(at.kind)

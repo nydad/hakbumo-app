@@ -4382,10 +4382,12 @@ test('빈 달 이야기: 고른 일이 몇 달 뒤에 돌아오고, 그때가 �
     s.queue = [item]
     e.choose(s, item, i)
   }
-  // 수시를 안 쓰겠다는 집은 세 달 뒤 담임 선생님이 부르신다.
+  // 수시를 안 쓰겠다는 집은 기말고사 앞 6월에 담임 선생님이 부르신다. 3월에 정했으면 한 달을 더 기다린다.
   const s = at(108, 7)
   pick(s, 'u-nosusi', 0)
-  assert.equal(s.due.find((d) => d.id === 'u-nosusi-late')?.turn, 111)
+  assert.equal(s.due.find((d) => d.id === 'u-nosusi-late')?.turn, 110)
+  const late = e.storyOf('u-nosusi-late')
+  assert(!late.if({ ...s, turn: 110 }) && late.if({ ...s, turn: 111 }) && !late.if({ ...s, turn: 112 }))
   // 6월에 정한 원서 여섯 장은 원서를 쓰기 바로 전에 다시 나온다.
   const z = at(111, 7)
   pick(z, 'u-june', 0)
@@ -6299,5 +6301,32 @@ test('이어짐: 벌써 망했다며 그만두겠다는 말은 성적이 나쁘�
     }),
   )
   assert(sides[0].every((n) => n === 0) && sides[1].includes(1) && sides[1].includes(0))
+})
+test('이어짐: 수능만 보기로 한 집은 학교 시험에 목표를 안 걸고, 원서를 쓰기 전에 마음을 바꾼 줄이 온다', () => {
+  const eve = (flags) => {
+    const s = at(112, 7)
+    Object.assign(s.flags, flags)
+    e.autoExamDay(s, { kind: 'eve' })
+    return s
+  }
+  assert(eve({}).examGoal, '여느 집은 목표를 건다')
+  assert(!eve({ jeongsi: true }).examGoal, '버린 시험에 목표를 건다')
+  const s = at(114, 7)
+  s.week = 0
+  assert.equal(e.seniorYear.turnLine(s), null)
+  s.flags.jeongsi = true
+  assert(e.tell(s, e.storyOf('d-consult').text).includes('수시를 안 쓴다는데도'))
+  assert(e.weekLines(s, []).some((l) => l.text.includes('몇 장은 써 볼게')), '까닭 없이 수시를 쓴다')
+  assert(!e.csatOnly(s) && e.seniorYear.turned(s))
+  assert.equal(e.seniorYear.turnLine(s), null)
+})
+test('이어짐: 수능을 본 고3의 겨울에는 숙제와 다음 시험 줄이 안 나온다', () => {
+  const s = at(118, 7)
+  s.sat = {}
+  for (const t of ['{아이}이/가 숙제를 다 했단다.', '{이웃} 엄마가 {아이} 학원은 어디 다니냐고 물었다.', '{친구}이/가 이번 시험을 아주 잘 봤다고 한다.']) {
+    assert(e.amiss(s, t), t)
+    assert(!e.amiss({ ...s, sat: null, turn: 113 }, t), t)
+  }
+  assert(!e.amiss(s, '찢어진 정시 종이가 {아이} 문제집 사이에 끼워져 있다.'))
 })
 finish()

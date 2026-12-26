@@ -24,7 +24,7 @@
     open: 'w-susi-open',
     span: [['고3-6', '고3-7']],
     // 6월 모의평가를 본 다음 주부터 온다. 밥상에서 제 원서를 큰소리로 말한 집(u-june)과 수시를 안 쓰기로 한 집에는 안 맞는다.
-    when: (s) => (s.turn > 111 || s.week > 0) && s.seen['u-june'] == null && s.seen['u-nosusi-late'] == null,
+    when: (s) => (s.turn > 111 || s.week > 0) && s.seen['u-june'] == null && s.seen['u-nosusi-late'] == null && !csatOnly(s),
     truths: { fear: 3, other: 2 },
     heat: 50,
     creep: 2.2,
@@ -86,7 +86,8 @@
     open: 'w-rival-open',
     span: [['고3-5', '고3-6']],
     // 학교 추천을 받은 집에만 온다. 단짝과 절교한 채로 멀어진 집에는 안 온다.
-    when: (s) => s.recommendations?.length > 0 && s.flags?.parted == null,
+    // 수능만 보기로 한 집은 추천을 두고 다툴 일이 없다.
+    when: (s) => s.recommendations?.length > 0 && s.flags?.parted == null && !csatOnly(s),
     // 추천을 받은 집이 적어서 받은 집에는 자주 온다.
     weight: 3,
     heat: 48,
