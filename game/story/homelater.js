@@ -219,7 +219,7 @@ const homeLater = (() => {
               ? '{아이}이/가 많이 지쳐 있던 때가 있었다. 그때 못 한 얘기가 쌓여서 졸업할 때까지 서로 서먹했다.'
               : since + '크게 싸운 건 아니었다. 바쁘다고 넘긴 얘기가 쌓였을 뿐이다.',
       quiet: () =>
-        home.burnt || home.sick || s.seen['w-skip-open'] != null
+        home.burnt || home.sick || s.seen['w-skip-belly'] != null
           ? '{아이}이/가 크게 힘들어한 때가 있었다. 조금 나아지고 나니 다 지나간 줄 알았다. 그 뒤로는 요즘 어떠냐고 다시 물어본 적이 별로 없다.'
           : '{아이}이/가 뭐든 알아서 잘하길래 괜찮은 줄 알았다. 힘든 건 없냐고 자세히 물어본 적이 별로 없다.',
       trophy: () => since + (hated && sore && !pushy ? sore : pushy ? push : way()) + ' 붙고 나면 다 풀릴 줄 알았다.',

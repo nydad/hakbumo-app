@@ -119,6 +119,7 @@ npm run test:season      # 계절 고르기, 일주일 보기, 부모가 하루�
 node tests/week-lines.mjs     # 여러 주를 묶어 보여 줄 때 앞줄의 주차와 글이 남아 있는지
 node tests/decision-copy.mjs  # 날짜, 가계, 지원 안내의 말과 접수 전에 상태가 안 바뀌는지
 node tests/auto-fresh.mjs     # 지난 집의 자동 설정이 새 집에 따라오지 않는지
+node tests/links.mjs     # 글과 규칙이 묻는 이야기와 톡이 정말 있는지
 node tests/ownership.mjs # 자동 플레이 중 직접 정한 계절과 대답, 다시 맡긴 일 구별
 npm run test:balance     # 방식별 성적, 사이, 통장 표
 node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종
