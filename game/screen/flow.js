@@ -889,7 +889,7 @@ function weekSpan(lines, letters) {
   return (600 + letters * (first ? 52 : 46)) * (first ? Math.max(by, 0.75 * autoHurry(0.6)) : by)
 }
 // 한 달을 닫은 주의 종이. 처음 한 달, 처음 모자란 달, 지난달과 많이 달라진 달에만 큰 가계부를 편다. 나머지는 한 줄이면 된다.
-function papersOf(beat) {
+function beatSlips(beat) {
   const slips = [...beat.slips]
   if (beat.month) {
     const net = beat.month.net,
@@ -938,7 +938,7 @@ function runWeeks() {
           delete l.why
           delete l.whyTone
         }
-    beat.slips = Object.assign(papersOf(beat), { marks: beat.slips.marks })
+    beat.slips = Object.assign(beatSlips(beat), { marks: beat.slips.marks })
     beat.trail = [beat.label]
     return beat
   }
