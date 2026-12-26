@@ -201,7 +201,7 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
   const compared = await page.evaluate(() => {
     const z = structuredClone(s)
     z.flags.first.spring[1] = 1 - z.flags.first.spring[1]
-    const entries = [s.end, epilogue(z, -1)]
+    const entries = [structuredClone(s.end), epilogue(z, -1)]
     compareLetters(entries)
     const both = [...document.querySelectorAll('#inside .vsDays > div')]
     const good = both.length === 2 && both.every((el, i) => {
@@ -209,9 +209,21 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
       return el.innerText.includes(day.say) && el.innerText.includes(day.text) && el.scrollWidth <= el.clientWidth + 1
     })
     delete entries[1].ten.echo
-    entries[1].choices = [{ t: 33, title: '다른 날', say: '“다른 날의 대답.”' }]
-    entries[1].tie = entries[0].tie === 'coach' ? 'home' : 'coach'
+    entries[0].choices = [{ t: 30, title: '저녁 시간표', say: '목요일 저녁에는 책을 읽기로 했다.' }]
+    entries[1].choices = [{ t: 30, title: '저녁 시간표', say: '목요일 저녁에는 푹 쉬기로 했다.' }]
+    entries[0].choiceNote = '책 읽는 저녁 · 45개월'
+    delete entries[1].choiceNote
+    entries[0].tie = entries[1].tie = 'bookmark'
+    entries[1].ten.kid = '다시 만났을 때 바뀌는 문장'
+    compareLetters(entries)
+    const repeat = !document.querySelector('#inside .vsDays').innerText.includes(entries[1].ten.kid)
+    entries[1].tie = 'coach'
     entries[1].why = '각자 겪은 날이 다르다.'
+    compareLetters(entries)
+    const notes = [...document.querySelectorAll('#inside .vsDays > div')]
+    const single = notes.length === 2 && notes[0].innerText.includes(entries[0].choiceNote) &&
+      !notes[1].querySelector('.finCount') && notes.every((el, i) => el.innerText.includes(entries[i].ten.kid))
+    entries[1].choices = [{ t: 33, title: '다른 날', say: '“다른 날의 대답.”' }]
     compareLetters(entries)
     const apart = document.querySelector('#inside .vsDays')?.innerText || ''
     const distinct = entries.every((r) => apart.includes(r.why)) && !apart.includes('다른 날의 대답')
@@ -219,9 +231,29 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
     compareLetters(entries)
     const old = !document.querySelector('#inside .vsDays')
     setClose()
-    return good && distinct && old
+    return good && repeat && single && distinct && old
   })
   check('작은 휴대폰: 같은 장면의 두 대답을 견주고 옛 앨범에 없는 선택은 짐작하지 않는다', compared)
+  const differentReplies = await page.evaluate(() => {
+    const id = 'c-socks', story = storyOf(id)
+    const entries = [0, 2].map((i) => {
+      const r = structuredClone(s.end)
+      r.tie = 'workbench'
+      r.choices = [{ t: turnOf(story.at), title: story.title, say: story.pick[i].say }]
+      r.ten.kid = tell(s, afterYears.replies[id][i])
+      return r
+    })
+    compareLetters(entries)
+    const both = [...document.querySelectorAll('#inside .vsDays > div')]
+    const linked = both.length === 2 && both.every((el, i) =>
+      el.innerText.includes(entries[i].choices[0].say) && el.innerText.includes(entries[i].ten.kid) && el.scrollWidth <= el.clientWidth + 1)
+    entries[1].ten.kid = tell(s, afterYears.homes.workbench.ten)
+    compareLetters(entries)
+    const other = document.querySelector('#inside .vsDays').innerText
+    setClose()
+    return linked && entries.every((r) => other.includes(r.choices[0].say) && !other.includes(r.ten.kid))
+  })
+  check('같은 집의 같은 실험에서 다르게 대답한 날만 십 년 뒤의 두 장면과 연결한다', differentReplies)
   const earlier = await page.evaluate(() => {
     const books = read(archiveKey, [])
     try {

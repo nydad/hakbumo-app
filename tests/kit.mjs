@@ -8,6 +8,8 @@ export const at = (list, p) => [...list].sort((a, b) => a - b)[Math.min(list.len
 // 화면에 나간 글에서 사람 눈에 바로 띄는 흠을 찾는다.
 const pairs = '이에요/예요 이랑/랑 으로/로 이네/네 이야/야 이라/라 라고/라고 이다/다 이/가 은/는 을/를 과/와 아/야'.split(' ')
 const looseParticle = /(?:이\(가\)|은\(는\)|을\(를\)|과\(와\)|\(으\)로|\(이\)랑)/
+// 이름표가 없는 ‘내 이름가’ 같은 오타도 잡는다. 합성어와 뒤에 말이 더 붙은 경우는 건드리지 않는다.
+const fixedParticle = /(?:^|[^가-힣])((?:이름|사진|통장|책상|가방|결말|시간|저녁|약속|졸업식)[가를는와]|(?:편지|학교|시간표|전화|친구|이야기|의자|아이|우리)[을은과])(?![가-힣/])/
 export function flaws(text) {
   const found = []
   if (typeof text !== 'string') return [`글이 아니라 ${text === null ? 'null' : typeof text}`]
@@ -15,6 +17,8 @@ export function flaws(text) {
   if (tag) found.push(`이름표가 그대로 '${tag}'`)
   const pair = pairs.find((p) => text.includes(p)) || looseParticle.exec(text)?.[0]
   if (pair) found.push(`조사 짝이 그대로 '${pair}'`)
+  const typo = fixedParticle.exec(text)?.[1]
+  if (typo) found.push(`받침에 맞지 않는 조사 '${typo}'`)
   const junk = /undefined|NaN|\[object|=>|\bnull\b|\bfunction\b|\bInfinity\b/.exec(text)?.[0]
   if (junk) found.push(`글에 '${junk}'`)
   if (!text.trim()) found.push('빈 글')

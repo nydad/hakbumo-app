@@ -372,8 +372,8 @@ const {
       return workingLives.국어국문[1]
     if (sports >= 14 && m.spirit > 60 && (!c || (c.major !== '체육교육' && risk < 0.45)))
       return [
-        '아이들한테 공 가르치는 일',
-        '퇴근하면 동네 아이들한테 공 차는 걸 가르친다. 회사 일이 늦게 끝난 날에는 애들이 기다린다고 저녁도 거르고 뛰어간다. 피곤할 텐데도 한 번을 안 빠진다.',
+        '퇴근 후엔 동네 축구 코치',
+        '퇴근하면 동네 아이들한테 축구를 가르친다. 회사 일이 늦게 끝난 날에는 애들이 기다린다고 저녁도 거르고 뛰어간다. 피곤할 텐데도 한 번을 안 빠진다.',
         'field',
       ]
     if (experiments >= 14 && m.steady >= 55 && (!c || (c.field !== 1 && risk < 0.5)))
@@ -549,7 +549,7 @@ const {
     '두 해 늦게 한 취직': 'river - 8',
     '구독자 십만 명이 된 날': 'editRoom - 5',
     '퇴근하고 배우는 목공': 'living 3 6',
-    '아이들한테 공 가르치는 일': 'works:9 2 5 저녁 반',
+    '퇴근 후엔 동네 축구 코치': 'field 2 5 축구 교실',
     '직접 만든 기계': 'works:3 2 5 작업실',
     '공사 현장에서 하는 일': 'works:3 2 5 현장',
     '첫 월급으로 산 소고기': 'snack 2 5 첫 월급날',
@@ -4393,9 +4393,10 @@ const {
   const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
   // 결말을 읽다 원할 때만 펼쳐 본다. 앨범에서는 그 장의 글과 함께 넘긴다.
   function choiceDays(r) {
-    const count = r.choiceNote ? '<p class="finCount">' + moments.plain(r.choiceNote) + '</p>' : ''
-    return count + '<ol class="finDays">' + r.choices.map(({ t, title, say }) =>
-      `<li><small>${stamp({ turn: t })}</small><span>${moments.plain(title)}</span><b>${moments.plain(say)}</b></li>`,
+    const count = r.choiceNote ? '<p class="finCount">' + moments.plain(r.choiceNote) + '</p>' : '',
+      day = afterYears.replyDay(r)
+    return count + '<ol class="finDays">' + r.choices.map((v) =>
+      `<li><small>${stamp({ turn: v.t })}${v === day ? ' · 십 년 뒤로 이어진 날' : ''}</small><span>${moments.plain(v.title)}</span><b>${moments.plain(v.say)}</b></li>`,
     ).join('') + '</ol>'
   }
   function choicesLink(r) {

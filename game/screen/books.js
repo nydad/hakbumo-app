@@ -731,6 +731,11 @@ const {
     const x = a.ten?.echo, y = b.ten?.echo
     let pair
     if (x && y && x.title === y.title && x.t === y.t && (x.say !== y.say || x.text !== y.text)) pair = [x, y]
+    if (!pair && a.tie === b.tie) {
+      const one = afterYears.replyDay(a), two = afterYears.replyDay(b)
+      if (one && two && one.t === two.t && one.title === two.title && one.say !== two.say)
+        pair = [{ ...one, text: a.ten.kid }, { ...two, text: b.ten.kid }]
+    }
     if (!pair) {
       for (const r of a.choices || []) {
         const other = b.choices?.find((v) => v.t === r.t && v.title === r.title && v.say !== r.say)
@@ -744,9 +749,11 @@ const {
     const separate = !pair && a.choices?.length && b.choices?.length && a.tie !== b.tie && a.why && b.why && a.why !== b.why
     if (separate) pair = [a, b].map((r) => ({ say: r.why, text: r.ten?.kid }))
     if (!pair) return ''
+    // 같은 결말을 다시 만날 때 바뀌는 장면을 다른 선택의 결과처럼 보이지 않게 한다.
+    // 한쪽에만 기간이 남아 있어도 그쪽 기록은 보여 준다. 기록 없는 집을 0개월로 쓰지 않는다.
     const [first, second] = pair,
-      habit = !first.text && a.choiceNote && b.choiceNote && a.choiceNote !== b.choiceNote,
-      follow = habit ? [a.ten?.kid, b.ten?.kid] : [first.text, second.text],
+      changed = a.tie !== b.tie,
+      follow = !first.text && changed ? [a.ten?.kid, b.ten?.kid] : [first.text, second.text],
       later = follow[0] && follow[1] && follow[0] !== follow[1],
       title = separate ? (later ? '함께 보낸 시간과 십 년 뒤' : '우리 집이 달라진 이유')
         : first.say === second.say ? '같은 대답, 달라진 십 년 뒤' : later ? '그날의 선택과 십 년 뒤' : '같은 날, 다른 선택'
@@ -755,7 +762,7 @@ const {
       const record = i ? b : a
       return '<div><small>' + names[i] + ' · ' + label(record) + '</small>' +
         '<b>' + moments.plain(r.say) + '</b>' +
-        ((habit || separate) && record.choiceNote ? '<p class="finCount">' + moments.plain(record.choiceNote) + '</p>' : '') +
+        (record.choiceNote && (changed || a.choiceNote !== b.choiceNote) ? '<p class="finCount">' + moments.plain(record.choiceNote) + '</p>' : '') +
         (later ? '<p>' + moments.plain(follow[i]) + '</p>' : '') + '</div>'
     })
     const day = separate ? '' : '<p class="small">' + stamp({ turn: first.t }) + ' · ' + moments.plain(first.title) + '</p>'
@@ -788,8 +795,8 @@ const {
     const grown = (r) => (r.heights?.length > 1 ? round(r.heights.at(-1).cm - r.heights[0].cm) : null)
     const deeds = [
       ['아이 뜻대로 정한 계절', (r) => (r.counts?.seasons ? r.counts.pledges : null), (v) => v + '번'],
-      ['데리러 간 달', (r) => r.counts?.rides, (v) => v + '달'],
-      ['통장이 마이너스였던 달', (r) => r.counts?.red, (v) => v + '달'],
+      ['아이를 데리러 간 달', (r) => r.counts?.rides, (v) => v + '개월'],
+      ['통장 잔액이 마이너스였던 달', (r) => r.counts?.red, (v) => v + '개월'],
       ['학원과 과외에 쓴 돈', (r) => r.money?.lessons, wonText],
       ['그동안 자란 키', grown, (v) => v + 'cm'],
     ]

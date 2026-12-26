@@ -8,6 +8,7 @@ import { verdict } from '../tools/one_answer.mjs'
 import { line, miscounted, readScore, score } from '../tools/sound_check.mjs'
 import { engine as e, familyOf, leaveSchool, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, suite } from './kit.mjs'
+import { familyLives, graduate, memory, ready, terms } from './graduates.mjs'
 
 const { test, finish } = suite('규칙')
 sayMissing()
@@ -20,21 +21,6 @@ function at(turn, seed = 1, options = {}) {
   s.turn = turn
   s.board = e.planBoard(s, 'balance')
   e.issueMonth(s)
-  return s
-}
-const terms = [88, 93, 100, 105, 112, 117]
-// 공부 잘하는 고3 졸업생
-function graduate(seed = 12) {
-  const s = e.makeFamily({}, seed)
-  for (const k of e.skills) s[k] = 92
-  Object.assign(s, { 집중: 86, 자율: 83, 성실: 80, portfolio: 4, subjects: [2, 6], joints: ['local', 'local'] })
-  s.recommendations = [e.colleges[6].school]
-  for (const t of terms) {
-    s.turn = t
-    e.recordTerm(s)
-  }
-  s.turn = 119
-  s.sat = e.csat(s)
   return s
 }
 const exam = (...grades) => ({ scores: grades.map((grade) => ({ grade, raw: 0, point: 0 })) })
@@ -1828,6 +1814,20 @@ test('결말의 기억: 계절을 정한 달에만 아이가 바란 것과 정�
   e.fastForward(s, 27, policyOf('아이 말대로'))
   same(s.history.filter((r) => r.asked).map((r) => [r.turn, r.asked, r.chosen, r.agreed]), [[24, dir, dir, true]])
 })
+test('결말의 기억: 시험을 보라고 했다가 병원에 간 날에도 직접 고른 말은 남는다', () => {
+  const s = e.startFamily({ name: '재이' }, 6957)
+  s.turn = 79
+  const item = { kind: 'story', id: 'h-burnout', week: 0 }
+  s.queue = [item]
+  const v = e.openStory(s, item)
+  const p = v.picks.find((p) => p.mark === '밀기')
+  const r = e.choose(s, item, p.i)
+  assert(r.slipped)
+  same(s.familyScenes, [{ id: item.id, t: 79, title: v.title, say: p.say }])
+  assert(!s.familyDays?.length)
+  const z = e.moments.mend(e.mendSave(copy(s)))
+  same(e.afterYears.scenes(z, 'dayoff').map((r) => r.say), [p.say])
+})
 test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 바꾼 날을 함께 기억한다', () => {
   for (const id of e.afterYears.subject.keys()) assert(e.storyOf(id), id)
   const s = e.startFamily({ name: '민준' }, 23)
@@ -1847,78 +1847,34 @@ test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 �
   e.lastYear.settle(z)
   assert(!z.familyScenes)
 })
-const memory = (n, row) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, trust: 80, other: 80, stress: 25, bond: 75, drive: 70, diligence: 65, tired: 30, ...row }))
-function ready(row, more = {}) {
-  const s = graduate()
-  s.record = memory(95, row)
-  s.history = Array.from({ length: 95 }, (_, i) => ({ turn: 24 + i, driver: -1, withMe: 0, cash: 100, board: Array(7).fill('rest'), hobby: 0 }))
-  const r = s.record[0]
-  Object.assign(s, { 신뢰: r.trust, 다른신뢰: r.other, 스트레스: r.stress, 부부: r.bond, 열정: r.drive, 성실: r.diligence, 피로: r.tired, 현금: 3000 }, more)
-  return s
-}
 const tieOf = (s, id) => e.epilogue(s, id).tie
-test('결말 누적: 같은 집과 같은 대학에서 열두 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
-  const choices = (s, mark, ...months) => {
-    for (const k of [0, 1, 2]) {
-      const list = months.filter((turn) => e.stage({ turn }) === k)
-      if (list.length) (s.familyDays ||= []).push({ id: 'ho-back-r-desk', mark, months: list, t: list[0], title: '책상 밑에 쓴 약속', say: '“그럼 무슨 얘기부터 할까?”' })
-    }
-  }
-  const often = Array.from({ length: 16 }, (_, i) => 25 + 5 * i)
-  const wish = (s) => {
-    s.pledges = 26
-    for (const r of s.history) {
-      r.role = 'near'
-      if (r.turn % 3 === 0 && r.turn < 102) Object.assign(r, { chosen: 'balance', asked: 'balance', agreed: true })
-    }
-  }
-  const hobby = (n) => (s) => {
-    choices(s, '함께', ...often)
-    for (const r of s.history) r.board[1] = 'hobby:' + n
-  }
-  const families = {
-    myturn: wish,
-    groupchat(s) {
-      wish(s)
-      s.flags.separate = 999
-    },
-    keys(s) {
-      choices(s, '맡기기', ...often)
-    },
-    bookmark: hobby(4),
-    screening: hobby(5),
-    coach: hobby(3),
-    coinbox(s) {
-      for (const r of s.history.slice(0, 42)) Object.assign(r, { cash: -80, dir: 'save' })
-    },
-    dayoff(s) {
-      s.seen['h-burnout'] = 55
-      choices(s, '쉬게', ...often)
-    },
-    wednesday(s) {
-      s.seen['h-collapse'] = 55
-      for (const r of s.history) r.dir = 'study'
-    },
-    unlisted(s) {
-      s.temper.candor = false
-      for (const r of s.history) Object.assign(r, { dir: 'study', board: Array(6).fill('academy:2').concat('rest') })
-    },
-    nightshift(s) {
-      for (const r of s.history) r.role = 'work'
-    },
-    doorbell(s) {
-      for (const r of s.record) if (r.turn >= 48 && r.turn < 84) r.trust = 37
-      choices(s, '나서기', ...Array.from({ length: 14 }, (_, i) => 25 + i * 4))
-      choices(s, '기다리기', ...Array.from({ length: 14 }, (_, i) => 85 + i * 2))
-    },
-  }
-  same(Object.keys(families).sort(), Object.keys(e.afterYears.homes).sort())
+test('결말 누적: 다시 지쳤어도 처음 버티자고 한 날과 그 뒤의 시간표를 기억한다', () => {
+  const s = ready({})
+  // 중2 10월에 처음 번아웃을 겪고, 중3 9월에 쓰러졌다가 고2 11월에 다시 지친 집.
+  const first = 67
+  Object.assign(s.seen, { 'h-burnout': 104, 'h-collapse': 78 })
+  s.familyScenes = [{ id: 'h-burnout', t: first, title: '글자가 눈에 안 들어온다고 한다', say: '“이번 시험까지만 버티자”' }]
+  for (const r of s.history) r.dir = 'study'
+  const z = e.moments.mend(e.mendSave(copy(s)))
+  const book = e.epilogue(z, 3)
+  assert.equal(book.tie, 'wednesday')
+  assert.match(book.choiceNote, /51개월$/)
+  same(book.choices.map((r) => r.t), [67, 68])
+  assert.equal(book.choices[0].say, s.familyScenes[0].say)
+  // 맡긴 기간만 길면 내가 계속 밀어붙였다고 쓰지 않는다.
+  for (const r of z.history) if (r.turn > 75) r.auto = true
+  assert.equal(tieOf(z, 3), 'breath')
+  // 옛 저장은 남아 있는 날짜로 센다. 모르는 대답을 대신 쓰지 않는다.
+  delete s.familyScenes
+  const old = e.epilogue(s, 3)
+  assert.match(old.choiceNote, /40개월$/)
+  same(old.choices.map((r) => r.t), [79])
+})
+test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
   const school = 3
-  for (const [tie, play] of Object.entries(families)) {
-    const far = ['nightshift', 'unlisted'].includes(tie),
-      s = ready(tie === 'unlisted' ? { trust: 26, other: 30 } : far ? { trust: 34, other: 70 } : {}, { offers: [school], registered: school })
-    s.자율 = 80
-    play(s)
+  const cases = [...familyLives({}, school)]
+  same(cases.map((r) => r.tie).sort(), Object.keys(e.afterYears.homes).sort())
+  for (const { s, tie, far } of cases) {
     const before = JSON.stringify(s)
     const r = e.epilogue(s, school)
     assert.equal(JSON.stringify(s), before, '미리 보기가 집을 바꿨다')
@@ -1949,6 +1905,71 @@ test('결말 누적: 같은 집과 같은 대학에서 열두 가지 생활의 �
     }
   }
 })
+test('같은 취미를 오래 지켜도 그날 직접 고른 대답에 따라 십 년 뒤의 장면이 달라진다', () => {
+  const lives = [...familyLives()], lines = new Set()
+  for (const [id, replies] of Object.entries(e.afterYears.replies)) {
+    const tie = e.afterYears.subject.get(id), home = lives.find((v) => v.tie === tie).s, story = e.storyOf(id)
+    assert.equal(replies.length, story.pick.length, id)
+    for (const [i, text] of replies.entries()) {
+      const z = at(e.turnOf(story.at || story.from), home.seed)
+      const item = ask(z, story), view = e.openStory(z, item), p = view.picks.find((v) => v.i === i)
+      assert(p && !p.why, id + ' ' + i)
+      e.choose(z, item, i)
+      const scene = { id, t: z.turn, title: view.title, say: p.say }
+      same(z.familyScenes, [scene])
+      const saved = e.moments.mend(e.mendSave(copy({ ...home, familyScenes: z.familyScenes })))
+      const r = e.epilogue(saved, 3)
+      assert.equal(r.tie, tie)
+      assert.equal(r.ten.kid, e.tell(saved, text), id + ' ' + i)
+      assert(r.choices.some((v) => v.t === scene.t && v.say === scene.say))
+      assert.equal(e.afterYears.replyDay(e.moments.mendEnd(copy(r)))?.say, scene.say)
+      assert(!e.afterYears.replyDay({ ...r, ten: { ...r.ten, kid: e.epilogue(home, 3).ten.kid } }))
+      assert(!e.afterYears.replyDay({ ...r, choices: [] }))
+      assert(!e.afterYears.replyDay({ ...r, origin: null }))
+      assert(r.choices.filter((v) => ['저녁 시간표', '좋아하는 걸 더 하고 싶다던 날'].includes(v.title)).length <= 1)
+      assert(!lines.has(r.ten.kid))
+      lines.add(r.ten.kid)
+      assert.equal(e.afterYears.keepsake(saved, 'myturn'), '')
+      assert.equal(e.afterYears.keepsake({ ...saved, jumped: scene.t + 1 }, tie), '')
+      saved.familyScenes[0].say = '예전에만 있던 다른 보기'
+      assert.equal(e.epilogue(saved, 3).ten.kid, e.epilogue(home, 3).ten.kid)
+    }
+  }
+  assert.equal(lines.size, 15)
+})
+test('취미를 익힌 아이가 나서거나 두 번째 집에서 새 보기를 골라도 그 자리에 있던 대사와 섞이지 않는다', () => {
+  const lives = [...familyLives()], lines = new Set()
+  for (const [id, list] of Object.entries(e.afterYears.extraReplies)) {
+    const tie = e.afterYears.subject.get(id), story = e.storyOf(id)
+    for (const [key, text] of Object.entries(list)) shelf({}, () => {
+      const home = lives.find((v) => v.tie === tie).s, again = key === 'again'
+      const z = at(Math.max(30, e.turnOf(story.at || story.from)), home.seed)
+      if (again) {
+        const first = e.makeFamily({}, 31)
+        first.round = 1
+        e.recall.keep(first, id, 0, false, { then: '저녁을 같이 먹었다.', slipped: false })
+        z.round = 2
+      } else {
+        const hobby = 'hobby:' + gifts.kinds[key].hobby
+        z.history = Array.from({ length: 6 }, (_, i) => ({ turn: z.turn - i - 1, board: [hobby, hobby, 'rest', 'rest', 'rest', 'rest', 'rest'] }))
+      }
+      const item = ask(z, story), view = e.openStory(z, item)
+      const p = view.picks.find((v) => again ? v.again : v.gift?.key === key)
+      assert(p && !p.why, id + ' ' + key)
+      e.choose(z, item, p.i)
+      assert.equal(z.familyScenes?.[0]?.say, p.say)
+      if (!again) assert(!z.familyDays?.length)
+      const saved = e.moments.mend(e.mendSave(copy({ ...home, familyScenes: z.familyScenes })))
+      const r = e.epilogue(saved, 3)
+      assert.equal(r.tie, tie)
+      assert.equal(r.ten.kid, e.tell(saved, text), id + ' ' + key)
+      assert.equal(e.afterYears.replyDay(r)?.say, p.say)
+      assert(!lines.has(r.ten.kid))
+      lines.add(r.ten.kid)
+    })
+  }
+  assert.equal(lines.size, 6)
+})
 test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이 생기지 않고 이별이나 가출을 덮지 않는다', () => {
   const s = ready({})
   s.history.at(-1).board = Array(7).fill('hobby:4')
@@ -1961,6 +1982,19 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, seen: { 'h-runaway': 90 } }, 0), 'comeback')
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
+})
+test('결말 누적: 친구와 보낸 저녁은 초등학교 때부터 지킨 달만 세고 계절을 맡긴 달과 한 달의 여러 칸은 뺀다', () => {
+  const s = ready({})
+  s.familyDays = [{ id: 'a-essay', mark: '함께', title: '책', say: '같이 읽는다', t: 25, months: Array.from({ length: 12 }, (_, i) => 25 + i) }]
+  const put = (h) => { h.board = Array(7).fill('hobby:1') }
+  for (const h of s.history.filter((h) => h.turn >= 60 && h.turn < 108)) put(h)
+  assert.notEqual(tieOf(s, 0), 'extraChair')
+  put(s.history[0])
+  assert.equal(tieOf(s, 0), 'extraChair')
+  assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 49개월')
+  for (const v of s.history.filter((h) => h.turn === 60 || h.turn === 61)) v.auto = true
+  assert.equal(e.afterYears.counted(s, 'extraChair'), '친구와 보낸 저녁 · 47개월')
+  assert.notEqual(tieOf(s, 0), 'extraChair')
 })
 test('결말 누적: 실제 고른 말과 저녁 시간표를 학년순으로 펼친다. 첫봄은 십 년 뒤에만 쓴다', () => {
   const s = ready({})

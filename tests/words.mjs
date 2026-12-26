@@ -7,6 +7,8 @@ import { resolve } from 'node:path'
 import { codeOf, gameFiles, root } from '../build/web.mjs'
 import { engine as e, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, ledger } from './kit.mjs'
+import { familyLives, ready } from './graduates.mjs'
+import { storyHome } from './story-homes.mjs'
 
 // 두 집은 둘째를 키운다. 그래야 stories-n.js 와 feed-n.js 의 글도 읽는다.
 const homes = [
@@ -154,6 +156,7 @@ function readDone(where, s, text) {
 // 1. 이야기와 위기. 실제 함수로 펼치고, 선택지를 하나씩 다 골라 본다.
 const book = e.storyBook()
 const unmet = []
+let specialStories = 0, specialHomes = 0, specialChoices = 0
 // 큰일의 이야기는 속사정에 따라 글이 갈린다. 그 이야기가 어느 큰일의 것인지, 큰일이 끝난 뒤에 오는 것인지 안다.
 const affairIn = new Map()
 for (const [id, a] of Object.entries(e.affairs)) for (const story of e.pagesOfAffair(a)) affairIn.set(story, id)
@@ -171,9 +174,7 @@ for (const story of book.all.values()) {
     // () => false 는 엔진이 때를 보아 직접 부르는 고비다.
     test = [story.crisis, story.if].find((f) => f && !/=> false$/.test(String(f)))
   let met = !test
-  homes.forEach((_, h) => {
-    const s = stateFor(shots[h], turns[h % turns.length], test)
-    if (!s.forced) met = true
+  function readStory(s, h, special = false) {
     const big = affairIn.get(story.id),
       kinds = Object.keys(e.affairs[big]?.truths || {})
     if (kinds.length) s.truths = { ...s.truths, [big]: kinds[h % kinds.length] }
@@ -208,12 +209,29 @@ for (const story of book.all.values()) {
       try {
         const r = e.choose(z, item, p.i)
         if (!r) return faults.add(`${story.id} 선택 ${p.i + 1}: 고를 수 있다더니 받아 주지 않는다`, s.name)
+        if (special) specialChoices++
         for (const t of [r.say, r.then, r.clue?.text, r.learned?.text, ...r.board]) if (t) readDone(where(`선택 ${p.i + 1} 뒤`), s, t)
       } catch (error) {
         faults.add(`${story.id} 선택 ${p.i + 1}: 고르는 중 오류 ${error.message}`, s.name)
       }
     })
+  }
+  homes.forEach((_, h) => {
+    const s = stateFor(shots[h], turns[h % turns.length], test)
+    if (!s.forced) met = true
+    readStory(s, h)
   })
+  // 앞의 여덟 집 검사를 다 유지하고, 해당 조건에 맞는 가족이 한 집도 없으면 더 읽는다.
+  if (!met) {
+    for (const [h, list] of shots.entries()) {
+      const s = storyHome(story, list[0], turns[h % turns.length])
+      if (!s || !test(s)) continue
+      met = true
+      specialHomes++
+      readStory(s, h, true)
+    }
+    if (met) specialStories++
+  }
   if (!met) unmet.push(story.id)
 }
 
@@ -444,6 +462,27 @@ const lives = [
   { 신뢰: 80, 다른신뢰: 80, 부부: 88, 자율: 40, style: { 맡기기: 6, 쉬게: 6 } },
   { 신뢰: 84, 다른신뢰: 80, 부부: 60, 자율: 40, style: { 함께: 9, 묻기: 4 } },
 ]
+function readEnding(s, expected) {
+  try {
+    const book = e.epilogue(s, s.registered)
+    if (expected && expected !== book.tie) faults.add('결말: ' + expected + ' 대신 ' + book.tie, s.name)
+    ends.add(book.tie)
+    for (const a of book.awards) papers.add(a.id)
+    for (const [path, text] of lines(book, '결말')) readDone(path.replace(/\.\d+/g, ''), s, text)
+  } catch (error) {
+    faults.add(`결말: 오류 ${error.message}`, `${s.name} ${String(error.stack).split('\n')[1]?.trim()}`)
+  }
+}
+// 진행 중 만날 일이 드문 결말도 빼지 않는다. 편지와 전화, 십 년 뒤에 이름을 넣어 여덟 집 모두 읽는다.
+for (const options of homes) {
+  for (const { s, tie } of familyLives(options)) readEnding(s, tie)
+  const child = e.makeFamily(options, 12)
+  for (const [id, rows] of Object.entries(e.afterYears.replies))
+    for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
+  for (const [id, rows] of Object.entries(e.afterYears.extraReplies))
+    for (const [key, text] of Object.entries(rows)) read('십 년 뒤 ' + id + ' ' + key, child, text)
+  readEnding(ready({}, { registered: 3, offers: [3], 자율: 55 }, options), 'home')
+}
 for (const [h, list] of shots.entries()) {
   const last = [list.findLast((shot) => shot.turn <= 119), list.at(-1)]
   for (const [i, c] of [...lives, ...corners, ...e.colleges.map(() => ({}))].entries()) {
@@ -463,14 +502,7 @@ for (const [h, list] of shots.entries()) {
     // 마지막 몇 달만 나빠서는 결말이 바뀌지 않으니 살아온 기록도 함께 바꾼다.
     const kept = { 신뢰: 'trust', 다른신뢰: 'other', 스트레스: 'stress', 부부: 'bond', 성실: 'diligence', 열정: 'drive', 피로: 'tired' }
     for (const [key, name] of Object.entries(kept)) if (c[key] != null) for (const row of s.record) row[name] = c[key]
-    try {
-      const book = e.epilogue(s, s.registered)
-      ends.add(book.tie)
-      for (const a of book.awards) papers.add(a.id)
-      for (const [path, text] of lines(book, '결말')) readDone(path.replace(/\.\d+/g, ''), s, text)
-    } catch (error) {
-      faults.add(`결말: 오류 ${error.message}`, `${s.name} ${String(error.stack).split('\n')[1]?.trim()}`)
-    }
+    readEnding(s)
   }
 }
 // 상장은 한 집에 세 장뿐이라, 장마다 받을 만한 집을 만들어 마흔 장을 다 읽는다.
@@ -532,6 +564,7 @@ const unseen = Object.keys(e.endings).filter((tie) => !ends.has(tie))
 if (unseen.length) console.log(`! 만나지 못한 결말 ${unseen.length}가지: ${unseen.join(' ')}`)
 const unread = e.awardShelf().names.filter((a) => !papers.has(a.id))
 if (unread.length) console.log(`! 읽지 못한 상장 ${unread.length}장: ${unread.map((a) => a.id).join(' ')}`)
+console.log(`학교와 앞선 사건을 따로 마련해 조건을 확인한 이야기 ${specialStories}개 · ${specialHomes}가지 상황 · 선택 ${specialChoices}개`)
 if (unmet.length) console.log(`! 조건에 맞는 상태를 만나지 못해 글만 읽은 이야기 ${unmet.length}개: ${unmet.join(' ')}`)
 const showAt = process.argv.indexOf('--show')
 if (showAt >= 0) {
