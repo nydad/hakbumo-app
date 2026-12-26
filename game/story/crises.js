@@ -9,16 +9,18 @@ function crisisReplies(s, id, i, slipped = false) {
   if (saved != null) return saved
   const times = s.count?.[id] || 0
   if (!times || slipped) return 0
-  // 예전 저장. 뜻대로 안 될 수 있는 보기는 일지에 첫마디가 같다고 성공으로 세지 않는다.
+  // 예전 저장. 뜻대로 안 될 수 있는 보기는 첫마디가 같아도 결과까지 잘된 날의 글과 같을 때만 센다.
   const e = storyOf(id), p = e?.pick[i]
   if (!p) return 0
-  if (p.risk) return pastChoice(s, id) === i ? 1 : 0
   // 고비가 올 때마다 바뀌는 제목도 있다. 로그와 앨범에서 같은 일은 한 번만 센다.
   const titles = new Set(Array.from({ length: times }, (_, n) => tell({ ...s, count: { ...s.count, [id]: n } }, e.title))),
-    prefix = tell(s, p.say).replace(/[“”]/g, '') + ' → ',
+    bare = (t) => t.replace(/[“”]/g, ''),
+    prefix = bare(tell(s, p.say)) + ' → ',
+    went = p.risk && new Set(Array.from({ length: 6 }, (_, n) => prefix + bare(tell({ ...s, count: { ...s.count, [crisisReplyKey(id, i)]: n } }, p.then)))),
     dates = new Set()
   for (const entries of [s.log, s.album]) for (const r of entries || []) {
-    if (titles.has(r.title) && r.body?.replace(/[“”]/g, '').startsWith(prefix)) dates.add(r.turn)
+    const body = titles.has(r.title) && r.body ? bare(r.body) : ''
+    if (went ? went.has(body) : body.startsWith(prefix)) dates.add(r.turn)
   }
   if (e.keepAnswer && pastChoice(s, id) === i) dates.add(s.seen[id])
   return dates.size
@@ -367,7 +369,7 @@ const crises = (() => {
       again(s, 'h-nosebleed') &&
       s.streak.tired >= 2 &&
       // 보건실에서 전화가 오는 때(h-early)가 되기 전에 온다.
-      (again(s, 'h-early') || s.streak.tired < 5) && ![1, 8].includes(month({ turn: s.turn + (s.week > 2 ? 1 : 0) })) &&
+      (again(s, 'h-early') || s.streak.tired < 5) && schoolToday(s) && ![1, 8].includes(month({ turn: s.turn + (s.week > 2 ? 1 : 0) })) &&
       has(s, 'academy') &&
       lessonsOf(s) >= 2 &&
       year(s) < 10 &&
@@ -431,7 +433,7 @@ const crises = (() => {
   {
     id: 'h-early',
     // 코피, 조퇴, 입원의 차례를 지킨다. 겁을 두 번 주고 나서 쓰러진다.
-    crisis: (s) => s.streak.tired >= 5 && ![1, 8].includes(month({ turn: s.turn + (s.week > 2 ? 1 : 0) })) && again(s, 'h-nosebleed') && year(s) < 10 && studying(s),
+    crisis: (s) => s.streak.tired >= 5 && schoolToday(s) && ![1, 8].includes(month({ turn: s.turn + (s.week > 2 ? 1 : 0) })) && again(s, 'h-nosebleed') && year(s) < 10 && studying(s),
     gap: 24,
     level: 3,
     topic: '몸',
@@ -528,7 +530,7 @@ const crises = (() => {
       if (again(s, 'h-collapse')) return hospitalAgain(s, sent)
       if (sent) return '보건실에서 부른 구급차가 나보다 먼저 와 있었다. {아이}이/가 응급실 침대에서 눈을 떴다. “점심시간 됐어?” 점심때까지만 눕혀 달라고 한 게 생각나서 대답을 못 했다. 의사 선생님은 과로라며 이번 주는 입원해야 한단다.'
       return year(s) < 4
-        ? '{아이}이/가 학교 계단을 내려가다 쓰러졌다고 전화가 왔다. 응급실에 뛰어가니 의사 선생님이 큰 병은 아니고 과로라고 한다. 초등학생한테 그 말을 쓰는 걸 처음 들었다. 금요일까지는 입원해 있으라고 한다.'
+        ? (schoolToday(s) ? '{아이}이/가 학교 계단을 내려가다' : has(s, 'academy') ? '{아이}이/가 학원 계단을 내려가다' : '{아이}이/가 집 앞 길을 걷다') + ' 쓰러졌다고 전화가 왔다. 응급실에 뛰어가니 의사 선생님이 큰 병은 아니고 과로라고 한다. 초등학생한테 그 말을 쓰는 걸 처음 들었다. 금요일까지는 입원해 있으라고 한다.'
         : year(s) < 10
           ? '{아이}이/가 쓰러져서 병원에 실려 왔다. 의사 선생님이 하루에 몇 시간 자냐고 묻는데 {아이}은/는 대답을 안 하고 나를 본다. 큰 병은 아니지만 이번 주는 입원해야 한다.'
           : '“미안. 돈 또 들게 했네.” 응급실에서 눈을 뜬 {아이}이/가 처음 한 말이다. 의사 선생님은 과로라고 한다. 며칠 입원하고, 그 뒤에도 쉬어야 한다.'
@@ -2278,7 +2280,7 @@ const crises = (() => {
         mark: '밀기',
         fx: '짜증-15 부부-4 스트레스+8',
         then: [
-          '새벽 한 시까지 싸웠는데 결론은 안 나고 목만 쉬었다. {아이}도 잠을 설쳐서 학교에 늦을 뻔했다. 가방을 메다 말고 둘이 헤어질 거냐고 묻길래 아니라고 했는데, 안 믿는 눈치였다.',
+          (s) => '새벽 한 시까지 싸웠는데 결론은 안 나고 목만 쉬었다. ' + (schoolToday(s) ? '{아이}도 잠을 설쳐서 학교에 늦을 뻔했다. 가방을 메다 말고' : '{아이}도 잠을 설쳐서 점심때가 다 돼서 일어났다. 밥을 먹다 말고') + ' 둘이 헤어질 거냐고 묻길래 아니라고 했는데, 안 믿는 눈치였다.',
           '지난번에 하다 만 얘기까지 다 꺼냈다. 속은 좀 풀렸는데 이번에도 결론은 안 났다. 깨우러 들어가 보니 {아이}은/는 귀에 이어폰을 꽂은 채로 자고 있었다.',
         ],
         who: 'family',
@@ -5450,6 +5452,7 @@ const crises = (() => {
       year(s) >= 7 &&
       year(s) <= 9 &&
       ![1, 2, 8].includes(month(s)) &&
+      !(month(s) === 7 && s.week > 1) &&
       (year(s) < 9 || month(s) <= 7),
     gap: 120,
     level: 2,
@@ -6970,7 +6973,7 @@ const stageDays = [
         hob: 2,
         win: (s) => doughWhy(s) + '반죽이 5분 만에 그릇 위까지 부풀어 올랐다. 어른들이 다 휴대폰을 들고 찍었다. {아이}은/는 구운 빵을 손님들한테 먼저 돌리고 나한테는 탄 걸 줬다. 그래도 처음 구운 빵이라고 하나도 안 남기고 먹었다.',
         ok: (s) => doughWhy(s) + '반죽이 반밖에 안 부풀었다. {아이}은/는 물이 너무 차가웠던 것 같다고 또박또박 설명했다. 빵은 딱딱했는데 {짝}이/가 두 개를 다 먹었다. 저녁에 속이 더부룩하다고 해서 소화제를 사 줬다.',
-        fail: (s) => doughWhy(s) + '반죽이 넘쳐서 책상 밑으로 흘러내렸다. {아이}은/는 발표를 하다 말고 걸레부터 찾았다. 선생님이 괜찮다고 하시는데도 얼굴이 빨개져서 뒷부분은 거의 못 읽었다. 끝나고 남아서 교실 바닥을 닦고 왔다.',
+        fail: (s) => doughWhy(s) + '반죽이 넘쳐서 책상 밑으로 흘러내렸다. {아이}은/는 발표를 하다 말고 걸레부터 찾았다. 선생님이 괜찮다고 하시는데도 얼굴이 빨개져서 끝인사도 제대로 못 했다. 끝나고 남아서 교실 바닥을 닦고 왔다.',
       },
       {
         key: 'map',
@@ -6986,7 +6989,7 @@ const stageDays = [
         name: '영어 연극',
         stat: '영어',
         hob: null,
-        win: '나무 역할인데 대사가 꽤 많았다. 나는 거의 못 알아들었지만 {아이}이/가 안 떨고 끝까지 하는 걸 보니 기특했다. 끝나고 알아들었느냐고 묻길래 그럼, 했다. 무슨 내용이었느냐고 또 물어서 대답을 못 하고 쩔쩔맸다.',
+        win: '나무 역할인데 대사가 꽤 많았다. 나는 거의 못 알아들었지만 {아이}이/가 끝까지 해내는 걸 보니 기특했다. 끝나고 알아들었느냐고 묻길래 그럼, 했다. 무슨 내용이었느냐고 또 물어서 대답을 못 하고 쩔쩔맸다.',
         ok: '왕자 맡은 애가 결석해서 {아이}이/가 갑자기 그 대사까지 맡았다. 종이를 들고 읽느라 연기는 거의 못 했다. 그래도 갑자기 맡았는데 잘했다고 선생님이 칭찬해 주셨다. 집에 와서는 힘들었는지 바로 누웠다.',
         fail: '첫 줄에서 막혀서 그다음 말이 안 나왔다. 원어민 선생님이 옆에서 한 줄씩 불러 줘서 끝까지는 했다. 내려오다가 나랑 눈이 마주치자 얼른 고개를 돌렸다. 집에 와서는 영어 얘기만 나와도 귀를 막는다.',
       },
@@ -7083,7 +7086,7 @@ const stageDays = [
         stat: '사회',
         hob: 4,
         win: '놀부를 변호했다. 제비 다리를 부러뜨린 건 잘못이지만 치료도 해 줬다고 했다. 배심원 열두 명 중에 아홉 명이 놀부 편을 들었다. 말을 저렇게 잘하는 줄 몰랐다. 잘하더라고 했더니 별거 아니라면서도 좋아했다.',
-        ok: '“이의 있습니다!” 세 번 외쳤는데 두 번은 자기편이 말할 때였다. 다들 웃어서 {아이} 얼굴이 빨개졌다. 그래도 마지막 말은 안 떨고 끝까지 했다. 나는 손에 땀이 나서 안내문이 다 젖었다.',
+        ok: '“이의 있습니다!” 세 번 외쳤는데 두 번은 자기편이 말할 때였다. 다들 웃어서 {아이} 얼굴이 빨개졌다. 그래도 마지막 말은 끝까지 했다. 나는 손에 땀이 나서 안내문이 다 젖었다.',
         fail: '상대편이 묻는 말에 대답을 못 해서 종이만 넘겼다. 피고를 맡은 {친구}이/가 옆에서 더 답답해했다. 3분 만에 지고 내려왔다. {아이}은/는 괜찮다는데 보는 나는 식은땀이 났다.',
       },
       {

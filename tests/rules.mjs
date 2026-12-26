@@ -7762,4 +7762,41 @@ test('남해 집: 아파트를 두고 쓴 글이 마당 있는 집의 말로 읽
   assert.equal(e.tell(s, '엘리베이터 앞에서 후배가 전화를 하고 있었다.'), '엘리베이터 앞에서 후배가 전화를 하고 있었다.')
   for (const x of gameFiles().flatMap((f) => codeOf(f).match(/.{0,2}베란다[가-힣]{0,3}/g) || [])) assert(!/베란다|마당(로|가|를|는|와|랑)(?![가-힣])/.test(e.tell(s, x)), e.tell(s, x))
 })
+test('정기 점검에서 찾은 것: 방학에 학교 장면이 안 오고, 필통과 아랫집은 앞에서 안 것을 안다', () => {
+  const at = (turn, week, k = 5) => Object.assign(e.makeFamily({ mom: 1 }, k), { turn, week }),
+    say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+  // 여름방학, 겨울방학, 종업식 뒤에는 학교에서 쓰러졌다는 전화도 보건실 전화도 오지 않는다.
+  for (const [turn, week] of [[28, 3], [29, 1], [34, 3], [35, 3]]) {
+    const s = at(turn, week)
+    assert(!e.schoolToday(s))
+    s.streak.tired = 9
+    s.count['h-nosebleed'] = s.count['h-early'] = 1
+    assert.doesNotMatch(say(s, e.storyOf('h-collapse').text), /학교 계단/)
+    for (const id of ['h-early', 'h-nap']) assert(!e.storyOf(id).crisis(s), `${id} ${turn}.${week}`)
+    assert(!e.storyOf('w-copy-hurt-you').if(s))
+    assert.doesNotMatch(say(s, [e.storyOf('h-fight').pick[1].then].flat()[0]), /학교에 늦/)
+  }
+  assert.match(say(at(26, 1), e.storyOf('h-collapse').text), /학교 계단/)
+  assert(e.storyOf('w-copy-hurt-you').if(at(26, 1)))
+  // 학교 대신 배움터에 다니는 집에는 학교 얘기로 이어지는 다섯 걸음 이야기가 시작되지 않는다.
+  const away = at(42, 0)
+  away.seen['w-skip-bad'] = 40
+  assert(e.awaySchool(away))
+  assert.equal(e.startYarn(away), false)
+  // 카드값에 보탤 용돈 봉투가 기다리는 집은 신발값이 모자라는 이야기를 같이 겪지 않는다.
+  const envelope = at(28, 0)
+  assert(e.yarnKeys.shoes(envelope))
+  envelope.due.push({ id: 'a-envelope', turn: 31 })
+  assert(!e.yarnKeys.shoes(envelope))
+  // 옆집 소리를 두 집이 같이 들은 뒤에는 아주머니가 그 일을 안다.
+  const floor = at(40, 1)
+  floor.truths = { ...floor.truths, floor: 'next' }
+  assert.match(say(floor, e.storyOf('w-floor-lift').text), /층수만 보신다/)
+  floor.seen['w-floor-note'] = 39
+  ;(floor.storyAnswers ||= {})['w-floor-note'] = { i: 0, turn: 39 }
+  assert.match(say(floor, e.storyOf('w-floor-lift').text), /두 집이 같이 들었는데도/)
+  assert.doesNotMatch(say(floor, e.storyOf('w-floor-good').text), /그동안 우리 집인 줄만/)
+  // 통장이 마이너스가 된 지 몇 달인지는 집마다 다르다.
+  for (const id of ['z2-red-mart', 'z2-red-mate']) assert.doesNotMatch(say(floor, e.storyOf(id).text), /두 달째|몇 달째/)
+})
 finish()

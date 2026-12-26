@@ -234,7 +234,7 @@ Object.assign(afterBook, {
   'a-bus': [
     {
       t: '{친구}이/가 말해 버렸다. 둘이 중학교까지 버스 타는 연습을 하던 날 우리 차가 뒤에 오는 걸 봤다는 거다. {아이}이/가 나를 쳐다봐서, 걱정돼서 따라갔다고 털어놨다.',
-      place: 'snack', who: 'me', face: 'startled', run: 'rest', emote: '땀', w: 3,
+      if: middleBus.same, place: 'snack', who: 'me', face: 'startled', run: 'rest', emote: '땀', w: 3,
       slip: { t: '버스 타는 연습을 하는 {아이}을/를 차로 몰래 따라가다 들켰다. 그 뒤로 {아이}은/는 내가 차 열쇠만 집어도 어디 가냐고 묻는다. 장 보러 간다고 해도 또 묻는다.', place: 'door', who: 'me', face: 'sulky', run: 'rest', w: 3 },
     },
     {

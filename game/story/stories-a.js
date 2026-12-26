@@ -467,7 +467,7 @@ const middleBus = (() => {
   const way = (s) => on(s, 'assignEarly') ? 'early' : ['ride', 'call'][pastChoice(s, 'a-assign')] || ''
   // 배정받은 날 부모가 한 일을 아이가 먼저 꺼낸다. 이사한 집에서는 그 학교가 아니라서 꺼내지 않는다.
   const recall = (s) => (moved(s) ? '' : {
-    ride: '“그때는 {나}이/가 벨 눌렀잖아. 오늘은 내가 누를 거야.” 배정 문자를 받고 같이 버스를 타 본 건 연습으로 안 친단다. ',
+    ride: '“그때는 {나}이/가 벨 눌렀잖아. 오늘은 내가 누를 거야.” 배정받은 날 같이 버스를 타 본 건 연습으로 안 친단다. ',
     call: '배정받은 학교를 바꿀 수 없냐고 내가 교육청에 전화하던 날, {아이}은/는 벌써 버스 번호를 외웠단다. ',
     early: '“방학 때 아침 일곱 시 반에 나 깨웠던 거 기억나? 이번엔 내가 깨울게.” ',
   }[way(s)] || '')
@@ -480,7 +480,9 @@ const middleBus = (() => {
     const plan = s.flags.met?.includes('a-bus') ? '{아이}이/가 종이에 정거장 이름 네 개를 적었다. 일요일에 {친구}이랑/랑 둘이서만 연습을 간단다.' : '{아이}이랑/랑 {친구}이/가 둘이서만 중학교까지 버스를 타 보기로 했다.'
     return line + plan + ' “따라오지 마. 연습이잖아.” 알았다고는 했는데 막상 나가니까 걱정이 돼서 차 열쇠를 찾았다.'
   }
-  return { assigned, ride, practice, moved, way, recall, photoed, stiff }
+  // 버스를 같이 탄 그 아이가 아직 단짝인가. 그 뒤에 전학하거나 절교한 집에는 그날 얘기를 할 친구가 없다.
+  const same = (s) => buddyAt(s, s.seen['a-bus']) === buddyName(s)
+  return { assigned, ride, practice, moved, way, recall, photoed, stiff, same }
 })()
 
 // 지도에서 아이가 먼저 보는 것. 냉장고에 붙이는 칸은 어른이 실제로 정한 곳이다.
@@ -1957,10 +1959,10 @@ const storiesA = [
         after: [
           {
             t: '{아이}이/가 버스를 타기 전에 기사 아저씨께 중학교 가냐고 꼭 묻는단다. 이제 다 아는 길인데도 묻는다고 {친구}이/가 일러 줬다. 거꾸로 탄 날 뒤로 생긴 버릇이다.',
-            place: 'busStop', who: 'friend', face: 'giggle', run: 'talk', w: 3,
+            if: middleBus.same, place: 'busStop', who: 'friend', face: 'giggle', run: 'talk', w: 3,
             slip: { t: '비가 와서 데리러 간다니까 {아이}이/가 됐다고 한다. 시장 앞에서 엇갈린 날 뒤로는 내가 차 열쇠만 들어도 그냥 버스를 타겠다고 한다.', place: 'door', who: 'me', face: 'sulky', run: 'rest', w: 3 },
           },
-          { t: '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 거꾸로 타서 한 바퀴를 돌아 본 뒤로 이 동네 길은 다 안단다. 지각은 안 했다.', place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3 },
+          { t: '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 거꾸로 타서 한 바퀴를 돌아 본 뒤로 이 동네 길은 다 안단다. 지각은 안 했다.', if: middleBus.same, place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3 },
         ],
       },
       {
@@ -1990,9 +1992,9 @@ const storiesA = [
           {
             t: '{아이}이/가 요즘은 일곱 시 십 분이면 집을 나선다. 만원 버스를 두 대나 보낸 날 뒤로 그런다. 덕분에 나도 일찍 일어나는데 그 시간에는 아직 눈이 안 떠진다.',
             place: 'door', who: 'child', face: 'school', run: 'walk', w: 3,
-            slip: { t: '비가 와서 태워 준다고 해도 {아이}은/는 버스를 타겠다고 한다. 내 차로 가다가 지각한 날 뒤로 그런다. {친구}은/는 타고 싶은 눈치였다.', place: 'door', who: 'friend', face: 'uneasy', run: 'talk', w: 3 },
+            slip: { t: '비가 와서 태워 준다고 해도 {아이}은/는 버스를 타겠다고 한다. 내 차로 가다가 지각한 날 뒤로 그런다. {친구}은/는 타고 싶은 눈치였다.', if: middleBus.same, place: 'door', who: 'friend', face: 'uneasy', run: 'talk', w: 3 },
           },
-          { t: '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 빈 버스를 타려고 한 정거장씩 걸어 버릇해서 안 힘들었단다. 지각도 안 했다.', place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3 },
+          { t: '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 빈 버스를 타려고 한 정거장씩 걸어 버릇해서 안 힘들었단다. 지각도 안 했다.', if: middleBus.same, place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3 },
         ],
       },
     ],
@@ -4624,7 +4626,7 @@ const storiesA = [
     id: 'a-cheapest',
     from: '초5-4',
     to: '초6-11',
-    if: (s) => !on(s, 'separate') && s.family.diff >= 1,
+    if: (s) => !on(s, 'separate') && s.family.diff >= 1 && s.yarn?.id !== 'shoes',
     weight: 2.2,
     topic: '돈',
     place: 'kitchenNight',

@@ -618,7 +618,8 @@ function hushQueue(s, now) {
 // 초5부터 중2까지, 9월에서 이듬해 1월 사이에 큰일이 하나도 없는 집에 네 걸음짜리 이야기가 하나 온다. 세기도 끝의 좋고 나쁨도 없다.
 //   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것 }     s.yarns  { 이름: 끝난 달 }
 const yarnKeys = {
-  shoes: (s) => s.affairs?.granny == null,
+  // 카드값에 보태려고 용돈을 모으는 집(a-envelope)에는 그 봉투가 지나갈 때까지 안 온다.
+  shoes: (s) => s.affairs?.granny == null && ![...s.due, ...s.queue].some((d) => /^a-(cheapest|envelope)$/.test(d.id)) && !(s.turn - s.seen['a-envelope'] < 3),
   // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다. 짝꿍이 부산으로 가는 얘기라 부산 집에는 안 온다.
   desk: (s) => month(s) < 11 && s.area !== 6,
   work: (s) => !on(s, 'onLeave'),
@@ -673,7 +674,7 @@ function yarnWeek(s) {
 function startYarn(s) {
   const at = s.turn % 12,
     from = s.turn - at + 6
-  if (year(s) > 5 || at < 6 || at > 8 || s.yarn || s.sat || typeof storiesZ2 === 'undefined') return false
+  if (year(s) > 5 || at < 6 || at > 8 || s.yarn || s.sat || awaySchool(s) || typeof storiesZ2 === 'undefined') return false
   // 이 학기에 벌써 큰일이나 줄기를 겪었거나, 1월 안에 큰일이 올 집은 기다린다.
   if ((s.affairEnd ?? -99) >= from * 4 || Object.values(s.yarns || {}).some((t) => t >= from)) return false
   if (s.affairPlan?.some((p) => p.turn > s.turn && p.turn <= from + 4)) return false

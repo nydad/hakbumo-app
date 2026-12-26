@@ -95,8 +95,11 @@ const bigForms = (() => {
       way = wayOf(s),
       ok = (id) => id && s.seen[id] == null && fits(s, storyOf(id))
     if (a.form === 'side' && a.due != null) {
-      if (a.sore[a.due] && ok(way.hurt[a.due])) return way.hurt[a.due]
-      a.due = null
+      const id = way.hurt[a.due],
+        wait = { 7: 2, 8: 1, 1: 2, 2: 1 }[month(s)]
+      if (a.sore[a.due] && ok(id)) return id
+      // 방학이라 못 오는 학교 장면은 개학할 때까지 남겨 둔다.
+      if (!(a.sore[a.due] && s.seen[id] == null && wait && !classWeek(s) && fits({ ...s, turn: s.turn + wait, week: 1 }, storyOf(id)))) a.due = null
     }
     if (a.form === 'wait' && a.grow >= 2 && a.heat < tooMuch && ok(way.own)) return way.own
     return ''

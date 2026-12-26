@@ -157,7 +157,7 @@
       ],
     }),
     page('w-floor-hurt-me', {
-      topic: '가족', place: 'roomDay', who: 'child', face: 'sulky', tone: 'awkward', alarm: 'talk',
+      topic: '가족', place: 'roomDay', who: 'child', face: 'sulky', tone: 'awkward', alarm: 'talk', light: 'night',
       title: '집에서 까치발로 다니는 아이',
       text: feet,
       pick: [
@@ -232,6 +232,7 @@
     }),
     page('w-copy-hurt-you', {
       keepAnswer: true,
+      if: (s) => classWeek(s),
       topic: '친구', place: 'gate', who: 'friend', face: 'uneasy', tone: 'awkward', alarm: 'talk',
       title: '{상대}이/가 교문에서 기다렸다',
       text: pencilCase.gate,

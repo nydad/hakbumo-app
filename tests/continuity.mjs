@@ -1931,7 +1931,9 @@ for (const girl of [0, 1]) for (const mom of [0, 1]) {
     s.부부 = 85
     s.현금 = 1500
     const first = scene(s, 34, 'h-collapse', i)
-    assert.match(first.text, /학교 계단/)
+    // 1월이다. 학교에 가지 않는 주에는 학교 계단이 나오지 않는다.
+    assert.match(first.text, /쓰러졌다고 전화가 왔다/)
+    assert.doesNotMatch(first.text, /학교 계단/)
     const last = first.result.slipped ? -1 : i
     seen.add(last)
     const next = scene(resume(s), 35, 'h-collapse')

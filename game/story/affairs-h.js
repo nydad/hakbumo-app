@@ -1066,10 +1066,18 @@ const pencilCase = (() => {
     if (first === 2) return start + '“{나}도 웃었잖아. 나는 학교 가기 싫을 만큼 싫은데.” 내가 필통 하나 가지고 뭘 싸우냐고 한 날부터 서운했단다.'
     if (answer(s, 'hurt-you') === 0) return start + '“교문에서 걔 얘기는 끝까지 들어 줬잖아. 내 얘기도 더 남았는데.”'
     if (first === 1) return start + '“새로 사 주면 다 된 거야? 난 이게 좋았단 말이야.”'
+    if (first === 0 && truthOf(s, 'copy') === 'ours') return start + '“걔 거 보고 산 건 맞아. 그래도 나도 좋아서 산 거란 말이야. 그 얘기는 안 물어봤잖아.”'
     if (first === 0) return start + '“누가 먼저 샀는지는 물어봤잖아. 근데 내가 왜 이거 골랐는지는 안 물어봤어.”'
     return start + '“{나}도 내가 따라 산 줄 알지? 그럼 나 이거 안 써.” 내가 자기 편을 안 들어 준다고 생각한 모양이다.'
   }
-  const listen = (s) => notes[how(s)].talk + ' 내가 먼지를 닦아 주자 {아이}이/가 필통을 가방에 넣었다.'
+  // 첫날 다 털어놓은 집과 {아이}이/가 먼저 산 집에서는 날짜 얘기가 달라진다.
+  function talk(s) {
+    const truth = truthOf(s, 'copy')
+    if (how(s) === 'date' && truth === 'they') return '“내가 먼저 산 거 달력에 다 있는데 아무도 안 봐.” 달력의 동그라미를 연필로 한 번 더 그렸다.'
+    if (how(s) === 'date' && truth === 'ours' && answer(s, 'open') === 0) return '“나도 전부터 이런 거 갖고 싶었단 말이야. 그건 어떻게 증명해?” 달력에 동그라미를 그렸다 지웠다 한다.'
+    return notes[how(s)].talk
+  }
+  const listen = (s) => talk(s) + ' 내가 먼지를 닦아 주자 {아이}이/가 필통을 가방에 넣었다.'
   function gate(s) {
     const first = answer(s, 'open')
     const start = '{아이}을/를 데리러 갔는데 {상대}이/가 교문에 먼저 나와 있었다. '
@@ -1107,7 +1115,9 @@ const pencilCase = (() => {
   }
   function show(s) {
     if (answer(s, 'hurt-me') === 2) return '연필 두 자루를 묶던 고무줄을 손목에 걸고 머리핀을 골라 내 머리에 꽂아 줬다. “거울 봐 봐. 잘 어울리지?”'
-    return notes[how(s)].show + ' 신이 나서 하나씩 자랑하는 걸 같이 구경했다.'
+    // 서운했던 날 고래 얘기를 이미 들은 집
+    const told = how(s) === 'zip' && answer(s, 'hurt-me') === 0
+    return (told ? '“고래 또 보여 줄까?” 지퍼를 끝까지 밀자 꼬리가 쏙 숨었다. 전에 말한 그 고래다.' : notes[how(s)].show) + ' 신이 나서 하나씩 자랑하는 걸 같이 구경했다.'
   }
   function drawer(s) {
     if (answer(s, 'hurt-me') === 2) return '버린 필통은 어쩔 수 없고, 볼펜이랑 머리띠를 꺼냈다. {아이}이/가 제일 좋아하는 볼펜을 골라 연필 두 자루랑 같이 고무줄로 묶었다. “이건 그냥 쓸래.”'
@@ -1166,7 +1176,8 @@ const pencilCase = (() => {
       { when: 'mid', place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 분홍색 머리 끈을 집었다가 하늘색으로 바꿨다. {상대}이/가 분홍색을 쓴단다. 계산할 때까지 분홍색 쪽을 자꾸 돌아봤다.' },
       { when: 'mid', if: atSchool, place: 'gym', who: 'child', face: 'shy', run: 'rest', t: '체육 시간에 {아이}과/와 {상대}이/가 또 똑같이 머리를 묶고 있었단다. 이번에는 아무도 못 알아봐서 둘이 눈만 한 번 마주치고 말았다.' },
       { when: 'mid', place: 'dinner', who: 'partner', face: 'uneasy', run: 'talk', light: 'night', t: '똑같은 물건 때문에 다툰 {아이}한테 {짝}이/가 단짝이랑 잠바를 맞춰 입던 얘기를 해 줬다. {아이}은/는 그건 둘이 정하고 산 거라 다르다고 한다. 듣고 보니 그렇다.' },
-      { when: 'ease', place: 'desk', who: 'child', face: 'home', run: 'write', t: '{상대}이랑/랑 똑같다고 서랍에 넣어 뒀던 필통을 {아이}이/가 다시 꺼내 쓴다. 이제 별로 신경이 안 쓰인단다. 버리지 않길 잘했다.' },
+      { when: 'ease', place: 'desk', who: 'child', face: 'home', run: 'write', t: '{상대}이랑/랑 똑같다고 서랍에 넣어 뒀던 필통을 {아이}이/가 다시 꺼내 쓴다. 이제 별로 신경이 안 쓰인단다. 버리지 않길 잘했다.', if: (s) => s.seen['w-copy-hurt-me'] == null },
+      { when: 'ease', place: 'desk', who: 'child', face: 'home', run: 'write', t: '쓰레기통에서 꺼내 준 필통을 {아이}이/가 날마다 들고 다닌다. {상대}이랑/랑 똑같다는 말을 들으면 “응, 알아” 하고 만단다. 버리지 않길 잘했다.', if: (s) => [0, 1].includes(pastAffairChoice(s, 'w-copy-hurt-me')) },
       { when: 'ease', if: atSchool, place: 'street', who: 'child', face: 'home', run: 'talk', t: '{상대}이/가 {아이}한테 머리 끈을 어디서 샀냐고 물었단다. 싸울 때는 대답도 안 하던 {아이}이/가 오늘은 가게까지 알려 줬다.' },
     ],
     beats: [
