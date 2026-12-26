@@ -42,7 +42,7 @@ function play({ device, round, through }) {
     s.flags.frontVoice = firstSpring.key(s)
     vows.start(s, [])
   }
-  const readings = [], visits = [], direct = [], all = [], policy = autoPolicy('balance')
+  const readings = [], visits = [], direct = [], reactions = [], all = [], policy = autoPolicy('balance')
   const kid = { voice: firstSpring.key(s), affinity: s.affinity, temper: s.temper, reply: answer[1] }
   const original = choose
   try {
@@ -59,7 +59,12 @@ function play({ device, round, through }) {
       const record = readings.length < 10 && canChoose
       const names = record && tell(z, '{아이}|{이름}|{친구}|{친구이름}|{단짝}|{반친구}|{상대}|{셋째}|{그애}|{그애이름}|{이웃}|{이웃이름}')
       const out = original(...arguments)
-      if (out && canChoose) direct.push(item.id)
+      if (out && canChoose) {
+        direct.push(item.id)
+        if (item.id === 'r-class' || item.id === 'm-grad' || item.id.startsWith('w-trip-')) {
+          reactions.push({ id: item.id, say: v.picks.find((p) => p.i === i)?.say, then: out.then })
+        }
+      }
       if (out && record) {
         const say = v.picks.find((p) => p.i === i)?.say
         // 받침 있는 이름 뒤의 ‘이’까지 가린다. 이름만 다른 집도 같은 대화로 센다.
@@ -86,7 +91,7 @@ function play({ device, round, through }) {
       s.end.archived = true
       keepRecord(s.end)
     }
-    return { seed, kid, readings, all, direct, visits: visits.filter((v) => v.t > 24 && v.t < 48) }
+    return { seed, kid, readings, all, direct, reactions, seasons: visits, visits: visits.filter((v) => v.t > 24 && v.t < 48) }
   } finally {
     choose = original
     delete globalThis.replaySeason
@@ -228,4 +233,42 @@ compare('다른 기기, 대사와 대답과 결과가 같은 장면', pairs, wor
 compare('다른 기기, 초등의 일곱 계절', pairs, turns, 3.1)
 compare('같은 기기의 다음 집, 첫 열 장면', adjacent, events, 1.4)
 compare('같은 기기의 다음 집, 초등의 일곱 계절', adjacent, turns, 2.2)
+
+// 같은 장면에서 같은 답을 골라도 아이의 뒷말이 늘 똑같지는 않은지 본다.
+// 친구를 소개하는 대목은 친구 이름만 달라질 수 있어 마지막 열여섯 글자도 따로 센다.
+const both = new Map()
+for (const [left, right] of adjacent) for (const a of left.reactions) {
+  const b = right.reactions.find((r) => r.id === a.id && r.say === a.say)
+  if (!b) continue
+  const name = a.id + ' · ' + a.say
+  const tally = both.get(name) || { pairs: 0, same: 0, last: 0 }
+  tally.pairs++
+  if (a.then === b.then) tally.same++
+  if (a.then.slice(-16) === b.then.slice(-16)) tally.last++
+  both.set(name, tally)
+  // 이전 집과 첫마디가 다른 아이의 시험은 끝나는 방식도 다르다.
+  if (a.id === 'r-class' && a.say === '넷을 다 외워서 맞혀 보인다') {
+    assert.notEqual(a.then.slice(-16), b.then.slice(-16), name + ' ' + [left.seed, right.seed])
+  }
+}
+for (const [name, r] of both) {
+  console.log(name, r.pairs + '쌍', '결과 일치', r.same + '쌍', '마지막 열여섯 글자 일치', r.last + '쌍')
+}
+// 세 번째 집은 바로 앞집만 피하고 첫 집과 똑같아지기 쉽다. 앞선 두 집을 합쳐서 비교한다.
+for (const [label, limit, what] of [['초등 질문', 48, 'ask'], ['초등 한정 카드', 48, 'seen'], ['고3 가을까지 한정 카드', 116, 'seen']]) {
+  let total = 0, again = 0
+  const items = (v) => v.seasons.filter((r) => r.t > 24 && r.t < limit).flatMap((r) => r[what]).filter(Boolean)
+  for (let i = 0; i < adjacent.length; i += 2) {
+    const [one, two] = adjacent[i], last = adjacent[i + 1][1]
+    const read = new Set([...items(one), ...items(two)])
+    const now = items(last)
+    total += now.length
+    again += now.filter((x) => read.has(x)).length
+  }
+  console.log('세 번째 집', label, total + '번', '봤던 것', again + '번', '처음', total - again + '번')
+  if (what === 'ask') {
+    assert.equal(total, phones * 7)
+    if (phones >= 20) assert(again < total / 2, '세 번째 판에서 초등 질문의 절반 이상이 앞선 두 판과 같다')
+  }
+}
 
