@@ -445,6 +445,9 @@ const {
     환경공학: '“물은 어디서나 떠 볼 수 있잖아” 하더니 지금도 개천 옆을 지나면 물부터 들여다본다고 한다.',
     식품영양: '“요리는 집에서도 할 수 있잖아” 하더니 지금도 쉬는 날에는 부엌에서 뭘 만든다고 한다.',
     사회복지: '“그 과 안 나와도 도울 수 있잖아” 하더니 지금도 한 달에 한 번은 복지관에 간다고 한다.',
+    시각디자인: '“그림은 따로 그려도 돼” 하더니 지금도 저녁마다 그림을 그린다고 한다.',
+    콘텐츠제작: '“영상은 따로 찍어도 돼” 하더니 지금도 쉬는 날마다 영상을 찍는다고 한다.',
+    실용음악: '“노래는 따로 해도 돼” 하더니 지금도 저녁마다 연습실에 간다고 한다.',
     체육교육: '“운동은 따로 해도 돼” 하더니 지금도 저녁마다 뛴다고 한다.',
     0: '“그쪽은 책으로도 볼 수 있잖아” 하더니 지금도 밤에는 그쪽 책을 읽는다고 한다.',
     1: '“만드는 건 집에서도 할 수 있잖아” 하더니 지금도 쉬는 날에는 책상에서 뭘 만든다고 한다.',
@@ -462,7 +465,7 @@ const {
       ` 고1 때 책상 앞에 적어 붙인 건 ${goal.major}${hasTail(goal.major) ? '이었' : '였'}다. ` +
       (s.offers?.some(same)
         ? forced
-          ? `그 과에도 붙었는데 그날 밤에 내가 ${c.major}${particle(c.major, '으로/로')} 정했다. `
+          ? `그 과에도 붙었는데 발표 난 날 밤에 내가 ${c.major}${particle(c.major, '으로/로')} 정했다. `
           : `그 과에도 붙었는데 ${c.major}${particle(c.major, '을/를')} 골랐다. `
         : tried
           ? `그 과는 떨어지고 ${c.major}에 붙었다. `
@@ -2544,6 +2547,11 @@ const {
       '고등학교 옮길 때 {나}이/가 서류를 쓰면서 아무 말도 안 했잖아. 화난 줄 알았어. 나 울까 봐 참은 거였다고 {다른부모}이/가 나중에 말해 줬어.',
       '학교 옮긴 날 앞으로 어떡할 거냐는 말 말고, 괜찮냐고 물어봐 줬으면 했어.',
     ],
+    // 면접 전날 안 가기로 하고 원서를 접은 집
+    skip: [
+      '중3 때 {그학교} 면접 전날에 안 가도 된다고 했잖아. 나 그날 진짜 잘 잤어. {다른부모} 눈치 보이는 건 다음 날부터였어.',
+      '{그학교} 면접 안 간 날은 진짜 좋았어. 그런데 아깝다는 말을 그 뒤로 너무 많이 들었어.',
+    ],
     lost: [
       '중3 때 {그학교} 떨어진 날 밥 안 먹는다고 하고 방에 들어갔잖아. 새벽에 나와서 다 먹었어. 식탁에 그대로 차려 놔 줘서.',
       '{그학교} 떨어진 날, 나도 붙고 싶었어. 다들 {나}한테만 아깝겠다고 하더라.',
@@ -2553,11 +2561,13 @@ const {
     // 고3 한 해만 한 집은 고등학교를 정하던 때를 겪지 않았다.
     if (s.short) return ''
     const left = s.high?.left?.[0] ?? s.flags.leftJasa,
-      lost = Object.keys(s.high?.sent || {}).findLast((k) => s.high.sent[k].in === false),
-      kind = left != null ? 'left' : wentTo(s) !== 'local' ? wentTo(s) : lost ? 'lost' : ''
+      sent = s.high?.sent || {},
+      lost = Object.keys(sent).findLast((k) => sent[k].in === false && !sent[k].gone),
+      skip = ['lang', 'jasa'].find((k) => sent[k]?.gone),
+      kind = left != null ? 'left' : wentTo(s) !== 'local' ? wentTo(s) : lost ? 'lost' : skip ? 'skip' : ''
     // 서랍에서 나온 편지는 고2 때 썼으니 그 뒤에 옮긴 얘기는 없다.
     if (!kind || (sad && left >= 105)) return ''
-    return highSays[kind][+sad].replaceAll('{그학교}', highName(s, lost))
+    return highSays[kind][+sad].replaceAll('{그학교}', highName(s, lost || skip))
   }
   // 성향을 넷 넘게 알아낸 집에는 아이가 그 가운데 하나를 고마워한다(clues-e.js 의 natureThanks). 부모가 아이에게 맞춰 자주 해 준 것 셋 가운데서 고른다.
   function thanksOf(s, before = Infinity) {
@@ -2627,7 +2637,7 @@ const {
       event === little && !habit.say ? '' : event,
       high,
       // 취미로 얻은 별명(gifts.js). 고등학교 얘기까지 든 긴 편지에는 넣지 않는다.
-      !sad && !high && typeof gifts !== 'undefined' && gifts.nick(s) ? `학교 애들은 만나면 아직도 나보고 ‘${gifts.nick(s)}’${particle(gifts.nick(s), '이라고/라고')} 해. 하긴 저녁마다 그러고 살았으니까.` : '',
+      !sad && !high && typeof gifts !== 'undefined' && gifts.nick(s) ? `학교 애들은 만나면 아직도 나보고 ‘${gifts.nick(s)}’${particle(gifts.nick(s), '이라고/라고')} 해. 하긴 날마다 그러고 살았으니까.` : '',
       sad ? '' : turnSay(s),
       !sad && s.short && '고3 되기 전 얘기는 만나서 할게. 쓰기 시작하면 끝이 없어.',
       thanks && '싫은 것만 쓴 것 같아서 하나만 더 쓸게. ' + thanks.say,
@@ -3191,7 +3201,7 @@ const {
           ? '마지막 추가모집에서'
           : `수시 ${kinds[c.kind] || c.kind} 전형으로`
     // 수능만 보겠다던 집이 수시로 붙었으면 언제 마음을 바꿨는지도 적는다.
-    const turn = how.startsWith('수시') && year(s) === 9 && seniorYear.turned(s) ? ' 수능만 보겠다고 했다가 9월에 마음을 바꿔서 쓴 원서다.' : ''
+    const turn = how.startsWith('수시') && year(s) === 9 && seniorYear.turned(s) ? ` 수능만 보겠다고 했다가 ${on(s, 'essayFirst') && c.kind === '논술' ? '6월' : '9월'}에 마음을 바꿔서 쓴 원서다.` : ''
     return `${when} ${how} 붙었다.${turn}`
   }
 

@@ -199,7 +199,8 @@ const {
             {
               grade: Math.floor(turn / 12),
               when: `${grades[Math.floor(turn / 12)]} ${seasons[seasonOf({ turn })]}`,
-              text: tell(s, text),
+              // 뒤에 단짝이 바뀌었어도 그 계절의 단짝을 부른다.
+              text: tell(s, text, { 친구: friendAt(s, turn) }),
             },
           ]
         : []
@@ -624,8 +625,20 @@ const {
     ],
   ]
   // 키 재는 날 적어 주는 까닭 한 줄
-  const wellSlept = (cm) => `지난 한 해 잠을 푹 자고 덜 지쳐서 ${cm}cm 더 컸어요.`,
+  const wellSlept = [(cm) => `덜 지치게 지낸 해라 ${cm}cm 더 컸어요.`, (cm) => `몸이 편했던 해라 ${cm}cm 더 컸어요.`, (cm) => `많이 안 지친 해라 ${cm}cm 더 컸어요.`],
     poorSlept = (cm) => `지난 한 해 늘 지쳐 있어서 ${-cm}cm 덜 컸어요. 푹 자면 더 커요.`
+  // 그 학년에 오르기 전 한 해에 밤을 새우거나 학교에 못 간 일이 있었나. 그런 해를 편히 지냈다고 적지 않는다.
+  function roughYear(s, grade) {
+    const from = (grade - 1) * 12,
+      inYear = (a, b) => a < from + 12 && b >= from,
+      seen = (id) => s.seen?.[id] ?? -1
+    return (
+      ['night', 'skip'].some((id) => {
+        const a = typeof affairs === 'undefined' ? null : affairs[id]
+        return a && seen(a.open) >= 0 && inYear(seen(a.open), s.affair?.id === id ? s.turn : Math.max(seen(a.open), ...affairEnds(a).map(seen)))
+      }) || ['quit', 'empty'].some((id) => (s.cruxes?.[id] && inYear(s.cruxes[id].from, s.cruxes[id].turn)) || s.crux?.id === id)
+    )
+  }
   function heightMark(s) {
     s.heights ||= []
     const grade = year(s),
@@ -641,7 +654,9 @@ const {
     const mark = { grade, turn: s.turn, cm, diff: last == null ? 0 : Math.round((cm - last) * 10) / 10 }
     mark.first = last == null
     if (care) mark.care = care
-    if (care && last != null) mark.why = care > 0 ? wellSlept(care) : poorSlept(care)
+    // 앞 해에 적은 까닭과 같으면 또 적지 않는다.
+    if (care && last != null && !(before.why && before.care > 0 === care > 0) && !(care > 0 && roughYear(s, grade)))
+      mark.why = care > 0 ? wellSlept[s.heights.filter((r) => r.why).length % 3](care) : poorSlept(care)
     mark.over = cm > myHeight(s) && !s.heights.some((r) => r.over || r.cm > myHeight(s))
     const pool = measured.find(([fits]) => fits(mark))[1]
     const fresh = pool.filter((t) => !s.heights.some((r) => r.line === tell(s, t)))

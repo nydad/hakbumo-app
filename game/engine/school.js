@@ -151,10 +151,11 @@ function assignSchool(s, pairs) {
       : level
         ? '집 근처에서 고른 학교'
         : '서울 전체에서 고른 학교'
-  const sent = highName(s, lateOnes.find((k) => s.high?.sent[k]))
+  const lateKey = lateOnes.find((k) => s.high?.sent[k]),
+    sent = highName(s, lateKey)
   const wish = late
     ? s.area === 5
-      ? sent + '에 원서를 낸 집은 읍내 학교에 같이 낼 수가 없다. 떨어지고 나니 남은 곳은 멀리 있는 {학교}뿐이었다. {아이}은/는 괜찮다고 하는데 아침마다 깨워 보낼 일이 걱정이다.'
+      ? sent + '에 원서를 낸 집은 읍내 학교에 같이 낼 수가 없다. ' + (s.high.sent[lateKey]?.gone ? '면접에 안 가기로 했으니' : '떨어지고 나니') + ' 남은 곳은 멀리 있는 {학교}뿐이었다. {아이}은/는 괜찮다고 하는데 아침마다 깨워 보낼 일이 걱정이다.'
       : sent + '에 원서를 내면 1지망 칸은 못 쓴다. 그래서 2지망에 적은 {학교}으로/로 배정됐다. 알고 쓴 원서인데도 {아이}은/는 한동안 말이 없었다.'
     : level < 0
       ? s.commute === 12

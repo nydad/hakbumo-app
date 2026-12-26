@@ -6,6 +6,8 @@
 // miss 는 아이가 그 방식을 싫어할 때의 결과다. 한 편에 하나쯤 둔다.
 // 며칠이나 몇 달 뒤에 흐르는 줄(afterBook)과, 뒷이야기를 기다리는 줄(soonLines.due)도 이 파일 아래에 있다.
 // 그래서 index.html 에서 affairs.js 와 soonlines.js 다음에 부른다.
+// 책상 앞에 붙인 대학이 집에서 버스로 지나다닐 수 없는 데 있는 집
+const farDream = (s) => typeof offerCosts !== 'undefined' && !!colleges[s.goal?.id] && !offerCosts(s, colleges[s.goal.id]).local
 const storiesU = (() => {
   const tale = (id, from, to, topic, more) => ({ id: 'u-' + id, mine: true, odds: 0.8, from, to, topic, ...more })
   const back = (id, topic, more) => ({ id: 'u-' + id, mine: true, chain: true, topic, ...more })
@@ -129,8 +131,8 @@ const storiesU = (() => {
           mark: '묻기',
           plain: true,
           fx: '스스로+4 정보+4 의욕-5 신뢰-2',
-          // 마음은 이날 움직였다. 9월 전화를 받고 바꾼 것으로 적지 않는다.
-          flag: '-jeongsi',
+          // 마음은 이날 움직였다. 9월 전화를 받고 바꾼 것으로 적지 않는다. 내신으로도 쓰게 된 까닭은 senior.js 의 turnLine 이 적는다.
+          flag: '-jeongsi essayFirst',
           then: '차에서 말을 꺼냈더니 {아이}이/가 창문을 내렸다. 집에 다 와서야 “논술이면 생각해 볼게” 했다. 논술도 내신을 조금은 본대서 이번 기말고사는 버리지 않기로 했다. 그날 밤 논술 시험이 있는 대학을 둘이서 여덟 군데 찾았다.',
           place: 'carFront',
           who: 'child',
@@ -965,6 +967,7 @@ const storiesU = (() => {
       light: 'day',
       title: '버스가 그 대학 앞에 섰다',
       text: (s) =>
+        (farDream(s) ? '친척 결혼식에 다녀오는 길에 ' : '') +
         `{아이}이랑/랑 탄 버스가 ${dream(s).school} 정문 앞에 섰다. 고1 때 {아이}이/가 책상 앞에 이름을 붙여 둔 대학이다. ` +
         (lost(s) === 'gone' ? '학교 추천을 {친구}이/가 받게 돼서' : '5월에 학교 추천을 못 받아서') +
         ` ${dream(s).major} 수시 원서는 못 쓴다. {아이}은/는 버스 문이 닫힐 때까지 창밖만 봤다.`,
@@ -1822,7 +1825,7 @@ Object.assign(afterBook, {
   'u-dream-bus': [
     { w: 5, if: (s) => s.turn < 116, t: (s) => `{아이}이/가 책상 앞에 붙은 ${s.goal ? '{목표}' : '대학'} 이름 밑에 ‘정시’라고 써 놨다. 그 아래에 올려야 할 점수도 적혀 있다.`, place: 'desk', who: 'child', face: 'focus', run: 'write' },
     { w: 5, if: (s) => s.turn < 116, t: '{아이} 휴대폰 첫 화면이 그 대학 학생 식당 메뉴판이다. 제육 4,500원에 동그라미가 쳐져 있다.', place: 'desk', who: 'child', face: 'home', run: 'phone' },
-    { w: 5, if: (s) => s.turn < 116, t: '버스가 그 대학 앞을 지날 때 {아이}이/가 휴대폰만 봤다. 다음 정거장에 와서야 고개를 들었다. 나도 아무 말 안 했다.', place: 'busStop', who: 'child', face: 'quiet', run: 'ride' },
+    { w: 5, if: (s) => s.turn < 116 && !farDream(s), t: '버스가 그 대학 앞을 지날 때 {아이}이/가 휴대폰만 봤다. 다음 정거장에 와서야 고개를 들었다. 나도 아무 말 안 했다.', place: 'busStop', who: 'child', face: 'quiet', run: 'ride' },
   ],
   'u-dream-way': [
     { w: 5, if: (s) => s.turn < 116, t: '추천이 없어도 되는 그 전형에 작년에 몇 명이 몰렸는지 {아이}이/가 찾아봤다. 한 자리에 열한 명이다. {아이}은/는 저녁 먹는 동안 그 숫자를 두 번 말했다.', place: 'desk', who: 'child', face: 'uneasy', run: 'write' },

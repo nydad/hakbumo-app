@@ -291,8 +291,8 @@ const lastYear = (() => {
         Object.fromEntries(Object.entries(all || {}).map(([k, v]) => [k, typeof v !== 'number' ? v : z.before ? Math.max(0, v - (old?.[k] || 0)) : Math.round(v * part)])),
       met = Object.fromEntries(Object.entries(z.seen || {}).filter(([, turn]) => turn >= at)),
       mine = ([id]) => affairs[id] && [affairs[id].open, ...affairEnds(affairs[id])].some((k) => met[k] != null),
-      // 지금도 이어지는 형편은 남기고, 전에 있던 일의 표시만 뺀다.
-      still = /^(debt|rooms|separate|hired|lent|moved|newSchool|oldFaces|parted|partAfter|heard|met)$/
+      // 지금도 이어지는 형편은 남기고, 전에 있던 일의 표시만 뺀다. names 가 빠지면 결말에서 친구 이름이 바뀐다.
+      still = /^(names|debt|rooms|separate|hired|lent|moved|newSchool|oldFaces|parted|partAfter|heard|met)$/
     return {
       ...z,
       short: true,

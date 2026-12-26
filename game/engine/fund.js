@@ -228,7 +228,8 @@ function settleTuition(s, cost) {
     from = Math.min(had, need),
     cash = Math.min(need - from, Math.max(0, s.현금)),
     loan = need - from - cash
-  if (from) fundBook(s, -from, (cost.free ? '첫 학기에 쓸 돈' : '첫 등록금') + (cost.deposit ? '과 자취방 보증금' : ''), 'pay')
+  // 통장을 만든 적이 없는 집에도 큰일에서 받은 돈은 있다. 그런 집에는 적을 장부가 없다.
+  if (from && s.fund) fundBook(s, -from, (cost.free ? '첫 학기에 쓸 돈' : '첫 등록금') + (cost.deposit ? '과 자취방 보증금' : ''), 'pay')
   s.대학통장 = had - from
   s.현금 -= cash
   const paid = { turn: s.turn, need, had, from, cash, loan, left: s.대학통장, ...(cost?.free && { free: true }) }

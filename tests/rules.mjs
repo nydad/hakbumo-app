@@ -6587,4 +6587,52 @@ test('이어짐: 때와 앞에서 고른 일에 따라 글이 갈리고, 표시�
     assert.equal(when, 116 * 4 + 3, turn + '')
   }
 })
+test('이어짐: 결말의 지나친 카드는 겪은 일과 어긋나지 않고, 키는 해마다 같은 까닭으로 컸다고 하지 않는다', () => {
+  const passed = (key, turn, more = {}) => {
+    const s = at(119, 7)
+    Object.assign(s, more, { passedBy: [{ key, turn }] })
+    return e.passedLines(s).map((r) => r.text).join()
+  }
+  const boards = (board) => ({ history: [39, 40, 41].map((turn) => ({ turn, board })) })
+  assert(passed('lastsummer', 39, boards(['academy:1'])).includes('학원에 다녔다'))
+  assert.equal(passed('lastsummer', 39, boards(['self:1', 'rest'])), '')
+  // 파견을 가 있는 석 달은 헤어진 것이 아니다. 진짜로 따로 사는 집에는 그대로 나온다.
+  const card = e.onceOf('twohouse'),
+    away = at(51, 7)
+  away.flags.separate = 54
+  assert(e.onceFits(away, card) && passed('twohouse', 51).includes('서로 먼저'))
+  away.seen['h-post'] = away.flags.posted = 50
+  assert(!e.onceFits(away, card))
+  assert.equal(passed('twohouse', 51, { seen: away.seen, flags: { ...away.flags } }), '')
+  for (const [i, turn, word] of [[0, 90, '고2가 되어서야'], [0, 102, '조명'], [1, 90, '조명']]) assert(passed('clubhead', turn, { forks: { lead2: { turn: 96, i } } }).includes(word))
+  assert(!passed('bedtime', 114, { forks: { end3: { turn: 114, i: 2 } } }).includes('넘겨서'))
+  // 편히 지낸 여덟 해. 밤을 새운 해에는 까닭을 안 적는다.
+  const kid = at(24, 7)
+  kid.record = Array.from({ length: 96 }, (_, i) => ({ turn: 24 + i, tired: 20 }))
+  kid.seen[e.affairs.night.open] = 62
+  for (kid.turn = 24; kid.turn < 120; kid.turn += 12) e.heightMark(kid)
+  const why = kid.heights.map((r) => r.why)
+  assert(why.some(Boolean) && !why[4] && why.every((t, i) => !t || t !== why[i - 1]), why.join(' / '))
+})
+test('이어짐: 대학 통장 없이 받은 돈으로도 졸업하고, 못 쓴 원서와 안 간 면접을 떨어졌다고 하지 않는다', () => {
+  const s = graduate()
+  Object.assign(s, { fund: null, 대학통장: 30 })
+  assert.equal(e.settleTuition(s, { need: 400, fee: 410, aid: 10 }).from, 30)
+  // 고3부터 하는 판의 결말용 사본에서도 친구 이름을 짓는 법이 남는다.
+  const short = at(119, 7)
+  Object.assign(short, { jumped: 108, before: { flags: { ...short.flags } } })
+  assert.equal(e.lastYear.own(short).flags.names, short.flags.names)
+  const lost = e.storyOf('q2-dream-lost')
+  Object.assign(s, { goal: { id: 0 }, cruxes: { pair: { end: 'lost', turn: 113, from: 111 } }, picks: [], outcomes: [{ id: 6 }], offers: [6], registered: 6 })
+  s.flags.parted = 113
+  assert(e.tell(s, lost.text).includes('제 손으로 뺀') && !e.tell(s, lost.text).includes('지갑'))
+  s.flags.dreamPaper = true
+  assert(e.tell(s, lost.text).includes('지갑'))
+  // 논술이면 생각해 보겠다던 집에도 왜 내신으로 쓰는지 한 줄이 온다.
+  const z = at(114, 7)
+  z.week = 0
+  z.flags.essayFirst = true
+  assert(e.weekLines(z, []).some((l) => l.text.includes('여섯 장이잖아')))
+  assert.equal(e.seniorYear.turnLine(z), null)
+})
 finish()

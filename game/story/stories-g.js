@@ -12,7 +12,7 @@ const storiesG = (() => {
     oldSchool = (s) =>
       ({ jasa: '자사고', sci: s.high?.sent.gift?.in ? '영재학교' : '과학고', lang: '외고', art: artOf(s) === 2 ? '체고' : '예고', work: '공고' })[cameFrom(s)]
   // 과학고나 영재학교에 떨어지고 일반고에 온 아이
-  const lostSci = (s) => local(s) && !switched(s) && ['gift', 'sci'].some((k) => s.high?.sent[k]?.in === false)
+  const lostSci = (s) => local(s) && !switched(s) && ['gift', 'sci'].some((k) => s.high?.sent[k]?.in === false && !s.high.sent[k].gone)
   // 바로 앞 학교 시험과 학기 성적표의 등급. 글에 적는 등급은 화면에 뜬 것과 같아야 한다.
   const sheet = (s) => (s.marksLog || []).filter((m) => m.turn >= 84 && (m.rows || []).some((r) => r.band)).at(-1)
   const termBands = (s, back = 1) => (s.academic?.at(-back)?.rows || []).filter((r) => r.band).map((r) => r.band)

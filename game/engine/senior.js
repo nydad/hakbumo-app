@@ -81,11 +81,21 @@ const seniorYear = (() => {
     return ''
   }
   // 학교 시험을 버리고 수능만 보겠다던 집도 9월 원서는 쓸 수 있다. 까닭 없이 쓰지 않게 그 앞에 한 줄이 온다.
-  const turned = (s) => on(s, 'jeongsi') || on(s, 'jeongsiTurn')
+  const turned = (s) => on(s, 'jeongsi') || on(s, 'jeongsiTurn') || on(s, 'essayFirst')
   function turnLine(s) {
-    if (s.turn !== 114 || !csatOnly(s) || !s.queue.some((q) => q.kind === 'apply')) return null
+    // 논술이면 생각해 보겠다던 집(u-nosusi-late)이 왜 내신으로도 쓰는지 적는다.
+    const essay = on(s, 'essayFirst') && !on(s, 'jeongsiTurn')
+    if (s.turn !== 114 || !(essay || csatOnly(s)) || !s.queue.some((q) => q.kind === 'apply')) return null
     delete s.flags.jeongsi
     s.flags.jeongsiTurn = true
+    if (essay)
+      return sceneLine(s, 'after', {
+        t: '논술 볼 대학을 적어 들고 담임 선생님을 만났다. 선생님이 내신으로 넣어 볼 만한 데도 적어 주셨다. {아이}이/가 종이를 한참 보다가 “이것도 넣자. 여섯 장이잖아” 했다.',
+        place: 'counsel',
+        who: 'teacherMe',
+        face: 'home',
+        run: 'talk',
+      })
     return sceneLine(s, 'after', {
       t: '담임 선생님이 원서 때문에 전화하셨다. 수시를 안 쓰면 여섯 장이 그냥 없어진다고 하신다. 수능만 보겠다던 {아이}이/가 옆에서 듣다가 “그럼 몇 장은 써 볼게” 했다.',
       place: 'living',
