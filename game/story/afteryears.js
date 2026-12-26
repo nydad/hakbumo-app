@@ -253,7 +253,7 @@ const afterYears = (() => {
     const heard = home.heard >= 0.65 && (kept((r) => r.asked && r.agreed && r.chosen === r.asked, 12, 4) ||
       (h.length === s.history.length && s.pledges >= 17))
     if (base === 'twohomes') return heard && Math.min(m.self, m.partner) >= 57 ? 'groupchat' : base
-    if (['table', 'debt', 'comeback', 'myside', 'sameroof', 'trophy', 'listener', 'couple'].includes(base)) return base
+    if (['table', 'debt', 'comeback', 'myside', 'sameroof', 'trophy', 'listener'].includes(base)) return base
     if (base === 'distance') {
       if (kept((r) => r.dir === 'study' && r.board && lessonCount(r.board) >= 4, 48, 4) && home.heard < 0.2) return 'unlisted'
       return base
@@ -283,20 +283,25 @@ const afterYears = (() => {
         push.filter(early).length >= Math.max(10, wait.filter(early).length) &&
         wait.filter(late).length >= Math.max(9, push.filter(late).length + 2) && years(wait.filter(late)) >= 2)
       return 'doorbell'
-    if (!['home', 'separate'].includes(base) || m.self < 60) return base
-    const own = monthsOf(s, '맡기기')
-    if (s.자율 >= 74 && own.length >= 12 && years(own) >= 5) return 'keys'
+    // 부모가 가깝게 지내도 아이와 여러 해 이어 온 일부터 본다.
+    if (!['home', 'separate', 'couple'].includes(base) || m.self < 60) return base
+    const own = monthsOf(s, '맡기기'),
+      trusted = s.자율 >= 74 && own.length >= 12 && years(own) >= 5,
+      listened = heard && kept((r) => r.role === 'near', 36, 4)
+    if (listened && home.heard >= 0.8) return 'myturn'
+    if (trusted && own.length >= 18) return 'keys'
     if (home.red >= 18 && home.owes < 100 && (monthsOf(s, '아끼기').length >= 6 || kept((r) => r.dir === 'save', 18))) return 'coinbox'
-    // 여러 취미를 오래 했다면 가장 많은 달에 이어 온 일을 고른다.
-    // 친구와 노는 저녁은 수능 뒤에도 기본으로 들어가므로, 초등학교 때부터 꼬박 네 해 분량을 둔 집에서만 본다.
+    // 친구와 노는 저녁은 수능 뒤에도 기본으로 들어간다. 따로 둔 취미 중 가장 오래 한 것을 먼저 보고,
+    // 그런 취미가 없을 때만 초등학교 때부터 네 해 분량을 지킨 친구와의 저녁을 꺼낸다.
     const practice = Object.entries(interests)
       .map(([tie, n]) => [tie, h.filter((r) => hasHobby(r, n)).map((r) => r.turn)])
       .filter(([tie, months]) => tie === 'extraChair'
         ? months.length >= 48 && years(months) >= 5 && months.some((t) => t < 48)
         : months.length >= 36 && years(months) >= 4)
-      .sort((a, b) => b[1].length - a[1].length)
+      .sort((a, b) => Number(a[0] === 'extraChair') - Number(b[0] === 'extraChair') || b[1].length - a[1].length)
     if (practice.length && monthsOf(s, '함께', '묻기').length >= 12) return practice[0][0]
-    if (heard && kept((r) => r.role === 'near', 36, 4)) return 'myturn'
+    if (trusted) return 'keys'
+    if (listened) return 'myturn'
     return base
   }
   // 결말에서 다시 펼칠 장면. 날짜와 말은 그날 기록에서 가져오고, 그 뒤의 성격이나 학교로 재구성하지 않는다.
@@ -425,6 +430,7 @@ const afterYears = (() => {
       const heard = count((r) => r.asked && r.agreed && r.chosen === r.asked)
       return heard ? '아이의 부탁을 들어준 계절 · ' + heard + '번' : ''
     }
+    if (tie === 'couple') return months('부부가 함께 시간을 보낸 달', count((r) => r.role === 'us'))
     if (tie === 'nightshift') return months('야근과 주말 일을 맡은 기간', count((r) => r.role === 'work'))
     if (tie === 'keys') return months('아이에게 직접 결정을 맡긴 달', monthsOf(s, '맡기기').length)
     if (tie === 'coinbox') return months('통장 잔액이 마이너스였던 달', count((r) => r.cash < 0))
@@ -546,7 +552,7 @@ const afterYears = (() => {
     extraChair: {
       home: [
         '의자 하나 더',
-        '저녁 준비를 하는데 {아이}한테서 문자가 왔다. ‘한 명 더 먹어도 돼?’ 몇 인분이든 늘리던 버릇이 있어서 된다고 했다. 현관문이 열리더니 낯익은 목소리가 들렸다. “의자 아직도 냉장고 옆에 있죠?” 인사보다 그 말이 먼저였다.',
+        '저녁 준비를 하는데 {아이}한테서 문자가 왔다. ‘한 명 더 먹어도 돼?’ 된다고 답하고 냉장고 옆에서 접이식 의자를 꺼냈다. 예전엔 친구들이 오면 알아서 펴고 앉던 의자다. 현관문이 열리더니 낯익은 목소리가 들렸다. “어, 오늘은 벌써 펴 놓으셨네.”',
         '친구와 놀고 오는 저녁을 오래도록 지켜 준 집이 있었다.',
         'kitchen', 'visit', 'smile',
       ],

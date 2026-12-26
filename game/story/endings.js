@@ -212,6 +212,7 @@ const {
     return {
       heard: Math.min(1, (s.pledges || 0) / Math.max(1, months / 3)),
       near: part((r) => r.driver === 0 || r.withMe > 0),
+      us: part((r) => !r.auto && r.role === 'us'),
       push: part((r) => r.dir === 'study'),
       red: rows.filter((r) => r.cash < 0).length,
       hobby: (n) => part((r) => (r.board ? r.board.includes('hobby:' + n) : r.hobby === n)),
@@ -299,7 +300,10 @@ const {
     // 싸운 적은 없는데 내가 옆에 없던 집. 아이는 옆에 있던 사람한테 먼저 말한다.
     if (gap >= 2 && home.near < 0.15 && together < 0.27 && warmth < 64) return pushy ? 'repair' : 'uneven'
     const bills = homeLater.bills(s)
-    const close = !bills || (bills.walks && s.부부 >= 46)
+    // 아이를 쉬게 두거나 웃긴 날은 부부끼리 보낸 날이 아니다. 한동안 꾸준히 둘이 시간을 내고,
+    // 근래에도 같이 지낸 집만 ‘둘이 남은 식탁’으로 이어질 수 있다.
+    const close = (!bills || bills.walks) && s.부부 >= 56 && home.us >= 1 / 3 &&
+      s.history.filter((r) => !r.auto && r.role === 'us' && r.turn >= s.turn - 24).length >= 6
     if (warmth < 61) {
       if (m.steady >= 58 && s.자율 >= 52 && home.share('묻기', '웃기') < 0.2 && !s.temper.candor) return 'quiet'
       if (pushy || warmth < 54) return 'repair'
@@ -307,7 +311,7 @@ const {
     }
     // 회사에 먼저 뽑힌 아이는 대학에 떨어진 집이 아니다.
     if (!made && !on(s, 'hired')) return 'table'
-    if (close && m.bond >= 56 && home.share('맡기기', '쉬게', '웃기', '아끼기') >= 0.26) return 'couple'
+    if (close && m.bond >= 66) return 'couple'
     if (home.near > 0.34 && home.share('함께', '기다리기', '묻기') >= 0.4)
       // 똑같이 옆에 있어 줬어도 아이마다 다르게 자란다. 혼자 서는 아이는 일찍 나가고, 서운함을 안 담아 두는 아이는 금요일마다 온다.
       return !s.temper.social && s.자율 >= 74 ? 'separate' : !s.temper.sensitive && (s.temper.social || s.temper.candor) ? 'home' : 'listener'

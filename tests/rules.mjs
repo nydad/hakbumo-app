@@ -2021,6 +2021,33 @@ test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이
   assert.equal(tieOf({ ...s, flags: { separate: 999 } }, 0), 'groupchat')
   assert(!e.afterYears.homes[tieOf({ ...s, jumped: 108, style: {} }, 0)])
 })
+test('결말 누적: 부부가 가깝고 같은 대학에 가도 아이가 오래 고른 저녁과 부탁이 먼저다', () => {
+  const pair = (s) => {
+    s.style = { 웃기: 20, 맡기기: 20, 쉬게: 20, 아끼기: 20 }
+    for (const r of s.history) if (r.turn % 2 === 0) r.role = 'us'
+    return s
+  }
+  const s = pair(ready({}))
+  const ending = e.epilogue(s, 3)
+  assert.equal(ending.tie, 'couple')
+  assert.equal(ending.choiceNote, '부부가 함께 시간을 보낸 달 · 48개월')
+  assert.match(ending.why, /둘이 걷는 날/)
+  for (const r of s.history) if (r.turn >= 95) r.role = 'near'
+  assert.notEqual(tieOf(s, 3), 'couple')
+  for (const r of s.history) r.auto = true
+  assert.notEqual(tieOf(s, 3), 'couple')
+  for (const { s, tie } of familyLives()) {
+    if (!['bookmark', 'screening', 'coach', 'workbench', 'extraChair', 'myturn', 'keys', 'coinbox', 'doorbell', 'groupchat'].includes(tie)) continue
+    const z = pair(s)
+    const end = e.epilogue(z, 3)
+    assert.equal(end.tie, tie)
+    assert.equal(tieOf(e.moments.mend(e.mendSave(copy(z))), 3), tie)
+    if (tie === 'extraChair') {
+      for (const r of z.history.slice(0, 39)) r.board[2] = 'hobby:3'
+      assert.equal(tieOf(z, 3), 'coach')
+    }
+  }
+})
 test('결말 누적: 대신 정한 계절만 오래 이어져도 내가 지켜 온 습관으로 쓰지 않는다', () => {
   const habits = ['myturn', 'groupchat', 'coinbox', 'nightshift', 'unlisted']
   for (const { s, tie } of familyLives()) {
