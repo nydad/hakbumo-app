@@ -419,7 +419,7 @@ const vows = (() => {
         why = b.closed?.(s)
       if (why) tear(s, v, why)
       else if (v.key === 'table' && !noTable(s) && s.turn > v.from && !s.board.includes('family')) tear(s, v, `${month(s)}월 한 달 동안 시간표에 가족 저녁이 한 번도 없었어요.`)
-      else if (closing && b.due?.(s)) tear(s, v, `${grades[y]}이 끝날 때까지 ‘${b.role ? meRoles[b.role].name : childDirs[b.dir].name}’${b.role ? '를' : '를'} 한 번도 못 골랐어요.`)
+      else if (closing && b.due?.(s)) tear(s, v, `${grades[y]}${particle(grades[y], '이/가')} 끝날 때까지 ‘${b.role ? meRoles[b.role].name : childDirs[b.dir].name}’를 한 번도 못 골랐어요.`)
     }
     // 고3은 1월에 한 해를 닫는다. 2월에 한 번 더 주지 않는다.
     if (closing && s.turn !== 119) reward(s)

@@ -2791,6 +2791,16 @@ test('소소한 하루: 8년에 열세 번에서 열여덟 번 오고, 같은 �
   assert.equal(shown().unsure, false)
 })
 // 다짐(vows.js)과 이번 주의 집(lastyear.js)
+test('다짐: 학년이 끝날 때 받은 쪽지의 조사는 학년 숫자에 맞춘다', () => {
+  for (const [turn, grade] of [[35, '초5가'], [47, '초6이'], [71, '중2가'], [107, '고2가']]) {
+    const s = e.startFamily({}, 77)
+    e.vows.start(s, ['us'])
+    s.turn = turn
+    s.role = 'near'
+    e.vows.month(s)
+    assert(e.vows.record(s)[0].why.startsWith(grade), grade)
+  }
+})
 test('다짐: 두 장까지 붙고, 추천 시간표가 다짐을 지키고, 깨질 보기를 미리 알려 주고, 깨지면 종이가 온다', () => {
   const { vows } = e,
     keys = Object.keys(vows.book)
