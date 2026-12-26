@@ -2,9 +2,11 @@
 //   node tests/messages.mjs
 import assert from 'node:assert/strict'
 import { engine as e } from './engine.mjs'
+import { flaws } from './kit.mjs'
 
 const bank = [...e.buzzTalks], copy = structuredClone
 const root = { leftlight: ['goodnight', 0, 1], regular: ['tinyshop', 0, 0], borrowstar: ['letterstar', 0, 0], usagain: ['samebus', 0, 1], suresure: ['whitepage', 0, 0] }
+const projects = { coinfair: 'coinbridge', slowrunner: 'relay', pageclub: 'pagefold', twoboxes: 'fourboxes', mazecard: 'firstchair' }
 const days = {
   goodnight: 'pocket', voicealarm: 'voice', longway: 'walk', onefork: 'snack', unopened: 'parcel',
   hallwaycall: 'listen', twocups: 'tea', justtwo: 'invite', calendarshare: 'seam', onequestion: 'curious',
@@ -26,6 +28,8 @@ function fixture(t, n = 0, at = t.st[0]) {
   if (['elderroom', 'secret3'].includes(id)) s.elder = { kind: 'second', girl: !n, name: '민서' }
   if (id === 'oldphone') s.buzz.push({ id: 'pork', week: 105, turn: 26, from: s.name, said: [[0, '나 오늘 급식 두 번 먹음']], back: 0 })
   if (id === 'sleepover2') s.buzz.push({ id: 'sleepover', turn: 49, back: 1 })
+  if (t.hobby) s.board[1] = 'hobby:' + t.hobby
+  if (projects[id]) s.buzz.push({ id: projects[id], turn: 29, back: 0, follow: n })
   if (root[id]) {
     const [prev, back, follow] = root[id]
     s.buzz.push({ id: prev, turn: prev === 'tinyshop' || prev === 'goodnight' ? 28 : 68, back, follow })
@@ -44,7 +48,7 @@ function real(row) {
   assert.ok(row?.from && row.said.length, row?.id)
   for (const [who, text] of row.said) {
     assert([0, 1, 2, 3, 4].includes(who))
-    assert(text?.trim() && !/[{}]|undefined|NaN|\[object |이\/가|을\/를|은\/는|이랑\/랑|으로\/로/.test(text), row.id + ' ' + text)
+    assert.deepEqual(flaws(text), [], row.id + ' ' + text)
     if (who === 2) assert(text.split('|')[1], row.id + ' 사진 설명')
   }
 }
@@ -53,6 +57,14 @@ const next = (s) => { if (++s.week === 4) { s.week = 0; s.turn++ } }
 const choose = (t, n, at) => {
   const s = fixture(t, n, at)
   if (!s) return false
+  if (t.hobby) assert(!e.buzz.fits({ ...s, board: Array(7).fill('rest') }, t), t.id + ' 이번 시간표에 없는 활동')
+  if (root[t.id] || projects[t.id]) {
+    const prev = s.buzz[0]
+    for (const change of [{ late: 1 }, { back: null }, { follow: undefined }, { turn: s.turn - 5 }]) {
+      assert(!e.buzz.fits({ ...s, buzz: [{ ...prev, ...change }] }, t), t.id + ' 앞선 약속이 없거나 얼마 안 됐다')
+    }
+    if (root[t.id]) assert(!e.buzz.fits({ ...s, buzz: [{ ...prev, follow: 1 - prev.follow }] }, t), t.id + ' 다른 대답에서 나온 뒷이야기')
+  }
   e.buzzTalks.splice(0, e.buzzTalks.length, t)
   const row = e.buzz.week(s)
   assert.equal(row?.id, t.id, t.id + ' 발송')
@@ -69,6 +81,7 @@ const choose = (t, n, at) => {
     assert(e.buzz.reply(z, live, i), t.id)
     stats.답장++
     assert.equal(live.said[live.sent][1], say)
+    assert.deepEqual(flaws(say), [], t.id + ' ' + say)
     assert.equal(e.buzz.back(z, t.id), i)
     assert.equal(e.buzz.reply(z, live, 0), null)
     assert(!e.buzz.waits(z).length)
@@ -107,10 +120,6 @@ const choose = (t, n, at) => {
   }
   assert(row.shut && !e.buzz.picks(s, row).length)
   stats.무응답++
-  if (root[t.id]) {
-    s.buzz[0].follow = 1 - s.buzz[0].follow
-    assert(!t.if(s), t.id + ' 다른 대답에서 나온 뒷이야기')
-  }
   return true
 }
 try {

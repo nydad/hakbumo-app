@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { createContext, runInContext } from 'node:vm'
 import { engine as e } from './engine.mjs'
 import { codeOf, root } from '../build/web.mjs'
 
-for (const name of ['moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11', 'teachers2']) {
+for (const name of ['moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11', 'moments12', 'teachers2']) {
   assert(existsSync(join(root, 'assets', name + '.webp')), name)
   assert(codeOf('artlist.js').includes(`'${name}'`), name)
 }
@@ -20,6 +21,20 @@ const trips = {
   two: ['moments6:8', 'moments7:8', 'regions:8', 'moments7:9'],
 }
 const copy = (s) => JSON.parse(JSON.stringify(s))
+// 사건과 답장의 실제 문구가 달라져도 그림이 엉뚱한 갈래로 옮겨 가지 않도록 한다.
+const room = createContext({})
+runInContext(codeOf('casting.js'), room)
+const picture = ({ place, text, then }, has = () => true) =>
+  room.casting.placeOf({ place, text: then || text }, { month: 7, turn: 52, now: 1, seed: 1 }, has)
+const melon = e.storyOf('i-watermelon').pick[0]
+assert.equal(picture(melon.risk), 'moments12:3')
+assert.notEqual(picture(melon), 'moments12:3', '속이 허연 수박')
+assert.equal(picture(e.storyOf('a-recorder')), 'moments12:4')
+assert.equal(picture(e.storyOf('d-omr').pick[1]), 'moments12:5')
+assert.equal(picture(e.storyOf('a-newyear').pick.find((p) => p.then.includes('통장을 두 손으로'))), 'moments12:6')
+assert.equal(picture(e.storyOf('a-recorder'), () => false), 'door')
+const messages = JSON.stringify(e.buzzTalks)
+for (const n of [1, 2, 7, 8, 9]) assert(messages.includes('"moments12:' + n + '"'), '톡 사진 ' + n)
 const testHome = (turn, girl, mom) => {
   const s = e.makeFamily({ girl, mom, name: '하린', diff: 1 }, 71)
   s.turn = turn

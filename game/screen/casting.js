@@ -83,6 +83,13 @@
       main = !!scene.title && !run,
       day = light === 'day'
     if (typeof place !== 'string') return place
+    if (has('moments12')) {
+      if (place === 'door' && /리코더 시험은 모레/.test(text)) return 'moments12:4'
+      if (place === 'desk' && /칠해 봤는데.{1,18}밀렸다/.test(text)) return 'moments12:5'
+      if (place === 'bank' && /통장(을 두 손으로 받| 첫 줄에|에 이름을 붙|하고 헷갈리|을 열어 보니)|첫 달 치 30만 원/.test(text)) return 'moments12:6'
+      // 같은 수박을 골라도 하얗게 덜 익은 쪽에는 빨간 조각을 내지 않는다.
+      if (place === 'kitchen' && /속이 새빨갛고 달았다|수박은 하루에 한 통씩/.test(text)) return 'moments12:3'
+    }
     // 생긴 일이 물건에 남은 줄만 가까이 본다. 여름에 눈이 온 창문을 보여 주지 않는다.
     if (!main && has('moments11')) {
       if ((kitchens.has(place) || place === 'dinner' || place === 'living') &&

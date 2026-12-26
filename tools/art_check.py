@@ -110,6 +110,7 @@ SPEC = {
     'moments9': ('scene', 3, 3, 7),
     'moments10': ('scene', 3, 3, 7),
     'moments11': ('scene', 3, 3, 7),
+    'moments12': ('scene', 3, 3, 7),
 }
 GROUPS = ['기본 12장', '얼굴과 장소 10장', '장면 8장', '사람과 직업 6장', '집과 온몸 11장', '물건과 계절 23장', '중고등학교 장면']
 RATIO = {'portrait': 2.0, 'mini': 2.0, 'icon': 2.0, 'scene': 16 / 9, 'single': 16 / 9, 'tall': 9 / 8, 'mark': 1.0, 'wide': 2.048}
