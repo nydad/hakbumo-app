@@ -5,7 +5,13 @@
   const r = (say, then, fx, more) => ({ say, then, fx, more }),
     home = { phone: 'all', from: '집 태블릿' },
     now = { quick: true, late: false },
-    today = (key) => (s) => s.since?.parentDay === key && s.since.turn <= s.turn && s.turn - s.since.turn < 3,
+    // ‘오늘’, ‘어제’로 묻는 톡은 그날의 뒷이야기(두 주 뒤)가 지나면 보내지 않는다.
+    today = (key) => (s) => {
+      if (s.since?.parentDay !== key) return false
+      const age = weekNo(s) - s.since.turn * 4
+      return age >= 0 && age < (['pocket', 'voice', 'walk', 'snack', 'curious'].includes(key) ? 2 : 12)
+    },
+    sameArea = (s, id) => s.flags.moved == null || s.buzz.some((row) => row.id === id && s.flags.moved < row.turn),
     before = (s, id, back, follow) =>
       buzz.back(s, id) === back && s.buzz.some((row) => row.id === id && row.follow === follow && s.turn - row.turn >= 6)
 
@@ -13,7 +19,7 @@
     {
       id: 'goodnight', st: [0, 1, 2], ...home, ...now, soon: true, if: today('pocket'), at: '아침 7:12',
       lines: (s) => stage(s) === 0
-        ? ['어제 쪽지에 잘 자라고 해 준댔잖아', '나 하는 거 다 들었어', '자는 척한 거야 ㅋㅋ']
+        ? ['어제 쪽지에 잘 자라고 해 준댔잖아', '잘 자라는 말 들었어', '자는 척한 거야 ㅋㅋ']
         : ['어제 쪽지 봤어', '잘 자라고 할 때 나 안 잤는데', '눈 뜨면 {나} 또 못 잘까 봐'],
       back: [
         r('어쩐지 이불이 씰룩하더라', ['웃음 참느라', '근데 그다음에 뭐라고 했어?'], '신뢰+2', [
@@ -130,7 +136,7 @@
     },
     {
       id: 'onequestion', st: [0, 1, 2], ...home, dorm: true, if: today('curious'), at: '저녁 6:04',
-      lines: ['아까 물어보랬던 거 취소', '다른 거 생각났어', '나 혼자 가도 되는지 물어봐 줘'],
+      lines: ['그때 물어봐 달라고 한 거 취소', '다른 거 생각났어', '나 혼자 가도 되는지 물어봐 줘'],
       back: [
         r('왜, 나랑 가기 싫어?', ['아니', '나 혼자 가면 내가 직접 물어볼 수 있으니까'], '스스로+2', [
           r('그럼 첫 질문은 네가 할래?', ['응', '대신 말 안 나오면 뒤에서 한 번만 툭 쳐 줘']),
@@ -291,7 +297,7 @@
       ],
     },
     {
-      id: 'usagain', st: [2], ...now, soon: true, if: (s) => before(s, 'samebus', 0, 1), at: '저녁 7:42',
+      id: 'usagain', st: [2], ...now, soon: true, if: (s) => before(s, 'samebus', 0, 1) && sameArea(s, 'samebus'), at: '저녁 7:42',
       lines: ['오늘 버스 타고 와?', ['나', '응. 왜?'], '그때 우리 한 정거장 걸었던 데 있잖아', '거기서 기다릴게'],
       back: [
         r('할 얘기 있어?', ['아니', '그냥 그날 좋았어서'], '신뢰+2', [
@@ -382,7 +388,7 @@
       ],
     },
     {
-      id: 'eraserbits', st: [2], ...now, dorm: true, low: true, if: (s) => year(s) === 9 && csatOnly(s), at: '저녁 9:23',
+      id: 'eraserbits', st: [2], day: 'school', ...now, dorm: true, low: true, if: (s) => year(s) === 9 && csatOnly(s), at: '저녁 9:23',
       lines: ['오늘 애들 다 서류 갖고 교무실 가는데', '나만 가방 메고 반대로 갔어', '수능만 보겠다고 한 거 후회하는 건 아닌데'],
       back: [
         r('다들 가는 데 혼자 안 가는 게 쉽진 않지', ['ㅇㅇ', '괜히 복도 끝까지 한 번 갔다 옴'], '신뢰+2 스트레스-1', [
@@ -431,7 +437,7 @@
       ],
     },
     {
-      id: 'lastuniform', st: [2], done: true, months: [12, 1, 2], ...now, at: '저녁 8:20',
+      id: 'lastuniform', st: [2], done: true, if: (s) => s.seen?.['e-graduation'] == null, months: [12, 1, 2], ...now, at: '저녁 8:20',
       lines: ['교복 주머니에 동전 나왔어', '명찰도 하나 더', '이거 진짜 몇 번 더 못 입네'],
       back: [
         r('주머니에 또 뭐 들어 있어?', ['세 번 찍힌 쿠폰', '가게가 없어져서 이제 못 씀'], '신뢰+2', [
@@ -509,7 +515,7 @@
       ],
     },
     {
-      id: 'slowrunner', st: [1, 2], ...now, soon: true, if: (s) => replied(s, 'relay') && s.flags.moved == null, at: '저녁 6:32',
+      id: 'slowrunner', st: [1, 2], ...now, soon: true, if: (s) => replied(s, 'relay') && sameArea(s, 'relay'), at: '저녁 6:32',
       lines: (s) => [kept(s, 'relay') ? '나무 한 그루에 반환점이라고 이름 붙였던 거 기억나?' : '내 운동화에 날짜 적은 날 있잖아',
         '오늘 그 나무까지 친구랑 뛰었어', '걔가 자꾸 미안하대', '자기 때문에 천천히 뛴다고'],
       back: [
@@ -581,7 +587,9 @@
     },
     {
       id: 'mazecard', st: [1, 2], day: 'school', dorm: true, ...now, soon: true, if: (s) => replied(s, 'firstchair'), at: '오후 4:07',
-      lines: ['오늘 쉬는 시간에 미로 그렸어', '예전에 나 못 풀게 출구도 없이 그리던 애 생각나서', '그랬더니 애들이 다 내 책상에 붙어 있었어'],
+      lines: (s) => ['오늘 쉬는 시간에 미로 그렸어',
+        kept(s, 'firstchair') ? '예전에 나랑 미로 그리던 애 생각나서' : '예전에 출구 없는 미로 그리던 애 생각나서',
+        '그랬더니 애들이 다 내 책상에 붙어 있었어'],
       back: [
         r('네 미로엔 출구 있어?', ['두 개', '한 개는 나도 못 찾고 있어'], '친구+2 표현+1', [
           r('내 것도 하나 그려 줘', ['이번에는 둘이 반대쪽에서 들어오는 거 그릴게', '가운데서 만나면 이기는 거야']),
@@ -707,7 +715,7 @@
       id: 'detourmap', st: [1, 2], ...now, soon: true, day: 'school', at: '오후 5:38',
       if: (s) => replied(s, 'countstep'),
       lines: (s) => ['나 오늘 모둠에서 길 찾는 거 맡았어',
-        kept(s, 'countstep') ? '옛날에 우리 놀러 갈 때처럼 지도에 빵집부터 동그라미 쳤는데' : '길 틀려도 한 번만 알려 주는 규칙 애들한테도 말했거든',
+        kept(s, 'countstep') ? '옛날에 빵집 표시해 놓겠다 그랬잖아. 오늘 진짜 해 봤는데' : '길 틀려도 한 번만 알려 주는 규칙 애들한테도 말했거든',
         '애들이 다음에도 나보고 하래'],
       back: [
         r('길은 한 번에 잘 찾았어?', ['응 반은', '나머지 반은 애들이 옆에서 응원해 줬어'], '스스로+1 친구+2', [
@@ -732,7 +740,7 @@
     {
       id: 'mymargin', st: [1, 2], ...now, soon: true, day: 'school', dorm: true, at: '저녁 8:02',
       if: (s) => replied(s, 'secondtry'),
-      lines: (s) => [kept(s, 'secondtry') ? '나 예전에 문제 풀 때 {나}가 숨 참고 기다린다고 했잖아' : '옛날에 내 풀이 옆에 왜 이렇게 풀었는지도 쓴 거 기억나?',
+      lines: (s) => [kept(s, 'secondtry') ? '나 예전에 문제 풀 때 {나}이/가 숨 참고 기다린다고 했잖아' : '옛날에 내 풀이 옆에 왜 이렇게 풀었는지도 쓴 거 기억나?',
         '오늘 친구가 나한테 그 문제 물어봤어', '내가 설명해 줬어', '나도 첨엔 몰랐다고 했더니 안 믿어'],
       back: [
         r('친구는 바로 이해했대?', ['아니', '나처럼 딱 거기서 막히더라', '그래서 그다음은 같이 풀었어'], '친구+1 집중+2', [

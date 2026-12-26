@@ -139,3 +139,85 @@ try {
 }
 console.log('○ 문자', bank.length, '갈래', stats)
 
+
+// 앞뒤가 맞아야 하는 톡은 처음 보낸 주의 대화와 함께 저장해서 다시 읽는다.
+function continuity() {
+  const chat = e.buzz, ready = (id, n = 0) => fixture(chat.talkOf(id), n)
+  const fits = (s, id) => chat.fits(s, chat.talkOf(id))
+  const reload = (s) => e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
+  for (const id of ['goodnight', 'voicealarm', 'longway', 'onefork', 'onequestion']) {
+    const s = ready(id)
+    assert(fits(s, id))
+    s.week = 2
+    assert(!fits(s, id), id + ' 두 주 뒤에 어제 한 일로 돌리지 않는다')
+    s.since.turn = s.turn + 1
+    assert(!fits(s, id))
+  }
+  for (const id of ['homework', 'eraserbits', 'october']) {
+    const s = ready(id)
+    assert(fits(s, id))
+    s.crux = { id: 'quit', step: 4 }
+    assert(!fits(s, id), id + ' 학교를 쉬는 중')
+    delete s.crux
+    if (id !== 'october') {
+      s.turn = Math.floor(s.turn / 12) * 12 + 5
+      s.week = 0
+      assert(e.isVacation(s) && !fits(s, id), id + ' 방학')
+    }
+  }
+  const senior = ready('lastuniform')
+  senior.turn = 119
+  assert(fits(senior, 'lastuniform'))
+  senior.seen['e-graduation'] = senior.turn
+  assert(!fits(reload(senior), 'lastuniform'), '졸업식 뒤에 교복 세탁을 미리 권하지 않는다')
+  const again = ready('festival')
+  again.seen['e-enlist'] = again.turn - 2
+  assert(!fits(reload(again), 'festival'), '입대한 친구가 대학교 축제 사진을 보내지 않는다')
+  for (const id of ['slowrunner', 'usagain']) {
+    const s = ready(id)
+    s.flags.moved = s.buzz[0].turn - 1
+    assert(fits(reload(s), id), id + ' 이사한 뒤에 나눈 약속')
+    s.flags.moved += 2
+    assert(!fits(reload(s), id), id + ' 그 뒤에 이사한 집')
+  }
+  // 예전에 풀어 보던 미로에 출구가 없었다는 사실은 출구를 물어본 집만 안다.
+  for (const i of [0, 1]) {
+    const s = ready('firstchair')
+    e.buzzTalks.splice(0, e.buzzTalks.length, chat.talkOf('firstchair'))
+    const row = chat.week(s)
+    assert(row && chat.reply(s, row, 0) && chat.follow(s, row, i))
+    const z = reload(s)
+    z.turn = 62
+    z.week = 0
+    z.buzzAt = 0
+    z.flags.phone = true
+    e.buzzTalks.splice(0, 1, bank.find((t) => t.id === 'mazecard'))
+    const follow = chat.week(z)
+    assert.equal(follow?.id, 'mazecard')
+    assert.equal(follow.said.some(([, t]) => t.includes('출구 없는')), i === 1)
+    e.buzzTalks.splice(0, 1, ...bank)
+  }
+  const quiet = ready('idphoto')
+  const from = quiet.turn
+  quiet.cruxMute = { until: from + 3, cap: quiet.신뢰 }
+  for (let week = 0; week < 12; week++) {
+    assert(!bank.some((t) => chat.fits(quiet, t)))
+    assert.equal(chat.week(quiet), null)
+    next(quiet)
+  }
+  assert(chat.week(quiet), '세 달이 지나면 다시 먼저 말을 건다')
+  const old = ready('idphoto')
+  const received = chat.week(old)
+  assert(received)
+  old.cruxMute = { until: old.turn + 3, cap: old.신뢰 }
+  old.turn += 2
+  assert.equal(chat.week(old), null)
+  assert(!received.late && received.shut)
+}
+try {
+  continuity()
+} finally {
+  e.buzzTalks.splice(0, e.buzzTalks.length, ...bank)
+}
+console.log('○ 앞서 한 말, 이사, 방학과 졸업, 진로 갈등에 맞춰 톡이 온다')
+
