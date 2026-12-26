@@ -2953,7 +2953,11 @@ const {
       [body, cell] = partsOf([sheet, idx])[0],
       mini = body.startsWith('mini-') || body === 'grow' || body === 'examcrowd',
       home = /^(home|giggle|uneasy|sulky|sleepy|homefocus|bowed)$/.test(body),
-      plain = /^mini-(girl|boy)[14]$/.test(body) || home || (body === 'buddy' && cell % 4 === 0) || (/^(kids|cheer|quiet)$/.test(body) && cell % 4 === 1),
+      // 단짝은 웃을 때와 걱정할 때(buddy3) 그림이 다르다. 둘 다 갈아입혀야 표정이 바뀌어도 같은 옷이다.
+      pal = body === 'buddy' || body === 'buddy3',
+      plain = /^mini-(girl|boy)[14]$/.test(body) || home || (pal && cell % 4 === 0) || (/^(kids|cheer|quiet)$/.test(body) && cell % 4 === 1) ||
+        // 초등 때 놀라거나 뿌듯한 얼굴과 고등 때 조용한 얼굴도 집에서 입는 후드 차림이다.
+        (/^(startled|proud)$/.test(body) && cell % 4 === 0) || (body === 'quiet' && cell % 4 === 3),
       hair = hairTones[look.hair],
       cloth = accents[look.accent],
       w = g.canvas.width,
@@ -2969,7 +2973,8 @@ const {
     for (let i = 0; i < p.length; i += 4) {
       if (p[i + 3] < 80) continue
       const r = p[i], v = p[i + 1], b = p[i + 2], y = (i / 4 / w) | 0,
-        red = r > v + 40 && r > b + 40 && b > v - 16
+        // 단짝의 운동복은 파랗다. 붉은색까지 찾으면 어깨에 내려온 머리끝이 옷 색으로 물든다.
+        red = !pal && r > v + 40 && r > b + 40 && b > v - 16
       // 후드와 운동복만 바꾼다. 옷 주름의 붉은 그늘은 머리보다 먼저 본다.
       if (plain && y > (mini ? 108 : chin - 28) && v > 32 && v < 220 &&
         (v > r + 6 || (b > v + 18 && (b > r - 18 || v > 85)) || (red && (!mini || r > 165)))) {

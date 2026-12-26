@@ -58,6 +58,41 @@ try {
       console.log(`○ ${who} · 아이 ${looks}가지, 친구 ${pals}명, 사진첩과 저장 전후 일치`)
     }
   }
+  // 표정이 바뀌어도 옷은 그대로다. 가슴께의 평균색을 웃는 얼굴과 견준다.
+  const drift = await page.evaluate(async () => {
+    const out = [],
+      c = document.createElement('canvas'),
+      g = c.getContext('2d', { willReadFrequently: true })
+    for (const girl of [0, 1])
+      for (const seed of [322, 359])
+        for (const [who, turn, faces] of [
+          ['child', 24, ['quiet', 'startled', 'proud', 'uneasy']],
+          ['child', 98, ['quiet', 'tears', 'uneasy']],
+          ['friend', 24, ['quiet', 'tears', 'uneasy']],
+        ]) {
+          const z = startFamily({ name: '한결', girl, mom: 1 }, seed)
+          z.turn = turn
+          const shirt = async (face) => {
+            const im = await sceneShot(z, { who, place: 'roomDay', face, text: who === 'friend' ? '{친구}' : '' })
+            ;[c.width, c.height] = [im.width, im.height]
+            g.drawImage(im, 0, 0)
+            const d = g.getImageData(im.width * (who === 'child' ? 0.3 : 0.72), im.height * 0.94, im.width * 0.1, im.height * 0.05).data,
+              sum = [0, 0, 0]
+            for (let i = 0; i < d.length; i++) if (i % 4 < 3) sum[i % 4] += (d[i] * 4) / d.length
+            return sum
+          }
+          const usual = await shirt('home')
+          for (const face of faces) {
+            const now = await shirt(face),
+              // 밝기는 그늘 따라 달라지므로 빼고 색만 견준다.
+              gap = [1, 2].reduce((n, j) => n + Math.abs(now[j] - now[0] - usual[j] + usual[0]), 0)
+            if (gap > 45) out.push([girl ? '딸' : '아들', who, turn, face, seed, Math.round(gap)].join(' '))
+          }
+        }
+    return out
+  })
+  assert.deepEqual(drift, [], '표정이 바뀌면 옷 색도 바뀐다')
+  console.log('○ 표정이 바뀌어도 아이와 단짝의 옷 색은 그대로다')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
