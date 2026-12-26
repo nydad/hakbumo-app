@@ -239,6 +239,22 @@ const on = (s, flag) => {
   const v = s.flags?.[flag]
   return v === true || (typeof v === 'number' && v >= s.turn) || (flag === 'jobless' && jobHunting(s))
 }
+// 끝난 뒤에 보기를 다시 물어볼 이야기만 자리 번호를 남긴다. 다른 보기가 끼어들었거나
+// 뜻대로 되지 않은 날은 원래 보기를 실행한 날로 치지 않는다. 옛 저장은 같은 달의 기록과 대조한다.
+function pastChoice(s, id) {
+  const turn = s.seen?.[id]
+  if (turn == null) return -1
+  const kept = s.storyAnswers?.[id]
+  if (kept?.turn === turn) return kept.i
+  const story = storyOf(id)
+  if (typeof story?.title !== 'string') return -1
+  const title = tell(s, story.title)
+  const log = (s.log || []).find((r) => r.turn === turn && r.title === title) ||
+    s.album?.find((r) => r.turn === turn && r.title === title)
+  if (!log?.body) return -1
+  return story.pick.findIndex((p) => !p.risk && typeof p.say === 'string' && log.body.startsWith(tell(s, p.say) + ' → '))
+}
+
 // 제 폰이 있는 아이인가. 폴더폰도 된다. 중2부터는 어느 집이나 있는 것으로 친다(buzz.js 와 course.js 의 phoneLine).
 const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || s.turn >= 60
 // 카톡이 되는 휴대폰이 있나

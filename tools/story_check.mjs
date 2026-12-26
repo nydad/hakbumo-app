@@ -257,7 +257,7 @@ function livedState(turn, i, { seen, flags }) {
 // 역할과 방향 카드의 이름은 course.js 에 적힌 그대로 읽는다.
 const cardTable = (name) => new RegExp(`\\nconst ${name} = \\{[\\s\\S]*?\\n\\}\\n`).exec(codeOf('course.js'))?.[0] || `const ${name} = {}\n`
 // 달력과 어림과 씨앗 난수는 base.js 의 것을 그대로 쓴다. 나머지 이름은 아래에서 견본으로 바꾸므로 함수 안에서 따로 읽는다.
-const baseNames = 'limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack'
+const baseNames = 'START, limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack'
 const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
 return { ${baseNames} } })()
 ${cardTable('meRoles')}${cardTable('childDirs')}
@@ -329,6 +329,8 @@ for (const { f, e } of allStories) {
   if (ids.has(e.id)) errors.push(`${f} ${e.id}: 같은 id가 ${ids.get(e.id)}에도 있다`)
   ids.set(e.id, f)
 }
+// 옛 저장의 말과 대조할 때도 이 검사에서 불러온 실제 보기를 본다.
+sandbox.storyOf = (id) => storyById.get(id)
 const extraIds = new Set()
 // 이야기가 어느 큰일에 딸렸는지와, 그 일에 숨은 속사정의 열쇠들
 const homeOf = new Map()
@@ -1085,7 +1087,19 @@ if (!wanted.length && existsSync(join(root, seatOf('again.js')))) {
     // 자리가 하나면 지난번에 바로 그것을 고른 집에서 견줄 것이 없어진다.
     if (e.pick.length > 2 && new Set(p.over).size < 2) errors.push(`${w}: 보기가 셋인 이야기에는 over 를 둘 적는다`)
     checkText(w + ' say', p.say, 6, 28, late)
-    checkText(w + ' then', p.then, 60, 165, late)
+    if (typeof p.then === 'function') {
+      const examples = new Set()
+      for (let k = 0; k < 12; k++) {
+        const s = sampleState(26 + k, k)
+        try {
+          examples.add(p.then(s, { round: 1, i: k % e.pick.length }))
+        } catch (err) {
+          errors.push(`${w}: then 함수 오류 — ${err.message}`)
+          break
+        }
+      }
+      for (const text of examples) checkText(w + ' then', text, 60, 165, late)
+    } else checkText(w + ' then', p.then, 60, 165, late)
     checkKey(w, 'mark', p.mark, false)
     for (const k of ['place', 'who', 'face', 'tone']) checkKey(w, k, p[k])
     const fx = checkFx(w + ' fx', p.fx)
