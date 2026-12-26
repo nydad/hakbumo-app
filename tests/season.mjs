@@ -83,6 +83,49 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
   }
   // 큰일에 도움이 되는 카드가 보기에 없으면 붉은 줄(작은 휴대폰은 아래 단추)이 그 카드를 골라 놓은 시간표를 연다.
   if (round === 1) {
+    // 첫날 고른 장래 희망이 겨울의 선택지보다 위에 보이고, 누르면 표를 내리지 않아도 읽힌다.
+    w.at(`${name} 첫 겨울`)
+    try {
+      await page.goto(site.url)
+      await page.waitForTimeout(600)
+      const memory = await page.evaluate(() => {
+        s = firstSpring.openDay(startFamily({ name: '하린', girl: 1, mom: 1, diff: 1, area: 0 }, 20261226))
+        firstSpring.sign(s, '하고 싶은 거')
+        s.flags.vowed = []
+        const policy = autoPolicy('balance')
+        for (let n = 0; n < 300 && s.turn <= 33; n++) {
+          const item = current(s)
+          if (s.turn === 33 && item?.kind === 'season') break
+          item ? autoItem(s, item, policy) : weekTick(s)
+        }
+        view = 'game'
+        render()
+        return backThen.row(s)?.text
+      })
+      await page.waitForTimeout(800)
+      await w.inspect()
+      const line = '첫 손님은 좋은 거 줘야 돼.'
+      check(memory?.includes(line), '첫날에 주고받은 말이 돌아오지 않았다')
+      const visible = await page.evaluate((line) => {
+        const shown = [...document.querySelectorAll('.sf-echo, .sm-note[data-memory]')].filter((n) => n.offsetHeight && n.innerText.includes(line))
+        const r = shown[0]?.getBoundingClientRect()
+        return shown.length === 1 && r.top >= 0 && r.bottom <= innerHeight && shown[0].scrollWidth <= shown[0].clientWidth + 1
+      }, line)
+      check(visible, '회상이 접혔거나 두 번 보인다')
+      await press('.sf-past')
+      check(await page.evaluate((memory) => {
+        const pop = document.querySelector('#pop[open]')
+        const first = pop?.querySelector('.sm-sheet > .sn-told:first-child')
+        return first?.innerText.includes(memory) && first.getBoundingClientRect().bottom <= innerHeight && pop.innerText.split(memory).length === 2
+      }, memory), '자세히에서 회상이 맨 앞에 한 번만 나오지 않는다')
+      await press('#pop .space .icon')
+      await press('.sf-pick:last-child')
+      await press('.sn-main:visible')
+      check(await page.evaluate(() => s.seasonAt === 33), '회상을 읽은 뒤 맨 아래 보기를 고를 수 없다')
+    } catch (error) {
+      check(false, String(error).split('\n')[0])
+    }
+
     w.at(`${name} 큰일`)
     try {
       await page.goto(site.url)

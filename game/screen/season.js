@@ -2329,14 +2329,31 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     return `<div class="sn-goal"${a.move ? ` data-way="${a.move > 0 ? 'up' : 'down'}"` : ''}>${aimWay(s, a, 28, 40)}<p><b>${a.school}</b> <i>${a.won ? '' : a.word}</i><small>${[told, a.won || a.waiting ? '' : a.lack].filter(Boolean).join('. ')}</small></p></div>`
   }
   // 짝이 맡아 준 집안일이나, 처음 만났을 때와 견준 한 가지(backthen.js). 숫자가 있으면 그때와 지금을 나란히 적는다.
-  const back = () => (typeof backThen === 'undefined' || passed() ? null : backThen.row(s)),
+  const back = () => {
+      const b = typeof backThen === 'undefined' || passed() ? null : backThen.row(s)
+      // 옛 저장에 남아 있는 달걀 이야기에 장래 희망 이름표를 붙이지 않는다.
+      const winter = b?.id === 'able0' && firstSpring.winter(s)
+      return winter && b.text === say(winter) ? { ...b, label: '초5 봄에 쓴 장래 희망' } : b
+    },
     backText = (b) =>
       (b.from ? `<b class="sn-grew">${b.name} ${b.from} <u>→</u> ${b.to}</b> ` : '') + b.text + (b.fx?.length ? ` ${chips(movedList(b.fx))}` : '')
   // 지난 계절에만 있던 카드가 어떻게 끝났나(once.js 의 closeOnce)
   const endCard = () => (passed() || typeof onceEnd !== 'function' ? null : onceEnd(s)),
     endLabel = (e) => `지난${pastSeason()} ‘${e.name}’`
   const backLine = (b) => (b ? `<p class="sn-word sn-told" data-won="1"><small>${b.label}</small>${backText(b)}</p>` : '')
-  function reportHtml(r) {
+  // 이름표와 수치만 보고 지나치기 쉬운 정류장, 첫 주문, 봄의 대답. 실제로 돌아온 글에서 한마디를 뽑는다.
+  const storyBack = () => {
+    const b = back()
+    return b?.kind === 'then' && ['able0', 'able1', 'able2', 'spring'].includes(b.id) ? b : null
+  }
+  function echoLine(text) {
+    const said = text.match(/“[^“”]{3,20}”/g)?.at(-1)
+    if (said) return said
+    // 대사가 없는 날에도 첫 문장을 중간에 끊기보다 그대로 읽히는 한 문장을 먼저 찾는다.
+    const lines = text.split('. ').map((line, i, all) => i === all.length - 1 ? line : line + '.')
+    return lines.find((line) => line.length <= 20 && !/[“”‘’]/.test(line)) || lines[0]
+  }
+  function reportHtml(r, movedBack = false) {
     const fit = r.fit && `<span><small>새로 알았다</small><b>${r.fit.text}</b></span>`,
       why = whyNow(),
       points = tracePoints(),
@@ -2358,7 +2375,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       ${notes ? `<div class="sn-notes">${notes}</div>` : ''}
       ${worthLine(r)}
       ${endCard() ? `<p class="sn-word sn-told sn-only"><small>${endLabel(endCard())}</small>${endCard().text}</p>` : ''}
-      ${backLine(back())}
+      ${movedBack ? '' : backLine(back())}
       ${back() && !r.deed ? '' : toldLine(r)}
       ${fit ? `<p class="sn-fit">${pic('ask', 26)}${fit}</p>` : ''}
     </div>`
@@ -2649,7 +2666,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     }
     const moves = bigMoves(),
       said = passed() || moves[0]?.gift ? [] : tally.season(s)
-    return knob('sf-past', 'more', '', `<small>${pastTitle()}</small><span class="sf-two${said.length > 1 ? ' sf-said' : ''}">${said.length > 1 ? said.map((p) => `<em data-good="${p.good ? 'good' : 'bad'}">${p.text}</em>`).join(' ') : moves.map(cell).join('')}</span><i>자세히 ▶</i>`)
+    const facts = `<small>${pastTitle()}</small><span class="sf-two${said.length > 1 ? ' sf-said' : ''}">${said.length > 1 ? said.map((p) => `<em data-good="${p.good ? 'good' : 'bad'}">${p.text}</em>`).join(' ') : moves.map(cell).join('')}</span>`
+    const b = storyBack()
+    if (!b) return knob('sf-past', 'more', '', facts + '<i>자세히 ▶</i>')
+    return knob('sf-past sf-memory', 'more', '', `<span class="sf-facts">${facts}</span><i>자세히 ▶</i><span class="sf-echo">${echoLine(b.text)}</span>`)
   }
   // 힘든 일에 도움이 되는 방향이 고민의 보기에는 하나도 없을 때 시간표에서 바로 고를 카드 ['dir' | 'role', 이름].
   // 붉은 줄이 권하는 카드가 화면에 없으면 어디서 고르는지 알 수 없다.
@@ -2667,7 +2687,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       aid = missingAid(bad, fork.picks),
       note = aid
         ? knob('sm-note sf-aid', 'hand', aid.join(':'), `<small>${label}</small><b>${bad.name}.</b> <span>${aidOf(bad)}</span><strong>${aidName(aid)}로 시간표 열기 <i aria-hidden="true">▶</i></strong>`, 'data-kind="alert" data-last="1"')
-        : text !== reviewLine(v.o.report) && `<p class="sm-note" data-kind="${kind}" data-drop="${kind === 'alert' ? 1 : 2}">${label ? `<small>${label}</small>` : ''}<span>${text}</span></p>`
+        : text !== reviewLine(v.o.report) && `<p class="sm-note" data-kind="${kind}" data-drop="${kind === 'alert' ? 1 : 2}"${label && label === storyBack()?.label ? ' data-memory' : ''}>${label ? `<small>${label}</small>` : ''}<span>${text}</span></p>`
     v.aided = aid && [aid.join(':'), aidName(aid), aidOn(bad)]
     return {
       sm: 'fork',
@@ -2983,9 +3003,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     }
   }
   function pastMore() {
+    const b = storyBack()
     modal(
       `${pastTitle()}, 우리 집`,
-      `<div class="sn sm-sheet" data-step="report"><p class="sn-word">${v.o.open}</p>${reportHtml(v.o.report)}</div>`,
+      `<div class="sn sm-sheet" data-step="report">${backLine(b)}<p class="sn-word">${v.o.open}</p>${reportHtml(v.o.report, !!b)}</div>`,
     )
   }
 
