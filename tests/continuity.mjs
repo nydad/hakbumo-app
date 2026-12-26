@@ -1039,7 +1039,8 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
     ['옷핀', '세탁소'], ['동생들', '동생 셋'], ['딸기', '뷔페'], ['연필깎이', '드라이버'],
     ['뛰어왔나', '지각'], ['지우개', '지우개'],
   ]
-  const found = new Set(), quizzes = new Set()
+  const found = new Set(), quizzes = new Set(), arrows = new Set()
+  const hints = [/밥그릇/, /시작 종/, /제발 맑음/, /개미/, /잠옷 단추/, /동그라미/, /딸기/, /수리 끝/, /시곗바늘/, /볼펜/]
   const cues = {
     coach: /공수 교대/, shop: /도장/, radio: /아셨습니까/, diner: /짝꿍 엄마/,
     record: /오 초 안에/, beetle: /무당벌레/, comic: /내 눈/, rich: /문제는 내가/,
@@ -1055,6 +1056,11 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
       const quiz = scene(resume(s), 30, 'r-class', 0).result.then
       assert.match(quiz, cues[child])
       quizzes.add(child)
+    }
+    if (s.temper.detail && !arrows.has(feature)) {
+      const fridge = scene(resume(s), 30, 'r-class', 2)
+      assert.match(fridge.result.then, hints[features.indexOf(feature)])
+      arrows.add(feature)
     }
     if (found.has(feature)) continue
     found.add(feature)
@@ -1087,6 +1093,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   }
   assert.equal(found.size, features.length)
   assert.equal(quizzes.size, 8)
+  assert.equal(arrows.size, 10)
   for (const [i, detail, competitive, candor] of [[0, 1, 0, 0], [1, 0, 1, 0], [2, 0, 0, 1], [3, 0, 0, 0]]) {
     const s = family()
     Object.assign(s.temper, { detail, competitive, candor })
@@ -2461,4 +2468,79 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   assert.equal(reactions.size, 2, '하루 한 문제 제안을 받아들인 집과 화낸 집')
   console.log('통과 · 네 곳에서 만난 재수 친구, 수학 성적과 공부를 봐 준 약속, 돌려받은 그림책 ' + count + '조합')
+}
+// 초5의 걱정이 적은 보기로 몰리던 세 일. 말투뿐 아니라 나중에 다시 꺼낼 물건과 하는 일이 달라야 한다.
+{
+  const boxes = new Set(), late = new Set(), again = new Set()
+  for (let mask = 0; mask < 8; mask++) {
+    const s = family(812)
+    const [detail, social, order] = [1, 2, 4].map((n) => !!(mask & n))
+    Object.assign(s.temper, { detail, social, order })
+    s.flags.beganWith = 'i-parcel'
+    const box = scene(s, 24, 'i-parcel', 1)
+    assert.match(box.text, /옆집/)
+    assert.match(box.text, /무릎 보호대/)
+    assert.match(box.result.then, /이름 스티커/)
+    const later = resume(s)
+    later.turn = 47
+    const prize = e.firstSpring.prize(later)
+    assert.equal(prize.name, '이름표상')
+    assert.match(prize.line, /스티커/)
+    if (social) assert.match(box.result.then, detail ? /연습/ : /그럴 수도 있지/)
+    else assert.match(box.result.then, detail ? /자를 들고/ : /허리를/)
+    boxes.add(box.result.then)
+    const supper = scene(s, 25, 'ho-w-rice', 2)
+    const [question, atNight, laterLine, answer] = order
+      ? detail ? [/손등/, /파란 줄/, /손 모양/, /종이컵/] : [/수저/, /숟가락/, /태블릿/, /숟가락/]
+      : social ? [/밥솥/, /녹음/, /밥솥을 톡톡/, /응/] : [/몇 분/, /초시계/, /2시간 17분/, /몇 시/]
+    assert.match(supper.lines.flat().join(' '), question)
+    assert.match(supper.result.then, atNight)
+    assert.match(supper.result.then, /열 시/)
+    late.add(supper.result.then)
+    const z = resume(s)
+    Object.assign(z.temper, { detail: !detail, social: !social, order: !order })
+    const dinner = scene(z, 33, 'ho-back-w-rice', 1)
+    assert.match(dinner.text, laterLine)
+    assert.match(dinner.result.then, answer)
+    again.add(dinner.result.then)
+    delete s.flags.supperLate
+    assert.match(scene(resume(s), 33, 'ho-back-w-rice', 1).result.then, /남은 거/)
+  }
+  assert.deepEqual([boxes.size, late.size, again.size], [4, 4, 4])
+  console.log('통과 · 옆집 택배 네 가지와 졸업식, 저녁 톡 네 가지와 돌아온 당번표')
+}
+// 휴게소 두 번째 선택부터 여름 사진과 5주 뒤까지. 다른 해의 여행이나 고학년 물건에는 인형이 나오지 않는다.
+{
+  const trip = e.tripPlay
+  const kinds = new Set()
+  for (const turn of [29, 41, 53, 89]) for (const action of ['back', 'call', 'new']) for (const detail of [true, false]) {
+    let s = family(912, +detail)
+    Object.assign(s, { turn, week: 1, holiday: { kind: 4, turn, text: '여행', title: '여름 여행' }, holidayHistory: [{ kind: 4, turn: turn - 1 }] })
+    s.temper.detail = detail
+    const item = { id: 'w-trip-rain', kind: 'story', week: 1, play: { kind: 'trip' } }
+    let at = trip.start(s)
+    for (let j = 0; j < 12 && at.step !== 'end'; j++) at = at.step === 'stop'
+      ? trip.act(s, at, at.n === 1 ? action : trip.guess(s, at))
+      : at.step === 'lost' ? trip.blame(s, at, 0) : trip.after(at)
+    assert.equal(at.step, 'end')
+    e.eventPlays.close(s, item, trip.result(s, at))
+    s = resume(s)
+    assert.equal(e.eventPlays.last(s, 'trip').did[1], action)
+    const last = resume(s)
+    last.flags.plays.trip.turn -= 12
+    assert.match(scene(last, turn, 'w-trip-rain', 1, 1).result.then, /지우개/)
+    const { result } = scene(s, turn, 'w-trip-rain', 1, 1)
+    const expected = turn >= 48 ? [/지우개/, /지우개/, /주사위/] : action === 'back' ? [/앞발/, /몽이/, /발 길이/]
+      : action === 'new' ? [/여덟/, /몽구/, /몽구/] : detail ? [/택배차/, /그린 길/, /택배차/] : [/꼴찌/, /꼴찌/, /꼴찌/]
+    assert.match(result.then, expected[0])
+    assert.match(s.holiday.text, expected[1])
+    kinds.add(s.flags.rainBoard)
+    e.endHoliday(s)
+    const z = resume(s)
+    z.turn++
+    assert.match(e.tell(z, e.afterBook['w-trip-rain'][1].t), expected[2])
+    if (turn >= 48) assert.doesNotMatch(result.then + s.holiday.text, /몽이|몽구|토끼/)
+  }
+  assert.equal(kinds.size, 5)
+  console.log('통과 · 바다 가는 길에 고른 물건, 숙소의 보드게임과 사진, 귀가 뒤의 이야기 24조합')
 }
