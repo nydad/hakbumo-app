@@ -189,24 +189,29 @@
     if (k.unit === '번') return k.fits(s.board) * weeks
     return k.each ? +!!k.each(liveRow(s), a) : null
   }
-  // 거의 다 됐거나, 모자라거나, 마지막 달인 때. 한 해에 한 번씩만 말한다.
+  // 거의 다 됐거나, 모자라거나, 마지막 달인 때. 한 해에 한 번씩만 말한다. 줄여 준 뒤에 남은 달을 다 해야 하면 그것도 tight 다.
   function moment(s) {
     const at = now(s)
     if (!at || at.up || (!at.more && !at.cut)) return null
     const said = s.asks.said || []
+    // 다섯 달 이상 남았는데 벌써 한 달도 빠지면 안 된다고 하면 바로 다음 달에 못 채우게 됐다는 말이 잇따른다.
+    const full = at.left < 5 && (at.state === 'tight' || (at.cut && inMonths(at.row) && at.more === at.left))
     const kind =
-      at.state === 'lost' || (at.cut && !said.includes('lost')) ? 'lost' : !at.more ? '' : at.left === 1 ? 'last' : at.left > 9 ? '' : at.state === 'tight' ? 'tight' : nearly(at.row, at) ? 'close' : at.left < 4 ? 'late' : ''
+      at.state === 'lost' || (at.cut && !said.includes('lost')) ? 'lost' : !at.more ? '' : at.left === 1 ? 'last' : at.left > 9 ? '' : full ? 'tight' : nearly(at.row, at) ? 'close' : at.left < 4 ? 'late' : ''
     return kind && !said.includes(kind) ? { ...at, kind } : null
   }
   function line(s) {
     // 수능 달에는 남은 달을 세지 않는다. ‘세 달 남았는데’가 수능 얘기로 들린다.
     if (s.hush > 0 || s.week > 1 || finished(s) || s.turn === suneungMonth || awayNow(s) || affairHeavy(s)) return null
-    const at = moment(s)
+    // 한 달에 한 번만 말한다. 줄이자고 한 바로 다음 주에 또 남은 달을 세지 않는다.
+    const at = s.asks?.saidAt === s.turn ? null : moment(s)
     if (!at || (at.row.who === 'child' && dormWeek(s))) return null
     ;(s.asks.said ||= []).push(at.kind)
+    s.asks.saidAt = s.turn
     const by = pace(s, at.row),
       can = by == null ? null : by * at.left
-    return { act: 'ask', out: null, day: null, key: '', run: 'talk', emote: '', light: '', moved: [], ...askTalk.near(s, at.row, { ...at, by, can }) }
+    const said = askTalk.near(s, at.row, { ...at, by, can })
+    return said && { act: 'ask', out: null, day: null, key: '', run: 'talk', emote: '', light: '', moved: [], ...said }
   }
 
   // ── 달을 닫을 때와 한 해의 끝 ──

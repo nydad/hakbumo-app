@@ -1477,14 +1477,10 @@ function otherLines(s, nights, must) {
   // 수능만 보기로 한 집이 원서를 쓰기 전에 마음을 바꾸는 날. 원서 화면보다 먼저 나와야 한다(senior.js).
   if (put(seniorYear.turnLine(s))) return lines
   // 배치표의 불이 꺼지거나 켜진 주에는 그 얘기부터 한다.
-  // 자리가 오르내릴 때마다 똑같은 글이 또 나오지는 않게 한다. 한 번 한 말이면 그 주는 다른 얘기를 한다.
   // 학교에 안 나가는 동안에는 배치표 얘기를 안 한다. 불은 냉장고에서 볼 수 있다.
-  if (crux.away(s)) s.rungNews = s.lampNews = null
-  const rung = typeof rungLine === 'function' ? rungLine(s) : null
-  if (rung && !(s.rungSaid ||= []).includes(rung.text)) {
-    s.rungSaid.push(rung.text)
-    return [rung]
-  }
+  const off = crux.away(s)
+  if (off) s.lampNews = null
+  if (!off && typeof rungLine === 'function' && put(rungLine(s))) return lines
   if (typeof lampLine === 'function' && put(lampLine(s))) return lines
   if (awayNow(s) && put(feedLine(s, 'away'))) return lines
   if (put(stageOffLine(s))) return lines
@@ -1505,6 +1501,8 @@ function otherLines(s, nights, must) {
   if (!must && ((!s.omen && lineGap(s) > (young ? 3 : 1)) || (nextKid(s) && kinQuiet(s) >= 8)) && put(kinLine(s))) return lines
   // 걱정거리와 뒷이야기만 몇 달씩 이어지면 사는 집처럼 안 보인다. 한동안 안 나왔으면 그 주는 살림 얘기부터 한다.
   // 집에 새로 생긴 물건, 몇 해 지난 물건, 같이 사는 동물(things.js)
+  // 기한이 끝난 약속은 두 달 안에 말한다. 뒤로 밀리면 몇 해 뒤에 막 일어난 일처럼 나온다.
+  if (!must && s.ruleEnd && put(ruleLine(s))) return lines
   // 줄이 막 나온 집은 이번 주를 쉰다. 걸려 있는 큰일은 두 주(초등과 중학교는 네 주)마다, 전에 고른 일의 뒷모습은 두 주(초등과 중학교는 네 주)마다 한 줄씩 보인다.
   if (!must && examPhase(s) !== 0 && quietWeek(s)) {
     // 일이 터지기 전에 조짐을 한 번은 봐야 물어볼 수 있다. 아직 못 본 조짐은 쉬는 주에도 나온다.
@@ -1767,8 +1765,8 @@ const examNewsLines = {
     '“괜찮냐고 묻지 마. 안 괜찮으니까.”',
   ],
   // 학교 시험은 버리고 수능만 보기로 한 집
-  csatGlad: ['“버린 시험인데 왜 올랐지?”', '“수능이랑 겹치는 데만 풀었는데 이만큼 나왔어.”', '“찍은 게 맞은 거야. 좋아하지 마.”'],
-  csatSad: ['“버린 시험이라니까. 묻지 마.”', '“이름만 쓰고 나온 과목도 있어.”', '“어차피 안 보기로 한 거잖아. 그래도 좀 심하긴 하다.”'],
+  csatGlad: ['“버린 시험인데 왜 올랐지?”', '“수능이랑 겹치는 데만 풀었는데 이만큼 나왔어.”', '“찍은 게 맞은 거야. 좋아하지 마.”', '“수능 공부하던 게 나왔어. 따로 본 건 아니야.”'],
+  csatSad: ['“버린 시험이라니까. 묻지 마.”', '“수능에 안 나오는 데는 그냥 찍었어.”', '“어차피 안 보기로 한 거잖아. 그래도 좀 심하긴 하다.”'],
 }
 // 학교에 안 가던 고등학생이 시험만 보고 온 날. 아이가 자랑하거나 투덜대지 않는다.
 function awayExamLine(s, slip) {
@@ -1789,7 +1787,7 @@ function examNewsLine(s, slip) {
     way = diff == null ? 'first' : diff >= 2 && gap(up) > 0 ? 'up' : diff <= -2 && gap(down) < 0 ? 'down' : gap(up) >= 6 && gap(down) <= -6 ? 'mixed' : 'same',
     // 다 쓴 말은 처음부터 다시 돈다. 집마다 다른 데서 시작한다.
     next = (key) => {
-      const list = examNewsLines[key].filter((t) => !(on(s, 'separate') && t.includes('{다른부모}')) && !(dormTerm(s) && /부터 봐|티 나/.test(t))),
+      const list = examNewsLines[key].filter((t) => !(on(s, 'separate') && t.includes('{다른부모}')) && !(dormTerm(s) && /부터 봐|티 나/.test(t)) && !(now < 60 ? /수능 공부하던 게/ : /찍은 게 맞은/).test(t)),
         id = 'exam/' + key,
         n = (s.count[id] = (s.count[id] || 0) + 1)
       return list[(n - 1 + Math.floor(roll(s, id, 0) * list.length)) % list.length]

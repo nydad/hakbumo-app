@@ -1017,6 +1017,18 @@ function termWay(s, i) {
     up = a == null || b == null ? (now.score - was.score) / 2 : (a - b) / 0.15
   return up >= 1 ? 'up' : up <= -1 ? 'down' : 'same'
 }
+// 같은 달 기말고사의 평균 등급과 학기 성적표가 꽤 다르면 왜 다른지 한 문장으로 적는다. 비슷하면 빈 글이다.
+function termFinal(s, grade) {
+  const test = (s.marksLog || []).findLast((r) => r.turn <= s.turn),
+    bands = test && s.turn - test.turn < 2 ? test.rows.map((r) => r.band).filter(Boolean) : []
+  if (grade == null || bands.length < 5) return ''
+  const last = mean(bands),
+    text = gradeText(last)
+  if (Math.abs(last - grade) < 0.45) return ''
+  // 까닭은 한 번만 풀어 적는다.
+  if ((s.log || []).some((r) => /수행평가를 합치니/.test(r.body))) return last > grade ? ` 기말(${text})보다는 잘 나왔다.` : ` 기말(${text})만큼은 안 나왔다.`
+  return last > grade ? ` 기말만 보면 ${text}이었는데 중간고사랑 수행평가를 합치니 올라갔다.` : ` 기말은 ${text}이었는데 수행평가를 합치니 내려갔다.`
+}
 // ── 저절로 지나가는 화면 ──
 // 이야기가 아닌 일 가운데 ‘확인’만 누르게 되는 것들. 처음 한 번과 큰 날에는 화면을 열고, 나머지는 한 장면으로 지나간다.
 // 무슨 일인지(what), 누르면 어떻게 되는지(take), 직접 보거나 고르러 가는 단추의 이름(open)을 돌려준다. 묻기만 해서는 집이 바뀌지 않는다.
@@ -1060,18 +1072,19 @@ const passScreens = (() => {
         },
         here = mean(s.academic.at(-1).turn, s.turn),
         past = mean(s.academic.at(-2)?.turn ?? -99, s.academic.at(-1).turn),
-        hard = way === 'up' && here && past && here.my < past.my && here.all < past.all ? ' 시험 점수는 조금 내려갔지만 다들 어려워한 시험이라 등수가 올랐다.' : ''
+        hard = way === 'up' && here && past && here.my < past.my && here.all < past.all ? ' 시험 점수는 조금 내려갔지만 다들 어려워한 시험이라 등수가 올랐다.' : '',
+        test = termFinal(s, grade)
       return {
         who: 'child',
         open: '자세히 보기',
-        what: tell(s, `{아이}이/가 ${name}를 가져왔다. ${grade == null ? '다섯 과목 평균이' : '평균'} ${text}으로 ${moved}. ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했고 ${core.at(-1).name}${particle(core.at(-1).name, '이/가')} 제일 아쉽다.${hard}`),
+        what: tell(s, `{아이}이/가 ${name}를 가져왔다. ${grade == null ? '다섯 과목 평균이' : '평균'} ${text}으로 ${moved}. ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했고 ${core.at(-1).name}${particle(core.at(-1).name, '이/가')} 제일 아쉽다.${test || hard}`),
         scene: { place: 'kitchenNight', who: 'child', face: { up: 'cheer', down: 'quiet', same: 'home' }[way], light: 'night' },
         take() {
           recordTerm(s)
           const short = s.academic.at(-1).support,
             was = s.피로
           extraClass(s)
-          note(s, name, tell(s, `평균 ${text}. ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했다.`), 'dinner')
+          note(s, name, tell(s, `평균 ${text}.${test} ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했다.`), 'dinner')
           return short
             ? { then: tell(s, '점수나 출석이 모자란 수업이 있어서 방학 첫 주에 학교에 나가 보충 수업을 들었다. 졸업에는 문제가 없다고 한다.'), moved: [['피로', round(s.피로 - was)]], scene: { place: 'school', who: 'child', face: 'sleepy' } }
             : {}

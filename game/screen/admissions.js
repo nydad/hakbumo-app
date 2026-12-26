@@ -1891,7 +1891,7 @@ function termView(item = s.queue[0]) {
               note(
                 s,
                 '고' + (year(s) - 6) + ' ' + (month(s) === 7 ? 1 : 2) + '학기 성적표',
-                T('평균 {평균}. {과목}을/를 제일 잘했다.', { 평균: gifted ? r.score + '점' : gradeText(grade), 과목: best.name }),
+                T('평균 {평균}.' + termFinal(s, grade) + ' {과목}을/를 제일 잘했다.', { 평균: gifted ? r.score + '점' : gradeText(grade), 과목: best.name }),
                 'dinner',
               )
               done()

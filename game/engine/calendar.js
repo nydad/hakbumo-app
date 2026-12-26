@@ -1744,7 +1744,7 @@ function tickRules(s) {
     const row = ruleRow(r.id, r.pick)
     if (!row || atCamp(s)) continue
     applyEffects(s, row.keep)
-    if (r.until <= s.turn) s.ruleEnd = { id: r.id, pick: r.pick }
+    if (r.until <= s.turn) s.ruleEnd = { id: r.id, pick: r.pick, at: s.turn }
   }
   s.rules = (s.rules || []).filter((r) => r.until > s.turn)
 }
@@ -1771,6 +1771,8 @@ function ruleLine(s) {
   // 같은 약속을 두 번 붙이는 집도 있다. 한 번 한 말은 다시 하지 않는다.
   const said = (s.ruleSaid ||= []),
     once = (key) => !said.includes(key) && !!said.push(key)
+  // 끝난 지 두 달이 넘었거나 언제 끝났는지 모르는 약속은 이제 와서 말하지 않는다.
+  if (s.ruleEnd && s.turn - (s.ruleEnd.at ?? -99) > 2) s.ruleEnd = null
   if (s.ruleEnd) {
     const { id, pick } = s.ruleEnd,
       row = ruleRow(id, pick)

@@ -4069,7 +4069,7 @@ test('박자: 가라앉았던 새벽 폰이 다시 온 주에는 신난 이야�
   assert.equal(s.affair?.id, 'night')
   assert(!s.queue.some((q) => q.id === 'c-jacket'), '큰일이 한창인데 끼어들었다')
 })
-test('박자: 멈추지 않는 시험도 점수가 흐르는 줄로 나오고, 배치표 자리가 바뀌면 까닭이 나온다', () => {
+test('박자: 멈추지 않는 시험도 점수가 흐르는 줄로 나오고, 배치표 자리가 바뀌면 한 줄로 알린다', () => {
   let sat = 0,
     told = 0,
     moved = 0
@@ -4093,7 +4093,7 @@ test('박자: 멈추지 않는 시험도 점수가 흐르는 줄로 나오고, �
         }
         if (l.rung != null) {
           moved++
-          assert(/서 /.test(l.text) && !flaws(l.text).length && !/까닭|undefined/.test(l.text), l.text)
+          assert(/이름표/.test(l.text) && !flaws(l.text).length && !/까닭|undefined/.test(l.text), l.text)
           assert.equal(e.ladder(s).now, l.rung, '말한 자리와 배치표가 다르다')
         }
       }
@@ -6348,5 +6348,60 @@ test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 �
 test('이어짐: 휴대폰이 없는 아이가 제 휴대폰으로 문자를 보냈다고 하지 않는다', () => {
   for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/폰(이|도) 없/.test(r.t), r.t)
   for (const st of [0, 1]) assert(e.buzzWords.lines.some((r) => r.none && r.st.includes(st)), '폰 없는 집에도 할 말이 있다')
+})
+test('되풀이: 배치표 자리는 고등학교 전에는 한 해에 한 번, 고등학교에서는 여섯 달에 한 번까지만 말하고, 부탁과 배치표 줄은 같은 말을 다시 하지 않는다', () => {
+  for (const i of [1, 4, 9]) {
+    const { options, seed } = familyOf(i),
+      s = e.startFamily(options, seed),
+      policy = e.autoPolicy('balance', { lent: null, pass: true }),
+      said = new Set()
+    let last = -99,
+      lamp = -99
+    while (s.turn < 116) {
+      const item = e.current(s)
+      if (item) {
+        e.autoItem(s, item, policy)
+        continue
+      }
+      const turn = s.turn
+      for (const l of e.weekTick(s).lines) {
+        if (l.act !== 'lamp' && l.act !== 'ask') continue
+        assert(!said.has(l.text) && !/고3 때|모자라|의욕 높은|적자 없는/.test(l.text), l.text)
+        said.add(l.text)
+        if (l.act !== 'lamp') continue
+        assert.notEqual(lamp, turn, '한 달에 배치표 얘기가 둘이다')
+        lamp = turn
+        if (l.rung == null) continue
+        assert(turn - last >= (turn < 84 ? 12 : 6), `${last} ${turn}`)
+        last = turn
+      }
+    }
+    assert(last > 0, '배치표 줄이 한 번도 안 나온다')
+  }
+})
+test('되풀이: 고1 여름부터 시험 하나에 남는 기록은 둘까지다. 끝난 지 오래된 약속은 이제 와서 말하지 않는다', () => {
+  const s = e.startFamily({}, 37)
+  let count = {}
+  const kept = new Set()
+  while (s.turn < 113) {
+    const item = e.current(s)
+    if (item) e.autoItem(s, item, e.plainPolicy)
+    else e.weekTick(s)
+    for (const r of s.log) {
+      if (kept.has(r)) continue
+      kept.add(r)
+      if (s.turn < 88) continue
+      if (/^(시험 전날 밤|점수 나온 날|목표를 넘은 날|아깝게 놓친 날)$/.test(r.title)) count[s.examNotes.turn] = (count[s.examNotes.turn] || 0) + 1
+    }
+  }
+  assert(Object.keys(count).length > 3 && Object.values(count).every((n) => n <= 2), JSON.stringify(count))
+  const [first] = e.homeRules
+  s.hush = 0
+  for (const [at, told] of [[s.turn - 1, true], [s.turn - 32, false], [undefined, false]]) {
+    s.ruleSaid = []
+    s.rules = []
+    s.ruleEnd = { id: first.id, pick: first.pick, at }
+    assert.equal(!!e.ruleLine(s), told, String(at))
+  }
 })
 finish()

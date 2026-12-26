@@ -68,7 +68,7 @@ function outlook(s, pace = s.pace ?? 1.5) {
   return { mid, high: mid + 1.5 + left * 0.25, low: mid - 1.5 - left * 0.17, left }
 }
 // 배치표의 ‘이대로면 여기’ 칸. 두 칸의 경계에서 다달이 왔다 갔다 하면 까닭 없는 말이 되니, 선을 0.6점은 넘어야 옮긴다.
-// 지금 자리(pace 를 안 준 때)는 달이 바뀔 때만 옮기고, 그때 왜 옮겼는지를 한 줄로 알린다(checkRung). 카드를 견줄 때(pace)는 그 카드대로 간 자리다.
+// 지금 자리(pace 를 안 준 때)는 달이 바뀔 때만 옮기고, 옮긴 자리는 rungLine 이 한 줄로 알린다(checkRung). 카드를 견줄 때(pace)는 그 카드대로 간 자리다.
 const rungEdge = 0.6
 function rungAhead(s, mid, pace) {
   const live = rungOf(mid),
@@ -154,49 +154,49 @@ const rungParts = (s) => ({
   grade: s.marks.length ? round(gradeNow(s)) : null,
   pct: s.mock.length ? Math.round(pctNow(s.mock.at(-1))) : null,
 })
+// 글에 적을 만한 까닭. 등급과 백분위처럼 눈에 보이는 것과 많이 달라진 한 과목만 말한다. 없으면 빈 글이다.
 function rungWhy(s, was, up) {
   const now = rungParts(s),
     side = up ? 1 : -1,
-    high = now.grade != null,
-    diffs = now.gaps.map((n, k) => n - was.gaps[k]),
-    k = diffs.indexOf(up ? Math.max(...diffs) : Math.min(...diffs)),
-    // 반대로 움직인 과목이 있으면 그것부터 말한다. 수학이 올랐는데 왜 내려갔냐고 묻게 된다.
-    other = diffs.indexOf(up ? Math.min(...diffs) : Math.max(...diffs)),
-    but = diffs[other] * side < -1 ? `${skills[other]}${particle(skills[other], '은/는')} ${up ? '또래보다 처졌지만' : '또래보다 많이 늘었는데'} ` : ''
-  // 원서까지 몇 해가 남은 집에 원서 쓸 날이 가까워진다고 하지 않는다.
-  const late = year(s) > 7
-    ? '원서 쓸 날은 가까워지는데 점수가 그만큼은 안 올라서'
-    : ['남들도 그사이에 공부를 했는데 {아이} 실력은 그만큼 안 늘어서', '배우는 건 점점 어려워지는데 {아이} 실력은 그만큼 안 늘어서'][(s.count.rungDown || 0) % 2]
+    high = now.grade != null
   // 고등학교 첫 성적표를 받으면 셈하는 바탕이 바뀐다.
-  if (high && was.grade == null) return `고등학교 내신이 처음으로 ${gradeText(now.grade)}이 나와서`
+  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 내신이 처음으로 ${gradeText(now.grade)}이 나와서`
+  const diffs = now.gaps.map((n, k) => n - was.gaps[k]),
+    k = diffs.indexOf(up ? Math.max(...diffs) : Math.min(...diffs)),
+    sub = skills[k] + particle(skills[k], '이/가'),
+    // 화면에 적히는 등급이 그대로면 올랐다고도 떨어졌다고도 하지 않는다.
+    moved = high && gradeText(was.grade) !== gradeText(now.grade) && !csatOnly(s)
   const rows = [
-    [(high ? weigh.ahead : 1.1) * mean(diffs), `${but}${skills[k]} 실력이 또래보다 ${up ? '빨리' : '느리게'} 늘어서`],
-    [high ? 0 : (1.6 * (now.steady - was.steady)) / 10, `{아이}이/가 요즘 ${up ? '날마다 책상에 앉아서' : '공부를 하다 말다 해서'}`],
-    [(high ? weigh.pace : 1.7) * (now.pace - was.pace), up ? '요즘 시간표로는 실력이 전보다 빨리 늘어서' : '요즘 시간표로는 실력이 전만큼 안 늘어서'],
-    [high && was.grade ? weigh.grade * (levelOfGrade(now.grade) - levelOfGrade(was.grade)) : 0, `내신이 ${gradeText(was.grade || 5)}에서 ${gradeText(now.grade || 5)}으로 ${up ? '올라서' : '떨어져서'}`],
+    [!high && diffs[k] * side > 2 ? 1.1 * mean(diffs) : 0, `요즘 ${sub} ${up ? '많이 늘어서' : '또래보다 느리게 늘어서'}`],
+    [moved ? weigh.grade * (levelOfGrade(now.grade) - levelOfGrade(was.grade)) : 0, `내신이 ${gradeText(was.grade || 5)}에서 ${gradeText(now.grade || 5)}으로 ${up ? '올라서' : '떨어져서'}`],
     [high && was.pct != null && now.pct != null ? weigh.pct * (levelOfPct(now.pct) - levelOfPct(was.pct)) : 0, `모의고사 백분위가 ${was.pct}에서 ${now.pct}${particle(String(now.pct), '으로/로')} ${up ? '올라서' : '떨어져서'}`],
-    [high ? -0.207 * (now.turn - was.turn) : -0.136 * (now.turn - was.turn), late],
   ].filter(([n]) => n * side > 0.15)
-  return rows.length ? rows.reduce((a, b) => (b[0] * side > a[0] * side ? b : a))[1] : up ? '다섯 과목이 골고루 조금씩 늘어서' : '또래들이 {아이}보다 조금씩 더 늘어서'
+  return rows.length ? rows.reduce((a, b) => (b[0] * side > a[0] * side ? b : a))[1] : ''
 }
+// 자리를 옮겨 붙이는 것은 사람이다. [글, 이 집에 맞을 때만(s)]. {까닭}이 든 줄은 적을 만한 까닭이 있을 때만 나온다.
+const beforeForms = (s) => year(s) === 9 && s.turn <= 114 && !s.picks?.length
 const rungSays = {
   up: [
-    '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라갔다. {까닭} 그렇다.',
-    '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라가 있다. {까닭} 그렇다. 이대로 가면 고3 때 그쯤에 원서를 쓴다.',
-    '{짝}이/가 냉장고 앞에서 나를 불렀다. 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 올라가 있었다. {까닭} 그렇다.',
-    '저녁을 차리다가 배치표를 봤다. {아이} 자리가 ‘{전}’에서 {칸으로} 올라가 있었다. {까닭} 그렇다. 좋아서 국이 넘치는 줄도 몰랐다.',
-    '{아이}이/가 배치표에서 제 자리를 손가락으로 짚었다. ‘{전}’에서 {칸으로} 올라갔다. {까닭} 그렇다. “이거 도로 내려갈 수도 있어?” 그럴 수도 있다고 했다.',
+    ['{짝}이/가 냉장고 배치표에서 {아이} 이름표를 ‘{전}’에서 {칸으로} 올려 붙였다. 붙여 놓고도 한참을 그 앞에 서 있다.'],
+    ['{아이}이/가 배치표 앞에 서서 제 이름표를 {칸으로} 올렸다. “나 이제 여기 맞지?” 그동안은 ‘{전}’에 붙어 있었다.'],
+    ['{까닭} 배치표의 {아이} 이름표를 ‘{전}’에서 {칸으로} 올려 붙였다. 좋아서 국이 넘치는 줄도 몰랐다.'],
+    ['{아이}이/가 배치표에서 제 이름표를 {칸으로} 올리다 말고 물었다. “이거 도로 내려갈 수도 있어?” 그럴 수도 있다고 했다.'],
+    ['저녁을 차리다가 보니 배치표의 {아이} 이름표가 ‘{전}’에서 {칸으로} 올라가 있다. {아이}한테 네가 옮겼냐고 물으니 웃기만 한다.'],
+    ['{까닭} 배치표에서 {아이} 이름표를 {칸으로} 올려 붙였다. {짝}이/가 너무 이른 거 아니냐고 하면서도 도로 내리지는 않는다.'],
+    ['배치표에서 {아이} 이름표를 {칸으로} 올려 붙였다. 9월에 원서를 쓸 때까지 여기 있었으면 좋겠다.', beforeForms],
   ],
   down: [
-    '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 내려갔다. {까닭} 그렇다.',
-    '냉장고 배치표에서 {아이} 자리가 ‘{전}’에서 {칸으로} 내려가 있다. {까닭} 그렇다. 이대로 가면 고3 때 그쯤에 원서를 쓴다.',
-    '{아이}이/가 배치표에서 자기 자리가 왜 ‘{전}’에서 {칸으로} 내려갔냐고 물었다. {까닭} 그렇다고 말해 줬다.',
-    '{짝}이/가 배치표를 한참 보다가 냉장고 문을 살살 닫았다. {아이} 자리가 ‘{전}’에서 {칸으로} 내려가 있었다. {까닭} 그렇다.',
-    '저녁을 차리다가 배치표를 봤다. {아이} 자리가 ‘{전}’에서 {칸으로} 내려가 있었다. {까닭} 그렇다. {아이}이/가 물을 마시러 왔길래 얼른 앞을 가렸다.',
+    ['{짝}이/가 냉장고 배치표에서 {아이} 이름표를 ‘{전}’에서 {칸으로} 내려 붙였다. {아이}이/가 보기 전에 도로 올릴까 하다가 그냥 뒀다.'],
+    ['배치표에 붙은 {아이} 이름표가 ‘{전}’에서 {칸으로} 내려가 있다. 내가 옮긴 게 아니다. {아이}한테 물었더니 “맞잖아” 한다.'],
+    ['{까닭} 배치표의 {아이} 이름표를 ‘{전}’에서 {칸으로} 내려 붙였다. {아이}이/가 물을 마시러 왔길래 얼른 앞을 가렸다.'],
+    ['{아이}이/가 배치표를 보다가 제 이름표가 왜 {칸으로} 내려왔냐고 물었다. 다른 애들도 다 같이 공부하는 중이라 그렇다고 말해 줬다.'],
+    ['{짝}이/가 배치표를 한참 보다가 냉장고 문을 살살 닫았다. {아이} 이름표가 ‘{전}’에서 {칸으로} 내려가 있었다.'],
+    ['{까닭} 배치표에서 {아이} 이름표를 {칸으로} 내려야 했다. 떼었다 붙였다 하는데 {아이}이/가 뒤에서 “그냥 내려” 했다.'],
+    ['배치표의 {아이} 이름표를 {칸으로} 내려 붙였다. 9월에 원서를 써야 하는데 {짝}도 나도 그 앞에서 말이 없다.', beforeForms],
   ],
 }
 function checkRung(s) {
-  if (finished(s) || year(s) >= 10 || !pinned(s) || on(s, 'hired') || s.registered != null) return void (s.rungNews = null)
+  if (finished(s) || year(s) >= 10 || !pinned(s) || on(s, 'hired') || s.registered != null) return
   const live = rungOf(outlook(s).mid),
     was = s.rung,
     old = s.rungAt
@@ -213,25 +213,39 @@ function checkRung(s) {
   }
   s.rung = live
   s.rungAt = { ...rungParts(s), from: was }
-  // 처음 자리가 정해진 달과, 정보가 모자라 자리가 안 보이는 집에는 말하지 않는다.
-  if (was != null && old && (s.정보 >= 20 || year(s) >= 9)) s.rungNews = { from: was, to: live, turn: s.turn, why: rungWhy(s, old, live > was) }
 }
-// 한 줄. 급한 줄에 밀리면 그달 안에 다시 나온다.
+// 한 줄. 자리가 바뀔 때마다 적으면 점수판처럼 읽힌다. 고등학교 전에는 한 해에 한 번, 고등학교에서는 여섯 달에 한 번까지만 말하고 나머지는 배치표만 바뀐다.
+// 그래서 어디에서 옮겼는지는 지난번에 말한 자리(s.rungTold)와 견준다.
+const rungRest = (s) => (year(s) < 7 ? 12 : 6)
 function rungLine(s) {
-  const news = s.rungNews
-  if (!news) return null
-  if (s.turn - news.turn > 1) return void (s.rungNews = null)
-  const up = news.to > news.from,
-    key = up ? 'rungUp' : 'rungDown',
-    list = rungSays[up ? 'up' : 'down'].filter((t) => !(on(s, 'separate') && t.includes('{짝}')) && !(dormTerm(s) && /내려갔냐고|손가락으로|물을 마시러/.test(t))),
-    n = (s.count[key] = (s.count[key] || 0) + 1)
-  s.rungNews = null
-  // 배치표가 두 가지로 바뀐 달에 같은 말을 두 번 하지 않는다.
+  // 원서를 내고 수능까지 본 뒤에는 시험 결과가 따로 나온다.
+  if (s.rung == null || finished(s) || year(s) >= 10 || s.sat || on(s, 'hired') || s.registered != null) return null
+  // 처음 자리가 정해진 달과 이 표시가 없던 저장에서는 지금 자리를 적어만 둔다.
+  const told = (s.rungTold ||= { ...rungParts(s), at: s.rung, said: null })
+  // 바로 앞 칸으로 되돌아온 것은 두 배를 기다린다. 두 칸을 오갈 때마다 말하면 같은 얘기로 들린다.
+  if (told.at === s.rung || s.turn - (told.said ?? -99) < rungRest(s) * (told.from === s.rung ? 2 : 1)) return null
+  // 정보가 모자라 자리가 안 보이는 집에는 말하지 않는다. 불 얘기를 한 달에도 쉰다.
+  if ((s.정보 < 20 && year(s) < 9) || s.lampSaid === s.turn) return null
+  const up = s.rung > told.at,
+    test = s.marksLog?.at(-1)
+  // 시험이 있는 달에는 점수가 먼저다. 방금 떨어진 시험 뒤에 자리가 올라갔다고 하면 앞뒤가 안 맞게 들린다. 오른 시험도 마찬가지다.
+  if (examName(s) || (test?.diff && s.turn - test.turn < 2 && (up ? test.diff < -2 : test.diff > 2))) return null
+  const why = rungWhy(s, told, up),
+    key = up ? 'up' : 'down',
+    used = ((s.rungUsed ||= {})[key] ||= []),
+    open = rungSays[key].map(([t, ok], i) => [t, i, ok]).filter(([t, i, ok]) => !used.includes(i) && (!ok || ok(s)) && (why || !t.includes('{까닭}')) && !(on(s, 'separate') && t.includes('{짝}'))),
+    // 그때에만 맞는 줄이 먼저고, 성적표나 모의고사가 까닭이면 그것을 적는다. 한 판에 같은 말은 한 번만 한다.
+    row = open.find(([, , ok]) => ok) || (/등급|백분위/.test(why) && open.find(([t]) => t.includes('{까닭}'))) || pickOne(s, 'rung/' + key, open)
+  if (!row) return null
+  const [from, to] = [rungs[told.at][0], rungs[s.rung][0]]
+  used.push(row[1])
+  s.rungTold = { ...rungParts(s), at: s.rung, from: told.at, said: s.turn }
+  // 배치표 얘기는 한 달에 하나만 한다.
   s.lampNews = null
   return {
     act: 'lamp',
-    rung: news.to,
-    text: tell(s, list[(n - 1) % list.length].replace('{까닭}', news.why), { 전: rungs[news.from][0], 칸: rungs[news.to][0], 칸으로: `‘${rungs[news.to][0]}’${particle(rungs[news.to][0], '으로/로')}` }),
+    rung: s.rung,
+    text: tell(s, row[0].replace('{까닭}', why), { 전: from, 칸: to, 칸으로: `‘${to}’${particle(to, '으로/로')}` }),
     out: null,
     day: null,
     key: '',
@@ -264,8 +278,8 @@ function checkLamps(s) {
 const lampOnce = (s, way) => (s.count['lamp/' + way] || 0) > 0
 // 시험을 한 번이라도 본 집. 초등학교와 중1 1학기에는 점수가 나오는 시험이 없어서 ‘성적’이라는 말이 안 맞는다.
 const lampGraded = (s) => (s.marksLog || []).length > 0
-// 일반고 성적표에 찍힌 등급이 그 칸의 작년 합격선보다 얼마나 모자라나. 견줄 등급이 없으면 null 이다.
-const lampShort = (s, k) => (s.academic.length && ['local', 'work'].includes(highKind(s)) && rungs[k][2] ? gradeNow(s) - rungs[k][2] : null)
+// 일반고 성적표에 찍힌 등급이 그 칸의 작년 합격선보다 얼마나 모자라나. 견줄 등급이 없거나 수능만 보기로 한 집이면 null 이다.
+const lampShort = (s, k) => (s.academic.length && !csatOnly(s) && ['local', 'work'].includes(highKind(s)) && rungs[k][2] ? gradeNow(s) - rungs[k][2] : null)
 const lampLines = {
   off: [
     ['내 자석을 붙여 둔 배치표 ‘{칸}’ 칸의 불이 꺼졌다. 지금대로면 거기는 못 간다는 뜻이다. 자석을 한 칸 내렸다가 도로 올려놨다.', 'worry', 'me', (s, k) => wishRung(s) === k],
@@ -273,12 +287,12 @@ const lampLines = {
     ['배치표 ‘{칸}’ 칸의 불이 꺼졌다. 작년에 거기는 내신 {선}까지 붙었다는데 {아이}은/는 지금 {우리}이다. 성적표를 몇 번이나 다시 꺼내 봤다.', 'worry', 'me', (s, k) => lampShort(s, k) >= 0.1],
     ['{짝}이/가 저녁 내내 학원비를 알아본다. 배치표에서 ‘{칸}’ 불이 꺼져서, 이대로면 거기가 어렵다는 걸 {짝}도 봤기 때문이다.', 'tired', 'partner'],
     ['배치표 ‘{칸}’ 칸이 어두워졌다. 이대로면 거기는 어렵다는 뜻이다. {아이}한테 어렵게 말을 꺼냈더니 자기는 그저께 벌써 봤다고 한다.', 'worry', 'me'],
-    ['배치표에서 ‘{칸}’ 불이 꺼졌다. 이대로면 거기는 어렵다는 뜻이다. {아이}이/가 그걸 보더니 휴대폰을 식탁에 두고 공부하러 들어갔다.', 'calm', 'child', (s) => year(s) > 3],
+    ['배치표에서 ‘{칸}’ 불이 꺼졌다. 이대로면 거기는 어렵다는 뜻이다. {아이}이/가 그걸 보더니 휴대폰을 식탁에 두고 공부하러 들어갔다.', 'calm', 'child', (s) => year(s) > 3 && on(s, 'phone')],
     ['지금대로면 어렵다고 배치표 ‘{칸}’ 불이 꺼진 날, {짝}이/가 밥을 먹다가 “아직 시간 있잖아.” 했다. 나 들으라고 한 말이다.', 'calm', 'partner'],
     ['배치표 ‘{칸}’ 불이 또 꺼졌다. 켜졌다 꺼졌다 하는 걸 보면 될 듯 말 듯한 데인가 보다. 다음 성적표가 나올 때까지 기다려 보기로 했다.', 'worry', 'me', (s) => lampOnce(s, 'on') && lampGraded(s)],
     ['냉장고 배치표 ‘{칸}’ 칸의 불이 꺼졌다. 이대로면 어렵다는 뜻이다. 보기 싫어서 달력으로 가려 놨더니 이튿날 {아이}이/가 치워 놨다.', 'tired', 'me'],
     ['학원비를 낸 날 저녁에 배치표 ‘{칸}’ 불이 꺼졌다. 성적이 제자리라 이대로면 거기는 못 간다. 다음 주로 학원 상담을 잡았다.', 'worry', 'me', (s) => has(s, 'academy') && lampGraded(s)],
-    ['원서 쓸 날이 얼마 안 남았는데 지금 성적으로는 어렵다고 배치표에서 ‘{칸}’ 불이 꺼졌다. 다른 학교도 알아보느라 밤늦게까지 못 잤다.', 'worry', 'me', (s) => year(s) === 9],
+    ['원서 쓸 날이 얼마 안 남았는데 지금 성적으로는 어렵다고 배치표에서 ‘{칸}’ 불이 꺼졌다. 다른 학교도 알아보느라 밤늦게까지 못 잤다.', 'worry', 'me', beforeForms],
     ['아직 초등학생인데 배치표 ‘{칸}’ 불이 꺼졌다. 이대로면 거기는 어렵다는 뜻이다. {아이}은/는 그 옆에 공룡 자석을 붙이면서 논다.', 'worry', 'me', (s) => year(s) < 4],
     ['배치표 ‘{칸}’ 불이 꺼졌다. {짝}은/는 아직 초등학생인데 벌써 이걸 보고 있어야 하냐고 한다. 나도 그 말이 맞는 것 같아서 그날은 냉장고를 등지고 앉았다.', 'calm', 'partner', (s) => year(s) < 4],
     ['{아이}이/가 배치표에서 ‘{칸}’ 불은 왜 꺼졌냐고 물었다. 또래들이 더 빨리 늘어서 이대로면 거기는 어렵다고 말해 주기가 참 힘들었다.', 'calm', 'child'],
@@ -300,6 +314,8 @@ function lampLine(s) {
   const news = s.lampNews
   if (!news || s.turn !== news.turn) return null
   s.lampNews = null
+  // 이름표를 옮겨 붙인 달에는 불 얘기를 쉰다.
+  if (s.rungTold?.said === s.turn) return null
   const up = news.to > news.from,
     // 불은 한 해에도 몇 번씩 바뀐다. 그때마다 말하면 같은 줄로 들리니 한 해 반에 한 번쯤만 말하고 나머지는 말없이 바뀐다.
     // 원서를 쓰는 해에는 어디가 되고 안 되는지가 급하니 여섯 달이면 다시 말한다.
