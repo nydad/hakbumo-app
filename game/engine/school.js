@@ -1654,7 +1654,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
     {
       first: true,
       if: (x, s) => steadyDay(x) && taught(s) >= 4,
-      t: '일주일에 {학원수} 번을 돈 내고 배우는데 점수는 그대로다. 학원을 바꿔야 할지, 좀 더 기다려야 할지 고민이다.',
+      t: '일주일에 {학원수} 번을 돈 내고 배우는데 점수는 지난번이랑 비슷하다. 학원을 바꿔야 할지, 좀 더 기다려야 할지 고민이다.',
     },
     {
       first: true,
@@ -2046,7 +2046,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
     },
     {
       if: (x) => x.count > 0 && x.count < 5,
-      t: 'A가 {수}개다. {짝}은/는 A부터 세는데 나는 자꾸 제일 낮은 점수부터 보게 된다. 잘했다는 말을 먼저 할 걸 그랬다.',
+      t: 'A가 {수} 개다. {짝}은/는 A부터 세는데 나는 자꾸 제일 낮은 점수부터 보게 된다. 잘했다는 말을 먼저 할 걸 그랬다.',
     },
     {
       if: (x) => x.lift && x.lift.score - x.lift.paper >= 8,
@@ -2237,7 +2237,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
       count: rows.filter((r) => r.grade === 'A').length,
     }
     const line = tell(s, sayOnce(s, 'reportSaid', name, reportLines, x).t, {
-      수: x.count,
+      수: countSaid(x.count),
       올린: lift.sub,
       깎인: sink.sub,
       깎인차: sink.paper - sink.score,

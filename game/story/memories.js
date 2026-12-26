@@ -342,7 +342,7 @@ const {
     if (!z?.family || r.place == null || !spoken.test(title.trim()) || typeof placeName !== 'function') return title
     const at = (spots[r.place] || placeName(r.place, z)).replace(/^우리 집 /, ''),
       who = r.who || z.album?.find((v) => v.turn === r.turn && v.title === r.title)?.who
-    return tell(z, `${at}${at.endsWith('길') ? '에' : '에서'} ${pairs[who] || (who ? (looks[r.face] || '') + '{아이}' : '찍은 사진')}`)
+    return tell(z, `${at}${at.endsWith('길') ? '에' : at.endsWith('날') ? '' : '에서'} ${pairs[who] || (who ? (looks[r.face] || '') + '{아이}' : '찍은 사진')}`)
   }
   const oldLine = (r) =>
     r.resolved === 'kept'

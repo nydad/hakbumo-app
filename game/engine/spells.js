@@ -6,7 +6,7 @@
 //   open/open2: 시작할 때(3월, 그 밖) · now: 요즘 하는 말 · aid: 무엇을 하면 빨리 지나가나 · tip: 냉장고 쪽지에 적는 짧은 말 · over: 챙겨서 지나갔을 때 · alone: 모르는 사이에 지나갔을 때
 //   if: 이런 집에만 온다. 글은 문장이거나, 집을 보고 문장을 고르는 함수다. aid 는 계절 화면 카드에 적힌 말과 같은 말로 쓴다.
 // 기숙 학원에 들어간 해에는 전화로만 안다.
-const boarded = (s) => year(s) === 10 && s.repeatMode === 3
+const boarded = (s) => year(s) === 10 && s.repeatMode === 3 && !s.sat
 const spells = {
   friend: {
     turns: [36, 39, 42],
@@ -129,7 +129,10 @@ const spells = {
     aid: '아이 옆에 있어 주거나, 쉬엄쉬엄 또는 골고루 하게 하면 한 계절 만에 끝나요.',
     tip: '옆에 있어 주거나 쉬엄쉬엄 가게 하면 빨리 끝나요',
     over: '{아이}이/가 아침밥을 한 그릇 더 달라고 했다. 배가 아프다는 말이 없어진 지 일주일이다. 약은 가방에서 꺼내 서랍에 넣었다.',
-    alone: '배가 아프다는 말은 없어졌다. 그래도 약은 계속 가방에 넣고 다닌다. 시험 날 아플까 봐 불안한 모양이다.',
+    alone: (s) =>
+      s.sat
+        ? '수능이 끝나니 {아이}이/가 배 아프다는 말을 안 한다. 가방에 넣고 다니던 약은 반도 넘게 남았다.'
+        : '배가 아프다는 말은 없어졌다. 그래도 약은 계속 가방에 넣고 다닌다. 시험 날 아플까 봐 불안한 모양이다.',
   },
   left: {
     turns: [123, 126],
@@ -159,7 +162,9 @@ const spells = {
 }
 // 그 집에 언제 오는지는 태어날 때 정해진다. 앞의 철과 겹치면 한 계절 뒤로 밀린다.
 const spellTurn = (s, id) => spells[id].turns[Math.floor(randomAt(s.seed, 'spell/' + id) * spells[id].turns.length)]
-const spellOf = (s) => (s.spell ? spells[s.spell.id] : null)
+// 시험 때문에 아프던 배는 수능을 보고 나면 낫는다. 접는 말은 다음 계절을 열 때 한다.
+const spellHealed = (s) => s.spell?.id === 'body' && !!s.sat
+const spellOf = (s) => (s.spell && !spellHealed(s) ? spells[s.spell.id] : null)
 const spellLine = (s, x) => (typeof x === 'function' ? x(s) : x)
 // 지금 고른 방향과 내 일 가운데 몇 가지가 이 철에 힘이 되나
 const soothing = (s) => {
@@ -177,7 +182,7 @@ const spellPhase = (s) => {
 function turnSpell(s) {
   s.spellOver = null
   const now = s.spell
-  if (now && ((now.care || 0) > 1 || s.turn - now.from >= 6)) {
+  if (now && ((now.care || 0) > 1 || s.turn - now.from >= 6 || spellHealed(s))) {
     const eased = (now.care || 0) > 1
     ;(s.spells ||= {})[now.id] = eased ? 1 : -1
     s.spellOver = { id: now.id, eased, turn: s.turn }

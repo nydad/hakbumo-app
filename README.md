@@ -113,6 +113,7 @@ npm run test:safe        # 저장 꺼내기와 넣기
 npm run test:screens     # 화면이 넘치거나 겹치는 곳 찾기
 npm run test:webkit      # 사파리와 같은 엔진으로 열어 보기
 node tests/dialog.mjs    # 새 브라우저와 구형 브라우저에서 수첩 사진과 닫기 단추의 위치 확인
+node tests/notebook.mjs  # 네 집을 초5부터 재수까지 키우며 수첩의 모든 갈피와 메뉴 창을 펴서 글이 그때와 맞는지, 숫자끼리 맞는지 확인
 node tests/ownership.mjs # 자동 플레이 중 직접 정한 계절과 대답, 다시 맡긴 일 구별
 npm run test:balance     # 방식별 성적, 사이, 통장 표
 node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종

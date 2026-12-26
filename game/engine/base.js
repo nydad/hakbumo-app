@@ -186,6 +186,8 @@ const hobbies = [
 ]
 const seasons = ['봄', '여름', '가을', '겨울']
 const monthsSaid = (n) => (n > 12 ? n + '개월' : ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'][n] + ' 달')
+// ‘세 번’, ‘열세 번’처럼 단위 앞에 쓰는 말
+const countSaid = (n) => (n > 0 && n < 40 ? (n === 20 ? '스무' : ['', '열', '스물', '서른'][Math.floor(n / 10)] + ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][n % 10]) : String(n))
 const limit = (x, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, x))
 const round = (v) => Math.round(10 * v) / 10,
   sum = (arr) => arr.reduce((a, b) => a + b, 0),

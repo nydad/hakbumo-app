@@ -400,7 +400,9 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
     if (mine) {
       const { grade, pct, name } = mine,
         test = pct == null ? '' : `${name}${particle(name, '은/는')} ${tight(pctText(pct))}${particle(pctText(pct), '이에요/예요')}.`
-      if (grade == null || year(s) >= 10) return ' ' + test
+      if (year(s) >= 10) return ' ' + test
+      // 내신이 아직 없는 고1 봄에는 모의고사가 가리키는 칸보다 위를 말할 때가 많다.
+      if (grade == null) return ' ' + test + (look.now > rungOf(levelOfPct(pct) + 0.01) ? ' 고3까지 지금처럼 배우면 어디쯤일지 셈한 거예요.' : '')
       // 두 성적이 닿는 칸보다 위를 가리키는 집에는 왜 그런지 말해 준다.
       const reach = Math.max(rungOf(levelOfGrade(grade) + 0.01), pct == null ? 0 : rungOf(levelOfPct(pct) + 0.01))
       return ` 지금 내신은 ${gradeText(grade)}이${test ? '고 ' + test : '에요.'}${look.now > reach ? ' 원서를 여러 장 쓰니까 조금 높은 데까지 봤어요.' : ''}`

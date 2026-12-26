@@ -1600,7 +1600,7 @@ function otherLines(s, nights, must) {
   if (young && lines.length) return lines
   // 힘든 철에는 열 주에 넷쯤 그 일이 보인다.
   if (
-    s.spell &&
+    spellOf(s) &&
     roll(s, 'spell/' + s.week) < 0.42 &&
     put(feedLine(s, 'spell', { spell: s.spell.id, phase: spellPhase(s) }))
   )

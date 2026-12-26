@@ -3596,3 +3596,21 @@ button.fp-next:hover:enabled {
 .fp-red li.on b {
   color: #a8321f;
 }
+/* 과목이 여섯인 중학교 성적표. 제일 좁은 휴대폰에서는 ‘예체능’과 ‘그대로’가 칸 밖으로 잘린다. */
+@media (max-width: 374px) {
+  .fp-marks {
+    gap: 3px;
+  }
+  .fp-marks li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 6px;
+  }
+  .fp-marks span {
+    margin: 0;
+    font-size: 11px;
+  }
+  .fp-marks i {
+    font-size: 11px;
+    letter-spacing: -0.5px;
+  }
+}

@@ -137,7 +137,7 @@ const artWord = (s) => ['그림', '음악', '운동'][artOf(s)]
 // 가까움. odds 는 0~1 이고 화면에는 word 만 적는다. rows 는 그 학교가 보는 것, lack 은 모자란 것 한 줄이다.
 function highNear(s, kind) {
   if (kind === 'local' || !highs[kind])
-    return { odds: 1, word: '추첨으로 정해져요', rows: [], lack: '성적은 안 봐요. 집에서 가까운 학교 가운데 추첨으로 정해져요' }
+    return { odds: 1, word: '추첨으로 정해져요', rows: [], lack: '성적은 안 보고, 집에서 가까운 학교 가운데 하나로 가요' }
   const odds = kind === 'sci' ? sciOdds(s) : highOdds(s, kind),
     word = highWords[highLevel(odds)]
   // 성적표가 나온 뒤에는 등급으로, 그전에는 또래와 견준 말로 적는다. need 는 그 학교가 바라는 등급이다.
@@ -335,7 +335,7 @@ function aimNote(s) {
           ? '올해 원서는 끝났어요'
           : left === 0
             ? '이번 달에 원서를 써요'
-            : '원서까지 ' + (left < 12 ? dueWords[left] + ' 달' : left % 12 ? Math.floor(left / 12) + '년 ' + (left % 12) + '달' : Math.floor(left / 12) + '년'),
+            : '원서까지 ' + (left < 12 ? dueWords[left] + ' 달' : left % 12 ? Math.floor(left / 12) + '년 ' + dueWords[left % 12] + ' 달' : Math.floor(left / 12) + '년'),
   }
 }
 // 추천 시간표 앞자리에 넣을 저녁. 나머지 자리는 planBoard 의 규칙 그대로 채운다.

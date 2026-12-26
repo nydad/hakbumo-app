@@ -2085,6 +2085,13 @@ const {
       [0, '쉬는 시간에 혼자일 때가 많은 것 같아요'],
     ],
   }
+  // 기숙사나 기숙 학원에 있는 동안에는 친구 얘기를 전화로만 듣는다.
+  const roommates = [
+    [75, '같은 방 친구 얘기를 자주 해요'],
+    [48, '밥을 같이 먹는 친구가 있대요'],
+    [32, '요즘은 친구 이야기가 드물어요'],
+    [0, '거기서 말할 친구가 없는 것 같아요'],
+  ]
   // 아직 모르는 칸에 적는 물음. 해 보면 답이 채워진다.
   const wonders = {
     함께: '내가 옆에 붙어 있으면?',
@@ -2181,7 +2188,7 @@ const {
     const { pledges, broken } = s
     return tell(
       s,
-      (pledges ? `{아이}이/가 하자는 대로 보낸 계절이 ${pledges > 9 ? pledges : ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉"][pledges]} 번이에요. ` : '') +
+      (pledges ? `{아이}이/가 하자는 대로 보낸 계절이 ${countSaid(pledges)} 번이에요. ` : '') +
         (broken ? `{아이}은/는 내가 안 지킨 약속 ${broken}개를 다 기억해요.` : ''),
     )
   }
@@ -2223,8 +2230,9 @@ const {
         `${now ? `<small>일주일에 ${now}</small>` : ''}</li>`
       )
     })
-    const ways = Object.entries(habits).map(([key, words]) => trait(s, key, saying(words, s[key])))
-    ways.push(trait(s, '행운', '수능 날 찍은 문제가 맞을 운이에요. 한 과목에서만 쓸 수 있어요'))
+    const ways = Object.entries(habits).map(([key, words]) => trait(s, key, key === '친구' && year(s) === 10 && !away(s) && s.친구 < 31.5 ? '요즘 만나는 친구가 없는 것 같아요' : saying(key === '친구' && (away(s) || roomer(s)) ? roommates : words, s[key])))
+    // 수능을 보고 나면 쓸 데가 없는 운이다.
+    if (!finished(s)) ways.push(trait(s, '행운', '수능 날 찍은 문제가 맞을 운이에요. 한 과목에서만 쓸 수 있어요'))
     return (
       '<div class="fp-intro"><span class="fp-frame">' +
       `<span class="fp-pic">${face(s, 'child', mood.face, 84)}</span></span>` +
@@ -2322,7 +2330,7 @@ const {
       (s.fund
         ? btn(
             tell(s, `<b>{아이} 대학 통장 ${man(s.대학통장)}</b> `) +
-              `<small>${s.fund.closed ? '이제 더 안 넣어요' : s.fund.each ? `다달이 ${s.fund.each}만 원씩 넣고 있어요` : '아직 안 넣고 있어요'}</small>`,
+              `<small>${s.fund.closed ? '이제 더 안 넣어요' : !s.fund.each ? '아직 안 넣고 있어요' : s.현금 < 0 ? `통장이 마이너스라 다달이 넣던 ${s.fund.each}만 원을 못 넣고 있어요` : `다달이 ${s.fund.each}만 원씩 넣고 있어요`}</small>`,
             fundSheet,
             'wide fd-open',
           )
@@ -2656,6 +2664,7 @@ const {
       .map((r, i) => more(r.name, marks(r.rows) + quote(r.line), !i && !high))
     return (
       section('다가오는 일', agenda) +
+      (s.registered != null && colleges[s.registered] ? section('3월부터 다닐 대학', line(colleges[s.registered].title, s.admission + ' 합격')) : '') +
       wishSchool(s) +
       section(
         '내가 아는 입시 정보',
