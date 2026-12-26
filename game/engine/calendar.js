@@ -1442,6 +1442,7 @@ function openStory(s, item) {
       // 고르면 까닭을 하나 알게 되는 보기. 벌써 짐작하는 집에는 붙이지 않는다.
       clue: !known && cluesUs(s, e, pickNow(s, e, raw)),
       say: tell(s, p.say),
+      ...(raw.thought && { thought: tell(s, raw.thought) }),
       mark: p.mark,
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
       ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5) } : {}),
@@ -1933,23 +1934,6 @@ function resultSize(s, { moved = [], affair, slipped }) {
   if (affair?.over === 'good' || affair?.over === 'bad' || most >= 15 || outOfRed(s, moved)) return 'big'
   return most >= 8 || affair || slipped ? 'mid' : 'small'
 }
-// 끝난 뒤에 보기를 다시 물어볼 이야기만 자리 번호를 남긴다. 다른 보기가 끼어들었거나
-// 뜻대로 되지 않은 날은 원래 보기를 실행한 날로 치지 않는다. 옛 저장은 같은 달의 기록과 대조한다.
-function pastChoice(s, id) {
-  const turn = s.seen?.[id]
-  if (turn == null) return -1
-  const kept = s.storyAnswers?.[id]
-  if (kept?.turn === turn) return kept.i
-  // 다른 꼴로 겪은 날은 그 꼴의 제목과 보기로 찾는다.
-  const story = storyOf(id) && faceTale(s, storyOf(id))
-  if (typeof story?.title !== 'string') return -1
-  const title = tell(s, story.title)
-  const log = (s.log || []).find((r) => r.turn === turn && r.title === title) ||
-    s.album?.find((r) => r.turn === turn && r.title === title)
-  if (!log?.body) return -1
-  return story.pick.findIndex((p) => !p.risk && typeof p.say === 'string' && log.body.startsWith(tell(s, p.say) + ' → '))
-}
-
 // 고른 대로 한 번에 처리하고, 화면이 보여 줄 결과를 돌려준다.
 // by 는 저절로 지나간 일을 한 사람(partner, child, me)이다. 내가 고른 일이면 비어 있다.
 function choose(s, item, i, by = '') {

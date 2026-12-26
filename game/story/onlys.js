@@ -76,7 +76,7 @@
   const cards = [
     // ── 학년과 철 ──
     {
-      key: 'grocery', span: [T(2, 2), T(3, 1)],
+      key: 'grocery', span: [T(2, 1), T(3, 1)],
       name: '장보기는 아이 담당',
       line: '토요일 장보기를 {아이}한테 맡긴다. 3만 원만 주고 나는 밖에서 기다린다.',
       good: '스스로 하는 힘이 자라요', bad: '반찬이 엉망이 돼요', size: [3, 2],
@@ -380,7 +380,7 @@
       why: '{아이}은/는 옆에 누가 있어야 힘이 나서',
     },
     {
-      key: 'alonesat', span: [T(3, 0), T(9, 0)], if: (s) => met(s, 'people') && !s.temper.social, w: 2.4,
+      key: 'alonesat', span: [T(2, 1), T(9, 0)], if: (s) => met(s, 'people') && !s.temper.social, w: 2.4,
       name: '토요일은 혼자 두는 날',
       line: '토요일에는 {아이}한테 약속을 안 잡는다. 할머니 댁에도 나 혼자 간다.',
       good: '피곤이 풀려요', bad: '친구들과 뜸해져요', size: [0, 2],
@@ -414,7 +414,7 @@
       why: '{아이}은/는 목표가 있으면 달려서',
     },
     {
-      key: 'nonag', span: [T(3, 0), T(9, 0)], if: (s) => met(s, 'drive') && !driven(s.temper), w: 2.4,
+      key: 'nonag', span: [T(2, 1), T(9, 0)], if: (s) => met(s, 'drive') && !driven(s.temper), w: 2.4,
       name: '공부하라는 말 안 하기',
       line: '“공부해”라는 말을 안 한다. 한 번 할 때마다 {아이}한테 천 원을 준다.',
       good: '의욕이 확 올라요', bad: '숙제를 몰아서 해요', size: [0, 2],
@@ -431,7 +431,7 @@
       why: '{아이}은/는 시키면 하던 것도 그만둬서',
     },
     {
-      key: 'kidplan', span: [T(4, 0), T(9, 0)], if: (s) => met(s, 'order') && s.temper.order, w: 2.4,
+      key: 'kidplan', span: [T(2, 1), T(9, 0)], if: (s) => met(s, 'order') && s.temper.order, w: 2.4,
       name: '온 식구가 아이 시간표대로',
       line: '온 식구가 {아이}이/가 짠 표대로 산다. 저녁 시간에 늦으면 설거지를 한다.',
       good: '집중력이 좋아져요', bad: '부부가 표에 매여 답답해요', size: [3, 2],
@@ -448,7 +448,7 @@
       why: '{아이}은/는 정해 두면 마음이 편해서',
     },
     {
-      key: 'noplan', span: [T(3, 0), T(8, 2)], if: (s) => met(s, 'order') && !s.temper.order, w: 2.4,
+      key: 'noplan', span: [T(2, 1), T(8, 2)], if: (s) => met(s, 'order') && !s.temper.order, w: 2.4,
       name: '시간표를 떼어 낸다',
       line: '냉장고에 붙은 시간표를 뗀다. 저녁에 뭘 할지 {아이}이/가 그날 정한다.',
       good: '의욕이 확 올라요', bad: '꾸준함이 뚝 떨어져요', size: [0, 3],
@@ -464,7 +464,7 @@
       why: '{아이}은/는 짜 주면 안 지키고 맡기면 해서',
     },
     {
-      key: 'mywork', span: [T(3, 0), T(8, 1)], if: (s) => met(s, 'love') || s.clues?.좋아하는것?.n > 0, w: 3,
+      key: 'mywork', span: [T(2, 1), T(8, 1)], if: (s) => met(s, 'love') || s.clues?.좋아하는것?.n > 0, w: 3,
       name: '작품 하나를 끝낸다',
       line: (s) => workOf({ ...s, flags: {} }).does + ' 세 달 뒤에 식구들한테 보여 준다.',
       good: '신나서 붙들고 있어요', bad: '다른 공부는 뒤로 밀려요', size: [3, 2],
@@ -483,7 +483,7 @@
     },
     // ── 취미 ──
     {
-      key: 'fivekm', lean: 'competitive', span: [T(3, 0), T(8, 2)], in: [0, 1, 2], if: (s) => s.hobbyPick === 3 || favoriteHobby(s) === 3, w: 1.8,
+      key: 'fivekm', lean: 'competitive', span: [T(2, 1), T(8, 2)], in: [0, 1, 2], if: (s) => s.hobbyPick === 3 || favoriteHobby(s) === 3, w: 1.8,
       name: '둘이 달리기 대회에 나간다',
       line: '{아이}이랑/랑 토요일 새벽마다 뛰고, 세 달 뒤에 5킬로미터 대회에 나간다.',
       good: '아이와 가까워져요', bad: '토요일에도 못 자서 피곤해요', size: [0, 0],
@@ -502,7 +502,7 @@
       why: '같이 뛸 수 있을 때 뛰어 보고 싶어서',
     },
     {
-      key: 'thirty', lean: 'love0', span: [T(2, 2), T(8, 1)], if: (s) => s.hobbyPick === 4 || favoriteHobby(s) === 4, w: 1.8,
+      key: 'thirty', lean: 'love0', span: [T(2, 1), T(8, 1)], if: (s) => s.hobbyPick === 4 || favoriteHobby(s) === 4, w: 1.8,
       name: '셋이 책 30권 읽기 내기',
       line: '셋이 합쳐서 책 30권을 읽는다. 못 채우면 한 달 동안 텔레비전을 안 켠다.',
       good: '국어가 올라요', bad: '친구랑 놀 틈이 줄어요', size: [2, 2],
@@ -520,7 +520,7 @@
       why: '{아이}이/가 책을 좋아해서 셋이 같이 해 보려고',
     },
     {
-      key: 'poster', lean: 'love5', span: [T(3, 2), T(8, 1)], if: (s) => s.hobbyPick === 5 || favoriteHobby(s) === 5, w: 1.8,
+      key: 'poster', lean: 'love5', span: [T(2, 1), T(8, 1)], if: (s) => s.hobbyPick === 5 || favoriteHobby(s) === 5, w: 1.8,
       name: '그림 공모전에 낸다',
       line: '{아이}이/가 그린 그림을 전국 공모전에 낸다. 세 달 동안 한 장만 고쳐 그린다.',
       good: '예체능이 훌쩍 올라요', bad: '밤늦게까지 그려서 피곤해요', size: [3, 0],
@@ -576,7 +576,7 @@
     },
     // ── 앞서 겪은 큰일과 부부 사이 ──
     {
-      key: 'boardgame', span: [T(3, 0), T(8, 3)], if: wasAlone, w: 5, sore: true,
+      key: 'boardgame', span: [T(2, 1), T(8, 3)], if: wasAlone, w: 5, sore: true,
       name: '옆 동네 보드게임 모임',
       line: '{아이}이/가 토요일마다 같은 학교 아이가 없는 옆 동네 모임에 간다.',
       good: '새 친구가 생겨요', bad: '토요일 공부는 없어져요', size: [3, 2],

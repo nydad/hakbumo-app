@@ -31,9 +31,24 @@ Object.assign(afterBook, {
     { t: '학교에서 애들이 {아이} 폴더폰을 신기해하면서 돌아가며 열어 본다고 한다. 놀림을 받을까 봐 걱정했는데 그걸로 새로 말을 튼 애도 생겼다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'talk', fx: '친구+1' },
   ],
   'a-chart': [
-    { t: '냉장고에 붙인 대학 배치표를 보던 {아이}이/가 맨 위 칸에 간 사람은 초5 때 뭘 했냐고 물었다. {짝}도 나도 몰라서 셋이 밤늦게까지 영상을 찾아봤다.', place: 'kitchenNight', who: 'family', face: 'focus', run: 'phone', light: 'night' },
-    { t: '{짝}이/가 출장 간 날 아침에도 냉장고 배치표에서 목표로 찍어 둔 하트 자석이 더 좋은 대학 칸에 가 있다. {짝} 짓인 줄 알았는데 {아이}이/가 올려놓은 거였다.', place: 'fridge', who: 'me', face: 'shy', run: 'rest', emote: '!', if: (s) => !on(s, 'jobless') },
-    { t: '“어머, 목표를 왜 이렇게 낮게 잡았어요?” {이웃} 엄마가 우리 냉장고 배치표를 보고 한 말이다. 다음에는 그 집 냉장고를 구경하러 가려고 한다.', place: 'fridge', who: 'moms', run: 'talk', emote: '땀' },
+    {
+      t: (s) => s.magnet != null && s.magnet !== 6
+        ? '“우리 하트 맨 위에 있었잖아. 지금은 ‘' + rungs[s.magnet][0] + '’ 칸이네?” {아이}이/가 물었다. “그 학교 밥은 어때?” 또 셋이 식단표를 찾아봤다.'
+        : '냉장고에 붙인 대학 배치표를 보던 {아이}이/가 맨 위 칸에 간 사람은 초5 때 뭘 했냐고 물었다. {짝}도 나도 몰라서 셋이 밤늦게까지 영상을 찾아봤다.',
+      place: 'kitchenNight', who: 'family', face: 'focus', run: 'phone', light: 'night',
+    },
+    {
+      t: (s) => s.magnet != null && s.magnet !== 4
+        ? '하트를 ‘' + rungs[s.magnet][0] + '’ 칸으로 옮긴 걸 보더니 {아이}이/가 그날 밤 자석을 옮긴 건 자기였다고 털어놨다. “{나}도 잠 안 와서 만진 거야?”'
+        : '{아이}이/가 냉장고 하트를 한 칸 올렸다가 제자리에 갖다 놓는다. “그날 밤에도 너였어?” 설마 했더니 고개를 끄덕인다. “위에는 쇠가 없나 봐. 자꾸 흘러내려.”',
+      place: 'fridge', who: 'me', face: 'shy', run: 'rest', emote: '!',
+    },
+    {
+      t: (s) => s.magnet != null && s.magnet !== 2
+        ? '{이웃} 엄마가 하트를 보고 “목표가 ‘' + rungs[s.magnet][0] + '’ 맞아요?” 하고 물었다. {아이}이/가 냉장고 쪽을 보지도 않고 대답했다. “오늘은요.”'
+        : '“어머, 목표를 왜 이렇게 낮게 잡았어요?” {이웃} 엄마가 우리 냉장고 배치표를 보고 한 말이다. 다음에는 그 집 냉장고를 구경하러 가려고 한다.',
+      place: 'fridge', who: 'moms', run: 'talk', emote: '땀',
+    },
   ],
   'f-cards': [
     { t: '{아이}이/가 학교에서 장래 희망으로 만든 의사 명함을 회사 책상에 뒀더니 거래처 사람이 공부를 잘하냐고 물었다. 수업 때 만든 거라고 하고 얼른 말을 돌렸다.', place: 'meeting', who: 'boss', run: 'rest', emote: '땀' },

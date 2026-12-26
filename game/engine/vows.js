@@ -305,13 +305,14 @@ const vows = (() => {
   // ── 시간표 ──
   // 학원이 넘치면 뒤에 적힌 것부터 인강, 스터디, 혼자 공부로 돌린다. 예체능은 집에서 하는 취미가 된다.
   // 골고루 하는 계절에는 공부하는 저녁을 네 번까지만 둔다. 학원만 다른 공부로 돌리면 힘주는 계절과 똑같은 시간표가 된다.
-  function board(s, list, dir = '') {
+  function board(s, list, dir = '', preferred = []) {
     const keep = onNow(s, 'none') ? 0 : onNow(s, 'two') ? 2 : 9
     let out = list.slice(0, 7),
       room = keep
     if (count(out) > keep) {
       const ways = ['online', 'study', 'self'],
-        first = [...out].sort((a, b) => b.startsWith('live') - a.startsWith('live')),
+        // 횟수는 지키되 아이와 막 정한 수업을 인강으로 바꾸지는 않는다.
+        first = [...out].sort((a, b) => Number(preferred.includes(b)) - Number(preferred.includes(a)) || b.startsWith('live') - a.startsWith('live')),
         kept = first.filter((k) => lessonKind(k)).slice(0, room)
       let i = 0
       out = out.map((k) => {

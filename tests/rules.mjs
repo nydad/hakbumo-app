@@ -6446,7 +6446,7 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
     assert.equal(e.forks.now(s).id, first)
   }
   assert(kept <= 8, '본 고민이 또 온 집 ' + kept)
-  // 초5 여름의 수영 대회. 처음 집에는 늘 오고, 다음 집에는 가끔 온다.
+  // 초5 여름. 모든 집에 수영 대회를 주지 않는다. 본 카드보다 처음 보는 대안이 먼저다.
   const swims = (met) =>
     Array.from({ length: 60 }, (_, seed) => {
       const s = e.startFamily({}, seed + 1)
@@ -6454,9 +6454,11 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
       s.flags.met = met
       return e.onceOffers(s).some((c) => c.key === 'swim')
     }).filter(Boolean).length
-  assert.equal(swims([]), 60)
-  const again = swims(['once:swim'])
-  assert(again > 5 && again < 35, '수영 대회가 또 온 집 ' + again)
+  const firstSwim = swims([])
+  assert(firstSwim >= 10 && firstSwim <= 40, '처음 수영 대회가 온 집 ' + firstSwim)
+  assert.equal(swims(['once:swim']), 0, '새 카드가 있는데 수영 대회가 또 왔다')
+  const again = swims(e.onceDirs.map((c) => 'once:' + c.key))
+  assert(again > 0 && again < firstSwim, '다 본 뒤 수영 대회가 또 온 집 ' + again)
   // 상장과 편지. 받을 만한 상이 넉넉한 집에서 본다.
   for (let seed = 0; seed < 12; seed++) {
     const s = ready({ trust: 85 }, { seed, name: '서윤' })
@@ -7305,7 +7307,7 @@ test('이어짐: 큰일에서 고른 말이 뒤의 글과 편지에 그대로 �
   const meme = { ...s, turn: 57, affair: { id: 'meme', form: 'clock', got: [0, 2], turns: [] } }
   assert(!/담임|선생님/.test(text('w-meme-last', meme)))
   meme.affair.turns = [{ say: pick('w-meme-new', 1).say, n: -5 }]
-  assert(/선생님이 한 번 더 말씀하셔서/.test(text('w-meme-last', meme)) && !/자기는 아니라고/.test(text('w-meme-last', meme)))
+  assert(/선생님이 말씀하신 뒤로/.test(text('w-meme-last', meme)) && !/자기는 아니라고/.test(text('w-meme-last', meme)))
   // 바로 앞의 전날 밤에 재운 집
   assert(!/일찍 재웠는데/.test(text('d-cleanup')) && /일찍 재웠는데/.test(text('d-cleanup', { ...s, eve: { turn: s.turn, pick: 'sleep' } })))
   // 같은 대학을 쓰기로 한 단짝과 화해한 집이 그 대학을 안 썼으면 그 말을 하고, 단짝이 어떻게 됐는지도 적는다.

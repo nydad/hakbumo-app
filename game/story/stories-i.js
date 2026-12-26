@@ -36,6 +36,7 @@ const storiesI = [
       },
       {
         say: '귤 한 봉지랑 쪽지를 같이 걸어 둔다',
+        thought: '쪽지로도 미안한 마음이 전해질까?',
         mark: '돈',
         fx: '짜증-3 의욕+2 현금-1',
         face: 'giggle',
@@ -60,6 +61,7 @@ const storiesI = [
     pick: [
       {
         say: '가게에 전화해서 알려 준다',
+        thought: '주문한 사람은 기다리고 있겠지?',
         mark: '나서기',
         plain: true,
         fx: '스스로+3 신뢰+2 의욕-3',
@@ -102,6 +104,7 @@ const storiesI = [
     pick: [
       {
         say: '서랍에서 카드를 꺼내 온다',
+        thought: '오랜만에 셋이 놀아 볼까?',
         mark: '함께',
         fx: '신뢰+4 부부+3 피로+3',
         face: 'giggle',
@@ -109,6 +112,7 @@ const storiesI = [
       },
       {
         say: '내 휴대폰으로 연결해 준다',
+        thought: '다들 다시 방으로 들어갈까?',
         mark: '나서기',
         plain: true,
         fx: '스트레스-4 의욕+2 신뢰-2',
@@ -119,6 +123,7 @@ const storiesI = [
       },
       {
         say: '오늘은 일찍 자자고 한다',
+        thought: '벌써 잠이 올까?',
         mark: '쉬게',
         fx: '피로-5 체력+3 의욕-2',
         place: 'room',
@@ -281,6 +286,7 @@ const storiesI = [
       },
       {
         say: '선생님께 다시 찍을 수 있나 여쭤본다',
+        thought: '사진 한 장 때문에 부탁해도 될까?',
         mark: '나서기',
         plain: true,
         fx: '스트레스-4 피로+2 스스로-3',
@@ -468,6 +474,7 @@ const storiesI = [
       },
       {
         say: '한 바퀴에 하나만 먹기로 한다',
+        thought: '몇 바퀴 돌 생각일까?',
         mark: '규칙',
         fx: '꾸준+3 스스로+2 짜증+2',
         face: 'focus',
@@ -475,6 +482,7 @@ const storiesI = [
       },
       {
         say: '나도 옆에 서서 하나 먹는다',
+        thought: '그렇게 맛있나?',
         mark: '함께',
         fx: '신뢰+4 스트레스-2 꾸준-3',
         who: 'me',

@@ -498,6 +498,9 @@ function readEnding(s, expected) {
 // 진행 중 만날 일이 드문 결말도 빼지 않는다. 편지와 전화, 십 년 뒤에 이름을 넣어 여덟 집 모두 읽는다.
 for (const options of homes) {
   for (const { s, tie } of familyLives(options)) readEnding(s, tie)
+  const parents = ready({}, { offers: [3], registered: 3 }, options)
+  for (const row of parents.history) if (row.turn % 2 === 0) row.role = 'us'
+  readEnding(parents, 'couple')
   const child = e.makeFamily(options, 12)
   for (const [id, rows] of Object.entries(e.afterYears.replies))
     for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
@@ -583,11 +586,11 @@ for (const file of sources)
 sayMissing()
 console.log(`\n글 ${texts.toLocaleString('ko-KR')}번을 여덟 집 이름으로 읽었다 · 이야기 ${book.all.size}개 · 흐르는 줄 ${(optional('feedLines') || []).length}줄 · 결말 ${ends.size}가지 · 상장 ${papers.size}/${e.awardShelf().all}장`)
 const unseen = Object.keys(e.endings).filter((tie) => !ends.has(tie))
-if (unseen.length) console.log(`! 만나지 못한 결말 ${unseen.length}가지: ${unseen.join(' ')}`)
+if (unseen.length) faults.add('읽지 못한 결말', unseen.join(' '))
 const unread = e.awardShelf().names.filter((a) => !papers.has(a.id))
-if (unread.length) console.log(`! 읽지 못한 상장 ${unread.length}장: ${unread.map((a) => a.id).join(' ')}`)
+if (unread.length) faults.add('읽지 못한 상장', unread.map((a) => a.id).join(' '))
 console.log(`학교와 앞선 사건을 따로 마련해 조건을 확인한 이야기 ${specialStories}개 · ${specialHomes}가지 상황 · 선택 ${specialChoices}개`)
-if (unmet.length) console.log(`! 조건에 맞는 상태를 만나지 못해 글만 읽은 이야기 ${unmet.length}개: ${unmet.join(' ')}`)
+if (unmet.length) faults.add('조건에 맞는 상태를 만나지 못해 글만 읽은 이야기', unmet.join(' '))
 const showAt = process.argv.indexOf('--show')
 if (showAt >= 0) {
   const n = Number(process.argv[showAt + 1]) || 12

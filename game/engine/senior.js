@@ -539,5 +539,5 @@ const crux = (() => {
   }
   // 고3에 위기가 오는 집인가. 고2에 진로 칸을 두고 싸운 집에는 단짝과 같은 원서(pair)가 안 오므로, 겨울 위기가 없으면 고3의 큰일(위의 셋)에 자리를 내준다.
   const seated = (s) => senior(s) && (!s.cruxes?.paper || !!winter(s) || !!s.crux || !!s.cruxes.pair)
-  return { start, week, hold, early, tick, settleDrop, cutLine, line, heavy, away, cold, slump, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, settleDrop, cutLine, line, heavy, away, cold, slump, weakest, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()

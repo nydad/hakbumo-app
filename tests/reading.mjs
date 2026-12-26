@@ -113,7 +113,51 @@ async function tail(width, height) {
   assert(spot.down && spot.x > 0.58 && spot.x < 0.85, `${width}px: 꼬리가 아이 쪽이 아니다 ${JSON.stringify(spot)}`)
   await page.close()
 }
+// 처음 하는 집의 고민은 선택지의 실제 순서에 붙는다. 아이 반응을 알아낸 뒤에는 알게 된 것이 먼저다.
+async function firstChoice(width, height) {
+  const page = await home(width, height)
+  await page.evaluate(async () => {
+    view = 'game'
+    const item = { id: 'a-materials', kind: 'story', week: 0 }
+    s.queue = [item]
+    storyView(item)
+    await document.fonts.ready
+  })
+  const state = await page.evaluate(() => {
+    const pick = () => flow.shown.map((p) => [p.i, topMarks(p).html.replace(/<[^>]+>/g, ' ')])
+    const first = pick()
+    s.known.함께 = 1
+    storyView(s.queue[0])
+    const known = pick()
+    const item = { id: 'a-chonghoe', kind: 'story', week: 0 }
+    s.queue = [item]
+    storyView(item)
+    const recall = document.querySelector('.fl-recall')?.textContent
+    const room = []
+    for (const at of ['story', 'flow']) {
+      document.getElementById('book').dataset.view = at
+      const cash = document.querySelector('.fp-strip .fp-purse .fp-n')
+      for (const n of ['1,800만', '−3,900만', '1억 9,990만', '−1억 2,345만']) {
+        cash.textContent = n
+        cash.style.setProperty('--len', n.length)
+        const rect = cash.getBoundingClientRect(),
+          parent = cash.closest('button').getBoundingClientRect(),
+          hearts = document.querySelector('.fp-strip .fp-chain').getBoundingClientRect()
+        if (!rect.width || rect.right > parent.right + 0.5 || rect.left < hearts.right - 0.5) room.push([at, n])
+      }
+    }
+    return { first: Object.fromEntries(first), known: Object.fromEntries(known), recall, room }
+  })
+  assert.match(state.first[2], /한 개로 뭘 만들 수 있을까/)
+  assert.doesNotMatch(JSON.stringify(state.first), /망원경|쌍안경|고르면 달라지는/)
+  assert.match(state.known[0], /좋아할/)
+  assert.doesNotMatch(state.recall || '', /아직 적어 둔 것이 없다/)
+  assert.deepEqual(state.room, [], width + 'px 가족 판 ' + JSON.stringify(state.room))
+  await page.close()
+}
 try {
+  await Promise.all([firstChoice(320, 600), firstChoice(375, 812)])
+  console.log('접힌 가족 판의 하트와 잔액, 첫날 선택지와 알아낸 반응이 맞는다.')
   await Promise.all([clue(390, 664), clue(1280, 800), fast(390, 664), fast(1280, 800), chat(), tail(1000, 657), tail(1280, 800)])
   console.log('글이 읽기 전에 사라지지 않고, 꼬리가 말한 사람을 가리킨다.')
 } finally {

@@ -382,7 +382,7 @@ const onceGlad = (s, c) => c.base === s.wishDir || (typeof c.glad === 'function'
 // 돈이 거의 안 드는 카드는 통장이 마이너스인 집에도 온다. 그 밖에는 통장이 빈 집에 돈 드는 카드가 나오지 않는다.
 const onceAfford = (s, c) => onceCost(c) < 13 || s.현금 > onceCost(c) + 60
 // 앞 계절에 고르거나 지나친 카드는 다시 안 나온다.
-const onceMet = (s, c) => (s.once?.[c.key] ?? s.turn) !== s.turn || (s.passedBy || []).some((r) => r.key === c.key && r.turn !== s.turn)
+const onceMet = (s, c) => (s.once?.[c.key] ?? s.turn) !== s.turn || (s.passedBy || []).some((r) => !r.hid && r.key === c.key && r.turn !== s.turn)
 // 그 집 사정을 보고 오는 카드(onlys.js)가 지금 이 집에 맞나
 function onceFits(s, c) {
   if (s.turn < c.span[0] || s.turn > c.span[1] || (c.in && !c.in.includes(seasonOf(s))) || onceMet(s, c) || !onceAfford(s, c)) return false
@@ -392,23 +392,41 @@ function onceFits(s, c) {
   if (!c.sore && (aching(s) || shunned(s))) return false
   return !c.if || !!c.if(s)
 }
+// 계절이 정해진 초등 카드도 이 아이가 원한 저녁과 견준다. 같은 여름을 맞아도 수영 대회가
+// 모든 집의 답은 아니다. 같은 상황에서 다시 열면 같은 손패를 보도록 추첨 이름은 고정한다.
+function elementaryCard(s, c) {
+  if (aching(s) || shunned(s)) return false
+  const t = s.temper
+  const drawn = {
+    swim: favoriteHobby(s) === 3 || s.hobbyPick === 3 || s.seen['a-swim'] != null,
+    cook: s.flags.survey === 'diner' || pastChoice(s, 'ho-w-rice') >= 0,
+    vote: t.social && !t.sensitive,
+    contest: t.competitive || s.affinity === 1,
+    jonghap: s.wishDir === 'study' || t.order,
+  }[c.key]
+  return roll(s, 'only/primary/' + c.key) < (drawn ? 0.8 : 0.27)
+}
 // 이번 계절에 나온 한정 카드 한두 장. 정해진 달에 오는 카드가 먼저고, 남은 자리는 그 집에만 맞는 카드가 채운다.
 // 걱정거리가 둘이거나 아이가 큰일을 겪는 계절에는 한 장만 온다. 여느 카드가 둘이나 빠지면 그 일을 챙길 길이 안 보인다.
 function onceOffers(s) {
   if (finished(s) || year(s) >= 10 || s.repeatMode === 3) return []
-  const due = onceDirs.find((c) => c.when?.(s) && !(highOf(s).dorm && c.home) && onceAfford(s, c)),
+  const matches = s.turn < 48 && typeof forks !== 'undefined' ? forks.relevant(s) : [],
+    due = onceDirs.find((c) => c.when?.(s) && !(highOf(s).dorm && c.home) && onceAfford(s, c) && !(c.key === 'jonghap' && (vows.on(s, 'none') || vows.on(s, 'two')))),
     seen = (c) => unmetWeight(s, 'once:' + c.key) < 1,
     fresh = s.turn === START ? [] : onceDirs.filter((c) => c.fresh && onceFits(s, c)),
     // 앞의 아이 때 본 카드가 같은 철에 꼭 또 오지는 않게 한다. 아직 못 본 카드가 있으면 자리를 내주고, 없어도 세 집에 한 집만 다시 본다.
-    set = due && seen(due) && (fresh.some((c) => !seen(c)) || roll(s, 'once/again') > 0.34) ? undefined : due,
+    set = due && (s.turn >= 48 || elementaryCard(s, due)) &&
+      (!seen(due) || (!fresh.some((c) => !seen(c)) && roll(s, 'once/again') <= 0.34)) ? due : null,
     room = (troublesOf(s).length > 1 || aching(s) ? 1 : 2) - (set ? 1 : 0)
   if (s.turn === START || room < 1) return set ? [set] : []
-  // 그 집에만 맞는 카드도 같다. 못 본 것이 있으면 그것만 내밀고, 다 본 것뿐이면 두 집에 한 집만 다시 본다. 빈 자리는 여느 카드가 채운다.
-  const unseen = fresh.filter((c) => !seen(c)),
-    list = (unseen.length ? unseen : roll(s, 'only/again') > 0.5 ? [] : fresh)
+  // 화면에 직접 답으로 보일 수 있는 카드끼리는 앞선 판에서 못 본 것을 우선한다.
+  const rank = (c) => matches.includes(c.key) ? (seen(c) ? 1 : 2) : 0
+  // 그 집에만 맞는 카드도 못 본 것이 있으면 본 것을 빼고, 다 본 것뿐이면 두 집에 한 집만 다시 본다. 지금 고민의 답이 되는 카드는 본 것이라도 남긴다.
+  const skips = fresh.some((c) => !seen(c)) || roll(s, 'only/again') > 0.5,
+    list = fresh.filter((c) => !skips || !seen(c) || matches.includes(c.key))
     // 이번이 마지막인 카드를 먼저 내민다. 미루면 그 집에서는 영영 못 본다.
     .map((c) => ({ c, at: roll(s, 'only/' + c.key) ** (1 / ((c.w || 1) * leanOf(s, c.lean) * (s.turn + 3 > c.span[1] ? 2 : 1) * unmetWeight(s, 'once:' + c.key))) }))
-    .sort((a, b) => b.at - a.at)
+    .sort((a, b) => rank(b.c) - rank(a.c) || b.at - a.at)
     .map((r) => r.c)
   // 한꺼번에 다 쏟으면 뒤 계절에 내밀 것이 없다. 넉넉할 때만 두 장을 새로 채운다.
   const most = room > 1 && (list.length < 4 || roll(s, 'only/two') > 0.55) ? 1 : room
@@ -449,10 +467,13 @@ function onceMoves(s, c) {
 function settleOnce(s, key, offers = onceOffers(s), hid = []) {
   let done = null
   for (const c of offers) {
-    if (typeof meetStory === 'function' && !hid.includes(c.key)) meetStory('once:' + c.key)
+    // 첫 화면에 안 나온 카드는 다음 계절에 내밀 수 있다. 옛 저장의 숨은 카드도 같은 기준으로 센다.
+    if (key !== c.key && hid.includes(c.key)) continue
+    if (s.passedBy?.some((r) => r.key === c.key && r.hid)) s.passedBy = s.passedBy.filter((r) => r.key !== c.key || !r.hid)
+    if (typeof meetStory === 'function') meetStory('once:' + c.key)
     if (key !== c.key) {
       const list = (s.passedBy ||= [])
-      if (!list.some((r) => r.key === c.key)) list.push({ key: c.key, turn: s.turn, ...(hid.includes(c.key) ? { hid: true } : {}) })
+      if (!list.some((r) => r.key === c.key)) list.push({ key: c.key, turn: s.turn })
     } else done = c
   }
   if (!done) return null

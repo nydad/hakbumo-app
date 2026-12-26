@@ -199,3 +199,17 @@ console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3
   assert.equal(dayOne.size, 8)
   console.log('초등 8계절의 방향·부모 역할과 원하는 선택, 여덟 아이와 새 집 첫마디 대조 통과')
 }
+
+// 8명에게 같은 역할을 고른 집에서도 교실에 붙은 별명이 하나로 굳지 않는다.
+for (const role of ['near', 'info', 'work', 'us']) {
+  const labels = new Set()
+  for (const seed of children.values()) {
+    const s = e.makeFamily(opts, seed)
+    s.turn = 25
+    s.role = role
+    const intro = e.tell(s, e.storyOf('a-open').text)
+    labels.add(intro.match(/별명은 (.+?)\./)[1])
+  }
+  assert.equal(labels.size, 4, role)
+}
+console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 별명 비교 통과')

@@ -2612,7 +2612,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     return true
   }
   // 그 보기대로 짠 세 달. 추천 시간표에서 시작해 보기에 적힌 저녁을 넣는다.
-  const forkBoard = (p) => (p.only ? boardOf(p.dir, p.only.key) : withNight(usable(vows.board(s, forks.plan(s, dressed(withNight(tip(p.dir))), p)))))
+  const forkBoard = (p) => (p.only ? boardOf(p.dir, p.only.key) : withNight(usable(forks.plan(s, dressed(withNight(tip(p.dir))), p))))
   function layFork(p, parentDay = '') {
     Object.assign(v, { fk: 'gist', chosen: p, dir: p.dir, role: p.role, parentDay, once: p.only?.key || '', keep: false, board: forkBoard(p), step: 'sure', look: 'role', told: {} })
   }

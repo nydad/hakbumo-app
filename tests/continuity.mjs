@@ -888,3 +888,234 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   assert.doesNotMatch(scene(old, 30, 'w-cut-bad').text, /팔찌|주먹|아이스크림|폰/)
   console.log('통과 · 절교하던 날의 네 가지 모습, 부모 대응과 편지 ' + count + '가지, 화해·멀어짐과 예전 저장')
 }
+
+// 부모가 고른 휴가가 같아도, 서로 다른 아이와 지낸 금요일과 한 해 뒤 꺼내 온 물건이 달라야 한다.
+{
+  const days = new Map()
+  for (let seed = 1; seed < 90; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 1 ? 1 : 0)
+    const open = scene(s, 25, 'ho-w-reasons')
+    if (days.has(open.title)) continue
+    const memory = []
+    for (const index of [0, 1, 2]) {
+      const z = resume(s)
+      const result = scene(z, 25, 'ho-w-reasons', index).result
+      assert(z.due.some((d) => d.id === 'ho-back-w-reasons'))
+      const saved = resume(z)
+      saved.turn = 26
+      saved.week = 1
+      const line = e.afterLine(saved)
+      assert(line && line.pick === result.say, result.say)
+      const held = resume(saved)
+      delete held.flags.springPick
+      const next = scene(held, 37, 'ho-back-w-reasons')
+      if (index === 0) {
+        const [day, after, year] = {
+          list: [/영화/, /여섯째/, /영화/], menu: [/밥솥|밥부터/, /김밥/, /김밥/],
+          show: [/인형/, /초대장/, /인형/], clock: [/시간표/, /시간표/, /시간표/],
+        }[z.flags.freeFriday]
+        assert.match(result.then, day)
+        assert.match(line.text, after)
+        assert.match(next.text, year)
+        memory.push(result.then, line.text, next.text)
+      } else {
+        assert.match(next.text, index === 1 ? /반차/ : /창밖 사진/)
+        assert.doesNotMatch(next.text, /낮 영화|맨 앞자리|밥을 안쳤|온종일 놀았던/)
+      }
+    }
+    days.set(open.title, memory)
+  }
+  for (let i = 0; i < 3; i++) assert.equal(new Set(Array.from(days.values(), (r) => r[i])).size, 4)
+  const old = family()
+  old.flags.springPick = 0
+  assert.match(scene(old, 37, 'ho-back-w-reasons').text, /영화/)
+  delete old.flags.springPick
+  assert.doesNotMatch(scene(old, 37, 'ho-back-w-reasons').text, /영화|반차|창밖/)
+  console.log('통과 · 학교가 쉬는 날 아이의 부탁 넷, 집에 남은 사람과 한 달 뒤, 이듬해의 초대')
+}
+
+// 간식을 사 준 사실과 앞으로 안 사겠다고 약속한 것은 다르다. 키우는 고양이도 잊으면 안 된다.
+{
+  const scenes = new Set()
+  for (let seed = 1; seed < 90; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 0 ? 0 : 1)
+    const open = scene(s, 25, 'ho-r-treat')
+    if (scenes.has(open.title)) continue
+    scenes.add(open.title)
+    for (const i of [0, 1, 2]) {
+      const z = resume(s)
+      const { result } = scene(z, 25, 'ho-r-treat', i)
+      const saved = resume(z)
+      const pick = scene(saved, 27, 's-gacha')
+      assert.match(pick.text, /애들 간식/)
+      assert.doesNotMatch(pick.text, /안 사 준다더니|열쇠고리라도/)
+      const back = scene(saved, 31, 'ho-back-r-treat')
+      const who = { seat: /컵라면/, change: /자기 과자/, coupon: /쿠폰/, last: /울던/ }[z.flags.snackFriend]
+      assert.match(back.text, [/꽈배기/, /피자/, who][i], result.then)
+    }
+  }
+  assert.equal(scenes.size, 4)
+  for (const i of [0, 1, 2]) {
+    const s = family()
+    scene(s, 25, 'ho-r-treat', 2)
+    scene(s, 27, 'a-cat', i)
+    const next = scene(resume(s), 28, 's-gacha')
+    assert.equal(next.text.includes('우리 집 진짜'), i === 0)
+    assert.doesNotMatch(next.text, /열쇠고리라도/)
+  }
+  assert.doesNotMatch(scene(family(), 24, 's-gacha').text, /우리 집 진짜|간식/)
+  console.log('통과 · 간식 사 준 날 네 가지와 빈손으로 가는 날, 약속과 고양이 입양 여부')
+}
+
+// 톡으로 받은 부탁에 맞게 화상 통화를 한다. 다른 날에는 그날 부모가 해 준 일만 돌아온다.
+{
+  const calls = new Set()
+  for (let seed = 1; seed < 80; seed++) {
+    const s = family(seed, seed % 2, seed % 3 ? 0 : 1)
+    const open = scene(s, 25, 'ho-w-rice')
+    assert.equal(open.form, 'chat')
+    assert.equal(open.lines.length, 4)
+    const chat = open.lines.flat().join(' ')
+    assert(!/[{}]|undefined/.test(chat))
+    assert.equal(open.lines[1][0], '나')
+    const [question, response] = [[/수저/, /숟가락/], [/밥솥/, /밥 먹자/], [/손등/, /카메라에 손/], [/몇 분/, /타이머/]].find(([q]) => q.test(chat))
+    if (calls.has(question.source)) continue
+    calls.add(question.source)
+    for (const i of [0, 1, 2]) {
+      const z = resume(s)
+      const { result } = scene(z, 25, 'ho-w-rice', i)
+      assert.match(result.then, [/진밥/, response, /열 시/][i])
+      const memory = scene(resume(z), 33, 'ho-back-w-rice')
+      assert.match(memory.text, [/진밥/, /영상 통화/, /열 시/][i])
+      if (i !== 1) assert.doesNotMatch(memory.text, /영상 통화/)
+    }
+  }
+  assert.equal(calls.size, 4)
+  console.log('통과 · 태블릿으로 온 톡 네 편, 저녁 약속 셋과 다음 식탁')
+}
+
+// 비밀을 털어놓는 아이가 겪은 일과 어른을 대하는 태도가 다음 학기에도 이어진다.
+{
+  const first = [
+    ['ho-w-reasons', 2, /창밖 사진/, [/창문/, /커튼/, /코를/]],
+    ['ho-w-rice', 2, /밥그릇에 이름/, [/다리야/, /범인이/, /이불/]],
+    ['ho-w-reasons', 0, /깜깜한/, [/거실 불/, /작은 전등/, /화장실/]],
+    ['ho-w-rice', 1, /달리기/, [/열림 단추/, /층수/, /횡단보도/]],
+    [null, 0, /인사 연습/, [/대답/, /인사/, /전화/]],
+  ]
+  for (const [k, [id, p, word, reactions]] of first.entries()) for (let i = 0; i < 3; i++) {
+    let s = family(771 + k, i % 2, k % 2)
+    if (id) scene(s, 25, id, p)
+    s = resume(s)
+    Object.assign(s.temper, { competitive: k === 3, social: k === 2 })
+    const one = scene(s, 33, 'h-secret', i)
+    assert.match(one.text, word)
+    assert.doesNotMatch(one.text, /저번에도|이번엔 진짜|차례야/)
+    assert.match(one.result.then, reactions[i])
+    s = resume(s)
+    const next = scene(s, 69, 'h-secret', (i + 1) % 3)
+    assert.match(next.text, [/저번에도/, /이번엔 진짜/, /차례야/][i])
+    assert.match(next.text, /운동장/)
+    const teen = scene(resume(s), 105, 'h-secret', i)
+    assert.match(teen.text, [/저번에도/, /이번엔 진짜/, /차례야/][(i + 1) % 3])
+    assert.doesNotMatch(teen.text + teen.result.then, /지어낸|지금 회사|시험 시간/)
+    const again = scene(resume(s), 126, 'h-secret', i)
+    assert.doesNotMatch(again.text + again.result.then, /점수가 왜|못 봤|망했/)
+  }
+  const s = family()
+  Object.assign(s, { 신뢰: 90, turn: 30 })
+  s.streak.good = 5
+  const fits = e.storyOf('h-secret').crisis
+  assert(fits(s))
+  s.flags.separate = true
+  assert(!fits(s))
+  delete s.flags.separate
+  Object.assign(s, { turn: 124, repeatMode: 3 })
+  assert(!fits(s))
+}
+console.log('통과 · 아이가 털어놓은 비밀 다섯 가지와 지난 약속, 중학교·고등학교·재수 때의 말')
+
+// 부모가 냉장고의 하트를 옮겼으면 처음 붙인 칸이 아니라 지금의 일곱 칸을 읽는다.
+{
+  const kids = new Set()
+  for (let seed = 1; seed < 200 && kids.size < 8; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 0 ? 0 : 1)
+    const view = scene(s, 25, 'a-chart', 2, 1)
+    kids.add(view.result.then)
+  }
+  assert.equal(kids.size, 8, '아이들이 대학교 지도에서 먼저 찾아본 것')
+  for (let i = 0; i < 3; i++) {
+    const s = family(710 + i)
+    const day = scene(s, 25, 'a-chart', i, 1)
+    const picked = s.magnet
+    assert.equal(picked, [6, 4, 2][i])
+    for (let n = 0; n < 7; n++) {
+      const home = resume(s)
+      const a = home.after.find((x) => x.id === 'a-chart')
+      Object.assign(home, { turn: Math.floor(a.at / 4), week: a.at % 4, magnet: n })
+      if (i === 2) {
+        home.affair = { id: 'moms', heat: 20, from: e.weekNo(home) }
+        assert.equal(e.afterLine(home), null)
+        home.affair = null
+      }
+      const line = e.afterLine(home)
+      assert.equal(line.pick, day.result.say)
+      if (n !== picked) {
+        assert(line.text.includes('‘' + e.rungs[n][0] + '’'), line.text)
+        assert.doesNotMatch(line.text, /목표를 왜 이렇게 낮게/)
+      } else assert.match(line.text, [/맨 위 칸/, /제자리에/, /목표를 왜/][i])
+      assert.equal(home.magnet, n)
+    }
+  }
+}
+console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를 다시 붙인 21가지, 학부모 모임과의 충돌')
+
+// 사진을 직접 내려 달라고 한 날, 이미 지운 날, 신문에서 빼 달라고만 한 날을 헷갈리지 않는다.
+{
+  let count = 0
+  for (const truth of ['self', 'made', 'both']) for (const first of [0, 1, 2]) for (const next of [0, 1, 2]) {
+    const s = family(812 + first, first % 2, next % 2)
+    s.truths = { meme: truth }
+    scene(s, 57, 'w-meme-open', first)
+    const changed = scene(s, 57, 'w-meme-new', next, 2)
+    if (next === 1) assert([0, 2].every((n) => s.affair.got.includes(n)))
+    if (next === 2 && truth === 'both') assert.match(changed.result.then, /사진부터 지웠다/)
+    for (const last of [-1, 0, 1, 2]) {
+      const home = resume(s)
+      if (last >= 0) {
+        const paper = scene(home, 58, 'w-meme-last', last)
+        assert.equal(paper.text.includes('선생님이 말씀하신 뒤로'), next === 1, paper.text)
+        if (next === 0) assert.match(paper.text, /그만 쓰자고/)
+        if (next === 1) assert.doesNotMatch(paper.text, /선생님은.*모르신|자기는 아니라고/)
+      }
+      for (const ending of ['good', 'bad']) {
+        const z = resume(home)
+        const id = 'w-meme-' + ending
+        const { text, picks } = scene(z, 58, id, null, 2)
+        scene(z, 58, id, picks.find((p) => !p.why).i, 2)
+        if (truth === 'self') {
+          if (next === 0) assert.match(text, /그날 알았다고|알았어/, text)
+          else if (last === 1) assert.match(text, /신문/, text)
+          if (next === 0 || last === 1) assert.doesNotMatch(text, /말을 못|싫어하는 줄도 모르고|한 번도 안 올라/)
+        } else if (truth === 'both') {
+          if (next === 1) assert.match(text, /선생님 앞에서/, text)
+          if (next === 2) assert.match(text, /다음 날/, text)
+          if (next !== 0) assert.doesNotMatch(text, /그걸 지우고|네가 먼저 내리라고/)
+        } else if (ending === 'good' && first === 1) assert.match(text, /전화해서 내린/)
+        count++
+      }
+      if (next === 1 || last === 1) {
+        delete home.storyAnswers
+        delete home.affair.says
+        if (truth === 'self' && last === 1 && next !== 0) assert.match(scene(resume(home), 58, 'w-meme-bad').text, /신문/)
+        // 반 신문에 보낸 말은 옛 저장에서 일기마저 없으면 알 수 없다. 못 했다고 단정하지 않는다.
+        home.log = home.album = []
+        const past = scene(resume(home), 58, 'w-meme-bad').text
+        if (truth === 'both' && next === 1) assert.match(past, /선생님 앞에서/)
+        if (truth === 'self' && last === 1 && next !== 0) assert.doesNotMatch(past, /말을 못|말하지 못|거절한 적이|싫어하는 줄도 모르고/, past)
+      }
+    }
+  }
+  assert.equal(count, 216)
+  console.log('통과 · 단톡방 사진을 만든 경위와 아이가 쓴 말, 반 신문, 예전 저장까지 ' + count + '가지')
+}

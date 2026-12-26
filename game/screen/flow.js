@@ -1371,6 +1371,22 @@ function markWide(html) {
 const promiseWords = (p) => `${monthWords[p.rule]} 달 동안 지킬 약속${p.ruleWon ? `, 달마다 ${p.ruleWon}만 원` : ''}`
 // 별 붙인 통장 부탁이 이 돈으로 어그러질 때.
 const slipTag = ({ row }) => `<span class="fl-tag warn">이번 달 ${row.key === 'even' ? '적자' : '마이너스'}</span>`
+// 점수나 아이의 속마음을 짐작해서 알려 주지 않는다. 부모가 그 순간 고민할 일을 남긴다.
+// 아이가 처음부터 해 주는 보기나 다음 집에 새로 생긴 보기는 예전 자리의 질문을 물려받지 않는다.
+const choiceThought = {
+  규칙: '지금 선을 그어 두는 게 좋을까?',
+  맡기기: '혼자 해 볼 기회를 줄까?',
+  나서기: '내가 나서도 괜찮을까?',
+  쉬게: '일단 한숨 돌리게 할까?',
+  기다리기: '지금은 좀 더 기다려 볼까?',
+  함께: '같이 하면 마음이 놓일까?',
+  밀기: '한 번 더 밀어 줘도 될까?',
+  정보: '더 알아보고 정하는 게 좋을까?',
+  묻기: '한 번 더 물으면 말해 줄까?',
+  웃기: '농담이 통할까?',
+  아끼기: '여기서 아껴도 괜찮을까?',
+  돈: '지금 이 돈을 쓰는 게 좋을까?',
+}
 function topMarks(p) {
   if (p.why) return { html: '', hid: false }
   const marks = marksOf(p).filter((m) => !p.same?.includes(m.k)),
@@ -1386,7 +1402,11 @@ function topMarks(p) {
     html = fits(draw()) ? draw() : draw(true)
   const hid = !!openChips(p)?.length || marks.length > shown.length || !!p.unsure || !!p.rule || (!!p.like && !p.heavy)
   // 바뀌는 것이 있는데 아무 말도 안 붙으면 아무 일도 없는 보기로 읽힌다. 아이가 어떻게 받아들일지는 알려 주지 않는다.
-  if (!html && (hid || p.chips?.length)) return { html: '<span class="fl-tag dim">고르면 달라지는 게 있어요</span>', two: false, hid }
+  if (!html && (hid || p.chips?.length)) {
+    const thought = p.thought || choiceThought[p.mark] || '어떻게 받아들일까?'
+    const note = '<span class="fl-tag dim">' + thought + '</span>'
+    return { html: note, two: !fits(note), hid }
+  }
   return { html, two: !fits(html), hid }
 }
 // 한 이야기의 보기들을 견줘서, 어느 보기에나 똑같이 붙는 말은 뺀다. 고르는 데 도움이 안 된다.
@@ -1439,7 +1459,7 @@ function marksOf(p) {
     const good = mood[2] !== 'bad'
     add(good ? gets : costs, 58, tag(good ? 'good' : 'bad', `${icon(mood[0], 16)} ${tell(s, `{아이}이/가 ${good ? '좋아할' : '싫어할'} 거예요`)}`), undefined, kid)
   } else if (p.sure) add(p.sure > 0 ? gets : costs, 56, tag(p.sure > 0 ? 'good' : 'bad', `${icon(p.sure > 0 ? 'heart' : 'alert', 16)} ${tell(s, `{아이}이/가 ${p.sure > 0 ? '좋아할' : '싫어할'} 거예요`)}`), undefined, kid)
-  else if (p.ask || p.hidden) add(gets, 20, askTag('어떨지 모르겠어요'), undefined, kid)
+  else if (p.ask || p.hidden) add(gets, 20, askTag(p.thought || choiceThought[p.mark] || '어떻게 받아들일까?'), askTag('아이 반응은 아직 몰라요'), kid)
   const weigh = (c) => {
     const n = Math.abs(c.n)
     if (!moneyKeys.includes(c.key)) return 40 + c.level * 10 + Math.min(9, n / 10)
@@ -2050,7 +2070,8 @@ function noteLine(v) {
       .sort((a, b) => a.like - b.like)[0]
   if (known) return row(tell(s, '{아이}은/는 ' + learnedLines[known.mark][known.like > 0 ? 1 : 0]))
   if (v.hint) return row(quoted(v.hint.text))
-  return v.dig || !v.picks.some((p) => p.ask) ? '' : row(tell(s, '이럴 때 {아이}이/가 어떤지 아직 적어 둔 것이 없다.'))
+  // 아는 내용이 없는 수첩은 장면을 가리지 않는다.
+  return ''
 }
 const slipLine = (v) => {
   const at = v.picks.find((p) => p.slip && !p.why)?.slip

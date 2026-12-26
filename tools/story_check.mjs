@@ -134,6 +134,7 @@ function sampleState(turn, i) {
     turn,
     week: i % 4,
     name: girl ? '서윤' : '지호',
+    magnet: i % 7,
     seed: 1000 + i * 7919 + turn,
     family: { girl, mom, diff: i % 3 },
     temper: {
@@ -258,7 +259,7 @@ function livedState(turn, i, { seen, flags }) {
 // 역할과 방향 카드의 이름은 course.js 에 적힌 그대로 읽는다.
 const cardTable = (name) => new RegExp(`\\nconst ${name} = \\{[\\s\\S]*?\\n\\}\\n`).exec(codeOf('course.js'))?.[0] || `const ${name} = {}\n`
 // 달력과 어림과 씨앗 난수는 base.js 의 것을 그대로 쓴다. 나머지 이름은 아래에서 견본으로 바꾸므로 함수 안에서 따로 읽는다.
-const baseNames = 'limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack, faceStory'
+const baseNames = 'START, limit, round, sum, mean, year, month, monthInSchool, stage, randomAt, roll, pickOne, mainTrack, faceStory'
 const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
 return { ${baseNames} } })()
 ${cardTable('meRoles')}${cardTable('childDirs')}
@@ -271,8 +272,7 @@ const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.ki
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
-const START = 24
-const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, pastChoice = () => -1
+const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, faceTale = (s, e) => e
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
@@ -293,7 +293,7 @@ const get = (code) => vm.runInContext(code, sandbox)
 const tell = get('tell')
 const loaded = {}
 // 고등학교 입시(highs.js)는 이야기의 글과 조건이 묻는 함수라 엔진 없이도 읽어 둔다.
-for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'hearts.js', 'plays.js', 'play-match.js']) {
+for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'hearts.js', 'plays.js', 'play-match.js', 'outlook.js']) {
   try {
     vm.runInContext(codeOf(file).replace("'use strict'", ''), sandbox, { filename: file })
   } catch (e) {
@@ -332,6 +332,8 @@ for (const { f, e } of allStories) {
   if (ids.has(e.id)) errors.push(`${f} ${e.id}: 같은 id가 ${ids.get(e.id)}에도 있다`)
   ids.set(e.id, f)
 }
+// 옛 저장의 말과 대조할 때도 이 검사에서 불러온 실제 보기를 본다.
+sandbox.storyOf = (id) => storyById.get(id)
 const extraIds = new Set()
 // 이야기가 어느 큰일에 딸렸는지와, 그 일에 숨은 속사정의 열쇠들
 const homeOf = new Map()
@@ -1100,8 +1102,19 @@ if (!wanted.length && existsSync(join(root, seatOf('again.js')))) {
     // 자리가 하나면 지난번에 바로 그것을 고른 집에서 견줄 것이 없어진다.
     if (e.pick.length > 2 && new Set(p.over).size < 2) errors.push(`${w}: 보기가 셋인 이야기에는 over 를 둘 적는다`)
     checkText(w + ' say', p.say, 6, 28, late)
-    // 집에 따라 달라지는 글은 초6 봄의 집 하나로 읽는다.
-    checkText(w + ' then', typeof p.then === 'function' ? p.then(sampleState(37, 0)) : p.then, 60, 165, late)
+    if (typeof p.then === 'function') {
+      const examples = new Set()
+      for (let k = 0; k < 12; k++) {
+        const s = sampleState(26 + k, k)
+        try {
+          examples.add(p.then(s, { round: 1, i: k % e.pick.length }))
+        } catch (err) {
+          errors.push(`${w}: then 함수 오류 — ${err.message}`)
+          break
+        }
+      }
+      for (const text of examples) checkText(w + ' then', text, 60, 165, late)
+    } else checkText(w + ' then', p.then, 60, 165, late)
     checkKey(w, 'mark', p.mark, false)
     for (const k of ['place', 'who', 'face', 'tone']) checkKey(w, k, p[k])
     const fx = checkFx(w + ' fx', p.fx)
