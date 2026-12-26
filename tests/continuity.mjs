@@ -312,3 +312,17 @@ console.log('통과 · 단짝과 멀어진 날의 종이 두 갈래와 졸업 �
   assert.match(paper.text, /점까지/)
 }
 console.log('통과 · 단짝과 정한 과, 봄에 본 점, 원서와 겨울 회상, 지원이 막힌 네 가지 사정')
+
+// 고2에 석 달 동안 먼저 말을 걸지 않던 아이가 고3 9월에도 그러는 것은 아니다.
+{
+  const s = Object.assign(family(), { turn: 114, cruxes: { paper: { end: 'lost', turn: 102 }, quit: { end: 'lost', turn: 87 } } })
+  for (const trust of [59, 60, 61]) for (const steady of [64, 65, 66]) {
+    Object.assign(s, { 신뢰: trust, 성실: steady })
+    const text = e.seniorYear.desk(s).join(' ')
+    assert.match(text, /학교 추천/)
+    assert.doesNotMatch(text, /세 달|말을 안|두 학기|넘어야/)
+    assert.equal(text.includes('면접'), trust < 60, text)
+    assert.equal(text.includes('꾸준함'), steady < 65, text)
+  }
+}
+console.log('통과 · 대화가 돌아온 뒤 원서 책상과 지원 조건 경계값 아홉 가지')

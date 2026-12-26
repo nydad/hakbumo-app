@@ -66,7 +66,7 @@ const seniorYear = (() => {
     if (!c) return ''
     const why = canApply(s, c.id, []),
       talk = currentApplicationTalk(s, false)
-    if (why) return '{친구}과/와 같이 쓰려던 {목표} 원서는 지금 못 내요. ' + why + '.'
+    if (why) return '{친구}과/와 같이 쓰려던 {목표} 원서예요. ' + why + '.'
     if (talk?.id === c.id && talk.turnedDown && !s.picks.includes(c.id))
       return '{친구}과/와 같이 쓰려던 {목표} 원서는 식탁에서 빼기로 했어요.'
     if (talk?.id === c.id && talk.promise && !s.picks.includes(c.id))
@@ -89,8 +89,8 @@ const seniorYear = (() => {
   }
   const desk = (s) =>
     [
-      ...crux.desk(s),
       pairDesk(s),
+      ...crux.desk(s, pairGoal(s)),
       has(s, 'fourOnly') && '{아이}과/와 정한 대로 수시는 네 장만 써요. 봉투 두 장은 비어 있어요.',
       has(s, 'selfWrote') && '{아이}이/가 왜 가고 싶은지 직접 쓴 글이 생활기록부에 들어갔어요. 종합 전형에서 조금 유리해요.',
       has(s, 'momWrote') && '여섯 군데를 내가 대신 골랐어요. 면접에서 {아이}이/가 할 말이 적어서 종합 전형에서 조금 불리해요.',
@@ -460,10 +460,20 @@ const crux = (() => {
     return tell(s, '{아이}이/가 수시에는 거기를 안 쓰겠대요')
   }
   const bonus = (s) => (past(s, 'paper') === 'good' ? 2 : past(s, 'paper') ? -1.5 : 0) + (past(s, 'quit') === 'good' ? 1 : past(s, 'quit') ? -1.5 : 0)
-  const desk = (s) => [
-    past(s, 'paper') === 'good' && '{아이}이/가 직접 채운 진로 칸 덕분에 종합 전형에서 조금 유리해요.',
-    ...Object.entries(s.cruxes || {}).map(([id, r]) => r.end === 'lost' && book()[id]?.left(s)),
-  ]
+  // 냉장고의 안내는 그 일이 벌어진 날의 말이다. 원서 책상에는 고3 9월에 남은 조건만 적는다.
+  function desk(s, pair) {
+    const shown = pair && !highBars(s, pair) && block(s, pair)
+    const rows = []
+    if (past(s, 'pair') === 'lost') rows.push(book().pair.left(s))
+    if (past(s, 'quit') === 'lost') {
+      if (shown !== 'absentRec') rows.push('무단결석 20일이 기록에 남아 학교 추천은 받을 수 없어요.')
+      if (s.성실 < 65 && shown !== 'away') rows.push('결석이 많아 종합 전형에 지원하려면 꾸준함이 65 이상이어야 해요.')
+    }
+    if (past(s, 'paper') === 'lost' && s.신뢰 < 60 && shown !== 'interview')
+      rows.push('면접이 있는 종합 전형은 나와의 사이가 60 이상이어야 쓸 수 있어요.')
+    if (past(s, 'paper') === 'good') rows.push('{아이}이/가 직접 채운 진로 칸 덕분에 종합 전형에서 조금 유리해요.')
+    return rows
+  }
   // 졸업 편지에 돌아오는 한 문장. 되돌리지 못한 일, 후련하게 풀린 일, 상처가 남은 일 차례로 꺼낸다. 고2 때 쓴 서랍 편지에는 그 뒤의 일이 안 나온다.
   function echo(s, sad) {
     const rows = Object.entries(s.cruxes || {}).filter(([id, r]) => book()[id] && (!sad || (r.turn < 105 && r.end !== 'good')))
