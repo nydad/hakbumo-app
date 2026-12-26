@@ -2045,7 +2045,9 @@ function closeMonth(s) {
     driver: rides ? s.plan.drive : -1,
     withMe: s.role === 'near' ? rides * 4 : 0,
     actions: [],
-    agreed: false,
+    // 계절을 정한 달만. 옛 기록의 agreed: false 는 거절로 세면 안 된다.
+    agreed: s.since?.turn === s.turn && !!s.since.heard,
+    ...(s.since?.turn === s.turn && s.since.asked ? { asked: s.since.asked, chosen: s.since.chosen } : {}),
     dir: s.dir,
     role: s.role,
     board: [...s.board],
@@ -2560,7 +2562,10 @@ function setSeason(s, choice = {}) {
   s.pace = paceOf(forecast(s))
   const moved = joinedMoves(spent?.moved || [], applyEffects(s, fx), wished ? applyEffects(s, '의욕+3') : []),
     mine = swapsOf(s, plan, choice.mine)
-  s.since = { ...before, turn: s.turn, ...(mine.length ? { mine } : {}) }
+  s.since = {
+    ...before, turn: s.turn, ...(mine.length ? { mine } : {}),
+    ...(!only && Object.hasOwn(childDirs, s.wishDir) ? { asked: s.wishDir, chosen: s.dir, heard } : {}),
+  }
   s.unheard = heard ? 0 : s.unheard + 1
   s.heardRow = heard ? (s.heardRow || 0) + 1 : 0
   s.passedWish = heard || twice ? '' : s.wishDir

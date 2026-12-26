@@ -597,6 +597,24 @@ button.fridgeStrip:hover:enabled {
 .finWhy {
   color: var(--pine);
 }
+/* 10년 뒤의 장면을 열어 주는 학창 시절의 한마디 */
+.bookPages h3.finThen,
+h3.finThen {
+  padding: 8px 12px;
+  border-left: 3px solid var(--pine);
+  background: #a7c9b226;
+  color: var(--pine);
+  font-size: 1em;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.finThen small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: .8em;
+  font-weight: 500;
+}
 .finAfter {
   margin: 0 0 14px;
   padding-left: 12px;

@@ -1756,7 +1756,76 @@ test('내리막: 바닥인 채로 두면 크게 싸우고 갈림길이 온다. �
   assert(left >= 2, `놓아 버린 여섯 집 가운데 ${left}집만 나갔다`)
 })
 
+test('논술: 꾸준히 책 읽은 달은 어느 학교든 한 번씩만 보태고 예상 점수와 발표 때 점수가 같다', () => {
+  const c = e.colleges.find((r) => r.kind === '논술' && r.field === 0),
+    months = (n) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, board: ['hobby:4', 'hobby:4'] }))
+  for (const kind of ['local', 'lang', 'art', 'sci']) {
+    const z = graduate()
+    z.turn = 114
+    z.sat = null
+    z.school = e.towns[z.area][5][0]
+    if (kind !== 'local') e.enterHigh(z, kind)
+    const initial = e.earlyScore(z, c)
+    z.history = months(18)
+    near(e.readingForEssay(z), 1.3)
+    z.history = months(36)
+    near(e.earlyScore(z, c) - initial, 2.5)
+    assert(e.besideGrade(z, c).includes('책'))
+    z.history = months(64)
+    near(e.earlyScore(z, c) - initial, 2.5)
+    z.history = months(12)
+    z.picks = [c.id]
+    e.freezePapers(z, false)
+    z.turn = 116
+    z.history.push({ turn: 114, board: ['hobby:4'] }, { turn: 115, board: ['hobby:4'] })
+    z.sat = e.csat(z)
+    const offer = e.evaluateOffers(z)[0]
+    assert.equal(offer.score, e.earlyScore(z, c))
+    near(offer.score - z.scoreFreeze[c.id], e.essayGain)
+  }
+})
+
 // ── 결말 ──
+test('결말의 기억: 아이 곁에서 직접 고른 보기를 달마다 한 번만 세고, 미리 보거나 맡긴 일은 남기지 않는다', () => {
+  const s = e.startFamily({ name: '하람' }, 22)
+  const ask = (z, by = '') => {
+    const item = { kind: 'story', id: 'ho-back-r-desk', week: 0 }
+    z.queue = [item]
+    return e.choose(z, item, 1, by)
+  }
+  const other = copy(s)
+  assert(ask(other, 'partner'))
+  assert(!other.familyDays?.length)
+  const item = { kind: 'story', id: 'ho-back-r-desk', week: 0 }
+  s.queue = [item]
+  const view = e.openStory(s, item)
+  assert(!s.familyDays?.length)
+  assert(ask(s))
+  assert.equal(s.familyDays[0].say, view.picks.find((p) => p.i === 1).say)
+  assert(ask(s))
+  same(s.familyDays[0].months, [24])
+  const z = { ...copy(s), familyDays: s.familyDays, turn: 36 }
+  assert(ask(z))
+  same(z.familyDays[0].months, [24, 36])
+  same(s.familyDays[0].months, [24])
+  z.turn = 48
+  assert(ask(z))
+  same(z.familyDays.map((r) => r.months), [[24, 36], [48]])
+  const loaded = e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(z))))
+  same(loaded.familyDays, z.familyDays)
+  loaded.familyDays[0].months.push(-1, 24, 56, 999)
+  loaded.familyDays.push(null, { mark: '묻기', id: 'bad', t: 53 })
+  same(e.moments.mend(loaded).familyDays, z.familyDays)
+  e.lastYear.settle(z)
+  assert(!z.familyDays?.length)
+})
+test('결말의 기억: 계절을 정한 달에만 아이가 바란 것과 정해 준 것을 나란히 적는다', () => {
+  const s = e.startFamily({}, 22)
+  const dir = s.wishDir
+  e.autoItem(s, e.current(s), policyOf('아이 말대로'))
+  e.fastForward(s, 27, policyOf('아이 말대로'))
+  same(s.history.filter((r) => r.asked).map((r) => [r.turn, r.asked, r.chosen, r.agreed]), [[24, dir, dir, true]])
+})
 const memory = (n, row) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, trust: 80, other: 80, stress: 25, bond: 75, drive: 70, diligence: 65, tired: 30, ...row }))
 function ready(row, more = {}) {
   const s = graduate()
@@ -5677,6 +5746,46 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
     assert.equal(two.awards.length, 3)
     assert(one.letter.kind === 'drawer' || two.letter.kind !== one.letter.kind, '같은 편지가 또 온다')
     same(e.epilogue(copy(s), -1), two)
+  }
+})
+test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤까지 가고 사이에 따라 다른 장면이 된다', () => {
+  const keys = Object.keys(e.afterYears.spring)
+  assert.equal(keys.length, 7)
+  for (const [name, mom, girl] of [['나윤', 0, 1], ['지우', 1, 0], ['Jay', 1, 1]]) {
+    const texts = new Set()
+    for (const key of keys) {
+      for (const i of [0, 1]) {
+        const s = e.startFamily({ name, mom, girl }, 22)
+        s.turn = key === 'support' ? 54 : 35
+        const item = { kind: 'story', id: 'ho-back-' + key, week: 0 }
+        s.queue = [item]
+        s.flags.springPick = 1
+        const v = e.openStory(s, item)
+        assert(e.choose(s, item, i))
+        const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+        z.turn = 119
+        for (const far of [false, true]) {
+          const shot = e.afterYears.echo(z, far)
+          assert.equal(shot.title, v.title)
+          assert.equal(shot.say, v.picks.find((p) => p.i === i).say)
+          assert.equal(shot.t, s.turn)
+          assert(!flaws(shot.text).length && !/[{}]|undefined/.test(shot.text), shot.text)
+          texts.add(shot.text)
+        }
+        assert.equal(e.afterYears.echo({ ...z, short: true }, false), null)
+        assert.equal(e.afterYears.echo({ ...z, seen: {} }, false), null)
+        assert.equal(e.afterYears.echo({ ...z, flags: { first: { spring: ['constructor', i] } } }, true), null)
+      }
+    }
+    assert.equal(texts.size, keys.length * 4)
+  }
+  for (const trust of [15, 85]) {
+    const s = ready({ trust, other: trust })
+    s.seen['ho-back-p-wash'] = 34
+    s.flags.first = { spring: ['p-wash', 0] }
+    const r = e.epilogue(s, 0)
+    same(r.ten.echo, e.afterYears.echo(s, trust < 40))
+    same(e.moments.mendEnd(copy(r)).ten.echo, r.ten.echo)
   }
 })
 test('우리 집의 첫 봄: 세 선택의 뒷이야기가 다르고, 두 번째 선택은 고등학생이 돼서도 딱 한 번 기억한다', () => {
