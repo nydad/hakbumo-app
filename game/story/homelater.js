@@ -444,6 +444,7 @@ const homeLater = (() => {
       // 첫 집에서는 결말의 뒷이야기를 먼저 잇는다. 같은 결말을 또 만나면 다른 장면을 쓴다.
       // 둘째와 다음 세대는 첫째와 어른 이야기로 이어 가되 새 결말에서 한 약속은 먼저 돌려준다.
       const sequence = near ? (afterYears.homes[tie] ? [own] : []) : [own, anotherTen[tie]]
+      sequence.unshift(afterYears.keepsake(s, tie))
       const follow = sequence.find((text) => text && !past.has(mark(text)))
       kidLine = say(keep(follow || pick(s, 'kid', young && s.elder.far && !cold ? [own, ...kid.first.warm] : pool)))
     }

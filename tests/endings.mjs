@@ -44,7 +44,7 @@ function inPlan(s, r) {
   }
 }
 const seen = new Map(), byWay = new Map()
-let games = 0, scenes = 0, exact = 0, echoes = 0
+let games = 0, scenes = 0, exact = 0, echoes = 0, answers = 0
 function play(n, way, { answer, hobby } = {}) {
   const { options, seed } = familyOf(n)
   if (way === '절약') options.diff = 2
@@ -86,6 +86,21 @@ function play(n, way, { answer, hobby } = {}) {
   if (hobbies[tie]) {
     const months = s.history.filter((h) => !h.auto && h.board.includes('hobby:' + hobbies[tie])).length
     assert(choiceNote.endsWith(' · ' + months + '개월'), where + ' ' + choiceNote)
+    const reply = e.afterYears.keepsake(s, tie)
+    if (reply) {
+      const day = log.find((v) => e.afterYears.subject.get(v.id) === tie && Object.hasOwn(e.afterYears.replies, v.id))
+      assert(day && choices.some((v) => v.t === day.t && v.say === day.say), where + ' ' + tie)
+      assert.equal(ten.kid, e.tell(s, reply), where)
+      answers++
+    }
+  }
+  if (tie === 'dayoff' || tie === 'wednesday') {
+    const first = log.find((r) => ['h-collapse', 'h-burnout'].includes(r.id))
+    assert(first && choices.some((r) => r.t === first.t && r.say === first.say), where + ' 처음 지친 날')
+    const months = s.history.filter((h) => !h.auto && h.turn > first.t && (tie === 'wednesday'
+      ? h.dir === 'study'
+      : h.dir !== 'study' && h.board.some((k) => k === 'rest' || k === 'family') && e.lessonCount(h.board) <= 3))
+    assert(choiceNote.endsWith(' · ' + months.length + '개월'), where + ' ' + choiceNote)
   }
   if (ten.echo) {
     assert(actual(ten.echo), where + ' ' + ten.echo.say)
@@ -101,12 +116,12 @@ function play(n, way, { answer, hobby } = {}) {
   games++
   return s.end
 }
-const summary = () => console.log(games + '판 · 가족 결말 ' + seen.size + '종 · 선택 ' + scenes + '개(대사와 행동 ' + exact + '개) · 십 년 뒤 회상 ' + echoes + '판')
+const summary = () => console.log(games + '판 · 가족 결말 ' + seen.size + '종 · 선택 ' + scenes + '개(대사와 행동 ' + exact + '개) · 십 년 뒤 회상 ' + echoes + '판 · 취미에 얽힌 대답 ' + answers + '판')
 if (process.argv.includes('--pairs')) pairedGames()
 else ordinaryGames()
 
 function pairedGames() {
-  let same = 0, different = 0, sameJob = 0
+  let same = 0, different = 0, sameJob = 0, sameCollege = 0, changedAtCollege = 0, sameCareerAtCollege = 0
   for (let n = 0; n < 16; n++) {
     const [a, b] = [0, 1].map((answer) => play(n, '골고루', { answer }).ten.echo)
     assert(a && b && a.title === b.title && a.t === b.t && a.say !== b.say && a.text !== b.text, '봄의 대답 ' + n)
@@ -115,15 +130,20 @@ function pairedGames() {
       if (one.tie !== two.tie) assert.notEqual(one.ten.kid, two.ten.kid)
       if (one.title !== two.title) continue
       same++
+      const enrolled = one.made && two.made
+      if (enrolled) sameCollege++
       if (one.tie !== two.tie) {
         different++
+        if (enrolled) changedAtCollege++
         if (one.headline === two.headline) sameJob++
+        if (enrolled && one.headline === two.headline) sameCareerAtCollege++
       }
     }
   }
   summary()
   console.log('첫봄의 두 대답 16쌍 · 취미를 달리한 160쌍 중 입시 결과가 같은 ' + same + '쌍, 그중 가족 결말이 다른 ' + different + '쌍, 일까지 같은 ' + sameJob + '쌍')
-  assert(different > 0)
+  console.log('같은 대학과 전공에 등록한 ' + sameCollege + '쌍 중 가족 결말이 다른 ' + changedAtCollege + '쌍, 그중 직업 장면 제목도 같은 ' + sameCareerAtCollege + '쌍')
+  assert(different > 0 && changedAtCollege > 0 && sameJob > 0, '진학과 일자리가 같아도 가족 결말은 달라져야 한다')
 }
 
 function ordinaryGames() {
@@ -138,4 +158,9 @@ function ordinaryGames() {
   for (const [way, counts] of byWay) console.log(way, [...counts].map(([tie, n]) => e.endings[tie][0] + ' ' + n).join(' · '))
   const missing = Object.keys(e.endings).filter((k) => !seen.has(k))
   if (missing.length) console.log('이번에 만나지 못한 결말', missing.map((k) => e.endings[k][0]).join(' · '))
+  if (long) {
+    assert.equal(echoes, games, '십 년 뒤 장면에서 첫봄의 선택이 빠졌다')
+    assert(answers > 0, '취미를 함께한 날의 대답이 한 번도 돌아오지 않았다')
+    assert.deepEqual(missing, [], '첫날부터 진행한 198판에서 못 본 결말이 있다. 조건과 표본을 확인한다')
+  }
 }

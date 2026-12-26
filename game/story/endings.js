@@ -4334,9 +4334,10 @@ const {
   const whyLine = (r) => (r.why ? `<p class="finWhy">${moments.plain(r.why)}</p>` : '')
   // 결말을 읽다 원할 때만 펼쳐 본다. 앨범에서는 그 장의 글과 함께 넘긴다.
   function choiceDays(r) {
-    const count = r.choiceNote ? '<p class="finCount">' + moments.plain(r.choiceNote) + '</p>' : ''
-    return count + '<ol class="finDays">' + r.choices.map(({ t, title, say }) =>
-      `<li><small>${stamp({ turn: t })}</small><span>${moments.plain(title)}</span><b>${moments.plain(say)}</b></li>`,
+    const count = r.choiceNote ? '<p class="finCount">' + moments.plain(r.choiceNote) + '</p>' : '',
+      day = afterYears.replyDay(r)
+    return count + '<ol class="finDays">' + r.choices.map((v) =>
+      `<li><small>${stamp({ turn: v.t })}${v === day ? ' · 십 년 뒤로 이어진 날' : ''}</small><span>${moments.plain(v.title)}</span><b>${moments.plain(v.say)}</b></li>`,
     ).join('') + '</ol>'
   }
   function choicesLink(r) {

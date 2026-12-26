@@ -234,6 +234,26 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
     return good && repeat && single && distinct && old
   })
   check('작은 휴대폰: 같은 장면의 두 대답을 견주고 옛 앨범에 없는 선택은 짐작하지 않는다', compared)
+  const differentReplies = await page.evaluate(() => {
+    const id = 'c-socks', story = storyOf(id)
+    const entries = [0, 2].map((i) => {
+      const r = structuredClone(s.end)
+      r.tie = 'workbench'
+      r.choices = [{ t: turnOf(story.at), title: story.title, say: story.pick[i].say }]
+      r.ten.kid = tell(s, afterYears.replies[id][i])
+      return r
+    })
+    compareLetters(entries)
+    const both = [...document.querySelectorAll('#inside .vsDays > div')]
+    const linked = both.length === 2 && both.every((el, i) =>
+      el.innerText.includes(entries[i].choices[0].say) && el.innerText.includes(entries[i].ten.kid) && el.scrollWidth <= el.clientWidth + 1)
+    entries[1].ten.kid = tell(s, afterYears.homes.workbench.ten)
+    compareLetters(entries)
+    const other = document.querySelector('#inside .vsDays').innerText
+    setClose()
+    return linked && entries.every((r) => other.includes(r.choices[0].say) && !other.includes(r.ten.kid))
+  })
+  check('같은 집의 같은 실험에서 다르게 대답한 날만 십 년 뒤의 두 장면과 연결한다', differentReplies)
   const earlier = await page.evaluate(() => {
     const books = read(archiveKey, [])
     try {

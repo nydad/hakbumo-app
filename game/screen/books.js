@@ -731,6 +731,11 @@ const {
     const x = a.ten?.echo, y = b.ten?.echo
     let pair
     if (x && y && x.title === y.title && x.t === y.t && (x.say !== y.say || x.text !== y.text)) pair = [x, y]
+    if (!pair && a.tie === b.tie) {
+      const one = afterYears.replyDay(a), two = afterYears.replyDay(b)
+      if (one && two && one.t === two.t && one.title === two.title && one.say !== two.say)
+        pair = [{ ...one, text: a.ten.kid }, { ...two, text: b.ten.kid }]
+    }
     if (!pair) {
       for (const r of a.choices || []) {
         const other = b.choices?.find((v) => v.t === r.t && v.title === r.title && v.say !== r.say)

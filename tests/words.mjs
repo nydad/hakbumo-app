@@ -476,6 +476,9 @@ function readEnding(s, expected) {
 // 진행 중 만날 일이 드문 결말도 빼지 않는다. 편지와 전화, 십 년 뒤에 이름을 넣어 여덟 집 모두 읽는다.
 for (const options of homes) {
   for (const { s, tie } of familyLives(options)) readEnding(s, tie)
+  const child = e.makeFamily(options, 12)
+  for (const [id, rows] of Object.entries(e.afterYears.replies))
+    for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
   readEnding(ready({}, { registered: 3, offers: [3], 자율: 55 }, options), 'home')
 }
 for (const [h, list] of shots.entries()) {

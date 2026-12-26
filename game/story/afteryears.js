@@ -277,11 +277,11 @@ const afterYears = (() => {
     money: ['a-bill', 'h-bill', 'h-minus', 'h-enough', 'h-loan', 'e-grant', 'e-parttime', 'e-payback', 'd-yearend'],
     parents: ['h-fight', 'h-fight-car', 'h-rooms', 'h-separate'],
     left: ['h-runaway'],
-    bookmark: ['a-essay', 's-author', 'c-ghostbook', 'c-ghostbook2', 'f-villain', 'z-dun-novel', 'z-dun-novel2'],
-    screening: ['u-film', 'f-oldcomic', 'f-cover', 'f-samehand', 'f-flipbook', 'b-shorts'],
-    coach: ['a-swim', 'r-swim', 's-relay', 'd-mute'],
-    extraChair: ['f-leftover', 'f-informant', 'f-apprentice', 'f-gram'],
-    workbench: ['c-socks', 'g-lab', 'g-sci-paper'],
+    bookmark: ['s-overdue', 'a-essay', 's-author', 'c-ghostbook', 'c-ghostbook2', 'f-villain', 'z-dun-novel', 'z-dun-novel2'],
+    screening: ['s-subtitle', 'b-movie', 'r-eldest', 'u-film', 'f-oldcomic', 'f-cover', 'f-samehand', 'f-flipbook', 'b-shorts'],
+    coach: ['s-longrun', 'a-race', 'a-swim', 'r-swim', 's-relay', 'd-mute'],
+    extraChair: ['r-class', 'r-pal-night', 'r-dad-stay', 'z2-meal-3', 'f-leftover', 'f-informant', 'f-apprentice', 'f-gram'],
+    workbench: ['c-socks', 's-eggdrop', 'f-robot', 'z-dun-rocket', 'g-lab', 'g-sci-paper'],
   }
   const subject = new Map(Object.entries(subjects).flatMap(([key, ids]) => ids.map((id) => [id, key])))
   const sceneLimit = Object.keys(subjects).length * 4
@@ -290,12 +290,69 @@ const afterYears = (() => {
     twohomes: 'parents', groupchat: 'parents', sameroof: 'parents', couple: 'parents',
     comeback: 'left', nightshift: 'work', uneven: 'work',
   }
+  // 오래 이어 온 일로 가족 결말이 정해진 뒤, 그 집에서 실제로 고른 대답을 십 년 뒤 장면에 잇는다.
+  // 원래 보기와 다른 말(다시 키울 때 생기는 새 보기 등)은 닮은 쪽에 끼워 맞추지 않는다.
+  const replies = {
+    'r-class': [
+      '초등학교 반 사진을 찾았다며 {아이}한테서 전화가 왔다. “아직도 넷 다 외워?” 줄줄이 댔다. “그럼 내 짝꿍 엄마는?” 이번에는 나도 자신 있었다. “잠깐만. 바꿔 줄게.”',
+      '토요일 네 시에 초인종이 울렸다. 그 애들 넷이 피자 세 판을 들고 서 있었다. “오늘은 저희가 사는 날이에요.” 이번에는 다섯 시가 돼도 아무도 마지막 조각에 손을 안 댔다.',
+      '냉장고에 붙은 반 사진을 {아이}이/가 또 뒤집어 놨다. 이번에는 얼굴이 보이는 쪽이다. “이젠 뒤에 적힌 이름 안 봐도 되지?” 나는 넷 다 요즘 어디 사는지도 안다.',
+    ],
+    'c-socks': [
+      '벽시계 뒤에 {아이} 글씨로 수리한 날짜가 적혀 있었다. ‘오후 6시 10분, 멈춤. 6시 12분, 다시 감.’ 그 옆에 작은 글씨로 ‘{나}이/가 한 대 쳤음.’',
+      '내가 벽시계를 고치다가 톱니를 하나 부러뜨렸다. “이건 비밀로 하자.” {아이}이/가 고개를 저었다. “나 그때도 숫자 고쳤다가 5점 맞았잖아.” 십몇 년 만에야 내가 미안했다고 했다.',
+      '벽시계를 다 조립했는데 나사가 하나 남았다. “처음부터 다시 할까?” {아이}이/가 주전자를 올렸다. “물 끓이게?” “응. 이번엔 차 마시고 자자. 내일 해도 돼.”',
+    ],
+    's-longrun': [
+      '저녁에 학교 운동장에 갔더니 {아이}이/가 교문에 기대 서 있었다. “여기서 뭐 해?” “기다리지. 혼자 먼저 뛰면 한 바퀴 덜 같이 뛰잖아.”',
+      '동네 달리기 대회에서 내가 꼴찌를 했다. 결승선을 접던 사람이 줄을 다시 펴 줬다. 그 너머로 {아이}이/가 떡볶이 봉지를 흔들었다. “꼴찌 해도 사 준다며. 오늘은 내가 사.”',
+      '달리면서 숨 쉬는 법을 또 찾아보고 있는데 {아이}이/가 내 휴대폰을 주머니에 넣어 줬다. “그냥 나랑 얘기하면서 가. 대답 못 할 만큼 숨차면 내가 천천히 뛸게.”',
+    ],
+    's-overdue': [
+      '두 쪽만 더 읽으면 되는데 도서관 문 닫을 시간이다. “나 이거 오늘 다 읽어야 되는데.” {아이}이/가 가방에서 똑같은 책을 꺼냈다. “집에 가서 천천히 읽어. 이건 우리 거야.”',
+      '도서관에 책을 늦게 돌려줘서 한동안 못 빌린다고 했더니 {아이}이/가 자기 카드를 내밀었다. “두 권까지야.” 집에 와 보니 두 권 다 첫 장에 반납 날짜가 큼직하게 붙어 있었다.',
+      '손등에 적어 둔 반납 날짜가 설거지 한 번에 다 지워졌다. {아이}한테 전화를 걸었다. “너 그때 어떻게 했니?” “나는 안 씻었지.” 저쪽에서 한참 웃는 소리가 났다.',
+    ],
+    's-subtitle': [
+      '{아이}이/가 자기 영화에 영어 자막을 달았다며 보러 오란다. 시작도 하기 전에 공책을 꺼냈더니 내 손에 팝콘을 한가득 쥐여 줬다. “오늘은 모르는 거 나와도 안 멈출 거야.”',
+      '시사회가 끝나자 {아이}이/가 내 쪽으로 몸을 기울였다. “저 둘이 무슨 사이 같아?” “형제.” “또? 이번엔 원수인데.” 집에 가는 길에 문자가 왔다. ‘형제로 바꿀까?’',
+      '화면에 영어로 한마디가 나왔다. 자막이 없어도 알 것 같았다. “헬프!” 내가 먼저 외치자 {아이}이/가 웃었다. 한 박자 늦게 우리말 자막이 떴다. ‘저 좀 도와주세요.’',
+    ],
+  }
+  const reply = ({ id, say }) => {
+    if (!Object.hasOwn(replies, id)) return ''
+    const i = storyOf(id)?.pick.findIndex((p) => typeof p.say === 'string' && p.say === say)
+    return replies[id][i] || ''
+  }
+  function keepsake(s, tie) {
+    for (const r of s.familyScenes || []) {
+      if (subject.get(r.id) !== tie || r.t < (s.jumped ?? 0) || r.t > s.turn) continue
+      const line = reply(r)
+      if (line) return line
+    }
+    return ''
+  }
+  // 앨범을 다시 열 땐 대답과 뒷장면이 모두 일치해야 두 글을 잇는다.
+  // 전에 본 글을 피해 다른 장면이 나온 경우나 대사를 모르는 옛 앨범은 그대로 둔다.
+  function replyDay(r) {
+    if (!r.origin?.family || !r.ten?.kid || !r.choices?.length) return
+    const id = Object.keys(replies).find((key) => subject.get(key) === r.tie)
+    if (!id) return
+    const story = storyOf(id)
+    return r.choices.find(({ title, say }) => {
+      if (title !== story.title) return false
+      const text = reply({ id, say })
+      return text && r.ten.kid === tell(r.origin, text)
+    })
+  }
   const storeScene = (s, id, title, say) => {
     const key = subject.get(id)
     if (!key) return
-    const old = s.familyScenes || []
-    if (!old.some((r) => subject.get(r.id) === key && stage({ turn: r.t }) === stage(s)))
-      s.familyScenes = [...old, { id, t: s.turn, title, say }]
+    const old = s.familyScenes || [],
+      first = old.find((r) => subject.get(r.id) === key && stage({ turn: r.t }) === stage(s)),
+      scene = { id, t: s.turn, title, say }
+    // 학교마다 한 장면만 남긴다. 뒷이야기가 따로 있는 날을 우선하되 첫 위기 날짜는 바꾸지 않는다.
+    if (!first || (!reply(first) && reply(scene))) s.familyScenes = [...old.filter((r) => r !== first), scene]
   }
   // 횟수는 결말을 펼쳐 본 사람에게만 보인다. 기록이 시작되기 전 선택을 추측해서 채우지 않는다.
   function counted(s, tie) {
@@ -337,7 +394,7 @@ const afterYears = (() => {
         if (Number.isInteger(t) && t >= start && t <= s.turn && title && say) list.push({ t, title, say, value })
       }
     for (const r of s.familyScenes || []) {
-      if (subject.get(r.id) === (linked[tie] || tie)) add(r.t, r.title, r.say, recovery && r.t !== at ? 28 : 50)
+      if (subject.get(r.id) === (linked[tie] || tie)) add(r.t, r.title, r.say, reply(r) ? 60 : recovery && r.t !== at ? 28 : 50)
     }
     for (const r of s.familyDays || s.moments || []) {
       // 책상 밑에서 한 약속 같은 첫 봄 이야기는 십 년 뒤 장면에 따로 나온다.
@@ -360,9 +417,9 @@ const afterYears = (() => {
         when = (day) => weekdays[day] + '요일 저녁',
         season = '새 시간표를 짜던 날'
       if (hobby && slot >= 0) {
-        add(t, '저녁 시간표', when(slot) + '에는 ' + evenings[hobby][1], 35)
         if (h.agreed && h.asked === 'like' && h.chosen === 'like')
-          add(t, '좋아하는 걸 더 하고 싶다던 날', when(slot) + '은 ' + evenings[hobby][2] + '으로 남겨 뒀다.', 32)
+          add(t, '좋아하는 걸 더 하고 싶다던 날', when(slot) + '은 ' + evenings[hobby][2] + '으로 남겨 뒀다.', 35)
+        else add(t, '저녁 시간표', when(slot) + '에는 ' + evenings[hobby][1], 35)
       }
       if (tie === 'nightshift' && h.role === 'work') add(t, '내가 맡은 일', '야근도 하고 주말 일도 받기로 했다.', 35)
       if (tie === 'coinbox' && h.dir === 'save') add(t, season, '이번에는 교육비를 좀 아껴 보기로 했다.', 35)
@@ -370,7 +427,7 @@ const afterYears = (() => {
         const days = ['나흘은', '닷새는', '엿새는'][lessonCount(board) - 4]
         add(t, '저녁 시간표', (days ? '일주일에 ' + days + ' 저녁에' : '매일 저녁') + ' 수업이 있었다.', 35)
       }
-      if (t > at && tie === 'wednesday' && h.dir === 'study') add(t, season, '이번에도 공부에 힘을 주기로 했다.', 35)
+      if (t > at && tie === 'wednesday' && h.dir === 'study') add(t, season, '이번에도 공부부터 챙기기로 했다.', 35)
       if ((tie === 'unlisted' || tie === 'wednesday') && h.asked === 'easy' && h.chosen === 'study')
         add(t, '조금 쉬고 싶다던 날', '아이는 쉬엄쉬엄 가고 싶어 했다. 나는 ‘공부에 힘준다’를 골랐다.', 33)
       if (t > at && tie === 'dayoff' && lighter(h)) {
@@ -380,9 +437,10 @@ const afterYears = (() => {
       if (!hobby && !recovery && h.agreed && h.asked === h.chosen && Object.hasOwn(childDirs, h.asked))
         add(t, '아이의 부탁을 들어준 날', '아이 말대로 ‘' + childDirs[h.asked].name + '’를 골랐다.', ['myturn', 'groupchat'].includes(tie) ? 34 : 4)
     }
-    const chosen = []
+    const chosen = [],
+      topic = (r) => r.title === '좋아하는 걸 더 하고 싶다던 날' ? '저녁 시간표' : r.title
     for (const r of list.sort((a, b) => b.value - a.value || a.t - b.t)) {
-      if (chosen.some((v) => chapter(v.t) === chapter(r.t) || v.say === r.say || v.title === r.title)) continue
+      if (chosen.some((v) => chapter(v.t) === chapter(r.t) || v.say === r.say || topic(v) === topic(r))) continue
       chosen.push(r)
       if (chosen.length >= 3) break
     }
@@ -603,5 +661,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit }
+  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene, sceneLimit, replies, keepsake, replyDay }
 })()

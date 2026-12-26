@@ -1905,6 +1905,38 @@ test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 �
     }
   }
 })
+test('같은 취미를 오래 지켜도 그날 직접 고른 대답에 따라 십 년 뒤의 장면이 달라진다', () => {
+  const lives = [...familyLives()], lines = new Set()
+  for (const [id, replies] of Object.entries(e.afterYears.replies)) {
+    const tie = e.afterYears.subject.get(id), home = lives.find((v) => v.tie === tie).s, story = e.storyOf(id)
+    assert.equal(replies.length, story.pick.length, id)
+    for (const [i, text] of replies.entries()) {
+      const z = at(e.turnOf(story.at || story.from), home.seed)
+      const item = ask(z, story), view = e.openStory(z, item), p = view.picks.find((v) => v.i === i)
+      assert(p && !p.why, id + ' ' + i)
+      e.choose(z, item, i)
+      const scene = { id, t: z.turn, title: view.title, say: p.say }
+      same(z.familyScenes, [scene])
+      const saved = e.moments.mend(e.mendSave(copy({ ...home, familyScenes: z.familyScenes })))
+      const r = e.epilogue(saved, 3)
+      assert.equal(r.tie, tie)
+      assert.equal(r.ten.kid, e.tell(saved, text), id + ' ' + i)
+      assert(r.choices.some((v) => v.t === scene.t && v.say === scene.say))
+      assert.equal(e.afterYears.replyDay(e.moments.mendEnd(copy(r)))?.say, scene.say)
+      assert(!e.afterYears.replyDay({ ...r, ten: { ...r.ten, kid: e.epilogue(home, 3).ten.kid } }))
+      assert(!e.afterYears.replyDay({ ...r, choices: [] }))
+      assert(!e.afterYears.replyDay({ ...r, origin: null }))
+      assert(r.choices.filter((v) => ['저녁 시간표', '좋아하는 걸 더 하고 싶다던 날'].includes(v.title)).length <= 1)
+      assert(!lines.has(r.ten.kid))
+      lines.add(r.ten.kid)
+      assert.equal(e.afterYears.keepsake(saved, 'myturn'), '')
+      assert.equal(e.afterYears.keepsake({ ...saved, jumped: scene.t + 1 }, tie), '')
+      saved.familyScenes[0].say = '예전에만 있던 다른 보기'
+      assert.equal(e.epilogue(saved, 3).ten.kid, e.epilogue(home, 3).ten.kid)
+    }
+  }
+  assert.equal(lines.size, 15)
+})
 test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이 생기지 않고 이별이나 가출을 덮지 않는다', () => {
   const s = ready({})
   s.history.at(-1).board = Array(7).fill('hobby:4')
