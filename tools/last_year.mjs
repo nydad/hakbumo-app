@@ -28,7 +28,9 @@ if (!process.argv.includes('--find')) {
   console.log(bad ? `${bad}집이 어긋났다. --find 로 다시 찾는다.` : '목록의 집이 모두 카드의 말과 맞다.')
   process.exitCode = bad ? 1 : 0
 } else {
-  const want = +arg('--find', 8),
+  // 사정이 달라도 새 집을 시작할 때 같은 아이가 또 나오지 않게 한다.
+  const used = new Set(Object.entries(L.homes).filter(([k]) => !kinds.includes(k)).flatMap(([, rows]) => rows.split(', ').map((r) => Number(r.split(' ')[0])))),
+    want = +arg('--find', 8),
     // 형편마다 다달이 낼 만한 동네. 월세가 싼 데부터 잘라 쓴다.
     cheap = e.towns.map((v, i) => [v[2], i]).sort((a, b) => a[0] - b[0]).map((v) => v[1]),
     townsFor = [cheap.slice(2), cheap.slice(1, 7), cheap.slice(0, 4)]
@@ -41,7 +43,9 @@ if (!process.argv.includes('--find')) {
       if (!room(diff) && tried < want * 9) continue
       const seed = 1000 + tried * 7717 + kind.length * 101,
         row = [seed, (tried >> 1) & 1, e.randomAt(seed, 'mom') < 0.6 ? 1 : 0, diff, townsFor[diff][Math.floor(e.randomAt(seed, 'town') * townsFor[diff].length)]]
-      if (tryOne(kind, row)) found.push(row)
+      if (used.has(seed) || !tryOne(kind, row)) continue
+      found.push(row)
+      used.add(seed)
     }
     console.log(`    ${kind}: '${found.map((v) => v.join(' ')).join(', ')}',`)
   }
