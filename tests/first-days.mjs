@@ -72,3 +72,84 @@ for (let n = 0; n < 90; n++) {
   last.length = Math.min(2, last.length)
 }
 console.log('새 집 90번, 앞 두 아이와 첫날 모습·성향·좋아하는 과목 대조 통과')
+
+// 첫 사건부터 졸업식, 수첩의 물건과 중학교의 회상까지. 화면에서 순서를 섞어도 보기에 붙은 번호로 대답한다.
+const openers = new Map()
+for (let n = 0; n < 144; n++) {
+  const s = e.firstSpring.openDay(e.startFamily(opts, 20261226 + 9703 * n))
+  const first = e.current(s)
+  assert.equal(first?.kind, 'story')
+  assert.equal(first.week, 0)
+  assert(first.id === s.flags.beganWith && !e.passOf(s, first), first.id)
+  assert.equal(s.queue.filter((q) => q.id === first.id).length, 1)
+  assert(!s.queue.some((q) => q.id === 'a-chart' || q.id === 'a-dream'))
+  if (!openers.has(first.id)) openers.set(first.id, s)
+}
+assert.equal(openers.size, 12)
+const tracks = new Set(), cards = new Set()
+for (const [id, original] of openers) {
+  const repeated = new Set()
+  for (let n = 0; n < 12; n++) {
+    const day = e.startFamily(opts, original.seed)
+    day.flags.met = [...repeated]
+    e.firstSpring.openDay(day)
+    assert(!repeated.has(day.flags.beganWith), id)
+    repeated.add(day.flags.beganWith)
+  }
+  const scene = e.storyOf(id)
+  const total = new Set()
+  for (const [i, choice] of scene.pick.entries()) {
+    for (let k = 0; k < 40; k++) {
+      // 같은 보기에서 성향 때문에 달라지는 대답, 승부수가 통하는 경우와 안 통하는 경우를 모두 찾는다.
+      const s = structuredClone(original)
+      if (k) {
+        const other = e.makeFamily(opts, original.seed + k * 3709)
+        s.seed = other.seed
+        s.temper = other.temper
+      }
+      const item = e.current(s)
+      const p = e.picksOf(s, scene)[i]
+      const outcome = e.choose(s, item, i)
+      assert(outcome, id + ' ' + i)
+      const key = s.flags.firstDayAnswer
+      assert(key != null, [id, i, outcome.say, outcome.then].join(' '))
+      const track = id + '/' + key
+      if (total.has(key)) continue
+      total.add(key)
+      tracks.add(track)
+      const back = e.mendSave(JSON.parse(JSON.stringify(s)))
+      const memory = e.firstSpring.prize(back)
+      assert(memory && !cards.has(memory.line), track)
+      if (outcome.dare) assert.equal(key, outcome.dare.won ? 'win' : 'lose')
+      else if (outcome.slipped) assert.equal(key, i + ':slip')
+      else if (p.miss && e.likes(s, p.mark) < 0) assert.equal(key, i + ':miss')
+      else assert.equal(key, String(i))
+      cards.add(memory.line)
+      for (let j = 0; j < 3; j++) {
+        const z = structuredClone(back)
+        z.turn = e.turnOf('초6-2')
+        z.week = 1
+        const grad = { kind: 'story', id: 'a-graduation', week: 1 }
+        z.queue = [grad]
+        const shown = e.openStory(z, grad)
+        const sentence = e.tell(z, memory.line)
+        assert(shown.text.includes(sentence) && shown.text.includes(memory.name), track)
+        const result = e.choose(z, grad, j)
+        assert(result && !/우산상|우산을 안/.test(result.then), track)
+        const saved = e.mendSave(JSON.parse(JSON.stringify(z)))
+        const thing = e.homeThings.rows(saved).find((t) => t.id === 'umbrellaprize')
+        assert(thing && thing.say.includes(sentence) && thing.name === memory.name, [track, j, result.slipped])
+        const later = e.homeThings.byId(thing.id, saved).later.t
+        assert(later.includes(thing.name) && !/우산상/.test(later))
+        assert(!/[{}]|undefined|NaN/.test(thing.say))
+      }
+      if (!choice.risk && !choice.miss && !p.dare) break
+    }
+  }
+}
+assert.equal(tracks.size, 45, [...tracks].join(', '))
+assert.equal(cards.size, tracks.size)
+const oldHome = e.startFamily(opts, 77)
+assert.equal(e.firstSpring.prize(oldHome), null)
+assert(e.firstSpring.graduation(oldHome).includes('우산상'))
+console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3개씩과 상장·수첩·그 뒤의 말 대조 통과')

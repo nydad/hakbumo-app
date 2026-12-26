@@ -107,7 +107,8 @@ const crises = (() => {
   const plump = (s, from, to = Infinity) =>
     s.현금 >= from &&
     s.현금 <= to &&
-    s.turn >= 30 &&
+    // 9월이 되자마자 여러 집에서 한꺼번에 아랫집 보상비를 물지 않게 첫 큰 지출의 때를 흩는다.
+    s.turn >= 30 + Math.floor(roll(s, 'bills/start', 0) * 15) &&
     year(s) < 9 &&
     !on(s, 'separate') &&
     bigBills.every((id) => s.seen[id] == null || s.turn - s.seen[id] >= 18) &&
@@ -3633,7 +3634,7 @@ const crises = (() => {
   },
   {
     id: 'h-onion',
-    crisis: (s) => s.부부 >= 65 && s.신뢰 >= 60 && year(s) < 10 && !on(s, 'separate'),
+    crisis: (s) => s.turn >= START + 2 + Math.floor(roll(s, 'onion/start', 0) * 12) && s.부부 >= 65 && s.신뢰 >= 60 && year(s) < 10 && !on(s, 'separate'),
     gap: 120,
     level: 1,
     photo: true,

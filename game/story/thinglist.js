@@ -17,8 +17,17 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
   const thingList = [
     // ── 이야기에서 고른 것 ──
     {
-      id: 'umbrellaprize', name: '우산상', at: ['wall', 'shelf'], from: ['a-graduation:*'],
-      // 둘째는 연필상을 받는다. 우산상은 첫째 것이다.
+      id: 'umbrellaprize', name: '우산상', at: ['wall', 'shelf'], from: ['a-graduation:*!'],
+      // 처음 직접 고른 날을 기억하는 집이면 졸업식장에서 아이가 읽은 바로 그 상장이다.
+      variant(s) {
+        const card = firstSpring.prize(s)
+        if (!card) return null
+        return {
+          name: card.name,
+          got: '초등학교 졸업식 날 {아이}이/가 자기한테 준 상이다. “' + card.line + '”',
+          later: { after: 20, place: 'room', who: 'child', face: 'giggle', run: 'talk', t: '방을 치우던 {아이}이/가 ‘' + card.name + '’ 상장을 꺼내 왔다. 끝까지 읽기도 전에 내가 다음 줄을 말했다. “그걸 아직도 외워?” 상장에 쓴 날은 나도 기억한다.' },
+        }
+      },
       if: (s) => !elderKid(s),
       got: '{아이}이/가 초등학교 졸업식에서 받은 상장이다. 비 오는 날 우산을 제일 많이 빌려주고 제일 많이 잃어버렸다고 적혀 있다.',
       later: { after: 20, place: 'room', who: 'child', face: 'startled', run: 'walk', emote: '땀', t: '우산이 또 없어졌다. {아이}이/가 방에 붙은 우산상을 가리키면서 자기는 상 받은 대로 하는 거라고 했다.' },

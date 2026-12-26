@@ -1,8 +1,8 @@
 'use strict'
-// 그 집에서만 나는 이야기. 초5 4월과 5월에 하나씩 온다. 같은 첫 학기라도 사는 동네와 집안 형편이 다르면 다른 장면을 본다.
+// 초5 첫 학기. 동네 이야기가 올 수 있고, 첫 봄의 선택 한 가지는 다음 학기에 다시 꺼낸다.
 // 달력에는 없고 아래의 homeTale 이 때를 본다(calendar.js 의 issueMonth 가 부른다). 온 만큼 어느 집에나 나는 이야기가 비킨다.
 //   ho-t-  사는 동네   그 동네의 옛 이야기(stories-z.js 의 z-)와 섞어서 하나를 고른다
-//   ho-r-  넉넉한 집   ho-w- 맞벌이 집   ho-p- 빠듯한 집(옛 이야기 a-support 와 섞는다)
+//   ho-r-, ho-w-, ho-p- 는 원래 대표하던 집에서 더 자주 온다. 형편이 결정적인 교육비와 드론반은 조건을 지킨다.
 // 며칠 뒤에 돌아오는 줄(afterBook)은 이 파일 아래에 있다. 초5 겨울의 소소한 하루(s-)가 이듬해 봄에 돌아오는 줄도 거기 있다.
 const storiesHo = (() => {
   const tale = (id, topic, more) => ({ id: 'ho-' + id, mine: true, chain: true, plain: true, topic, ...more })
@@ -79,18 +79,18 @@ const storiesHo = (() => {
     }),
     // ── 넉넉한 집 ──
     tale('r-desk', '가족', {
-      if: (s) => s.family.diff === 0 && !on(s, 'separate'),
+      if: (s) => !on(s, 'separate'),
       place: 'roomDay', who: 'child', face: 'uneasy', tone: 'awkward', alarm: 'bell', light: 'day',
       title: '{시댁}에서 보낸 책상',
-      text: '현관에 어른 키만 한 상자가 왔다. {시댁}에서 사 주신 180만 원짜리 책상이다. 위에 ‘우리 집 첫 박사님께’라고 쓴 카드가 붙어 있다. 카드를 읽은 {아이}이/가 책상 밑으로 들어가서 안 나온다. “여기 앉으면 나 박사 해야 돼?”',
+      text: (s) => '현관에 어른 키만 한 상자가 왔다. ' + (s.family.diff === 0 ? '{시댁}에서 사 주신 180만 원짜리 책상이다.' : '{시댁}에서 사 주신 책상이다. 주문하실 때 제일 넓은 걸로 골랐다고 하셨다.') + ' 위에 ‘우리 집 첫 박사님께’라고 쓴 카드가 붙어 있다. 카드를 읽은 {아이}이/가 책상 밑으로 들어가서 안 나온다. “여기 앉으면 나 박사 해야 돼?”',
       pick: [
-        { say: '나도 책상 밑으로 들어간다', mark: '함께', fx: '신뢰+8 스트레스-6 체력-4', then: '밑에 둘이 앉으니 무릎이 닿았다. “그럼 여기를 본부로 하자.” {아이}이/가 이불하고 손전등을 가져왔다. 그날 숙제는 책상 밑에서 했다. 비싼 책상이라 밑도 넓다.', who: 'me', face: 'giggle' },
+        { say: '나도 책상 밑으로 들어간다', mark: '함께', fx: '신뢰+8 스트레스-6 체력-4', then: '밑에 둘이 앉으니 무릎이 닿았다. “그럼 여기를 본부로 하자.” {아이}이/가 이불하고 손전등을 가져왔다. 그날 숙제는 책상 밑에서 했다. 위보다 밑이 더 넓다.', who: 'me', face: 'giggle' },
         { say: '“박사는 안 해도 돼” 하고 카드를 뗀다', mark: '나서기', fx: '신뢰+6 의욕+3 부부-4', then: '{아이}이/가 책상 밑에서 나와 의자에 앉아 봤다. 빙글빙글 세 바퀴를 돌더니 마음에 든단다. {짝}은/는 부모님이 아시면 서운해하실 거라고 카드를 주워서 서랍에 넣었다.', face: 'home' },
         { say: '감사하다고 전화를 드리게 한다', mark: '규칙', fx: '꾸준+5 부부+4 스트레스+6', then: '“네, 열심히 할게요.” 전화를 끊은 {아이}이/가 한숨을 쉬었다. 책상에 앉아서 공책을 폈는데 연필만 세 번 깎았다. 그날은 결국 거실 바닥에 엎드려서 숙제를 했다.', place: 'living', face: 'quiet' },
       ],
     }),
     tale('r-treat', '친구', {
-      if: (s) => s.family.diff === 0,
+      if: (s) => s.family.diff !== 2,
       place: 'store', who: 'child', face: 'quiet', tone: 'listen', light: 'day',
       title: '“너네 집 부자잖아”',
       text: '{아이} 용돈이 3일 만에 다 없어졌다. 편의점에서 반 애들 간식을 매일 사 줬단다. “너네 집 부자잖아” 하고 애들이 조른다고 한다. 그래도 사 주면 좋아한다고 말하는 {아이} 목소리가 작다. 어제 피구 할 때는 {아이}만 빼고 편을 짰다고 한다.',
@@ -102,7 +102,7 @@ const storiesHo = (() => {
     }),
     // ── 맞벌이 집 ──
     tale('w-rice', '가족', {
-      if: (s) => s.family.diff === 1 && !on(s, 'separate'),
+      if: (s) => !on(s, 'separate'),
       place: 'office', who: 'meOnly', face: 'startled', tone: 'call', alarm: 'phone', light: 'night',
       title: '메시지가 열한 통 와 있다',
       text: '저녁 회의가 끝나고 보니 {아이}이/가 집 태블릿으로 보낸 메시지가 열한 통 와 있다. ‘몇 시에 와?’가 네 통이다. 마지막은 사진이다. 식탁에 밥그릇 세 개가 놓여 있고 랩까지 씌워 놨다. ‘내가 밥했어. 물은 손등까지 부었어.’ {짝}도 나도 아직 회사다.',
@@ -113,7 +113,7 @@ const storiesHo = (() => {
       ],
     }),
     tale('w-reasons', '집', {
-      if: (s) => s.family.diff === 1 && !on(s, 'separate'),
+      if: (s) => !on(s, 'separate'),
       place: 'dinner', who: 'family', face: 'uneasy', tone: 'awkward', alarm: 'letter',
       title: '혼자 있어도 되는 이유 다섯 가지',
       text: '금요일에 {아이} 학교만 쉰다. {짝}도 나도 회사에 가야 해서, 누가 휴가를 낼지 10분째 서로 달력만 본다. {아이}이/가 종이를 한 장 내밀었다. ‘나 혼자 있어도 되는 이유 다섯 가지.’ 다섯째 줄에는 이렇게 적혀 있다. ‘내가 혼자 있으면 {나}이랑/랑 {다른부모}이/가 안 싸운다.’',
@@ -136,14 +136,14 @@ const storiesHo = (() => {
       ],
     }),
     tale('p-wash', '집', {
-      if: (s) => s.family.diff === 2 && !on(s, 'separate'),
+      if: (s) => !on(s, 'separate'),
       place: 'store', tag: '빨래방', who: 'family', face: 'home', tone: 'tired', light: 'night',
       title: '밤에 셋이 간 빨래방',
-      text: '세탁기가 또 멈췄다. 고치는 데 9만 원이라 월급날까지는 못 고친다. 밤 아홉 시에 셋이 이불을 이고 빨래방까지 걸었다. 빨래가 도는 40분 동안 할 게 없어서 나란히 앉아 있었다. {아이}이/가 돌아가는 이불을 보면서 말했다. “여기 좋다. 우리 맨날 오자.”',
+      text: (s) => '세탁기가 또 멈췄다. ' + (s.family.diff === 2 && s.현금 < 10 ? '고치는 데 9만 원이라 월급날까지는 못 고친다.' : '수리 기사님은 다음 주에나 오실 수 있단다.') + ' 밤 아홉 시에 셋이 이불을 이고 빨래방까지 걸었다. 빨래가 도는 40분 동안 할 게 없어서 나란히 앉아 있었다. {아이}이/가 돌아가는 이불을 보면서 말했다. “여기 좋다. 우리 맨날 오자.”',
       pick: [
         { say: '컵라면 두 개를 사서 셋이 나눠 먹는다', mark: '함께', fx: '신뢰+6 부부+5 현금-1 피로+3', then: '한 젓가락씩 돌아가며 먹었다. {짝}이/가 국물을 마시다가 {아이}한테 딱 걸렸다. 이불에서 뜨거운 김이 나는 걸 {아이}이/가 온몸에 둘렀다. 집에 오는 길에는 이불이 걸어 다니는 것 같았다.', who: 'family', face: 'giggle' },
         { say: '“세탁기 고치면 안 와도 돼” 하고 사과한다', mark: '묻기', fx: '신뢰+5 스트레스-3 체력-4', then: '{아이}이/가 이상하다는 얼굴로 나를 봤다. “왜 미안해? 셋이 앉아 있는 거 오랜만인데.” 나는 할 말이 없어서 동전만 하나 더 넣었다. 빨래는 벌써 다 말라 있었다.', who: 'me', face: 'quiet' },
-        { say: '집에서 이불을 밟아 빨기로 한다', mark: '아끼기', fx: '꾸준+4 현금+1 스트레스-4 체력-8', then: '다음 날 욕조에 이불을 넣고 셋이 들어가 밟았다. {아이}이/가 노래를 틀고 {짝}이/가 춤을 추다 미끄러졌다. 물이 부엌까지 나왔다. 이불은 덜 빨렸는데 아무도 말을 안 했다.', place: 'living', who: 'family', face: 'cheer' },
+        { say: '남은 이불은 집에서 밟아 빨자고 한다', mark: '아끼기', fx: '꾸준+4 현금+1 스트레스-4 체력-8', then: '다음 날 욕조에 남은 이불을 넣고 셋이 들어가 밟았다. {아이}이/가 노래를 틀고 {짝}이/가 춤을 추다 미끄러졌다. 물이 부엌까지 나왔다. 이불은 덜 빨렸는데 아무도 말을 안 했다.', place: 'living', who: 'family', face: 'cheer' },
       ],
     }),
   ]
@@ -292,24 +292,28 @@ const storiesHo = (() => {
     }),
   ])
 })()
-// 이 집의 봄에 올 이야기 하나. 없으면 빈 글. 동네 이야기와 형편 이야기가 집마다 다른 차례로 4월과 5월에 온다. 밀리면 6월에 온다.
+// 4~6월 중에 한 번씩. 4월에만 가능한 동네 이야기도 6월에 이미 봤는지 확인해야 한다.
 // 앞 회차의 아이가 있는 집은 3월에 그 집만의 이야기(n-, y-)를 벌써 겪었으므로 하나만 더 온다.
 function homeTale(s, taken = [], may = () => true) {
   const at = s.turn - START
   if (at < 1 || at > 3) return ''
   const mine = [storiesHo.filter((e) => e.id.startsWith('ho-t-')), storiesHo.filter((e) => /^ho-[rwp]-/.test(e.id)).concat(storyOf('a-support') || [])]
-  // 옛 동네 이야기 가운데 이 동네에서만 나고, 이달에 와도 되는 것. 뒷이야기로만 오는 것(from 없음)은 뺀다.
-  mine[0].push(...storiesZ.filter((e) => e.from && /s\.area === \d/.test(String(e.if)) && turnOf(e.from) <= s.turn && (!e.months || e.months.includes(month(s)))))
+  // 동네 목록은 달에 따라 줄이지 않는다. 이번 달에 올 수 있는지는 뽑을 때만 거른다.
+  mine[0].push(...storiesZ.filter((e) => e.from && /s\.area === \d/.test(String(e.if)) && turnOf(e.from) <= s.turn))
   const came = (list) => list.some((e) => s.seen[e.id] != null || taken.includes(e.id)),
     order = roll(s, 'home/first', 0) < 0.5 ? [0, 1] : [1, 0],
     left = order.filter((k) => !came(mine[k]))
   if (left.length < 2 && (at === 1 || s.elder)) return ''
   for (const k of left) {
+    if (k === 0 && roll(s, 'home/local', 0) >= 0.46) continue
     const ready = mine[k].filter((e) => (!e.months || e.months.includes(month(s))) && !affairHushes(s, e) && fits(s, e) && may(e)),
       // 앞에 키운 아이와 겪은 이야기는 못 본 것이 없을 때만 온다.
       fresh = ready.filter((e) => !s.flags.met?.includes(e.id)),
-      list = fresh.length ? fresh : ready
-    if (list.length) return pickOne(s, 'home/tale' + k, list, 0).id
+      // 동네에서 할 일을 이미 다 겪었으면 다른 아이의 하루에 자리를 내준다.
+      list = fresh.length || k === 0 ? fresh : ready,
+      usual = list.filter((e) => e.id === 'a-support' || e.id.startsWith('ho-' + 'rwp'[s.family.diff] + '-')),
+      pool = usual.length && roll(s, 'home/usual', 0) < 0.3 ? usual : list
+    if (pool.length) return pickOne(s, 'home/tale' + k, pool, 0).id
   }
   return ''
 }

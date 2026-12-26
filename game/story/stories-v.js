@@ -89,6 +89,7 @@ const storiesV = (() => {
       ],
     },
     tale('tax', '초6-4', '초6-5', '학교', {
+      odds: 0.32,
       place: 'classroom',
       who: 'child',
       face: 'uneasy',
@@ -129,6 +130,7 @@ const storiesV = (() => {
       ],
     }),
     tale('first', '초6-4', '초6-4', '학교', {
+      odds: 0.36,
       week: 2,
       place: 'gate',
       who: 'child',
@@ -171,6 +173,7 @@ const storiesV = (() => {
       ],
     }),
     tale('cake', '초6-5', '초6-5', '학교', {
+      odds: 0.3,
       week: 1,
       place: 'living',
       who: 'child',

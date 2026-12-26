@@ -273,7 +273,7 @@ const homeShelf = (() => {
       `<button type="button" class="th-spot" data-th="see:${id}" aria-pressed="${looking.id === id}" aria-label="${name}" style="${hit(o)}"></button>` +
       picOf(o)
     const picOf = (o) => `<i class="th-thing" style="${at(o)};${cellCss(o.art)}${o.flip ? ';transform:scaleX(-1)' : ''}"></i>`
-    const pics = laid.map((o) => (o.pet ? spot(o, 'pet', pet.name) : spot(o, o.id, homeThings.byId(o.id).name)))
+    const pics = laid.map((o) => (o.pet ? spot(o, 'pet', pet.name) : spot(o, o.id, homeThings.byId(o.id, s).name)))
     const cage = laid.find((o) => o.pet)
     if (cage) {
       const [pose, x, y] = caging(pet, 0),

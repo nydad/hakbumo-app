@@ -110,7 +110,140 @@ const firstSpring = (() => {
     return sceneLine(s, 'after', { t: pair[1], place: 'living', who: 'child', face: 'home', run: 'talk' },
       { back: '첫날, 부모님이 바라는 장래 희망', ago: agoWords(weekNo(s) - START * 4), pick: '‘' + s.flags.hope + '’' + particle(s.flags.hope, '이라고/라고') + ' 썼다' })
   }
-  return { key, form, sign, echo }
+  // 처음 하는 사람도 설명 없이 대답할 수 있는 장면. 선호하는 소재를 두되, 같은 아이가 늘 같은 사건만 만나는 건 아니다.
+  const openings = {
+    coach: ['i-wifi', 's-gacha', 'a-motto'],
+    shop: ['i-parcel', 'a-materials', 's-gacha'],
+    radio: ['a-chin', 's-order', 'a-motto'],
+    diner: ['i-sample', 's-order', 'i-parcel'],
+    record: ['a-worksheet', 's-napday', 'i-wifi'],
+    beetle: ['a-materials', 'a-intro', 's-spelling'],
+    comic: ['a-chin', 'a-intro', 's-spelling'],
+    rich: ['s-napday', 'a-worksheet', 'i-sample'],
+  }
+  const openers = [...new Set(Object.values(openings).flat())]
+  function openDay(s) {
+    if (s.turn !== START || s.week || s.flags.beganWith) return s
+    const met = s.flags.met || [],
+      suitable = openers.filter((id) => {
+        const e = storyOf(id)
+        return e && !s.seen[id] && turnOf(e.from) <= s.turn && (!e.months || e.months.includes(month(s))) && fits(s, e)
+      }),
+      fresh = suitable.filter((id) => !met.includes(id)),
+      choices = fresh.length ? fresh : suitable,
+      favorites = choices.filter((id) => openings[key(s)].includes(id)),
+      pool = favorites.length && roll(s, 'start/fit', 0) < 0.67 ? favorites : choices
+    if (!pool.length) return s
+    const id = pickOne(s, 'start/first', pool, 0)
+    s.flags.beganWith = id
+    // 3월에 뽑혀 있던 일상 장면은 첫 사건 한 자리에 합친다. 두 번 멈추거나 같은 날에 다른 준비물을 또 찾지 않는다.
+    const other = s.queue.filter((v) => v.kind !== 'story' || !openers.includes(v.id))
+    s.queue = [{ kind: 'story', id, week: 0, mine: true }, ...other]
+    if (storyOf(id).small || other.some((v) => storyOf(v.id)?.small)) {
+      if (!s.small?.includes(START)) (s.small ||= []).push(START)
+    } else if (s.small) s.small = s.small.filter((t) => t !== START)
+    return s
+  }
+  // 초6 마지막 숙제에 아이가 써 낸 첫 봄의 기억.
+  // 같은 답에서 빗나가거나 운이 갈린 경우도 그날의 실제 결과로 찾는다.
+  const slips = {
+    'a-materials': [
+      ['쌍안경상', '밤 열 시 반에 같이 휴지 네 통을 풀어 준 우리 가족한테 바친다. 쌍안경에는 두 개만 썼지만.'],
+      ['한 통 절약상', '휴지심 한 개를 친구한테 받았다. 덕분에 우리 집 휴지를 딱 한 통 덜 풀었다.'],
+      ['망원경상', '다들 휴지심 다섯 개로 로켓을 만들 때 나는 한 개로 그 로켓을 보는 망원경을 만들었다.'],
+    ],
+    'a-motto': [
+      ['두 글자상', '우리 집 가훈은 딱 두 글자. 불 꺼. 글씨를 제일 크게 쓸 수 있었다.'],
+      ['정직상', '우리 집 가훈을 인터넷에서 찾았다. 정직하게 살자는 말이었다. 이 사실도 정직하게 적는다.'],
+      ['일요일 족발상', '일요일엔 시켜 먹자는 내 가훈이 두 표로 뽑혔다. 그 주 일요일 족발은 내가 우리 집에 해 준 일이다.'],
+    ],
+    'a-chin': [
+      ['가족 소개상', '{나} 턱 사진 한 장으로 우리 반을 다 웃겼다. 눈코입까지 있었으면 못 했을 거다.'],
+      ['사진 감독상', '눈 감은 사진도 잘 나온 사진이다. 내가 고른 걸 {나}가 휴대폰 배경으로 해 놨다.'],
+      ['시간 여행상', '스무 해 전 {나} 얼굴은 못 알아봤다. 그래도 턱만 보고는 알아봤다.'],
+    ],
+    'a-intro': [
+      ['솔직상', '내 장점을 내가 불러 줬다. 심부름하고 거스름돈 두 번 안 준 것까지 말했다.'],
+      ['뒷장까지상', '내 장점을 쓰다 칸이 모자랐다. {나}가 버린 고칠 점 종이는 다시 안 봐도 된다.'],
+      ['닮은꼴상', '나는 {다른부모}를 닮아서 착하고 {나}를 닮아서 늦게 일어난다. 선생님한테도 그렇게 냈다.'],
+    ],
+    'a-worksheet': [
+      ['분업상', '학습지 여든네 장을 셋이 나눠 풀었다. 나만 글씨를 내 글씨로 썼다.'],
+      ['한 장부터상', '학습지 여든네 장을 안 풀었다고 말씀드렸다. 말하고 나니까 한 장은 금방 풀렸다.'],
+      ['마지막 두 장상', '학습지를 그만둔 날 안 해도 되는 두 장을 풀었다. 선생님이 보시라고.'],
+    ],
+    'i-wifi': [
+      ['원카드상', '인터넷이 돌아온 걸 내가 제일 먼저 봤다. 다 같이 카드 한 판만 더 하고 싶어서 비밀로 했다.'],
+      ['삼십 분상', '인터넷이 끊긴 날 {나} 휴대폰으로 셋이 한 달 치 데이터를 거의 다 썼다. 삼십 분 걸렸다.'],
+      ['아홉 시상', '인터넷이 끊겨서 아홉 시에 잤다. 다음 날 아침에는 깨우는 사람도 깨울 사람도 없었다.'],
+    ],
+    'i-parcel': [
+      ['같이 가기상', '옆집 택배를 내가 뜯었다. {나}랑 사과하러 갔는데 아저씨가 뜯어 줘서 고맙다고 하셨다.'],
+      ['이름표상', '옆집 택배를 감쪽같이 다시 붙였다. 내 이름 스티커도 붙였다. 이건 실수였다.'],
+      ['안부상', '옆집 아저씨한테 무릎 빨리 나으시라고 썼다. 답장은 떡으로 왔다.'],
+    ],
+    'i-sample': [
+      ['단골상', '만두를 세 번 얻어먹었다. 아주머니가 나인 줄 알면서도 마지막에 제일 큰 걸 주셨다.'],
+      ['약속 지킨 상', '시식은 하나씩만 했다. 만두 하나, 두부 하나, 딸기 하나, 요구르트 하나. 저녁은 못 먹었다.'],
+      ['붕어빵상', '만두 시식 코너를 세 바퀴 돌았다. {나}도 두 바퀴 돌았다. 나는 누구 닮았는지 안다.'],
+    ],
+    's-gacha': {
+      win: ['흥정상', '{나}가 뽑은 고양이를 개구리 네 마리랑 바꿨다. 난 다섯 마리를 주려고 했는데 한 마리 깎아 줬다.'],
+      lose: ['개구리 스무 마리상', '{나}도 내 옆에 앉아서 손잡이를 돌렸다. 우리 둘이 모은 개구리가 스무 마리다.'],
+      0: ['끈기상', '열 번 다 개구리가 나왔다. {나}한테 500원을 빌려 한 번 더 했더니 진짜로 고양이가 나왔다.'],
+      '0:slip': ['개구리 합창상', '열한 마리나 되는 개구리를 창틀에 한 줄로 세웠다. 마지막 한 마리는 외상이었다.'],
+      1: ['교환상', '뽑기에 고양이가 여덟 번에 한 번씩 꼭 나오는 게 아니란 걸 배웠다. 개구리 하나는 지우개가 됐다.'],
+      '1:miss': ['아차상', '{나}랑 확률을 따지는 동안 다른 애가 고양이를 뽑았다. 그날 내 주머니에는 개구리만 열 마리였다.'],
+      2: ['삼천 원상', '용돈에서 삼천 원은 봉투에 따로 넣어 뒀다. 안 그랬으면 그것도 다 개구리가 됐을 거다.'],
+    },
+    's-spelling': {
+      0: ['한 달상', '틀린 글자 하나를 한 달 만에 찾았다. 그동안 {나}는 감기에 걸려서도 내 쪽지를 안 뗐다.'],
+      1: ['빨간 펜상', '{나}는 내가 쓴 ‘낳아’를 고쳤고 나는 {나}가 쓴 ‘육계장’을 고쳤다. 일 대 일이다.'],
+      '1:miss': ['진심상', '글자를 틀려서 쪽지를 구겼지만 {나}가 빨리 나았으면 좋겠다는 건 진짜였다.'],
+      '2:miss': ['하트상', '편지에 쓴 글자가 틀려서 종이를 새로 꺼냈다. 하트만 하나 그려도 내 마음을 다 쓸 수 있었다.'],
+      2: ['한 글자 차이상', '{나}한테 빨리 낳으라고 썼다. 동생이 생길 뻔했다. 지금은 안 틀린다.'],
+    },
+    's-order': {
+      win: ['치킨무상', '{나}가 씻는 사이에 혼자 전화로 치킨을 시켰다. 치킨무 하나 더 달라는 말도 했다.'],
+      lose: ['라면상', '치킨 주문할 말을 다 적고도 전화를 못 걸었다. 가게 문은 닫혔다. 그날 {나}랑 끓여 먹은 라면은 기억난다.'],
+      0: ['두 번째 전화상', '치킨집에 주소만 말하고 무슨 맛인지는 빼먹었다. 두 번째 통화는 종이도 안 보고 했다.'],
+      '0:miss': ['여보세요상', '치킨은 {나}가 시켰지만 ‘여보세요’는 내가 했다. 그게 제일 힘들었다.'],
+      1: ['반반상', '{나}가 치킨집 사장님 흉내를 냈다. 연습은 어려웠는데 진짜 주문은 1분 만에 했다.'],
+      '1:miss': ['방문 너머상', '연습은 창피해서 못 했다. 방문을 닫고 혼자 걸었다. 사장님이 세 번 물어보셔서 세 번 다 대답했다.'],
+      2: ['주문 대본상', '{나}가 치킨을 시키는 데 삼십 초 걸렸다. 내가 쓴 주문 대본은 다음에 쓰려고 접어 뒀다.'],
+    },
+    's-napday': {
+      0: ['저녁 등교상', '자고 일어나서 가방을 메고 나갔다. 학교 갈 시간인 줄 알았는데 어른들이 퇴근하고 있었다.'],
+      '0:miss': ['시계 보기상', '저녁 일곱 시에 학교에 갈 뻔했다. 이 글을 읽는 분들은 그럴 때 꼭 알려 주시기 바란다.'],
+      1: ['공짜 하루상', '아침인 줄 알았는데 {나}가 저녁이라고 했다. 오늘이 아직 안 끝났다는 말이 그렇게 좋았다.'],
+      2: ['저녁 산책상', '아침인 줄 알고 멘 가방을 내려놓고 {나}랑 산책했다. 편의점에서 마신 우유도 아침 맛이었다.'],
+    },
+  }
+  function remember(s, id, i, p, slipped) {
+    if (s.turn !== START || id !== s.flags.beganWith || s.flags.firstDayAnswer != null) return
+    const index = p.dare ? (slipped ? 'lose' : 'win') : slipped ? i + ':slip' : p.miss && likes(s, p.mark) < 0 ? i + ':miss' : String(i)
+    if (slips[id]?.[index]) s.flags.firstDayAnswer = index
+  }
+  function prize(s) {
+    const id = s.flags.beganWith
+    if (!id || s.seen?.[id] !== START || elderKid(s)) return null
+    const entry = slips[id]?.[s.flags.firstDayAnswer]
+    if (!Array.isArray(entry) || entry.length !== 2) return null
+    const [name, line] = entry
+    return { name, line }
+  }
+
+  function graduation(s) {
+    const card = prize(s)
+    if (!card) return '졸업식 날, 선생님이 반 애들 모두에게 다 다른 상을 줬다. {아이}은/는 우산상이다. ‘위 어린이는 비 오는 날 우산을 제일 많이 빌려주고 제일 많이 잃어버렸습니다.’ 할머니는 벌써 우신다. '
+    return '졸업식 날, 반 애들이 저마다 직접 쓴 상장을 받았다. {아이}이/가 자기한테 준 상은 ‘' + card.name + '’. “' + card.line + '” '
+  }
+  function teacher(s) {
+    const card = prize(s)
+    if (!card) return '{아이}한테 우산을 안 빌려 본 애가 반에 몇 없다고 선생님이 말씀해 주셨다. 그것도 모르고 나는 여태 또 잃어버렸냐고 혼내기만 했다. 집에 오는 길에 {아이}이/가 상품은 없냐고 묻길래 문구점에서 새 우산을 하나 사 줬다.'
+    return '“첫 줄부터 써 놓고 상 이름만 세 번 고쳤어요.” 선생님이 {아이}한테 윙크하셨다. 무슨 상으로 시작했냐고 물으니 “최우수상. 근데 그건 재미없잖아.” 문구점에 들러 상장을 넣을 액자를 하나 샀다.'
+  }
+  return { key, form, sign, echo, openDay, remember, prize, graduation, teacher }
 })()
 
 const storiesA = [
@@ -120,7 +253,7 @@ const storiesA = [
     from: '초5-3',
     to: '초6-3',
     months: [3],
-    odds: 0.8,
+    odds: 0.48,
     week: 1,
     topic: '학교',
     place: 'meeting',
@@ -175,10 +308,11 @@ const storiesA = [
   },
   {
     id: 'a-chart',
-    // 7월부터는 배치표가 냉장고에 저절로 붙는다(outlook.js 의 pinned). 그 전에 와야 한다.
-    from: '초5-3',
+    // 붙이는 날을 직접 고르지 않은 집도 7월이면 냉장고에서 목표를 바꿀 수 있다(outlook.js 의 pinned).
+    from: '초5-4',
+    odds: 0.3,
     to: '초5-6',
-    months: [3, 4, 6],
+    months: [4, 6],
     if: (s) => !on(s, 'separate'),
     week: 1,
     must: true,
@@ -1023,7 +1157,7 @@ const storiesA = [
       (elderKid(s)
         ? '졸업식 날, 선생님이 반 애들 모두에게 다 다른 상을 줬다. {아이}은/는 연필상이다. ‘위 어린이는 주인 없는 연필을 제일 많이 찾아 주었습니다.’ {첫째}은/는 8년 전에 우산상을 받았다. ' +
           (on(s, 'bigArmy') ? '군대에 있는 {첫째}한테 상장부터 찍어 보냈다. ' : '')
-        : '졸업식 날, 선생님이 반 애들 모두에게 다 다른 상을 줬다. {아이}은/는 우산상이다. ‘위 어린이는 비 오는 날 우산을 제일 많이 빌려주고 제일 많이 잃어버렸습니다.’ 할머니는 벌써 우신다. ') +
+        : firstSpring.graduation(s)) +
       (s.affair?.id === 'cut'
         ? '식이 끝나고 다들 사진을 찍는데 {아이}은/는 절교한 {친구} 쪽만 자꾸 본다.'
         : // 초6에 반이 갈렸으면 {친구}은/는 이 상을 같이 받지 않는다.
@@ -1040,7 +1174,7 @@ const storiesA = [
         then: (s) =>
           elderKid(s)
             ? '반에서 연필이 없어지면 다들 {아이}한테 물어본다고 선생님이 말씀해 주셨다. 그것도 모르고 나는 필통에 남의 연필이 많다고 혼냈다. {첫째}한테도 우산 좀 그만 잃어버리라고 혼내다가 졸업식 날에야 빌려준 걸 알았다. 문구점에서 새 연필을 한 통 사 줬다.'
-            : '{아이}한테 우산을 안 빌려 본 애가 반에 몇 없다고 선생님이 말씀해 주셨다. 그것도 모르고 나는 여태 또 잃어버렸냐고 혼내기만 했다. 집에 오는 길에 {아이}이/가 상품은 없냐고 묻길래 문구점에서 새 우산을 하나 사 줬다.',
+            : firstSpring.teacher(s),
       },
       {
         say: '“고기 먹으러 가자. 친구들도 와”',

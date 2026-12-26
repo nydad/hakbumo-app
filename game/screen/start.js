@@ -2741,27 +2741,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     g.fillRect(0, 0, 553, 310)
     return c
   }
-  // 첫날이 끝나고 맨 먼저 올 일. 읽자마자 무슨 일인지 아는 집안일이라 설명이 없어도 고를 수 있다.
-  // 3월에 올 이야기에 이 가운데 하나가 있으면 그것을 앞으로 당기고, 없으면 아직 안 본 것을 하나 더 넣는다.
-  const openers = 'a-materials a-worksheet a-motto a-chin'.split(' ')
-  function openDay(z) {
-    const q = z.queue,
-      met = z.flags.met || [],
-      mine = q.find((v) => v.kind === 'story' && openers.includes(v.id)),
-      open = openers.filter((id) => storyOf(id) && fits(z, storyOf(id))),
-      fresh = open.filter((id) => !met.includes(id)),
-      pool = fresh.length ? fresh : open
-    if (!mine && !pool.length) return z
-    const first = mine || { kind: 'story', id: pool[Math.floor(randomAt(z.seed, 'start/first') * pool.length)] }
-    first.week = 0
-    z.queue = [first, ...q.filter((v) => v !== first)]
-    // 배치표 이야기는 다음 달에 온다. 첫 달부터 대학 이름을 늘어놓지 않는다.
-    if (z.queue.some((v) => v.id === 'a-chart')) {
-      z.queue = z.queue.filter((v) => v.id !== 'a-chart')
-      z.due.push({ id: 'a-chart', turn: z.turn + 1 })
-    }
-    return z
-  }
+  const openDay = firstSpring.openDay
   function prologue(brief) {
     // 다시 하는 사람은 첫날 이야기를 벌써 봤다. 지난번 집과 달라진 것 한 장(vowcard.js)으로 바로 간다.
     if (roundOf(s) > 1 && !autoOn()) {
@@ -2990,7 +2970,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function begin() {
     remember()
-    firstDay(() => (fast() ? openDay(familyOf()) : familyOf()), fast())
+    firstDay(() => openDay(familyOf()), fast())
   }
   // 새 집을 저장하고 초5 첫날을 연다. make 는 그 집을 만든다.
   function firstDay(make, brief = phone()) {
