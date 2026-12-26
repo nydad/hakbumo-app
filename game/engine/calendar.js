@@ -1896,6 +1896,22 @@ function resultSize(s, { moved = [], affair, slipped }) {
   if (affair?.over === 'good' || affair?.over === 'bad' || most >= 15 || outOfRed(s, moved)) return 'big'
   return most >= 8 || affair || slipped ? 'mid' : 'small'
 }
+// 끝난 뒤에 보기를 다시 물어볼 이야기만 자리 번호를 남긴다. 다른 보기가 끼어들었거나
+// 뜻대로 되지 않은 날은 원래 보기를 실행한 날로 치지 않는다. 옛 저장은 같은 달의 기록과 대조한다.
+function pastChoice(s, id) {
+  const turn = s.seen?.[id]
+  if (turn == null) return -1
+  const kept = s.storyAnswers?.[id]
+  if (kept?.turn === turn) return kept.i
+  const story = storyOf(id)
+  if (typeof story?.title !== 'string') return -1
+  const title = tell(s, story.title)
+  const log = (s.log || []).find((r) => r.turn === turn && r.title === title) ||
+    s.album?.find((r) => r.turn === turn && r.title === title)
+  if (!log?.body) return -1
+  return story.pick.findIndex((p) => !p.risk && typeof p.say === 'string' && log.body.startsWith(tell(s, p.say) + ' → '))
+}
+
 // 고른 대로 한 번에 처리하고, 화면이 보여 줄 결과를 돌려준다.
 // by 는 저절로 지나간 일을 한 사람(partner, child, me)이다. 내가 고른 일이면 비어 있다.
 function choose(s, item, i, by = '') {
@@ -2009,6 +2025,7 @@ function choose(s, item, i, by = '') {
   const quiet = quietWeeks[e.as || e.id]
   if (quiet) s.hush = Math.max(s.hush || 0, quiet)
   s.seen[e.id] = s.turn
+  if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = { turn: s.turn, i: swapped || slipped ? -1 : i }
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
   const thing = typeof homeThings === 'undefined' || p.again ? null : homeThings.fromStory(s, e.id, swapped ? -1 : i, slipped)

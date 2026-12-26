@@ -420,3 +420,41 @@ console.log('통과 · 고3 등록과 재수 네 가지, 지망 변경과 다시
   for (const way of e.autoWays) assert(e.autoOther(next, { kind: 'apply' }, way.key).ids.includes(alt.id))
 }
 console.log('통과 · 추천 없는 수시 한 장, 정시를 앞둔 세 선택과 세 군, 원서를 안 낸 날과 시험이 겹친 날')
+
+// 배우자의 빚이 큰일 목록에서 내려간 뒤에도 아이에게 드는 돈을 누가 내기로 했는지 잊지 않는다.
+for (const first of [0, 1]) {
+  const s = family(982, first, 1 - first)
+  Object.assign(s, { 현금: 350, truths: { debt: 'coin' } })
+  s.seen['w-debt'] = 95
+  assert.match(scene(resume(s), 96, 'w-debt-again').text, /두 달도 안/)
+  assert.doesNotMatch(scene(resume(s), 98, 'w-debt-again').text, /두 달도 안/)
+  // 이 장면은 성격에 따라 한 보기만 보인다. 두 보기 모두 실제로 보는 집을 찾는다.
+  let good
+  for (let seed = 40; seed < 120; seed++) {
+    good = Object.assign(family(seed), { turn: 103, truths: { debt: 'coin' } })
+    if (e.shownOnly(good, e.storyOf('w-debt-good')) === first) break
+  }
+  scene(good, 103, 'w-debt-good', first)
+  assert.equal(scene(resume(good), 106, 'w-debt-letter').text.includes('보여 주지 않아도'), first === 0)
+  scene(s, 103, 'w-debt-bad', first)
+  const old = resume(s)
+  delete old.storyAnswers
+  assert.equal(e.pastChoice(old, 'w-debt-bad'), first)
+  s.log = []
+  s.album = []
+  for (const next of [0, 1, 2]) {
+    const z = resume(s)
+    const before = z.현금
+    const { text, result } = scene(z, 107, 'w-debt-half', next)
+    assert.equal(text.includes('내가 다 내겠다고'), first === 1, text)
+    assert.equal(text.includes('반씩 냈다'), first === 0, text)
+    assert.equal(before - z.현금, next === 0 ? 28 : 14)
+    assert.equal(e.pastChoice(resume(z), 'w-debt-half'), next)
+    if (next === 1) assert.match(result.then, /준비물값.*등록금/)
+  }
+  old.log = []
+  old.album = []
+  assert.equal(e.pastChoice(old, 'w-debt-bad'), -1)
+  assert.doesNotMatch(scene(old, 107, 'w-debt-half').text, /내가 다 내겠다고|반씩 냈다|누가 낼지/)
+}
+console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래, 배우자와 통장을 보는 약속과 일지가 남은 옛 집')
