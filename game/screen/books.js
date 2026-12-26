@@ -86,8 +86,9 @@ const {
   }
   function sameBeginning(a, b) {
     return (
-      a.origin &&
-      b.origin &&
+      a?.origin?.family &&
+      b?.origin?.family &&
+      a.origin.seed != null &&
       a.origin.seed === b.origin.seed &&
       ['girl', 'mom', 'diff'].every((k) => a.origin.family[k] === b.origin.family[k])
     )
@@ -615,6 +616,14 @@ const {
   }
 
   // ── 두 이야기 견주기 ──
+  // 졸업한 그 아이의 전 회차를 찾아 둔다. 사이에 다른 집을 키웠어도 지난번이 왼쪽, 이번이 오른쪽이다.
+  compareLetters.previous = (r) => {
+    const entries = read(archiveKey, []),
+      here = entries.findIndex((v) => v?.runId === r.runId)
+    if (here < 0) return null
+    const last = entries.findIndex((v, i) => i > here && sameBeginning(r, v))
+    return last === -1 ? null : () => compareLetters(entries, last, here)
+  }
   // 아이가 둘뿐이면 고를 것 없이 바로 나란히 놓는다.
   function pickPair(entries, left = -1) {
     if (entries.length === 2) return compareLetters(entries, Math.max(0, left), left === 1 ? 0 : 1)
@@ -731,22 +740,26 @@ const {
         }
       }
     }
+    // 같은 날을 짚을 수 없는 두 집은 각자 겪은 일을 보여 준다. 서로 다른 사건을 한 선택처럼 놓지 않는다.
+    const separate = !pair && a.choices?.length && b.choices?.length && a.tie !== b.tie && a.why && b.why && a.why !== b.why
+    if (separate) pair = [a, b].map((r) => ({ say: r.why, text: r.ten?.kid }))
     if (!pair) return ''
     const [first, second] = pair,
       habit = !first.text && a.choiceNote && b.choiceNote && a.choiceNote !== b.choiceNote,
       follow = habit ? [a.ten?.kid, b.ten?.kid] : [first.text, second.text],
       later = follow[0] && follow[1] && follow[0] !== follow[1],
-      title = first.say === second.say ? '같은 대답, 달라진 십 년 뒤' : later ? '그날의 선택과 십 년 뒤' : '같은 날, 다른 선택'
+      title = separate ? (later ? '함께 보낸 시간과 십 년 뒤' : '우리 집이 달라진 이유')
+        : first.say === second.say ? '같은 대답, 달라진 십 년 뒤' : later ? '그날의 선택과 십 년 뒤' : '같은 날, 다른 선택'
     const label = (r) => a.tie === b.tie && a.title !== b.title ? moments.plain(r.title) : (endings[r.tie] || endings.repair)[0]
     const cards = pair.map((r, i) => {
       const record = i ? b : a
       return '<div><small>' + names[i] + ' · ' + label(record) + '</small>' +
         '<b>' + moments.plain(r.say) + '</b>' +
-        (habit ? '<p class="finCount">' + moments.plain(record.choiceNote) + '</p>' : '') +
+        ((habit || separate) && record.choiceNote ? '<p class="finCount">' + moments.plain(record.choiceNote) + '</p>' : '') +
         (later ? '<p>' + moments.plain(follow[i]) + '</p>' : '') + '</div>'
     })
-    return '<h3>' + title + '</h3><p class="small">' + stamp({ turn: first.t }) + ' · ' + moments.plain(first.title) +
-      '</p><div class="vs vsDays">' + cards.join('') + '</div>'
+    const day = separate ? '' : '<p class="small">' + stamp({ turn: first.t }) + ' · ' + moments.plain(first.title) + '</p>'
+    return '<h3>' + title + '</h3>' + day + '<div class="vs vsDays">' + cards.join('') + '</div>'
   }
   function compareLetters(entries, left = 0, right = -1, key = 'trust') {
     const a = entries[left]
@@ -794,7 +807,9 @@ const {
           .map(
             (r, i) =>
               `<div class="vsCard v${i}">${same ? `<em>${names[i]}</em>` : ''}${endingBook.workShot(r)}` +
-              `<b>${childOf(r)}, ${r.title}</b><strong>${(endings[r.tie] || endings.repair)[0]}</strong>` +
+              `<b>${childOf(r)}, ${r.title}</b>` +
+              (r.headline && r.headline !== r.title ? `<span>몇 년 뒤 · ${moments.plain(r.headline)}</span>` : '') +
+              `<strong>${(endings[r.tie] || endings.repair)[0]}</strong>` +
               (r.style ? `<span>${r.style.alias}</span>` : '') +
               `<small>${lineage(r)}</small></div>`,
           )

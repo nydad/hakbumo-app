@@ -209,13 +209,39 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
       return el.innerText.includes(day.say) && el.innerText.includes(day.text) && el.scrollWidth <= el.clientWidth + 1
     })
     delete entries[1].ten.echo
+    entries[1].choices = [{ t: 33, title: '다른 날', say: '“다른 날의 대답.”' }]
+    entries[1].tie = entries[0].tie === 'coach' ? 'home' : 'coach'
+    entries[1].why = '각자 겪은 날이 다르다.'
+    compareLetters(entries)
+    const apart = document.querySelector('#inside .vsDays')?.innerText || ''
+    const distinct = entries.every((r) => apart.includes(r.why)) && !apart.includes('다른 날의 대답')
     delete entries[1].choices
     compareLetters(entries)
     const old = !document.querySelector('#inside .vsDays')
     setClose()
-    return good && old
+    return good && distinct && old
   })
   check('작은 휴대폰: 같은 장면의 두 대답을 견주고 옛 앨범에 없는 선택은 짐작하지 않는다', compared)
+  const earlier = await page.evaluate(() => {
+    const books = read(archiveKey, [])
+    try {
+      const now = s.end, other = structuredClone(now)
+      other.runId = 'other'
+      other.origin.seed++
+      put(archiveKey, [now, other])
+      if (compareLetters.previous(now)) return false
+      const past = epilogue({ ...s, edition: 'past' }, -1)
+      past.headline = '지난번 우리 아이가 하는 일'
+      put(archiveKey, [now, other, past])
+      compareLetters.previous(now)?.()
+      const both = [...document.querySelectorAll('#inside .vsCard')]
+      return both.length === 2 && both[0].innerText.includes(past.headline) && both[1].innerText.includes(now.headline)
+    } finally {
+      put(archiveKey, books)
+      setClose()
+    }
+  })
+  check('작은 휴대폰: 중간에 다른 집을 키워도 같은 아이의 지난 회차를 왼쪽에 놓는다', earlier)
   // 보내는 그림. 게임 결과라고 적고, 아이가 부르는 나를 제일 크게 쓰고, 아이 이름은 뺀다.
   const words = await page.evaluate(async () => {
     const list = [],

@@ -4481,6 +4481,7 @@ const {
       wide = matchMedia('(min-width: 811px)').matches,
       others = typeof examples === 'function' ? examples : home0,
       pinned = !preview && read(bookmarkKey, []).some(Boolean),
+      compare = !preview && compareLetters.previous(r),
       // 다음 회차로 넘어가는 단추. 둘째 얘기는 여기서 미리 하지 않는다(relay.js).
       onward = preview ? '' : relay.label(r)
     const say = pickOne(
@@ -4555,8 +4556,9 @@ const {
             : beside
               ? ''
               : hung) +
-          '<div class="finMore">' +
+          '<div class="finMore' + (compare ? ' finAgain' : '') + '">' +
           (typeof vowCard !== 'undefined' && wide && r.vows?.length ? btn('붙였던 다짐 보기', () => modal('냉장고에 붙였던 다짐', vowCard.story(r, '')), 'gold') : '') +
+          (compare ? btn('지난번과 견주기', compare, 'gold') : '') +
           (preview || typeof share === 'undefined' ? '' : btn(brief ? '그림으로 보내기' : '우리 집 이야기 그림으로 보내기', () => share.card(r), 'mint finSend')) +
           btn(preview ? '다른 집 보기' : '졸업 앨범 보기', preview ? others : albumView, preview ? 'mint' : '') +
           (preview ? '' : btn(brief ? '이 아이 다시 키우기' : '같은 아이 다시 키우기', () => returnTo(r.origin, true))) +
