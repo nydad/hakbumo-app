@@ -1429,9 +1429,17 @@ test('큰일 달력: 앞에 키운 아이가 겪은 일은 이번에 덜 온다'
 })
 test('큰일: 터지기 몇 주 앞에 조짐이 보이고, 그때 물어보면 덜 커진 채로 시작한다', () => {
   let tried = 0
+  const groups = [e.affairFriends, e.adultAffairs], openedGroups = new Set()
   for (const { id, def, when } of bigOnes.filter((b) => b.def.signs?.length && b.def.ask))
-    for (let n = 0; n < 2; n++) {
+    for (let n = 0; n < 4; n++) {
       const s = suited(copy(beforeBig()[n][id]), id, n)
+      // beforeBig은 다른 사건이 끼지 않게 모두 gone으로 채워 둔다. 그러면 시험할 갈래까지
+      // 횟수 제한에 걸린다. 같은 무리는 첫 장면만 막아 두고 실제 겪은 횟수는 비워 둔다.
+      const group = groups.find((ids) => ids.includes(id))
+      for (const other of group || []) if (other !== id) {
+        delete s.affairs[other]
+        s.seen[e.affairs[other].open] = e.START
+      }
       delete s.affairs[id]
       Object.assign(s, { affair: null, affairEnd: undefined, omen: null, queue: [], due: [], week: 0, affairPlan: [{ id, turn: when(n) }] })
       for (const flag of ['separate', 'jobless', 'moved', 'newSchool']) delete s.flags[flag]
@@ -1447,6 +1455,7 @@ test('큰일: 터지기 몇 주 앞에 조짐이 보이고, 그때 물어보면 
       // 형편이 안 맞아 못 연 집은 세지 않는다.
       if (opened?.id !== def.open) continue
       tried++
+      if (group) openedGroups.add(group)
       assert(signs >= 1 && s.omen.id === id, `${id}: 조짐 없이 터졌다`)
       const quiet = copy(s),
         asked = Object.assign(copy(s), { 신뢰: 70, 부부: 70 })
@@ -1458,6 +1467,7 @@ test('큰일: 터지기 몇 주 앞에 조짐이 보이고, 그때 물어보면 
       assert(!asked.omen && !quiet.omen, '열린 뒤에도 조짐이 남았다')
     }
   assert(tried >= bigOnes.length, `조짐부터 열린 집 ${tried}`)
+  assert.equal(openedGroups.size, groups.length, '횟수가 제한된 친구 일과 어른 일도 조짐부터 검사한다')
 })
 test('큰일: 알아본 것이 둘이 되면 속사정에 따라 갈리는 보기의 결과가 제대로 보인다', () => {
   let shown = 0
