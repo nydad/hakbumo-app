@@ -503,6 +503,7 @@ const storiesS = (() => {
       ],
     }),
     small('spelling', '초5-3', '초6-10', '학교', {
+      if: (s) => !(s.turn - s.seen['a-recorder'] < 3),
       place: 'fridge',
       who: 'me',
       face: 'home',

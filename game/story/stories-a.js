@@ -364,7 +364,7 @@ const storiesA = [
     from: '초5-4',
     to: '초6-9',
     months: [3, 4, 5, 7, 9, 10],
-    odds: 0.85,
+    odds: 0.58,
     topic: '폰',
     place: 'classroom',
     who: 'friend',
@@ -375,10 +375,16 @@ const storiesA = [
     if: (s) => ![s.affair?.id, s.omen?.id].includes('cut'),
     title: '{친구} 번호로 온 전화',
     form: 'call',
-    lines: [
+    lines: (s) => [
       ['{아이}', '{나}, 나야. 이거 {친구} 폰이야.'],
       ['나', '왜, 무슨 일 있어?'],
-      ['{아이}', '아니. 우리 반에서 나만 폰 없다고. 이제 끊어야 돼. 1분에 젤리 하나거든.'],
+      ['{아이}', s.temper.detail
+        ? '나 폰 사면 젤리값은 굳잖아. 잠깐만, 지금 몇 초야?'
+        : s.temper.social
+          ? '나만 단톡방에 없잖아. 얘들아, 잠깐 조용히 해 봐. 지금 물어보고 있어!'
+          : s.temper.order
+            ? '나 폰 사면 밤에는 꼭 내놓을게. 몇 시에 내놓는 게 좋아?'
+            : '아니. 우리 반에서 나만 폰 없다고. 이제 끊어야 돼. 1분에 젤리 하나거든.'],
     ],
     text: '{아이}은/는 {친구} 폰을 빌려 쓰는 값으로 1분에 젤리를 하나씩 준다고 한다. 이번 주에만 네 번째 전화다.',
     pick: [
@@ -2404,9 +2410,10 @@ const storiesA = [
   {
     id: 'a-recorder',
     months: [3, 4, 5, 6, 9, 10, 11, 12],
-    from: '초5-3',
+    // 3주째 연습하던 시험이다. 냉장고 쪽지를 읽자마자 다른 쪽지를 또 읽히지 않는다.
+    from: '초5-4',
     to: '초6-11',
-    if: (s) => s.area !== 5,
+    if: (s) => s.area !== 5 && !(s.turn - s.seen['s-spelling'] < 3),
     weight: 2.6,
     topic: '이웃',
     place: 'door',

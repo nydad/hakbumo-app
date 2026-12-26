@@ -637,3 +637,39 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   assert(cases >= 112)
   console.log('통과 · 한 보기에서 갈린 두 결과와 저장 후 뒷이야기 ' + cases + '가지')
 }
+
+// 젤리로 전화를 빌리던 날의 말이 중학교 입학 때 남는다. 사 주겠다는 약속을 지어내지 않는다.
+{
+  const next = (s) => scene(resume(s), 48, 'b-firstphone')
+  for (const mom of [0, 1]) for (const girl of [0, 1]) {
+    const s = family(1852 + mom * 11 + girl, girl, mom)
+    const brandNew = next(s)
+    assert.doesNotMatch(brandNew.title + brandNew.text + brandNew.picks.find((p) => p.i === 0).say, /약속|사 준다며|젤리/)
+    const borrowed = structuredClone(s)
+    e.putFlags(borrowed, e.againPicks['a-phone'].flag)
+    assert.match(next(borrowed).text, /급한 거야/)
+    assert.doesNotMatch(next(borrowed).title + next(borrowed).picks.find((p) => p.i === 0).say, /약속|사 준다며/)
+    s.flags.newSchool = 27
+    s.turn = 28
+    const before = e.tell(s, '{친구}')
+    const { result } = scene(s, 28, 'a-phone', 1)
+    assert.match(result.say, /중학교 가면 사 줄게/)
+    s.turn = 34
+    e.partNow(s)
+    assert.notEqual(before, e.tell(s, '{친구}'))
+    const v = next(s)
+    assert(v.text.includes(before + '한테 젤리'))
+    assert.match(v.title, /사 준다며/)
+    assert.match(v.picks.find((p) => p.i === 0).say, /약속대로/)
+    assert.match(scene(resume(s), 48, 'b-firstphone', 1).result.then, /처음엔 중학교/)
+  }
+  const s = family(2044)
+  s.area = 0
+  const fridge = e.storyOf('s-spelling'), door = e.storyOf('a-recorder')
+  assert.equal(e.turnOf(door.from), 25)
+  for (const [one, two] of [[fridge, door], [door, fridge]]) {
+    s.seen = { [one.id]: 28 }
+    for (s.turn = 28; s.turn < 32; s.turn++) assert.equal(two.if(s), s.turn === 31)
+  }
+  console.log('통과 · 휴대폰을 약속한 집과 빌려 쓴 집, 처음 묻는 집, 단짝이 두 번 바뀐 집, 쪽지 간격')
+}
