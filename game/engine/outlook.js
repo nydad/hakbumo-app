@@ -404,7 +404,7 @@ function redWords(z, cash, net, money, bills, months) {
     still = (more) => Math.round(monthMoney({ ...z, ...more }, true).net - bills)
   // 덜 힘든 것부터 늘어놓는다.
   const ways = [
-    paid.n && [{ academy: '학원을', tutor: '과외를', live: '현강을' }[splitSlot(z.board[paid.day])[0]] + ' 하나 빼면', still({ board: z.board.map((k, d) => (d === paid.day ? 'rest' : k)) })],
+    paid?.n && [{ academy: '학원을', tutor: '과외를', live: '현강을' }[splitSlot(z.board[paid.day])[0]] + ' 하나 빼면', still({ board: z.board.map((k, d) => (d === paid.day ? 'rest' : k)) })],
     z.dir !== 'save' && ['‘돈을 아낀다’를 고르면', still({ dir: 'save', board: planBoard(z, 'save') })],
     z.role !== 'work' && ['‘돈을 더 번다’를 고르면', still({ role: 'work' })],
   ].filter(Boolean)

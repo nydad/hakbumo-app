@@ -118,6 +118,15 @@ test('통장이 마이너스면 새 학원은 못 넣고, 다니던 학원은 �
   assert(e.slotReason(s, 'academy:2', 1))
   assert(!e.slotReason(s, 'self:1', 1))
 })
+test('통장이 마이너스인 옛 저장에서 시간표가 비어도 없는 학원을 빼라고 하지 않는다', () => {
+  const s = at(96)
+  s.현금 = -80
+  s.board = []
+  const { red, lessons } = e.forecast(s)
+  assert.equal(lessons, 0)
+  assert.match(red, /마이너스/)
+  assert.doesNotMatch(red, /하나 빼면|undefined|NaN/)
+})
 test('현강 자리가 끝나면 그 저녁은 혼자 복습하는 날이 되고, 그렇게 됐다고 알려 준다', () => {
   const s = at(90)
   Object.assign(s.flags, { classUntil: 91, classSubject: 1 })

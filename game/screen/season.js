@@ -478,7 +478,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const sameBoard = (a, b) => a.join() === b.join()
   // 그 방향의 추천 시간표. 종합반에 다니는 아이는 방향에 따라 주말이 갈린다.
   function tip(dir) {
-    const board = usable(v.o.dirs.find((d) => d.key === dir)?.board || [])
+    // 한정 카드가 자리를 차지해도 ‘이번 계절의 고민’에는 원래 방향을 고르는 답이 남을 수 있다.
+    // 그 답도 여느 카드처럼 이레를 다 짠 뒤에, 아이와 약속한 저녁을 바꾼다.
+    const board = usable(v.o.dirs.find((d) => d.key === dir)?.board || planBoard(s, dir))
     if (!board.length || !allDay()) return board
     return usable([...board.slice(0, 5), ...repeatWeekend(s, dir)])
   }

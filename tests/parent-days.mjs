@@ -80,6 +80,23 @@ try {
       await next()
       const basic = await check()
       assert(!basic.after && !basic.day && !basic.saved)
+      // 고2 봄. 한정 카드에 자리를 내준 '골고루'가 적자 고민의 첫 답이다.
+      const displaced = await page.evaluate(() => {
+        s = startFamily({ name: '민준' }, 1)
+        Object.assign(s, { turn: 96, week: 0, dir: 'like', role: 'near', 현금: -62, wishDir: 'easy', queue: [{ kind: 'season', week: 0 }] })
+        s.since = { ...snapshot(s), turn: 93 }
+        s.flags.vowed = []
+        s.board = planBoard(s, 'like')
+        const rows = seasonDirs(s), pick = forks.now(s, rows.filter((d) => d.only)).picks[0]
+        view = 'game'
+        render()
+        return !pick.only && !rows.some((d) => d.key === pick.dir)
+      })
+      assert(displaced)
+      await page.waitForTimeout(720)
+      await press('.sf-pick')
+      assert.equal(await page.locator('.sf-week .sm-days > *').count(), 7)
+      assert.doesNotMatch(await page.locator('.sf-gist').innerText(), /NaN|undefined/)
       // 여름부터는 고민에 답한 뒤에도 같은 창이 열리고, 닫았다 열어도 고른 답과 일정을 보존한다.
       await page.evaluate(() => {
         s = startFamily({ name: '민준' }, 11)
