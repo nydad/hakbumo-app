@@ -993,7 +993,8 @@ const storiesS = (() => {
       ],
     }),
     small('textbook', '중1-4', '중3-10', '학교', {
-      months: term,
+      // 기말고사가 끝난 12월에는 필기 검사가 없다.
+      months: [3, 4, 5, 6, 9, 10, 11],
       place: 'room',
       who: 'child',
       face: 'uneasy',

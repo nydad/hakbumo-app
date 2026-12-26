@@ -22,7 +22,7 @@ const homeLines = [
   { act: 'town', town: 0, st: [0], place: 'library', who: 'me', face: 'giggle', run: 'talk', emote: '?',
     light: 'day',
     t: '구산동 도서관은 집 다섯 채를 이어 붙여서 만들어 방이 많다. {아이}을/를 찾다가 내가 길을 잃었다.' },
-  { act: 'town', town: 0, st: [0], months: [7, 8], if: (s) => lessonsOf(s) > 0, place: 'street', who: 'me',
+  { act: 'town', town: 0, st: [0], months: [7, 8], if: (s) => isVacation(s) && lessonsOf(s) > 0, place: 'street', who: 'me',
     face: 'quiet', run: 'rest', emote: '...', light: 'day',
     t: '진관사 계곡에 발만 담갔다가 학원 셔틀 시간 때문에 20분 만에 일어났다. 방학인데 하루쯤 빠지게 할 걸 그랬다.' },
   { act: 'town', town: 0, st: [0, 1], if: (s) => lessonsOf(s) > 0, place: 'busStop', face: 'startled',

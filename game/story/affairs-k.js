@@ -144,6 +144,8 @@
           { t: '돈을 빌려 달라고 할까 봐 애들이 {아이}을/를 피한다고 한다. 매점에도 혼자 갔다 온단다. 듣고 나니 점심 먹은 게 얹힌 것 같았다.', place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
           { t: '{짝}이/가 {아이}한테 이어폰을 다시 사 주자고 했다. 나는 또 팔면 어떡하냐고 했다. 말해 놓고 보니 {아이}이/가 문 앞에 서 있었다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk' },
           { t: '밤에 {아이} 방에서 말소리가 났다. 또 돈 거는 게임 때문인가 싶어 문을 벌컥 열었더니 드라마를 틀어 놓고 영어 대사를 따라 하고 있었다. 서로 민망했다.', place: 'peek', who: 'child', face: 'startled', run: 'phone', light: 'night' },
+          // 몇 달 뒤 어떻게 됐는지로 맺는다.
+          { t: '지갑을 식탁에 둔 채 씻고 나와서 아차 했다. 지갑은 그대로 있고 그 옆에 {아이}이/가 제 휴대폰을 잠금까지 풀어서 올려놨다. 이제 봐도 된단다. 나는 안 보고 돌려줬다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'rest', light: 'night' },
         ],
       },
       season: {
@@ -809,9 +811,9 @@
             lent: '“싫다고 말하는 거 연습했어.” 나도 어릴 때 그걸 못 했다.',
             grown: '“다음 주에는 누구한테 얼마 빌렸는지 다 적어 오래.” 그날 저녁에 공책을 한 권 꺼내 줬다.',
           }[why(s)],
-        w: 4, place: 'counsel', who: 'child', face: 'quiet', run: 'rest',
+        w: 4, keep: 20, place: 'counsel', who: 'child', face: 'quiet', run: 'rest',
       },
-      { t: '용돈을 현금으로 주니 {아이}이/가 영수증을 모아 온다. 이번 주에는 천이백 원이 남았다며 도로 내놨다. 그건 그냥 가지라고 했다.', w: 4, place: 'kitchen', who: 'me', face: 'quiet', run: 'talk' },
+      { t: '용돈을 현금으로 주니 {아이}이/가 영수증을 모아 온다. 이번 주에는 천이백 원이 남았다며 도로 내놨다. 그건 그냥 가지라고 했다.', w: 4, keep: 20, place: 'kitchen', who: 'me', face: 'quiet', run: 'talk' },
     ]
   }
 

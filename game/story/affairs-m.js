@@ -14,6 +14,8 @@
     knows = (s, key) => !!s.affair?.known && why(s) === key,
     // {셋째}과/와 말을 튼 뒤인지. 반 애랑 어울리는 줄은 그 뒤에만 흐른다.
     met = (s) => s.seen['w-newkid-one'] != null
+  // 아직 그해의 반인가. 반이 바뀌면 ‘새 반에서 혼자’라는 줄이 안 맞는다.
+  const sameClass = (s) => Math.floor((s.seen['w-newkid-open'] ?? s.turn) / 12) === Math.floor(s.turn / 12)
   const gradeAt = (s) => ['초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'][Math.floor((s.seen['w-newkid-open'] ?? s.turn) / 12) - 2] || '그'
   // 새 학년이 되고 얼마나 지났는지. 3월부터 센다.
   const since = (s) =>
@@ -135,11 +137,12 @@
         { t: '자리를 바꿔서 {셋째}이랑/랑 멀어졌다고 {아이}이/가 투덜댔다. 그래도 새 짝하고도 벌써 말을 했다니 봄에 하던 걱정은 덜었다.', place: 'dinner', who: 'me', face: 'home', run: 'talk', if: atSchool },
       ],
       bad: [
-        { t: '모둠 과제를 누구랑 하냐고 물었더니 {아이}이/가 “선생님이 넣어 주는 데” 했다. 새 반에서는 아직도 같이 하자는 애가 없다.', place: 'desk', who: 'child', face: 'quiet', run: 'write', if: atSchool },
-        { t: '{이웃} 엄마가 토요일에 애들이랑 볼링장에 간다며 {아이}도 보내라고 했다. 새 반에서는 어디 가자는 애가 없으니 듣자마자 그러겠다고 했다.', place: 'street', who: 'moms', face: 'uneasy', run: 'talk' },
-        { t: '토요일에 장을 보러 가는데 {아이}이/가 따라나섰다. 반에서 놀자는 애가 없어서 심심한 걸 아니까 일부러 멀리 있는 마트까지 갔다.', place: 'store', who: 'me', face: 'quiet', run: 'walk' },
+        { t: '모둠 과제를 누구랑 하냐고 물었더니 {아이}이/가 “선생님이 넣어 주는 데” 했다. 새 반에서는 아직도 같이 하자는 애가 없다.', place: 'desk', who: 'child', face: 'quiet', run: 'write', if: (s) => atSchool(s) && sameClass(s) },
+        { t: '{이웃} 엄마가 토요일에 애들이랑 볼링장에 간다며 {아이}도 보내라고 했다. 새 반에서는 어디 가자는 애가 없으니 듣자마자 그러겠다고 했다.', place: 'street', who: 'moms', face: 'uneasy', run: 'talk', if: sameClass },
+        { t: '토요일에 장을 보러 가는데 {아이}이/가 따라나섰다. 반에서 놀자는 애가 없어서 심심한 걸 아니까 일부러 멀리 있는 마트까지 갔다.', place: 'store', who: 'me', face: 'quiet', run: 'walk', if: sameClass },
         { t: '체험학습 조를 번호대로 짠다는 안내문을 보고 {아이}이/가 잘됐다고 했다. 마음대로 짜면 또 혼자 남을까 봐 걱정하고 있었단다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
-        { t: '{아이}이/가 내년에는 누구랑 같은 반이 될 것 같냐고 물었다. 올해 반 얘기는 이제 물어도 잘 안 한다.', place: 'room', who: 'me', face: 'quiet', run: 'talk', light: 'night' },
+        { t: '{아이}이/가 내년에는 누구랑 같은 반이 될 것 같냐고 물었다. 올해 반 얘기는 이제 물어도 잘 안 한다.', place: 'room', who: 'me', face: 'quiet', run: 'talk', light: 'night', if: sameClass },
+        { t: '반이 바뀌고 {아이}이/가 급식을 누구랑 먹었는지 먼저 말해 줬다. 이름은 아직 한 명밖에 모른단다. 그래도 작년보다는 빠르다.', place: 'dinner', who: 'child', face: 'home', run: 'talk', if: (s) => atSchool(s) && !sameClass(s) },
       ],
       moved: [
         { t: '새 학교에 간 {아이}이/가 옆자리 애랑 매점까지 같이 갔다 왔다고 한다. 예전 반에서는 봄 내내 혼자 다녀서 그 말이 참 반가웠다.', place: 'kitchen', who: 'me', face: 'home', run: 'talk', if: (s) => atSchool(s) && !little(s) },

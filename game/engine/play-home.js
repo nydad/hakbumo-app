@@ -73,8 +73,8 @@ const thanksPlay = (() => {
       end = how === 'miss' ? '나는 까맣게 잊고 있었다.' : '나는 별생각 없이 한 일인데, 그날 일을 하나도 안 잊고 있었다.'
     return {
       title: '제일 고마웠던 것',
-      body: `‘${say}’. {아이}은/는 그게 제일 고마웠단다. ${end}`,
-      album: `‘${affairOf(s).name}’ 일을 겪고 나서 {아이}이/가 제일 고마웠다고 한 것: ‘${say}’`,
+      body: `“${say}” {아이}은/는 그게 제일 고마웠단다. ${end}`,
+      album: `‘${affairOf(s).name}’ 일이 지나고 나서 {아이}이/가 제일 고마웠다고 한 것. “${say}”`,
       fx: worth[how],
       scene: { place: 'kitchenNight', who: 'child', face: how === 'miss' ? 'giggle' : 'home', tone: 'smile', light: 'night' },
       keep: { how, say, count: (eventPlays.last(s, 'thanks')?.count || 0) + 1 },

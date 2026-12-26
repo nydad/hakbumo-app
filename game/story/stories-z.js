@@ -18,7 +18,8 @@ const storiesZ = [
     from: '초5-4',
     to: '중3-12',
     weight: 3.4,
-    if: (s) => s.area === 0,
+    // 혼자 지하철에서 전화를 주고받는 일이라 휴대폰이 있어야 한다.
+    if: (s) => s.area === 0 && hasCell(s),
     topic: '집',
     place: 'living',
     who: 'meOnly',

@@ -138,6 +138,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         { t: '큰집에서 지내시던 할머니가 댁으로 돌아오셨다. 냉장고를 채워 드리고 나오는데 “내일도 오냐” 하고 물으셔서 그러겠다고 했다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'talk' },
         { t: '할머니 댁에 들렀다 와서 지친 김에 {아이}한테 괜히 소리를 질렀다. {아이}은/는 대꾸도 안 하고 방에 들어갔다. 미안하다는 말을 못 했다.', place: 'shutDoor', who: 'me', face: 'sulky', run: 'rest', light: 'night' },
         { t: '감기가 3주째 안 낫는다. 병원에서는 며칠 푹 쉬라는데 주말에는 할머니 댁에 가야 한다. 약만 받아서 나왔다.', place: 'clinic', who: 'meOnly', face: 'sleepy', run: 'rest' },
+        // 초5, 초6에 강아지 보리를 할머니께 맡긴 집(thinglist.js 의 t-dog)
+        { t: '할머니는 약 드시는 건 잊으셔도 보리 밥은 하루도 안 거르신다. 두 번 주시는 날도 있어서 보리가 뚱뚱해졌다. {아이}이/가 밥그릇에 ‘먹었음’이라고 쓴 팻말을 걸어 놨다.', place: 'grandma', who: 'child', face: 'home', run: 'talk', if: (s) => on(s, 'dogGranny') },
       ],
     },
     season: {

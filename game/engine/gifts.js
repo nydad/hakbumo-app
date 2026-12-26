@@ -239,6 +239,8 @@
   // 별명이 처음 붙는 날에만 돌려준다.
   function callOut(s) {
     if ((s.giftSeen ||= {}).nick != null || shunned(s)) return null
+    // 새 반에서 혼자 지낸 해에 반 애들이 별명을 지어 줬다고 하면 말이 안 된다.
+    if (Math.floor((s.seen['w-newkid-open'] ?? -99) / 12) === Math.floor(s.turn / 12)) return null
     const got = nickRow(s)
     if (!got) return null
     s.giftSeen.nick = s.turn

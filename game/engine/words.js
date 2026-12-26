@@ -96,6 +96,7 @@ const castName = (s, n) => {
 // 앞의 모든 큰일에 나온 아이를 뺀다. 이름이 모자라면 오래전에 나온 아이부터 다시 쓰고, 끝내 틀어진 아이는 맨 나중에 쓴다.
 // 다투고 갈라선 아이가 두 해 뒤에 처음 보는 단짝으로 나오면 말이 안 된다.
 const nameless = ['left', 'accused', 'night', 'debt', 'sick', 'ai', 'hakwon', 'voice', 'granny', 'floor', 'susi', 'fee', 'rival']
+// 심부름을 시키던 일(boss)은 둘째 아이도 우리 애를 신고했거나 같이 당한 아이라 둘 다 맨 나중으로 보낸다.
 const freshPair = (s, now, names, began) => {
   const met = {},
     // 전학 오기 전 학교에서 부딪힌 아이는 새 학교에서 맨 나중에 쓴다(affairs.js 의 affairMoved).
@@ -109,7 +110,7 @@ const freshPair = (s, now, names, began) => {
   Object.keys(s.affairs || {})
     .filter((id) => id !== now && !nameless.includes(id) && began(id) < began(now))
     .sort((a, b) => began(a) - began(b))
-    .forEach((id, i) => pairOf(id).forEach((x, k) => (met[x] = Math.max(met[x] ?? 0, k === 0 && s.affairs[id] === 'bad' ? i + 100 : i))))
+    .forEach((id, i) => pairOf(id).forEach((x, k) => (met[x] = Math.max(met[x] ?? 0, (k === 0 || id === 'boss') && s.affairs[id] === 'bad' ? i + 100 : i))))
   return pairOf(now)
 }
 const castPair = (s, id, names) => {
