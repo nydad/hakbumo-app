@@ -53,9 +53,23 @@ try {
         }
         stale.push(...Object.values(visible(v)))
       }
-      return { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      s = home()
+      const signals = ['w-copy-good', 'a-materials', 'a-materials', 's-gacha'].map((id) => {
+        const v = openStory(s, story(id))
+        // 같은 말은 양쪽 모두에서 빠진다. 그러면 안내도 실제 물음표가 처음 보일 때까지 미룬다.
+        if (id === 'w-copy-good') for (const p of v.picks) p.thought = '어떻게 받아들일까?'
+        visible(v)
+        const question = v.picks.some((p) => topMarks(p).html.includes('fl-tag ask'))
+        return { question, text: askLine(v), memory: s.flags.askTold || '' }
+      })
+      return { signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
+    const [shared, first, againHere, later] = result.signals
+    assert(!shared.question && !shared.text && !shared.memory)
+    assert(first.question && first.text.includes('물음표') && first.memory === 'a-materials')
+    assert.deepEqual(first, againHere)
+    assert(!later.text && later.memory === 'a-materials')
     assert.doesNotMatch(hidden[0], /좋아할|싫어할|시큰둥/)
     assert.match(newTo[0], /좋아할/)
     assert(newTo[1].includes('like'))

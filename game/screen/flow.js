@@ -2112,9 +2112,11 @@ function surely(chips) {
 // 보기에 붙는 말이 무슨 뜻인지, 처음 만나는 이야기에서 한 번만 알려 준다. 껐다 켜도 그 이야기에서는 그대로 보인다.
 function askLine(v) {
   const told = s.flags.askTold
-  if (told ? told !== v.id : !v.picks.some((p) => p.ask) || Object.values(s.known || {}).filter(Boolean).length > 2) return ''
+  if (told ? told !== v.id : Object.values(s.known || {}).filter(Boolean).length > 2) return ''
+  // 같은 힌트가 두 보기에 겹치거나 비용 경고가 먼저면 실제 버튼에는 물음표가 없을 수 있다.
+  if (!v.picks.some((p) => p.ask && topMarks(p).html.includes('fl-tag ask'))) return ''
   s.flags.askTold = v.id
-  return `<p class="fl-unsure ask">${tell(s, '물음표가 붙은 건 아직 {아이} 마음을 몰라서예요. 골라 보면 다음부터 힌트가 보여요.')}</p>`
+  return `<p class="fl-unsure ask">${tell(s, '물음표는 아직 {아이} 마음을 모른다는 뜻이에요. 반응을 보면 다음에 고를 때 힌트가 돼요.')}</p>`
 }
 function pickStory(item, v, i) {
   // 큰일이 끝나는 이야기면 얼마나 오래 겪었는지 여기서 세어 둔다. 고르고 나면 그 일은 치워진다.
