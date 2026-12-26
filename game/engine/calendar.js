@@ -2079,6 +2079,8 @@ function choose(s, item, i, by = '') {
   }
   const quiet = quietWeeks[e.as || e.id]
   if (quiet) s.hush = Math.max(s.hush || 0, quiet)
+  // 고비의 본래 대답을 읽은 경우에만 센다. 뒤에서 다른 보기를 처음 고를 때는 그 보기의 첫 장면이 온다.
+  if (e.crisis && !told && !swapped) s.count[crisisReplyKey(e.id, i, slipped)] = crisisReplies(s, e.id, i, slipped) + 1
   s.seen[e.id] = s.turn
   // 초5 첫날 직접 고른 일만 초6 상장에 쓴다. 다른 보기가 끼어든 날은 원래 대답으로 기록하지 않는다.
   if (!by && !p.gift && !p.again && s.flags.beganWith === e.id) firstSpring.remember(s, e.id, i, p, slipped)

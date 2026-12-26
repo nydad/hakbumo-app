@@ -1815,6 +1815,88 @@ for (const girl of [0, 1]) for (const mom of [0, 1]) {
 }
 console.log('통과 · 지난 입원에서 고른 세 가지와 뜻대로 안 된 날, 구급차로 바로 간 날, 기록이 없는 집')
 
+// 고비가 여러 해 만에 돌아오면 일지 180줄에는 첫날이 없다. 같은 답과 바꾼 답, 뜻대로 안 된 결과를 나눠 확인한다.
+{
+  let pairs = 0
+  const journal = (s) => {
+    s.log = []
+    s.album = []
+    s.부부 = s.체력 = 90
+    s.현금 = 4000
+    return resume(s)
+  }
+  for (const id of ['h-collapse', 'h-burnout', 'h-return', 'h-listless', 'h-cold', 'h-skip', 'h-lock', 'h-separate']) {
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      let found = false
+      for (let k = 15; k < 64 && !found; k++) {
+        const s = journal(family(k, i % 2, j % 2))
+        const first = scene(s, 60, id, i)
+        if (first.result.slipped) continue
+        const z = journal(s)
+        const second = scene(z, 104, id, j)
+        if (second.result.slipped) continue
+        found = true
+        const detail = [id, i, j, second.result.then].join(' ')
+        assert.notEqual(first.result.then, second.result.then, detail)
+        assert.equal(e.crisisReplies(z, id, j), i === j ? 2 : 1, detail)
+        if (id === 'h-burnout') {
+          assert.match(second.text, [/상담센터 번호/, /조금만 더 하라는/, /걸을까/][i])
+          assert.doesNotMatch(second.text, /한 달을 숨겼/)
+        }
+        if (id === 'h-collapse' && j === 2) assert.equal(second.result.then.includes('이번에도'), i === j, detail)
+        if (id === 'h-return' && j === 0) assert.equal(second.result.then.includes('첫 달'), i !== j, detail)
+        if (id === 'h-separate' && j === 2) assert.equal(second.result.then.includes('저번에 말했잖아'), i === j, detail)
+        if (i !== j && e.faceRow(z, id, j)?.t) {
+          const line = e.tell(z, e.faceRow(z, id, j).t)
+          if (id === 'h-listless' && j === 1) assert.match(line, /운동화/)
+          if (id === 'h-skip' && j === 0) assert.doesNotMatch(line, /버스를 타고 돈 뒤/)
+          if (id === 'h-return' && j === 1) assert.doesNotMatch(line, /침대 옆에/)
+          if (id === 'h-lock' && j === 1) assert.doesNotMatch(line, /또 떼어/)
+        }
+        pairs++
+      }
+      assert(found, [id, i, j].join(' '))
+    }
+  }
+  assert.equal(pairs, 72)
+  for (const id of ['h-listless', 'h-collapse', 'h-cold', 'h-burnout', 'h-skip']) {
+    const seen = new Set()
+    for (let k = 1; k < 96 && seen.size < 4; k++) {
+      const s = journal(family(k))
+      const a = scene(s, 60, id, 1)
+      const z = journal(s)
+      const b = scene(z, 104, id, 1)
+      const misses = [a, b].filter((v) => v.result.slipped).length
+      assert.equal(e.crisisReplies(z, id, 1), 2 - misses)
+      assert.equal(e.crisisReplies(z, id, 1, true), misses)
+      if (a.result.slipped && !b.result.slipped) {
+        assert.doesNotMatch(b.result.then, /문제집 이름까지|저번에도|과목마다|공책 중간중간|네 번을 빠졌/)
+        if (id === 'h-listless') assert.match(b.result.then, /운동화/)
+      }
+      assert.notEqual(a.result.then, b.result.then)
+      seen.add([a.result.slipped, b.result.slipped].join())
+    }
+    assert.equal(seen.size, 4, id)
+  }
+  // 같은 달 일지와 앨범에 둘 다 있으면 한 번이다. 기록이 없으면 과거에 같은 답을 골랐다고 쓰지 않는다.
+  const old = family()
+  scene(old, 41, 'h-return', 0)
+  delete old.count[e.crisisReplyKey('h-return', 0)]
+  old.album.push({ ...old.log.find((l) => l.title.includes('돌아왔다')) })
+  assert.match(scene(resume(old), 93, 'h-return', 0).result.then, /깍두기부터/)
+  assert.match(scene(journal(old), 93, 'h-return', 0).result.then, /첫 달/)
+  for (const id of ['h-burnout', 'h-collapse']) {
+    let s = family()
+    const saw = new Set()
+    for (const t of [33, 70, 109]) {
+      s = journal(s)
+      saw.add(scene(s, t, id, 0).result.then)
+    }
+    assert.equal(saw.size, 3, id)
+  }
+  console.log('통과 · 일지가 밀려난 고비 8종에서 같은 선택과 바꾼 선택 72가지, 그중 위험이 있는 다섯 보기의 성공과 실패 20가지')
+}
+
 // 한 차례 조짐만 보이다 지나간 일이 다시 시작해도 예고와 흐르는 화면 모두 처음 읽은 줄을 피한다.
 for (const id of ['notes', 'granny']) {
   const shown = new Set(), n = e.affairs[id].signs.length

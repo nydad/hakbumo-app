@@ -6,21 +6,21 @@ Object.assign(afterBook, {
   'h-flu': [
     {
       t: (s) =>
-        s.count['h-flu'] > 1
+        crisisReplies(s, 'h-flu', 0) === 2
           ? '아파서 또 쉬었더니 올해 연차가 두 개 남았다. {아이}이/가 연말까지는 아프지 말라고 신신당부한다. 나도 겁이 나서 비타민을 챙겨 먹는다.'
           : '내가 앓아누웠던 뒤로 {아이}은/는 자기 전에 꼭 내 이마를 짚어 보고 간다. 다 나았다고 해도 걱정이 되나 보다. 손이 차서 잠이 깨지만 자는 척한다.',
       place: 'living', who: 'me', face: 'home', run: 'rest', light: 'night', fx: '신뢰+1',
     },
     {
       t: (s) =>
-        s.count['h-flu'] > 1
+        crisisReplies(s, 'h-flu', 1) === 2
           ? '해열제로 버티면서 쓴 보고서를 오늘 다시 읽어 보니 똑같은 문장이 두 번 있다. 언제 썼는지 기억도 안 난다. 아무도 모르는 것 같아서 얼른 고쳐 놨다.'
           : '해열제를 먹고 출근한 지 보름이 지났는데 기침이 안 떨어진다. 회의 때 박 부장이 자리를 옮겨 앉고, 후배는 마스크를 줬다.',
       place: 'office', who: 'boss', face: 'uneasy', run: 'rest', emote: '땀', fx: '체력-1',
     },
     {
       t: (s) =>
-        s.count['h-flu'] > 1
+        crisisReplies(s, 'h-flu', 2) === 2
           ? '할머니가 저녁마다 전화해서 열은 없냐고 물으신다. 다 나은 지가 언제인데 안 믿으신다. 내가 못 받으면 {짝}한테 거신다.'
           : '할머니가 다녀가신 뒤로 부엌 가위를 못 찾겠다. {짝}이/가 전화로 여쭤보니 냉장고 옆 서랍에 있다고 하셨다. 가 보니 칼도 키친타월에 싸여 있었다.',
       place: 'kitchen', who: 'couple', face: 'uneasy', run: 'walk', emote: '?',
@@ -36,7 +36,7 @@ Object.assign(afterBook, {
     },
     {
       t: (s) =>
-        s.count['h-yell'] > 1
+        crisisReplies(s, 'h-yell', 1) === 2
           ? '또 잔소리를 한 뒤로 {아이} 방이 깨끗하다. 그런데 침대 밑을 보니 옷을 한 무더기 밀어 넣어 놨다. 또 소리 지를까 봐 이번에는 모르는 척하고 나왔다.'
           : '내가 잔소리한 뒤로 {아이} 책상이 보름째 깨끗하다. 칭찬하러 들어갔더니 {아이}이/가 깜짝 놀라 일어났다. “왜? 나 또 뭐 잘못했어?” 아니라고 했는데도 한동안 내 눈치를 봤다.',
       place: 'roomDay', who: 'me', face: 'startled', run: 'rest', emote: '!', fx: '신뢰-1',
@@ -52,21 +52,21 @@ Object.assign(afterBook, {
   'h-silent': [
     {
       t: (s) =>
-        s.count['h-silent'] > 1
+        crisisReplies(s, 'h-silent', 0) === 2
           ? '이번에도 내가 먼저 사과한 게 은근히 억울했는데, {짝}이/가 다음에는 자기가 먼저 하겠다고 했다. 말뿐일지 몰라도 듣기는 좋았다.'
           : '{짝}이랑/랑 목소리가 조금만 커져도 {아이}이/가 또 말 안 할 거냐고 묻는다. 그동안 중간에서 힘들었나 보다. 앞으로는 애를 끼우지 말자고 {짝}과/와 약속했다.',
       place: 'living', who: 'family', face: 'home', run: 'write', fx: '부부+1',
     },
     {
       t: (s) =>
-        s.count['h-silent'] > 1
+        crisisReplies(s, 'h-silent', 1) === 2
           ? '{아이}한테 밥 먹으라고 했더니 내 앞에서 {짝}한테 “지금 간다고 전해 줘” 한다. 우리가 싸우고 {아이}한테 시키던 그대로다. 애 앞에서 뭘 한 건지 모르겠다.'
           : '{짝}과/와 싸우고 서로 말을 안 한다. {아이}이/가 이제 말도 안 전해 줘서 문자로만 간장 떨어졌다, 알았다 한다. 이틀 동안 나눈 말이 이게 다다.',
       place: 'kitchen', who: 'family', face: 'quiet', run: 'rest', emote: '...', fx: '부부-1',
     },
     {
       t: (s) =>
-        s.count['h-silent'] > 1
+        crisisReplies(s, 'h-silent', 2) === 2
           ? '지난번에 싸우고 {아이}을/를 시켜서 사과했더니, {짝}이/가 설거지하다가 내 입으로는 못 들었다고 했다. 맞는 말이라 그 자리에서 다시 사과했다.'
           : '저녁을 차려 준 {짝}한테 고맙다고 하려는데 {아이}이/가 “그것도 내가 전해 줘?” 한다. 지난번에 사과를 {아이} 시켜서 했으니 할 말이 없다. 이번에는 직접 말했다.',
       place: 'kitchenNight', who: 'family', face: 'uneasy', run: 'talk',
@@ -75,14 +75,14 @@ Object.assign(afterBook, {
   'h-fight': [
     {
       t: (s) =>
-        s.count['h-fight'] > 1
+        crisisReplies(s, 'h-fight', 0) === 2
           ? '애가 듣는다고 그만둔 말다툼이 설거지하다 또 시작됐다. {짝}이/가 이런 얘기는 애 없을 때 하자고 했다. 그런데 애가 없는 날이 없어서 자꾸 미뤄진다.'
           : '{짝}과/와 목소리가 커지려고 하면 둘 다 {아이} 방 쪽을 본다. 어제는 방이 너무 조용해서 듣고 있는 것 같았다. 그만두긴 했는데 속은 여전히 답답하다.',
       place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'rest', emote: '...',
     },
     {
       t: (s) =>
-        s.count['h-fight'] > 1
+        crisisReplies(s, 'h-fight', 1) === 2
           ? '카드값 때문에 새벽까지 싸운 뒤로는 저녁마다 {짝}과/와 명세서를 한 줄씩만 같이 본다. 한 줄 가지고 한 시간을 얘기할 때도 있다.'
           : '새벽까지 싸우다 들은 말 하나가 안 잊힌다. {짝}도 그런 게 있는지 요즘 나랑 말을 잘 안 섞는다. 밥은 같이 먹는데 영 불편하다.',
       place: 'kitchenNight', who: 'couple', face: 'uneasy', run: 'rest', fx: '부부-1',
@@ -90,7 +90,7 @@ Object.assign(afterBook, {
     },
     {
       t: (s) =>
-        s.count['h-fight'] > 1
+        crisisReplies(s, 'h-fight', 2) === 2
           ? '요즘은 싸울 일이 생기면 {짝}과/와 나가서 걷는다. 많이 걸어서 종아리가 당긴다. {짝}은/는 아직 다 안 풀렸다면서도 파스를 붙여 줬다.'
           : '{짝}이/가 저녁을 먹다 말고 운동화를 신었다. “나가서 얘기해.” {아이}이/가 또 걸으면서 싸우냐고, 올 때 식빵 좀 사 오라고 한다. 우리 싸우는 게 이제 놀랍지도 않은가 보다.',
       place: 'living', who: 'couple', face: 'home', run: 'walk',
@@ -99,21 +99,21 @@ Object.assign(afterBook, {
   'h-minus': [
     {
       t: (s) =>
-        s.count['h-minus'] > 1
+        crisisReplies(s, 'h-minus', 0) === 2
           ? '통장을 같이 본 뒤로 일요일 밤마다 {짝}과/와 잔액을 확인한다. 이번 주에는 4천 원이 늘었다. 얼마 안 되지만 오랜만에 둘이 기분이 좋았다.'
           : '{짝}이/가 팔려고 내놓은 골프채에 반값에 안 되냐는 문자가 왔다. {짝}이/가 답을 못 쓰고 자꾸 지우기에 내가 대신 썼다. 그 돈으로 이번 달 관리비를 냈다.',
       place: 'living', who: 'couple', face: 'quiet', run: 'phone', emote: '돈', light: 'night',
     },
     {
       t: (s) =>
-        s.count['h-minus'] > 1
+        crisisReplies(s, 'h-minus', 1) === 2
           ? '은행에서 문자가 왔다. ‘우수 고객님, 한도가 올랐습니다.’ 500만 원을 빌렸더니 더 빌려 가라는 소리다. {짝}이/가 옆에서 읽었다. “뭐가 우수한 건데?”'
           : '빌린 500만 원의 첫 이자가 나갔다. {짝}이/가 통장을 보다가 이 2만 얼마는 뭐냐고 물었다. 내일 말해 준다고 했는데 어떻게 꺼내야 할지 모르겠다.',
       place: 'kitchenNight', who: 'couple', face: 'uneasy', run: 'rest', emote: '땀', fx: '부부-1',
     },
     {
       t: (s) =>
-        s.count['h-minus'] > 1
+        crisisReplies(s, 'h-minus', 2) === 2
           ? '토요일 새벽마다 상자를 나르는 내 장갑을 {아이}이/가 빨아 널어 놨다. 손가락 끝이 다 해진 걸 봤을 텐데, 애한테 그런 걸 보인 게 속상하다.'
           : '토요일 새벽 일을 마치고 소파에 누웠다가 점심때 깼다. {아이}이/가 차려 놓은 시리얼이 다 불어 있었다. 같이 먹으려고 기다린 것 같아서 불은 걸 그냥 먹었다.',
       place: 'living', who: 'meOnly', face: 'sleepy', run: 'sleep', emote: 'zzz', fx: '체력-1',
@@ -123,14 +123,14 @@ Object.assign(afterBook, {
     { t: '작은 집으로 옮긴 뒤로 {짝}과/와 거실 책장 뒤에서 잔다. {아이}이/가 아침에 또 이사 가냐고 물었다. 밤에 우리가 한 돈 얘기를 다 들은 거다.', place: 'living', who: 'child', face: 'quiet', run: 'rest', emote: '?' },
     {
       t: (s) =>
-        s.count['h-broke'] > 1
+        crisisReplies(s, 'h-broke', 1) === 2
           ? '셋이 같이 앉는 시간은 일요일 밤뿐이다. {아이}이/가 한 주 동안 있었던 일을 신나게 말하는데 {짝}도 나도 듣다가 잠들어 버렸다.'
           : '주말 일을 마치고 셋이 모이면 일요일 밤 아홉 시다. {짝}은/는 앉자마자 졸고 나는 발이 부어서 주무르기 바쁘다. {아이}은/는 우리를 보다가 일찍 들어갔다.',
       place: 'dinner', who: 'family', face: 'sleepy', run: 'doze', light: 'night', fx: '신뢰-1',
     },
     {
       t: (s) =>
-        s.count['h-broke'] > 1
+        crisisReplies(s, 'h-broke', 2) === 2
           ? '가계부를 맞춰 보니 3,200원이 남았다. {아이}이/가 천 원짜리 아이스크림을 하나씩 먹자고 해서 셋이 나갔다 왔다. 어쨌든 이번 달도 안 밀리고 넘겼다.'
           : '미용실 값을 줄이려고 머리는 {짝}이/가 자른다. 지난번에 망친 내 뒷머리는 이제 좀 자랐다. 이번 일요일은 {아이} 차례인데 싫다고 어제부터 모자를 쓰고 다닌다.',
       place: 'living', who: 'family', face: 'uneasy', run: 'rest',

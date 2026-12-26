@@ -415,21 +415,21 @@ Object.assign(afterBook, {
   'h-listless': [
     {
       t: (s) =>
-        s.count['h-listless'] % 2 === 0
+        crisisReplies(s, 'h-listless', 0) === 2
           ? '누워만 있던 {아이}이/가 블록으로 집을 한 채 지었다. 문이 없길래 어디로 들어가냐고 물었더니 “몰라” 했다. 그래도 뭐라도 만드는 걸 보니 좀 나아진 것 같다.'
           : '하루를 푹 쉬고 나니 {아이}이/가 “아무거나” 말고 비빔면이 먹고 싶다고 했다. 밀린 숙제는 그대로지만 먹고 싶은 게 생겼다니 반가웠다.',
       place: 'room', who: 'me', face: 'home', run: 'rest', fx: '의욕+1',
     },
     {
       t: (s) =>
-        s.count['h-listless'] % 2 === 0
+        crisisReplies(s, 'h-listless', 1) === 2
           ? '시험을 잘 보면 돈을 준다고 했더니 {아이}이/가 수학은 이제 5만 원 말고 7만 원은 줘야 한단다. 책은 아직 펴지도 않고 흥정부터 하니 시작을 잘못한 것 같다.'
           : '90점을 넘고 운동화를 받은 {아이}이/가 책상에 앉기 전에 이건 얼마짜리냐고 묻는다. 그건 그냥 하는 거라고 했더니 숙제를 들고 도로 누웠다.',
       place: 'desk', who: 'me', face: 'sulky', run: 'rest', emote: '돈', fx: '스스로-1',
     },
     {
       t: (s) =>
-        s.count['h-listless'] % 2 === 0
+        crisisReplies(s, 'h-listless', 2) === 2
           ? '베개를 들고 {아이} 방에 갔더니 벽 쪽으로 붙어 자리를 내줬다. 천장 얼룩이 토끼 같다는 얘기를 하다가 둘 다 그대로 잠들었다.'
           : '요즘은 자기 전에 {아이} 옆에 잠깐씩 눕는다. 별말은 안 하는데 어제는 {아이}이/가 먼저 급식 얘기를 했다. 책상에는 아직 안 앉지만 재촉은 안 하려고 한다.',
       place: 'room', who: 'me', face: 'home', run: 'rest',
@@ -450,14 +450,14 @@ Object.assign(afterBook, {
     },
     {
       t: (s) =>
-        s.count['h-lock'] % 2 === 0
+        crisisReplies(s, 'h-lock', 1) === 2
           ? '방문을 자꾸 잠가서 문고리를 또 떼어 냈더니 문이 바람만 불어도 열린다. {아이}이/가 그때마다 발로 밀어 닫는다. 밥 먹으라고 해도 말없이 손짓만 한다.'
           : '{아이}이/가 방문을 자꾸 잠가서 문고리를 떼어 냈다. 열 시면 불이 꺼지길래 자는 줄 알았는데 이불 속에서 폰을 보고 있었다. 괜히 사이만 나빠졌다.',
       place: 'room', who: 'me', face: 'quiet', run: 'rest', light: 'night', fx: '신뢰-2',
     },
     {
       t: (s) =>
-        s.count['h-lock'] % 2 === 0
+        crisisReplies(s, 'h-lock', 2) === 2
           ? '{아이}을/를 방에서 나오게 하려고 “택배 왔다” 하고 속이는 게 이제 안 통한다. 무슨 택배냐고 되묻는데 대답을 못 했다. 그래도 어이가 없는지 문은 열어 줬다.'
           : '방에서 나오게 하려고 택배라고 속인 뒤로는 진짜 택배가 와도 {아이}이/가 문틈으로 진짜냐고 묻는다. 그래도 문이 하루에 한 번쯤은 열린다. 속인 건 사과했다.',
       place: 'door', who: 'me', face: 'home', run: 'talk', emote: '?',
@@ -477,14 +477,14 @@ Object.assign(afterBook, {
     { t: '500만 원을 넣고 마이너스 통장을 없앴다. 저녁은 3일째 콩나물인데도 은행 앞을 지날 때 {짝}이/가 기분 좋게 손을 흔들었다.', place: 'street', who: 'couple', face: 'home', run: 'walk' },
     {
       t: (s) =>
-        s.count['h-loan'] > 1
+        crisisReplies(s, 'h-loan', 1) === 2
           ? '마이너스 통장을 만든 지 몇 년째인지 이제 세기도 싫다. 이자가 빠지는 날에는 둘 다 장을 안 본다. 그날 저녁은 집에 있는 달걀로 했다.'
           : '1년 늘려 둔 마이너스 통장에서 이자가 나갔다는 문자가 왔다. {짝}이랑/랑 동시에 폰을 봤다. 내년에는 꼭 갚자고 했지만 자신은 없다.',
       place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'phone', emote: '돈', light: 'night', fx: '현금-2',
     },
     {
       t: (s) =>
-        s.count['h-loan'] > 1
+        crisisReplies(s, 'h-loan', 2) === 2
           ? '마이너스 통장 이자를 내려고 모은 동전을 또 메고 은행에 갔다. 게임장 코인이 섞여 있어서 그것만 도로 나왔다. 저번보다는 줄이 짧아 덜 미안했다.'
           : '마이너스 통장 이자를 내려고 저금통 동전을 배낭에 넣고 수요일에 다시 은행에 갔다. 기계가 세는 동안 뒤로 줄이 생겨서 민망했다. 외국 동전은 돌려받았다.',
       place: 'bank', who: 'meOnly', run: 'rest', emote: '땀',
@@ -502,21 +502,21 @@ Object.assign(afterBook, {
   'h-skip': [
     {
       t: (s) =>
-        s.count['h-skip'] % 2 === 0
+        crisisReplies(s, 'h-skip', 0) === 2
           ? '학원에 빠진 날 나랑 버스를 타고 돈 뒤로 {아이}이/가 가끔 버스 창가 자리 사진을 보낸다. 학원 가는 버스가 아닐 때도 있다. 잔소리는 참고 어디냐고만 묻는다.'
           : '학원 앞 정류장에 조금만 앉아 있다가 들어가겠다고 {아이}이/가 전화했다. 등원 문자는 십오 분 늦게 왔다. 말하고 쉬는 거니 그 정도는 괜찮다.',
       place: 'busStop', who: 'child', face: 'quiet', run: 'phone',
     },
     {
       t: (s) =>
-        s.count['h-skip'] % 2 === 0
+        crisisReplies(s, 'h-skip', 1) === 2
           ? '또 빠질까 봐 학원에서 등원 문자에 {아이} 사진을 붙여 보내기로 했다. 그런데 사진마다 {아이}이/가 문 쪽만 보고 있어서 받을수록 걱정이 는다.'
           : '도로 들여보낸 학원에 {아이}은/는 한 번도 안 빠졌다. 그런데 집에 오면 밥은 먹었다고 하고 방으로 들어간다. 가방에서 빵 봉지가 자꾸 나와서 신경이 쓰인다.',
       place: 'room', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '신뢰-1',
     },
     {
       t: (s) =>
-        s.count['h-skip'] % 2 === 0
+        crisisReplies(s, 'h-skip', 2) === 2
           ? '학원에 가던 요일에 {아이}이/가 집에서 저녁을 먹는다. 최 실장이 언제든 돌아오라고 문자를 보냈다. {아이}이/가 그걸 보고 밥을 남겨서 답은 안 했다.'
           : '그만둔 학원 앞을 지날 때면 {아이}이/가 선생님을 만날까 봐 길을 건넌다. 그러다 횡단보도에서 딱 마주쳤는데 선생님이 먼저 손을 흔들어 주셨다.',
       place: 'street', who: 'me', face: 'uneasy', run: 'walk', emote: '!',
@@ -525,14 +525,14 @@ Object.assign(afterBook, {
   'h-return': [
     {
       t: (s) =>
-        s.count['h-return'] > 1
+        crisisReplies(s, 'h-return', 0) === 2
           ? '순댓국집 사장님이 한 달에 한 번 오는 두 분 아니냐며 알아보셨다. {짝}이/가 깍두기를 내 앞으로 밀어 줬다. 다음 달에도 꼭 오자고 했다.'
           : '한 달에 한 번 둘이 밥 먹는 날이라 또 순댓국집에 갔다. 회사 얘기, 무릎 얘기를 했다. 애 얘기를 안 하려니 아직 어색한데 그래도 좋았다.',
       place: 'snack', who: 'couple', face: 'home', run: 'talk', light: 'night', fx: '부부+1', w: 5,
     },
     {
       t: (s) =>
-        s.count['h-return'] > 1
+        crisisReplies(s, 'h-return', 1) === 2
           ? '집을 나갔다 온 {짝}이/가 침대 옆에 세워 둔 가방을 {아이}이/가 옷장 위로 치웠다. 또 나갈까 봐 그런 것 같다. 우리 둘 때문에 애가 별 걱정을 다 한다.'
           : '{짝}이/가 늦는 날이면 {아이}이/가 오늘 들어오냐고 전화를 건다. 집을 나갔던 일이 아직 마음에 남은 모양이다. {짝}도 요즘은 늦으면 먼저 전화한다.',
       place: 'living', who: 'me', face: 'uneasy', run: 'phone', emote: '...', fx: '스트레스+1',
@@ -542,7 +542,7 @@ Object.assign(afterBook, {
   'h-bill': [
     {
       t: (s) =>
-        s.count['h-bill'] % 2 === 0
+        crisisReplies(s, 'h-bill', 0) === 2
           ? '할부가 다 끝나면 고기를 먹기로 했는데, 안경값을 다 갚자마자 타이어 할부가 새로 생겼다. 고기 먹는 날은 또 밀렸다.'
           : '미뤄 둔 카드값 얘기는 둘 다 안 꺼낸다. 마트에서 {짝}이/가 고기를 카트에 넣었다가 내 얼굴을 보고 도로 갖다 놓고 두부를 집었다.',
       place: 'store', who: 'couple', face: 'quiet', run: 'walk', emote: '돈', fx: '부부-1',
@@ -551,7 +551,7 @@ Object.assign(afterBook, {
     { t: '학원을 끊은 뒤로 {아이}이/가 저녁마다 식탁에서 혼자 문제를 푼다. 최 실장이 윗반에 자리가 났다고 문자를 보냈는데, 돈 생각에 {아이}한테는 숨겼다.', place: 'dinner', who: 'me', face: 'focus', run: 'write', light: 'night' },
     {
       t: (s) =>
-        s.count['h-bill'] % 2 === 0
+        crisisReplies(s, 'h-bill', 2) === 2
           ? '배달 음식을 끊기로 해 놓고 {짝}이/가 감자탕을 몰래 시켜 먹다가 들켰다. 지갑에서 쿠폰이 아홉 장이나 나왔다. 남은 쿠폰은 내가 다 뺏었다.'
           : '배달 음식을 끊었더니 {아이}이/가 냄비에 닭을 튀겼다. 부엌 천장까지 기름이 튀어서 {짝}이랑/랑 둘이 닦았다. 맛은 있었는데 이게 더 싼 건지는 모르겠다.',
       place: 'kitchen', who: 'family', face: 'startled', run: 'rest', emote: '땀',
