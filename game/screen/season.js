@@ -1450,9 +1450,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
         return knob('sn-extra', 'parentDay', d.key,
           `<b>${d.name}</b><span>${d.line}</span><span class="sn-moves">${changes}</span>`, picked(d.key === v.parentDay))
       }
+    const days = parentDays.options(s, c.key)
+    if (!days.length) return `<p>${c.line}</p><p class="sn-reason">${roleNote(c.key)}</p>`
     return `<p>${c.line}</p><p class="sn-reason">${roleNote(c.key)}</p>
       <h3>이번 계절에 하루만 해 볼까?</h3>
-      <div class="sn-options">${parentDays.options(s, c.key).map(option).join('')}
+      <div class="sn-options">${days.map(option).join('')}
         ${knob('sn-extra sn-default', 'parentDay', '', '<b>따로 정하지 않기</b>', picked(!parentDays.get(s, c.key, v.parentDay)))}</div>
       <p class="sn-optional">그냥 닫아도 돼요. 고른 일은 이번 계절을 시작할 때 한 번만 반영돼요.</p>`
   }

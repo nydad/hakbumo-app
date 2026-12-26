@@ -5594,6 +5594,19 @@ test('고3 큰일: 제일 늦게 시작해도 원서를 내는 주 전에 끝난
     assert(['good', 'bad'].includes(s.affairs[id]), id + s.affairs[id])
   }
 })
+test('고3 큰일: 원서 얘기를 피하는 일은 6월 넷째 주에 단발 이야기가 잡혀 있어도 열리고, 이어지는 이야기는 밀지 않는다', () => {
+  const plain = (id) => {
+    const s = Object.assign(at(111, 5), { week: 3, affair: null, crux: null, due: [], affairs: {}, omen: { id: 'susi', from: 444, until: 446, used: [0], asked: 0 } })
+    s.queue = [{ kind: 'story', id, week: 3 }]
+    e.openAffair(s)
+    return s
+  }
+  const open = plain('s-legshake')
+  assert.equal(open.queue[0]?.id, 'w-susi-open')
+  assert(open.due.some((d) => d.id === 's-legshake' && d.turn === 112) && !open.queue.some((q) => q.id === 's-legshake'))
+  const kept = plain('w-debt-letter')
+  assert.deepEqual([kept.queue.map((q) => q.id), kept.due.length], [['w-debt-letter'], 0])
+})
 test('고3 큰일: 끝에서 고른 것이 9월 원서에서 쓸 수 있는 곳, 점수, 장학금, 담임의 말을 바꾼다', () => {
   const s = graduate()
   Object.assign(s, { turn: 114, sat: null, picks: [], offers: [] })
@@ -6786,6 +6799,9 @@ test('이어짐: 벌써 망했다며 그만두겠다는 말은 성적이 나쁘�
     }),
   )
   assert(sides[0].every((n) => n === 0) && sides[1].includes(1) && sides[1].includes(0))
+  // 등급이 그대로면 점수가 조금 내려가도 망했다고 하지 않는다.
+  const log = (...marks) => ({ marksLog: marks.map(([score, band], i) => ({ turn: 97 + i * 3, rows: Array.from({ length: 5 }, () => ({ score, band })) })) })
+  assert(!e.crux.slump(log([95, 1], [90, 1])) && e.crux.slump(log([85, 1], [80, 2])))
 })
 test('이어짐: 수능만 보기로 한 집은 학교 시험에 목표를 안 걸고, 원서를 쓰기 전에 마음을 바꾼 줄이 온다', () => {
   const eve = (flags) => {
@@ -7071,6 +7087,64 @@ test('이어짐: 때와 앞에서 고른 일에 따라 글이 갈리고, 표시�
     }
     assert.equal(when, 116 * 4 + 3, turn + '')
   }
+})
+test('이어짐: 큰일에서 고른 말이 뒤의 글과 편지에 그대로 남고, 표시가 없는 저장은 예전 글이 나온다', () => {
+  const s = at(107, 5),
+    text = (id, z = s) => e.tell(z, e.storyOf(id).text),
+    pick = (id, i) => e.storyOf(id).pick[i]
+  // 진로 칸 싸움에서 문 밑에 쪽지를 넣은 집은 편지에서도 쪽지 얘기를 한다.
+  s.cruxes = { paper: { end: 'lost', turn: 106, from: 104 } }
+  assert.equal(pick('hx-paper-lost', 1).flag, 'paperNote')
+  assert(e.tell(s, e.crux.echo(s, false)).includes('매일 밤 문 앞에서'))
+  s.flags.paperNote = true
+  assert(e.tell(s, e.crux.echo(s, false)).includes('쪽지'))
+  // 말을 안 하는 아이가 대학 구경을 가자고 하지 않는다. 이달에 벌써 잡혀 있던 것도 빠진다.
+  assert(!e.storyOf('u-campus').if(s))
+  const off = Object.assign(at(106, 5), { crux: { id: 'paper', step: 6, end: 'lost', from: 416, at: 424, how: [0, 0, 0, 0, 0], score: 0, k: 1 } })
+  off.queue = [{ kind: 'story', id: 'u-campus', week: 3 }]
+  e.crux.chose(off, 'paper', 'lost', 0, 0, '', '')
+  assert(off.cruxMute && !off.queue.length)
+  // 선생님이 반 전체에 말씀하신 집
+  const meme = { ...s, turn: 57, affair: { id: 'meme', form: 'clock', got: [0, 2], turns: [] } }
+  assert(!/담임|선생님/.test(text('w-meme-last', meme)))
+  meme.affair.turns = [{ say: pick('w-meme-new', 1).say, n: -5 }]
+  assert(/선생님이 말씀하신 뒤로/.test(text('w-meme-last', meme)) && !/자기는 아니라고/.test(text('w-meme-last', meme)))
+  // 바로 앞의 전날 밤에 재운 집
+  assert(!/일찍 재웠는데/.test(text('d-cleanup')) && /일찍 재웠는데/.test(text('d-cleanup', { ...s, eve: { turn: s.turn, pick: 'sleep' } })))
+  // 같은 대학을 쓰기로 한 단짝과 화해한 집이 그 대학을 안 썼으면 그 말을 하고, 단짝이 어떻게 됐는지도 적는다.
+  const g = graduate()
+  Object.assign(g, { goal: { id: 0 }, recommendations: e.colleges.map((c) => c.school), cruxes: { pair: { end: 'good', turn: 112, from: 110 } }, picks: [], outcomes: [{ id: 6 }], offers: [6], registered: 6 })
+  delete g.flags.parted
+  assert(/같이 쓰자던/.test(text('q2-dream-lost', g)))
+  g.picks = [0]
+  assert(/도 떨어졌다/.test(text('q2-dream-lost', g)))
+  g.cruxes.pair.end = 'scar'
+  assert(!/도 떨어졌다/.test(text('q2-dream-lost', g)))
+})
+test('이어짐: 약속을 지킨 날에 시험을 망쳤다는 글이 같이 남지 않고, 학교를 쉬는 아이의 시험은 그 형편대로 적는다', () => {
+  const slip = () => ({ turn: 103, name: '중간고사', stop: true, mean: 70, avg: 60, diff: -4, bet: { sub: 0, goal: 70 }, rows: ['국어', '수학', '영어', '사회', '과학'].map((sub, k) => ({ sub, score: k ? 68 : 78, avg: 60, diff: k ? -6 : 4, band: 3 })) })
+  const day = (crux = null) => {
+    const s = Object.assign(at(103, 7), { week: 3, crux, bet: null, betLog: [], log: [], examNotes: null, examDay: null, marksLog: [slip()] })
+    e.autoExamDay(s, { kind: 'marks', slip: s.marksLog[0] }, { exam: (_, when) => (when === 'word' ? 'chicken' : 'forgive') })
+    return s.log.map((r) => [r.title, r.body])
+  }
+  assert.deepEqual(day().map((r) => r[0]), ['약속 지킨 날'])
+  const away = { id: 'quit', step: 4, from: 400, at: 404, how: [0, 0, 0], score: 0, k: 1 }
+  assert(day(away)[0][1].includes('책상에 엎어 놨다'))
+  const s = Object.assign(at(103, 7), { crux: away, log: [], examNotes: null, eve: null, bet: { turn: 103, sub: 0, goal: 70 } })
+  e.autoExamDay(s, { kind: 'eve' }, { exam: () => '0' })
+  assert(s.log[0].body.includes('약속한 시험만'), s.log[0].body)
+})
+test('이어짐: 목표보다 잘 본 날에는 건 목표가 아니라 받은 등급을 말한다', () => {
+  const said = []
+  for (let seed = 0; seed < 40; seed++) {
+    const s = Object.assign(at(103, 7), { seed, log: [], goalLog: [] }),
+      goal = { turn: 103, type: 'avg', want: 13, hard: seed % 2 > 0 },
+      slip = { turn: 103, name: '중간고사', rows: ['국어', '수학', '영어', '사회', '과학'].map((sub) => ({ sub, score: 90, avg: 60, band: 2 })) }
+    said.push(e.examAims.pay(s, slip, goal).then)
+  }
+  assert(said.some((t) => t.includes('2.0등급')) && said.some((t) => t.includes('2.6등급')))
+  assert(!said.some((t) => /2\.6등급(을 받|이야\?| 나왔어|을 정말 받아)/.test(t)), said.join('\n'))
 })
 test('이어짐: 결말의 지나친 카드는 겪은 일과 어긋나지 않고, 키는 해마다 같은 까닭으로 컸다고 하지 않는다', () => {
   const passed = (key, turn, more = {}) => {

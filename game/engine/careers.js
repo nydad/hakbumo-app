@@ -555,7 +555,7 @@ function workAfterSchool(s, c, m, practice) {
   // 셋째 장면이 있는 전공에서는 그 일을 저녁마다 하지는 않았는데 꼼꼼해서 그 길로 간 아이가 셋째로 간다. 글을 안 쓰던 아이가 갑자기 책을 내지는 않는다.
   const first = work[style[work[0]] ? (work[3] && practice.story < 11 ? 3 : 1) : 2] || work[1]
   // 지난 집의 아이가 한 일은 되도록 피한다(homelater.js).
-  return homeLater.fresh([first, ...work.slice(1).filter((w) => w !== first)], (w) => w[1])[0]
+  return homeLater.fresh([first, ...work.slice(1).filter((w) => w !== first && !(work[3] && practice.story < 11 && w === work[1]))], (w) => w[1])[0]
 }
 // 공고를 나와 대학 원서 대신 회사를 고른 아이(깃발 hired). 고3 때 뽑힌 곳은 공장 기계를 고치는 회사다(stories-q.js 의 g-work-fork).
 // [가까운 집의 장면, 멀어진 집의 장면]. 장면은 위와 같은 [제목, 글, 장소]다.

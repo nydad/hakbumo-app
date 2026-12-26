@@ -23,17 +23,18 @@ const storiesQ2 = (() => {
     const { title } = dream(s),
       now = going(s),
       why = typeof seniorYear === 'undefined' ? '' : seniorYear.lost(s),
-      next = now ? ` 3월부터는 ${now.title}에 다닌다.` : ''
+      next = now ? ` 3월부터는 ${now.title}에 다닌다.` : '',
+      // 고3 여름에 같은 대학을 쓰겠다던 단짝(hx-pair-). 그 뒤로 둘이 갈라섰으면 {친구}은/는 다른 아이다.
+      pair = (s.flags.parted ?? -1) > (s.cruxes?.pair?.turn ?? 999) ? null : s.cruxes?.pair
     if (end(s) === 'near')
       return `${now.title} 입학 안내문을 같이 보는데 {아이}이/가 말했다. “학교는 가고 싶던 데 맞는데 과가 다르잖아.” 고1 때 책상 앞에 적어 붙인 건 ${title}${hasTail(title) ? '이었' : '였'}다. 붙은 날은 좋다고만 해서 나는 몰랐다.`
-    const pair = s.cruxes?.pair
     if (end(s) === 'fail') {
       if (s.flags.forgone === s.goal?.id && !s.regular?.includes(s.goal.id))
         return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “${title}, 그날 시험 보러 갔으면 어땠을까.” 다른 대학이랑 시험 날이 겹쳐서 못 간 곳이다.${next}`
       const then = ['good', 'scar'].includes(pair?.end)
         ? '여름에 {친구}과/와 같이 쓰기로 한 과다.'
         : '고1 때 책상 앞에 이름을 적어 붙인 과다.'
-      return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${title} 떨어진 거 있잖아.” ${then} 발표 난 날에는 괜찮다고만 하고 방에 들어갔다.${next}`
+      return `설거지를 하는데 {아이}이/가 옆에 와서 섰다. “나 ${title} 떨어진 거 있잖아.” ${then} 발표 난 날에는 괜찮다고만 하고 방에 들어갔다.${pair?.end === 'good' ? ' {친구}도 떨어졌다. 다음 날 둘이 만나서 떡볶이를 먹고 왔다.' : ''}${next}`
     }
     // 고3 여름에 단짝과 절교하고 제 손으로 뺀 집(hx-pair-lost)
     if (s.cruxes?.pair?.end === 'lost')

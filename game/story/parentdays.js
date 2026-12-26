@@ -162,7 +162,7 @@ const parentDays = (() => {
         '빵 냄새에 고개를 들었다. 이 길에 빵집이 언제 생겼지. 유리에 붙은 종이를 봤다. 개업 십 주년이란다.',
         '걷다가 신호등 앞에서 자꾸 하품이 났다. 내가 화난 줄 알았는데 졸린 거였다. 집에 와서 양말도 안 벗고 잤다.',
         '내일 할 일을 생각하며 걷다가 우리 집 앞을 지나쳤다. 스무 걸음쯤 더 가서 알았다.',
-        '걸어오다가 반대편에서 오는 박 부장을 봤다. 부장도 한 정거장 먼저 내린 모양이다. 서로 못 본 척했다.',
+        { t: '걸어오다가 반대편에서 오는 박 부장을 봤다. 부장도 한 정거장 먼저 내린 모양이다. 서로 못 본 척했다.', if: stayed },
         { t: '집 앞까지 와서 오 분을 더 앉아 있었다. 들어가니 {아이}이/가 창문으로 다 봤다고 한다. “왜 안 들어오고 앉아 있었어?”', if: atHome },
         { t: '너무 추워서 중간에 편의점에 들어가 어묵을 먹었다. 국물까지 다 마시고 나니 그제야 손이 녹았다.', if: winter },
         { t: '지난번에 걷던 길이 공사 중이라 뒷길로 돌아왔다. 두 정거장은 걸은 것 같다. 집에 와서 식은 밥을 서서 먹었다.', again: true, if: stayed },
@@ -359,7 +359,8 @@ const parentDays = (() => {
   function options(s, role) {
     const keys = {
       near: away(s) ? ['parcel', 'listen'] : ['walk', 'snack'],
-      work: [away(s) ? 'voice' : 'pocket', 'stop'],
+      // 휴직한 세 달에는 야근도 퇴근도 없다.
+      work: on(s, 'onLeave') ? [] : [away(s) ? 'voice' : 'pocket', 'stop'],
       info: ['ask', 'curious'],
       us: on(s, 'separate') ? ['bench', 'seam'] : ['tea', away(s) ? 'pass' : 'invite'],
     }

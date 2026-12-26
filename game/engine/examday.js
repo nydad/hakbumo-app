@@ -100,8 +100,8 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     const open = list
       .map((r, i) => ({ ...(typeof r === 'string' ? { t: r } : r), i }))
       .filter((r) => (!r.if || r.if(s, x)) && !(on(s, 'separate') && /[{](짝|다른부모)[}]/.test(r.t)) && !(hidden(s) && /할머니(한테|께)/.test(r.t)) &&
-        // 수행평가 0점을 숨기다 싸우는 동안(stories-hx.js 의 report)에는 껴안고 노래하는 글이 안 맞는다.
-        !(s.crux?.id === 'report' && box.startsWith('aim-won') && !r.sore))
+        // 수행평가 0점을 숨기다 싸우는 동안(stories-hx.js 의 report)과 진로 칸 싸움 뒤에 말을 안 하는 동안에는 껴안고 노래하는 글이 안 맞는다.
+        !((s.crux?.id === 'report' || s.cruxMute) && box.startsWith('aim-won') && !r.sore))
     // 목표 쪽지를 떼고 붙이는 말은 한 판에 한 번이면 된다. 그다음부터는 쪽지가 안 나오는 말부터 고른다.
     const slips = (r) => box.startsWith('aim-') && /쪽지|포스트잇/.test(r.t)
     const news = open.filter((r) => !words.includes(r.i)),
@@ -842,6 +842,16 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       { if: (s, x) => !over(s, x), t: '딱 {목표}점이다. {아이}이/가 소리를 질렀다. “한 문제만 더 틀렸으면 못 지킬 뻔했어!”' },
       { if: (s, x) => !over(s, x), t: '1점도 안 남고 딱 {목표}점이다. {아이}이/가 다리가 풀렸는지 의자에 주저앉았다.' },
     ],
+    // 학교를 그만두겠다며 안 나가는 동안(senior.js 의 crux.away)에 본 시험
+    away: {
+      eve: ['“시험은 보고 올게. 약속한 거니까.” {아이}이/가 교복을 꺼내 의자에 걸어 놨다. 학교에 안 나간 뒤로 교복을 꺼낸 건 처음이다.'],
+      study: ['{과목} 책을 같이 폈는데 두 장을 넘기고 덮었다. 약속한 시험만 보고 온단다. 더 하자는 말은 참았다.'],
+      sleep: ['불은 일찍 껐는데 {아이}은/는 늦게까지 뒤척였다. 요즘 낮에 자서 그렇다. 알람은 제 손으로 여섯 시에 맞춰 놨다.'],
+      won: ['{목표}점을 넘겼다. 쪽지를 떼어 주니 {아이}이/가 받아서 책상에 엎어 놨다. 학교에 다시 나가겠냐는 말은 꺼내지 못했다.'],
+      lost: ['약속한 {목표}점은 못 넘었다. {아이}은/는 시험지를 내밀고 바로 방에 들어갔다. 시험을 보러 간 것만도 어디냐 싶었다.'],
+      forgave: ['약속은 없던 걸로 하자고 했다. {아이}은/는 고개만 끄덕였다. 학교에도 안 가는 애한테 점수 얘기를 더 할 수가 없었다.'],
+      kept: ['약속대로 시간표에 {과목}을/를 넣었다. {아이}이/가 보더니 “학교도 안 가는데” 하고 작게 말했다. 나도 이게 맞는지 모르겠다.'],
+    },
     lost: [
       '약속한 건 {목표}점인데 시험지에는 {점}점이다. {아이}이/가 {모자란}점 모자란다고 먼저 말했다.',
       '약속한 {목표}점에서 {모자란}점이 모자랐다. {아이}은/는 냉장고에 붙은 약속 쪽지만 본다.',
@@ -1017,25 +1027,29 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       '{아이}이/가 시험지를 들고 거실을 한 바퀴 뛰었다. “됐어! 진짜 됐어!” 냉장고에 붙인 ‘{목표}’ 쪽지에 빨간 펜으로 동그라미를 크게 쳤다.',
       '{아이}이/가 시험지를 반듯하게 펴 놓고 사진을 찍었다. {짝}한테 보내고 할머니한테도 보냈다. 할머니한테서 바로 전화가 왔다.',
       '{아이}이/가 손바닥을 내밀어서 세게 마주쳤다. 손이 얼얼했다. “다음에는 더 높게 걸자.” 다음 목표 얘기를 {아이}이/가 먼저 꺼냈다.',
-      '“{나}, 나 이거 진짜 하고 싶었어.” {목표}을/를 받고 {아이}이/가 한 말이다. 저녁은 {아이}이/가 고른 걸로 시켜서 늦게까지 먹었다.',
+      '“{나}, 나 이거 진짜 하고 싶었어.” {받은}을/를 받고 {아이}이/가 한 말이다. 저녁은 {아이}이/가 고른 걸로 시켜서 늦게까지 먹었다.',
       '{목표}을/를 정말 해냈다. 시험지를 보던 {아이}이/가 나를 꽉 안았다. 다 커서 이러는 게 얼마 만인지 모르겠다.',
       // 고등학교 시험이 여덟 번, 모의고사가 두 번이라 다섯 줄로는 같은 말이 또 나온다.
       '“한 번만 더 봐도 돼?” {아이}이/가 시험지를 또 폈다. 점수가 그대로 있는지 벌써 세 번째 본다. 씻으러 들어가서도 노래를 불렀다.',
-      '{아이}이/가 할머니께 전화해서 ‘{목표}’부터 말했다. 할머니는 그게 뭔지 모르시는데도 잘했다고 열 번쯤 하셨다. {아이}은/는 전화를 끊고도 한참 웃었다.',
+      '{아이}이/가 할머니께 전화해서 ‘{받은}’부터 말했다. 할머니는 그게 뭔지 모르시는데도 잘했다고 열 번쯤 하셨다. {아이}은/는 전화를 끊고도 한참 웃었다.',
       '‘{목표}’ 쪽지를 떼려니까 {아이}이/가 그냥 두라고 했다. 하루만 더 보고 싶단다. 그러고는 물을 세 번이나 마시러 나왔다.',
       { if: hidden, t: '{아이}이/가 시험지를 식탁에 펴 놓고 사진을 찍었다. 할머니한테도 보낼 거냐고 물었더니 “아직은 우리만 알자” 한다.' },
-      '저녁 내내 {아이} 목소리가 평소보다 높았다. 설거지를 하겠다고 나서더니 그릇 두 개를 닦고 방에 들어갔다. {목표}을/를 받아 온 날이라 봐줬다.',
-      { if: (s) => s.turn < 112, t: '“다음 시험은 언제야?” 시험지를 다 보자마자 {아이}이/가 그것부터 물었다. {목표}을/를 받더니 겁이 없어졌다.' },
-      '{짝}한테 전화해서 {아이}을/를 바꿔 줬다. “{목표} 나왔어.” 별일 아닌 것처럼 말하는데 발은 까딱까딱한다.',
-      { sore: 1, if: (s) => s.crux?.id === 'report', t: '{목표}을/를 받았다. {아이}은/는 시험지를 식탁에 두고 방으로 들어갔다. 수행평가 얘기는 둘 다 안 꺼냈다. 나는 시험지를 반듯하게 펴 놨다.' },
-      { sore: 1, if: (s) => s.crux?.id === 'report', t: '{목표}이다. 다른 때 같으면 치킨부터 시켰을 날인데 저녁은 있는 반찬으로 먹었다. {아이}이/가 시험지를 한 번 더 펴 봤다가 접었다.' },
+      '저녁 내내 {아이} 목소리가 평소보다 높았다. 설거지를 하겠다고 나서더니 그릇 두 개를 닦고 방에 들어갔다. {받은}을/를 받아 온 날이라 봐줬다.',
+      { if: (s) => s.turn < 112, t: '“다음 시험은 언제야?” 시험지를 다 보자마자 {아이}이/가 그것부터 물었다. {받은}을/를 받더니 겁이 없어졌다.' },
+      '{짝}한테 전화해서 {아이}을/를 바꿔 줬다. “{받은} 나왔어.” 별일 아닌 것처럼 말하는데 발은 까딱까딱한다.',
+      { sore: 1, if: (s) => s.crux?.id === 'report', t: '{받은}을/를 받았다. {아이}은/는 시험지를 식탁에 두고 방으로 들어갔다. 수행평가 얘기는 둘 다 안 꺼냈다. 나는 시험지를 반듯하게 펴 놨다.' },
+      { sore: 1, if: (s) => s.crux?.id === 'report', t: '{받은}이다. 다른 때 같으면 치킨부터 시켰을 날인데 저녁은 있는 반찬으로 먹었다. {아이}이/가 시험지를 한 번 더 펴 봤다가 접었다.' },
+      // 진로 칸 싸움에 져서 존댓말만 쓰는 세 달(senior.js 의 cruxMute)
+      { sore: 1, if: (s) => !!s.cruxMute, t: '{받은}이다. 시험지는 식탁에 있고 {아이}은/는 방에 있다. 문에 대고 잘했다고 했더니 “네” 했다.' },
+      { sore: 1, if: (s) => !!s.cruxMute, t: '시험지가 냉장고에 붙어 있다. {받은}이다. 붙여 놓은 걸 보면 저도 좋기는 한 모양이다. 저녁에 잘 봤더라고 했더니 {아이}은/는 “네” 하고 밥만 먹었다.' },
     ],
     wonHard: [
       '솔직히 {목표}은/는 나도 어려울 줄 알았다. {아이}이/가 울먹이면서 웃는데 나까지 눈물이 났다. 오늘은 먹고 싶다는 걸 다 시켜 주기로 했다.',
-      '“높게 걸기를 잘했지?” {아이}이/가 시험지를 흔들었다. {목표}을/를 정말 받아 왔다. 전날 밤에 한숨 쉬던 얼굴은 어디 가고 없다. 방에 들어가서도 노랫소리가 났다.',
-      '늦게 들어온 {짝}이/가 “진짜 {목표}이야?” 하고 되물었다. {아이}이/가 시험지를 펴서 한 과목씩 설명했다. 셋이 자정까지 안 잤다.',
+      '“높게 걸기를 잘했지?” {아이}이/가 시험지를 흔들었다. {받은}을/를 정말 받아 왔다. 전날 밤에 한숨 쉬던 얼굴은 어디 가고 없다. 방에 들어가서도 노랫소리가 났다.',
+      '늦게 들어온 {짝}이/가 “진짜 {받은}이야?” 하고 되물었다. {아이}이/가 시험지를 펴서 한 과목씩 설명했다. 셋이 자정까지 안 잤다.',
       '“이거 진짜 된 거 맞지?” {아이}이/가 시험지를 세 번 다시 봤다. ‘{목표}’이라고 쓰던 날에는 둘 다 한숨을 쉬었다. 그 쪽지는 안 버리고 서랍에 넣어 두기로 했다.',
       { sore: 1, if: (s) => s.crux?.id === 'report', t: '솔직히 {목표}은/는 나도 어려울 줄 알았다. 잘했다고 했더니 {아이}이/가 고개만 끄덕였다. 수행평가 때문에 싸운 게 안 풀려서 둘 다 크게 좋아하지 못했다.' },
+      { sore: 1, if: (s) => !!s.cruxMute, t: '솔직히 {목표}은/는 나도 어려울 줄 알았다. 잘했다고 했더니 {아이}이/가 “네” 하고 물을 마시러 갔다. 시험지는 내가 반듯하게 펴 놨다.' },
     ],
     near: [
       { if: (s, x) => x.type !== 'avg', t: '{과목}이/가 {모자란}점 모자라서 {목표}을/를 놓쳤다. “{문제} 더 맞혔으면 됐는데.” {아이}이/가 틀린 문제를 들여다보다가 책상에 엎드렸다.' },
@@ -1083,6 +1097,8 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     return {
       type: goal.type,
       목표: aimName(goal),
+      // 목표보다 더 잘 본 날이 많다. 받은 점수를 말하는 글은 건 목표가 아니라 이것을 쓴다.
+      받은: goal.type === 'avg' ? '평균 ' + avgText(res.total) : five[goal.sub] + ' ' + (goal.type === 'score' ? row.score + '점' : row.band + '등급'),
       과목: five[res.sub],
       점: row.score,
       등급: row.band == null || goal.type === 'score' ? row.score + '점' : row.band + '등급',
@@ -1104,7 +1120,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     const row = { turn: goal.turn, type: goal.type, ...(goal.sub != null && { sub: goal.sub }), want: goal.want, hard: goal.hard, won: res.won, near: res.near, short: res.short, at: res.sub, ...(res.total && { total: res.total }), ...(goal.mock && { mock: true }), then }
     ;(s.goalLog ||= []).push(row)
     const saved = jot(s, goal.turn, how === 'won' ? '목표를 넘은 날' : how === 'near' ? '아깝게 놓친 날' : '점수 나온 날', then, 'kitchenNight', { keep: how === 'won' })
-    if (how === 'won' && saved) Object.assign(saved, { who: 'child', face: 'cheer' })
+    if (how === 'won' && saved) Object.assign(saved, { who: 'child', face: s.cruxMute ? 'quiet' : 'cheer' })
     return { ...row, moved }
   }
   // 아깝게 놓친 날의 한마디. 다시 걸면 그 과목이 다음 시험에서 몇 점 더 나온다.
@@ -1207,7 +1223,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       put = (k, n) => n && (plus[k] = (plus[k] || 0) + n),
       x = { 과목: row?.sub || '' },
       pick = study ? 'study' : 'sleep',
-      then = study && csatOnly(s) ? fresh(s, 'csat-study', csatSaid.study, x) : school(s, 'eve-' + pick, eveNight[pick], x),
+      then = crux.away(s) ? fresh(s, 'away-' + pick, betSaid.away[pick], x) : study && csatOnly(s) ? fresh(s, 'csat-study', csatSaid.study, x) : school(s, 'eve-' + pick, eveNight[pick], x),
       moved = applyEffects(s, study ? studyFx : sleepFx),
       back = study ? null : sleepBack(s, tired)
     if (study) put(row.k, row.add)
@@ -1290,7 +1306,10 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       how = key === 'guess' ? (Math.abs(gap) <= 3 ? 'hit' : gap < 0 ? 'high' : 'low') : rose ? 'up' : 'down',
       box = key + how[0].toUpperCase() + how.slice(1),
       // 목표를 건 시험은 넘었는지 못 넘었는지로 하루를 적는다. 한마디의 뒷얘기까지 적으면 같은 시험에 웃는 글과 우는 글이 나란히 남는다.
-      told = !promised(s, slip) && (slip.goal || aimAt(s, slip.turn)),
+      // 약속을 건 시험은 지켰는지로 적는다. 약속은 지켰는데 평균이 내려간 날(또는 거꾸로인 날)에는 이 뒷얘기를 뺀다. 학교를 쉬는 동안에도 뺀다.
+      bet = promised(s, slip),
+      glad = ['up', 'low'].includes(how),
+      told = bet ? crux.away(s) || (how !== 'hit' && glad !== (slip.rows[bet.sub].score >= bet.goal)) : slip.goal || aimAt(s, slip.turn),
       then = told
         ? ''
         : fresh(s, 'word-' + box, wordThen[box], {
@@ -1442,11 +1461,12 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   const winFx = '신뢰+5 의욕+6'
   function winBet(s, slip) {
     const bet = promised(s, slip),
-      then = fresh(s, 'bet-won', betSaid.won, betWords(slip, bet)),
+      off = crux.away(s),
+      then = off ? fresh(s, 'away-won', betSaid.away.won, betWords(slip, bet)) : fresh(s, 'bet-won', betSaid.won, betWords(slip, bet)),
       moved = applyEffects(s, winFx)
     // 다음 계절의 저녁 한 칸은 아이가 정한다. 계절 화면(season.js)이 이 달 번호를 읽는다.
     s.flags.childPicks = (Math.floor(s.turn / 3) + 1) * 3
-    Object.assign(note(s, '약속 지킨 날', then, 'kitchenNight', true), { who: 'child', face: 'cheer' })
+    Object.assign(note(s, '약속 지킨 날', then, 'kitchenNight', true), { who: 'child', face: off ? 'quiet' : 'cheer' })
     closeBet(s, slip, true, false)
     return { then, moved }
   }
@@ -1470,7 +1490,10 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       moved = applyEffects(s, forgave ? forgiveFx(s, slip) : keepFx),
       board = forgave ? [] : changeBoard(s, keepOps(s, bet.sub))
     if (board.length) vows.nag(s, slip.rows[bet.sub].sub)
-    const then = forgave
+    const off = crux.away(s) && (forgave ? 'forgave' : 'kept')
+    const then = off
+      ? fresh(s, 'away-' + off, betSaid.away[off], words)
+      : forgave
         ? nth < 2
           ? tell(s, betSaid.forgave[nth], words)
           : fresh(s, 'bet-spoiled', betSaid.spoiled, words)
@@ -1485,7 +1508,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       board,
       place: 'kitchenNight',
       who: 'me',
-      face: forgave ? (nth < 2 ? 'cheer' : 'giggle') : 'quiet',
+      face: forgave && !off ? (nth < 2 ? 'cheer' : 'giggle') : 'quiet',
     }
   }
 
@@ -1706,7 +1729,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       // 정말 돌려받을 몫을 적으면 내일 시험이 어떤지까지 새어 나간다. 여러 번 재 본 평균으로 적는다.
       rest = Math.round(10 * sleepShare(s.피로))
     // 다시 열어도 같은 말이 나온다.
-    item.says ||= { open: goal ? item.aimSet || aimName(goal) : csatOnly(s) ? fresh(s, 'csat-eve', on(s, 'csatTwo') ? csatSaid.two : csatSaid.eve) : school(s, 'eve', eveOpen), sleep: fresh(s, 'say-sleep', eveSay.sleep) }
+    item.says ||= { open: goal ? item.aimSet || aimName(goal) : crux.away(s) ? fresh(s, 'away-eve', betSaid.away.eve) : csatOnly(s) ? fresh(s, 'csat-eve', on(s, 'csatTwo') ? csatSaid.two : csatSaid.eve) : school(s, 'eve', eveOpen), sleep: fresh(s, 'say-sleep', eveSay.sleep) }
     save()
     resetView('story')
     navBar()
@@ -2327,7 +2350,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       }
       const { line } = day.out
       if (goal && day.aim) day.line = day.aim.then
-      day.line ||= won ? day.won.then : lost ? fresh(s, 'bet-lost', betSaid.lost, betWords(slip, bet)) : ''
+      day.line ||= won ? day.won.then : lost ? (crux.away(s) ? fresh(s, 'away-lost', betSaid.away.lost, betWords(slip, bet)) : fresh(s, 'bet-lost', betSaid.lost, betWords(slip, bet))) : ''
       const seal = day.aim
         ? day.aim.won
           ? ['good', '목표', '넘었다']
@@ -2359,7 +2382,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       }
       save()
       const heard = day.heard || (day.asked ? { ...heardLine(), moved: [] } : null),
-        words = heard ? heard.then : day.aim ? day.line : lost ? day.line : won ? day.line + (day.word === 'guess' ? ' ' + day.out.then : '') : day.out.then,
+        words = heard ? heard.then : day.aim ? day.line : lost ? day.line : won ? day.line + (day.word === 'guess' && day.out.then ? ' ' + day.out.then : '') : day.out.then,
         text = revealed(quoted(words), speed()),
         mean = (n) => Number(n).toFixed(1).replace(/\.0$/, ''),
         gap = freshStart(slip) ? null : +mean(slip.diff),

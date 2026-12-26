@@ -378,7 +378,11 @@ const crux = (() => {
       drop(s.cruxes[id].k, 1)
       for (const name of ['수학', '영어']) adjust(s, name, -3)
     }
-    if (id === 'paper') s.cruxMute = { until: s.turn + 3, cap: s.신뢰 }
+    if (id === 'paper') {
+      s.cruxMute = { until: s.turn + 3, cap: s.신뢰 }
+      // 이달에 벌써 잡혀 있던 대학 구경도 뺀다. 말을 안 하는 아이가 며칠 뒤에 먼저 가자고 하지 않는다.
+      s.queue = s.queue.filter((q) => q.id !== 'u-campus')
+    }
     // 절교한 단짝의 이름은 이 장면의 글을 다 읽은 다음 주에 바뀐다(tick).
     if (id === 'pair') s.cruxPart = true
   }
@@ -499,7 +503,9 @@ const crux = (() => {
     const rows = Object.entries(s.cruxes || {}).filter(([id, r]) => book()[id] && (!sad || (r.turn < 105 && r.end !== 'good')))
     for (const end of sad ? ['lost', 'scar'] : ['lost', 'good', 'scar']) {
       const row = rows.find(([, r]) => r.end === end)
-      if (row) return book()[row[0]].letter[end]
+      const said = row && book()[row[0]].letter[end]
+      // 고른 말에 따라 갈리는 편지는 함수로 적혀 있다.
+      if (said) return typeof said === 'function' ? said(s) : said
     }
     return ''
   }

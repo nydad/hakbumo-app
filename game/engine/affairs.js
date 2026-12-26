@@ -520,23 +520,30 @@ function startAffair(s) {
   s.lastAffair = id
   ;(s.truths ||= {})[id] = drawTruth(s, id)
   const now = weekNo(s)
-  s.omen = { id, shape: affairShape(s, id), from: now, until: now + (affairs[id].signs?.length ? (affairs[id].senior ? 2 : 3) + Math.floor(roll(s, 'omen/' + id, 0) * (affairs[id].senior ? 2 : 3)) : 0), used: [], asked: 0 }
+  s.omen = { id, shape: affairShape(s, id), from: now, until: now + (affairs[id].signs?.length ? (id === 'susi' ? 1 : affairs[id].senior ? 2 : 3) + Math.floor(roll(s, 'omen/' + id, 0) * (affairs[id].senior ? 2 : 3)) : 0), used: [], asked: 0 }
   return openAffair(s)
 }
 // 조짐이 몇 주 보인 뒤에 일이 터진다. 시험 주나 다른 일이 있는 주는 비켜 간다.
+// 원서 얘기를 피하는 일(susi)은 6월 모의평가 뒤에 조짐이 시작되고 7월 첫 세 주는 시험과 성적표가 막는다. 그래서 고3의 일은 넷째 주에도 연다.
 function openAffair(s) {
   const o = s.omen,
     e = affairs[o.id],
     now = weekNo(s)
   if (!e || !storyOf(e.open) || s.affairs?.[o.id] != null) return void (s.omen = null)
-  if (now < o.until || s.week > 2 || examWeek(s) === s.week || awayNow(s)) return
+  if (now < o.until || s.week > (e.senior ? 3 : 2) || examWeek(s) === s.week || awayNow(s)) return
   // 물어봤을 때 털어놓은 집 가운데 몇은 일이 커지지 않고 지나간다. 겪은 일이 아니니 affairs 에는 적지 않는다.
   if (o.asked === 2 && e.short && affairFaces[o.id]?.calm && roll(s, 'calm/' + o.id, 0) < 0.4) {
     ;(s.eased ||= {})[o.id] = s.turn
     Object.assign(s, { omen: null, calm: { id: o.id, asked: 2, eased: true }, affairEnd: now, affairRest: 6 })
     return
   }
-  if (s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))) return
+  const busy = s.queue.filter((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
+  if (busy.length) {
+    // 6월 넷째 주를 넘기면 조짐만 보이고 끝난다. 그 주에 단발 이야기만 있으면 다음 달로 미루고 연다.
+    if (o.id !== 'susi' || s.week < 3 || !e.when(s) || !busy.every((q) => canYield(s, q))) return
+    s.queue = s.queue.filter((q) => !busy.includes(q))
+    s.due.push(...busy.map((q) => ({ id: q.id, turn: s.turn + 1 })))
+  }
   if ((e.when && !e.when(s)) || !fits(s, storyOf(e.open)) || classWaits(s, storyOf(e.open)) || (e.senior && now > seniorYear.latest)) {
     // 여덟 주를 기다려도 때가 안 맞으면 별일 아니었던 것으로 지나간다. 조짐을 본 집에는 그 말도 한 줄 해 준다.
     if (now - o.until > 8 || (e.senior && now > seniorYear.latest)) {
@@ -596,13 +603,15 @@ const yarnOwes = (s) => (s.flags.yarnGave || 0) < Object.keys(s.seen).filter((id
 // 요 두 주 사이에 고른 일이 있을 때만 비운다. 안 그러면 고를 일이 몇 주씩 빈다.
 function giveWay(s) {
   if (!yarnOwes(s) || weekNo(s) - (s.acted ?? -9) > 2) return
-  const at = s.queue.findIndex((q) => {
-    const e = q.kind === 'story' && !q.from && !q.affair && !q.crisis && !q.play && q.week >= s.week && storyOf(q.id)
-    return e && !e.small && !e.must && !e.at && !e.day && !e.big && !e.arc && !e.chain && !e.photo && e.money == null && !isYarn(q) && !/^hx-/.test(q.id) && !passesBy(s, q) && !followsUp(e) && !strand(e.id) && !kinTale(e) && !everyHome.includes(e.id) && !firstTime.includes(e.id) && !e.pick.some((p) => p.next || p.risk?.next || p.high)
-  })
+  const at = s.queue.findIndex((q) => q.week >= s.week && canYield(s, q) && !storyOf(q.id).small)
   if (at < 0) return
   s.queue.splice(at, 1)
   s.flags.yarnGave = (s.flags.yarnGave || 0) + 1
+}
+// 앞뒤로 이어지지 않아서 자리를 내줘도 되는 이야기인가
+function canYield(s, q) {
+  const e = q.kind === 'story' && !q.from && !q.affair && !q.crisis && !q.play && storyOf(q.id)
+  return !!e && !e.must && !e.at && !e.day && !e.big && !e.arc && !e.chain && !e.photo && e.money == null && !isYarn(q) && !/^hx-/.test(q.id) && !passesBy(s, q) && !followsUp(e) && !strand(e.id) && !kinTale(e) && !everyHome.includes(e.id) && !firstTime.includes(e.id) && !e.pick.some((p) => p.next || p.risk?.next || p.high)
 }
 function openTale(s, id, from) {
   s.queue.unshift({ kind: 'story', id, week: s.week, ...(from ? { from } : {}) })
