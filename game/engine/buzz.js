@@ -18,7 +18,8 @@
 //   low    무거운 일이 있을 때도 온다        warm  나랑 사이가 괜찮을 때만        far  나랑 멀어졌을 때만
 //   dorm   기숙사에서 보낸다                 done  수능을 본 뒤에만              work  고3에 회사에 다니는 아이만
 //   soon   때가 되면 다른 문자보다 먼저 온다    quick  이번 주에만 답할 수 있다
-//   hobby  지금 시간표에 이 활동이 있는 아이에게만 첫 이야기가 온다
+//   slot   지금 시간표에 이 활동이 있는 아이에게만 첫 이야기가 온다
+//   once   같은 상황에서 갈리는 대화들. 이 중 하나만 겪는다
 //   lines  글이면 아이가 한 말, ['나', 글] 은 내가 한 말, ['사진', 장소, 설명, 나온 사람/표정]
 //   back   [{ say, then, fx, mark, not: { then, fx }, more: [{ say, then }] }] not 은 그 방식(mark)을 싫어하는 아이의 대답이다
 //   late   답이 없을 때 아이가 하는 말. false 면 재촉하지 않는다
@@ -47,7 +48,7 @@ const buzz = (() => {
       words = wordsOf(t),
       field = highKind(s) === 'work' && on(s, 'hired') && s.turn >= 114
     if (!t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
-    if (t.hobby && !has(s, 'hobby:' + t.hobby)) return false
+    if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false
     if (t.when != null ? ![t.when].flat().includes(when) : when === 0) return false
     if ((t.day === 'school' && (off || field || absentNow(s))) || (t.day === 'break' && !isVacation(s))) return false
@@ -64,14 +65,16 @@ const buzz = (() => {
   // 앞의 아이 때 본 문자는 되도록 뒤로 미룬다. 그 표는 화면이 이야기와 같은 자리에 적는다(flow.js 의 meetStory).
   const metBefore = (s, id) => !!s.flags.met?.includes?.('buzz:' + id)
   function pick(s) {
-    const mutes = affairMutes(s)
+    const mutes = affairMutes(s),
+      seen = new Set(s.buzz.map((r) => r.id)),
+      once = new Set(buzzTalks.filter((t) => t.once && seen.has(t.id)).map((t) => t.once))
     let best = null
     for (const t of buzzTalks) {
-      if (s.buzz.some((r) => r.id === t.id) || !fits(s, t) || mutes.some((m) => m.test(wordsOf(t)))) continue
+      if (seen.has(t.id) || once.has(t.once) || !fits(s, t) || mutes.some((m) => m.test(wordsOf(t)))) continue
       // 늘 보던 일상 대화도 아이마다 우선순위를 달리한다. 지난 답과 이어지는 대화와 시험 주는 그대로 둔다.
       const rare = !t.soon && t.when == null && roll(s, 'buzz/ours/' + t.id, 0) < 0.4
-      const score = roll(s, 'buzz/' + s.week + t.id) + (t.soon ? 3 : 0) + (t.far || t.when != null ? 0.6 : 0) +
-        (t.months || t.if || t.hobby ? 0.3 : 0) + (t.hobby ? 0.4 : 0) - (rare ? 0.65 : 0) - (metBefore(s, t.id) ? 1.5 : 0)
+      const score = roll(s, 'buzz/' + s.week + t.id) + (t.soon ? 3 : 0) + (t.when != null ? 0.6 : t.far ? 0.15 : 0) +
+        (t.months || t.if || t.slot ? 0.3 : 0) + (t.slot?.startsWith('hobby:') ? 0.4 : 0) - (rare ? 0.65 : 0) - (metBefore(s, t.id) ? 1.5 : 0)
       if (!best || score > best.score) best = { t, score }
     }
     return best?.t

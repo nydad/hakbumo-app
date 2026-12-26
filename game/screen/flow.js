@@ -373,7 +373,9 @@ function drawLines(hint = '', fresh = false) {
           return `<li class="now fl-tale">${echo}<p>${unrolled(l.what)}</p><div>${back}${unrolled(l.text)}${l.note ? ` <small class="fl-note">${quoted(l.note)}</small>` : ''}${chips}${more}</div></li>`
         }
         // 큰일이 터지기 전의 조짐. 이때 한 번 물어볼 수 있다.
-        const ask = now && l.sign && signNow(s) && !autoOn() ? btn(`${icon('chat', 20)} ${askWords(s)}`, askNow, 'fl-ask') : ''
+        const ask = !now || autoOn() ? ''
+          : l.chat ? btn(icon('chat', 20) + ' 톡 열기', () => buzzbox.open(), 'fl-ask')
+          : l.sign && signNow(s) ? btn(`${icon('chat', 20)} ${askWords(s)}`, askNow, 'fl-ask') : ''
         // 자동 진행에서 흐리게 남긴 지난 장면에는 이번 장면의 주차를 붙이지 않는다.
         const when = here && scene && l.week && (i === head || l.week !== flow.lines[i - 1].week) && l.week !== flow.lines.at(i === head ? -1 : head).week ? `<small class="fl-when">${l.week}</small>` : ''
         return `<li class="${now ? 'now' : i >= head ? 'same' : 'past'}${l.sign ? ' sign' : ''}${sheet && here && ourLine(l) ? ' ours' : ''}">${when}${back}${clue}${now && fresh ? unrolled(l.text) : quoted(l.text)} ${here && l.note ? `<small class="fl-note">${l.note}</small>` : ''}${mark}${chips}${ask}${now && !hint ? more : ''}</li>`
@@ -950,7 +952,10 @@ function runWeeks() {
   beat.lines.unshift(...held)
   // 모은 지 두 달이 다 됐으면 두 줄이어도 보인다.
   const old = () => beat.lines.length > 1 && weekNo(s) - beat.lines[0].at > 7
+  // 한 주 더 모으면 방금 도착한 톡에 답할 수 없게 된다. 자동 재생은 위에서 이미 한 주씩 처리한다.
+  const arrived = () => !!beat.buzz && !beat.buzz.late
   const stops = () =>
+    arrived() ||
     current(s) || s.end || beat.slips.some((p) => !p.small) || beat.slips.marks || beat.story ||
     (beat.month && s.turn % 12 === 0) ||
     beat.lines.length >= most || size() > room * 0.75 ||
@@ -984,7 +989,7 @@ function runWeeks() {
     }
   }
   // 종이가 뜨는 때는 어차피 한 번 누르므로 모은 줄도 그 장에 같이 보인다.
-  if (young && !beat.slips.some((p) => !p.small) && !beat.lines[0]?.lead) {
+  if (young && !arrived() && !beat.slips.some((p) => !p.small) && !beat.lines[0]?.lead) {
     const small = beat.lines.filter(canWait),
       rest = beat.lines.filter((l) => !canWait(l))
     if (small.length < 3 && !old() && !rest.some((l) => l.clue)) {
@@ -994,6 +999,8 @@ function runWeeks() {
   }
   // 글이 없는 주에는 한 줄짜리 가계부도 띄우지 않는다. 통장은 가족 판에 늘 보인다.
   if (!beat.lines.length) beat.slips = Object.assign(beat.slips.filter((p) => !p.small), { marks: beat.slips.marks })
+  // 달력만 스쳐 가던 빈 주에는 아이의 첫마디를 적는다. 다른 줄처럼 눌러 넘겨도 된다.
+  if (arrived() && !beat.lines.length && !beat.slips.length) beat.lines.push(buzzbox.peek(beat.buzz))
   return beat
 }
 function runWeek() {

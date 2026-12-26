@@ -14,6 +14,17 @@ const buzzbox = (() => {
 
   // 남의 폰으로 보낸 문자도 우리 아이가 보낸 것이다. 이름을 먼저 적는다.
   const whose = (r) => (r.from === s.name ? s.name : `${s.name} (${r.from})`)
+  function peek(r) {
+    const [who, line] = r.said.find(([n]) => n !== 1) || [],
+      [place, title, pose] = who === 2 ? line.split('|') : [],
+      [person, face] = (pose || 'none/').split('/'),
+      night = /저녁|밤|새벽/.test(r.at)
+    const text = who === 4 ? tell(s, '{아이}이/가 톡을 보냈다가 바로 지웠다.')
+      : who === 2 ? tell(s, '{아이}이/가 보낸 사진. ') + '“' + title + '”'
+      : tell(s, '{아이}한테 톡이 왔다. ') + '“' + line + '”'
+    return place ? { chat: true, text, place, who: person, face, run: 'rest' } :
+      { chat: true, text, place: !night && s.role === 'work' ? 'office' : 'living', who: 'me', face: 'home', run: 'phone', light: night ? 'night' : 'day' }
+  }
   function drop() {
     clearTimeout(gone)
     document.getElementById('buzz-note')?.remove()
@@ -171,5 +182,5 @@ const buzzbox = (() => {
     const n = s?.buzz?.length || 0
     return n ? btn(`${tell(s, '{아이}이/가 보낸 문자')} ${n}개`, () => open(), look) : ''
   }
-  return { arrive, spot, open, door, drop }
+  return { arrive, spot, open, door, drop, peek }
 })()

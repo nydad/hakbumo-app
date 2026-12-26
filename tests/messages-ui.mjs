@@ -45,6 +45,7 @@ try {
         view = 'game'
         Object.assign(s, { turn: 64, week: 2, queue: [], board: ['academy:0', ...Array(6).fill('rest')], buzz: [], hush: 0, buzzAt: 0, 신뢰: 78 })
         s.flags.phone = true
+        s.스트레스 = 70
         const bank = [...buzzTalks]
         for (const id of ['mara', 'short', 'unsend', 'pour']) {
           buzzTalks.splice(0, buzzTalks.length, bank.find((t) => t.id === id))
@@ -96,6 +97,42 @@ try {
       assert.equal(await page.locator('.bz-talk section').count(), 4)
       assert.equal(await page.locator('.bz-talk figure .photo').count(), 1)
       await press('#pop .space .icon')
+      await page.waitForTimeout(340)
+      // 한 장에 여러 주를 모아도 이번 주 안에만 답할 수 있는 문자는 열린 채여야 한다.
+      // 다른 글이 없는 주에는 첫 줄이 뜬 자리에서 곧장 대화를 열 수 있다.
+      const timing = await page.evaluate(() => {
+        const bank = [...buzzTalks]
+        const prepare = (seed) => {
+          s = startFamily({ name: '연우', mom: 1, girl: 0 }, seed)
+          Object.assign(s, { turn: 62, week: 1, board: planBoard(s, 'balance'), queue: [], hush: 0, buzz: [], buzzAt: 0, 신뢰: 80, affair: null, omen: null })
+          s.flags.phone = true
+        }
+        try {
+          buzzTalks.splice(0, buzzTalks.length, bank.find((t) => t.id === 'buscard'))
+          prepare(102)
+          fastForward(s, 63)
+          Object.assign(s, { turn: 63, week: 0, queue: [], hush: 0, buzz: [], buzzAt: 0, affair: null, omen: null })
+          s.flags.phone = true
+          const beat = runWeeks()
+          prepare(105)
+          s.lineAt = s.lifeAt = weekNo(s) - 1
+          flowView()
+          flowClear()
+          runWeek()
+          return [beat.trail.length, beat.buzz?.id, beat.buzz?.shut || false, s.buzz[0]?.id, s.unsaid?.lines[0]?.chat]
+        } finally {
+          buzzTalks.splice(0, buzzTalks.length, ...bank)
+        }
+      })
+      assert.deepEqual(timing, [1, 'buscard', false, 'buscard', true])
+      await press('#caption .fl-ask')
+      assert.match(await verify('알림이 온 주'), /내 옆자리에 이거 있어/)
+      assert.equal(await page.locator('.bz-picks button').count(), 3)
+      await press('.bz-picks button', 2)
+      await page.locator('.bz-foot .wide').waitFor({ state: 'visible' })
+      assert.equal((await state()).back, 2)
+      assert.match(await verify('이번 주에 답하기'), /큰일 날 뻔/)
+      await press('.bz-foot .wide')
       assert.deepEqual(errors, [])
       console.log('○ ' + width + '×' + height + ' 알림, 답장, 입력 중, 다시 열어 한마디 더, 효과 한 번, 기록과 사진')
     } finally {

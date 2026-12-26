@@ -6,7 +6,8 @@ import { flaws } from './kit.mjs'
 
 const bank = [...e.buzzTalks], copy = structuredClone
 const root = { leftlight: ['goodnight', 0, 1], regular: ['tinyshop', 0, 0], borrowstar: ['letterstar', 0, 0], usagain: ['samebus', 0, 1], suresure: ['whitepage', 0, 0] }
-const projects = { coinfair: 'coinbridge', slowrunner: 'relay', pageclub: 'pagefold', twoboxes: 'fourboxes', mazecard: 'firstchair' }
+const projects = { coinfair: 'coinbridge', slowrunner: 'relay', pageclub: 'pagefold', twoboxes: 'fourboxes', mazecard: 'firstchair', detourmap: 'countstep', mymargin: 'secondtry' }
+root.twochairs = ['lunchpair', 0, 1]
 const days = {
   goodnight: 'pocket', voicealarm: 'voice', longway: 'walk', onefork: 'snack', unopened: 'parcel',
   hallwaycall: 'listen', twocups: 'tea', justtwo: 'invite', calendarshare: 'seam', onequestion: 'curious',
@@ -23,12 +24,14 @@ function fixture(t, n = 0, at = t.st[0]) {
   if (t.phone !== 'none' && (t.phone !== 'all' || n)) s.flags.phone = true
   if (t.work) s.flags.hired = true
   if (id === 'eraserbits') s.flags.jeongsi = true
+  if (id === 'unsend') s.스트레스 = 70
+  if (id === 'twochairs' || id === 'endside') s.친구 = 62
   if (id === 'calendarshare') s.flags.separate = true
   if (id === 'justfriend') s.seen['f-hangup'] = 87
   if (['elderroom', 'secret3'].includes(id)) s.elder = { kind: 'second', girl: !n, name: '민서' }
   if (id === 'oldphone') s.buzz.push({ id: 'pork', week: 105, turn: 26, from: s.name, said: [[0, '나 오늘 급식 두 번 먹음']], back: 0 })
   if (id === 'sleepover2') s.buzz.push({ id: 'sleepover', turn: 49, back: 1 })
-  if (t.hobby) s.board[1] = 'hobby:' + t.hobby
+  if (t.slot) s.board[1] = t.slot === 'self' ? 'self:0' : t.slot
   if (projects[id]) s.buzz.push({ id: projects[id], turn: 29, back: 0, follow: n })
   if (root[id]) {
     const [prev, back, follow] = root[id]
@@ -57,7 +60,7 @@ const next = (s) => { if (++s.week === 4) { s.week = 0; s.turn++ } }
 const choose = (t, n, at) => {
   const s = fixture(t, n, at)
   if (!s) return false
-  if (t.hobby) assert(!e.buzz.fits({ ...s, board: Array(7).fill('rest') }, t), t.id + ' 이번 시간표에 없는 활동')
+  if (t.slot) assert(!e.buzz.fits({ ...s, board: Array(7).fill('rest') }, t), t.id + ' 이번 시간표에 없는 활동')
   if (root[t.id] || projects[t.id]) {
     const prev = s.buzz[0]
     for (const change of [{ late: 1 }, { back: null }, { follow: undefined }, { turn: s.turn - 5 }]) {
