@@ -1109,3 +1109,66 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.equal(count, 216)
   console.log('통과 · 단톡방 사진을 만든 경위와 아이가 쓴 말, 반 신문, 예전 저장까지 ' + count + '가지')
 }
+
+{
+  const days = new Set(), rides = new Set(), photos = new Set()
+  const lines = {
+    gate: [/문지기/, /비밀번호/, /문지기/],
+    crown: [/왕관/, /왕관/, /왕관/],
+    last: [/모퉁이/, /일곱 바퀴/, /일곱 바퀴/],
+    phone: [/사랑한다고/, /사랑합니다/, /사장님/],
+    photo: [/네 컷/, /눈을 감고/, /눈을 감고/],
+    rabbit: [/토끼/, /토끼/, /토끼/],
+    fence: [/잘 가라고/, /잘 가랑/, /잘 가라고/],
+  }
+  for (let k = 0; k < 64; k++) {
+    const z = family(5388 + k * 13, k % 2, (k >> 1) % 2)
+    const outing = k % 4 === 0 ? 0 : k % 4 === 1 ? 2 : 1
+    scene(z, 38, 'v-lastday', outing)
+    const { text, result } = scene(z, 46, 'a-assign', 0, 3)
+    // 이름이나 조사만 달라도 다른 반응으로 세지 않는다.
+    if (outing === 1) {
+      assert.match(text, /네 컷/)
+      photos.add(e.storyOf('a-assign').text(z))
+    }
+    assert.match(result.then, /벨/)
+    rides.add(e.storyOf('a-assign').pick[0].then(z))
+    for (const kind of ['plain', 'call', 'draw', 'part', 'cut']) {
+      const s = resume(z)
+      if (kind === 'call') scene(s, 46, 's-order', 0)
+      if (kind === 'draw') scene(s, 46, 's-gacha', 0)
+      if (kind === 'part') e.partNow(s)
+      if (kind === 'cut') s.affair = { id: 'cut', heat: 30, turns: [], truth: 'held', clues: [] }
+      const { result } = scene(s, 47, 'a-graduation', 2, 1)
+      const w = s.flags.gradWalk
+      assert(lines[w], w)
+      days.add(w)
+      assert.match(result.then, lines[w][0], w)
+      if (kind === 'cut') assert.equal(w, 'fence')
+      if (kind === 'part') assert.notEqual(w, 'photo')
+      for (const change of [true, false]) {
+        const home = resume(s), a = home.after.find((x) => x.id === 'a-graduation')
+        home.affair = null
+        home.turn = Math.floor(a.at / 4)
+        assert(home.turn >= 48)
+        home.week = a.at % 4
+        if (change) e.partNow(home)
+        const later = e.afterLine(home, (x) => x.id === a.id)
+        assert(later && later.pick === result.say, w)
+        if (w === 'photo' && change) {
+          assert.doesNotMatch(later.text, /교복/)
+          assert(!later.text.includes(e.buddyName(home)))
+        } else assert.match(later.text, lines[w][1])
+        // 일기는 졸업할 때 남긴 물건을 본다. 그 뒤 성격이나 단짝이 달라져도 다시 고르지 않는다.
+        const page = e.recall.days({ origin: { name: home.name, family: home.family }, diaryDates: e.recall.datesOf(home), diaryWays: e.recall.dayWays(home) })
+          .find((r) => r.key === 'day/a-graduation')
+        assert.match(page.text, lines[w][2])
+        assert(!/[{}]|undefined|NaN/.test(page.text + later.text))
+      }
+    }
+  }
+  assert.equal(days.size, 7)
+  assert.equal(rides.size, 8)
+  assert.equal(photos.size, 8)
+  console.log('통과 · 중학교 배정 뒤 버스 여덟 길과 졸업식 오후 일곱 가지, 저장·절교·새 단짝 뒤의 대사와 일기 640건')
+}

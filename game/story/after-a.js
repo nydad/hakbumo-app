@@ -228,7 +228,7 @@ Object.assign(afterBook, {
       place: 'street', who: 'grandma', face: 'giggle', run: 'talk', w: 3,
       slip: { t: '졸업식 고깃값 절반을 할머니가 내신 걸 {짝}이/가 뒤늦게 알고 밤에 그만큼 보내 드렸다. 아침에 보니 돈이 그대로 돌아와 있었다.', place: 'kitchenNight', who: 'couple', run: 'phone', emote: '돈', light: 'night' },
     },
-    { t: '할머니가 전화를 하셨다. “졸업식 날 네가 뽑아 준 토끼 있지? 버스에서 어떤 애가 자꾸 만진다.” {아이}이/가 빙그레 웃었다. “그거 뽑기 되게 힘든 건데.”', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '♥', fx: '신뢰+2' },
+    { t: gradWalk.later, place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '♥', fx: '신뢰+2', w: 5 },
   ],
   // ── 중학교 ──
   'a-bus': [
