@@ -2530,7 +2530,10 @@ function vacationOf(s, i) {
   return v.dry && shunned(s) ? { ...v, title: v.dry.title, lines: [v.dry.lines] } : v
 }
 function holidayChoices(s) {
+  // 6월에 학원을 한 번도 보내지 않기로 한 여름에는 7월의 4주 특강도 넣지 않는다.
+  const summerOff = s.once?.lastsummer === s.turn - 1
   const ids = [0, 1, 2, 3, 4, 5, 6].filter((i) => {
+    if (i === 2 && summerOff) return false
     // 어학연수는 큰맘 먹고 가는 일이다. 다녀온 뒤 두 해는 이야기를 꺼내지 않는다.
     if (i === 3)
       return (
@@ -2550,6 +2553,8 @@ function holidayChoices(s) {
     .map((i) => [roll(s, 'holiday/' + i), i])
     .sort((a, b) => a[0] - b[0])
     .map(([, i]) => i)
+  // 따로 사는 등 다른 사정까지 겹쳐도 셋 중 하나를 고를 수 있게 한다.
+  if (summerOff && others.length < 2) others.push(...cheap.filter((i) => i !== first))
   return [first, ...others.slice(0, 2)].map((i) => {
     // 특강은 학년이 오를수록 비싸다.
     const v = vacationTypes[i],

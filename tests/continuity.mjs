@@ -222,6 +222,88 @@ for (const i of [0, 1, 2]) {
 }
 console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여행의 사진과 기념품')
 
+// 초6의 6월 주말과 방학 활동은 따로 고른다. 학원을 안 보낸다고 약속한 여름도 저장을 거친다.
+{
+  const beforeBreak = e.forks.book.find((r) => r.id === 'trip6')
+  assert.match(beforeBreak.ask, /방학 전/)
+  const weeks = /토요일|방학 전 주말/
+  for (const i of [0, 1, 2]) {
+    const pick = beforeBreak.picks[i]
+    assert.match(pick[0], weeks)
+    const s = family(2)
+    s.turn = 39
+    s.현금 = 980
+    s.board = ['self:1', 'rest']
+    e.forks.take(s, beforeBreak, { i, name: pick[0], fx: pick[5] })
+    const july = resume(s)
+    july.turn = 40
+    assert.equal(july.현금, 980 - [70, 20, 0][i])
+    assert(e.takeHoliday(july, 4))
+    assert.equal(july.현금, 980 - [70, 20, 0][i] - 110)
+    scene(july, 41, 'w-trip-rain', 2, 1)
+    e.endHoliday(july)
+    const fall = resume(july)
+    const back = fall.after.find((r) => r.id === 'only-fork-trip6')
+    fall.turn = Math.floor(back.at / 4)
+    fall.week = back.at % 4
+    const cash = fall.현금
+    const line = e.afterLine(fall, (x) => x.id === back.id)
+    assert.match(line.text, [/사진.*앨범/, /여름 특강/, /동네 지도/][i])
+    assert.equal(cash - fall.현금, i ? 0 : 8)
+    assert.doesNotMatch(line.text, /학원 얘기만|외식은 한 번도/)
+  }
+
+  let blocked = 0, later = 0
+  for (let seed = 1; seed <= 32; seed++) {
+    const s = family(seed, seed % 2, seed % 3 ? 1 : 0)
+    s.turn = 39
+    s.현금 = 980
+    s.board = e.planBoard(s, 'study')
+    s.since = { ...e.snapshot(s), turn: 36 }
+    const card = e.onceOffers(s).find((c) => c.key === 'lastsummer')
+    if (!card) continue
+    e.setSeason(s, { once: card.key, dir: card.base })
+    const z = resume(s)
+    z.turn = 40
+    z.week = 3
+    assert.equal(z.once.lastsummer, 39)
+    const course = (h) => h.i === 2 && !h.why
+    if (e.holidayChoices({ ...z, once: {} }).some(course)) blocked++
+    assert.equal(e.takeHoliday(z, 2), null)
+    for (const separate of [false, true]) {
+      z.flags.separate = separate
+      const offers = e.holidayChoices(z)
+      assert.equal(new Set(offers.map((h) => h.i)).size, 3)
+      assert(!offers.some((h) => h.i === 2 || (separate && h.i === 4)))
+    }
+    delete z.flags.separate
+    z.turn = 52
+    if (e.holidayChoices(z).some(course)) later++
+  }
+  assert(blocked && later)
+
+  for (const turn of [29, 41]) for (let seed = 1; seed <= 16; seed++) {
+    const s = family(seed)
+    s.turn = turn
+    s.현금 = 980
+    const first = e.tripTale(s)
+    s.flags.met = [first]
+    const next = e.tripTale(s)
+    assert.notEqual(next, first)
+    s.flags.met.push(next)
+    const third = e.tripTale(s)
+    assert.deepEqual([first, next, third].sort(), ['w-trip-rain', 'w-trip-room', 'w-trip-wave'])
+    s.seen[third] = turn - 12
+    assert.notEqual(e.tripTale(s), third)
+    s.seen = {}
+    s.현금 = 149
+    assert.equal(e.tripTale(s), 'w-trip-room')
+    s.flags.separate = true
+    assert.equal(e.tripTale(s), 'w-trip-two')
+  }
+  console.log('통과 · 방학 전 토요일과 실제 여행, 가을에 돌아온 지출, 학원 없는 여름과 다음 집 여행')
+}
+
 // 학교 '달력'과 이 아이가 실제로 교실에 있는 날은 다를 수 있다.
 for (const [turn, week, atSchool] of [[52, 2, true], [52, 3, false], [53, 2, false], [53, 3, true], [58, 0, false], [59, 1, true], [59, 2, false], [120, 1, false]]) {
   const s = Object.assign(family(), { turn, week })

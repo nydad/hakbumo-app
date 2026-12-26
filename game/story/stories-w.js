@@ -1008,6 +1008,12 @@ function tripTale(s) {
       ...own,
       ...['room', 'rain', 'phone', 'book'],
     ].filter((k) => !(k === 'phone' && (y < 4 || !on(s, 'phone'))) && !(k === 'book' && (y < 6 || work)))
+  // 같은 기기로 다시 시작해도 여름 여행은 직접 고른 일이다. 나이와 형편에 맞는 새 장면을 먼저 본다.
+  // 절교를 떠올리는 장면, 형편이 어려운 집과 따로 사는 집의 사정은 우선한다.
+  if (y <= 3 && s.flags.met?.length && s.현금 >= 150 && s.affair?.id !== 'cut') {
+    const fresh = list.find((k) => s.seen[id(k)] == null && !s.flags.met.includes(id(k)) && !(k === 'wave' && affairHeavy(s)))
+    if (fresh) return id(fresh)
+  }
   return id(list.find((k) => s.seen[id(k)] == null) || list[0])
 }
 
