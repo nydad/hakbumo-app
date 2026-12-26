@@ -290,7 +290,7 @@ const get = (code) => vm.runInContext(code, sandbox)
 const tell = get('tell')
 const loaded = {}
 // 고등학교 입시(highs.js)는 이야기의 글과 조건이 묻는 함수라 엔진 없이도 읽어 둔다.
-for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'paths.js', 'hearts.js', 'plays.js', 'play-match.js']) {
+for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'hearts.js', 'plays.js', 'play-match.js']) {
   try {
     vm.runInContext(codeOf(file).replace("'use strict'", ''), sandbox, { filename: file })
   } catch (e) {
