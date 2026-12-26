@@ -195,17 +195,25 @@ Object.assign(afterBook, {
     { t: '거실 책장에 꽂아 둔 고등학교 수학책을 할머니가 사진으로 찍어 가셨다. 밤에 큰아버지가 그걸 벌써 다 뗐냐고 전화하셔서 진땀을 뺐다.', place: 'living', who: 'me', face: 'startled', run: 'phone', emote: '땀', light: 'night' },
   ],
   'a-graduation': [
-    { t: '졸업식 날 산 우산을 새로 만난 애한테 빌려주고 {아이}이/가 비를 맞고 들어왔다. 이름은 못 물어봤고 2반이라는 것만 안다.', place: 'door', who: 'me', face: 'home', run: 'walk', light: 'rain', fx: '친구+2', w: 4 },
+    {
+      t: (s) => {
+        const card = firstSpring.prize(s)
+        if (card) return '중학교에서 자기소개를 어떻게 했냐고 물으니 {아이}이/가 졸업식 날 산 액자를 가리켰다. “내가 ‘' + card.name + '’ 받은 얘기 했어. 쉬는 시간에 옆 반 애도 들으러 왔어.”'
+        if (elderKid(s)) return '졸업식 날 산 연필을 옆자리 애한테 빌려줬단다. 깎아서 돌려줬는데 너무 짧아졌다며 {아이}이/가 손가락 두 마디를 보여 줬다.'
+        return '졸업식 날 산 우산을 새로 만난 애한테 빌려주고 {아이}이/가 비를 맞고 들어왔다. 이름은 못 물어봤고 2반이라는 것만 안다.'
+      },
+      place: 'door', who: 'me', face: 'home', run: 'walk', fx: '친구+2', w: 4,
+    },
     {
       // 절교한 채로 졸업한 집에서는 그날 {친구}이/가 고기를 먹으러 오지 않았다.
       t: (s) =>
-        s.seen['w-cut-open'] >= 42
+        (s.flags.gradGuest != null ? s.flags.gradGuest !== buddyName(s) : s.seen['w-cut-open'] >= 42 || buddyAt(s, 47) !== buddyName(s))
           ? '졸업식 날 고기를 먹으러 왔던 애 하나가 길에서 할머니를 보고 뛰어와 인사했다. 할머니는 이름도 모르면서 많이 컸다고 붕어빵을 사 주셨다.'
           : '{친구}이/가 길에서 할머니를 보고 뛰어와 인사했다. 졸업식 날 {친구}한테 남은 고기를 싸 주신 할머니가 이번에는 붕어빵을 사 주셨다.',
       place: 'street', who: 'grandma', face: 'giggle', run: 'talk', w: 3,
       slip: { t: '졸업식 고깃값 절반을 할머니가 내신 걸 {짝}이/가 뒤늦게 알고 밤에 그만큼 보내 드렸다. 아침에 보니 돈이 그대로 돌아와 있었다.', place: 'kitchenNight', who: 'couple', run: 'phone', emote: '돈', light: 'night' },
     },
-    { t: '졸업식 날 친구들끼리 놀게 해 준 뒤로 {아이}이/가 나한테 말을 많이 한다. 오늘도 친구 얘기를 하느라 이도 안 닦고 서 있다.', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '♥', fx: '신뢰+2' },
+    { t: '할머니가 전화를 하셨다. “졸업식 날 네가 뽑아 준 토끼 있지? 버스에서 어떤 애가 자꾸 만진다.” {아이}이/가 빙그레 웃었다. “그거 뽑기 되게 힘든 건데.”', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '♥', fx: '신뢰+2' },
   ],
   // ── 중학교 ──
   'a-bus': [
@@ -214,7 +222,12 @@ Object.assign(afterBook, {
       place: 'snack', who: 'me', face: 'startled', run: 'rest', emote: '땀', w: 3,
       slip: { t: '버스 타는 연습을 하는 {아이}을/를 차로 몰래 따라가다 들켰다. 그 뒤로 {아이}은/는 내가 차 열쇠만 집어도 어디 가냐고 묻는다. 장 보러 간다고 해도 또 묻는다.', place: 'door', who: 'me', face: 'sulky', run: 'rest', w: 3 },
     },
-    { t: '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 전에 둘이 다녀와 본 길이라 지각은 안 했다.', place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3 },
+    {
+      t: (s) => middleBus.moved(s) || buddyAt(s, s.seen['a-bus']) !== buddyName(s)
+        ? '아침에 버스가 안 와서 {아이}이/가 한 정거장을 걸어갔다. 길을 잃으면 어쩌나 했더니 학교 앞 분식집에서 전화가 왔다. 벌써 다 왔단다.'
+        : '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 전에 둘이 다녀와 본 길이라 지각은 안 했다.',
+      place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3,
+    },
   ],
   'f-junior': [
     { t: '일찍 들어갔더니 상에 내 수저가 없었다. 후배 일을 해 주느라 저녁 약속을 어긴 날부터 안 놓았다고 한다. 할 말이 없어서 내가 꺼내 놓고 앉았다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', emote: '...', fx: '신뢰-1' },

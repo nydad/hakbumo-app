@@ -3485,6 +3485,7 @@ const {
       // 해마다 식구들이 부탁한 것과 찍힌 도장(asks.js)
       asks: asks.record(s),
       diaryDates: recall.datesOf(s),
+      diaryWays: recall.dayWays(s),
       // 지난 집과 견줄 때 쓰는 기록
       temper: { ...s.temper },
       affinity: s.affinity,

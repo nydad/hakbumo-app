@@ -255,6 +255,12 @@ const recall = (() => {
     const t = z.seen?.[id]
     return validDate(t) && t >= (z.jumped ?? START) ? [[id, t]] : []
   }))
+  // 집집마다 다른 일기의 쪽 번호만 남긴다. 옛 앨범에는 어느 집에서 읽어도 맞는 일기를 둔다.
+  const dayWays = (z) => Object.fromEntries(diaryDays.flatMap((d) => {
+    if (!d.way || !validDate(z.seen?.[d.id])) return []
+    const way = d.way(z)
+    return way && Object.hasOwn(d.pages, way) ? [[d.id, way]] : []
+  }))
   // 졸업한 집의 앨범에서만 꺼낸다. 여러 집이 겪은 같은 날은 한 쪽으로 센다.
   function days(only) {
     const books = only ? [only] : from('hakbumo-album', []),
@@ -264,9 +270,13 @@ const recall = (() => {
       before = old.length && from('hakbumo-read', {})
     return diaryDays.flatMap((d) => {
       const r = books.find((v) => v.origin && validDate(v.diaryDates?.[d.id])),
-        row = r ? { child: r.origin.name, family: r.origin.family, turn: r.diaryDates[d.id] } : kept[d.id],
+        row = r ? { child: r.origin.name, family: r.origin.family, turn: r.diaryDates[d.id], way: r.diaryWays?.[d.id] } : kept[d.id],
         key = 'day/' + d.id
-      if (row?.child && validDate(row.turn)) return [{ key, name: d.name, turn: row.turn, when: whenOf(row), text: say(writer(row.child, row.family), key) }]
+      if (row?.child && validDate(row.turn)) {
+        const z = writer(row.child, row.family)
+        const text = d.pages && Object.hasOwn(d.pages, row.way) ? tell(z, d.pages[row.way]) : say(z, key)
+        return [{ key, name: d.name, turn: row.turn, when: whenOf(row), text }]
+      }
       if (!old.includes(d)) return []
       const past = before[d.id] != null && books.find((v) => v.origin && !v.diaryDates && v.round === before[d.id])
       if (before[d.id] != null && !past) return []
@@ -280,5 +290,5 @@ const recall = (() => {
     for (const d of days()) open.add(d.key)
     return [open.size, diaryKeys().length]
   }
-  return { sentences, picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, datesOf, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
+  return { sentences, picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, datesOf, dayWays, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
 })()

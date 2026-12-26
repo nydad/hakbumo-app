@@ -19,6 +19,7 @@ const againPicks = {
   'a-assign': {
     over: [1, 0],
     say: '“배정은 안 바뀌어. 아침 버스를 타 보자”',
+    flag: 'assignEarly',
     mark: '규칙',
     fx: '스스로+4 짜증-3 체력-5 신뢰-1',
     next: 'a-bus:2',
