@@ -969,10 +969,10 @@ function drillMonths(s) {
 // 원서를 내는 9월부터 논술을 보는 11월까지 두 달 더 써 보며 오르는 몫. 3.1 까지는 길 찾기 놀이가 0~2점을 줬다. 그 평균이다.
 const essayGain = 1.6
 // 논술 지문을 읽는 힘은 원서를 쓰기 전까지 천천히 쌓인다. 같은 달에 책을 여러 칸 넣어도 한 달이다.
-// 학교와 전공에 관계없이 세 해에 걸쳐 최대 2.5점. 원서를 낸 뒤 책을 더 읽어도 이미 낸 원서는 그대로다.
+// 학교와 전공에 관계없이 열두 달에 1점씩 최대 4점. 원서를 낸 뒤 책을 더 읽어도 이미 낸 원서는 그대로다.
 function readingForEssay(s) {
   const months = (s.history || []).filter((r) => r.turn < 114 && (r.board ? r.board.includes('hobby:4') : r.hobby === 4)).length
-  return round(Math.min(36, months) * 2.5 / 36)
+  return round(Math.min(48, months) / 12)
 }
 function earlyScore(s, c) {
   const profile = roadmap(s),
