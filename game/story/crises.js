@@ -5168,7 +5168,7 @@ const crises = (() => {
     // 팀장 자리(f-leader)가 올 때 이날 고른 것을 본다.
     keepAnswer: true,
     // 팀장을 맡은 집은 찾는 사람이 많아서 이런 일이 안 생긴다.
-    crisis: (s) => workTurn(s, 1) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && !on(s, 'remote') && together(s) && year(s) <= 3,
+    crisis: (s) => workTurn(s, 1) && !supperPlans.care(s) && !supperPlans.late(s) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && !on(s, 'remote') && together(s) && year(s) <= 3,
     gap: 120,
     level: 2,
     topic: '직장',
@@ -5374,7 +5374,7 @@ const crises = (() => {
       ['나', '뭐? 왜?'],
       ['{아이}', '몰라. 어제 선생님 말 듣고 애들이 다 만세 하길래 나도 같이 했는데.'],
     ],
-    text: '아침 8시 40분, 나는 벌써 회사다. 반 단톡방을 여니 다들 놀러 가는 길이라고 한다. 오늘은 개교기념일이라 학교가 쉰단다. 학교 알림 앱을 작년에 지워서 나만 몰랐다.',
+    text: '아침 8시 40분, 나는 벌써 회사다. 반 단톡방을 여니 다들 놀러 가는 길이라고 한다. 오늘은 개교기념일이란다. 단톡방 맨 위에 일주일째 떠 있던 공지가 그 얘기였다.',
     pick: [
       {
         say: '“교문 앞에 있어. 지금 갈게.”',

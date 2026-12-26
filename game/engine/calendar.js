@@ -125,7 +125,8 @@ const classMisses = (s, e) => classTales.has(e.id) && !schoolToday(s)
 // 앞에서 고른 일의 뒷이야기와 이어지는 큰일은 미루면 끊기므로 그대로 온다.
 const tellsOfDesk = (e) => (e.deskTold ??= e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|회의하는 중|일찍 회의가|시 반 회의가|나는 회사라|일하는데 |퇴근길|퇴근하니|퇴근하고 |일찍 퇴근|출근하려고|박 부장/.test(String(e.text)))
 const leaveMisses = (s, e) => on(s, 'onLeave') && !e.chain && tellsOfDesk(e)
-const fits = (s, e) => !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
+// 월초에 정한 일, 텅 빈 주로 당긴 일, 소소한 하루도 같은 집의 기억을 쓴다.
+const fits = (s, e) => !twinMet(s, e) && !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
 function queueKey(s, id, delay = 0, from = null) {
   if (!storyOf(id)) return false
@@ -539,6 +540,8 @@ const twins = [
   ['a-skip', 'h-skip', 'z-bong-tv'], // 학원에 간 줄 알았는데 딴 데 있던 날
   ['b-pc', 'h-lie'], // 간다던 데에 없던 날
   ['c-lunch', 'c-flu'], // 열이 나는데 학교에 간 날
+  ['s-holiday', 'h-info-1'], // 쉬는 날을 모르고 등교해 잠긴 교문 앞에서 걸려 온 전화
+  ['s-recorder', 'a-recorder'], // 시험을 앞두고 같은 곳에서 자꾸 틀리는 리코더
   ['a-recorder', 'c-noise'], // 아랫집에서 온 쪽지
   ['d-yearend', 'm-tax'], // 연말정산
   ['d-umbrella', 'h-umbrella'], // 비 오는 날 우산을 들고 간 마중
@@ -546,7 +549,10 @@ const twins = [
   ['u-uncle', 'h-big-loan'], // 돈을 빌려 달라는 부탁
   ['r-cram', 'd-quitall'], // 학원을 다 끊은 아이
 ]
-const twinMet = (s, e) => twins.some((ids) => ids.includes(e.id) && ids.some((id) => id !== e.id && s.seen[id] != null))
+// 한 달치 이야기를 고르는 중에는 다음 주에 잡힌 일도 이미 고른 일이다.
+const twinIds = new Set(twins.flat())
+const twinMet = (s, e) => twinIds.has(e.id) && twins.some((ids) => ids.includes(e.id) &&
+  ids.some((id) => id !== e.id && (s.seen[id] != null || s.queue?.some((q) => q.kind === 'story' && q.id === id))))
 function outbid(s, e) {
   if (twinMet(s, e)) return true
   const group = sameSeat.find((ids) => ids.includes(e.id))

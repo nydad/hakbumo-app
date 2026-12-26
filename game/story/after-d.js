@@ -107,7 +107,7 @@ Object.assign(afterBook, {
   'm-sitter': [
     { t: '저녁에 와 주시는 분이 {아이}이/가 요즘 체육 시간을 싫어한다고 알려 주셨다. 나는 처음 듣는 얘기였다. 자기 전에 물어봤더니 이제는 괜찮다고 한다.', place: 'living', who: 'me', face: 'home', run: 'talk', fx: '신뢰+1' },
     { t: '여섯 시에 퇴근하려고 가방을 싸는데 박 부장이 회의를 잡았다. {짝}한테 전화했더니 그쪽도 못 나온다고 한다. 결국 {아이} 저녁은 또 편의점이었다.', place: 'office', who: 'boss', face: 'uneasy', run: 'phone', emote: '땀', w: 4 },
-    { t: '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 혼자 있는 게 무섭다는 말은 한 번도 안 했다. 이불을 덮어 주는데 미안했다.', place: 'living', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night' },
+    { t: supperPlans.later, place: 'living', who: 'child', face: 'home', run: 'phone', light: 'night' },
   ],
   'm-tax': [
     { t: '봄옷을 사 달라던 {아이}한테 작년 걸 한 해만 더 입자고 했다. 소매가 짧긴 짧다. 연말정산으로 세금을 더 낸 것만 아니면 그냥 사 줬을 거다.', place: 'hallway', who: 'me', face: 'sulky', run: 'talk', fx: '스트레스+1' },

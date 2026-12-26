@@ -1215,3 +1215,87 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   assert.equal(answers.size, 8)
   console.log('통과 · 여덟 아이의 대학 통장과 ' + checked + '가지 월말 정산·수첩 변경·세뱃돈·미납 뒤의 대사')
 }
+
+{
+  // 같은 일이 다른 이름으로 다음 주에 잡히거나 뒤에 다시 오지 않는다.
+  for (const pair of [['s-holiday', 'h-info-1'], ['s-recorder', 'a-recorder']]) for (const id of pair) {
+    const other = pair.find((x) => x !== id)
+    const z = family()
+    z.turn = 31
+    const story = e.storyOf(id)
+    const draw = (s) => e.hearts.small(s, [], (x) => x.id === id, true)
+    assert(!e.twinMet(z, story))
+    if (story.small) assert.equal(draw(z), id)
+    z.queue = [{ kind: 'story', id: other, week: 3 }]
+    assert(e.twinMet(z, story))
+    if (story.small) assert.equal(draw(z), '')
+    z.queue = []
+    z.seen[other] = 28
+    assert(e.twinMet(resume(z), story))
+    if (story.small) assert.equal(draw(resume(z)), '')
+  }
+  for (const phone of ['', 'phone', 'folder']) {
+    const s = family()
+    if (phone) s.flags[phone] = true
+    assert.equal(scene(s, 31, 's-holiday').text.includes('모르는 번호'), !phone)
+  }
+  console.log('통과 · 공휴일 등교와 리코더 두 가지씩, 어느 쪽이 먼저 와도 대기 중과 저장 뒤 중복 방지')
+}
+{
+  const voices = new Set()
+  const cues = {
+    camera: [/영상 통화/, /도시락/],
+    clock: [/몇 시/, /기다릴게/],
+    photo: [/숙제 물어보지/, /숙제는/],
+    light: [/현관 불/, /현관 불/],
+    noise: [/떠드는 소리/, /설거지/],
+  }
+  const late = e.forks.book.find((f) => f.id === 'late5')
+  for (let k = 0; k < 32; k++) for (const [before, i] of [['ho-w-rice', 0], ['ho-w-rice', 1], ['ho-w-rice', 2], ['ho-w-reasons', 2], ['', 0]]) {
+    const s = family(140 + k, k % 2, (k >> 1) % 2)
+    if (before) scene(s, 25, before, i)
+    const z = resume(s)
+    z.turn = 33
+    z.queue = []
+    assert(late.if(z))
+    const { text, result } = scene(z, 33, 'm-sitter', 2)
+    const key = z.flags.supperCall
+    assert(cues[key])
+    voices.add(key)
+    if (before === 'ho-w-rice') {
+      assert.match(text, [/잠들었던/, /태블릿/, /열 시/][i])
+      if (i) assert.equal(key, i === 1 ? 'camera' : 'clock')
+    } else if (before) assert.equal(key, 'photo')
+    assert.match(result.then, cues[key][0])
+    const home = resume(z)
+    const after = home.after.find((q) => q.id === 'm-sitter')
+    home.turn = Math.floor(after.at / 4)
+    home.week = after.at % 4
+    // 뒤에 수첩을 고치거나 첫 봄 기록이 없어져도 방금 나눈 통화가 바뀌지 않는다.
+    home.style = {}
+    home.storyAnswers = {}
+    const line = e.afterLine(home, (x) => x.id === 'm-sitter')
+    assert(line && line.pick === result.say)
+    assert.match(line.text, cues[key][1])
+    assert(!/[{}]|undefined|NaN/.test(result.then + line.text))
+  }
+  assert.equal(voices.size, 5)
+  for (const chosen of [0, 1, 2]) {
+    const s = family(500 + chosen)
+    s.현금 = 500
+    scene(s, 30, 'm-sitter', chosen)
+    const z = resume(s)
+    z.turn = 32
+    assert(!late.if(z))
+    assert(!e.storyOf('h-work-1').crisis(z))
+    z.turn = 33
+    assert(late.if(z))
+    z.forks = { late5: { i: chosen, turn: 33 } }
+    assert(e.supperPlans.late(z))
+    z.turn = 35
+    assert(!e.storyOf('m-sitter').if(z))
+    z.turn = 36
+    assert(!e.supperPlans.late(z))
+  }
+  console.log('통과 · 저녁 통화 다섯 가지와 첫 봄의 선택, 저장 후 이어지는 대화 160가지, 석 달간 저녁 돌봄과 퇴근 약속')
+}

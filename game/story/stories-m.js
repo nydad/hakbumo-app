@@ -3,6 +3,61 @@
 // money 는 통장에 이만큼은 있어야 온다는 뜻이다. 다른 이야기와 섞어 뽑지 않고 아래 moneyStory 가 때를 정해 부른다.
 // 금액은 2026년 값이다. 연말정산 분납, 특수대학원 등록금, 간병비 하루 14만 원 안팎, 보증금과 월세를 바꾸는 비율(한 해 5퍼센트)을 찾아보고 적었다.
 const bothIn = (s) => !on(s, 'separate')
+// 같은 석 달 저녁을 학원과 돌봄에 두 번 내주지 않는다. 회사 고비에 답한 직후에도 정한 퇴근 시간을 지킨다.
+const supperPlans = (() => {
+  const booked = (s, id) => s.queue?.some((q) => q.kind === 'story' && q.id === id)
+  const care = (s) => s.turn - (s.seen['m-sitter'] ?? -99) < 3 || booked(s, 'm-sitter')
+  const early = (s) => s.turn - (s.seen['h-work-1'] ?? -99) < 6 || booked(s, 'h-work-1')
+  const late = (s) => s.turn - (s.forks?.late5?.turn ?? -99) < 3
+  const worry = (s) => {
+    const rice = pastChoice(s, 'ho-w-rice')
+    if (rice === 0) return '밥을 해 놓고 식탁에서 잠들었던 {아이} 생각이 났다. '
+    if (rice === 1) return '“이번 주도 영상 통화로 밥 먹어?” {아이}이/가 태블릿을 식탁에 올렸다. '
+    if (rice === 2) return '“금방 온다고 해 놓고 열 시에 왔잖아.” 오늘은 몇 시에 오는지 숫자로 말해 달란다. '
+    if (pastChoice(s, 'ho-w-reasons') === 2) return '학교 쉬는 금요일에 혼자 집에서 사진을 보냈던 {아이}이/가 “저녁 먹는 것도 찍어?” 한다. '
+    if (s.temper.social) return '“친구가 우리 집에 와서 밥 먹어도 돼? 밥만 먹고 갈 건데.” '
+    if (s.temper.order) return '냉장고 문에 {아이} 글씨로 ‘저녁 혼자’라고 적힌 달력이 붙어 있다. '
+    return '혼자 먹을 때도 반찬을 그릇에 덜어 먹느냐고 물었다. “설거지만 늘어나잖아.” '
+  }
+  // 한 시간마다 전화를 거는 부모에게 돌아오는 대답. 톡을 못 하는 집도 있다.
+  const replies = {
+    camera: [
+      '세 번째 전화는 안 받더니 태블릿으로 영상 통화가 왔다. 식탁에 내 자리가 보였다. “왜 자꾸 먹었냐고만 해? 같이 먹을 때는 그런 거 안 물어봤잖아.”',
+      '늦게까지 회의하는 날이다. 오늘은 내가 먼저 화면을 켰다. 내 도시락을 보더니 {아이}이/가 “그거 어제 반찬이잖아” 한다. 이제야 같이 밥 먹는 것 같다.',
+    ],
+    clock: [
+      '전화할 때마다 {아이}이/가 오늘 몇 시에 오냐고 묻는다. “일곱 시쯤?” “쯤은 시계에 없는 건데.” 회의가 안 끝나서 여덟 시에 다시 걸었을 때는 안 받았다.',
+      '오늘은 늦는다고 여섯 시에 미리 전화했다. “알았어. 그럼 밥은 안 기다리고, 잘 때는 기다릴게.” 아홉 시부터 나도 시계를 봤다.',
+    ],
+    photo: [
+      '밥은 먹었느냐고 전화했더니 태블릿으로 사진이 왔다. 빈 밥그릇 옆에 숟가락, 그 옆에 쪽지. ‘밥 다 먹음. 문 잠금. 숙제 물어보지 마.’',
+      '오늘은 내가 먼저 사무실 사진을 보냈다. ‘밥 다 먹음. 아직 일하는 중.’ 답이 왔다. ‘숙제는 언제 끝나?’',
+    ],
+    noise: [
+      '“응, 다 먹었어.” 끊으려니 끊지 말란다. 내 얘기는 필요 없고 이쪽에서 사람들 떠드는 소리만 좀 듣고 싶다고 했다. 전화기를 책상에 내려놓고 일했다.',
+      '오늘은 {아이}이/가 전화기 옆에서 설거지를 했다. “들려? 이건 밥그릇. 이건 컵.” 두 손이 다 젖었다길래 내가 먼저 끊었다.',
+    ],
+    light: [
+      '전화만 하면 {아이}이/가 태연하게 받았다. “지금 혼자지?” “응.” “안 무서워?” “응.” 그런데 끊기 직전에 작게 물었다. “현관 불도 켜도 돼?”',
+      '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 현관 불은 그냥 뒀다. 이불을 덮어 주고 한참 옆에 앉아 있었다.',
+    ],
+  }
+  function voice(s) {
+    const rice = pastChoice(s, 'ho-w-rice')
+    if (rice === 1) return 'camera'
+    if (rice === 2) return 'clock'
+    if (pastChoice(s, 'ho-w-reasons') === 2) return 'photo'
+    return s.temper.social ? 'noise' : s.temper.order ? 'clock' : 'light'
+  }
+  const leave = (s) => { s.flags.supperCall = voice(s) }
+  const then = (s) => replies[voice(s)][0]
+  function later(s) {
+    const record = s.flags.supperCall
+    if (Object.hasOwn(replies, record)) return replies[record][1]
+    return '집에 와 보니 {아이}이/가 불을 다 켜 놓고 거실에서 자고 있었다. 이불을 덮어 주는데 미안했다.'
+  }
+  return { care, early, late, worry, then, leave, later }
+})()
 const storiesM = [
   {
     id: 'm-sitter',
@@ -10,7 +65,8 @@ const storiesM = [
     to: '중1-12',
     money: 300,
     // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
-    if: (s) => !on(s, 'separate') && s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && s.turn - (s.seen['h-work-1'] ?? -99) > 5 && roll(s, 'some/m-sitter', 0) < 0.6,
+    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    keepAnswer: true,
     topic: '집',
     place: 'dinner',
     who: 'child',
@@ -18,7 +74,7 @@ const storiesM = [
     tone: 'listen',
     alarm: 'chat',
     title: '저녁에 봐 주실 분을 구할까',
-    text: '둘 다 야근이 겹치는 날이 늘어서 {아이}이/가 일주일에 3일은 저녁을 혼자 먹는다. 동네 맘카페에 저녁마다 세 시간씩 봐 주신다는 분이 글을 올렸다. 한 달에 90만 원이라 세 달이면 270만 원이다.',
+    text: (s) => supperPlans.worry(s) + '둘 다 야근이라 {아이}이/가 저녁을 혼자 먹는 날이 일주일에 세 번이다. 동네에 저녁마다 세 시간씩 봐 주실 분이 있다. 한 달에 90만 원, 세 달이면 270만 원이다.',
     pick: [
       {
         say: '270만 원을 들여 세 달만 부탁한다',
@@ -29,7 +85,8 @@ const storiesM = [
         face: 'home',
       },
       {
-        say: '둘이 번갈아 여섯 시에 퇴근한다',
+        say: '세 달간 번갈아 여섯 시에 퇴근한다',
+        thought: '야근 수당을 포기해요',
         mark: '나서기',
         fx: '현금-90 신뢰+6 체력-6 짝체력-6',
         then: '월수금은 내가, 화목은 {짝}이/가 뛰어 들어온다. 세 달 동안 야근 수당이 빠져서 90만 원이 덜 들어왔다. 회사 눈치가 보여서 점심도 거르고 일한다. {아이}은/는 셋이 저녁 먹는 날이 늘었다고 좋아한다.',
@@ -42,7 +99,8 @@ const storiesM = [
         thought: '목소리만 들어도 안심이 될까?',
         mark: '맡기기',
         fx: '스스로+6 신뢰-4 스트레스+5',
-        then: '처음에는 한 시간마다 전화했더니 며칠 지나니까 {아이}이/가 잘 안 받는다. 차려 놓은 밥을 먹었다고 하는데 싱크대에 라면 냄비가 나와 있는 날이 많다. 돈은 굳었지만 회사에서도 자꾸 집 생각이 난다.',
+        leave: supperPlans.leave,
+        then: supperPlans.then,
         place: 'office',
         who: 'meOnly',
         tone: 'awkward',
