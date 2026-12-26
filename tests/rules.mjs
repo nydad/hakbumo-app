@@ -4143,6 +4143,36 @@ test('결말: 같은 이름의 결말을 내리 세 번 받아도 우리 집 글
   // 남의 저장에서 온 이상한 값에도 멈추지 않는다.
   assert(endingAfter([{ tie: 'home', told: 'x' }, null, {}], copy(s)).scene)
 })
+test('결말: 십 년 뒤에도 그 집 이야기가 이어지고 같은 결말을 다시 만나면 다른 장면이 나온다', () => {
+  const H = e.homeLater, all = new Set(), ties = Object.keys(e.endings)
+  same(Object.keys(H.anotherTen).sort(), [...ties].sort())
+  const s = ready({ trust: 70 }, { name: '지우' })
+  const read = globalThis.read
+  let shelf = []
+  globalThis.archiveKey = 'hakbumo-album'
+  globalThis.read = (k, def) => k === 'hakbumo-album' ? shelf : def
+  try {
+    for (const tie of ties) {
+      shelf = []
+      const v = { m: { self: 60 }, tie, cold: e.afterYears.distant(tie), c: e.colleges[0], home: { hobby: () => 0 }, first: { text: e.endings[tie][1] }, ahead: '' }
+      for (const text of [e.paths.bonds[tie], H.anotherTen[tie]]) {
+        H.recall()
+        const kid = H.page(s, v).kid
+        assert.equal(kid, e.tell(s, text))
+        assert(!flaws(kid).length && !all.has(kid), kid)
+        all.add(kid)
+        shelf.push({ tie, told: H.told() })
+      }
+      H.recall()
+      assert(!all.has(H.page(s, v).kid))
+    }
+    assert.equal(all.size, 2 * ties.length)
+  } finally {
+    globalThis.read = read
+    delete globalThis.archiveKey
+    H.recall()
+  }
+})
 test('결말: 모든 결말에 처음 집의 다른 글, 둘째 집의 글, 다음 세대 집의 글이 있고 어느 것도 이름표가 남지 않는다', () => {
   const H = e.homeLater,
     ties = Object.keys(e.endings)
