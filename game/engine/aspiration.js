@@ -283,7 +283,11 @@ function dreamEcho(s, finalId) {
   if (!c || !['q2-dream-go', 'q2-dream-won', 'q2-dream-lost'].some((id) => s.seen?.[id] != null)) return ''
   if (finalId === c.id) return `“고1 때 책상 앞에 ${c.school} 적어서 붙였잖아. 입학하는 날 그 종이 사진부터 다시 봤어.”`
   if (s.seen['q2-dream-won'] != null) return `“나 ${c.school}도 붙었는데 안 갔잖아. 그 합격 화면 아직도 안 지웠어.”`
-  return tell(s, `“${c.school} 못 간 거 {나}한테 얘기한 날 있잖아. 그날 말 안 했으면 더 오래 속상했을 거야.”`)
+  // 같은 학교 다른 과에 간 집은 못 간 것이 학교가 아니라 과다. 그날 내가 뭐라고 했는지는 깃발에 있고, 옛 저장에는 없다.
+  const lost = colleges[finalId]?.school === c.school ? c.title : c.school
+  if (on(s, 'dreamHushed')) return tell(s, `“${lost} 못 간 거 {나}한테 얘기 꺼냈다가 만 날 있잖아. 그날 말을 다 못 해서 좀 오래 갔어. 이제는 그 앞을 지나가도 아무렇지도 않아.”`)
+  if (on(s, 'dreamSorry')) return tell(s, `“${lost} 못 간 거 얘기한 날 {나}이/가 나보다 더 울려고 했잖아. 그거 달래느라 나는 속상한 것도 까먹었어.”`)
+  return tell(s, `“${lost} 못 간 거 {나}한테 얘기한 날 있잖아. 그날 말 안 했으면 더 오래 속상했을 거야.”`)
 }
 // ── 고1 때 책상 앞에 적어 붙인 대학이 어떻게 됐나 ──
 //   go 그 대학에 간다 · won 붙었는데 안 간다 · near 같은 학교 다른 과에 간다 · fail 냈는데 떨어졌다 · none 원서를 못 냈다 · '' 아직 모른다

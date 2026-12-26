@@ -305,7 +305,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     cat: { word: '고양이', name: '진짜', from: { 'a-cat:0': '보호소 맨 끝 칸에서 데려온 회색 고양이다. 차에서 {짝}이/가 “진짜 데려가?”를 자꾸 물어서 이름이 진짜가 됐다.' }, born: 14, grown: 18, old: 96, cost: 6, calm: 3, walk: 0 },
     dog: { word: '강아지', name: '보리', from: { 't-dog:0': '할머니 옆집이 아파트로 이사 가면서 못 데려간 네 살짜리 개다. 보리차 색이라 그 집에서 부르던 이름이 보리다.' }, born: 50, grown: 12, old: 100, cost: 12, calm: 4, walk: 1 },
     turtle: { word: '거북이', name: '번개', from: { 't-turtle:0': '{아이}이/가 두 달을 졸라서 데려온 손바닥 반만 한 거북이다. 밥 먹을 때만 빨라서 번개라고 부른다.' }, born: 10, grown: 40, old: 999, cost: 2, calm: 1.5, walk: 0 },
-    hamster: { word: '햄스터', name: '반장', from: { 't-hamster:0': '{친구}네 햄스터가 낳은 여덟 마리 가운데 한 마리다. 형제들을 밟고 제일 위에 올라가 있어서 이름이 반장이다.' }, born: 1, grown: 3, old: 20, cost: 2, calm: 1.5, walk: 0 },
+    hamster: { word: '햄스터', name: '대장', from: { 't-hamster:0': '{친구}네 햄스터가 낳은 여덟 마리 가운데 한 마리다. 형제들을 밟고 제일 위에 올라가 있어서 이름이 대장이다.' }, born: 1, grown: 3, old: 20, cost: 2, calm: 1.5, walk: 0 },
   }
   const petLines = [
     // ── 고양이 진짜. 어릴 때와 큰 뒤의 줄은 feed.js 에도 있다 ──
@@ -339,14 +339,14 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     { kind: 'turtle', alone: true, with: [10, 999], place: 'living', who: 'couple', face: 'giggle', run: 'talk', if: pair, t: '거북이는 30년도 산다고 한다. {아이}이/가 결혼할 때도 번개는 저러고 있을 거라고 했더니 {짝}이/가 그럼 자기가 업고 가겠단다.' },
     { kind: 'turtle', alone: true, st: H, dorm: true, place: 'living', who: 'meOnly', face: 'home', run: 'phone', t: '기숙사에 있는 {아이}이/가 번개 사진을 보내 달라고 해서 보냈다. 어제 것과 똑같은 사진 아니냐고 한다. 새로 찍은 거다.' },
     { kind: 'turtle', alone: true, apart: true, place: 'living', who: 'me', face: 'quiet', run: 'walk', t: '{짝}이/가 하던 번개 물갈이를 내가 했다. 바가지를 어디 뒀는지 몰라서 국그릇으로 퍼냈다. 한 시간이 걸렸다.' },
-    // ── 햄스터 반장 ──
-    { kind: 'hamster', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', emote: '땀', t: '반장이 밤새 쳇바퀴를 돌려서 {아이}이/가 잠을 설쳤다. 쳇바퀴에 식용유를 한 방울 발랐더니 이제 조용한데 냄새가 고소하다.' },
-    { kind: 'hamster', place: 'desk', who: 'child', face: 'giggle', run: 'write', fx: '집중+1', t: '새벽 한 시까지 안 자는 건 {아이}이랑/랑 반장뿐이다. {아이}은/는 반장이 자면 자기도 자겠다는데 반장은 아침에 잔다.' },
-    { kind: 'hamster', place: 'room', who: 'family', face: 'startled', run: 'walk', emote: '!', if: pair, t: '반장이 우리 밖으로 나갔다. 셋이 손전등을 들고 바닥에 엎드렸는데 {아이} 후드 주머니에서 자고 있었다.' },
-    { kind: 'hamster', alone: true, place: 'room', who: 'meOnly', face: 'giggle', run: 'rest', t: '반장이 볼에 해바라기씨를 몇 개나 넣나 세어 봤다. 열네 개까지 셌는데 나를 보더니 뒤로 돌아 버렸다.' },
-    { kind: 'hamster', place: 'room', who: 'child', face: 'quiet', run: 'rest', fx: '스트레스-1', t: '모의고사를 본 날 {아이}이/가 반장한테 시험 얘기를 다 했다. 문틈으로 보니 반장은 해바라기씨를 까면서 끝까지 들어 줬다.' },
-    { kind: 'hamster', alone: true, age: [16, 999], place: 'room', who: 'me', face: 'home', run: 'rest', t: '반장이 요즘은 쳇바퀴를 잘 안 돈다. {아이}이/가 씨를 까서 앞에 놔 준다. 다니기 편하라고 푹신한 톱밥을 더 깔아 줬다.' },
-    { kind: 'hamster', alone: true, apart: true, place: 'room', who: 'me', face: 'home', run: 'rest', t: '따로 사는 {짝}이/가 전화해서 반장은 밥 먹었냐고 묻는다. 우리 밥은 안 묻는다. 우리도 먹었다고 말해 줬다.' },
+    // ── 햄스터 대장 ──
+    { kind: 'hamster', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', emote: '땀', t: '대장이 밤새 쳇바퀴를 돌려서 {아이}이/가 잠을 설쳤다. 쳇바퀴에 식용유를 한 방울 발랐더니 이제 조용한데 냄새가 고소하다.' },
+    { kind: 'hamster', place: 'desk', who: 'child', face: 'giggle', run: 'write', fx: '집중+1', t: '새벽 한 시까지 안 자는 건 {아이}이랑/랑 대장뿐이다. {아이}은/는 대장이 자면 자기도 자겠다는데 대장은 아침에 잔다.' },
+    { kind: 'hamster', place: 'room', who: 'family', face: 'startled', run: 'walk', emote: '!', if: pair, t: '대장이 우리 밖으로 나갔다. 셋이 손전등을 들고 바닥에 엎드렸는데 {아이} 후드 주머니에서 자고 있었다.' },
+    { kind: 'hamster', alone: true, place: 'room', who: 'meOnly', face: 'giggle', run: 'rest', t: '대장이 볼에 해바라기씨를 몇 개나 넣나 세어 봤다. 열네 개까지 셌는데 나를 보더니 뒤로 돌아 버렸다.' },
+    { kind: 'hamster', place: 'room', who: 'child', face: 'quiet', run: 'rest', fx: '스트레스-1', t: '모의고사를 본 날 {아이}이/가 대장한테 시험 얘기를 다 했다. 문틈으로 보니 대장은 해바라기씨를 까면서 끝까지 들어 줬다.' },
+    { kind: 'hamster', alone: true, age: [16, 999], place: 'room', who: 'me', face: 'home', run: 'rest', t: '대장이 요즘은 쳇바퀴를 잘 안 돈다. {아이}이/가 씨를 까서 앞에 놔 준다. 다니기 편하라고 푹신한 톱밥을 더 깔아 줬다.' },
+    { kind: 'hamster', alone: true, apart: true, place: 'room', who: 'me', face: 'home', run: 'rest', t: '따로 사는 {짝}이/가 전화해서 대장은 밥 먹었냐고 묻는다. 우리 밥은 안 묻는다. 우리도 먹었다고 말해 줬다.' },
   ]
 
   // 한 집은 많아야 한 마리를 만난다. 어느 집에 무엇이 올지는 homeThings.petFor 가 정한다. 고양이는 stories-a.js 의 a-cat 이다.
@@ -462,7 +462,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       pick: [
         {
           say: '제대로 된 집부터 사 준다', mark: '돈', fx: '의욕+6 스트레스-6 현금-8 집중-3', flag: 'hamster',
-          then: '집에 톱밥에 쳇바퀴까지 8만 원이 들었다. 여덟 마리 가운데 제일 위에 올라가 있었다고 이름이 반장이다. 시험이 끝났는데 데려다주자는 말은 아무도 안 한다. 밤마다 쳇바퀴 소리가 난다.',
+          then: '집에 톱밥에 쳇바퀴까지 8만 원이 들었다. 여덟 마리 가운데 제일 위에 올라가 있었다고 이름이 대장이다. 시험이 끝났는데 데려다주자는 말은 아무도 안 한다. 밤마다 쳇바퀴 소리가 난다.',
         },
         {
           say: '“시험 끝나는 날 데려다주자”', mark: '규칙', fx: '꾸준+4 신뢰+2 의욕-4',

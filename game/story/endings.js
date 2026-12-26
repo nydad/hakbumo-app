@@ -438,6 +438,32 @@ const {
     return atWork()
   }
 
+  // 고1 때 책상 앞에 적어 붙인 과와 갈래가 다른 과에 간 집. 그 과는 어떻게 됐고 지금은 무엇으로 남았는지 한 줄 적는다.
+  const stillDoes = {
+    국어국문: '“소설은 어디 다녀도 읽을 수 있잖아” 하더니 지금도 밤마다 소설을 읽는다고 한다.',
+    초등교육: '“애들은 나중에도 가르칠 수 있잖아” 하더니 지금도 토요일에는 동네 아이들 숙제를 봐 준다고 한다.',
+    0: '“그쪽은 책으로도 볼 수 있잖아” 하더니 지금도 밤에는 그쪽 책을 읽는다고 한다.',
+    1: '“만드는 건 집에서도 할 수 있잖아” 하더니 지금도 쉬는 날에는 책상에서 뭘 만든다고 한다.',
+    2: '“그 과 안 나와도 아픈 사람은 챙길 수 있잖아” 하더니 지금도 약 봉투를 보면 끝까지 다 읽는다고 한다.',
+    3: '“그건 따로 해도 돼” 하더니 정말로 저녁마다 하고 있다고 한다.',
+  }
+  function detourLine(s, c, headline) {
+    const goal = colleges[s.goal?.id]
+    // 뭘 좋아하는지 대답을 못 하던 아이(목공)한테는 안 맞는다.
+    if (!goal || !c || goal.field === c.field || goal.major === '자율전공' || headline === '퇴근하고 배우는 목공') return ''
+    const same = (id) => colleges[id]?.major === goal.major,
+      tried = [...(s.picks || []), ...(s.regular || []), ...(s.outcomes || []).map((r) => r.id)].some(same)
+    return (
+      ` 고1 때 책상 앞에 적어 붙인 건 ${goal.major}${hasTail(goal.major) ? '이었' : '였'}다. ` +
+      (s.offers?.some(same)
+        ? `그 과에도 붙었는데 ${c.major}${particle(c.major, '을/를')} 골랐다. `
+        : tried
+          ? `그 과는 떨어지고 ${c.major}에 붙었다. `
+          : `원서에는 그 과 대신 ${c.major}${particle(c.major, '을/를')} 적었다. `) +
+      (stillDoes[goal.major] || stillDoes[goal.field])
+    )
+  }
+
   // 어른이 된 아이가 서 있는 그림. 일마다 글에 나온 곳, 일할 때 입는 옷, 달이 다르다.
   // 제목: '장소 옷 달 이름표'. 옷은 0 흰 가운, 1 셔츠와 사원증, 2 작업 조끼, 3 앞치마, - 재킷이고, 2월은 14로 적는다.
   // 흰 가운에는 청진기가 그려져 있어서 치과와 약국, 연구실에서는 셔츠를 입는다.
@@ -1224,7 +1250,8 @@ const {
                 1,
               ],
               [
-                m.bond < 44,
+                // {짝}이/가 빚을 숨겨서 통장을 따로 본 집에는 안 맞는다.
+                m.bond < 44 && s.affairs?.debt == null,
                 '{짝}이/가 계산 다 맞냐고 묻고는 먼저 자러 들어갔다. 넘겨 보니 가계부는 거의 {짝} 혼자 썼다. <햇수> 동안 고맙다는 말도 안 해서 내일은 꼭 해야겠다고 ' +
                   '생각했다.',
                 1,
@@ -1286,7 +1313,9 @@ const {
   function moneyNotes(s, cost, loan, lent) {
     const list = []
     if (cost?.need > 0) {
-      const spent = `대학 첫 학기${cost.deposit ? ' 비용과 자취방 보증금으로' : '에'} ${won(cost.need)}이 나갔다. `
+      // 국가장학금을 받아 등록금이 적은 집도 방값과 차비는 든다. 무슨 돈인지 적는다.
+      const fee = cost.fee > cost.aid ? '등록금과 ' : '',
+        spent = `대학 첫 학기 ${cost.deposit ? '비용과 자취방 보증금으로' : fee + (cost.local ? '차비로' : '기숙사비로')} ${won(cost.need)}이 나갔다. `
       list.push(
         spent +
           (loan >= cost.need
@@ -2233,7 +2262,11 @@ const {
     return list.flatMap(([words, now, then]) => {
       const past = trace(s, words),
         line = sad ? then : now
-      return past && line && (!sad || past.turn < 105) ? [[line, past.title]] : []
+      if (!past || !line || (sad && past.turn >= 105)) return []
+      if (!line.includes('{친구}')) return [[line, past.title]]
+      // 그날 같이 있던 단짝의 이름을 쓴다. 나중에 절교했으면 지금도 만난다는 말은 뺀다.
+      if (partedSince(s, past.turn) && /지금도|아직도|안 믿어/.test(line)) return []
+      return [[tell(s, line, { 친구: friendAt(s, past.turn) }), past.title]]
     })
   }
   // 몇 달을 끈 큰일은 한 문장씩 적혀 있다(affairs-*.js 의 letter). 잘 넘겼으면 그 얘기를, 못 막았으면 그때 못 한 말을 쓴다.
@@ -2671,12 +2704,13 @@ const {
     // 10월 무대에는 앞 이야기가 없다. 그날 무엇을 맡았는지만 적는다.
     const act = s.flags?.stages?.find((v) => v.turn === r.turn && v.name === r.title)?.act
     if (act) return tell(s, `이날 {아이}은/는 ‘${tell(s, act)}’${particle(tell(s, act), '을/를')} 했다.`)
+    const then = { 친구: friendAt(s, r.turn) }
     const e = Object.keys(s.seen || {})
       .filter((id) => s.seen[id] === r.turn)
       .map((id) => storyOf(id))
-      .find((e) => typeof e?.text === 'string' && tell(s, e.title) === r.title)
+      .find((e) => typeof e?.text === 'string' && tell(s, e.title, then) === r.title)
     // 따옴표로 시작하면 누가 한 말인지까지 읽어야 뜻이 통한다.
-    const first = e && tell(s, e.text).match(/^(?:“[^”]*”[^.]*?|[^“”]*?)[다요]\.(?=\s|$)/)?.[0]
+    const first = e && tell(s, e.text, then).match(/^(?:“[^”]*”[^.]*?|[^“”]*?)[다요]\.(?=\s|$)/)?.[0]
     return first && first.length <= 76 ? first : ''
   }
 
@@ -3419,7 +3453,7 @@ const {
       promise: promiseLine(s),
       chosen: applicationEcho(s, id),
       headline: tell(s, headline),
-      body: tell(s, body),
+      body: tell(s, body + detourLine(s, c, headline)),
       // 어른이 된 아이가 서 있는 그림. turn 은 그 그림의 달이고 앨범도 이 달로 보여 준다.
       ...workOf(headline, place, habit.includes('지금은 10월') ? 10 : 5),
       tie,

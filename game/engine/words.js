@@ -58,6 +58,11 @@ const oldBuddy = (s) => otherName(s, friendNames[s.family.girl ? 1 : 0], 'buddy'
 const buddyName = (s) => buddyAt(s, s.turn)
 // 지금 단짝이 나중에 사귄 아이인가. 이런 집에서는 ‘초등학교 때부터’ 같은 말을 안 쓴다.
 const newBuddy = (s) => buddyName(s) !== oldBuddy(s)
+// 지난 일을 돌아보는 글에서는 그 일이 있던 달의 단짝을 부른다. 뒤에 단짝이 바뀌어도 그 일은 그 아이와 있던 일이다.
+// 그달에 절교까지 했으면 절교하기 전의 단짝이다.
+const friendAt = (s, turn = s.turn) => calledName(buddyAt(s, s.flags?.parted === turn && turn < s.turn ? turn - 1 : turn)),
+  // 그달의 단짝과 나중에 절교했나
+  partedSince = (s, turn) => s.flags?.parted >= turn && friendAt(s, turn) === calledName(buddyAt(s, s.flags.parted - 1))
 // 큰일마다 나오는 다른 아이 둘. 일이 바뀌면 이름도 바뀐다.
 const castNames = [
   ['지호', '현준', '승민', '태윤', '재민', '윤호', '성빈', '건우', '정후'],

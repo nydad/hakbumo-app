@@ -6186,4 +6186,32 @@ test('이어짐: 전학 간 학교에는 옛 학교에서 부딪힌 아이가 �
   s.seen['r-branch'] = 100
   assert(!e.feedLines.some((r) => /지사 숙소/.test(r.t) && r.if(s)))
 })
+test('이어짐: 못 간 대학 이야기를 한 날에 고른 말과 졸업하고 하는 말이 맞는다', () => {
+  const story = e.storyOf('q2-dream-lost'),
+    goal = e.colleges.find((c) => c.major === '국어국문'),
+    other = e.colleges.find((c) => c.school !== goal.school && c.field !== goal.field)
+  const says = [0, 1, 2].map((i) => {
+    const s = at(118, 31)
+    Object.assign(s, { goal: { id: goal.id, turn: 85 }, conversations: [], outcomes: [], offers: [other.id], registered: other.id })
+    s.queue = []
+    e.choose(s, ask(s, story), i)
+    return e.applicationEcho(s, other.id)
+  })
+  assert.equal(new Set(says).size, 3)
+  assert(says.every((t) => t.includes(goal.school) && !flaws(t).length), says.join(' / '))
+  assert(says[0].includes('말 안 했으면') && !says[2].includes('말 안 했으면'))
+})
+test('이어짐: 절교한 단짝은 첫사랑의 끝줄에서 새 단짝 이름으로 바뀌지 않는다', () => {
+  for (const state of ['dating', 'friend', 'like']) {
+    const s = at(119, 31)
+    s.heart = { id: 'pal', from: 58, turn: 78, trust: 0, state, step: 3, note: '' }
+    const old = e.tell(s, '{친구}'),
+      before = e.hearts.ending(s)
+    assert(before.includes(old), before)
+    s.flags.parted = 100
+    const line = e.hearts.ending(s)
+    assert(line.includes(old) && !line.includes(e.tell(s, '{친구}')), line)
+    assert(!line.includes('셋은') && !line.includes('볼 때마다'), line)
+  }
+})
 finish()

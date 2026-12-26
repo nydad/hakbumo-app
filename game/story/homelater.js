@@ -118,7 +118,7 @@ const homeLater = (() => {
 
   // ── 취미 ── 저녁을 많이 쓴 것(base.js 의 hobbies 번호)
   const hobby = {
-    1: ['{아이}은/는 연휴에 오면 인사만 하고 {친구}을/를 만나러 간다. 어릴 때 같이 먹던 떡볶이집이 아직 있어서 둘이 꼭 들른다. 1인분은 포장해서 나를 준다.', '{아이}은/는 동네에 와도 {친구}만 만나고 간다. 떡볶이집 사장님이 봤다고 해서 알았다.'],
+    1: ['{아이}은/는 연휴에 오면 인사만 하고 {친구}을/를 만나러 간다. 학교 다닐 때 같이 먹던 떡볶이집이 아직 있어서 둘이 꼭 들른다. 1인분은 포장해서 나를 준다.', '{아이}은/는 동네에 와도 {친구}만 만나고 간다. 떡볶이집 사장님이 봤다고 해서 알았다.'],
     2: ['{아이} 방 책장에는 실험하다 그을린 비커가 아직 있다. 버리려고 했더니 {아이}이/가 그건 두라고 했다.', '베란다 바닥에 {아이}이/가 실험하다 흘린 파란 자국이 아직 있다. 몇 번을 닦아도 안 지워져서 이제 그냥 둔다.'],
     3: ['집에 온 날 아침이면 {아이}이/가 나를 운동장으로 끌고 나간다. 내가 두 바퀴 도는 동안 {아이}은/는 일곱 바퀴를 돈다. 초5 때는 내가 더 빨랐다.', '신발장 맨 아래 칸에 {아이} 운동화가 세 켤레 있다. 밑창이 다 닳았는데 버리지를 못한다.'],
     4: ['{아이}은/는 다 읽은 책을 우리 집에 두고 간다. 책장이 모자라서 방바닥에도 쌓여 있다. 접어 놓은 쪽이 있으면 나도 거기부터 읽는다.', '{아이}이/가 두고 간 책 사이에서 도서관 대출증이 나왔다. 사진이 초등학교 때 얼굴이라 도로 끼워 뒀다.'],
@@ -284,7 +284,7 @@ const homeLater = (() => {
     breakup: { good: '어릴 때 사귀다가 말 많게 헤어진 그 아이를 {아이}이/가 동창 모임에서 만났다. 서로 잘 지내냐고 묻고 사진도 같이 찍었다고 한다.', bad: '{아이}은/는 동창 모임에 안 나간다. 사귀던 아이와 헤어진 뒤에 퍼진 말들을 거기 오는 애들이 다 알기 때문이란다.' },
     notes: { good: '필기 때문에 말도 안 하던 스터디 친구들이 {아이} 생일에 볼펜 열두 자루를 보냈다. 상자에 ‘필기 빌려줘’라고 적혀 있었다.', bad: '{아이}은/는 적어 둔 것을 남한테 안 보여 준다. 고등학교 때 필기를 빌려주고 틀어진 애들과는 끝내 연락이 끊겼다.' },
     insult: { good: '{아이}은/는 화가 나서 쓴 문자는 다음 날 아침에 보낸다. 욕 문자로 신고당한 해에 정한 규칙인데, 아침이 되면 거의 다 지운다고 한다.', bad: '욕 문자 한 통으로 학교봉사까지 한 뒤로 {아이}은/는 단체 대화방에 “넵”밖에 안 쓴다.' },
-    moms: { good: '학부모 모임이 갈라졌을 때 나와 틀어졌던 {이웃} 엄마하고는 요즘도 김치통이 오간다. 그때 얘기는 둘 다 안 꺼낸다.', bad: '갈라진 학부모 모임 사람을 마트에서 만나면 서로 다른 줄에 선다. 애들이 다 컸는데도 그런다.' },
+    moms: { good: '학부모 모임이 갈라졌을 때 나와 틀어졌던 {이웃} 엄마하고는 요즘도 김치통이 오간다. 그때 얘기는 둘 다 안 꺼낸다.', bad: '갈라진 학부모 모임 사람을 마트에서 만나면 서로 다른 줄에 선다. 애들이 다 컸는데도 그런다.', later: '학부모 모임이 갈라지고 한 해 가까이 고개만 숙이고 지나다니던 {이웃} 엄마와 이제는 마트에서 만나면 계산대까지 같이 간다. 그때 얘기는 둘 다 안 꺼낸다.' },
     hakwon: { good: '갑자기 문을 닫은 학원 일로 같이 뛰어다니던 집들과는 해마다 한 번 밥을 먹는다. 이제는 학원 얘기는 안 하고 무릎 아픈 얘기를 한다.', bad: '문 닫은 학원 자리는 빨래방이 됐다. 그 앞을 지나면 못 돌려받은 학원비가 아직도 생각난다.' },
     voice: { good: '모르는 번호로 우는 목소리가 나오면 나는 바로 끊고 {아이}한테 문자를 보낸다. {아이}은/는 “나 멀쩡해” 하고 답한다. 한 해에 한 번은 이런다.', bad: '우는 목소리로 걸려 온 그 사기 전화 뒤로 나는 밤에 벨이 울리면 숨부터 고르고 받는다. 몇 년이 지나도 안 고쳐진다.' },
     granny: { good: '할머니가 했던 말을 또 하셔도 {아이}은/는 처음 듣는 것처럼 “진짜?” 한다. 할머니가 집에 오는 길을 잊으셨던 해부터 그랬다. 나보다 잘한다.', bad: '할머니가 길을 잃으셨던 밤 뒤로 나는 할머니 전화를 못 받으면 하던 일을 멈추고 다시 건다.' },
@@ -387,14 +387,21 @@ const homeLater = (() => {
 
   const pick = (s, key, list, textOf) => pickOne(s, 'later/' + key, fresh(list, textOf), 0)
   // 다른 장의 글과 어긋나는 줄. 사이가 나쁜 부부가 월급날마다 과일을 먹거나, 어디서나 금방 친해진다는 아이가 문 옆에만 앉아 있으면 안 된다.
-  const clash = (s, id, how, m) => (affair[id].couple && how === 'good' && m.bond < 46) || (how === 'bad' && ['talk', 'newkid'].includes(id) && s.temper.social)
+  // 단짝과 다시 잘 지낸다는 글은 그 단짝과 나중에 절교한 집에, 동네 사람 얘기는 그 뒤에 이사한 집에 안 맞는다.
+  const openAt = (s, id) => s.seen?.[affairs[id]?.open],
+    leftBehind = (s, id, how) =>
+      (how === 'good' && affair[id].good.includes('{친구}') && partedSince(s, openAt(s, id))) || (['moms', 'floor', 'hakwon'].includes(id) && s.flags?.moved >= openAt(s, id))
+  const clash = (s, id, how, m) => leftBehind(s, id, how) || (affair[id].couple && how === 'good' && m.bond < 46) || (how === 'bad' && ['talk', 'newkid'].includes(id) && s.temper.social)
   // 이 집에 맞는 ‘있던 일’을 모은다. [글, 무게]
   function deeds(s, { cold, c, home, m }) {
     const side = cold ? 1 : 0,
       rows = []
-    for (const [id, how] of Object.entries(s.affairs || {}))
+    for (const [id, end] of Object.entries(s.affairs || {})) {
+      // 못 막고 끝났어도 뒤에 {이웃} 엄마가 먼저 풀자고 한 집이 있다(affairs-o.js 의 w-moms-later).
+      const how = id === 'moms' && end === 'bad' && s.seen?.['w-moms-later'] != null ? 'later' : end
       // 몇 달을 끈 일이 오래 남는다.
       if (affair[id]?.[how] && !clash(s, id, how, m)) rows.push([affair[id][how], affairs[id]?.short ? 1.2 : 2.4, affair[id].couple])
+    }
     const count = Object.entries(s.style || {}).filter(([k, n]) => ways[k] && n > 0).sort((a, b) => b[1] - a[1])
     for (const [k] of count.slice(0, 3)) rows.push([ways[k][side], 1.6])
     const spent = Object.keys(hobby).map((n) => [n, home.hobby(+n)]).filter(([, v]) => v > 0.12).sort((a, b) => b[1] - a[1])
@@ -407,7 +414,9 @@ const homeLater = (() => {
       young = elderKid(s),
       next = nextKid(s),
       alone = afterYears.apart(tie) || tie === 'sameroof',
-      say = (text) => tell(s, text, { 대학: c?.school || '', 내다른부모: next ? (nameTags.내부모(s) === '엄마' ? '아빠' : '엄마') : '' })
+      // 큰일의 글에 나오는 단짝은 그 일을 겪던 때의 단짝이다.
+      palOf = (text) => friendAt(s, openAt(s, Object.keys(s.affairs || {}).find((id) => affair[id]?.[s.affairs[id]] === text))),
+      say = (text) => tell(s, text, { 친구: palOf(text), 대학: c?.school || '', 내다른부모: next ? (nameTags.내부모(s) === '엄마' ? '아빠' : '엄마') : '' })
     // 장면. 처음 글(first)은 남해 집과 사정에 맞춰 이미 다듬은 것이다.
     const leads = young ? [second[tie]] : [[first.text, first.place], [again[tie][0], again[tie][1]]]
     // 둘째 집에서 같은 결말을 또 받았으면 처음 집의 글까지 다 놓고 고른다.

@@ -12,7 +12,8 @@ const linesL = (() => {
     before = (more) => (s) => !s.heart && s.seen?.['f-shampoo'] == null && (!more || !!more(s)),
     row = (cond, place, who, face, run, t, more = {}) => ({ act: 'heart', if: cond, place, who, face, run, t, ...more })
   const eraser = (states, more) => on1('eraser', states, more),
-    pal = (states, more) => on1('pal', states, more),
+    // 단짝과 절교하면 {친구}은/는 새로 사귄 아이라 셋 얘기가 안 맞는다.
+    pal = (states, more) => on1('pal', states, (s) => s.flags?.parted == null && (!more || !!more(s))),
     refuse = (states, more) => on1('refuse', states, more),
     secret = (states, more) => on1('secret', states, more),
     broken = (states, more) => on1('breakup', states, more),

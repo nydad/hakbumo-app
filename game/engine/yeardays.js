@@ -297,7 +297,7 @@ const yearDays = (() => {
     { key: 'later', to: '10년 뒤 나에게', text: '키 많이 컸지?', fx: '의욕+3', then: '10년 뒤에 앨범을 같이 펴 보기로 {아이}과/와 약속했다.' },
     { key: 'teacher', to: '선생님께', text: '많이 떠들어서 죄송했어요.', fx: '스트레스-3', then: '수업 시간에 떠들어서 자주 혼났다고 한다. 선생님이 보시면 웃으실 것 같다.' },
   ]
-  const alone = { key: 'me', to: '나에게', text: '6년 동안 수고했어.', fx: '스트레스-3', then: '{아이}이/가 한참 고민하다가 고른 말이다. 앨범이 나오면 나도 꼭 봐야겠다.' }
+  const alone = { key: 'me', to: '나에게', text: '6년 동안 수고했어.', fx: '스트레스-3', then: '“6년 동안 수고했어.” {아이}이/가 한참 고민하다가 고른 말이다. 앨범이 나오면 나도 꼭 봐야겠다.' }
   const grad = {
     shots,
     wish: (s) => Math.floor(roll(s, 'grad/wish', 0) * shots.length),
