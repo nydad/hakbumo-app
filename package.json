@@ -26,6 +26,7 @@
     "test:balance": "node tests/balance.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "test:reunion": "node tests/reunion.mjs",
+    "test:replay": "node tests/replay.mjs",
     "test:season": "node tests/season-choices.mjs && node tests/season.mjs && node tests/parent-days.mjs",
     "test:keep": "node tests/keep.mjs",
     "test:safe": "node tests/keepsafe.mjs",

@@ -166,3 +166,45 @@ for (const [id, turn] of [['way2', 96], ['start3', 108]]) for (const [k, sub] of
   assert.doesNotMatch(e.forks.now(s).ask, /등급|중간고사/)
 }
 console.log('다섯 과목별 시간표와 과외, 방학 전후·저장 복원·전 과목 1등급·등급 없는 성적표 대조 통과')
+
+// 생활비, 별거, 기숙사 생활만 바꾼 집에서 줄어든 보기 때문에 학기 전체가 비지 않아야 한다.
+for (const kind of ['기숙', '영재', '빠듯', '별거', '학원 없이', '수능에 집중']) {
+  for (let seed = 53; seed < 65; seed++) {
+    const s = home(seed)
+    const dorm = kind === '기숙' || kind === '영재'
+    if (dorm) s.school = kind === '기숙' ? '새벽별과학고' : '은하수영재학교'
+    if (kind === '빠듯') s.현금 = -100
+    if (kind === '별거') s.flags.separate = true
+    if (kind === '학원 없이') e.vows.start(s, ['none'])
+    if (kind === '수능에 집중') s.flags.jeongsi = true
+    for (let turn = dorm || kind === '수능에 집중' ? 84 : 27; turn <= 114; turn += 3) {
+      s.turn = turn
+      s.board = e.planBoard(s, 'balance')
+      const f = selected(s)
+      const where = [kind, seed, turn].join(' ')
+      assert(f && f.picks.length >= 2, where)
+      assert(!s.forks?.[f.id], where)
+      const words = [f.ask, ...f.picks.map((p) => [p.name, p.good, p.bad].join(' '))].join(' ')
+      assert.doesNotMatch(words, /[{}]|undefined|NaN/, where)
+      if (kind === '별거') assert.doesNotMatch(words, /부부|셋이|남편|아내/, where)
+      if (kind === '학원 없이') assert.doesNotMatch(words, /학원을 (하나 )?줄|학원비가 부담|특강을 빼고/, where)
+      if (kind === '수능에 집중') assert.notEqual(f.id, 'six3', where)
+      if (dorm) assert.doesNotMatch(words, /집에서 거의 말을 안|집에서 하고 밤에는|아침마다 차로/, where)
+      ;(s.forks ||= {})[f.id] = { turn, i: f.picks[seed % f.picks.length].i }
+    }
+  }
+}
+{
+  const s = isolate('far1', 48)
+  s.seen['a-assign'] = 46
+  const first = e.forks.now(s).ask
+  for (const i of [0, 1]) {
+    s.storyAnswers = { 'a-assign': { i, turn: 46 } }
+    assert.match(e.forks.now(s).ask, i ? /교육청/ : /버스에/)
+  }
+  s.flags.assignEarly = true
+  assert.match(e.forks.now(s).ask, /연습/)
+  s.flags.newSchool = 47
+  assert.equal(e.forks.now(s).ask, first)
+}
+console.log('두 기숙학교·생활비·별거·학원 약속·수능 준비의 계절별 선택과 초6에서 중1로 넘어오는 버스 대화 통과')
