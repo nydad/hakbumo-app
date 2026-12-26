@@ -8,6 +8,7 @@ import { verdict } from '../tools/one_answer.mjs'
 import { line, miscounted, readScore, score } from '../tools/sound_check.mjs'
 import { engine as e, familyOf, leaveSchool, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, suite } from './kit.mjs'
+import { familyLives, graduate, memory, ready, terms } from './graduates.mjs'
 
 const { test, finish } = suite('규칙')
 sayMissing()
@@ -20,21 +21,6 @@ function at(turn, seed = 1, options = {}) {
   s.turn = turn
   s.board = e.planBoard(s, 'balance')
   e.issueMonth(s)
-  return s
-}
-const terms = [88, 93, 100, 105, 112, 117]
-// 공부 잘하는 고3 졸업생
-function graduate(seed = 12) {
-  const s = e.makeFamily({}, seed)
-  for (const k of e.skills) s[k] = 92
-  Object.assign(s, { 집중: 86, 자율: 83, 성실: 80, portfolio: 4, subjects: [2, 6], joints: ['local', 'local'] })
-  s.recommendations = [e.colleges[6].school]
-  for (const t of terms) {
-    s.turn = t
-    e.recordTerm(s)
-  }
-  s.turn = 119
-  s.sat = e.csat(s)
   return s
 }
 const exam = (...grades) => ({ scores: grades.map((grade) => ({ grade, raw: 0, point: 0 })) })
@@ -1847,80 +1833,12 @@ test('결말의 기억: 위기에 답한 날과 같은 학기에 시간표를 �
   e.lastYear.settle(z)
   assert(!z.familyScenes)
 })
-const memory = (n, row) => Array.from({ length: n }, (_, i) => ({ turn: 24 + i, trust: 80, other: 80, stress: 25, bond: 75, drive: 70, diligence: 65, tired: 30, ...row }))
-function ready(row, more = {}) {
-  const s = graduate()
-  s.record = memory(95, row)
-  s.history = Array.from({ length: 95 }, (_, i) => ({ turn: 24 + i, driver: -1, withMe: 0, cash: 100, board: Array(7).fill('rest'), hobby: 0 }))
-  const r = s.record[0]
-  Object.assign(s, { 신뢰: r.trust, 다른신뢰: r.other, 스트레스: r.stress, 부부: r.bond, 열정: r.drive, 성실: r.diligence, 피로: r.tired, 현금: 3000 }, more)
-  return s
-}
 const tieOf = (s, id) => e.epilogue(s, id).tie
 test('결말 누적: 같은 집과 같은 대학에서 열네 가지 생활의 차이가 장면, 편지, 십 년 뒤, 다음 세대까지 간다', () => {
-  const choices = (s, mark, ...months) => {
-    for (const k of [0, 1, 2]) {
-      const list = months.filter((turn) => e.stage({ turn }) === k)
-      if (list.length) (s.familyDays ||= []).push({ id: 'ho-back-r-desk', mark, months: list, t: list[0], title: '책상 밑에 쓴 약속', say: '“그럼 무슨 얘기부터 할까?”' })
-    }
-  }
-  const often = Array.from({ length: 16 }, (_, i) => 25 + 5 * i)
-  const wish = (s) => {
-    s.pledges = 26
-    for (const r of s.history) {
-      r.role = 'near'
-      if (r.turn % 3 === 0 && r.turn < 102) Object.assign(r, { chosen: 'balance', asked: 'balance', agreed: true })
-    }
-  }
-  const hobby = (n) => (s) => {
-    choices(s, '함께', ...often)
-    for (const r of s.history) r.board[1] = 'hobby:' + n
-  }
-  const families = {
-    myturn: wish,
-    groupchat(s) {
-      wish(s)
-      s.flags.separate = 999
-    },
-    keys(s) {
-      choices(s, '맡기기', ...often)
-    },
-    bookmark: hobby(4),
-    screening: hobby(5),
-    coach: hobby(3),
-    workbench: hobby(2),
-    extraChair: hobby(1),
-    coinbox(s) {
-      for (const r of s.history.slice(0, 42)) Object.assign(r, { cash: -80, dir: 'save' })
-    },
-    dayoff(s) {
-      s.seen['h-burnout'] = 55
-      choices(s, '쉬게', ...often)
-    },
-    wednesday(s) {
-      s.seen['h-collapse'] = 55
-      for (const r of s.history) r.dir = 'study'
-    },
-    unlisted(s) {
-      s.temper.candor = false
-      for (const r of s.history) Object.assign(r, { dir: 'study', board: Array(6).fill('academy:2').concat('rest') })
-    },
-    nightshift(s) {
-      for (const r of s.history) r.role = 'work'
-    },
-    doorbell(s) {
-      for (const r of s.record) if (r.turn >= 48 && r.turn < 84) r.trust = 37
-      choices(s, '나서기', ...Array.from({ length: 14 }, (_, i) => 25 + i * 4))
-      choices(s, '기다리기', ...Array.from({ length: 14 }, (_, i) => 85 + i * 2))
-    },
-  }
-  same(Object.keys(families).sort(), Object.keys(e.afterYears.homes).sort())
   const school = 3
-  for (const [tie, play] of Object.entries(families)) {
-    const far = ['nightshift', 'unlisted'].includes(tie),
-      s = ready(tie === 'unlisted' ? { trust: 26, other: 30 } : far ? { trust: 34, other: 70 } : {}, { offers: [school], registered: school })
-    s.자율 = 80
-    play(s)
+  const cases = [...familyLives({}, school)]
+  same(cases.map((r) => r.tie).sort(), Object.keys(e.afterYears.homes).sort())
+  for (const { s, tie, far } of cases) {
     const before = JSON.stringify(s)
     const r = e.epilogue(s, school)
     assert.equal(JSON.stringify(s), before, '미리 보기가 집을 바꿨다')

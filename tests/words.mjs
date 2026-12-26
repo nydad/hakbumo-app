@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { codeOf, gameFiles, root } from '../build/web.mjs'
 import { engine as e, policyOf, sayMissing, ways } from './engine.mjs'
 import { flaws, ledger } from './kit.mjs'
+import { familyLives, ready } from './graduates.mjs'
 
 // 두 집은 둘째를 키운다. 그래야 stories-n.js 와 feed-n.js 의 글도 읽는다.
 const homes = [
@@ -444,6 +445,22 @@ const lives = [
   { 신뢰: 80, 다른신뢰: 80, 부부: 88, 자율: 40, style: { 맡기기: 6, 쉬게: 6 } },
   { 신뢰: 84, 다른신뢰: 80, 부부: 60, 자율: 40, style: { 함께: 9, 묻기: 4 } },
 ]
+function readEnding(s, expected) {
+  try {
+    const book = e.epilogue(s, s.registered)
+    if (expected && expected !== book.tie) faults.add('결말: ' + expected + ' 대신 ' + book.tie, s.name)
+    ends.add(book.tie)
+    for (const a of book.awards) papers.add(a.id)
+    for (const [path, text] of lines(book, '결말')) readDone(path.replace(/\.\d+/g, ''), s, text)
+  } catch (error) {
+    faults.add(`결말: 오류 ${error.message}`, `${s.name} ${String(error.stack).split('\n')[1]?.trim()}`)
+  }
+}
+// 진행 중 만날 일이 드문 결말도 빼지 않는다. 편지와 전화, 십 년 뒤에 이름을 넣어 여덟 집 모두 읽는다.
+for (const options of homes) {
+  for (const { s, tie } of familyLives(options)) readEnding(s, tie)
+  readEnding(ready({}, { registered: 3, offers: [3], 자율: 55 }, options), 'home')
+}
 for (const [h, list] of shots.entries()) {
   const last = [list.findLast((shot) => shot.turn <= 119), list.at(-1)]
   for (const [i, c] of [...lives, ...corners, ...e.colleges.map(() => ({}))].entries()) {
@@ -463,14 +480,7 @@ for (const [h, list] of shots.entries()) {
     // 마지막 몇 달만 나빠서는 결말이 바뀌지 않으니 살아온 기록도 함께 바꾼다.
     const kept = { 신뢰: 'trust', 다른신뢰: 'other', 스트레스: 'stress', 부부: 'bond', 성실: 'diligence', 열정: 'drive', 피로: 'tired' }
     for (const [key, name] of Object.entries(kept)) if (c[key] != null) for (const row of s.record) row[name] = c[key]
-    try {
-      const book = e.epilogue(s, s.registered)
-      ends.add(book.tie)
-      for (const a of book.awards) papers.add(a.id)
-      for (const [path, text] of lines(book, '결말')) readDone(path.replace(/\.\d+/g, ''), s, text)
-    } catch (error) {
-      faults.add(`결말: 오류 ${error.message}`, `${s.name} ${String(error.stack).split('\n')[1]?.trim()}`)
-    }
+    readEnding(s)
   }
 }
 // 상장은 한 집에 세 장뿐이라, 장마다 받을 만한 집을 만들어 마흔 장을 다 읽는다.
