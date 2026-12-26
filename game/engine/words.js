@@ -73,6 +73,7 @@ const castName = (s, n) => {
   let names = castNames[s.family.girl ? 1 : 0].filter((x) => x[0] !== s.name[0])
   const now = affairNow(s),
     began = (id) => s.seen?.[affairs[id]?.open] ?? Infinity
+  if (s.flags?.names >= 2) return freshPair(s, now, names, began)[n]
   // 전학 오기 전 학교에서 부딪힌 아이가 새 학교에 또 있으면 안 된다(affairs.js 의 affairMoved 가 적는다). 남는 이름이 모자라면 예전처럼 고른다.
   const faces = (began(now) > s.flags?.newSchool && s.flags.oldFaces) || [],
     fresh = names.filter((x) => !faces.includes(x)),
@@ -89,6 +90,25 @@ const castName = (s, n) => {
     if (rest.length > 1) names = rest
   }
   return castPair(s, now, names)[n]
+}
+// 앞의 모든 큰일에 나온 아이를 뺀다. 이름이 모자라면 오래전에 나온 아이부터 다시 쓰고, 끝내 틀어진 아이는 맨 나중에 쓴다.
+// 다투고 갈라선 아이가 두 해 뒤에 처음 보는 단짝으로 나오면 말이 안 된다.
+const nameless = ['left', 'accused', 'night', 'debt', 'sick', 'ai', 'hakwon', 'voice', 'granny', 'floor', 'susi', 'fee', 'rival']
+const freshPair = (s, now, names, began) => {
+  const met = {},
+    // 전학 오기 전 학교에서 부딪힌 아이는 새 학교에서 맨 나중에 쓴다(affairs.js 의 affairMoved).
+    gone = (id, x) => began(id) > s.flags.newSchool && !!s.flags.oldFaces?.includes(x),
+    pairOf = (id) => {
+      const rank = (x) => (gone(id, x) ? 1000 : (met[x] ?? -1)),
+        left = [...names].sort((a, b) => rank(a) - rank(b)),
+        fresh = left.filter((x) => rank(x) < 0)
+      return castPair(s, id, fresh.length > 1 ? fresh : left.slice(0, 2))
+    }
+  Object.keys(s.affairs || {})
+    .filter((id) => id !== now && !nameless.includes(id) && began(id) < began(now))
+    .sort((a, b) => began(a) - began(b))
+    .forEach((id, i) => pairOf(id).forEach((x, k) => (met[x] = Math.max(met[x] ?? 0, k === 0 && s.affairs[id] === 'bad' ? i + 100 : i))))
+  return pairOf(now)
 }
 const castPair = (s, id, names) => {
   const from = Math.floor(randomAt(s.seed, 'cast/' + id) * names.length)

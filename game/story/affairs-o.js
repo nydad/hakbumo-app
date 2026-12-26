@@ -12,8 +12,8 @@
   const why = (s) => truthOf(s, 'moms'),
     atSchool = classWeek,
     together = (s) => !on(s, 'separate'),
-    // 계산대 앞에서 마주친 뒤. 그 전에는 {이웃} 엄마랑 인사하거나 연락하는 줄이 오지 않는다.
-    met = (s) => s.seen['w-moms-mart'] != null,
+    // 계산대 앞에서 마주쳤거나 엘리베이터에서 내려 얘기를 나눈 뒤. 그 전에는 {이웃} 엄마랑 인사하거나 연락하는 줄이 오지 않는다.
+    met = (s) => s.seen['w-moms-mart'] != null || on(s, 'momsTalked'),
     // {이웃}이/가 배가 아파서 벨을 누른 날에는 어느 보기든 고맙다는 말을 듣는다. 그러고도 못 푼 집에는 그 말부터 한다.
     thanked = (s) => (s.seen['w-moms-bell'] != null ? '{이웃}이/가 아파서 우리 집에 왔을 때 고맙다는 말은 들었지만 그때뿐이었다. ' : ''),
     // 나쁘게 끝난 뒤 한 해. 이사하면 옆집이 바뀌므로 거기서 그친다.
@@ -74,7 +74,7 @@
       { when: 'mid', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', t: '{이웃} 엄마 얘기가 나오니까 {아이}이/가 내 눈치를 본다. 어른들 일에 애까지 신경 쓰는 게 싫어서 얼른 말을 돌렸다.' },
       { when: 'mid', place: 'fridge', who: 'meOnly', face: 'quiet', run: 'walk', t: '모임에 나가던 목요일 저녁이 비었다. 뭘 할까 하다가 냉장고를 정리했더니 날짜 지난 소스가 한 봉지 나왔다.' },
       { when: 'mid', place: 'office', who: 'meOnly', face: 'home', run: 'talk', t: '회사 후배한테 학부모 모임 얘기를 했더니 자기 언니도 그랬다고 한다. 나만 겪는 일은 아니구나 싶어 조금 나았다.' },
-      { when: 'mid', place: 'door', who: 'meOnly', face: 'uneasy', run: 'rest', t: '{이웃} 엄마한테 빌린 김치통을 씻어서 현관에 둔 지 보름이 넘었다. 오늘은 갖다주려고 했는데 얼굴 볼 자신이 없어서 또 못 갔다.' },
+      { when: 'mid', place: 'door', who: 'meOnly', face: 'uneasy', run: 'rest', if: (s) => !on(s, 'momsTalked'), t: '{이웃} 엄마한테 빌린 김치통을 씻어서 현관에 둔 지 보름이 넘었다. 오늘은 갖다주려고 했는데 얼굴 볼 자신이 없어서 또 못 갔다.' },
       { when: 'ease', place: 'street', who: 'moms', face: 'home', run: 'walk', if: met, t: '{이웃} 엄마가 먼저 고개를 숙이고 인사했다. 나도 얼른 인사했다. 별것 아닌데 집에 와서 그 얘기부터 했다.' },
       { when: 'ease', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', if: atSchool, t: '{친구} 엄마가 조용하던 모임 방에 급식표를 찍어 올렸다. 몇 주 만에 올라온 글이다. 나도 고맙다고 답을 썼다.' },
       { when: 'ease', place: 'store', who: 'moms', face: 'home', run: 'talk', t: '마트에서 모임 엄마 하나를 만났다. 애들 키 얘기를 하다가 같이 계산하고 나왔다. 안 피해 다니니 장보기가 빨리 끝난다.' },
@@ -140,10 +140,10 @@
         { t: '{셋째} 엄마가 길에서 먼저 아는 척을 했다. 모임 일 뒤로 처음이다. 웃으면서 인사는 했지만 속 얘기는 이제 {친구} 엄마하고만 한다.', place: 'street', who: 'moms', face: 'quiet', run: 'talk' },
       ],
       bad: [
-        { t: '마트에서 {이웃} 엄마를 봤는데 서로 못 본 척하고 다른 줄에 섰다. 모임이 갈라지기 전에는 여기서 한 시간씩 떠들던 사이다.', place: 'store', who: 'moms', face: 'quiet', run: 'walk' },
+        { t: '마트에서 {이웃} 엄마를 봤는데 서로 못 본 척하고 다른 줄에 섰다. 모임이 갈라지기 전에는 여기서 한 시간씩 떠들던 사이다.', place: 'store', who: 'moms', face: 'quiet', run: 'walk', if: (s) => s.seen['w-moms-later'] == null },
         { t: '{약한과목} 학원을 알아보는데 물어볼 사람이 없다. 예전에는 모임 방에 한 줄만 쓰면 됐는데 이제는 하나하나 전화를 돌린다.', place: 'academyDesk', who: 'meOnly', face: 'uneasy', run: 'phone' },
-        { t: '{아이}이/가 {이웃}이랑/랑 놀다 와도 되냐고 내 눈치를 보면서 물었다. 그럼 되지 왜 안 되냐고 했더니 얼른 신발을 신었다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => !on(s, 'momsPlay') },
-        { t: '학교 행사에 갔더니 모임 엄마들이 한 줄로 앉아 있었다. 빈자리가 있었지만 나는 뒤에 서서 보고 끝나자마자 나왔다.', place: 'hall', who: 'meOnly', face: 'quiet', run: 'rest', if: atSchool },
+        { t: '{아이}이/가 {이웃}이랑/랑 놀다 와도 되냐고 내 눈치를 보면서 물었다. 그럼 되지 왜 안 되냐고 했더니 얼른 신발을 신었다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => !on(s, 'momsPlay') && s.seen['w-moms-later'] == null },
+        { t: '학교 행사에 갔더니 모임 엄마들이 한 줄로 앉아 있었다. 빈자리가 있었지만 나는 뒤에 서서 보고 끝나자마자 나왔다.', place: 'hall', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => atSchool(s) && s.seen['w-moms-later'] == null },
         { t: '모임에 나가던 저녁이 비어서 {짝}이랑/랑 동네를 한 바퀴 돌았다. 별 얘기는 안 했어도 집에서 휴대폰만 보는 것보다는 나았다.', place: 'shadows', who: 'couple', face: 'home', run: 'walk', light: 'night' },
       ],
     },
@@ -292,7 +292,9 @@
       light: 'night',
       title: '“{이웃} 엄마랑 싸웠어?”',
       text: (s) =>
-        '자려고 누웠는데 {아이}이/가 {이웃} 엄마랑 싸웠냐고 물었다. 편의점 앞에서 인사를 했는데 {이웃} 엄마가 못 본 척하고 갔다고 한다. ' +
+        '자려고 누웠는데 {아이}이/가 {이웃} 엄마랑 싸웠냐고 물었다. 편의점 앞에서 인사를 했는데 {이웃} 엄마가 ' +
+        // 벌써 마주 앉아 얘기를 나눈 집에서 못 본 척하고 가면 푼 일이 없던 일이 된다.
+        (on(s, 'momsTalked') ? '받아 주기는 해도 내 안부는 안 물었다고 한다. ' : '못 본 척하고 갔다고 한다. ') +
         (on(s, 'momsHeard')
           ? '{아이}이/가 {이웃}이랑/랑 말을 안 한다는 얘기를 {친구} 엄마한테 듣고도 나는 아직 못 물어봤다.'
           : '학부모 모임이 갈라진 얘기는 집에서 한 적이 없는데 {아이}도 뭔가 이상한 걸 안 것 같다.'),
@@ -344,7 +346,10 @@
       tone: 'awkward',
       alarm: 'alert',
       title: '계산대 앞줄에 선 {이웃} 엄마',
-      text: '장을 보고 계산대에 섰는데 바로 앞이 {이웃} 엄마였다. 모임 방에서 나간 뒤로 둘만 있는 건 처음이다. 모른 척하고 다른 줄로 가기에는 늦었다. {이웃} 엄마도 나를 보고는 앞만 보고 서 있다.',
+      text: (s) =>
+        '장을 보고 계산대에 섰는데 바로 앞이 {이웃} 엄마였다. ' +
+        (on(s, 'momsTalked') ? '얘기는 한 번 했어도 아직 서먹하다. ' : s.seen['w-moms-hurt-one'] != null ? '엘리베이터에서 그러고 헤어진 뒤로 처음이다. ' : '모임 방에서 나간 뒤로 둘만 있는 건 처음이다. ') +
+        '모른 척하고 다른 줄로 가기에는 늦었다. {이웃} 엄마도 나를 보고는 앞만 보고 서 있다.',
       pick: [
         {
           say: '“제 말에 서운하셨으면 미안해요”',

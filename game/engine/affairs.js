@@ -221,6 +221,12 @@ const affairRareOf = (s) => {
 const affairMet = (s) => [...Object.keys(s.affairs || {}), ...Object.keys(s.eased || {}), s.affair?.id, s.nap?.id].filter(Boolean)
 const affairFull = (s, id, more = []) => affairFriends.includes(id) && new Set([...affairMet(s), ...more].filter((x) => x !== id && affairFriends.includes(x))).size >= 3
 const affairBarred = (s, id) => roll(s, 'few/' + id, 0) >= (affairFew[id] ?? 1) || (id in affairRare && affairRareOf(s) !== id)
+// 친구와 틀어지거나 편이 갈리는 일. 같은 말다툼이 한 해에 두 번 오면 이름만 바뀐 같은 일로 읽힌다.
+const affairQuarrel = (id) => affairs[id]?.form === 'side' || ['cut', 'notes', 'group'].includes(id)
+const quarrelNear = (s, id, turn, more = []) => {
+  const at = [...affairMet(s).map((x) => [x, s.seen?.[affairs[x]?.open]]), ...more.map((p) => [p.id, p.turn])]
+  return affairQuarrel(id) && at.some(([x, t]) => x !== id && affairQuarrel(x) && Math.abs(turn - t) < 12)
+}
 // 두 큰일이 얼마나 닮았나. 1이 넘으면 이어서 오지 않는 것이 좋다.
 function affairKin(a, b) {
   const x = affairFaces[a] || {},
@@ -340,7 +346,7 @@ function affairDraw(s, turn, short, taken, salt, now = false) {
       return {
         id,
         // 올 수 있는 달이 짧은 일은 그달에 조금 더 잘 뽑혀야 긴 일과 비슷하게 온다.
-        w: affairLean(s, id) * (beside.some((x) => sameForm(id, x)) ? 0.3 : 1) * (typeof e.weight === 'function' ? e.weight(s) : e.weight ?? 1) * limit((affairPull[id] ?? 1) ** 0.5, 0.25, 1.6) * 0.12 ** Math.max(0, ...beside.map((x) => affairKin(id, x) - 0.4)) * (e.girl == null ? 1 : 1.5) * (met.includes(e.open) ? 0.05 : 1) * (kinds.at(-1) === e.kind ? 0.4 : 1) * 0.75 ** same * limit(24 / openMonths(e), 0.4, 4) * (kindWeight[e.kind] ?? 1),
+        w: affairLean(s, id) * (quarrelNear(s, id, turn, s.affairPlan || []) ? 0.3 : 1) * (beside.some((x) => sameForm(id, x)) ? 0.3 : 1) * (typeof e.weight === 'function' ? e.weight(s) : e.weight ?? 1) * limit((affairPull[id] ?? 1) ** 0.5, 0.25, 1.6) * 0.12 ** Math.max(0, ...beside.map((x) => affairKin(id, x) - 0.4)) * (e.girl == null ? 1 : 1.5) * (met.includes(e.open) ? 0.05 : 1) * (kinds.at(-1) === e.kind ? 0.4 : 1) * 0.75 ** same * limit(24 / openMonths(e), 0.4, 4) * (kindWeight[e.kind] ?? 1),
       }
     })
   let at = roll(s, 'affairs/' + salt, 0) * list.reduce((n, x) => n + x.w, 0)
@@ -368,12 +374,15 @@ function planAffairs(s) {
     spare = order.filter((x) => !lived(x.id)).length >= 12
   const seat = (id) => {
     if (affairFull(s, id, plan.map((p) => p.id))) return false
-    const near = (turn) => ({ before: plan.findLast((p) => p.turn <= turn), after: plan.find((p) => p.turn > turn) }),
+    const apart = chance('quarrel/' + id) < 0.7,
+      near = (turn) => ({ before: plan.findLast((p) => p.turn <= turn), after: plan.find((p) => p.turn > turn) }),
       spots = Array.from({ length: Math.max(0, lastAffairTurn - first + 1) }, (_, n) => first + n).filter((turn) => {
         if (!affairMay(s, id, turn)) return false
         const { before, after } = near(turn)
         // 바로 앞이나 뒤에 같은 사람, 같은 까닭의 일이 있는 자리에는 앉지 않는다. 두 해 넘게 떨어졌으면 괜찮다.
         if ([before, after].some((p) => p && Math.abs(p.turn - turn) < 24 && affairKin(p.id, id) >= 1)) return false
+        // 같은 말다툼이 한 해 안에 있는 자리는 열에 일곱은 비켜 앉는다. 횟수는 그대로 두고 때만 벌린다.
+        if (apart && quarrelNear(s, id, turn, plan)) return false
         // 겪어 본 일은 와도 고등학교에 간 뒤에나 온다.
         if (spare && lived(id) && turn < 84 && spansOf(affairs[id]).some(([, b]) => b >= 84)) return false
         return !(before && turn < before.turn + room(before.id, before.turn)) && !(after && after.turn < turn + room(id, turn))

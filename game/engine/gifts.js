@@ -156,7 +156,7 @@
 
   // ── 흐르는 줄 ──
   // 학교에서 벌어진 일은 학교에 가는 주에만 나온다.
-  const atSchool = /학교|교실|반 |반장|선생님|시간에|체육|모의고사|5교시|수능 국어/,
+  const atSchool = /학교|급식|교실|반 |반장|선생님|시간에|체육|모의고사|5교시|수능 국어/,
     suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.home && dormWeek(s)) && !((isVacation(s) || schoolOut(s)) && atSchool.test(r.t)),
     // 아이가 친구 일로 힘들 때 친구가 많다는 말을 하지 않는다.
     quiet = (s, key) => key === 'mix' && shunned(s)

@@ -455,7 +455,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       // 햄스터는 두세 해를 산다. 그래서 고2에 온다.
-      id: 't-hamster', from: '고1-10', to: '고2-9', if: (s) => meets('hamster')(s) && calm(s) && !dormTerm(s), must: true,
+      id: 't-hamster', from: '고1-10', to: '고2-9', if: (s) => meets('hamster')(s) && calm(s) && !dormTerm(s) && !palSoreNow(s), must: true,
       topic: '가족', place: 'room', who: 'child', face: 'startled', alarm: 'talk', photo: true,
       title: '필통에서 햄스터가 나왔다',
       text: '{아이} 방에서 부스럭 소리가 났다. 빈 과자 상자에 햄스터가 한 마리 있다. {친구}네 햄스터가 새끼를 여덟 마리 낳아서 하나 맡았단다. “시험 끝날 때까지만.” 시험이 끝나려면 아직 2주가 남았다.',

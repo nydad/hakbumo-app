@@ -6214,4 +6214,53 @@ test('이어짐: 절교한 단짝은 첫사랑의 끝줄에서 새 단짝 이름
     assert(!line.includes('셋은') && !line.includes('볼 때마다'), line)
   }
 })
+test('이어짐: 큰일에서 끝내 틀어진 아이가 다음 큰일에 처음 보는 아이로 나오지 않고, 옛 저장의 이름은 그대로다', () => {
+  const shown = (s, id) => {
+    s.lastAffair = id
+    return [e.castName(s, 0), e.castName(s, 1)]
+  }
+  for (let seed = 0; seed < 40; seed++) {
+    const s = e.makeFamily({ gender: seed % 2 ? 'girl' : 'boy' }, 3000 + seed),
+      met = []
+    s.affairs = {}
+    for (const [i, id] of ['copy', 'talk', 'lost', 'newkid', 'insult', 'bet'].entries()) {
+      s.turn = 30 + i * 10
+      s.seen[e.affairs[id].open] = s.turn
+      const pair = shown(s, id)
+      assert.notEqual(pair[0], pair[1])
+      assert(!met.some((x) => pair.includes(x.pair[0])), id + ' ' + pair)
+      met.push({ id, pair })
+      s.affairs[id] = 'bad'
+      // 뒤에 다른 일이 와도 지난 일에 나온 이름은 안 바뀐다.
+      for (const x of met) assert.deepEqual(shown(s, x.id), x.pair)
+      if (met.length > 3) break
+    }
+    const old = { ...s, flags: { ...s.flags, names: 1 } },
+      older = { ...s, flags: {} }
+    assert(shown(old, 'talk').every(Boolean) && shown(older, 'talk').every(Boolean))
+  }
+})
+test('이어짐: 앞에서 고른 말과 겪은 장면이 큰일의 끝 글에 남는다', () => {
+  const page = (id, kind, truth, turn, put = {}) => {
+      const s = at(turn)
+      s.truths = { [kind]: truth }
+      s.affair = { id: kind, heat: 50, peak: 60, from: e.weekNo(s) - 20, last: e.weekNo(s) - 3, step: 1, count: 1, got: [], turns: (put.said || []).map((say) => ({ say, n: -5 })) }
+      Object.assign(s.seen, { [e.affairs[kind].open]: turn - 5, ...put.seen })
+      for (const f of put.flags || []) s.flags[f] = true
+      return e.openStory(s, ask(s, e.storyOf(id))).text
+    },
+    differs = (id, kind, truth, turn, put) => {
+      const texts = [page(id, kind, truth, turn), page(id, kind, truth, turn, put)]
+      assert.notEqual(texts[0], texts[1], id)
+      for (const t of texts) assert(!flaws(t).length, t)
+      return texts
+    }
+  // 화요일에 입원한다고 한 집은 병실 장면이 안 왔어도 혹을 뗀 집이다.
+  assert(differs('w-sick-bad', 'sick', 'surgery', 99, { flags: ['sickIn'], seen: { 'w-sick-date': 97 } })[0].includes('떼기로 한'))
+  differs('w-talk-bad', 'talk', 'added', 67, { flags: ['talkShun'] })
+  differs('w-talk-hurt-me', 'talk', 'said', 67, { flags: ['talkMoms'] })
+  differs('w-newkid-bad', 'newkid', 'night', 67, { seen: { 'w-newkid-one': 66 } })
+  differs('w-meme-good', 'meme', 'both', 58, { said: ['담임 선생님께 단톡방 화면을 보내 드린다'] })
+  differs('w-floor-good', 'floor', 'ours', 74, { said: ['“저희도 자고 있었어요”라고 답장을 붙인다'] })
+})
 finish()

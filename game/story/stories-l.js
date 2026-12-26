@@ -20,7 +20,8 @@ const storiesL = (() => {
     term = [3, 4, 5, 6, 9, 10, 11, 12],
     lesson = (s) => (lessonsOf(s) ? '학원' : '스터디카페'),
     notHired = (s) => !on(s, 'hired'),
-    palStays = (s) => s.flags.parted == null
+    // 단짝과 틀어져 있는 동안과 그 뒤 두어 달에도 {친구}과/와 아무 일 없는 듯한 이야기는 안 온다.
+    palStays = (s) => s.flags.parted == null && !palSoreNow(s)
   const eraser = mark('eraser'),
     pal = mark('pal'),
     refuse = mark('refuse'),

@@ -734,7 +734,7 @@
       tone: 'awkward',
       alarm: 'letter',
       title: '체험학습비 28만 원을 누가 낼까',
-      text: '학교에서 체험학습비로 28만 원을 내라고 한다. {짝}이/가 진 빚으로 싸우다가 돈을 각자 쓰기로 한 지 세 달째다. 큰돈이 한꺼번에 나오니 이번 건 누가 낼지 또 말이 길어졌다. {아이}이/가 듣다 못해 14만 원씩 반반 내면 되지 않냐고 했다.',
+      text: (s) => '학교에서 체험학습비로 28만 원을 내라고 한다. {짝}이/가 진 빚으로 싸우다가 돈을 각자 쓰기로 한 지 ' + (['한', '두', '세', '네', '다섯', '여섯'][s.turn - s.seen['w-debt-bad'] - 1] || '세') + ' 달째다. 큰돈이 한꺼번에 나오니 이번 건 누가 낼지 또 말이 길어졌다. {아이}이/가 듣다 못해 14만 원씩 반반 내면 되지 않냐고 했다.',
       pick: [
         {
           say: '28만 원을 내가 다 낸다',
@@ -786,6 +786,8 @@
   // 혹을 떼기 앞과 뒤는 하는 일이 다르다. 흐르는 줄도 갈라 둔다.
   const cut = (s) => s.seen['w-sick-ward'] != null
   const before = (s) => !cut(s)
+  // 화요일에 입원한다고 한 집은 병실 장면(w-sick-ward)이 오기 전에 끝나도 이미 입원했다 온 것이다.
+  const stayed = (s) => cut(s) || (on(s, 'sickIn') && s.turn > s.seen['w-sick-date'])
   // 떼는 날짜를 잡기 전. 날짜를 잡은 날 박 부장도 알게 된다.
   const undated = (s) => before(s) && s.seen['w-sick-date'] == null
   // 혹이 아니라 헌 자리라는 말을 들은 뒤
@@ -849,7 +851,7 @@
       { when: 'hot', t: '검사비는 보험이 돼서 5만 원만 냈다. {짝}한테 영수증 사진을 보냈더니 돈 걱정 말고 하라는 건 다 하라고 바로 답이 왔다.', place: 'hospital', who: 'meOnly', face: 'quiet', run: 'phone', emote: '돈', fx: '현금-5', if: told },
       { when: 'hot', t: '새벽에 속이 쓰려서 부엌에 앉아 있었더니 {짝}이/가 나와서 등을 두드려 줬다. 체한 건 아니지만 그러고 있으니 좀 나았다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'rest', light: 'night', if: before },
       { when: 'hot', t: '{아이}이/가 학교에 가면서 “갔다 올게”를 두 번이나 했다. 애도 내가 신경 쓰이는 것 같아 현관까지 나가서 배웅해 줬다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => before(s) && schoolDay(s) },
-      { when: 'hot', t: '큰 병이면 어쩌나 싶어 내 옷을 미리 정리했더니 {짝}이/가 죽을 사람처럼 왜 그러냐고 화를 내며 도로 다 걸어 놓았다.', place: 'living', who: 'couple', face: 'quiet', run: 'walk', if: (s) => told(s) && !sore(s) },
+      { when: 'hot', t: '큰 병이면 어쩌나 싶어 내 옷을 미리 정리했더니 {짝}이/가 죽을 사람처럼 왜 그러냐고 화를 내며 도로 다 걸어 놓았다.', place: 'living', who: 'couple', face: 'quiet', run: 'walk', if: (s) => told(s) && undated(s) },
       // 떼고 난 뒤, 한창 힘들 때
       { when: 'hot', t: '퇴원하고 머리를 감다가 어지러워서 주저앉았다. {짝}이/가 들어와서 남은 거품을 헹궈 줬다. 혼자 머리도 못 감는 게 서러웠다.', place: 'living', who: 'couple', face: 'quiet', run: 'rest', if: fresh },
       { when: 'hot', t: '내가 미음을 먹으니까 {아이}도 오늘은 이게 편하다며 밥을 물에 말아 먹었다. 나 때문에 고기반찬도 마음 놓고 못 먹는다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: fresh },
@@ -1084,6 +1086,7 @@
           mark: '맡기기',
           fx: '체력+6 짜증+6',
           heat: -7,
+          flag: 'sickIn',
           then: '박 부장이 몸이 먼저라면서도 발표 자료는 오늘까지 다듬어 달라고 했다. 밤 열 시에 겨우 보냈다. 맨 앞장에는 내 이름 대신 후배 이름이 들어갔다. 병원 침대에 누워서도 지금쯤 발표가 끝났겠다는 생각만 났다.',
           clue: {
             polyp: '내 위에 난 혹은 내시경으로 떼면 되는 혹이다.',
@@ -1334,7 +1337,7 @@
       title: '회사 화장실에서 주저앉았다',
       text: (s) =>
         '회사에서 어지러워 주저앉았고, 후배가 119를 불러 줬다. 눈을 뜨니 응급실이다. ' +
-        (cut(s)
+        (stayed(s)
           ? bySick('혹을 뗀 자리가 덜 아물어서 피가 났다고 한다. ', '혹을 뗀 수술 자리가 덜 아물어서 피가 났다고 한다. ', '못 자고 일해서 헐었던 위가 덜 아물어서 피가 났다고 한다. ')(s)
           : sore(s)
             ? '못 자고 일해서 위가 헐었는데 거기서 피가 났다고 한다. '
