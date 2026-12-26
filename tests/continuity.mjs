@@ -2650,3 +2650,64 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert.doesNotMatch(scene(resume(home), 36, 'z-eun-jam').text, /이름까지 베껴/)
   console.log('탕수육과 용돈 봉투, 늦게 다시 입은 도복, 교문 앞 볼펜과 택배·학원 숙제의 순서 대조 통과')
 }
+
+// 폴더폰을 받고 단톡방에 직접 글을 쓴 뒤 약속 시각을 놓친 집과, 먼저 소식을 놓친 집.
+// 사진을 내려 달라는 동안 단체 사진으로 바로 웃기지 않는다. 방에서 나왔으면 거기서 닫는다.
+{
+  const missed = e.storyOf('a-red')
+  const kinds = [/빨간 옷/, /떡볶이집/, /모둠 발표/]
+  for (const face of [0, 1, 2]) for (const choice of [1, 2]) {
+    for (const first of ['a-red', 'w-meme-open']) {
+      const s = family(117 + face, choice - 1, face % 2)
+      s.faced = { 'a-red': face }
+      s.truths = { meme: 'made' }
+      scene(s, 26, 'a-phone', choice)
+      if (first === 'a-red') {
+        const earlier = scene(s, 28, 'a-red', 1)
+        assert.doesNotMatch(earlier.text, /태블릿/)
+        const photo = scene(resume(s), 30, 'w-meme-open', 0)
+        assert.match(photo.text, /일 뒤로 .*태블릿/)
+        assert.match(photo.text, kinds[face])
+        continue
+      }
+      const opening = scene(s, 27, 'w-meme-open', 0)
+      assert.match(opening.text, /태블릿을 빌려/)
+      const asked = scene(s, 27, 'w-meme-new', 0, 2)
+      assert.match(asked.result.then, /단톡방/)
+      const home = resume(s)
+      home.log = []
+      home.turn = 28
+      home.week = 0
+      home.queue = [{ id: 'a-red', kind: 'story', from: { turn: 26 }, week: 1 }]
+      home.due = []
+      e.hushQueue(home, 'w-meme-new')
+      assert.equal(home.queue.length, 0)
+      assert.equal(home.due[0]?.id, 'a-red')
+      assert.equal(home.due[0]?.from.turn, 26)
+      const left = resume(home)
+      scene(left, 29, 'w-meme-bad', 0)
+      assert.equal(missed.if(resume(left)), false)
+      scene(home, 29, 'w-meme-good', 0)
+      const late = resume(home)
+      assert(missed.if(late))
+      const later = scene(late, 30, 'a-red', 0)
+      assert.match(later.text, kinds[face])
+      assert.match(later.text, /태블릿을 돌려/)
+      assert.match(later.text, choice === 2 ? /폴더폰/ : /중학교/)
+      assert.doesNotMatch(later.text, /거기 못 들어간|거기 없던/)
+      assert.equal(missed.if(late), false)
+    }
+    const phone = family(903)
+    scene(phone, 26, 'a-phone', 0)
+    assert.doesNotMatch(scene(resume(phone), 28, 'w-meme-open', 0).text, /태블릿/)
+    const remote = family(904)
+    scene(remote, 26, 'a-phone', choice)
+    const tv = scene(resume(remote), 27, 'i-remote', 2)
+    assert.match(tv.result.say, /내 폰/)
+    assert.match(tv.result.then, /내 폰을 들고/)
+  }
+  assert.doesNotMatch(e.giftPicks['a-red'].mix.then, /단톡방에 없/)
+  for (const face of missed.faces) assert.doesNotMatch(face.gift.then, /단톡방에 없/)
+  assert(!missed.months.some((m) => [1, 2, 8].includes(m)))
+  console.log('사진 놀림과 놓친 반 소식 두 순서, 스마트폰과 태블릿, 나간 단톡방, 부모 폰으로 바꾼 TV 채널 통과')
+}
