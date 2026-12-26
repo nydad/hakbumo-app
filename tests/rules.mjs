@@ -5361,7 +5361,8 @@ test('첫사랑의 고르는 일: 중2에 첫사랑이 있던 집은 고1까지 
   assert(counts.reduce((a, b) => a + b) / counts.length >= 6, counts.join())
 })
 test('가족 여행: 고른 여름에는 여행지의 일이 꼭 하나 오고, 해마다 다르고, 사진이 남는다', () => {
-  for (const [seed, options] of [[5, {}], [6, { girl: 1, mom: 1 }], [9, { diff: 2 }]]) {
+  // 통장이 빈 여름에는 여행을 못 고른다. 여름마다 여유가 있던 집으로 본다.
+  for (const [seed, options] of [[7, {}], [6, { girl: 1, mom: 1 }], [9, { diff: 2 }]]) {
     const s = e.startFamily(options, seed),
       came = []
     const policy = { ...e.plainPolicy, holiday: (z, open) => open.find((h) => h.i === 4) || open[0] }
@@ -7088,5 +7089,81 @@ test('위기: 다른 큰일이 끝나고 두 달은 쉬었다가 오고, 때를 
   assert(e.crux.start(home(90, 9)))
   assert(e.crux.start(home(91, 5)))
   assert(!e.crux.start(home(91, 2)))
+})
+test('빈 주: 이달에 올 이야기, 소소한 하루, 섞어 뽑는 이야기를 돌아가며 먼저 본다', () => {
+  const book = e.storyBook(),
+    got = { roam: 0, small: 0, pool: 0 }
+  let n = 0
+  for (let i = 0; i < 240; i++) {
+    const s = at([40, 54, 66, 76, 90][i % 5], 300 + i, { area: i % e.towns.length })
+    s.queue = []
+    const item = e.paceStory(s, [])
+    if (!item) continue
+    n++
+    const x = e.storyOf(item.id)
+    got[x.small ? 'small' : book.pool.some((r) => r.e === x) ? 'pool' : 'roam']++
+  }
+  assert(n > 200, n + '번')
+  for (const [way, k] of Object.entries(got)) assert(k / n > 0.15, `${way} ${k}/${n}`)
+})
+test('보통 이야기: 한 달에만 묶여 있던 것은 올 수 있는 달과 올 확률이 있고, 벌써 바쁜 집에도 온다', () => {
+  const ids = 'a-first-period a-chuseok b-summer-off b-report b-blue b-blue-mine b-borrow b-smoke b-witness c-may c-vac c-uniform c-oldteacher c-night-ride d-myplan c-noise d-bet d-grade-lie d-lasttrip d-yearend'.split(' '),
+    roam = new Map(e.storyBook().roam.map((r) => [r.e.id, r]))
+  for (const id of ids) assert(roam.has(id) && !roam.get(id).e.at && roam.get(id).b >= roam.get(id).a && roam.get(id).e.odds > 0, id)
+  // 철이 정해진 뒷이야기는 그 달까지 기다린다.
+  assert.deepEqual([e.storyOf('c-vac2').months, e.storyOf('d-myplan-june').months], [[3], [6]])
+  // 한 해 내내 많이 고른 집의 조용한 5월. 이달이 지나면 못 오는 이야기는 온다.
+  let came = 0
+  for (let i = 0; i < 150; i++) {
+    const s = e.makeFamily({ area: i % e.towns.length }, 900 + i)
+    // 다른 이야기는 다 지나갔고 비켜 줄 자리도 다 비켜 준 집으로 둔다. 아래에서 보는 것은 바쁜 집이라고 거르는 셈뿐이다.
+    Object.assign(s, { turn: 74, acts12: Array(12).fill(3), seen: Object.fromEntries([...e.storyBook().all.keys()].filter((id) => id !== 'c-may').map((id) => [id, 20])) })
+    Object.assign(s.flags, { gaveSeats: 999, smallSeats: 999 })
+    assert(e.yearHeavy(s))
+    e.issueMonth(s)
+    came += s.queue.some((q) => q.id === 'c-may')
+  }
+  assert(came > 40, came + '집')
+})
+test('고등학교 배정: 첫 줄에 적은 학교로 간 집은 밀렸다고 하지 않고, 서울 밖에는 밀렸다는 말이 없다', () => {
+  const told = { top: 0, next: 0, late: 0 }
+  for (let i = 0; i < 260; i++) {
+    const area = i % e.towns.length,
+      s = at(83, 40 + i, { area }),
+      pairs = e.schoolOptions(s).map((names) => names.slice(0, 2)),
+      near = i % 3 === 0
+    if (near) s.flags.nearSchool = true
+    assert(e.assignSchool(s, pairs))
+    const text = s.log.find((r) => r.title === s.school + ' 배정').body,
+      top = pairs[0][0] === s.school
+    assert.equal(/1지망이 됐다/.test(text), top || (e.cityZone(area) && /1지망이 됐다/.test(text) && pairs.some((p) => p[0] === s.school)), text)
+    if (/밀리고/.test(text)) assert(e.cityZone(area) && !top, text)
+    if (/처음부터 여기 가고 싶었다/.test(text)) assert(near && s.commute === 12, text)
+    told[top ? 'top' : /밀리고/.test(text) ? 'late' : 'next']++
+  }
+  assert(told.top && told.next && told.late, JSON.stringify(told))
+})
+test('추가 합격: 등록한 데가 없던 집에 전화가 두 통 오면 취소했다고 하지 않는다', () => {
+  const call = (registered, pending) => {
+    const s = e.startFamily({}, 9)
+    Object.assign(s, { turn: 117, week: 2, registered, pending, offers: registered == null ? [] : [registered], outcomes: pending.map((id) => ({ id, result: '예비' })), queue: [{ kind: 'wait', week: 2 }] })
+    e.autoItem(s, s.queue[0], e.autoPolicy('balance'))
+    return s.log[0].body
+  }
+  const ids = e.colleges.map((c) => c.id),
+    texts = ids.slice(1).flatMap((id) => [call(null, [ids[0], id]), call(null, [id, ids[0]])])
+  assert(texts.every((t) => !/취소/.test(t)) && texts.some((t) => /두 통 왔다/.test(t)))
+  assert(!/두 통|취소/.test(call(null, [ids[0]])))
+  assert(ids.slice(1).some((id) => /먼저 등록한 대학은 취소/.test(call(ids[0], [id]) + call(id, [ids[0]]))))
+})
+test('꼭 오는 날: 앞의 아이 때 본 사람에게는 첫머리가 다르고 고를 것은 같다', () => {
+  for (const id of ['v-lastday', 'a-bus', 'r-four', 'c-goal', 'd-survey', 'e-pray', 'e-eve']) {
+    const x = e.storyOf(id),
+      s = e.startFamily({}, 21),
+      text = (met) => e.tell(s, x.text({ ...s, flags: { ...s.flags, met } }))
+    assert.notEqual(text([id]), text([]), id)
+    assert.equal(text(undefined), text([]), id)
+    assert.deepEqual([flaws(text([id])), flaws(text([]))], [[], []], id)
+  }
 })
 finish()

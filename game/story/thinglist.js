@@ -334,7 +334,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     { kind: 'turtle', alone: true, place: 'living', who: 'meOnly', face: 'home', run: 'rest', fx: '짜증-1', t: '저녁에 할 일을 두고 번개가 돌 위로 올라가는 걸 끝까지 봤다. 11분이 걸렸다. 다 올라가고 나서 설거지를 했다.' },
     { kind: 'turtle', alone: true, place: 'living', who: 'partner', face: 'uneasy', run: 'walk', emote: '땀', if: pair, fx: '짝체력-1', t: '번개 물 가는 날이다. {아이}이/가 하기로 했는데 {짝}이/가 바가지를 들고 있다. 물비린내 난다면서도 돌까지 닦아 줬다.' },
     { kind: 'turtle', place: 'living', who: 'family', face: 'startled', run: 'walk', emote: '!', t: '번개가 어항에서 없어졌다. 한 시간을 찾았는데 냉장고 밑에서 나왔다. 먼지를 뒤집어써서 {아이}이/가 칫솔로 씻겨 줬다.' },
-    { kind: 'turtle', st: [1, 2, 3], place: 'living', who: 'child', face: 'quiet', run: 'rest', fx: '스트레스-1', if: (s) => !(year(s) === 4 && month(s) < 9), t: '시험을 망친 {아이}이/가 어항 앞에 앉아 있다. 번개가 목을 길게 빼고 {아이}을/를 본다. 둘이 삼십 분을 그러고 있었다.' },
+    { kind: 'turtle', st: [1, 2, 3], place: 'living', who: 'child', face: 'quiet', run: 'rest', fx: '스트레스-1', if: (s) => s.marksLog?.at(-1)?.turn === s.turn && s.marksLog.at(-1).diff < 0, t: '시험을 망친 {아이}이/가 어항 앞에 앉아 있다. 번개가 목을 길게 빼고 {아이}을/를 본다. 둘이 삼십 분을 그러고 있었다.' },
     { kind: 'turtle', months: [12, 1, 2], alone: true, place: 'living', who: 'me', face: 'home', run: 'rest', t: '추워지니까 번개가 밥도 안 먹고 잠만 잔다. 놀라서 찾아봤더니 원래 그렇단다. 물 데우는 기계를 틀어 줬더니 눈을 떴다.' },
     { kind: 'turtle', alone: true, with: [10, 999], place: 'living', who: 'couple', face: 'giggle', run: 'talk', if: pair, t: '거북이는 30년도 산다고 한다. {아이}이/가 결혼할 때도 번개는 저러고 있을 거라고 했더니 {짝}이/가 그럼 자기가 업고 가겠단다.' },
     { kind: 'turtle', alone: true, st: H, dorm: true, place: 'living', who: 'meOnly', face: 'home', run: 'phone', t: '기숙사에 있는 {아이}이/가 번개 사진을 보내 달라고 해서 보냈다. 어제 것과 똑같은 사진 아니냐고 한다. 새로 찍은 거다.' },

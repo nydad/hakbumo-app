@@ -813,7 +813,8 @@ function issueMonth(s) {
     ) {
       // 고1까지는 멈추는 자리를 정해진 달의 이야기가 거의 다 가져간다. 자리 수는 그대로 두고 절반은 달이 열린 이야기에 내준다.
       // 앞의 이야기들과 닮은 것도 그 자리를 내준다.
-      const other = y <= 8 && late == null && !(e.big || e.must || followsUp(e) || firstTime.includes(e.id) || canPass(e)) &&
+      // 달을 옮길 수 있는 보통 이야기는 마지막 달에만 내준다. 그 전에 내주면 다음 달에 저도 와서 자리가 하나 는다.
+      const other = y <= 8 && (late == null || (e.odds != null && last)) && !(e.big || e.must || followsUp(e) || firstTime.includes(e.id) || canPass(e)) &&
         ((y <= 7 && roll(s, 'plan/other/' + e.id) < 0.5) || alike(s, e, taken) >= 1) && poolPick(s, taken, 'other', (x) => around(x) && !canPass(x))
       const came = other || e
       // 고등학교 이야기가 새로 온 수만큼 중학교 때의 보통 이야기를 한 편씩 건너뛴다. 그래야 목표가 있는 집만 자꾸 멈추지 않는다.
@@ -832,7 +833,9 @@ function issueMonth(s) {
         continue
       }
       // 큰 이야기라도 뒤가 안 이어지면 비킨다. 졸업식처럼 어느 집이나 겪는 날은 온다.
-      if (heavy && !(came.must || owedFirst(s, came.id) || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
+      // 멈출 일이 하나도 없는 달이면 이달이 지나면 못 오는 이야기는 온다.
+      const lastCall = last && came === e && e.odds != null && !seniorYear.full(s) && !crowded()
+      if (heavy && !lastCall && !(came.must || owedFirst(s, came.id) || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
       // 꼭 보여 주기로 한 것이 온 만큼 보통 이야기 한 편이 비켜 준다. 멈추는 횟수는 그대로다.
       if (owedFirst(s, came.id)) s.flags.smallSeats = (s.flags.smallSeats || 0) - 1
       taken.push(came.id)
@@ -1026,7 +1029,9 @@ function paceStory(s, here) {
       },
       pool: () => poolPick(s, taken, 'pace', (e) => may(e) && !canPass(e)),
     }
-  const order = roll(s, 'pace/way') < 0.55 ? ['roam', 'pool', 'small'] : ['small', 'roam', 'pool']
+  // 앞의 둘에는 늘 남은 이야기가 있어서, 섞어 뽑는 이야기를 맨 먼저 보는 주가 따로 없으면 끝내 안 온다.
+  const n = roll(s, 'pace/way'),
+    order = n < 0.35 ? ['roam', 'pool', 'small'] : n < 0.65 ? ['small', 'roam', 'pool'] : ['pool', 'roam', 'small']
   // 이번 주에 저절로 지나갈 일이 벌써 있고 고를 맛이 나면 그것부터 세운다.
   const lift = here
     .filter((q) => q.kind === 'story' && storyOf(q.id) && passesBy(s, q))

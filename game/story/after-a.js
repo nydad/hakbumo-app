@@ -350,7 +350,7 @@ Object.assign(afterBook, {
       place: 'street', who: 'moms', face: 'uneasy', run: 'talk', emote: '땀',
       slip: { t: '이웃이 준 수능 떡을 카드도 안 보고 그 집에 도로 갖다준 적이 있다. 그 집에서 응원 카드를 또 보내왔다. 이번에는 바로 읽고 미안하다고 전화했다.', place: 'door', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀' },
     },
-    { t: '떡을 먹고 체한 뒤로 {짝}은/는 떡은 쳐다보지도 않는다. 냉동실에 남은 건 {아이}이/가 날마다 꿀에 찍어 먹는다. 수능 끝나고 입맛이 돌아온 것 같다.', place: 'kitchen', who: 'partner', face: 'home', run: 'rest' },
+    { t: '떡을 먹고 체한 뒤로 {짝}은/는 떡은 쳐다보지도 않는다. 냉동실에 남은 건 {아이}이/가 날마다 꿀에 찍어 먹는다. 밥은 남기면서 떡은 들어가나 보다.', place: 'kitchen', who: 'partner', face: 'home', run: 'rest' },
   ],
   'e-ticket': [
     {

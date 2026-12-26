@@ -134,7 +134,7 @@ const linesKid2 = (() => {
       { act: 'morning', st: [1], place: 'door', who: 'me', face: 'focus', run: 'write', emote: '땀', light: 'day', t: '늦었다고 뛰던 {아이}이/가 현관에 앉아서 실내화에 별을 그리고 있다. 한 짝만 그리고 나갔다. 다른 짝은 내일 그린단다.' },
       { act: 'family', st: [1], place: 'dinner', who: 'partner', face: 'cheer', run: 'cheer', emote: '♪', t: '밥을 기다리면서 {아이}이/가 숟가락 두 개로 박자를 친다. {짝}이/가 냄비 뚜껑을 들고 끼어들었다. 아랫집에서 전화가 올 때까지 두 곡을 했다.' },
       { act: 'friend', st: [1, 2], place: 'room', who: 'friend', face: 'giggle', run: 'talk', emote: '♪', t: '{친구} 생일 케이크에 {아이}이/가 크림으로 {친구} 얼굴을 그렸다. 가는 길에 코가 흘러내렸단다. {친구}이/가 자기 코부터 먹었다고 한다.' },
-      { act: 'school', st: [2], place: 'desk', who: 'me', face: 'focus', run: 'write', emote: '?', light: 'night', t: '축제 포스터를 맡은 {아이}이/가 글씨를 빨강으로 할지 주황으로 할지 나한테 열 번은 물었다. 아침에 보니 초록으로 해 놨다.' },
+      { act: 'school', st: [2], months: [9, 10], place: 'desk', who: 'me', face: 'focus', run: 'write', emote: '?', light: 'night', t: '축제 포스터를 맡은 {아이}이/가 글씨를 빨강으로 할지 주황으로 할지 나한테 열 번은 물었다. 아침에 보니 초록으로 해 놨다.' },
       { act: 'rest', st: [2], place: 'dinner', who: 'meOnly', run: 'rest', emote: '♥', fx: '짜증-1', t: '식탁이 흔들려서 {아이}이/가 나무를 깎아 다리 밑에 받쳐 줬다. 청소하다 보니 그 나무에 우리 식구 얼굴이 조그맣게 그려져 있다.' },
     ]),
   ]

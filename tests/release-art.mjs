@@ -27,8 +27,8 @@ runInContext(codeOf('casting.js'), room)
 const picture = ({ place, text, then }, has = () => true) =>
   room.casting.placeOf({ place, text: then || text }, { month: 7, turn: 52, now: 1, seed: 1 }, has)
 const melon = e.storyOf('i-watermelon').pick[0]
-assert.equal(picture(melon.risk), 'moments12:3')
-assert.notEqual(picture(melon), 'moments12:3', '속이 허연 수박')
+assert.equal(picture(melon), 'moments12:3')
+assert.notEqual(picture({ ...melon, ...melon.risk }), 'moments12:3', '속이 허연 수박')
 assert.equal(picture(e.storyOf('a-recorder')), 'moments12:4')
 assert.equal(picture(e.storyOf('d-omr').pick[1]), 'moments12:5')
 assert.equal(picture(e.storyOf('a-newyear').pick.find((p) => p.then.includes('통장을 두 손으로'))), 'moments12:6')

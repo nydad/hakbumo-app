@@ -169,7 +169,10 @@ const storiesC = (() => {
     },
     {
       id: 'c-may',
-      at: '중3-5',
+      from: '중2-5',
+      to: '중3-5',
+      months: [5],
+      odds: 0.7,
       if: (s) => !on(s, 'separate'),
       week: 1,
       topic: '가족',
@@ -554,8 +557,9 @@ const storiesC = (() => {
     },
     {
       id: 'c-vac',
-      at: '중3-1',
-      week: 0,
+      from: '중3-12',
+      to: '중3-1',
+      odds: 0.7,
       topic: '학원',
       place: 'living',
       who: 'me',
@@ -605,6 +609,7 @@ const storiesC = (() => {
     {
       id: 'c-vac2',
       chain: true,
+      months: [3],
       week: 2,
       topic: '학교',
       place: 'desk',
@@ -762,10 +767,12 @@ const storiesC = (() => {
       alarm: 'knock',
       title: '책상 앞에 써 붙인 목표 대학',
       text: (s) =>
-        '{아이} 책상 앞에 포스트잇이 하나 붙었다. 작은 글씨로 ‘{목표}’ 한 줄이 쓰여 있다. ' +
-        (elderKid(s)
-          ? '8년 전에 {첫째}도 고1 때 책상 앞에 이런 걸 붙였다. 그 얘기를 하려는데 {아이}이/가 먼저 말했다. “{형}한테 말하지 마. 비교하는 거 싫어.”'
-          : '{아이}은/는 아직 아무한테도 말하지 말라고 한다. 가고 싶은 대학 이름을 이렇게 정해 놓은 건 처음 봤다.'),
+        !elderKid(s) && s.flags.met?.includes('c-goal')
+          ? '빨래를 넣어 주러 들어갔다가 {아이} 책상 앞에 붙은 포스트잇을 봤다. 작은 글씨로 ‘{목표}’ 한 줄이 쓰여 있다. {아이}이/가 의자에 앉은 채로 돌아봤다. “아무한테도 말하지 마.” 가고 싶은 대학 이름을 이렇게 정해 놓은 건 처음 봤다.'
+          : '{아이} 책상 앞에 포스트잇이 하나 붙었다. 작은 글씨로 ‘{목표}’ 한 줄이 쓰여 있다. ' +
+            (elderKid(s)
+              ? '8년 전에 {첫째}도 고1 때 책상 앞에 이런 걸 붙였다. 그 얘기를 하려는데 {아이}이/가 먼저 말했다. “{형}한테 말하지 마. 비교하는 거 싫어.”'
+              : '{아이}은/는 아직 아무한테도 말하지 말라고 한다. 가고 싶은 대학 이름을 이렇게 정해 놓은 건 처음 봤다.'),
       pick: [
         {
           say: '“거기 좋지. 해 보자.”',
@@ -937,8 +944,9 @@ const storiesC = (() => {
     },
     {
       id: 'c-night-ride',
-      at: ['고1-12', '고2-3', '고2-8'],
-      week: 'before',
+      from: '고1-12',
+      to: '고2-8',
+      odds: 0.7,
       topic: '학교',
       place: 'carFront',
       tag: '스터디카페 앞',
@@ -1560,7 +1568,9 @@ const storiesC = (() => {
     },
     {
       id: 'c-uniform',
-      at: '중3-1',
+      from: '중3-2',
+      to: '중3-2',
+      odds: 0.7,
       topic: '돈',
       place: 'street',
       tag: '교복 가게',
@@ -3272,7 +3282,10 @@ const storiesC = (() => {
     },
     {
       id: 'c-noise',
-      at: '중3-11',
+      from: '중2-11',
+      to: '중3-11',
+      months: [11],
+      odds: 0.7,
       if: (s) => s.area !== 5,
       week: 1,
       photo: true,
@@ -3944,7 +3957,10 @@ const storiesC = (() => {
     },
     {
       id: 'c-oldteacher',
-      at: ['고1-3', '고2-3'],
+      from: '고1-3',
+      to: '고2-3',
+      months: [3],
+      odds: 0.7,
       week: 3,
       topic: '학교',
       place: 'meeting',

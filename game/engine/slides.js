@@ -187,7 +187,7 @@ const slides = {
       { t: '텔레비전을 보던 {짝}이/가 내 어깨에 기대서 잠들었다. 팔이 저렸지만 깨우기가 싫어서 드라마 끝날 때까지 그냥 있었다.', place: 'living', who: 'couple', face: 'sleepy', run: 'doze', light: 'night', emote: '♥' },
       { t: '“또 시작이다.” {짝}과/와 내가 서로 흉을 보기 시작하자 {아이}이/가 웃으면서 국그릇을 들고 소파로 도망갔다.', place: 'dinner', who: 'family', face: 'giggle', run: 'talk', emote: '♪', if: slideHome },
       { t: '{짝}이/가 들어오는 길에 뭐 사 갈까 하고 먼저 물어봤다. 만두나 사 오랬더니 세 봉지를 들고 왔다. 며칠은 만두만 먹게 생겼다.', place: 'door', who: 'couple', face: 'home', run: 'rest', emote: '♪' },
-      { t: '토요일에 {아이}을/를 학원에 내려 주고 {짝}과/와 분식집에 갔다. 떡볶이 하나를 놓고 신혼 때 얘기를 하다가 데리러 갈 시간을 넘길 뻔했다.', place: 'snack', who: 'couple', face: 'home', run: 'rest', light: 'day', emote: '♪', if: (s) => has(s, 'academy') },
+      { t: '{아이}을/를 학원에 내려 주고 {짝}과/와 분식집에 갔다. 떡볶이 하나를 놓고 신혼 때 얘기를 하다가 데리러 갈 시간을 넘길 뻔했다.', place: 'snack', who: 'couple', face: 'home', run: 'rest', light: 'dusk', emote: '♪', if: (s) => has(s, 'academy') },
       { t: '{짝}한테 그동안 서운했던 걸 다 말해 버렸다. {짝}도 쌓인 게 많았는지 새벽까지 얘기했다. 아침에 피곤하긴 해도 속은 시원하다.', place: 'living', who: 'couple', face: 'home', run: 'talk', light: 'night' },
       { t: '{시댁}에 다녀오는 길에 {짝}이/가 휴게소에 차를 세웠다. “고생했어.” 하고 호두과자 봉지를 내 무릎에 올려놓는다.', place: 'carBack', who: 'couple', face: 'home', run: 'rest', light: 'dusk', emote: '♪', if: (s) => s.area !== 5 },
       { t: '빨래를 개는데 {짝}이/가 와서 같이 갰다. 양말 짝을 못 맞춰서 결국 내가 다시 했지만, 얘기하면서 하니까 금방 끝났다.', place: 'living', who: 'couple', face: 'home', run: 'rest', emote: '♪' },
