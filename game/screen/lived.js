@@ -62,6 +62,7 @@ const { keepLived, gatherLived, livedOf, missedOf, affairTip, hideName, homeMark
       face: value(scene.face) || '',
       child: z.name,
       seed: z.seed,
+      graduated: !!z.end,
       area: z.area,
       // 몇 회차의 집인지에 따라 부모 얼굴이 다르다(casting.js 의 parentLook). 예전에 적힌 줄에는 없다.
       ...(z.elder && { elder: { kind: z.elder.kind, name: z.elder.name, girl: z.elder.girl, mom: z.elder.mom } }),
@@ -71,6 +72,16 @@ const { keepLived, gatherLived, livedOf, missedOf, affairTip, hideName, homeMark
   // 알아낸 성향, 다니게 된 고등학교, 시작된 첫사랑. 같은 집은 한 번만 적힌다.
   function meet(all, z) {
     const mark = homeMark(z)
+    // 앨범에서 열두 권을 넘겨도 먼저 읽은 일기의 주인과 날짜는 남겨 둔다.
+    if (z.end) {
+      const days = (all.days ||= {})
+      for (const [id, turn] of Object.entries(recall.datesOf(z)))
+        days[id] ||= { child: z.name, turn, family: { girl: z.family.girl, mom: z.family.mom, diff: z.family.diff } }
+      for (const [id, how] of Object.entries(z.affairs || {})) {
+        const row = all.affairs[id]?.[mark]
+        if (row && row.how === how && row.child === z.name) row.graduated = true
+      }
+    }
     for (const n of natures) {
       if (z.natures?.[n.key] == null) continue
       const rows = (all.kids[n.key] ||= {}),

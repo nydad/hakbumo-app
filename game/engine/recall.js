@@ -242,26 +242,43 @@ const recall = (() => {
     return { mark: 'diary', text: `${s.elder?.kind === 'next' && s.elder.name === row.child ? '어릴 때 내 일기에 이렇게 써 놨다.' : calledName(row.child) + ' 일기에 이렇게 적혀 있었다.'} ‘${tell(writer(row.child, row.family), line)}’`, ago: 0 }
   }
   // 앨범: 큰일 한 장의 일기. 아직 다 키우지 않은 집의 것은 못 읽는다. 졸업하는 날 아이가 준다.
+  const locked = (r) => r.graduated === false || (r.graduated == null && typeof s !== 'undefined' && s && !acting() && s.seed === r.seed && s.name === r.child && !s.end)
   function page(id, r) {
     const key = id + '/' + r.how
     if (!textOf(key)) return null
-    const now = typeof s !== 'undefined' && s
-    if (now && !acting() && now.seed === r.seed && now.name === r.child && !now.end) return { locked: true }
+    if (locked(r)) return { locked: true }
     return { key, turn: r.turn, when: whenOf(r), text: say(writer(r.child, r.family), key) }
   }
-  // 앨범: 해마다 오는 날의 일기. 마지막에 졸업한 아이의 것으로 읽는다.
-  function days() {
-    const last = from('hakbumo-album', [])[0]
-    if (!last?.origin) return []
-    const z = writer(last.origin.name, last.origin.family)
-    return metDays().map((d) => ({ key: 'day/' + d.id, name: d.name, turn: d.turn, when: whenOf({ child: z.name, turn: d.turn }), text: say(z, 'day/' + d.id) }))
+  // 일기장은 이 아이가 실제로 겪은 달만 적는다. 고3부터 맡은 집도 그때부터다.
+  const validDate = (t) => Number.isInteger(t) && t >= START && t <= 131
+  const datesOf = (z) => Object.fromEntries(diaryDays.flatMap(({ id }) => {
+    const t = z.seen?.[id]
+    return validDate(t) && t >= (z.jumped ?? START) ? [[id, t]] : []
+  }))
+  // 졸업한 집의 앨범에서만 꺼낸다. 여러 집이 겪은 같은 날은 한 쪽으로 센다.
+  function days(only) {
+    const books = only ? [only] : from('hakbumo-album', []),
+      kept = only ? {} : from('hakbumo-lived', {}).days || {},
+      // 날짜를 따로 적지 않던 때 모은 일기는 예전 앨범으로 표시한다.
+      old = !only && books.some((r) => r.origin && !r.diaryDates) ? metDays() : [],
+      before = old.length && from('hakbumo-read', {})
+    return diaryDays.flatMap((d) => {
+      const r = books.find((v) => v.origin && validDate(v.diaryDates?.[d.id])),
+        row = r ? { child: r.origin.name, family: r.origin.family, turn: r.diaryDates[d.id] } : kept[d.id],
+        key = 'day/' + d.id
+      if (row?.child && validDate(row.turn)) return [{ key, name: d.name, turn: row.turn, when: whenOf(row), text: say(writer(row.child, row.family), key) }]
+      if (!old.includes(d)) return []
+      const past = before[d.id] != null && books.find((v) => v.origin && !v.diaryDates && v.round === before[d.id])
+      if (before[d.id] != null && !past) return []
+      const z = writer(past?.origin.name || '아이', past?.origin.family)
+      return [{ key, name: d.name, turn: d.turn, when: past ? whenOf({ child: z.name, turn: d.turn }) : '예전 앨범에 있던 일기', text: say(z, key) }]
+    })
   }
   // [읽을 수 있는 쪽, 모두]
   function count() {
-    const now = typeof s !== 'undefined' && !acting() ? s : null,
-      open = new Set(rowsOf((r) => !(now && now.seed === r.seed && now.name === r.child && !now.end)).map((r) => r.key))
+    const open = new Set(rowsOf((r) => !locked(r)).map((r) => r.key))
     for (const d of days()) open.add(d.key)
     return [open.size, diaryKeys().length]
   }
-  return { sentences, picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
+  return { sentences, picksKey, diaryKey, keep, picks, past, onPick, onTop, unlike, find, hint, page, datesOf, days, count, slip, marked, brief, trimmed, checked, checkedPages, merged, diaryKeys, most }
 })()

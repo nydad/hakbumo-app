@@ -10,6 +10,7 @@ const browser = await launch()
 const errors = []
 const finish = (name, id, elder) => {
   const z = ready({}, { round: id }, { name, girl: id % 2, mom: 1, diff: 1, elder })
+  if (id === 1) Object.assign(z.seen, { 'e-eve': 116, 'a-assign': 46 })
   z.end = { ...e.epilogue(z, 3), runId: 'test-' + id, round: id }
   return z
 }
@@ -66,10 +67,17 @@ async function visit(width, height) {
     await page.waitForSelector('.bookDeeds')
     await clean('.bookDeeds')
     assert.match(await page.locator('.bookDeeds').innerText(), /같은 아이 다시 키우기/)
+    await press('.bookDeeds button', /그때 쓴 일기 2편/)
+    await page.waitForSelector('.diaryLeaf')
+    assert.match(await page.locator('.diaryLeaf').innerText(), /서윤이 일기, 초6 1월[\s\S]+버스/)
+    await press('.albumTurn button', /›/)
+    assert.match(await page.locator('.diaryLeaf').innerText(), /서윤이 일기, 고3 11월[\s\S]+보온통/)
+    await press('.album button', /이 아이의 앨범으로/)
+    await page.waitForSelector('.bookDeeds')
     for (const n of [1, 2]) {
       await page.evaluate(n => openBook(read(archiveKey), n), n)
       await clean('.bookDeeds')
-      assert.doesNotMatch(await page.locator('.bookDeeds').innerText(), /다시 키우기/)
+      assert.doesNotMatch(await page.locator('.bookDeeds').innerText(), /다시 키우기|그때 쓴 일기/)
       assert.match(await page.locator('.bookDeeds').innerText(), /그림 한 장/)
     }
     await page.evaluate(() => setClose())

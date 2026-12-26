@@ -104,7 +104,7 @@ const {
   // 휴대폰에서는 차례 한 장에서 칸을 고르고, 칸마다 한 화면에 들어가는 만큼씩 넘긴다. 넓은 화면에서는 갈피가 위에 있고 한 칸을 통째로 편다.
   const handy = () => innerWidth <= 810
   let flipping = null
-  function leaf(title, body, { n = 0, all = 1, go, foot = '', back, tab = '' } = {}) {
+  function leaf(title, body, { n = 0, all = 1, go, foot = '', back, backName, tab = '' } = {}) {
     modal(
       title,
       `<div class="album" data-tab="${tab}">${handy() ? '' : tabRow(tab)}${body}` +
@@ -112,7 +112,7 @@ const {
           ? `<div class="albumTurn">${btn('‹', () => go(n - 1), '', !n, '앞 장')}<span>${n + 1} / ${all}</span>${btn('›', () => go(n + 1), '', n === all - 1, '뒤 장')}</div>`
           : '') +
         foot +
-        (back ? btn(handy() ? '앨범 목차로' : '앨범으로', back, 'text wide' + (all > 1 ? '' : ' albumLow')) : '') +
+        (back ? btn(backName || (handy() ? '앨범 목차로' : '앨범으로'), back, 'text wide' + (all > 1 ? '' : ' albumLow')) : '') +
         '</div>',
     )
     flipping = all > 1 ? { back: () => n && go(n - 1), next: () => n < all - 1 && go(n + 1) } : null
@@ -165,9 +165,17 @@ const {
   function openBook(entries, i) {
     const r = entries[i],
       title = tell(recordFamily(r), '{아이}네 이야기'),
+      diary = recall.days(r).sort((a, b) => a.turn - b.turn),
+      readPage = (n) => {
+        const v = diary[n]
+        leaf(v.name, `<div class="diaryLeaf"><small>${v.when}</small><p>${v.text}</p></div>`, {
+          n, all: diary.length, go: readPage, tab: 'ends', back: () => openBook(entries, i), backName: '이 아이의 앨범으로',
+        })
+      },
       deeds =
         '<div class="bookDeeds">' +
-        btn('그림 한 장으로 보내기', () => share.card(r, () => openBook(entries, i)), 'gold') +
+        (diary.length ? btn(`그때 쓴 일기 ${diary.length}편`, () => readPage(0), 'gold') : '') +
+        btn('그림 한 장으로 보내기', () => share.card(r, () => openBook(entries, i)), diary.length ? '' : 'gold') +
         (entries.length > 1 ? btn('다른 이야기와 견줘 보기', () => pickPair(entries, i), 'mint') : '') +
         (r.origin && !r.origin.elder ? btn('같은 아이 다시 키우기', () => returnTo(r.origin, true)) : '') +
         '</div>'
@@ -402,7 +410,7 @@ const {
       )
     const rows = [...pages, ...recall.days()].sort((a, b) => a.turn - b.turn).map((v) => `<li>${btn(`<b>${v.name}</b><small>${v.when}</small>`, () => openDiary(v, () => diaryShelf(n)))}</li>`)
     spread('아이 일기', 'diary', rows, 6, (t) => `<ul class="diaryRows">${t}</ul>`, n, {
-      lead: `<p class="small">${rows.length ? '졸업한 아이가 두고 간 일기예요. 같은 큰일이라도 잘 넘긴 날과 못 막은 날의 일기가 달라요.' : '아이가 졸업하면 두고 간 일기를 여기서 읽을 수 있어요.'}</p>`,
+      lead: `<p class="small">${rows.length ? '졸업한 아이들의 일기예요. 같은 큰일도 어떻게 넘겼는지에 따라 다른 이야기가 남아요.' : '아이가 졸업하면 그동안 쓴 일기를 여기서 읽을 수 있어요.'}</p>`,
     })
   }
   const countMonths = (weeks) => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.min(10, Math.max(1, Math.round(weeks / 4.3)))] + ' 달'

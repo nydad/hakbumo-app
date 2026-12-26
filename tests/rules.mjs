@@ -3315,6 +3315,30 @@ test('다시 겪는 집: 고른 것 표는 넘치면 오래된 것부터 줄고,
   same(checkedPages(['left/bad', 'left/none', 3]), ['left/bad'])
   same(merged({ a: [[2, 0, 0, '이 기기']] }, { a: [[2, 1, 0, '저 기기'], [1, 1, 0]], b: [[1, 0, 0]] }), { a: [[2, 0, 0, '이 기기'], [1, 1, 0]], b: [[1, 0, 0]] })
 })
+test('졸업 일기: 다른 집이나 고3 이전에 겪은 날은 내 이름으로 나오지 않는다', () => {
+  const a = ready({}, {}, { name: '하윤', mom: 1 }), b = ready({}, {}, { name: '정우', mom: 0 })
+  Object.assign(a.seen, { 'a-assign': 46, 'h-umbrella': 65 })
+  Object.assign(b.seen, { 'e-eve': 116 })
+  const one = e.epilogue(a, 3), two = e.epilogue(b, 3)
+  const ids = (book) => e.recall.days(book).map((v) => v.key).sort()
+  shelf({ 'hakbumo-album': [two, one], 'hakbumo-met': e.diaryDays.map((d) => d.id) }, (store) => {
+    assert.deepEqual(ids(one), ['day/a-assign', 'day/h-umbrella'])
+    assert.deepEqual(ids(two), ['day/e-eve'])
+    assert.deepEqual(ids(), ['day/a-assign', 'day/e-eve', 'day/h-umbrella'])
+    assert.match(e.recall.days().find((v) => v.turn === 65).when, /하윤/)
+    assert.match(e.recall.days(one)[0].text, /엄마/)
+    store['hakbumo-album'] = [two]
+    store['hakbumo-lived'] = { days: { 'a-assign': { child: a.name, family: a.family, turn: 46 } } }
+    assert.match(e.recall.days().find((v) => v.turn === 46).when, /하윤/)
+    assert.equal(e.recall.days({ ...two, diaryDates: { 'a-assign': 180, 'u-open': '30' } }).length, 0)
+    assert.equal(e.recall.days({ origin: one.origin }).length, 0)
+  })
+  assert.deepEqual(e.recall.datesOf({ jumped: 108, seen: { ...a.seen, ...b.seen } }), { 'e-eve': 116 })
+  const id = Object.keys(e.diaryPages).find((id) => e.diaryPages[id].good)
+  const row = { how: 'good', child: a.name, family: a.family, turn: 48, graduated: false }
+  assert.equal(e.recall.page(id, row).locked, true)
+  assert(e.recall.page(id, { ...row, graduated: true }).text)
+})
 test('다시 겪는 집: 첫째의 일기는 한 해에 한두 쪽이고, 같은 쪽이 두 번 나오지 않는다', () => {
   const lived = { affairs: Object.fromEntries(Object.keys(e.affairs).slice(0, 9).map((id, n) => [id, { ['5-1']: { how: n % 2 ? 'good' : 'bad', turn: 30 + n * 9, child: '우진', seed: 5, family: { girl: 0, mom: 1, diff: 1 } } }])) }
   shelf({ 'hakbumo-lived': lived, 'hakbumo-met': e.diaryDays.map((d) => d.id) }, (store) => {
