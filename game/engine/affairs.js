@@ -242,7 +242,13 @@ const affairRareOf = (s) => {
   return Object.keys(affairRare).find((id) => (n -= affairRare[id]) < 0) || ''
 }
 const affairMet = (s) => [...Object.keys(s.affairs || {}), ...Object.keys(s.eased || {}), s.affair?.id, s.nap?.id].filter(Boolean)
-const affairFull = (s, id, more = []) => affairFriends.includes(id) && new Set([...affairMet(s), ...more].filter((x) => x !== id && affairFriends.includes(x))).size >= 3
+// 아이가 직접 겪는 사건에 자리를 남긴다. 어른들 사정으로 시작하는 큰일은 합쳐서 두 갈래까지다.
+// 이미 시작한 갈래의 후속 장면은 이 추첨을 거치지 않는다.
+const adultAffairs = ['debt', 'sick', 'granny', 'moms', 'floor', 'voice']
+const affairFull = (s, id, more = []) => {
+  const group = affairFriends.includes(id) ? affairFriends : adultAffairs.includes(id) ? adultAffairs : null
+  return !!group && new Set([...affairMet(s), ...more].filter((x) => x !== id && group.includes(x))).size >= (group === adultAffairs ? 2 : 3)
+}
 const affairBarred = (s, id) => roll(s, 'few/' + id, 0) >= (affairFew[id] ?? 1) || (id in affairRare && affairRareOf(s) !== id)
 // 친구와 틀어지거나 편이 갈리는 일. 같은 말다툼이 한 해에 두 번 오면 이름만 바뀐 같은 일로 읽힌다.
 const affairQuarrel = (id) => affairs[id]?.form === 'side' || ['cut', 'notes', 'group'].includes(id)

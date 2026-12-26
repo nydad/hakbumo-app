@@ -166,11 +166,14 @@ const hearts = (() => {
         return s.turn >= a && s.turn <= b && (!e.months || e.months.includes(month(s))) && s.seen[e.id] == null && !taken.includes(e.id) && !affairHushes(s, e) && fits(s, e) && may(e)
       })
     if (!ready.length) return ''
-    // 넷에 하나는 내 하루(own)고 나머지는 아이의 하루다. 바로 앞에 온 것과 덜 닮은 것이 먼저 온다. 승부수가 든 날은 조금 더 자주 부른다.
+    // 아이의 하루를 먼저 본다. 부모가 주인공인 소소한 일은 한 판에 두 번까지만, 적어도 한 해를 띄운다.
     // 잘 오는 이야기가 집마다 다르다. 절반쯤은 좀처럼 안 온다.
-    const mine = ready.filter((e) => e.own),
+    const past = storiesS.filter((e) => e.own && s.seen[e.id] != null),
+      room = past.length < 2 && !past.some((e) => s.turn - s.seen[e.id] < 12) && !storiesS.some((e) => e.own && taken.includes(e.id)),
+      mine = room ? ready.filter((e) => e.own) : [],
       kids = ready.filter((e) => !e.own),
-      list = mine.length && (!kids.length || roll(s, 'small/own') < 0.24) ? mine : kids
+      list = mine.length && (!kids.length || roll(s, 'small/own') < 0.08) ? mine : kids
+    if (!list.length) return ''
     const w = (e) => (e.months?.length < 6 ? 2.2 : 1) * (met.includes(e.id) ? 0.08 : 1) * (typeof dares !== 'undefined' && dares[e.id] ? 1.4 : 1) * (roll(s, 'mine/' + e.id, 0) < 0.45 ? 0.2 : 1) * 0.3 ** alike(s, e, taken) * (s.topics.at(-1) === e.topic ? 0.4 : 1) * storyLean(s, e)
     let at = roll(s, 'small/pick') * list.reduce((n, e) => n + w(e), 0)
     const e = list.find((x) => (at -= w(x)) <= 0) || list.at(-1)

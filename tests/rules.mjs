@@ -1394,6 +1394,7 @@ test('큰일 달력: 집마다 다른 일이 다른 달에 오고, 한 가지가
   for (const { s, plan } of calendars) {
     same(e.planAffairs(copy(s)), plan, '같은 집의 달력은 다시 뽑아도 같다')
     assert.equal(new Set(plan.map((p) => p.id)).size, plan.length, '같은 일이 두 번 온다')
+    assert(plan.filter(({ id }) => e.adultAffairs.includes(id)).length <= 2, '어른이 겪는 큰일이 너무 많다')
     firsts.add(plan[0]?.id)
     plan.forEach(({ id, turn }, k) => {
       const def = e.affairs[id]
@@ -3080,6 +3081,8 @@ test('소소한 하루: 8년에 열세 번에서 열여덟 번 오고, 같은 �
     const met = e.storiesS.filter((x) => s.seen[x.id] != null)
     assert(met.length >= 13 && met.length <= 18, '소소한 하루 ' + met.length)
     assert.equal(s.small.length, met.length)
+    const own = met.filter((x) => x.own).map((x) => s.seen[x.id]).sort((a, b) => a - b)
+    assert(own.length <= 2 && own.every((t, i) => !i || t - own[i - 1] >= 12), '부모의 하루가 아이의 하루를 밀어냈다')
   }
   const tale = e.storyOf('s-alarm'),
     i = tale.pick.findIndex((p) => p.mark === '규칙' && p.miss),
