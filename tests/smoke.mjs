@@ -265,11 +265,15 @@ async function live(w, p, until, share, stops) {
 const folds = { '펴서 눕힌 폴드': { width: 816, height: 536 }, '펴서 세운 폴드': { width: 536, height: 780 }, '접은 폴드': { width: 344, height: 780 } }
 async function fold(w, label) {
   const { page } = w,
+    // 결과의 마지막 낱말이 나오기 전에는 ‘오늘 바뀐 것’ 단추가 숨겨져 있다.
+    // 재수 수능 전날처럼 긴 대사도 다 나온 뒤의 단추를 양쪽에서 똑같이 견준다.
+    ready = () => until(page, () => !document.querySelector('#under .fl-result.hold'), 15000),
     // 막대와 숫자는 돌리는 사이에도 차오르므로 글과 단추만 견준다.
     seen = () => page.evaluate(() => [document.getElementById('caption'), ...document.querySelectorAll('#under button, #paper button')].map((n) => n.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ')),
     spot = ({ view, turn, week, left, kind, id }) => [view, turn, week, left, kind, id].join()
-  const from = spot(await stand(page)),
-    before = await seen()
+  const from = spot(await stand(page))
+  if (!(await ready())) return w.wrong('접기 전에 결과가 끝까지 나오지 않았다')
+  const before = await seen()
   for (const [name, size] of Object.entries({ ...folds, '처음 크기': w.size })) {
     await page.setViewportSize(size)
     await page.waitForTimeout(500)
@@ -279,6 +283,8 @@ async function fold(w, label) {
     const at = spot(await stand(page))
     if (at !== from) return w.wrong(`폭만 바꿨는데 다른 데로 넘어갔다. ${from} 에서 ${at}`)
   }
+  if (!(await ready())) return w.wrong('원래 크기로 돌아온 뒤 결과가 끝까지 나오지 않았다')
+  if (spot(await stand(page)) !== from) return w.wrong('결과를 기다리는 동안 다른 데로 넘어갔다')
   const after = await seen()
   // 읽던 글이 그대로이고 자리가 생겨 보기까지 한 번에 다 보이는 것은 괜찮다.
   const opened = before.includes('어떻게 할지 고르기') && after.startsWith(before.split('어떻게 할지 고르기')[0])
