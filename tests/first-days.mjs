@@ -109,8 +109,10 @@ for (const [id, original] of openers) {
       }
       const item = e.current(s)
       const p = e.picksOf(s, scene)[i]
+      const beforeCash = s.현금
       const outcome = e.choose(s, item, i)
       assert(outcome, id + ' ' + i)
+      if (id === 's-gacha') assert.equal(s.현금, beforeCash, outcome.then)
       const key = s.flags.firstDayAnswer
       assert(key != null, [id, i, outcome.say, outcome.then].join(' '))
       const track = id + '/' + key

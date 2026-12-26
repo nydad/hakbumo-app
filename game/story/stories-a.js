@@ -4337,6 +4337,7 @@ const storiesA = [
       },
       {
         say: '뒷장을 버리고 장점부터 다시 쓴다',
+        thought: '잘하는 게 뭐였더라?',
         mark: '나서기', plain: true,
         fx: '신뢰+6 체력-4',
         face: 'shy',
@@ -4344,6 +4345,7 @@ const storiesA = [
       },
       {
         say: '{짝}한테 장점 칸을 넘긴다',
+        thought: '나랑 다른 걸 봤을까?',
         mark: '맡기기', plain: true,
         fx: '짜증-4 의욕+2 부부-2',
         place: 'kitchen',
@@ -4391,6 +4393,7 @@ const storiesA = [
       },
       {
         say: '이십 년 전 사진을 찾아 준다',
+        thought: '날 알아볼까?',
         mark: '나서기', plain: true,
         need: '부부>=60',
         fx: '부부+6 신뢰+1 짜증+3',
@@ -4427,6 +4430,7 @@ const storiesA = [
       },
       {
         say: '반 단톡방에 휴지심을 구한다고 쓴다',
+        thought: '이 시간에 다들 깨어 있을까?',
         mark: '정보', plain: true,
         fx: '친구+3 스트레스-3 짜증+4',
         place: 'chat',

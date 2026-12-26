@@ -1453,7 +1453,7 @@ function marksOf(p) {
     const good = mood[2] !== 'bad'
     add(good ? gets : costs, 58, tag(good ? 'good' : 'bad', `${icon(mood[0], 16)} ${tell(s, `{아이}이/가 ${good ? '좋아할' : '싫어할'} 거예요`)}`), undefined, kid)
   } else if (p.sure) add(p.sure > 0 ? gets : costs, 56, tag(p.sure > 0 ? 'good' : 'bad', `${icon(p.sure > 0 ? 'heart' : 'alert', 16)} ${tell(s, `{아이}이/가 ${p.sure > 0 ? '좋아할' : '싫어할'} 거예요`)}`), undefined, kid)
-  else if (p.ask || p.hidden) add(gets, 20, askTag(p.thought || choiceThought[p.mark] || '어떻게 받아들일까?'), askTag('아이 반응은 아직 몰라요'), kid)
+  else if (p.ask || p.hidden) add(gets, 20, askTag(p.thought || choiceThought[p.mark] || '어떻게 받아들일까?'), askTag(p.thought || '아이 반응은 아직 몰라요'), kid)
   const weigh = (c) => {
     const n = Math.abs(c.n)
     if (!moneyKeys.includes(c.key)) return 40 + c.level * 10 + Math.min(9, n / 10)

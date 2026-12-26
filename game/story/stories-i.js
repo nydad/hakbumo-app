@@ -21,6 +21,7 @@ const storiesI = [
     pick: [
       {
         say: '{아이}이랑/랑 같이 가서 사과한다',
+        thought: '첫마디는 내가 할까?',
         mark: '함께',
         fx: '스스로+4 신뢰+3 짜증+2',
         face: 'shy',
@@ -28,6 +29,7 @@ const storiesI = [
       },
       {
         say: '테이프를 새로 붙여서 문 앞에 둔다',
+        thought: '뜯은 티가 날까?',
         mark: '기다리기',
         plain: true,
         fx: '스트레스-3 체력+2 스스로-3',
@@ -36,7 +38,7 @@ const storiesI = [
       },
       {
         say: '귤 한 봉지랑 쪽지를 같이 걸어 둔다',
-        thought: '쪽지로도 미안한 마음이 전해질까?',
+        thought: '쪽지로도 괜찮을까?',
         mark: '돈',
         fx: '짜증-3 의욕+2 현금-1',
         face: 'giggle',
@@ -104,7 +106,7 @@ const storiesI = [
     pick: [
       {
         say: '서랍에서 카드를 꺼내 온다',
-        thought: '오랜만에 셋이 놀아 볼까?',
+        thought: '셋이 놀아 볼까?',
         mark: '함께',
         fx: '신뢰+4 부부+3 피로+3',
         face: 'giggle',

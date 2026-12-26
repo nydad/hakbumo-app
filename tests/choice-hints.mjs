@@ -39,7 +39,8 @@ try {
       const hidden = testLike([], false), newTo = testLike([1], true), tired = testLike([1, 0, 0, 1, 0], true)
       const again = testLike([0, 0, 0, 1, 0], true)
       const umbrella = read('h-umbrella', 32), school = read('a-graduation', 47)
-      const bus = read('u-gobus', 21)
+      const bus = read('u-gobus', 34)
+      const gacha = read('s-gacha', 24), motto = read('a-motto', 24), parcel = read('i-parcel', 24)
       const bank = read('u-open', 31), teeth = read('a-braces', 41)
       const stale = []
       for (const id of ['w-scam-good', 'ho-back-p-wash', 'z2-desk-4']) {
@@ -52,9 +53,9 @@ try {
         }
         stale.push(...Object.values(visible(v)))
       }
-      return { hidden, newTo, tired, again, bus, bank, umbrella, teeth, school, stale }
+      return { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
-    const { hidden, newTo, tired, again, bus, bank, umbrella, school, teeth, stale } = result
+    const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     assert.doesNotMatch(hidden[0], /좋아할|싫어할|시큰둥/)
     assert.match(newTo[0], /좋아할/)
     assert(newTo[1].includes('like'))
@@ -68,6 +69,10 @@ try {
     assert.match(school[1], /32만 원/)
     assert.match(school[2], /친구들이랑/)
     assert.match(bus[1], /들키면.*서먹/)
+    assert.match(gacha[0], /또 개구리면/)
+    assert.match(gacha[1], /열 번/)
+    assert.match(motto[2], /누구 말/)
+    assert.match(parcel[0], /첫마디/)
     assert.match(bank[0], /120만 원/)
     assert.match(bank[1], /360만 원/)
     assert.match(bank[2], /수첩/)
