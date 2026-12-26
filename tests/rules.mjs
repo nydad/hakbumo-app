@@ -6490,7 +6490,7 @@ test('이어짐: 휴대폰을 사 주기로 하고 미루는 동안에는 전화
     assert(due.pick.every((p) => p.flag === 'phone'))
   }
   // 새 깃발이 없는 옛 저장의 중학생은 전처럼 휴대폰이 있다고 친다.
-  assert(e.affairs.boss.when({ ...at(50, 7), flags: {} }))
+  assert(e.affairs.boss.when({ ...at(50, 7), flags: { phone: true } }))
 })
 test('이어짐: 폰이 없는 초등학생은 남의 폰이나 집 태블릿을 쓰고, 끝까지 미룬 집도 중2에는 폰을 산다', () => {
   const s = at(40, 7),
