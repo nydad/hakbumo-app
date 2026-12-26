@@ -92,9 +92,15 @@ async function visit(width, height) {
     assert.doesNotMatch(await page.locator('.st-trades').innerText(), /앨범을 .*먼저 넘겨|자료를 상자째|상장을 연우가 봤다/)
     await press('.st-make[data-step="3"] .st-next')
     await page.waitForSelector('.vw-front')
+    const hello = await page.evaluate(() => tell(s, firstSpring.form(s).hello).split('\n')[0])
+    assert((await page.locator('.vw-front .vw-news').innerText()).includes(hello))
     await press('.vw-front .vw-go')
     await page.waitForFunction(() => savedHouse()?.name === '연우')
     assert.deepEqual(await page.evaluate(() => [s.elder, s.name, s.round, read(archiveKey).length, heir.upkeep(s)]), [null, '연우', 4, 3, 0])
+    assert(await page.evaluate(() => {
+      const saved = savedHouse()
+      return !saved.flags.survey && saved.flags.frontVoice === firstSpring.key(saved) && !!firstSpring.winter(saved)
+    }), '새 집에서 읽은 말이 저장에 없다')
     for (const r of [first, second]) {
       const old = legacy.family(r.end, { name: '은수', girl: 1 })
       old.round = r.round + 1

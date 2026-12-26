@@ -2333,7 +2333,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       const b = typeof backThen === 'undefined' || passed() ? null : backThen.row(s)
       // 옛 저장에 남아 있는 달걀 이야기에 장래 희망 이름표를 붙이지 않는다.
       const winter = b?.id === 'able0' && firstSpring.winter(s)
-      return winter && b.text === say(winter) ? { ...b, label: '초5 봄에 쓴 장래 희망' } : b
+      if (!winter || b.text !== say(winter)) return b
+      return { ...b, label: s.flags.survey ? '초5 봄에 쓴 장래 희망' : '초5 첫날이 생각났다' }
     },
     backText = (b) =>
       (b.from ? `<b class="sn-grew">${b.name} ${b.from} <u>→</u> ${b.to}</b> ` : '') + b.text + (b.fx?.length ? ` ${chips(movedList(b.fx))}` : '')

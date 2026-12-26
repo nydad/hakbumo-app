@@ -64,6 +64,7 @@ const vowCard = (() => {
       row = (pic, name, now, old, text) => `<li>${icon(pic, 30)}<div><small>${name}</small><b>${now}</b>${old ? `<em>${old}</em>` : ''}<p>${text}</p></div></li>`,
       go = (after) => {
         z.flags.fronted = true
+        z.flags.frontVoice = firstSpring.key(z)
         sfx('good')
         after()
       }

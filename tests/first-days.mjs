@@ -84,6 +84,40 @@ assert.equal(echoes.size, 24)
 assert.equal(winters.size, 24)
 console.log('첫날 여덟 아이 × 부모 대답 셋 × 네 가족, 실제 첫 두 달과 저장 후 겨울의 회상 대조 통과')
 
+// 두 번째 집은 장래 희망 조사서를 건너뛴다. 화면에서 직접 들은 현관의 첫마디만 따른다.
+{
+  const cue = {
+    coach: '삼 대 영',
+    shop: '연필',
+    radio: '실내화 주머니',
+    diner: '딸기',
+    record: '초시계',
+    beetle: '나뭇가지',
+    comic: '귤',
+    rich: '신발 두 짝',
+  }
+  const heard = new Set()
+  for (const [key, seed] of children) {
+    for (const [name, mom, girl] of [['하린', 1, 1], ['시우', 0, 0]]) {
+      const s = e.firstSpring.openDay(e.startFamily({ ...opts, name, mom, girl }, seed))
+      s.round = 2
+      assert.equal(e.firstSpring.winter(s), null)
+      s.flags.fronted = true // 첫마디 기록이 없던 저장
+      assert.equal(e.firstSpring.winter(s), null)
+      s.flags.frontVoice = e.firstSpring.key(s)
+      assert.equal(e.firstSpring.echo(s), null)
+      const t = remembered(s, 33, 'able0')
+      assert(t.includes(cue[key]), [name, key, t].join(' '))
+      assert.doesNotMatch(t, /달걀찜|조사서|장래 희망/)
+      if (mom) heard.add(t)
+      s.flags.frontVoice = 'unknown'
+      assert.equal(e.firstSpring.winter(s), null)
+    }
+  }
+  assert.equal(heard.size, 8)
+  console.log('새 집 현관에서 처음 들은 말과 여덟 가지 회상, 옛 저장과 건너뛴 집 대조 통과')
+}
+
 // 그 전 집과 닮은 아이로 돌아가는지도 본다. 같은 아이를 다시 키울 때는 집을 새로 뽑지 않는다.
 const last = []
 for (let n = 0; n < 90; n++) {

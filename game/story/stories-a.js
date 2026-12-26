@@ -12,6 +12,7 @@ const firstSpring = (() => {
   const hopes = ['의사', '하고 싶은 거', '건강하게만']
   const children = {
     coach: {
+      later: '축구를 하고 온 {아이}이/가 오늘은 묻기도 전에 점수부터 말한다. “삼 대 영!” “이겼어?” “그 얘긴 이따 하자.”',
       dream: '축구 감독',
       hello: '“{나}, 오늘 나 주장이었어!”\n“몇 대 몇이었는데?” “그 얘긴 이따 하자.”',
       answers: [
@@ -33,6 +34,7 @@ const firstSpring = (() => {
       ],
     },
     shop: {
+      later: '친구한테 빌려준 연필이 반 토막이 돼서 돌아왔다. 화낼 줄 알았더니 {아이}이/가 자로 길이를 잰다. “얘 이만큼이나 공부했네.”',
       dream: '문방구 사장',
       hello: '“{나}, 내일은 연필 두 자루 더 줘.”\n“벌써 잃어버렸어?” “빌려줄 거야.”',
       answers: [
@@ -54,6 +56,7 @@ const firstSpring = (() => {
       ],
     },
     radio: {
+      later: '실내화 주머니가 내 입 앞에 와 있다. “왜 제 방문 앞에선 살살 걸으십니까?” “깰까 봐요.” “저도 그래서 자는 척합니다.”',
       dream: '라디오 DJ',
       hello: '“5학년 3반 소식입니다!”\n{아이}이/가 내 입 앞에 실내화 주머니를 들이댔다.',
       answers: [
@@ -75,6 +78,7 @@ const firstSpring = (() => {
       ],
     },
     diner: {
+      later: '케이크 그림 한가운데에 금이 그어져 있다. 생일이 같은 친구랑 반씩 먹기로 했단다. “딸기는 누가 먹어?” “그래서 딸기도 선 위에 그렸잖아.”',
       dream: '분식집 사장',
       hello: '“우리 반에 나랑 생일 똑같은 애 있어!”\n벌써 둘이 먹을 케이크를 골라 왔다.',
       answers: [
@@ -96,6 +100,7 @@ const firstSpring = (() => {
       ],
     },
     record: {
+      later: '현관에서 운동화 끈을 한참 매고 있길래 “오늘은 시간 안 재?” 했다. {아이}이/가 초시계를 보여 준다. “{나}이/가 기다려 주는 시간.”',
       dream: '세계 기록 보유자',
       hello: '“몇 초야? 나 몇 초 걸렸어?”\n“뭘?” “신발 벗는 거. 다시 할게. 봐 봐.”',
       answers: [
@@ -117,6 +122,7 @@ const firstSpring = (() => {
       ],
     },
     beetle: {
+      later: '나뭇가지 하나 앞에서 둘이 한참을 쪼그리고 앉아 있었다. “방금 움직였지?” 했더니 {아이}이/가 나를 흘끗 본다. “{나}, 숨을 좀 참아 봐.”',
       dream: '곤충 박사',
       hello: '“쉿. 가방 흔들면 안 돼.”\n통 안에 든 건 작은 나뭇가지였다. 그런데 움직였다.',
       answers: [
@@ -138,6 +144,7 @@ const firstSpring = (() => {
       ],
     },
     comic: {
+      later: '공책 뒷장에 내 얼굴이 그려져 있다. “이번엔 소리 내서 읽어.” 내 말풍선에 적힌 대로 “그래, 하나 더 먹어.” 했더니 {아이}이/가 냉큼 귤을 하나 더 깐다.',
       dream: '만화가',
       hello: '“{나}, 이거 읽어 봐. 소리 내지 말고.”\n공책 뒷장에 오늘 우리 반이 그려져 있다.',
       answers: [
@@ -159,6 +166,7 @@ const firstSpring = (() => {
       ],
     },
     rich: {
+      later: '신발 두 짝이 현관에 나란히 놓여 있다. 다 컸다고 칭찬했더니 {아이}이/가 웃는다. “오늘은 한 번에 됐어.” 벗어 던진 게 저렇게 놓인 거였다.',
       dream: '돈 많은 백수',
       hello: '“{나}, 나 이제 5학년이야!”\n신발 한 짝은 벌써 거실까지 날아갔다.',
       answers: [
@@ -200,8 +208,11 @@ const firstSpring = (() => {
   }
   // 세 번째 줄은 그해 겨울에 이미 있는 성장 기록에 쓴다. 봄에 실제로 읽은 대화만 돌려준다.
   function winter(s) {
-    if (!s.flags.heardForm) return null
-    return children[s.flags.survey]?.answers?.[hopes.indexOf(s.flags.hope)]?.[2] || null
+    const f = s.flags
+    // 새 집은 조사서 대신 현관에서 들은 말이 있다. 집 소개를 닫을 때 남긴 기록이 있는 집만.
+    if (f.fronted && f.frontVoice && !f.survey) return children[f.frontVoice]?.later || null
+    if (!f.heardForm) return null
+    return children[f.survey]?.answers?.[hopes.indexOf(f.hope)]?.[2] || null
   }
   function echo(s) {
     if (s.flags.heardForm || !s.flags.survey || s.turn > START + 1 || weekNo(s) - START * 4 < 2) return null
