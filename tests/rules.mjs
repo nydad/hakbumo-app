@@ -234,6 +234,23 @@ test('보통 실력은 한 해 동안 고르게 오른다. 3월이라고 갑자�
   }
   for (let y = 2; y < 10; y++) assert.equal(e.normOf({ turn: y * 12 + 6 }), e.gradeNorm[y], '9월에는 표에 적힌 그대로')
 })
+test('공부에 힘줄 때: 스트레스와 의욕 저하가 겹쳐야 진도가 버겁고 어느 한쪽만 풀려도 회복한다', () => {
+  const s = at(75)
+  const power = (dir) => e.learningPower({ ...s, dir })
+  Object.assign(s, { dir: 'study', 스트레스: 68, 열정: 38, 피로: 40 })
+  assert.equal(e.studyStrain(s), 18)
+  assert(power('study') < power('balance'))
+  assert.equal(e.studyStrain({ ...s, 스트레스: 100, 열정: 0 }), 20)
+  const was = copy(s)
+  assert(e.forecast(s, {}, 1).warns.some((line) => line.includes('진도만')))
+  assert(!e.forecast(s, { dir: 'balance' }, 1).warns.some((line) => line.includes('진도만')))
+  same(s, was, '예상만 해도 이번 주의 상태가 바뀐다')
+  s.스트레스 = 50
+  assert.equal(power('study'), power('balance'))
+  s.스트레스 = 75
+  s.열정 = 60
+  assert.equal(power('study'), power('balance'))
+})
 test('감당할 수 없이 채우면 배우는 힘이 떨어지고 몸과 마음이 먼저 상한다', () => {
   for (let seed = 0; seed < 12; seed++) {
     const full = at(75, seed),

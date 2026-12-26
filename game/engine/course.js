@@ -468,10 +468,14 @@ function pressure(s) {
 }
 // 세 달 넘게 짓눌리거나 하기 싫은 채로 앉아 있는 아이는 학원에 가도 남는 것이 없다.
 const numb = (s) => (s.streak.numb || 0) >= 12
+// 힘에 부치는데 의욕까지 떨어진 아이를 재촉하면 진도를 나가도 덜 남는다.
+// 한쪽이 풀리면 이 부담부터 사라진다. 이미 배운 실력은 깎지 않는다.
+const studyStrain = (s) => s.dir === 'study' ? limit(Math.min(s.스트레스 - 50, 60 - s.열정), 0, 20) : 0
 // 배우는 힘. 피곤하고 짓눌리면 같은 학원비를 내고 절반도 못 가져온다.
 function learningPower(s) {
   const power =
     1.18 -
+    studyStrain(s) * 0.01 -
     Math.max(0, s.피로 - 56) * 0.017 -
     Math.max(0, s.스트레스 - 52) * 0.0065 +
     // 하고 싶어서 하는 아이는 같은 저녁에 더 배운다. 마음을 챙긴 집이 성적에서도 앞서야 한다.
@@ -726,7 +730,8 @@ function forecast(s, choice = {}, weeks = 12) {
   const job = year(s) === 9 && on(s, 'hired')
   if (numb(s)) warns.push(job ? '아이가 세 달 넘게 뭘 해도 시큰둥해요. 좋아하는 걸 하는 저녁을 넣어 주세요.' : '아이가 세 달 넘게 앉아만 있어요. 이대로는 배워도 거의 안 남아요.')
   if (z.피로 >= 72) warns.push('이대로면 아이가 코피를 쏟거나 쓰러질 수 있어요.')
-  if (z.스트레스 >= 65) warns.push(highs[highKind(s)].dorm || job ? '아이 스트레스가 너무 심해요. 이대로면 의욕도 같이 떨어져요.' : '아이 스트레스가 너무 심해요. 학원을 빠지거나 문을 잠글 수 있어요.')
+  if (!job && !numb(s) && studyStrain(z) >= 10) warns.push('이대로면 진도만 나가고 머리에 잘 안 남아요. 하루는 저녁에 쉬게 해 주세요.')
+  else if (z.스트레스 >= 65) warns.push(highs[highKind(s)].dorm || job ? '아이 스트레스가 너무 심해요. 이대로면 의욕도 같이 떨어져요.' : '아이 스트레스가 너무 심해요. 학원을 빠지거나 문을 잠글 수 있어요.')
   if (lessons > ok + 1)
     warns.push(
       leak
