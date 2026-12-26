@@ -1024,3 +1024,38 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   assert(!fits(s))
 }
 console.log('통과 · 아이가 털어놓은 비밀 다섯 가지와 지난 약속, 중학교·고등학교·재수 때의 말')
+
+// 부모가 냉장고의 하트를 옮겼으면 처음 붙인 칸이 아니라 지금의 일곱 칸을 읽는다.
+{
+  const kids = new Set()
+  for (let seed = 1; seed < 200 && kids.size < 8; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 0 ? 0 : 1)
+    const view = scene(s, 25, 'a-chart', 2, 1)
+    kids.add(view.result.then)
+  }
+  assert.equal(kids.size, 8, '아이들이 대학교 지도에서 먼저 찾아본 것')
+  for (let i = 0; i < 3; i++) {
+    const s = family(710 + i)
+    const day = scene(s, 25, 'a-chart', i, 1)
+    const picked = s.magnet
+    assert.equal(picked, [6, 4, 2][i])
+    for (let n = 0; n < 7; n++) {
+      const home = resume(s)
+      const a = home.after.find((x) => x.id === 'a-chart')
+      Object.assign(home, { turn: Math.floor(a.at / 4), week: a.at % 4, magnet: n })
+      if (i === 2) {
+        home.affair = { id: 'moms', heat: 20, from: e.weekNo(home) }
+        assert.equal(e.afterLine(home), null)
+        home.affair = null
+      }
+      const line = e.afterLine(home)
+      assert.equal(line.pick, day.result.say)
+      if (n !== picked) {
+        assert(line.text.includes('‘' + e.rungs[n][0] + '’'), line.text)
+        assert.doesNotMatch(line.text, /목표를 왜 이렇게 낮게/)
+      } else assert.match(line.text, [/맨 위 칸/, /제자리에/, /목표를 왜/][i])
+      assert.equal(home.magnet, n)
+    }
+  }
+}
+console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를 다시 붙인 21가지, 학부모 모임과의 충돌')
