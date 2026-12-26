@@ -186,6 +186,7 @@ for (const story of book.all.values()) {
       ...story.pick.flatMap((p, i) => [
         [`선택 ${i + 1}`, p.say],
         ...(p.then != null || !p.by ? [[`선택 ${i + 1} 결과`, p.then]] : []),
+        ...(p.nightLine ? [[`선택 ${i + 1} 몇 년 뒤 등록 이야기`, p.nightLine]] : []),
         ...(p.risk ? [[`선택 ${i + 1} 탈`, p.risk.then]] : []),
         ...(p.miss ? [[`선택 ${i + 1} 안 맞는 아이`, p.miss.then]] : []),
         ...Object.entries(p.by || {}).flatMap(([k, b]) => (k === s.truths?.[big] ? [[`선택 ${i + 1} 결과(${k})`, b.then], [`선택 ${i + 1} 탈(${k})`, b.risk?.then]].filter((x) => x[1] != null) : [])),
