@@ -3045,7 +3045,7 @@ const secondHome = { kind: 'second', name: '수아', girl: 1, mom: 1, tie: 'home
 test('정기 점검에서 찾은 것: 저녁 약속, 큰집 전화, 기숙사의 밤, 빚, 키, 영어 이름이 앞의 일과 맞는다', () => {
   const s = e.makeFamily({ mom: 1 }, 5),
     say = (id, z = s) => { const x = e.storyOf(id); return e.tell(z, typeof x.text === 'function' ? x.text(z) : x.text) },
-    chose = (z, id, i, turn) => { z.seen[id] = turn; (z.storyAnswers ||= {})[id] = i }
+    chose = (z, id, i, turn) => { z.seen[id] = turn; (z.storyAnswers ||= {})[id] = { i, turn } }
   // 둘이 번갈아 일찍 오기로 한 석 달에는 텅 빈 밥솥이 기다리고, 끝나면 온다.
   s.turn = 33
   chose(s, 'm-sitter', 1, 32)
