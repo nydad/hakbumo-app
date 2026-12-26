@@ -91,6 +91,7 @@ function play(n, way, { answer, hobby } = {}) {
       const day = log.find((v) => e.afterYears.subject.get(v.id) === tie && Object.hasOwn(e.afterYears.replies, v.id))
       assert(day && choices.some((v) => v.t === day.t && v.say === day.say), where + ' ' + tie)
       assert.equal(ten.kid, e.tell(s, reply), where)
+      assert.equal(e.afterYears.replyDay(saved.end)?.say, day.say, where + ' 앨범')
       answers++
     }
   }

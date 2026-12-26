@@ -479,6 +479,8 @@ for (const options of homes) {
   const child = e.makeFamily(options, 12)
   for (const [id, rows] of Object.entries(e.afterYears.replies))
     for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
+  for (const [id, rows] of Object.entries(e.afterYears.extraReplies))
+    for (const [key, text] of Object.entries(rows)) read('십 년 뒤 ' + id + ' ' + key, child, text)
   readEnding(ready({}, { registered: 3, offers: [3], 자율: 55 }, options), 'home')
 }
 for (const [h, list] of shots.entries()) {

@@ -1937,6 +1937,39 @@ test('같은 취미를 오래 지켜도 그날 직접 고른 대답에 따라 �
   }
   assert.equal(lines.size, 15)
 })
+test('취미를 익힌 아이가 나서거나 두 번째 집에서 새 보기를 골라도 그 자리에 있던 대사와 섞이지 않는다', () => {
+  const lives = [...familyLives()], lines = new Set()
+  for (const [id, list] of Object.entries(e.afterYears.extraReplies)) {
+    const tie = e.afterYears.subject.get(id), story = e.storyOf(id)
+    for (const [key, text] of Object.entries(list)) shelf({}, () => {
+      const home = lives.find((v) => v.tie === tie).s, again = key === 'again'
+      const z = at(Math.max(30, e.turnOf(story.at || story.from)), home.seed)
+      if (again) {
+        const first = e.makeFamily({}, 31)
+        first.round = 1
+        e.recall.keep(first, id, 0, false, { then: '저녁을 같이 먹었다.', slipped: false })
+        z.round = 2
+      } else {
+        const hobby = 'hobby:' + gifts.kinds[key].hobby
+        z.history = Array.from({ length: 6 }, (_, i) => ({ turn: z.turn - i - 1, board: [hobby, hobby, 'rest', 'rest', 'rest', 'rest', 'rest'] }))
+      }
+      const item = ask(z, story), view = e.openStory(z, item)
+      const p = view.picks.find((v) => again ? v.again : v.gift?.key === key)
+      assert(p && !p.why, id + ' ' + key)
+      e.choose(z, item, p.i)
+      assert.equal(z.familyScenes?.[0]?.say, p.say)
+      if (!again) assert(!z.familyDays?.length)
+      const saved = e.moments.mend(e.mendSave(copy({ ...home, familyScenes: z.familyScenes })))
+      const r = e.epilogue(saved, 3)
+      assert.equal(r.tie, tie)
+      assert.equal(r.ten.kid, e.tell(saved, text), id + ' ' + key)
+      assert.equal(e.afterYears.replyDay(r)?.say, p.say)
+      assert(!lines.has(r.ten.kid))
+      lines.add(r.ten.kid)
+    })
+  }
+  assert.equal(lines.size, 6)
+})
 test('결말 누적: 마지막 계절에만 바꾼 시간표로 오랜 습관이 생기지 않고 이별이나 가출을 덮지 않는다', () => {
   const s = ready({})
   s.history.at(-1).board = Array(7).fill('hobby:4')
