@@ -498,7 +498,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   const kidCell = (sheet, girl, grown) =>
     (girl ? 0 : 4) + (sheet === 'kids' || sheet === 'cheer' ? 1 : 0) + (grown ? 2 : 0)
   const parentCell = (mom, grown) => (mom ? 0 : 2) + (grown ? 1 : 0)
-  function sprite(sheet, i, tint) {
+  function sprite(sheet, i, tint, childSeed) {
     const pic = fresh(sheet)
     if (!pic) return null
     const w = pic.naturalWidth / 4,
@@ -517,6 +517,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       w - 6,
       h - skip - 1,
     )
+    if (childSeed != null) dressChild(g, sheet, i, childSeed)
     if (tint) {
       const m = make(SPRITE, SPRITE),
         t = m.getContext('2d')
@@ -873,11 +874,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     years: '274,33 272,27 264,16 275,16 263,14 262,16 252,6 257,6',
   }
   const ready = (names, fn) => (names.every(fresh) ? fn() : later(160, () => ready(names, fn)))
-  function face(c, sheet, i) {
+  function face(c, sheet, i, seed) {
     ready([sheet], () => {
       const [cx, top] = heads[sheet].split(' ')[i].split(',').map(Number)
       const size = (c.width = c.height = 128)
-      c.getContext('2d').drawImage(sprite(sheet, i), cx - 132, top - 14, 264, 264, 0, 0, size, size)
+      c.getContext('2d').drawImage(sprite(sheet, i, null, seed), cx - 132, top - 14, 264, 264, 0, 0, size, size)
     })
   }
   const kidFace = (z) => {
@@ -1039,7 +1040,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     fit(el, playLogo(el.querySelector('.st-logo canvas'), !again, farOf(old), round))
     grab('title')
     ours(world, old, playYears(world, old && { girl: old.family.girl, mom: old.family.mom }, old ? stopOf(old) : 0))
-    if (el.querySelector('.st-face')) face(el.querySelector('.st-face'), ...kidFace(old))
+    if (el.querySelector('.st-face')) face(el.querySelector('.st-face'), ...kidFace(old), old.seed)
     music('title')
   }
   // 인물이 설 자리를 로고 아래와 단추 위 사이로 맞춘다.
@@ -1248,7 +1249,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       ready([sheet], () => {
         const g = box.querySelector('.st-bust canvas').getContext('2d')
         g.clearRect(0, 0, SPRITE, SPRITE)
-        g.drawImage(sprite(sheet, i), 0, 0)
+        g.drawImage(sprite(sheet, i, null, box === kids ? plan.seed : null), 0, 0)
       })
     const mother = () => draw(mine, 'family', parentCell(plan.mom, false))
     // 그 얼굴이 아직 안 왔으면 웃는 얼굴로 둔다.
@@ -1478,8 +1479,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       g.drawImage(scenery(...back), -40, 0, 400, 224)
       g.imageSmoothingEnabled = true
       for (const [sheet, x, k] of cast) {
-        const i = /^(family|momdad4)$/.test(sheet) ? parentCell(plan.mom, false) : kidCell(sheet, plan.girl, false)
-        g.drawImage(sprite(sheet, i), x * 320, 230 - 208 * k, 208 * k, 208 * k)
+        const adult = /^(family|momdad4)$/.test(sheet),
+          i = adult ? parentCell(plan.mom, false) : kidCell(sheet, plan.girl, false)
+        g.drawImage(sprite(sheet, i, null, adult ? null : plan.seed), x * 320, 230 - 208 * k, 208 * k, 208 * k)
       }
       c.classList.add('on')
     })
@@ -1745,7 +1747,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const token = el.querySelector('.st-token'),
       spots = el.querySelectorAll('.st-pin'),
       $$ = (q) => el.querySelector(q)
-    face(token, 'kids', kidCell('kids', plan.girl, false))
+    face(token, 'kids', kidCell('kids', plan.girl, false), plan.seed)
     const refresh = (first) => {
       const i = plan.area,
         v = towns[i],
@@ -2832,9 +2834,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const actor = ([sheet, who, side], tint) => {
       const box = document.createElement('div')
       box.className = 'st-role ' + side
-      box.append(
-        sprite(sheet, who === 'kid' ? kidCell(sheet, girl) : sheet === 'elder' ? (mom ? 0 : 4) : parentCell((who === 'me') === !!mom, casting.parentLook(s, (who === 'me') === !!mom, 2) === 'old'), tint),
-      )
+      const cell = who === 'kid' ? kidCell(sheet, girl) : sheet === 'elder' ? (mom ? 0 : 4) : parentCell((who === 'me') === !!mom, casting.parentLook(s, (who === 'me') === !!mom, 2) === 'old')
+      box.append(sprite(sheet, cell, tint, who === 'kid' ? s.seed : null))
       return box
     }
     // 글이 다 나왔다. 고를 것이 있으면 물어보고, 동시에 할 말이 있으면 말한다.

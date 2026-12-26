@@ -64,6 +64,7 @@ const {
   drawRoad,
   icon,
   avatar,
+  dressChild,
   photo,
   albumImage,
   photoSpot,
@@ -1941,6 +1942,8 @@ const {
       grown: casting.parentLook(s, !!s.family.mom, y) === 'grown',
       name: s.name,
       seed: s.seed >>> 0, // | 0 은 요즘 시각을 음수로 만들어 담임의 칸 번호가 어긋난다
+      childLook: schoolLook(s.seed),
+      newFriend: [s.flags?.newSchool, s.flags?.parted].filter((at) => at != null && at <= turn).length,
       area: s.area,
       sat: !!s.sat,
       // 아이, 엄마, 아빠의 키(cm). 온몸 그림의 키와 등신이 여기서 나온다.
@@ -2850,16 +2853,164 @@ const {
     g.drawImage(top, 0, 0)
     g.globalCompositeOperation = 'source-over'
   }
+  // 가족 번호로만 고른다. 우리 아이, 단짝, 초등 동창 넷은 한 집에서 머리색이 다르다.
+  // 옷과 주근깨는 따로 뽑아 같은 머리색이라도 집마다 조금씩 다르다.
+  const hairTones = [
+      [33, 34, 52], [99, 57, 42], [65, 50, 53], [90, 39, 52], [36, 49, 55], [73, 46, 78],
+    ],
+    accents = [[65, 161, 155], [214, 95, 98], [105, 139, 206], [169, 114, 189], [206, 140, 60]]
+  function schoolLook(seed, slot = 0, change = 0) {
+    const draw = (key, n) => Math.floor(casting.dice((seed >>> 0) + '/' + key) * n),
+      hair = (draw('hair', hairTones.length) + slot) % hairTones.length,
+      accent = (draw('coat/' + slot, accents.length) + change) % accents.length
+    const style = (draw('style', 3) + slot + change) % 3
+    return { hair, accent, style, freckles: !draw('freckles/' + slot, 3) }
+  }
+  // 고개를 숙이거나 옆으로 돌려도 머리 위 같은 자리에 놓이도록 정수리 조금 아래의 양끝을 잰다.
+  function hairPiece(g, image, f, girl, look, pad, mini) {
+    const { style, hair, accent } = look
+    if (!style) return
+    let y = Math.round(f.top + (f.chin - f.top) * 0.22)
+    const solid = (x) => x >= 0 && x < image.width && image.data[4 * (y * image.width + x) + 3] > 128
+    let left = pad, right = image.width - pad - 1
+    if (mini) {
+      // 온몸 그림은 앉거나 두 손을 들기도 한다. 손보다 굵은 덩어리가 처음 나오는 줄을 찾는다.
+      for (y = 12; y < 260; y += 3) {
+        let run = 0
+        for (let x = 105; x < image.width - 105; x++) {
+          run = solid(x) ? run + 1 : 0
+          if (run >= 58) {
+            left = x - run + 1
+            right = x
+            break
+          }
+        }
+        if (run >= 58) break
+      }
+      if (y >= 260) return
+      y += 8
+      while (solid(left - 1)) left--
+      while (solid(right + 1)) right++
+      if (right - left > 146) return
+    } else {
+      while (left < right && !solid(left)) left++
+      while (right > left && !solid(right)) right--
+      if (right - left < 100) return
+    }
+    const scale = (right - left) / 240,
+      color = style === 1 && !girl ? hairTones[hair] : accents[accent],
+      tone = (n) => `rgb(${color.map((x) => clamp(x + n, 0, 255))})`
+    g.save()
+    g.translate(left, y)
+    g.scale(scale, scale)
+    g.lineJoin = 'round'
+    g.lineCap = 'round'
+    const fill = (path, n) => {
+      g.fillStyle = tone(n)
+      g.fill(new Path2D(path))
+    }
+    const line = (path, color, width) => {
+      g.strokeStyle = color
+      g.lineWidth = width
+      g.stroke(new Path2D(path))
+    }
+    if (style === 2) {
+      // 머리띠는 뒷머리까지 가로지르지 않게 귀 위에서 정수리 쪽으로 올린다.
+      const band = girl ? 'M38 95 Q34 -57 191 -64' : 'M-50 81 Q70 -17 167 14 T312 34'
+      g.globalCompositeOperation = 'source-atop'
+      line(band, INK, 25)
+      line(band, tone(-38), 20)
+      line(band, tone(0), 15)
+      line(band, '#fff1cb', 3)
+    } else if (girl) {
+      g.translate(24, 12)
+      g.rotate(-0.46)
+      const bow = 'M0 -9 Q-62 -66 -51 -4 Q-67 44 -6 12 L7 12 Q62 46 53 -3 Q64 -59 0 -9Z'
+      line(bow, INK, 7)
+      fill(bow, -44)
+      fill('M0 -9 Q-58 -63 -50 -4 L-47 14 Q-28 1 -8 5 Q2 11 43 16 L52 -3 Q62 -56 0 -9Z', 0)
+      fill('M-47 -16 Q-40 -31 -16 -10 L-32 -13Z M17 -9 Q34 -25 46 -18 L43 -12Z', 75)
+      line('M-23 -4 L-5 2 M6 2 L28 -2', tone(-52), 4)
+      const knot = 'M-8 -10 Q0 -16 9 -10 L11 11 Q1 16 -9 11Z'
+      line(knot, INK, 5)
+      fill(knot, 18)
+    } else {
+      // 바깥으로 뻗친 머리카락과 그 안쪽에 비치는 빛.
+      g.translate(-3, 23)
+      g.globalCompositeOperation = 'destination-over'
+      const tuft = 'M26 53 Q-15 40 -40 10 Q-10 17 -7 8 Q-27 3 -42 -20 Q-6 -11 20 -25 Q16 -34 5 -52 Q32 -49 47 -27'
+      line('M-23 -10 L-6 -10 M1 -11 L17 -17 M-19 21 L-5 20', '#efac74', 4)
+      fill('M-37 -15 Q-16 -5 44 -32 Q6 0 -17 0Z M-31 16 Q7 22 38 -10 Q0 39 -31 16', 25)
+      fill(tuft, 0)
+      line(tuft, INK, 7)
+    }
+    g.restore()
+  }
+  // 칸을 굽는 동안 한 번만 바꾼다. 빛이 닿은 머리와 먹선은 남기고 중간색을 옮긴다.
+  // 무대는 양옆에 그림자 자리가 있고 첫 화면의 얼굴에는 없다.
+  function dressChild(g, sheet, idx, look, pad = 0) {
+    const f = faceOf(sheet, idx),
+      [body, cell] = partsOf([sheet, idx])[0],
+      mini = body.startsWith('mini-') || body === 'grow' || body === 'examcrowd',
+      home = /^(home|giggle|uneasy|sulky|sleepy|homefocus|bowed)$/.test(body),
+      plain = /^mini-(girl|boy)[14]$/.test(body) || home || (body === 'buddy' && cell % 4 === 0) || (/^(kids|cheer|quiet)$/.test(body) && cell % 4 === 1),
+      hair = hairTones[look.hair],
+      cloth = accents[look.accent],
+      w = g.canvas.width,
+      chin = mini ? 240 : f.chin
+    let image
+    try {
+      image = g.getImageData(0, 0, w, g.canvas.height)
+    } catch {
+      // 파일로 열어 브라우저가 그림 읽기를 막은 경우에도 원래 칸은 남긴다.
+      return
+    }
+    const p = image.data
+    for (let i = 0; i < p.length; i += 4) {
+      if (p[i + 3] < 80) continue
+      const r = p[i], v = p[i + 1], b = p[i + 2], y = (i / 4 / w) | 0,
+        red = r > v + 40 && r > b + 40 && b > v - 16
+      // 후드와 운동복만 바꾼다. 옷 주름의 붉은 그늘은 머리보다 먼저 본다.
+      if (plain && y > (mini ? 108 : chin - 28) && v > 32 && v < 220 &&
+        (v > r + 6 || (b > v + 18 && (b > r - 18 || v > 85)) || (red && (!mini || r > 165)))) {
+        const shade = (r + 2 * v + b) / 4 - 135
+        for (let j = 0; j < 3; j++) p[i + j] = cloth[j] + shade
+      } else if (r > 22 && r < 158 && r > v + 6 && b > v + 1 && b < r + 12) {
+        // 턱 아래로 갈수록 옅게 한다. 어두운 교복의 주름은 그대로 남는다.
+        const k = Math.min(1, (r - 22) / 36, (158 - r) / 55, Math.max(0, (chin + 54 - y) / 62))
+        p[i] += (hair[0] - 65) * k
+        p[i + 1] += (hair[1] - 43) * k
+        p[i + 2] += (hair[2] - 57) * k
+      } else if (y < chin && r > 214 && v > 145 && v > b + 70) {
+        // 별 머리핀. 밝은 금색 테는 그대로 둔다.
+        for (let j = 0; j < 3; j++) p[i + j] = cloth[j] + v - 135
+      }
+    }
+    g.putImageData(image, 0, 0)
+    if (!['years', 'grown'].includes(body)) {
+      const [head, i] = partsOf([sheet, idx]).at(-1),
+        girl = /^(pals|mini)-/.test(head) ? head.includes('girl') : head === 'phone' ? i % 4 < 2 : head === 'buddy2' ? [0, 1, 4, 6].includes(i) : head === 'examcrowd' ? i === 4 : i < 4
+      hairPiece(g, image, f, girl, look, pad, mini)
+    }
+    if (look.freckles && f.near) {
+      const [x, , , y] = f.near
+      g.save()
+      g.fillStyle = '#a94d3bba'
+      for (const [dx, dy] of [[0, 17], [10, 24], [20, 15], [31, 22]]) g.fillRect(pad + x + dx, y + dy, 4, 4)
+      g.restore()
+    }
+  }
   const baked = new Map()
   // 인물 한 칸에 그림자, 장소의 빛, 눈꺼풀, 홍조까지 얹어 구워 둔다. 매 장면 다시 칠하지 않는다.
-  function bake(sheet, idx, { tint = '', lids = 0, blush = false, tear = false, rim = '' } = {}) {
-    const key = [sheet, idx, tint, lids, blush, tear, rim].join()
+  function bake(sheet, idx, { tint = '', lids = 0, blush = false, tear = false, rim = '', student } = {}) {
+    const key = [sheet, idx, tint, lids, blush, tear, rim, student?.hair, student?.accent, student?.style, student?.freckles].join()
     const old = recall(baked, key)
     if (old) return old
     const c = sheetOf(Math.ceil(CELL) + PADX * 2, Math.ceil(CELL)),
       g = c.getContext('2d')
     if (sheet === 'sewn') stitch(g, sewing[idx])
     else pasteCell(g, sheet, idx)
+    if (student) dressChild(g, sheet, idx, student, PADX)
     const f = faceOf(sheet, idx)
     if (f.near && lids) {
       const thin = glasses.has(partsOf([sheet, idx]).at(-1).join(''))
@@ -3107,7 +3258,6 @@ const {
     landlord: { art: () => [['people3', 2]] },
     barista: { art: () => [['people3', 6]] },
     police: { art: () => [['people3', 7]] },
-    friend: { art: friendArt },
     // 3회차의 할머니나 할아버지는 앞 회차에 내가 하던 부모다. kin 은 그 얼굴이 있는 칸이다.
     grandma: { art: (o, t) => [...(t.kin === 2 ? [['second', 2]] : []), ['people1', 0]], sad: (o, t) => [...(t.kin === 2 ? [['second', 3]] : []), ['people1', 1]] },
     grandpa: { art: (o, t) => [...(t.kin === 6 ? [['second', 6]] : []), ['people2', 0]], sad: (o, t) => (t.kin === 6 ? [['second', 7]] : []) },
@@ -3170,8 +3320,8 @@ const {
   function friendArt(o, t, uniform) {
     const i = o.now + (o.girl ? 0 : 4),
       own = ['buddy', i],
-      // 단짝 말고 다른 친구. 열다섯쯤으로 그려져 있어서 중고등학생 때만 쓴다.
-      pal = t.pal >= 0 && o.now % 3 ? [[o.girl ? 'pals-girl' : 'pals-boy', t.pal + (mirror[t.face] || t.face === 'sulky' ? 4 : 0)]] : [],
+      // 초등 동창 넷은 사복 그림을 쓴다. 초등과 재수 때도 단짝의 얼굴로 돌아가지 않는다.
+      pal = t.pal >= 0 ? [[o.girl ? 'pals-girl' : 'pals-boy', t.pal + (mirror[t.face] || t.face === 'sulky' ? 4 : 0)]] : [],
       low = o.now < 3 && /uneasy|quiet|tears|sulky/.test(t.face) && ['buddy2', o.girl ? 6 : 7],
       body = o.now % 3 && !uniform ? ['buddy2', 5] : own,
       worried = low && body === own && listed('buddy3') ? [['buddy3', i]] : []
@@ -3383,12 +3533,17 @@ const {
   const ready = (v) => sheetsOf(v).every((name) => inHand.has(name))
   function artOf(role, t, o, tone) {
     const uniform = inUniform(t, o)
-    if (role === 'child') return childArt(o, t, uniform)
+    const styled = (list, student) => list.map(([sheet, i, look]) => [sheet, i, { ...look, student }])
+    if (role === 'child') return styled(childArt(o, t, uniform), o.childLook)
+    if (role === 'friend') {
+      const student = t.pal >= 0 ? schoolLook(o.seed, t.pal + 2) : schoolLook(o.seed, 1, o.newFriend)
+      return styled(friendArt(o, t, uniform), student)
+    }
     if (role === 'me' || role === 'partner') return parentArt(o, role === 'me', t, tone)
-    if (role === 'grad') return [['years', o.girl ? 4 : 6]]
+    if (role === 'grad') return styled([['years', o.girl ? 4 : 6]], o.childLook)
     if (role === 'later') {
       const own = t.job == null ? [] : [['grown', (o.girl ? 0 : 4) + t.job]]
-      return [...own, ['years', o.girl ? 5 : 7]]
+      return styled([...own, ['years', o.girl ? 5 : 7]], o.childLook)
     }
     const row = people[role]
     if (!row) return []
@@ -3663,6 +3818,8 @@ const {
       t.first?.look,
       o.view?.slice(1),
       o.turn,
+      o.seed,
+      o.newFriend,
       o.girl,
       o.mom,
     ].join('/')
@@ -4127,7 +4284,7 @@ const {
         rim = beamOn({ sky }, spot, wayOf(t, small, again, play, cast.length).dir < 0)
       for (const { role } of cast)
         for (const i of posesOf(role, t.act, t.face))
-          list.push([miniSheet(role, o), rowOf(role, o) + i, { tint: halfOf(light), rim }])
+          list.push([miniSheet(role, o), rowOf(role, o) + i, { tint: halfOf(light), rim, student: role === 'child' ? o.childLook : null }])
     } else
       for (const { role, art, dim, flip } of cast) {
         const [sheet, idx, look] = art.find(ready) || []
@@ -5036,7 +5193,7 @@ const {
       shut = kid ? glum.has(p.tableau.face) : !!p.tableau.tone,
       mouth = !fitted(sheet) && smiles[kid ? sheet : sheet + row]
     const pose = (n) => {
-      const img = bake(sheet, row + n, { tint, rim })
+      const img = bake(sheet, row + n, { tint, rim, student: kid ? p.o.childLook : null })
       return shut && mouth && n < 2 ? hush(img, mouth, tint) : img
     }
     // 여럿이 걸으면 아이가 앞서고 부모가 반걸음 뒤에서 따라간다.
@@ -6124,6 +6281,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       css = `background-image:url(${c.toDataURL('image/webp', 0.92)});background-size:100% 100%`
     } catch {}
     mugs.set(key, css)
+    if (mugs.size > 80) mugs.delete(mugs.keys().next().value)
     return css
   }
   // whole 이면 얼굴만 자르지 않고 어깨와 손까지 한 칸을 다 보여 준다(끝까지 듣기).
@@ -6249,31 +6407,36 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
        ....kkkkkk....`,
     ],
   }
-  // [머리, 웃옷, 아랫도리, 웃옷 색, 그늘, 아랫도리 색]. 초, 중, 고, 재수 차례.
+  // [머리, 웃옷, 아랫도리, 아랫도리 색]. 초, 중, 고, 재수 차례.
   const outfits = {
     g: [
-      ['g0', 'hood', 'pants', '#8fc49a', '#5f9a78', '#4a63a8'],
-      ['g1', 'vest', 'skirt', '', '', '#3b4270'],
-      ['g2', 'coat', 'skirt', '', '', '#5a4a72'],
-      ['g2', 'hood', 'pants', '#b79be0', '#8f74c4', '#4c4668'],
+      ['g0', 'hood', 'pants', '#4a63a8'],
+      ['g1', 'vest', 'skirt', '#3b4270'],
+      ['g2', 'coat', 'skirt', '#5a4a72'],
+      ['g2', 'hood', 'pants', '#4c4668'],
     ],
     b: [
-      ['b0', 'hood', 'pants', '#e0584c', '#b03a3c', '#4a63a8'],
-      ['b0', 'vest', 'pants', '', '', '#3b4270'],
-      ['b2', 'coat', 'pants', '', '', '#4c4668'],
-      ['b2', 'hood', 'pants', '#4f8a7c', '#356658', '#4c4668'],
+      ['b0', 'hood', 'pants', '#4a63a8'],
+      ['b0', 'vest', 'pants', '#3b4270'],
+      ['b2', 'coat', 'pants', '#4c4668'],
+      ['b2', 'hood', 'pants', '#4c4668'],
     ],
   }
   const walker = new Map()
   // 길 위의 아이. 도트 하나를 px 크기로 그려 둔다.
   function kidDots(o, frame, px) {
-    const key = [o.girl, o.now, frame, px].join()
+    const { hair, accent } = o.childLook,
+      key = [o.girl, o.now, frame, px, hair, accent].join()
     if (walker.has(key)) return walker.get(key)
-    const [head, top, legs, X, x, L] = outfits[o.girl ? 'g' : 'b'][o.now]
+    const [head, top, legs, L] = outfits[o.girl ? 'g' : 'b'][o.now]
     const rows = [heads[head], coats[top], steps[legs][frame]].flatMap(words)
     const c = sheetOf(16 * px, (rows.length + 2) * px),
       g = c.getContext('2d'),
-      own = { h: '#46303a', T: '#8a5a44', D: '#a58a86', X, x, L }
+      coat = accents[accent],
+      own = {
+        h: `rgb(${hairTones[hair]})`, T: '#8a5a44', D: '#a58a86', L,
+        X: `rgb(${coat})`, x: `rgb(${coat.map((v) => v - 38)})`, y: `rgb(${coat.map((v) => v + 55)})`,
+      }
     const put = (dx, dy, only) =>
       rows.forEach((row, j) => {
         for (let i = 0; i < 14; i++) {
@@ -6292,6 +6455,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       put(dx, dy, '#fff4d5')
     put(0, 0)
     walker.set(key, c)
+    trim(walker, 24)
     return c
   }
   const roads = new Map()
@@ -6675,6 +6839,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     drawRoad,
     icon,
     avatar,
+    dressChild: (g, sheet, cell, seed, slot) => dressChild(g, sheet, cell, schoolLook(seed, slot)),
     photo,
     albumImage,
     photoSpot,

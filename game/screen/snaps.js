@@ -35,11 +35,11 @@ const snapDay = (() => {
     'home:5': [222, 166, 271, 205, 312, 166, 348, 205],
   }
   const cuts = new Map()
-  function cell(m, lv, girl, shut) {
+  function cell(m, lv, girl, shut, seed) {
     const sheet = sheetFor(m, lv, girl),
       i = cellFor(m, lv, girl),
       key = sheet + ':' + i,
-      full = key + (shut ? '/shut' : '')
+      full = key + '/' + seed + (shut ? '/shut' : '')
     if (cuts.has(full)) return cuts.get(full)
     const from = gallery[sheet]
     if (!from?.naturalWidth) return null
@@ -49,9 +49,11 @@ const snapDay = (() => {
       h = from.naturalHeight / 2
     ;[c.width, c.height] = [436, 434]
     g.drawImage(from, (i % 4) * w + 4, Math.floor(i / 4) * h + 6, w - 8, h - 10, 0, 0, 436, 434)
+    dressChild(g, sheet, i, seed)
     const at = shut && eyes[key]
     if (at) [at.slice(0, 4), at.slice(4)].forEach((box) => lid(g, box))
     cuts.set(full, c)
+    if (cuts.size > 36) cuts.delete(cuts.keys().next().value)
     return c
   }
   function lid(g, [a, b, c, d]) {
@@ -172,14 +174,14 @@ const snapDay = (() => {
     return (bunch = c)
   }
   // 사진 속의 사람들. 배경은 부르는 쪽이 먼저 그려 둔다. 그림이 아직 안 왔으면 false.
-  function paint(g, v, { girl, turn }) {
+  function paint(g, v, { girl, turn, seed }) {
     const { width: W, height: H } = g.canvas,
       lv = Math.min(2, stage({ turn })),
       body = /^b/.test(v.m),
       // 옆으로 넓은 사진에서는 뛰어오른 머리가 잘리지 않게 작게 세운다.
       flat = body && W > H * 1.2,
       size = flat ? H * 0.88 : body ? Math.min(W * 1.12, H * 1.02) : Math.min(W * 0.95, H * 0.88),
-      art = cell(v.m, lv, girl, v.e)
+      art = cell(v.m, lv, girl, v.e, seed)
     const cx = W * (0.5 + v.x),
       top = body ? H * 0.99 - size - v.y * H * (flat ? 0.36 : 1) : H - size * 0.985
     if (art) {
@@ -229,7 +231,7 @@ const snapDay = (() => {
     g.imageSmoothingEnabled = false
     g.drawImage(from, ((1 - wide) / 2) * from.width, (1 - high) * 0.6 * from.height, wide * from.width, high * from.height, 0, 0, W, H)
   }
-  const me = () => ({ girl: s.family.girl, turn: s.turn })
+  const me = () => ({ girl: s.family.girl, turn: s.turn, seed: s.seed })
   // 그림 위에 적는 이름표. 지금 얼굴과 남은 장수를 적는다.
   function plate(g, text, x, y, size, right = false) {
     g.font = `700 ${size}px Gal, monospace`
@@ -407,7 +409,7 @@ const snapDay = (() => {
   function picture(r, z = s) {
     const then = { ...z, turn: r.turn }
     artLoad(sheetsOf(Math.min(2, stage(then)), z.family?.girl))
-    const data = JSON.stringify({ v: r.shot, girl: z.family?.girl ? 1 : 0, turn: r.turn }).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+    const data = JSON.stringify({ v: r.shot, girl: z.family?.girl ? 1 : 0, turn: r.turn, seed: z.seed }).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
     return photo(r.place, then).replace('class="photo', 'class="sp-own photo').replace(/<\/span>$/, `<canvas class="sp-ink" width="480" height="270" data-snap="${data}"></canvas></span>`)
   }
   let retry = 0
@@ -415,10 +417,10 @@ const snapDay = (() => {
     clearTimeout(retry)
     let late = false
     for (const c of document.querySelectorAll('canvas[data-snap]')) {
-      const { v, girl, turn } = JSON.parse(c.dataset.snap),
+      const { v, girl, turn, seed } = JSON.parse(c.dataset.snap),
         box = c.getBoundingClientRect()
       if (box.width > 4) [c.width, c.height] = [480, Math.round((480 * box.height) / box.width) || 270]
-      if (paint(c.getContext('2d'), v, { girl, turn })) {
+      if (paint(c.getContext('2d'), v, { girl, turn, seed })) {
         c.dataset.done = c.dataset.snap
         delete c.dataset.snap
         if (v.u) c.closest('.photo')?.classList.add('sp-blurred')

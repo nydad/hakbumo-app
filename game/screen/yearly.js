@@ -1337,7 +1337,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       const { width: w, height: h } = g.canvas
       setting(g, t, show, 0.2)
       drawFlair(g, t, show.flair, { x: w / 2, size: Math.min(w, h) * 0.9, floor: h * 0.95 })
-      snapDay.paint(g, v || { k: 'calm', m: 'kids', x: 0, y: 0 }, { girl: s.family.girl, turn: s.turn })
+      snapDay.paint(g, v || { k: 'calm', m: 'kids', x: 0, y: 0 }, { girl: s.family.girl, turn: s.turn, seed: s.seed })
     },
     word(g, t, { ask, mood }, show) {
       const { cam, x, size } = kidAt(g.canvas, t)
@@ -1460,7 +1460,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
   function stood(sheet) {
     // 등신이 맞게 새로 받은 그림은 오려 붙이지 않는다. 만세 하는 칸을 그대로 쓴다.
     if (fitted(sheet)) return cut(sheet, 5)
-    const key = sheet + ':up'
+    const key = sheet + ':up:' + s.seed
     if (cuts.has(key)) return cuts.get(key)
     const top = cut(sheet, 5),
       legs = cut(sheet, 2)
@@ -1488,7 +1488,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
   }
   // 나이에 맞는 등신으로 늘인 그림(art.js 의 tallPic). 한 번 늘인 것은 두고 쓴다.
   function grownPic(sheet, cell, cm = kidCm()) {
-    const key = [sheet, cell, 'tall', cm].join(':'),
+    const key = [sheet, cell, 'tall', cm, s.seed].join(':'),
       img = cuts.has(key) ? null : cell === 'up' ? stood(sheet) : cut(sheet, cell)
     if (img) cuts.set(key, tallPic(img, sheet, cell, cm, [4, 6]))
     return cuts.get(key)
@@ -1678,8 +1678,8 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     ['buddy', 1],
     ['buddy2', 0],
     ['buddy', 5],
-    ['buddy2', 2],
-    ['buddy', 1],
+    ['buddy2', 5],
+    ['buddy2', 4],
   ]
   function choir(g, { cam, floor, size: u }, t) {
     const [from, to] = [cam.x(0.53), cam.x(0.95)],
@@ -2044,7 +2044,12 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     ;[c.width, c.height] = [w, h]
     return [c, c.getContext('2d')]
   }
+  let cutSeed
   function cut(sheet, i) {
+    if (cutSeed !== s.seed) {
+      cutSeed = s.seed
+      cuts.clear()
+    }
     const key = sheet + ':' + i
     if (cuts.has(key)) return cuts.get(key)
     const from = typeof gallery === 'undefined' ? null : gallery[sheet]
@@ -2053,6 +2058,8 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       ch = from.naturalHeight / 2,
       [c, g] = leaf(436, 434)
     g.drawImage(from, (i % 4) * cw + 4, Math.floor(i / 4) * ch + 6, cw - 8, ch - 10, 0, 0, 436, 434)
+    if (/^(kids|cheer|quiet|home|uneasy|startled|grow|examcrowd|mini-girl\d|mini-boy\d)$/.test(sheet)) dressChild(g, sheet, i, s.seed)
+    if (sheet === 'buddy' || sheet === 'buddy2') dressChild(g, sheet, i, s.seed, sheet === 'buddy' ? 1 : 2 + (i % 4))
     cuts.set(key, c)
     return c
   }
