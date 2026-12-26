@@ -957,25 +957,112 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
     ['옷핀', '세탁소'], ['동생들', '동생 셋'], ['딸기', '뷔페'], ['연필깎이', '드라이버'],
     ['뛰어왔나', '지각'], ['지우개', '지우개'],
   ]
-  const found = new Set()
+  const found = new Set(), quizzes = new Set()
+  const cues = {
+    coach: /공수 교대/, shop: /도장/, radio: /아셨습니까/, diner: /짝꿍 엄마/,
+    record: /오 초 안에/, beetle: /무당벌레/, comic: /내 눈/, rich: /문제는 내가/,
+  }
   for (let seed = 1; seed <= 180; seed++) {
     const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
     const view = scene(s, 30, 'r-class')
     const feature = features.find(([mark]) => view.text.includes(mark))
     assert(feature && view.lines.some((line) => line.includes(feature[1])), view.text + ' / ' + view.lines)
+    const child = e.firstSpring.key(s)
+    // 이름을 맞힌 뒤 아이가 건넨 말과 사진 속 그 친구의 토요일까지 본다.
+    if (!quizzes.has(child)) {
+      const quiz = scene(resume(s), 30, 'r-class', 0).result.then
+      assert.match(quiz, cues[child])
+      quizzes.add(child)
+    }
     if (found.has(feature)) continue
     found.add(feature)
     for (const i of [0, 1, 2]) {
       const z = resume(s)
       const picked = scene(z, 30, 'r-class', i)
+      if (i === 1) {
+        const name = view.lines.find((line) => line.includes(feature[1])).split(':')[0]
+        assert(picked.result.then.includes(name), name + ' / ' + picked.result.then)
+        assert.match(picked.result.then, /피자 세 판/)
+        if (feature[0] === '수요일') assert.match(picked.result.then, /오늘만 수업이 하나 취소/)
+      }
+      const album = {
+        origin: z, tie: 'extraChair',
+        ten: { kid: e.tell(z, e.afterYears.keepsake(z, 'extraChair')) },
+        choices: [{ title: picked.title, say: e.storyOf('r-class').pick[i].say }],
+      }
+      assert.equal(e.afterYears.replyDay(album), album.choices[0])
+      if (!i) {
+        assert.match(album.ten.kid, /옆에 앉은 사람/)
+        album.ten.kid = album.ten.kid.replace('옆에 앉은 사람과 눈이 마주쳤다.', '이번에는 나도 자신 있었다.')
+        assert.equal(e.afterYears.replyDay(album), album.choices[0])
+        album.choices[0].say = '다른 대답'
+        assert.equal(e.afterYears.replyDay(album), undefined)
+      }
       const after = scene(resume(z), 118, 'r-four')
       assert.match(after.text, [/이름 다 맞힌/, /피자 세 판/, /냉장고/][i], picked.result.say)
       assert(!/[{}]|undefined/.test(JSON.stringify(after.lines)))
     }
   }
   assert.equal(found.size, features.length)
+  assert.equal(quizzes.size, 8)
+  for (const [i, detail, competitive, candor] of [[0, 1, 0, 0], [1, 0, 1, 0], [2, 0, 0, 1], [3, 0, 0, 0]]) {
+    const s = family()
+    Object.assign(s.temper, { detail, competitive, candor })
+    assert.match(scene(s, 30, 'r-class', 2).result.then, [/화살표/, /내일 시험/, /두 명만/, /얼굴 봐도/][i])
+  }
   assert.doesNotMatch(scene(family(), 118, 'r-four').text, /이름 다 맞힌|피자 세 판|냉장고/)
   console.log('통과 · 반 사진 속 친구 열 명과 고3 단체 대화로 이어지는 선택 세 가지씩')
+}
+
+// 야간 대학원을 미룬 날과 몇 주 뒤의 저녁. 지금 다니는 수업, 그때 낸 돈과 통장에 남은 돈을 나눠 읽는다.
+{
+  const id = 'm-grad'
+  const cases = [
+    ['family', -1, 0, /몇 년 더/],
+    ['tutor:1', -1, 0, /몇 년 더/],
+    ['academy:2', -1, 0, /학원비/],
+    ['family', -1, 90, /대학 통장/],
+    ['family', 0, 90, /택시.*식탁/],
+    ['family', 1, 90, /영상 통화/],
+    ['family', 2, 0, /몇 년 더/],
+    ['기숙사', 1, 0, /몇 년 더/],
+  ]
+  for (const [plan, rice, savings, reason] of cases) for (const i of [0, 1, 2]) for (const again of [false, true]) {
+    const s = family()
+    if (rice !== -1) scene(s, 26, 'ho-w-rice', rice)
+    const z = resume(s)
+    const dorm = plan === '기숙사'
+    if (dorm) z.school = '새벽별과학고'
+    if (again) z.flags.met = [id]
+    z.turn = dorm ? 87 : 39
+    z.week = 0
+    z.현금 = 3200
+    z.대학통장 = savings
+    z.board = [dorm ? 'family' : plan]
+    const item = { id, kind: 'story', week: 0 }
+    z.queue = [item]
+    const view = e.openStory(z, item)
+    assert.match(view.text, /750만 원.*630만 원/)
+    const result = e.choose(z, item, i)
+    assert.equal(3200 - z.현금, [1380, 750, 0][i])
+    assert.match(result.then, [/1,380만 원/, /750만 원/, reason][i])
+    assert.equal(result.then.includes('학원비'), i === 2 && plan === 'academy:2')
+    if (i === 0) assert.match(result.then, dorm ? /기숙사/ : rice === 1 ? /영상 통화/ : /내년 등록금/)
+    if (i !== 2) continue
+    for (const cash of [749, 750, 1379, 1380, 4536]) {
+      const home = resume(z)
+      const after = home.after.find((x) => x.id === id)
+      home.turn = Math.floor(after.at / 4)
+      home.week = after.at % 4
+      home.현금 = cash
+      const line = e.afterLine(home, (x) => x.id === id)
+      assert.equal(line?.pick, result.say)
+      const expected = cash < 750 ? /등록금도 아직 모자란다/ : cash < 1380 ? /첫 학기 등록금은 낼 수/ : dorm ? /기숙사/ : again ? /휴대폰/ : /일 년 치 등록금/
+      assert.match(line.text, expected)
+      assert(!/[{}]|undefined/.test(result.then + line.text))
+    }
+  }
+  console.log('통과 · 대학원 세 선택과 실제 수업, 밥을 먹은 날, 기숙사, 저장을 다시 연 날의 잔액 다섯 가지')
 }
 
 // 절교는 단짝의 속사정, 부모가 직접 본 일과 전해 들은 일, 아이가 꺼낸 말이 각각 달라진다.

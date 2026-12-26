@@ -127,7 +127,17 @@ Object.assign(afterBook, {
   'm-grad': [
     { t: '대학원 등록금을 낸 {짝}이/가 저녁마다 책을 읽는다. {아이}이/가 어른도 시험을 보냐길래 개강하면 {짝}도 본다고 했더니 되게 좋아했다.', place: 'dinner', who: 'me', face: 'home', run: 'talk', w: 5 },
     { t: '{짝}이/가 새벽까지 대학원 책을 읽다가 식탁에 엎드려 잔다. 깨워서 들어가라고 했더니 한 장만 더 보겠다고 한다. 저러다 몸이 상할까 걱정이다.', place: 'kitchenNight', who: 'partnerOnly', run: 'sleep', emote: 'zzz', light: 'night', w: 5 },
-    { t: '{짝} 회사 후배가 대학원에 붙었다고 한다. {짝}한테는 나중에 가라고 했던 게 마음에 걸린다. 통장을 열어 봤는데 등록금 내기는 아직 어렵다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', if: (s) => !on(s, 'jobless') },
+    {
+      t: (s) => {
+        const news = '{짝} 회사 후배가 대학원에 붙었단다. '
+        if (s.현금 < 750) return news + '나중에 가자고 했던 게 마음에 걸려 통장을 열어 봤다. 첫 학기 등록금도 아직 모자란다.'
+        if (s.현금 < 1380) return news + '첫 학기 등록금은 낼 수 있다. 그다음 학기까지 더해 보니 또 손이 멈췄다.'
+        if (inDorm(s)) return news + '기숙사로 보낼 짐에 {짝}이/가 간식을 넣고 있었다. 올해는 {짝} 책가방도 하나 살 수 있었는데.'
+        if (s.flags.met?.includes('m-grad')) return news + '“축하한다고 썼는데 왜 이렇게 보내기가 어렵지.” {짝}이/가 휴대폰을 뒤집어 놨다. 나는 옆에 가서 앉았다.'
+        return news + '일 년 치 등록금은 통장에 있다. 달력을 펴고 화요일, 목요일에 내가 일찍 올 수 있는 날을 세어 봤다.'
+      },
+      place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', if: (s) => !on(s, 'jobless') && !jobHunting(s),
+    },
   ],
   'm-market': [
     {
