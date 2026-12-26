@@ -4331,7 +4331,7 @@ test('박자: 멈추지 않는 시험도 점수가 흐르는 줄로 나오고, �
   let sat = 0,
     told = 0,
     moved = 0
-  for (const i of [1, 2]) {
+  for (const i of [1, 2, 3]) {
     const { options, seed } = familyOf(i),
       s = e.startFamily(options, seed),
       policy = e.autoPolicy('balance', { lent: null, pass: true })
