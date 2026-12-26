@@ -2094,3 +2094,62 @@ for (const y of [2, 4, 6, 7, 8]) {
   assert(e.yearDays.signedAct(z, e.stageDayOf(z)))
 }
 console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예전 저장에 따라 실제 선택 여부 구별')
+
+// 아픈 날의 간호, 밥을 차리고 주고받은 말과 불을 쓰지 않기로 한 약속을 서로 바꾸지 않는다.
+{
+  const supper = (s) => scene(resume(s), 38, 's-ramen')
+  const check = (v) => assert.doesNotMatch(v.title + v.text + v.picks.map((p) => p.say), /아무것도 못 해|처음.*끓|처음.*라면/)
+  for (const k of [0, 1, 2, 3]) {
+    const start = () => family(710 + k, k % 2, k >> 1)
+    check(supper(start()))
+    for (const i of [0, 1, 2]) {
+      const s = start()
+      const { result } = scene(s, 26, 'h-flu', i)
+      s.log = s.album = []
+      const v = supper(s)
+      check(v)
+      if (i === 0) {
+        assert.match(result.then, /행주/)
+        assert.match(v.text, /카레.*행주/)
+        const again = resume(s)
+        assert.match(scene(again, 37, 'h-flu', 0).result.then, /한 번 떠다/)
+        assert.match(supper(again).text, /물 딱 한 번/)
+      } else assert.doesNotMatch(v.text, /행주|물 딱 한 번/)
+      const b = start()
+      scene(b, 25, 'ho-w-rice', i)
+      assert.match(supper(b).text, [/진밥/, /태블릿/, /금방 왔네/][i])
+      const c = start()
+      scene(c, 30, 'h-cook', i)
+      const original = resume(c)
+      assert.equal(e.pastChoice(original, 'h-cook'), i)
+      if (i === 1) {
+        const entry = original.log.find((r) => r.turn === c.turn && r.title === '부엌에서 탄 냄새가 났다')
+        assert.match(entry.body, /^다음엔 불 켜기 전에 전화해 → /)
+        entry.body = '“다음엔 불 켜기 전에 전화해”' + entry.body.slice('다음엔 불 켜기 전에 전화해'.length)
+        assert.equal(e.pastChoice(original, 'h-cook'), i)
+      }
+      c.log = c.album = []
+      assert.equal(supper(c).text.includes('불 켠다'), i === 1)
+      const d = start()
+      scene(d, 33, 's-ramen', i)
+      d.log = d.album = []
+      const z = resume(d)
+      assert.equal(scene(z, 40, 'h-cook').text.includes('혼자 불 안 쓰기로'), i === 2)
+      z.turn = 42
+      const f = e.forks.book.find((r) => r.id === 'couple6')
+      const p = f.picks[0]
+      e.forks.take(z, f, { i: 0, name: p[0], fx: p[5] })
+      const late = resume(z)
+      const back = late.after.find((r) => r.id === 'only-fork-couple6')
+      late.turn = Math.floor(back.at / 4)
+      late.week = back.at % 4
+      const text = e.afterLine(late, (r) => r.id === back.id).text
+      assert.match(text, [/물 많이/, /라면/, /불 안 썼음/][i])
+    }
+    const old = start()
+    old.seen['h-flu'] = 25
+    check(supper(old))
+    assert.doesNotMatch(supper(old).text, /행주|물 딱 한 번/)
+  }
+  console.log('통과 · 라면을 끓여 준 아이가 앞에서 한 간호, 밥 먹던 날의 톡과 불을 쓰는 약속을 네 가족에서 대조')
+}

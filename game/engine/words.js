@@ -318,7 +318,12 @@ function pastChoice(s, id) {
   const log = (s.log || []).find((r) => r.turn === turn && r.title === title) ||
     s.album?.find((r) => r.turn === turn && r.title === title)
   if (!log?.body) return -1
-  return story.pick.findIndex((p) => !p.risk && typeof p.say === 'string' && log.body.startsWith(tell(s, p.say) + ' → '))
+  // 일지에 적을 때는 대사만 있는 보기의 바깥따옴표를 뺀다. 따옴표가 남은 옛 기록도 읽는다.
+  return story.pick.findIndex((p) => {
+    if (p.risk || typeof p.say !== 'string') return false
+    const said = tell(s, p.say)
+    return log.body.startsWith(bareSay(said) + ' → ') || log.body.startsWith(said + ' → ')
+  })
 }
 
 // 제 폰이 있는 아이인가. 폴더폰도 된다. 중2부터는 어느 집이나 있는 것으로 친다(buzz.js 와 course.js 의 phoneLine).

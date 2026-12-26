@@ -6817,7 +6817,7 @@ const feedLines = [
   // 혼자 버스 타는 날
   { act: 'ride-bus', st: [0], place: 'wayHome', who: 'meOnly', face: 'proud', run: 'ride', emote: '땀',
     fx: '스스로+1',
-    t: '{아이}이/가 처음으로 혼자 버스를 탔다. 불안해서 택시로 따라갔다. {아이}한테는 말 안 했다.' },
+    t: '{아이}이/가 혼자 버스를 탔다. 불안해서 택시로 따라갔다. {아이}한테는 말 안 했다.' },
   { act: 'ride-bus', st: [0], place: 'busStop', face: 'uneasy', run: 'walk', emote: '♪',
     t: '버스에서 어린이 카드를 찍으면 소리가 다르게 나서 창피하다고 {아이}이/가 안 쓰겠단다. 요금이 반값인데 그냥 쓰라고 했다.' },
   { act: 'ride-bus', lean: '-order', st: [0], place: 'busStop', face: 'uneasy', run: 'walk', emote: '땀', light: 'rain',
@@ -6917,7 +6917,7 @@ const feedLines = [
     t: '{짝}이/가 점심을 도시락으로 바꿨다. 회사에는 건강 때문이라고 했다지만 돈 때문인 걸 나는 안다.' },
   { act: 'partner', st: [0, 1, 2], if: (s) => s.partner.mode === 'care', place: 'kitchen', who: 'partnerOnly',
     run: 'cheer', emote: '♪',
-    t: '{짝}이/가 카레를 큰 솥으로 가득 했다. 3일은 먹어야 한다. {아이}은/는 이틀째부터 라면을 끓여 먹는다.' },
+    t: '{짝}이/가 카레를 한 솥 끓였다. 3일은 먹어야 한다. 이틀째 저녁에 {아이}이/가 밥그릇 옆에 슬쩍 컵라면을 놓았다.' },
   { act: 'partner', st: [0, 1, 2], if: (s) => s.partner.mode === 'care', place: 'kitchen', who: 'partner',
     face: 'home', run: 'talk', emote: '♪', fx: '짝신뢰+1',
     t: '{짝}이/가 계란말이를 해 줬다. 모양은 별로인데 {아이}이/가 맛있다고 다 먹었다. 나는 싱크대 닦느라 힘들었다.' },
