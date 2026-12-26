@@ -10,6 +10,27 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(server.url)
   await page.waitForFunction(() => typeof view !== 'undefined' && view === 'start')
+  // 없는 장소 이름도 일단 거실에 그려지므로, 실제 계절 뒷일이 돌아올 곳과 인물을 함께 확인한다.
+  const locations = await page.evaluate(() => {
+    const z = startFamily({ name: '한결', girl: 1, mom: 1 }, 318)
+    z.turn = 99
+    const wrong = []
+    for (const [id, rows] of Object.entries(afterBook)) {
+      if (!id.startsWith('only-fork-')) continue
+      for (const [i, row] of rows.entries()) {
+        if (row?.place && row.place !== 'living' && placeName(row.place, z) === placeName('living', z)) wrong.push([id, i, row.place])
+      }
+    }
+    const frame = (id, i) => {
+      const line = sceneLine(z, 'after', afterBook['only-fork-' + id][i], {})
+      return [placeName(line.place, z), line.who]
+    }
+    return { wrong, meal: frame('ricehigh', 1), dye: frame('dyehigh', 0) }
+  })
+  assert.deepEqual(locations.wrong, [])
+  assert.deepEqual(locations.meal, ['편의점', 'child'])
+  assert.deepEqual(locations.dye, ['학교 정문', 'child'])
+  console.log('○ 계절 뒷일의 장소와 편의점·교문 앞의 아이')
   for (const girl of [0, 1]) {
     const rows = await page.evaluate(async (girl) => {
       const z = startFamily({ name: '한결', girl, mom: 1 }, 318),
