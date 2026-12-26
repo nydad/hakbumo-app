@@ -60,7 +60,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'flowers', name: '말린 졸업 꽃다발', at: ['sill', 'shelf'], from: ['c-grad:0'],
-      got: '{아이} 중학교 졸업식에 4만 5천 원을 주고 산 꽃다발이다. {아이}은/는 사진 몇 장만 찍고 나한테 맡겼다.',
+      got: '{아이} 중학교 졸업식에 4만 5천 원을 주고 산 꽃다발이다. 너무 크다더니 {아이}이/가 교실까지 안고 들어갔다.',
       later: { after: 12, alone: true, place: 'room', who: 'meOnly', face: 'home', run: 'rest', t: '{아이} 방 창틀을 닦다가 중학교 졸업 꽃다발을 건드렸더니 마른 잎이 우수수 떨어졌다. 리본은 아직 멀쩡해서 그대로 뒀다.' },
     },
     {

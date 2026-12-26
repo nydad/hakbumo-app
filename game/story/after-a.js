@@ -339,7 +339,7 @@ Object.assign(afterBook, {
     { t: '일요일 저녁을 같이 못 먹으면 내는 벌금을 5만 원으로 올렸더니 {짝}이/가 약속도 안 잡고 여섯 시면 뛰어 들어온다. 덕분에 요즘은 셋이 같이 저녁을 먹는다.', place: 'door', who: 'partner', face: 'startled', run: 'walk', emote: '땀' },
   ],
   'd-lastexam': [
-    { if: (s) => !csatOnly(s), t: '{짝}이/가 계산해서 골라 둔 대학이 열 군데였는데, 선생님이 알려 주신 내신 평균을 넣으니 세 군데만 남았다. 속은 쓰리지만 원서 쓰기 전에 알아서 다행이다.', place: 'screen', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
+    { if: (s) => !seniorYear.turned(s), t: '{짝}이/가 계산해서 골라 둔 대학이 열 군데였는데, 선생님이 알려 주신 내신 평균을 넣으니 세 군데만 남았다. 속은 쓰리지만 원서 쓰기 전에 알아서 다행이다.', place: 'screen', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
     { t: '입시 사이트에 내신을 넣은 날부터 {아이} 폰에 대학 문자가 날마다 온다. {짝}이랑/랑 나는 아직도 평균 내는 법을 두고 다툰다.', place: 'chat', who: 'couple', run: 'phone', emote: '욱' },
     { t: '{아이}이/가 모의시험을 보고 왔다. 시험 날마다 배가 아프다더니 이번에는 화장실에 한 번도 안 갔다고 한다. 점수는 저번이랑 똑같지만 덜 떨었다니 됐다.', place: 'door', who: 'me', face: 'home', run: 'walk' },
   ],

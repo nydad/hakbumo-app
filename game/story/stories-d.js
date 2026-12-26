@@ -208,6 +208,8 @@ const storiesD = (() => {
             word: '점수가 안 오르면',
             p: 0.35,
             fx: '스스로+6 피로+8 스트레스+4',
+            // 가을에는 학교 시험을 다시 챙긴다(after-b.js 의 뒷줄).
+            flag: '-jeongsi',
             place: 'roomDay',
             face: 'uneasy',
             tone: 'awkward',
@@ -1722,7 +1724,8 @@ const storiesD = (() => {
       id: 'd-laundry',
       at: '고3-9',
       week: 0,
-      if: turnOf('d-laundry'),
+      // 수능만 보겠다는 아이가 원서 쓸 데를 벌써 여섯 곳 적어 두지는 않는다.
+      if: (s) => turnOf('d-laundry')(s) && !csatOnly(s),
       must: true,
       topic: '입시',
       place: 'house:7',

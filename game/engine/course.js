@@ -833,8 +833,8 @@ function monthMoney(s, plain = false) {
   const st = stage(s),
     y = year(s),
     town = towns[s.area],
-    // 월급이 반인 것은 여섯 달까지다. 일을 구하는 동안(words.js 의 jobHunting)이 더 길 수 있다.
-    jobless = s.flags.jobless >= s.turn
+    // 새 회사 첫 월급날(words.js 의 jobHunting)까지는 반만 들어온다.
+    jobless = on(s, 'jobless')
   const salary = [s.salary[0], Math.round(s.salary[1] * (jobless ? 0.5 : 1))]
   const side = share('side'),
     partnerSide = s.partner.mode === 'work' && !jobless ? 22 : 0,
@@ -1323,7 +1323,7 @@ const amissBook = [
   // 학교를 그만두겠다는 아이가 숙제와 시험 얘기를 전처럼 하지 않는다.
   [/학교|[1-7]교시|등굣길|과제|체험 ?학습|진로 상담|안 깨웠|야자|숙제|담임|교복|매점|반 대표|조별|지각|진도|시험|모의고사|문제집|독서실|스터디카페|공부하|문제를|답지|학원 [갈앞]|대학|수능|졸고 있다/, (s) => crux.away(s)],
   // 한 글자도 안 읽히는 겨울(senior.js)에 제 발로 책을 펴는 줄은 안 나온다.
-  [/독서실|스터디카페|공부하|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학/, (s) => s.crux?.id === 'empty' && s.crux.step > 1],
+  [/독서실|스터디카페|공부하|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학|기출|새 공책|유형의 문제|영어 단어를/, (s) => s.crux?.id === 'empty' && s.crux.step > 1],
 ]
 const amissOf = (t) => amissBook.flatMap(([words], i) => (words.test(t) ? [i] : []))
 const amiss = (s, t, list = amissOf(t)) => list.some((i) => amissBook[i][1](s, t))
@@ -1440,10 +1440,14 @@ function lifeLine(s) {
 }
 // 앞 회차의 아이가 부모가 된 집에만 오는 이야기와 줄(stories-y.js, feed-y.js)이 한 해 넘게 비면 이름만 바꾼 첫 회차처럼 보인다.
 // 세 달 동안 하나도 없었으면 그 주의 살림 얘기를 거기서 고른다.
+// own 은 여느 집 줄(feed-home.js, feed-kid.js)에도 붙는다. 앞 회차에서 이어진 줄만 센다.
+const kinRow = (r) => (kinRow.all ??= new Set([...linesN, ...linesY])).has(r)
+const kinQuiet = (s) =>
+  s.turn - Math.max(START, ...Object.keys(s.seen).filter((id) => kinTale({ id })).map((id) => s.seen[id]), ...Object.keys(s.feed).filter((i) => kinRow(feedLines[i])).map((i) => s.feed[i]))
 function kinLine(s) {
-  if (!nextKid(s) || s.hush > 0 || affairHeavy(s) || examPhase(s) === 0) return null
-  const at = Math.max(START, ...Object.keys(s.seen).filter((id) => kinTale({ id })).map((id) => s.seen[id]), ...Object.keys(s.feed).filter((i) => feedLines[i]?.own).map((i) => s.feed[i]))
-  if (s.turn - at < 3) return null
+  if (!nextKid(s) || s.hush > 0 || examPhase(s) === 0) return null
+  // 무거운 일이 몇 달을 끄는 집에서도 여덟 달이 비면 한 줄은 나온다. 들뜬 줄은 feedLine 이 거른다.
+  if (kinQuiet(s) < (affairHeavy(s) ? 8 : 3)) return null
   const acts = ['grandma', 'me', 'family', 'weekend', 'partner', 'friend', 'sleep', 'rest', 'study', isVacation(s) ? 'vacation' : 'academy', 'weather'],
     first = Math.floor(roll(s, 'kin/' + s.week) * acts.length),
     boarded = year(s) === 10 && s.repeatMode === 3 && !s.sat
@@ -1451,7 +1455,7 @@ function kinLine(s) {
     const act = acts[(first + i) % acts.length]
     // 학원 얘기는 학원에 다니는 집에서만 한다. 기숙 학원에 간 아이는 집에서 자거나 공부하지 않는다.
     if (boarded && ['family', 'weekend', 'partner', 'sleep', 'rest', 'study'].includes(act)) continue
-    const line = (act !== 'academy' || has(s, 'academy')) && feedLine(s, act, { when: examPhase(s), only: (r) => r.own })
+    const line = (act !== 'academy' || has(s, 'academy')) && feedLine(s, act, { when: examPhase(s), only: kinRow })
     if (line) return line
   }
   return null
@@ -1497,7 +1501,8 @@ function otherLines(s, nights, must) {
   if (!must && put(afterLine(s, (x) => x.id.startsWith('only-')))) return lines
   // 문자에 거듭 답을 안 한 집에서는 아이가 저녁에 그 얘기를 꺼낸다(buzz.js).
   if (!must && !s.omen && examPhase(s) !== 0 && put(buzz.line(s))) return lines
-  if (!must && !s.omen && lineGap(s) > (young ? 3 : 1) && put(kinLine(s))) return lines
+  // 여덟 달이 비었으면 조짐이 있는 주나 줄이 막 나온 주에도 한 줄 넣는다.
+  if (!must && ((!s.omen && lineGap(s) > (young ? 3 : 1)) || (nextKid(s) && kinQuiet(s) >= 8)) && put(kinLine(s))) return lines
   // 걱정거리와 뒷이야기만 몇 달씩 이어지면 사는 집처럼 안 보인다. 한동안 안 나왔으면 그 주는 살림 얘기부터 한다.
   // 집에 새로 생긴 물건, 몇 해 지난 물건, 같이 사는 동물(things.js)
   // 줄이 막 나온 집은 이번 주를 쉰다. 걸려 있는 큰일은 두 주(초등과 중학교는 네 주)마다, 전에 고른 일의 뒷모습은 두 주(초등과 중학교는 네 주)마다 한 줄씩 보인다.
@@ -1761,6 +1766,9 @@ const examNewsLines = {
     '“다음 시험이 언제야? 나 이번 건 그냥 잊을래.”',
     '“괜찮냐고 묻지 마. 안 괜찮으니까.”',
   ],
+  // 학교 시험은 버리고 수능만 보기로 한 집
+  csatGlad: ['“버린 시험인데 왜 올랐지?”', '“수능이랑 겹치는 데만 풀었는데 이만큼 나왔어.”', '“찍은 게 맞은 거야. 좋아하지 마.”'],
+  csatSad: ['“버린 시험이라니까. 묻지 마.”', '“이름만 쓰고 나온 과목도 있어.”', '“어차피 안 보기로 한 거잖아. 그래도 좀 심하긴 하다.”'],
 }
 // 학교에 안 가던 고등학생이 시험만 보고 온 날. 아이가 자랑하거나 투덜대지 않는다.
 function awayExamLine(s, slip) {
@@ -1787,7 +1795,7 @@ function examNewsLine(s, slip) {
       return list[(n - 1 + Math.floor(roll(s, id, 0) * list.length)) % list.length]
     },
     mood = way === 'up' && (diff >= 4 || gap(up) >= 8) ? 'glad' : way === 'down' && (diff <= -4 || gap(down) <= -8) ? 'sad' : '',
-    said = mood && next(mood),
+    said = mood && next(csatOnly(s) ? (mood === 'glad' ? 'csatGlad' : 'csatSad') : mood),
     // 멀어진 집에서는 아이가 먼저 말하지 않는다. 기숙사에 사는 아이는 전화로 말한다.
     tail = !said ? '' : s.신뢰 < 40 ? ` ${dormTerm(s) ? '{아이}한테 전화로 물었더니 한마디만 한다.' : next('cold')} ${said}` : dormTerm(s) ? ` 전화로 {아이}이/가 말했다. ${said}` : ` ${said}`
   return {
@@ -1964,7 +1972,7 @@ const RISE = 38,
 function payday(s) {
   const [mine, theirs, prices] = payUps[s.family.diff],
     // 희망퇴직을 한 짝은 새로 구한 일의 월급이라 그대로다.
-    other = s.flags.jobless >= s.turn ? 0 : theirs,
+    other = on(s, 'jobless') ? 0 : theirs,
     up = mine + other
   s.salary[0] += mine
   s.salary[1] += other

@@ -170,10 +170,12 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
   // 학교 시험은 버리고 수능만 보기로 한 집의 말. 목표도 안 건다.
   const csatSaid = {
     eve: [
-      '내일이 학교 시험인데 {아이} 책상에는 수능 문제집이 펴져 있다. 이름만 쓰고 온다더니 시험 시간표는 사진으로 찍어 놨다.',
+      '내일이 학교 시험인데 {아이} 책상에는 수능 문제집이 펴져 있다. 학교 시험은 버렸다더니 시험 시간표는 사진으로 찍어 놨다.',
       '“어차피 버린 시험이야.” {아이}이/가 그 말을 저녁에만 세 번 했다. 신경이 아예 안 쓰이지는 않는 모양이다.',
       '학교 시험 전날인데 {아이}이/가 평소처럼 수능 문제를 풀고 있다. 나만 시험 시간표를 자꾸 본다.',
     ],
+    // 6월에 두 과목만은 보기로 한 집(stories-u.js 의 u-nosusi-late)
+    two: ['국어랑 영어는 교과서를 펴 놨고 나머지 책은 가방에서 꺼내지도 않았다. {아이}이/가 두 과목만 본다던 말은 지키고 있다.'],
     study: [
       '“이건 수능에도 나오니까 볼게.” {과목} 하나만 둘이서 같이 봤다. 내일 보는 다른 과목은 책도 안 폈다.',
       '{과목}은/는 수능이랑 겹친다고 해서 교과서를 같이 봤다. 밑줄이 앞쪽에만 있고 뒤는 새 책이다.',
@@ -1658,7 +1660,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       // 정말 돌려받을 몫을 적으면 내일 시험이 어떤지까지 새어 나간다. 여러 번 재 본 평균으로 적는다.
       rest = Math.round(10 * sleepShare(s.피로))
     // 다시 열어도 같은 말이 나온다.
-    item.says ||= { open: goal ? item.aimSet || aimName(goal) : csatOnly(s) ? fresh(s, 'csat-eve', csatSaid.eve) : school(s, 'eve', eveOpen), sleep: fresh(s, 'say-sleep', eveSay.sleep) }
+    item.says ||= { open: goal ? item.aimSet || aimName(goal) : csatOnly(s) ? fresh(s, 'csat-eve', on(s, 'csatTwo') ? csatSaid.two : csatSaid.eve) : school(s, 'eve', eveOpen), sleep: fresh(s, 'say-sleep', eveSay.sleep) }
     save()
     resetView('story')
     navBar()

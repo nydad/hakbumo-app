@@ -6148,14 +6148,14 @@ test('큰일: 할머니 검사 결과가 다른 일이나 결말에 밀리지 �
   e.affairWeek(s)
   assert([e.affairs.granny.good, e.affairs.granny.bad].includes(e.current(s)?.id))
 })
-test('이어짐: 희망퇴직한 짝은 새 회사 첫 월급날까지 쉬는 중이고, 월급이 반인 것은 여섯 달뿐이다', () => {
+test('이어짐: 희망퇴직한 짝은 새 회사 첫 월급날까지 쉬는 중이고, 월급도 그때까지 반만 들어온다', () => {
   const s = at(89),
     pay = e.monthMoney(s).salary[1]
   s.seen['f-threepm'] = 80
   s.flags.jobless = 85
   s.due = [{ id: 'f-newcard', turn: 91 }]
   assert(e.on(s, 'jobless'))
-  assert.equal(e.monthMoney(s).salary[1], pay)
+  assert(e.monthMoney(s).salary[1] < pay)
   Object.assign(s.flags, { movedFar: 88, moved: 88 })
   assert.doesNotMatch(e.storyOf('h-far-office').text(s), /자리를 옮겨 줬다/)
   assert(!e.storyOf('r-mate-up').if(s))
@@ -6346,7 +6346,7 @@ test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 �
   }
 })
 test('이어짐: 휴대폰이 없는 아이가 제 휴대폰으로 문자를 보냈다고 하지 않는다', () => {
-  for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/친구 폰을 빌려서/.test(r.t), r.t)
+  for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/폰(이|도) 없/.test(r.t), r.t)
   for (const st of [0, 1]) assert(e.buzzWords.lines.some((r) => r.none && r.st.includes(st)), '폰 없는 집에도 할 말이 있다')
 })
 finish()

@@ -283,6 +283,11 @@ const crux = (() => {
     hushQueue(s, `hx-${id}-${step}`)
     // 학교에 안 가는 아이와 시험 전날 밤에 목표를 걸지 않는다. 시험은 보러 가고 점수는 흐르는 줄로 나온다. 약속이 걸린 시험만 그대로 둔다.
     if (away(s) && s.bet?.turn !== s.turn) s.queue = s.queue.filter((q) => q.kind !== 'eve')
+    // 이번 주에 벌써 서 있던 축제 무대도 뺀다. 그날 저녁은 course.js 의 stageOffLine 이 한 줄로 적는다.
+    if (away(s) && s.queue.some((q) => q.kind === 'stageday' && q.week <= s.week)) {
+      s.queue = s.queue.filter((q) => q.kind !== 'stageday')
+      s.flags.stageOff = weekNo(s)
+    }
     if (step < 5) return
     const total = c.score + (s.신뢰 >= 68 ? 1 : s.신뢰 < 42 ? -1 : 0)
     c.end = fits5(s, id, i) ? (total >= 2 ? 'good' : 'scar') : total >= 1.5 ? 'scar' : 'lost'

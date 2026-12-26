@@ -950,8 +950,8 @@ const storiesW = (() => {
 const coastTrip = (s) => {
   const there = { 5: '해운대', 6: '남해' }[s.area]
   if (!there) return ''
-  if ((s.holidayHistory || []).some((h) => h.kind === 4 && h.turn < s.turn && h.turn > (s.flags.moved ?? -1))) return `올해도 집 앞 바다를 두고 ${there}로 왔다. `
-  return `집 앞이 바다인데 휴가는 ${there}로 왔다. {아이}이/가 사람 ${s.area === 5 ? '많은' : '없는'} 바다도 가 보고 싶단다. `
+  if ((s.holidayHistory || []).some((h) => h.kind === 4 && h.turn < s.turn && h.turn > (s.flags.moved ?? -1))) return `이번에도 집 앞 바다를 두고 ${there}로 왔다. `
+  return `집 앞이 바다인데 휴가는 ${there}로 왔다. {아이}이/가 ${s.area === 5 ? '사람 많은' : '섬이 보이는'} 바다에도 가 보자고 했다. `
 }
 // 이번 여름 여행에서 벌어질 일. 비와 형편이 먼저고, 그다음은 아이 나이다. 한 판에 같은 것은 두 번 안 온다.
 function tripTale(s) {

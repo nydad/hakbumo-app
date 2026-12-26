@@ -1048,8 +1048,9 @@ const storiesR = (() => {
             ' 월급은 반만 올려 준다고 한다. 집에 오면 열한 시인데 {아이}이/가 안 자고 기다린다. 두 달 만에 ' +
             (s.area === 5 ? '휴게소에서 파는 우동 종류를' : '기차에서 파는 도시락 종류를') +
             ' 다 외웠다.',
-          place: 'train',
-          who: 'meOnly',
+          place: 'door',
+          who: 'child',
+          face: 'sleepy',
           tone: 'tired',
         },
       ],
@@ -1395,7 +1396,8 @@ const storiesR = (() => {
       to: '고2-1',
       odds: 0.75,
       must: true,
-      if: (s) => !on(s, 'separate') && !on(s, 'jobless'),
+      // 새 회사에 다닌 지 반년은 지나야 승진 얘기가 말이 된다.
+      if: (s) => !on(s, 'separate') && !on(s, 'jobless') && !(s.turn - s.seen['f-newcard'] < 6),
       topic: '부부',
       place: 'kitchenNight',
       who: 'partner',
