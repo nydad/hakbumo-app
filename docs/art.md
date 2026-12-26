@@ -19,7 +19,7 @@
 | 우리 집 | [daily](../game/assets/daily.webp) 1~4번, [house](../game/assets/house.webp), [dream](../game/assets/dream.webp) 4번, [after](../game/assets/after.webp) 2번, 텔레비전과 스탠드는 [season](../game/assets/season.webp) 5번 |
 | 교복 | 중학교는 [kids](../game/assets/kids.webp) 3번 칸(흰 셔츠, 베이지 니트 조끼, 남색 줄무늬 넥타이)과 [moments3](../game/assets/moments3.webp) 1번, 5번(남색 재킷 소매). 고등학교는 `kids` 4번 칸 |
 | 동네와 장소 | [places](../game/assets/places.webp), [town](../game/assets/town.webp), [season](../game/assets/season.webp) |
-| 얼굴 없는 장면 | [moments](../game/assets/moments.webp), [moments4](../game/assets/moments4.webp), [cards](../game/assets/cards.webp) |
+| 얼굴 없는 장면 | [moments](../game/assets/moments.webp), [moments4](../game/assets/moments4.webp), 생활 물건은 [moments9](../game/assets/moments9.webp)부터 [moments11](../game/assets/moments11.webp)까지, 바다 여행은 [moments6](../game/assets/moments6.webp)과 [moments7](../game/assets/moments7.webp), [cards](../game/assets/cards.webp) |
 | 작은 물건 | [rooms](../game/assets/rooms.webp), [icons](../game/assets/icons.webp) |
 
 ### 바뀌지 않는 인물 설정
