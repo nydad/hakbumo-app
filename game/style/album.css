@@ -1735,6 +1735,37 @@ dialog:has(.bookWide) {
 .vsCard span {
   font-size: 13px;
 }
+.vsDays {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vsDays > div {
+  padding: 10px 12px;
+  border-left: 4px solid #5b4a9c;
+  background: #fffdf4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.vsDays > div + div {
+  border-left-color: #b8601a;
+}
+.vsDays b,
+.vsDays small {
+  display: block;
+  line-height: 1.5;
+}
+.vsDays small {
+  margin-bottom: 4px;
+  color: var(--dim);
+}
+.vsDays p {
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+@media (max-width: 560px) {
+  .vsDays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .vsChart {
   display: block;
   width: 100%;
@@ -1943,6 +1974,10 @@ dialog:has(.bookWide) {
   }
   .bookPages > div {
     display: block;
+  }
+  /* 기울여 꽂은 사진 모서리까지 종이 안에 들어가도록 한다. */
+  .bookPages .finSnaps {
+    margin-inline: 5px;
   }
   .bookPages section > h3:first-child {
     margin-top: 0;

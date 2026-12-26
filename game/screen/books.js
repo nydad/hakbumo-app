@@ -716,6 +716,38 @@ const {
       '</ul>'
     )
   }
+  // 같은 아이로 다시 시작한 두 집. 비슷한 날에 겪은 다른 일을 하나의 선택으로 묶지 않는다.
+  function sharedScene(a, b, names) {
+    if (!sameBeginning(a, b)) return ''
+    const x = a.ten?.echo, y = b.ten?.echo
+    let pair
+    if (x && y && x.title === y.title && x.t === y.t && (x.say !== y.say || x.text !== y.text)) pair = [x, y]
+    if (!pair) {
+      for (const r of a.choices || []) {
+        const other = b.choices?.find((v) => v.t === r.t && v.title === r.title && v.say !== r.say)
+        if (other) {
+          pair = [r, other]
+          break
+        }
+      }
+    }
+    if (!pair) return ''
+    const [first, second] = pair,
+      habit = !first.text && a.choiceNote && b.choiceNote && a.choiceNote !== b.choiceNote,
+      follow = habit ? [a.ten?.kid, b.ten?.kid] : [first.text, second.text],
+      later = follow[0] && follow[1] && follow[0] !== follow[1],
+      title = first.say === second.say ? '같은 대답, 달라진 십 년 뒤' : later ? '그날의 선택과 십 년 뒤' : '같은 날, 다른 선택'
+    const label = (r) => a.tie === b.tie && a.title !== b.title ? moments.plain(r.title) : (endings[r.tie] || endings.repair)[0]
+    const cards = pair.map((r, i) => {
+      const record = i ? b : a
+      return '<div><small>' + names[i] + ' · ' + label(record) + '</small>' +
+        '<b>' + moments.plain(r.say) + '</b>' +
+        (habit ? '<p class="finCount">' + moments.plain(record.choiceNote) + '</p>' : '') +
+        (later ? '<p>' + moments.plain(follow[i]) + '</p>' : '') + '</div>'
+    })
+    return '<h3>' + title + '</h3><p class="small">' + stamp({ turn: first.t }) + ' · ' + moments.plain(first.title) +
+      '</p><div class="vs vsDays">' + cards.join('') + '</div>'
+  }
   function compareLetters(entries, left = 0, right = -1, key = 'trust') {
     const a = entries[left]
     if (right === -1) right = entries.findIndex((r, i) => i !== left && sameBeginning(a, r))
@@ -768,6 +800,7 @@ const {
           )
           .join('') +
         '</div>' +
+        sharedScene(a, b, names) +
         '<div class="vsWide">' +
         (rows.length
           ? '<div><h3>해마다 이렇게 달라졌어요</h3><div class="chips">' +

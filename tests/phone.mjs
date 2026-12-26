@@ -25,7 +25,7 @@ function fake({ platform, sdk }) {
     ears = {},
     where = ({ path, directory }) => directory + '/' + path
   const fire = (name, data = { canGoBack: true }) => (ears[name] || []).forEach((f) => f(data))
-  window.phone = { disk, calls, fire, keep }
+  window.phone = { disk, calls, fire, keep, shareResults: [] }
   const log = (name, work, ms = 1) => async (o) => {
     calls.push([name, o && JSON.parse(JSON.stringify(o, (k, v) => (k === 'data' && String(v).length > 60 ? `(${v.length}자)` : v)))])
     await new Promise((r) => setTimeout(r, ms))
@@ -54,6 +54,7 @@ function fake({ platform, sdk }) {
     Haptics: { impact: log('impact', () => {}), vibrate: log('vibrate', () => {}) },
     Share: {
       share: log('share', () => {
+        window.phone.shareResults.push(window.phone.cancel ? 'cancel' : 'sent')
         if (window.phone.cancel) throw Error('Share canceled')
         return { activityType: 'com.kakao.talk' }
       }),

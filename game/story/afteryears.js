@@ -116,13 +116,67 @@ const afterYears = (() => {
       '그 아침으로 돌아가면 무슨 말을 할지 생각해 놓은 게 있다. 종이에 써 보니까 딱 네 글자였다. ‘잘 다녀와.’',
     ],
   }
+  const playedDay = (s, d) => [116, 128].includes(d?.turn) && d.turn >= (s.jumped ?? 108) && d.turn <= s.turn &&
+    ['promise', 'check', 'hand', 'wave', 'usual', 'slip'].includes(d.word) &&
+    ['listen', 'bag', 'ask'].includes(d.end) && !!moments.plain(d.said)
   function gateEcho(s, far) {
     const d = s.flags?.examDay
-    if (![116, 128].includes(d?.turn) || d.turn < (s.jumped ?? 108) || d.turn > s.turn ||
-        !['promise', 'check', 'hand', 'wave', 'usual', 'slip'].includes(d.word) ||
-        !['listen', 'bag', 'ask'].includes(d.end) || !moments.plain(d.said)) return null
+    if (!playedDay(s, d)) return null
     const key = d.word === 'promise' ? d.end : d.word === 'usual' && d.turn === 128 ? 'again' : d.word
     return { t: d.turn, title: '수능 날 교문 앞', say: moments.plain(d.said), text: tell(s, gate[key][+!!far]) }
+  }
+  // 두 해 모두 수능 날을 직접 보냈을 때만. 같은 첫마디라도 작년에 뭘 먼저 했느냐에 따라 다르게 듣는다.
+  function firstExam(s) {
+    const d = s.flags?.examDay
+    return d?.turn === 128 && d.previous?.turn === 116 && playedDay(s, d) && playedDay(s, d.previous) ? d.previous : null
+  }
+  const walkHome = {
+    ask: {
+      ask: [
+        '“수학은 몇 번까지 풀었어?” 검진을 마치고 나온 나한테 {아이}이/가 물었다. “아이고, 두고두고 놀리겠네.” “두 번만 할 거야. 나도 두 번 들었거든.”',
+        '시험이 끝나면 무슨 말을 해 줘야 좋을지 검색해 봤다. 하지 말라는 말 맨 위에 내가 두 해 연달아 한 말이 있었다.',
+      ],
+      bag: [
+        '“두 번째 시험 끝나고 내가 가방을 왜 그렇게 꼭 쥐고 있었게?” “네가 들고 가려고?” “아니. 또 수학 얘기 나오면 가방 던져 주고 도망가려고.” “그래서?” “아무 말도 안 하길래 같이 걸어왔지.”',
+        '두 번째 수능 날은 가방부터 받아 들었다. “올해는 수학 얘기 안 해?” 그때 작년엔 미안했다고 할걸. 그 뒤로도 가방을 들어 줄 일은 가끔 있었는데.',
+      ],
+      listen: [
+        '붕어빵집 앞을 지나다 {아이}이/가 내 팔을 잡았다. “여기서 샀어?” “그걸 아직도 기억해?” “응. 입에 팥이 가득 들었는데 수학 몇 번까지 풀었냐고 안 물어봐서 너무 좋았어.”',
+        '처음엔 수학을 물었고 그다음 해엔 붕어빵을 내밀었다. 골목에 다시 붕어빵집이 생겼다. 사진을 찍어 보내자 한참 만에 답이 왔다. ‘두 번째가 좋았어.’',
+      ],
+    },
+    bag: {
+      ask: [
+        '“가방 받아 주던 때가 좋았지.” {아이}이/가 내 가방을 받아 가며 말했다. “그럼 두 번째는?” “수학 몇 번까지 풀었냐고 했잖아. 지금 대답해 줘?” 내가 얼른 가방을 뺏어 들었다.',
+        '문득 첫해에는 내가 뭐라고 했느냐고 물었다. “아무 말도 안 했어. 가방만 들어 줬어.” 두 번째 해는 나도 기억했다. 수학 말고는 물어볼 게 없었을까.',
+      ],
+      bag: [
+        '역에서 만나자마자 {아이}이/가 내 가방부터 가져갔다. “인사도 안 해?” “우리 원래 이렇게 인사하잖아.” 수능 끝난 날 내가 두 번 다 그렇게 했단다.',
+        '두 해 다 교문 앞에서 가방을 받아 들었다. 첫해엔 가벼웠고 다음 해엔 문제집이 그대로 들어 있었다. 무게까지 기억하는데, 그날 집에 오면서 무슨 얘기를 했는지는 생각이 안 난다.',
+      ],
+      listen: [
+        '“첫해엔 가방 들어 줬잖아. 두 번째엔 왜 붕어빵 사 왔어?” “가방 건네줄 때 네 배에서 꼬르륵 소리가 났거든.” {아이}이/가 손으로 얼굴을 가렸다. “그게 들렸어?”',
+        '서랍에서 수험표 두 장이 나왔다. 하나는 모서리가 닳아 있고 하나엔 팥이 묻었다. 가방을 들어 주던 해와 붕어빵을 사다 주던 해. 두 장을 순서대로 포갰다.',
+      ],
+    },
+    listen: {
+      ask: [
+        '“첫해엔 붕어빵, 그다음엔 수학. 뭐가 더 좋았어?” “지금도 늦지 않았어.” {아이}이/가 손을 내밀었다. 팥 세 개에 슈크림 두 개. 이자까지 쳐서 사 줬다.',
+        '붕어빵을 사 와서 하나 먹었다. 첫 수능이 끝나던 날 {아이}이/가 이걸 참 맛있게 먹었다. 다음 해에도 그냥 사 갈걸. 수학 얘기부터 꺼낸 내 목소리가 아직도 생각난다.',
+      ],
+      bag: [
+        '“처음엔 내 손에 붕어빵을 쥐여 주고, 두 번째는 내 가방을 들어 줬지?” {아이}이/가 내 손에서 장바구니를 가져가고 그 자리에 따끈한 종이봉투를 쥐여 줬다. “난 한 번에 다 한다.”',
+        '가방을 정리하다 안주머니에서 접힌 종이가 나왔다. 붕어빵 세 개를 그려 놓고 그 밑에 조그맣게 썼다. ‘작년처럼.’ 가방을 받아 줄 때 이걸 봤으면 좋았을 텐데.',
+      ],
+      listen: [
+        '수능 날만 되면 {아이}한테 전화가 온다. “올해도?” 나는 동네 붕어빵집에 줄을 선다. 우리가 시험을 보러 갈 일은 이제 없는데, 둘이 붕어빵 먹는 날은 해마다 돌아온다.',
+        '올해도 수능 날에 붕어빵을 샀다. 두 해 연속 사 갔더니 세 번째 해부터는 혼자서도 발이 그리로 간다. 봉투 사진을 찍어 보냈다. 잠시 뒤 다른 동네 붕어빵 사진이 왔다.',
+      ],
+    },
+  }
+  function secondWalk(s, far) {
+    const first = firstExam(s)
+    return first ? tell(s, walkHome[first.end][s.flags.examDay.end][+!!far]) : ''
   }
   function echo(s, far) {
     const pick = s.flags?.first?.spring
@@ -503,5 +557,5 @@ const afterYears = (() => {
     },
   }
   const column = (key) => Object.fromEntries(Object.entries(homes).map(([tie, row]) => [tie, row[key]]))
-  return { spring, echo, branch, apart, distant, homes, column, scenes, counted, subject, storeScene }
+  return { spring, echo, firstExam, secondWalk, branch, apart, distant, homes, column, scenes, counted, subject, storeScene }
 })()

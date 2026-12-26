@@ -680,7 +680,7 @@ function rushView(item = {}) {
 function examView(item) {
   const { t, el, sfx, song, quiet, talk, intro, play, after, shake, flash, sprite, weaves, mix } = miniKit
   const again = year(s) === 10,
-    // 작년 수능 날에 어디서 기다렸고 저녁에 뭐라고 했는지. 놀이가 끝나면 올해 것으로 바뀐다.
+    // 작년 수능 날에 어디서 기다렸고 저녁에 뭐라고 했는지. 두 번 다 직접 고른 집은 작년 말도 남긴다.
     before = again ? s.flags.examDay : null,
     apart = on(s, 'separate'),
     // 배 한 상자를 들고 왔던 반장 엄마와 손가락을 건 집
@@ -1782,9 +1782,12 @@ function examView(item) {
     const total = Math.round(
       trust + (word?.trust || 0) + kept() + (day.cheer === worry ? 2 : 0) + (!day.found ? 0 : day.wrong ? 1 : 2)
     )
+    const manual = day.said && !autoOn()
     s.flags.examDay = {
       word: day.word, place: day.place, lunch: kept(), end: how,
-      ...(day.said && !autoOn() ? { turn: s.turn, said: day.said } : {}),
+      ...(manual ? { turn: s.turn, said: day.said } : {}),
+      ...(manual && before?.turn === 116 && before.said
+        ? { previous: { turn: before.turn, word: before.word, said: before.said, end: before.end } } : {}),
     }
     award(
       {

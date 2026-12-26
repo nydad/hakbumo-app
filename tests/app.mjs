@@ -155,7 +155,9 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
   })
   const bad = []
   let last = false,
-    why = false
+    why = false,
+    days = 0,
+    echo = false
   for (let n = 0; n < 40 && !last; n++) {
     await page.waitForTimeout(120)
     const seen = await page.evaluate(() => {
@@ -163,23 +165,57 @@ for (const [name, options, works] of [['안드로이드', {}, true], ['아이폰
         shown = [...body.querySelectorAll('p')].filter((p) => p.offsetHeight).map((p) => p.innerText),
         go = document.querySelector('.finNav .finTurn, .finNav .gold:not(.finHome)'),
         end = s.end.page === 7 && !/계속 읽기/.test(go.innerText),
+        link = body.querySelector('button.finDaysLink'),
         seen = {
           end,
           why: !!s.end.why && shown.includes(s.end.why),
+          echo: !!body.querySelector('.finThen')?.offsetHeight && body.innerText.includes(s.end.ten.echo.say),
           below: body.classList.contains('finMoreBelow') && !body.querySelector('.finRoll')?.offsetHeight,
           wide: [...document.querySelectorAll('.finNav button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth).map((b) => b.innerText),
           half: shown.filter((t) => /^(하고|라고|했다|하며) /.test(t)),
         }
+      if (link?.offsetHeight) {
+        link.click()
+        const rows = [...document.querySelectorAll('#pop[open] .finDays li')]
+        seen.days = rows.length === s.end.choices.length && rows.every((li, i) => {
+          const r = s.end.choices[i]
+          return li.querySelector('small').innerText === stamp({ turn: r.t }) && li.querySelector('b').innerText === r.say &&
+            li.scrollWidth <= li.clientWidth + 1
+        }) ? rows.length : -1
+        setClose()
+      }
       if (!end) go.click()
       return seen
     })
     last = seen.end
     why ||= seen.why
+    echo ||= seen.echo
+    if (seen.days) days = seen.days
     if (seen.below || seen.wide.length || seen.half.length) bad.push(`${n}: ${JSON.stringify(seen)}`)
   }
   await shoot('마지막')
   check('작은 휴대폰: 결말을 끝까지 넘기는 동안 글과 단추가 넘치지 않고 말이 가운데서 안 끊긴다', last && !bad.length, bad.join(' | '))
   check('작은 휴대폰: 우리 집 장에 까닭 한 줄이 나온다', why)
+  check('작은 휴대폰: 날짜와 고른 말을 열어 봐도 다음 장으로 넘어간다', days > 0 && last)
+  check('작은 휴대폰: 십 년 뒤에도 첫봄에 고른 대사가 보인다', echo)
+  const compared = await page.evaluate(() => {
+    const z = structuredClone(s)
+    z.flags.first.spring[1] = 1 - z.flags.first.spring[1]
+    const entries = [s.end, epilogue(z, -1)]
+    compareLetters(entries)
+    const both = [...document.querySelectorAll('#inside .vsDays > div')]
+    const good = both.length === 2 && both.every((el, i) => {
+      const day = entries[i].ten.echo
+      return el.innerText.includes(day.say) && el.innerText.includes(day.text) && el.scrollWidth <= el.clientWidth + 1
+    })
+    delete entries[1].ten.echo
+    delete entries[1].choices
+    compareLetters(entries)
+    const old = !document.querySelector('#inside .vsDays')
+    setClose()
+    return good && old
+  })
+  check('작은 휴대폰: 같은 장면의 두 대답을 견주고 옛 앨범에 없는 선택은 짐작하지 않는다', compared)
   // 보내는 그림. 게임 결과라고 적고, 아이가 부르는 나를 제일 크게 쓰고, 아이 이름은 뺀다.
   const words = await page.evaluate(async () => {
     const list = [],
@@ -205,19 +241,22 @@ for (const [name, options] of [['안드로이드', { sdk: 36 }], ['안드로이�
   }, JSON.parse(readFileSync(new URL('web-album.json', import.meta.url), 'utf8')))
   const send = page.locator('.shareGo button', { hasText: '보내기' }),
     keep = page.locator('.shareGo button', { hasText: '그림으로 저장' })
+  // 큰 그림을 파일로 바꾸는 데 걸리는 시간은 기기마다 다르다. 창이 닫힌 뒤에야 다음 응답을 정한다.
+  const shared = (count) => page.waitForFunction((n) => window.phone.shareResults.length >= n, count, { timeout: 15000 })
   await page.waitForFunction(() => document.querySelector('.shareGo button')?.disabled === false, null, { timeout: 15000 })
   await shoot('그림')
   await send.tap()
-  await page.waitForTimeout(400)
+  await shared(1)
   const sent = await calls(page, 'share')
   check(`${name}: 보내기 창에 그림 파일을 건넨다`, sent.length === 1 && /^file:.*\.png$/.test(sent[0].files?.[0]), JSON.stringify(sent[0]))
   await page.evaluate(() => (phone.cancel = true))
   await send.tap()
-  await page.waitForTimeout(300)
-  check(`${name}: 보내기 창을 닫아도 저장으로 넘어가지 않는다`, !(await calls(page, 'gallery')).length)
+  await shared(2)
+  const cancelled = await page.evaluate(() => phone.shareResults.join(',') === 'sent,cancel')
+  check(`${name}: 보내기 창을 닫아도 저장으로 넘어가지 않는다`, cancelled && !(await calls(page, 'gallery')).length)
   await page.evaluate(() => (phone.cancel = false))
   await keep.tap()
-  await page.waitForTimeout(400)
+  await page.waitForFunction(() => document.querySelector('.shareSay')?.innerText.includes('저장했어요'), null, { timeout: 15000 })
   const put = await calls(page, 'gallery'),
     more = (await calls(page, 'share')).length
   check(`${name}: 그림으로 저장`, platformOk(name, put.length, more), `사진첩 ${put.length}번, 보내기 창 ${more}번. ‘${await page.locator('.shareSay').innerText()}’`)
@@ -227,7 +266,7 @@ for (const [name, options] of [['안드로이드', { sdk: 36 }], ['안드로이�
   await page.waitForTimeout(300)
   const n = (await calls(page, 'share')).length
   await page.locator('#pop button', { hasText: '파일로 꺼내기' }).tap()
-  await page.waitForTimeout(500)
+  await shared(n + 1)
   const file = (await calls(page, 'share'))[n]
   check(`${name}: 저장을 파일로 꺼낸다`, /\.txt$/.test(file?.files?.[0]), decodeURI(file?.files?.[0] || ''))
   await shoot('꺼내기')

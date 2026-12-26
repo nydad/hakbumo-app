@@ -4143,6 +4143,36 @@ test('결말: 같은 이름의 결말을 내리 세 번 받아도 우리 집 글
   // 남의 저장에서 온 이상한 값에도 멈추지 않는다.
   assert(endingAfter([{ tie: 'home', told: 'x' }, null, {}], copy(s)).scene)
 })
+test('결말: 십 년 뒤에도 그 집 이야기가 이어지고 같은 결말을 다시 만나면 다른 장면이 나온다', () => {
+  const H = e.homeLater, all = new Set(), ties = Object.keys(e.endings)
+  same(Object.keys(H.anotherTen).sort(), [...ties].sort())
+  const s = ready({ trust: 70 }, { name: '지우' })
+  const read = globalThis.read
+  let shelf = []
+  globalThis.archiveKey = 'hakbumo-album'
+  globalThis.read = (k, def) => k === 'hakbumo-album' ? shelf : def
+  try {
+    for (const tie of ties) {
+      shelf = []
+      const v = { m: { self: 60 }, tie, cold: e.afterYears.distant(tie), c: e.colleges[0], home: { hobby: () => 0 }, first: { text: e.endings[tie][1] }, ahead: '' }
+      for (const text of [e.paths.bonds[tie], H.anotherTen[tie]]) {
+        H.recall()
+        const kid = H.page(s, v).kid
+        assert.equal(kid, e.tell(s, text))
+        assert(!flaws(kid).length && !all.has(kid), kid)
+        all.add(kid)
+        shelf.push({ tie, told: H.told() })
+      }
+      H.recall()
+      assert(!all.has(H.page(s, v).kid))
+    }
+    assert.equal(all.size, 2 * ties.length)
+  } finally {
+    globalThis.read = read
+    delete globalThis.archiveKey
+    H.recall()
+  }
+})
 test('결말: 모든 결말에 처음 집의 다른 글, 둘째 집의 글, 다음 세대 집의 글이 있고 어느 것도 이름표가 남지 않는다', () => {
   const H = e.homeLater,
     ties = Object.keys(e.endings)
@@ -5979,6 +6009,36 @@ test('결말의 기억: 고3부터 직접 한 아침 약속은 그날 저녁에 
   assert.match(e.afterYears.echo(e.lastYear.own(s), false).text, /작년/)
   s.flags.examDay = { word: 'wave', end: 'bag' }
   assert(!e.afterYears.echo(e.lastYear.own(s), false))
+})
+test('결말의 기억: 두 번의 수능 날 귀갓길과 그동안 쌓인 사이가 자막 뒤의 장면을 가른다', () => {
+  const all = new Set()
+  for (const far of [false, true]) {
+    const trust = far ? 18 : 89
+    const s = ready({ trust, other: trust, bond: 60 }, { name: '민준', turn: 131 })
+    const first = { turn: 116, word: 'usual', said: '“평소처럼만 해.”' }
+    const day = s.flags.examDay = { turn: 128, word: 'usual', said: '“작년 생각은 하지 마.”', previous: first }
+    for (first.end of ['ask', 'listen', 'bag']) {
+      for (day.end of ['ask', 'listen', 'bag']) {
+        const saved = e.mendSave(copy(s))
+        const { firstGate, gate, cookie } = e.epilogue(saved, 2).credits
+        assert.equal(firstGate.grade, 9)
+        assert.equal(firstGate.word, first.said)
+        assert.equal(gate.grade, 10)
+        assert.equal(gate.word, day.said)
+        assert.equal(/말없이 가방/.test(gate.end), day.end === 'bag')
+        assert.equal(cookie, e.afterYears.secondWalk(s, far))
+        assert(cookie && !flaws(cookie).length, cookie)
+        all.add(cookie)
+      }
+    }
+    assert.equal(e.afterYears.secondWalk({ ...s, jumped: 120 }, far), '')
+    first.said = ''
+    assert.equal(e.epilogue(s, 2).credits.firstGate, null)
+    assert.equal(e.afterYears.secondWalk(s, far), '')
+    delete day.previous
+    assert.equal(e.epilogue(s, 2).credits.firstGate, null)
+  }
+  assert.equal(all.size, 18)
 })
 test('우리 집의 첫 봄: 세 선택의 뒷이야기가 다르고, 두 번째 선택은 고등학생이 돼서도 딱 한 번 기억한다', () => {
   const starts = e.storiesHo.filter((x) => /^ho-[rwp]-/.test(x.id))
