@@ -410,6 +410,12 @@ const keepsafe = (() => {
           })
           .filter(([, rows]) => Object.keys(rows).length),
       )
+    const days = Object.fromEntries(diaryDays.flatMap(({ id }) => {
+      const r = v.days?.[id], name = nameText(r?.child)
+      if (!name || !isRow(r.family) || !whole(r.turn, START, 131)) return []
+      const { girl, mom, diff } = r.family
+      return [[id, { child: name, turn: r.turn, family: { girl: +!!girl, mom: +!!mom, diff: whole(diff, 0, presets.length - 1) ? diff : 1 } }]]
+    }))
     return {
       affairs: cells(
         'affairs',
@@ -423,15 +429,11 @@ const keepsafe = (() => {
           whole(r.turn, 0, 131) &&
           isRow(r.family),
       ),
-      days: Object.fromEntries(diaryDays.flatMap(({ id }) => {
-        const r = v.days?.[id], name = nameText(r?.child)
-        if (!name || !isRow(r.family) || !whole(r.turn, START, 131)) return []
-        const { girl, mom, diff } = r.family
-        return [[id, { child: name, turn: r.turn, family: { girl: +!!girl, mom: +!!mom, diff: whole(diff, 0, presets.length - 1) ? diff : 1 } }]]
-      })),
       kids: cells('kids', (k) => natures.some((n) => n.key === k), (r) => whole(r.side, 0, 20)),
       highs: cells('highs', word, (r) => typeof r.school === 'string'),
       loves: cells('loves', (k) => Object.hasOwn(hearts.plots, k), (r) => typeof r.line === 'string'),
+      // 일기를 남긴 아이가 없으면 칸도 만들지 않는다. 옮긴 저장이 원래 것과 같아야 한다.
+      ...(Object.keys(days).length && { days }),
     }
   }
   const vowsIn = (raw) => {
