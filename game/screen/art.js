@@ -380,6 +380,17 @@ const {
       [10, '현장 강의 접수'],
       [21, '모르는 번호'],
     ],
+    moments11: [
+      [0, '나란히 놓인 운동화', 's'],
+      [21, '사과 한 조각', 'l'],
+      [10, '지갑 속 쪽지', 'l'],
+      [1, '늦은 통화', 'n'],
+      [30, '창가 자리'],
+      [3, '집으로 가는 골목', 'n'],
+      [0, '귤을 까던 자리'],
+      [10, '별을 그린 달력'],
+      [28, '역 앞 벤치', 's'],
+    ],
   }
   // 나중에 그린 그림. 이름표가 맞는 이야기에서는 빌려 쓰던 자리 대신 이것을 쓴다.
   // [새 그림, 빌려 쓰던 자리, 이름표나 글에 있어야 할 말, 그 빛일 때만]
@@ -595,7 +606,7 @@ const {
     ],
     // 다른 학년의 아이 그림과 상담 표정은 쓸 때, 여행 사진은 여행을 정할 때 받는다.
     // 앨범에서 먼저 열어도 photoCss가 그 장만 불러온다.
-    () => [...assets, ...extra.filter((name) => !name.startsWith('mini-') && !['teachers2', 'moments6', 'moments7', 'moments8', 'moments9', 'moments10'].includes(name))],
+    () => [...assets, ...extra.filter((name) => !name.startsWith('mini-') && !['teachers2', 'moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11'].includes(name))],
   ]
   function pump() {
     while (started && loading < 2 && (queue.length || bundles.length))
@@ -4202,7 +4213,8 @@ const {
       soon = (f) => setTimeout(f, 0),
       till = clock() + patience,
       sky = t.light === 'day' ? '' : t.light,
-      people = makeCast(t, o).filter((a) => a.art.length || a.mug),
+      // 모르는 번호에서 건 전화는 통화 카드에 그림자로만 나온다. 사진에 불러올 얼굴은 없다.
+      people = makeCast(t, o).filter((a) => a.art.length || a.mug?.length),
       names = () => {
         const spot = findPlace(t.key, o, t.light)
         return [

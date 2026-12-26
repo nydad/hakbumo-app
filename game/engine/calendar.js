@@ -1371,6 +1371,17 @@ const eitherChips = (s, p) => {
     return o ? [Math.abs(o.n) < Math.abs(c.n) ? o : c] : []
   })
 }
+// 예전 승진 발표에는 그때 고른 말 대신 이야기 번호만 남았다. 있는 정보로만 회상한다.
+function storyEcho(s, from) {
+  if (!from) return null
+  if (typeof from === 'string') {
+    const story = storyOf(from)
+    if (!story) return null
+    from = { title: tell(s, story.title), turn: s.seen[from] }
+  }
+  if (!Number.isInteger(from.turn) || (!from.title && !from.say)) return null
+  return { ...from, when: stamp({ turn: from.turn }) }
+}
 function openStory(s, item) {
   const e = storyOf(item.id)
   if (!e) return null
@@ -1469,7 +1480,7 @@ function openStory(s, item) {
     // 고를 것 없이 보기만 하는 날에는 보기가 하나다.
     picks: only < 0 ? picks : picks.filter((p) => p.i === only),
     only: only >= 0,
-    echo: item.from ? { ...item.from, when: stamp({ turn: item.from.turn }) } : null,
+    echo: storyEcho(s, item.from),
   }
 }
 // 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다.
@@ -1936,7 +1947,7 @@ function choose(s, item, i, by = '') {
   }
   putFlags(s, r.flag)
   // 낱말로 못 적는 것(수행평가 점수, 빌러 간 곳)은 함수로 남긴다.
-  ;(r.leave || p.leave)?.(s)
+  ;(r.leave || p.leave)?.(s, { title: view.title, say: told ? '' : chosen?.say, turn: s.turn, ...(his ? { his: true } : {}) })
   const high = (r.high ?? p.high) ? playHigh(s, r.high ?? p.high) : null
   // 짝이 집을 나가면 이달에 잡아 둔 이야기 가운데 셋이 집에 있어야 하는 것은 뺀다.
   if (/(^|\s)separate/.test(r.flag || '')) {

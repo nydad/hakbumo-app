@@ -328,6 +328,12 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
     for (const [i, r] of rows.entries()) each(`고민 ${fork.id} ${i + 1}번 뒷일`, r.t, { turn: (h) => later[h % later.length] })
     continue
   }
+  const parent = id.startsWith('only-parent-') && e.parentDays.book[id.slice('only-parent-'.length)]
+  if (parent) {
+    for (const text of [parent.name, parent.say, parent.line, parent.reply, ...rows.map((r) => r.t)])
+      each(`부모가 따로 한 일 ${parent.key}`, text, { turn: (h) => [24, 45, 57, 75, 99, 113, 120][h % 7] })
+    continue
+  }
   const story = e.storyOf(id),
     apart = { uniform: [36, 34], favor: [27, 87] }[id]
   if (!story && !apart) {

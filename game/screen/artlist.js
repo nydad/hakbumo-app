@@ -75,4 +75,5 @@ const extraArt = [
   'moments8',
   'moments9',
   'moments10',
+  'moments11',
 ]

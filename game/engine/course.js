@@ -48,7 +48,7 @@ const childDirs = {
 const meRoles = {
   near: {
     name: '아이 옆에 있어 준다',
-    line: '저녁마다 데리러 가고 공부할 때 간식을 챙긴다.',
+    line: '저녁에 아이 얘기를 듣고, 나가서 공부한 날은 데리러 간다.',
     good: '아이와 가까워져요',
     bad: '내 체력이 빠져요',
   },
@@ -121,13 +121,14 @@ function dormSeat(s, board) {
   return week
 }
 // 저녁에 집에서 나갔다 와야 하는 날이 며칠인가. 기숙사의 평일은 학교 안에서 모인다.
-const outNights = (s, board = s.board) => board.filter((k, d) => acts[splitSlot(k)[0]].out && !(d < 5 && dormTerm(s))).length
+const goesOut = (s, k, d) => !!acts[splitSlot(k)[0]].out && !(d < 5 && dormTerm(s))
+const outNights = (s, board = s.board) => board.filter((k, d) => goesOut(s, k, d)).length
 function slotLoad(s, key, day = 6) {
   const [type, n] = splitSlot(key)
   let load = acts[type].load
   if (type === 'academy') load *= [0.9, 1, 1.08, 1.2][classLevel(s, +n)]
   // 먼 동네에서는 오가는 길도 일이다. 부모가 옆에 있으면 차로 데려다준다.
-  if (acts[type].out && !(day < 5 && dormTerm(s))) {
+  if (goesOut(s, key, day)) {
     const way = type === 'live' ? towns[s.area][3] : Math.min(22, towns[s.area][3])
     load += (way / 14) * (s.role === 'near' ? 0.6 : 1)
   }
@@ -2104,6 +2105,7 @@ function closeMonth(s) {
     // 계절을 정한 달만. 옛 기록의 agreed: false 는 거절로 세면 안 된다.
     agreed: s.since?.turn === s.turn && !!s.since.heard,
     ...(s.since?.auto ? { auto: true } : {}),
+    ...(s.since?.turn === s.turn && s.since.parentDay ? { parentDay: s.since.parentDay } : {}),
     ...(s.since?.turn === s.turn && s.since.asked ? { asked: s.since.asked, chosen: s.since.chosen } : {}),
     dir: s.dir,
     role: s.role,
@@ -2617,10 +2619,13 @@ function setSeason(s, choice = {}) {
     { heard, full, fx, twice } = seasonHeart(s, { dir: s.dir, board: s.board, once: only?.key }),
     spent = offers.length ? settleOnce(s, only?.key, offers, choice.hid) : null
   s.pace = paceOf(forecast(s))
-  const moved = joinedMoves(spent?.moved || [], applyEffects(s, fx), wished ? applyEffects(s, '의욕+3') : []),
+  // 고른 한 번만 반영한다. 지난 계절 그대로 두기나 자동으로 넘기는 판에는 넣지 않는다.
+  const day = s.since?.turn !== s.turn && !moments.delegated() && parentDays.get(s, choice.role, choice.parentDay),
+    moved = joinedMoves(spent?.moved || [], applyEffects(s, fx), wished ? applyEffects(s, '의욕+3') : [], day ? parentDays.take(s, day) : []),
     mine = swapsOf(s, plan, choice.mine)
   s.since = {
     ...before, turn: s.turn, ...(mine.length ? { mine } : {}),
+    ...(day ? { parentDay: day.key } : {}),
     ...(moments.delegated() ? { auto: true } : {}),
     ...(!only && Object.hasOwn(childDirs, s.wishDir) ? { asked: s.wishDir, chosen: s.dir, heard } : {}),
   }
@@ -2666,7 +2671,7 @@ function setSeason(s, choice = {}) {
   if (offer && choice.bet != null) answerBet(s, offer, !!choice.bet)
   return {
     ...{ heard, twice, moved, child, offer, only: only?.key || '' },
-    partner: tell(s, partner?.t || '“그래, 그렇게 해 보자.”'),
+    partner: tell(s, day && (!on(s, 'separate') || day.role === 'us') ? day.reply : partner?.t || '“그래, 그렇게 해 보자.”'),
   }
 }
 // 같은 수치가 두 번 움직였으면 하나로 더해서 보여 준다.

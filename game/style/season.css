@@ -4958,3 +4958,144 @@ dialog:has(.sn-none) {
     display: none;
   }
 }
+
+/* 계절을 고르는 길에서는 한 줄로, 더 궁금할 때만 창으로 펼친다. */
+.sn-rowhead .sn-how[hidden] {
+  display: none;
+}
+.sn-rowhead .sn-how {
+  flex: none;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 2px solid #93613b;
+  border-radius: 5px;
+  box-shadow: 0 2px #d99b5f;
+  background: #ffdf99;
+  color: #432638;
+  font: 400 14px/1.3 Gal, monospace;
+}
+.sn-rowhead .sn-how:hover:enabled {
+  background: #ffcc65;
+}
+#under .sn-how {
+  line-height: 1.28;
+  padding: 4px;
+  word-break: keep-all;
+}
+.sn-detail {
+  margin-top: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.sn-detail p {
+  margin: 0 0 6px;
+}
+.sn-detail .sn-reason {
+  color: #603d38;
+  font-size: 15px;
+}
+.sn-detail h3 {
+  margin: 16px 0 8px;
+  padding-top: 12px;
+  border-top: 2px dashed #c79974;
+  font: 400 17px/1.4 Gal, monospace;
+}
+.sn-options {
+  display: grid;
+  gap: 9px;
+}
+.sn-options .sn-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 2px solid #90614c;
+  border-radius: 8px;
+  box-shadow: 0 2px 0 #ab7961;
+  text-align: left;
+  background: #fffbeb;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.sn-options .sn-extra b {
+  font: 400 17px/1.4 Gal, monospace;
+}
+.sn-extra.sn-default {
+  text-align: center;
+}
+.sn-extra.sn-default b {
+  font-size: 15px;
+}
+.sn-options .sn-extra[aria-pressed='true'] {
+  background: #ffe7a5;
+  border-color: #9f451f;
+}
+.sn-extra[aria-pressed='true'] b::before {
+  content: '✓ ';
+}
+.sn-options .sn-extra:hover:enabled {
+  border-color: #432638;
+}
+.sn-extra .sn-moves {
+  font-weight: bold;
+  font-size: 14px;
+  word-spacing: 2px;
+}
+.sn-detail .sn-optional {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #68493e;
+}
+.sn-preview {
+  padding: 0;
+  margin: 10px 0;
+  list-style: none;
+}
+.sn-preview li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  font-size: 15px;
+  border-top: 1px solid #dcb994;
+}
+.sn-preview li:nth-child(odd) {
+  background: #ffeac0;
+}
+.sn-preview b {
+  font: 400 16px Gal, monospace;
+  color: #5e3d3c;
+}
+.sn-preview li small {
+  margin-left: auto;
+  font-size: 13px;
+}
+/* 접는 화면에서 ‘자세히’는 카드 전부, ‘어떻게?’는 지금 붙인 카드 한 장을 연다. */
+@media (min-width: 811px) and (max-width: 1199px), (min-width: 811px) and (max-height: 500px) {
+  .sn-rowhead {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 4px;
+  }
+  .sn-rowhead .sn-how {
+    grid-area: 1/3 / span 2;
+    max-width: 90px;
+    min-height: 44px;
+    padding: 2px 5px;
+    font-size: 12px;
+    word-break: keep-all;
+  }
+  .sn-rowhead .sn-fold {
+    grid-area: 1/4;
+  }
+  .sn-row .sn-talk {
+    grid-area: 2/2;
+  }
+  .sn-ask .sn-when {
+    display: none;
+  }
+}
