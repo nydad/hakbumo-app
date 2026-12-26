@@ -5,7 +5,7 @@
 // 만든 사람을 채우면 앱 정보와 처리방침(build/app.mjs)에 들어간다. 빈 칸은 화면에 안 나온다.
 const maker = {
   name: '',
-  mail: '',
+  mail: 'ringo.cozy@gmail.com',
 }
 const appInfo = (() => {
   const button = () => (nativeApp.on ? btn('앱 정보', () => open()) : '')

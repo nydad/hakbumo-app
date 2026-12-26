@@ -31,6 +31,7 @@ try {
   check('비어 있는 APK', ['check', 'empty.apk'], false, /APK 또는 AAB 파일/)
   writeFileSync(join(dir, 'fake.aab'), 'this is not a bundle')
   check('번들 형식이 아닌 파일', ['check', 'fake.aab'], false, /BundleConfig/)
+  maker('', '')
   check('만든 사람이 빈칸', ['preflight'], false, /만든 사람/)
   maker('시험', '메일이 아님')
   check('메일 꼴이 틀림', ['preflight', 'android'], false, /만든 사람/)
