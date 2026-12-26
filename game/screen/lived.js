@@ -25,7 +25,7 @@ const { keepLived, gatherLived, livedOf, missedOf, affairTip, hideName, homeMark
   const bareTags = { 아이: '아이' }
 
   // 나윤이가 → 아이가. ‘지우개’처럼 이름으로 시작하는 다른 낱말은 건드리지 않는다.
-  const after = '가|는|를|와|랑|한테|한테서|네|의|도|만|에게|보다|처럼|하고|까지|부터|한테는|랑은|에게서'
+  const after = '가|는|를|와|랑|한테|한테서|네|의|도|만|에게|보다|처럼|하고|까지|부터|한테는|랑은|에게서|와는|와도|랑도|한테도|한테만|에게는|에게도|네는|네도|만은|만이|까지도|이나|나|로|라고|라는'
   function hideName(text, name) {
     if (!text || !name || name === '아이') return text || ''
     const swap = (word, to, tail = '') => (text = text.replace(new RegExp(word + '(?=' + tail + '(?![가-힣]))', 'g'), to))

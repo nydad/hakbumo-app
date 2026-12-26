@@ -271,6 +271,7 @@ const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.ki
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
+const START = 24
 const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null

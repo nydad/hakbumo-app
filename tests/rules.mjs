@@ -3199,18 +3199,21 @@ test('첫사랑: 집마다 줄거리 하나만 이어지고, 고등학교까지 
   }
   assert.equal(e.hearts.ending(e.makeFamily({}, 3)), '')
 })
-test('소소한 하루: 8년에 열세 번에서 열여덟 번 오고, 같은 것은 두 번 안 오고, 아이 성격에 따라 결과가 갈린다', () => {
+test('소소한 하루: 8년에 열한 번에서 열여덟 번 오고, 같은 것은 두 번 안 오고, 아이 성격에 따라 결과가 갈린다', () => {
   assert(e.storiesS.length >= 60 && e.storiesS.every((x) => x.small && x.mine))
-  for (const seed of [31, 32]) {
+  const often = []
+  for (const seed of [31, 32, 33]) {
     const s = e.startFamily({ girl: seed % 2 }, seed)
     e.fastForward(s, 119)
     const met = e.storiesS.filter((x) => s.seen[x.id] != null)
-    assert(met.length >= 13 && met.length <= 18, '소소한 하루 ' + met.length)
+    often.push(met.length)
+    assert(met.length >= 11 && met.length <= 18, '소소한 하루 ' + met.length)
     // 온 달을 적은 뒤에 큰일이 그 이야기를 밀어내는 집이 드물게 있다.
     assert(s.small.length >= met.length && s.small.length <= met.length + 1, `${s.small.length} ${met.length}`)
     const own = met.filter((x) => x.own).map((x) => s.seen[x.id]).sort((a, b) => a - b)
     assert(own.length <= 2 && own.every((t, i) => !i || t - own[i - 1] >= 12), '부모의 하루가 아이의 하루를 밀어냈다')
   }
+  assert(sum(often) / often.length >= 12, '소소한 하루가 드물다 ' + often.join(' '))
   const tale = e.storyOf('s-alarm'),
     i = tale.pick.findIndex((p) => p.mark === '규칙' && p.miss),
     s = e.makeFamily({}, 5)

@@ -886,6 +886,8 @@ function playScene(lines, done, { out, slip } = {}) {
 }
 // 읽다가 창을 닫았거나 다른 화면에 다녀왔으면 남은 줄부터 마저 보여 준다.
 function showUnsaid(then) {
+  // 기다리는 사이에 집을 닫았거나 지웠으면 더 읽을 것이 없다.
+  if (!s) return
   const line = s.unsaid?.lines[0]
   if (!line) return then()
   const letters = line.text.length + (line.what?.length || 0) + (line.back ? 12 : 0) + (line.why?.length || 0),

@@ -14,6 +14,7 @@ const focus = {
   운동: ['함께'],
   경청: ['묻기', '함께', '기다리기'],
   절약: ['아끼기', '함께'],
+  맡김: ['맡기기', '기다리기'],
 }
 function plan(s, goal, ordinary, hobby = 3) {
   const c = ordinary(s)
@@ -22,6 +23,7 @@ function plan(s, goal, ordinary, hobby = 3) {
     board[Math.max(0, board.findIndex((k) => k.startsWith('hobby:')))] = 'hobby:' + hobby
     return { ...c, board }
   }
+  if (goal === '맡김') return { dir: s.wishDir === 'study' ? 'balance' : s.wishDir, role: c.role }
   if (goal === '경청') return { dir: s.wishDir === 'study' ? 'balance' : s.wishDir, role: s.turn % 12 === 9 ? 'us' : 'near' }
   return { dir: s.turn < 51 ? 'balance' : 'save', role: s.turn >= 51 && s.현금 < 300 ? 'work' : c.role }
 }
@@ -196,7 +198,7 @@ function ordinaryGames() {
   if (long) {
     for (let n = 18; n < 126; n++) play(n, ways[(n - 18) % ways.length])
     summary()
-    for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) play(i + 6, goal)
+    for (let i = 0; i < 24; i++) for (const goal of Object.keys(focus)) if (goal !== '맡김' || i < 8) play(i + 6, goal)
     // 부부 사이까지 챙기면서 아이를 놓아두는 집. 둘이 남은 식탁은 이런 집에만 온다.
     for (let n = 0; n < 8; n++) play(n, '쉬엄쉬엄')
     summary()
@@ -210,6 +212,6 @@ function ordinaryGames() {
     // 한 결말이 거의 다 가져가면 어떻게 키워도 똑같이 끝나는 게임이 된다.
     const most = Math.max(...[...seen.values()].map(Number))
     assert(most <= games * 0.4, '한 결말이 ' + most + '판')
-    assert.deepEqual(missing, [], '첫날부터 진행한 206판에서 못 본 결말이 있다. 조건과 표본을 확인한다')
+    assert.deepEqual(missing, [], '첫날부터 진행한 ' + games + '판에서 못 본 결말이 있다. 조건과 표본을 확인한다')
   }
 }

@@ -71,7 +71,7 @@ async function visit(width, height) {
     await page.waitForSelector('.diaryLeaf')
     assert.match(await page.locator('.diaryLeaf').innerText(), /서윤이 일기, 초6 1월[\s\S]+버스/)
     await press('.albumTurn button', /›/)
-    assert.match(await page.locator('.diaryLeaf').innerText(), /서윤이 일기, 고3 11월[\s\S]+보온통/)
+    assert.match(await page.locator('.diaryLeaf').innerText(), /서윤이 일기, 고3 11월[\s\S]+잠이 안 왔다/)
     await press('.album button', /이 아이의 앨범으로/)
     await page.waitForSelector('.bookDeeds')
     for (const n of [1, 2]) {

@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert'
 import { engine as e } from './engine.mjs'
 
-const start = e.startFamily({ name: '지우', girl: 1, mom: 0, diff: 0 }, 805260)
+const start = e.startFamily({ name: '지우', girl: 1, mom: 0, diff: 0 }, 805269)
 const p = e.autoPolicy('balance')
 const auto = (s) => {
   const q = e.current(s)

@@ -101,7 +101,8 @@ function wrongs(name, text, h) {
   has(/\d+년 \d+달/, '‘몇 년 몇 달’')
   has(/A가 \d개/, '‘A가 몇 개’')
   if (h.sat) has(/수능 날 운|수능까지 며칠|가방에 약부터|“배 아파|아침마다 화장실에/, '수능이 끝났는데')
-  if (!h.away) has(/끊을게\.”|일요일 전화가/, '집에 있는데')
+  // 기록에는 기숙 학원에 있던 가을의 일이 그달 이름과 함께 남아 있다.
+  if (!h.away && !name.startsWith('기록 > ')) has(/끊을게\.”|일요일 전화가/, '집에 있는데')
   if (h.away) has(/집에 같이 오는 친구|주말마다 약속/, '기숙 학원에 있는데')
   if (h.fund && h.cash < 0) has(/다달이 \d+만 원씩 넣고 있어요/, '통장이 마이너스인데')
   if (name === '학교 > 3월부터 다닐 대학' && !text.includes(h.college)) bad.push('다닐 대학이 다르다')

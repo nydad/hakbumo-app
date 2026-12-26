@@ -1,3 +1,4 @@
+'use strict'
 // 많이 지친 사람을 알려 주는 화면의 글. 언제 뜨고 무엇을 권하는지는 engine/care.js 에 있다.
 const careTalk = {
   체력: {
