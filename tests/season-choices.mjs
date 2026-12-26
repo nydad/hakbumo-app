@@ -100,3 +100,69 @@ for (const [id, turn] of [['late5', 30], ['swim6', 45]]) {
   assert.equal(names.size, 4, id)
 }
 console.log('저녁 회의와 겨울 수영을 처음 물을 때, 지난번에 다른 대답을 했을 때 통과')
+
+// 같은 선택을 한 두 집의 시험지가 다르면 아이의 말도 달라진다.
+// 방학 전 7월 기말은 방학 공부로 얻은 결과가 아니다.
+const subjects = ['국어', '수학', '영어', '사회', '과학']
+const exam = (turn, target, score = 88, band = 2) => ({
+  turn, rows: subjects.map((sub, k) => ({ sub, score: k === target ? score : 99, band: k === target ? band : 1 })),
+})
+function isolate(id, turn, target = 1, school = '') {
+  const s = home(53 + target)
+  Object.assign(s, { turn, week: 0, 현금: 950, school, marksLog: [exam(turn - 2, target)] })
+  for (const f of e.forks.book) if (f.id !== id) (s.forks ||= {})[f.id] = { turn: 27, i: -1 }
+  return s
+}
+const resume = (s) => JSON.parse(JSON.stringify(s))
+function readReturn(s, ...tests) {
+  const x = resume(s)
+  x.turn += 6
+  x.marksLog.push(...tests)
+  const line = e.afterLine(x)
+  assert(line && !/[{}]|undefined|NaN/.test(line.text))
+  assert.equal(e.afterLine(x), null)
+  return line.text
+}
+for (const [id, turn] of [['grade1', 87], ['half2', 99], ['dorm2', 93]]) for (const [k, sub] of subjects.entries()) {
+  const s = isolate(id, turn, k, id === 'dorm2' ? '새벽별과학고' : '')
+  const f = e.forks.now(s)
+  const pick = f.picks.find((p) => p.i === 0)
+  assert(pick.name.includes(sub), pick.name)
+  assert.equal(pick.k, k)
+  assert.equal(pick.ops, (id === 'half2' ? '+academy:' : '+tutor:') + k)
+  checkBoard(s, pick)
+  if (id !== 'grade1') continue
+  assert(f.ask.includes(sub))
+  e.forks.take(s, f, pick)
+  assert.equal(s.forks[id].k, k)
+  assert(s.after.at(-1).at - s.after.at(-1).from >= 19)
+  const july = exam(88, k, 57, 4)
+  assert.doesNotMatch(readReturn(s, july), /57점|등급|떨어졌/)
+  const up = readReturn(s, july, exam(91, k, 95, 1))
+  assert(up.includes(sub) && up.includes('88점에서 95점'), up)
+  const down = readReturn(s, july, exam(91, k, 62, 4))
+  assert(down.includes(sub) && down !== up && !down.includes('95점'), down)
+  const saved = resume(s)
+  delete saved.forks.grade1.k
+  assert.doesNotMatch(readReturn(saved, july, exam(91, k, 62, 4)), /점에서|등급|떨어졌/)
+}
+for (const [id, turn] of [['way2', 96], ['start3', 108]]) for (const [k, sub] of subjects.entries()) {
+  const s = isolate(id, turn, k)
+  const f = e.forks.now(s)
+  e.forks.take(s, f, f.picks.find((p) => p.i === 1))
+  const first = readReturn(s, exam(turn + 1, k, 94, 1))
+  assert.match(first, /다섯 과목 모두 1등급/)
+  assert.doesNotMatch(first, /내려갔다|지원할 곳이 많지|떨어졌/)
+  const low = readReturn(s, exam(turn + 1, k, 67, 4))
+  assert.doesNotMatch(low, /다섯 과목 모두 1등급/)
+  if (id === 'way2') assert(low.includes(sub) && low.includes('4등급'), low)
+  assert.doesNotMatch(readReturn(s, exam(turn + 1, k, 57, null)), /등급/)
+}
+{
+  const s = isolate('grade1', 87)
+  s.marksLog = [exam(85, 3, 96, 1)]
+  assert.match(e.forks.now(s).ask, /다섯 과목 모두 1등급/)
+  s.marksLog = []
+  assert.doesNotMatch(e.forks.now(s).ask, /등급|중간고사/)
+}
+console.log('다섯 과목별 시간표와 과외, 방학 전후·저장 복원·전 과목 1등급·등급 없는 성적표 대조 통과')

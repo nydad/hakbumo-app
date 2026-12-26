@@ -504,5 +504,5 @@ const crux = (() => {
     }
     return ''
   }
-  return { start, week, hold, early, tick, line, heavy, away, slump, clashes, senior, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, line, heavy, away, slump, weakest, clashes, senior, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()
