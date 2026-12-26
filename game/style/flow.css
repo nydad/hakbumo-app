@@ -3039,6 +3039,29 @@
 }
 
 /* 메뉴의 글 넘기기. ‘눌러서’가 한 줄을 다 쓰고, 저절로 넘어가는 빠르기 넷이 그 밑에 놓인다. */
+/* 저장된 때를 메뉴 맨 위에 늘 적어 둔다. */
+.mn .mn-saved {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  color: #1c4f43;
+  background: #d9f0e2;
+  border-left: 4px solid #2f7d64;
+  font-size: 14px;
+}
+.slotCard.just {
+  outline: 3px solid #2f7d64;
+  background: #d9f0e2;
+}
+.slotCard.just > em {
+  color: #fff;
+  background: #2f7d64;
+}
+.slotNow {
+  margin-left: 4px;
+  color: #1c4f43;
+  font-size: 13px;
+  font-style: normal;
+}
 .mn .mn-tip {
   margin: 8px 0 0;
   font-size: 13px;

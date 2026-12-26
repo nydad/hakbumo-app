@@ -517,11 +517,11 @@ function menuView(at) {
       : ''
   modal(
     '메뉴',
-    `<div class="mn"><p id="mn-pace">${autoOn() ? '저절로 넘어가는 빠르기' : '날짜가 지나가는 빠르기'}</p><div class="mn-pace" role="radiogroup" aria-labelledby="mn-pace">${speeds.join(
+    `<div class="mn">${problem ? '' : `<p class="mn-saved" role="status"><b>✓ 저장됨</b> ${s.end ? '졸업한 날' : stamp(s) + ' ' + weekNames[s.week]}까지</p>`}<p id="mn-pace">${autoOn() ? '저절로 넘어가는 빠르기' : '날짜가 지나가는 빠르기'}</p><div class="mn-pace" role="radiogroup" aria-labelledby="mn-pace">${speeds.join(
       '',
     )}</div><p class="mn-tip">${
-      autoOn() ? '이 빠르기로 글도 저절로 넘어가요.' : '별일 없는 날에만 이 빠르기로 지나가요. 읽을 글이 나오면 늘 멈춰서, 다 읽고 누를 때까지 기다려요.'
-    }</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${appInfo.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '지금까지 한 것은 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
+      autoOn() ? '빠르게 해도 글과 보기는 읽을 만큼 기다려요. 별일 없는 날이 빨리 지나가요.' : '별일 없는 날에만 이 빠르기로 지나가요. 읽을 글이 나오면 늘 멈춰서, 다 읽고 누를 때까지 기다려요.'
+    }</p>${hand}${self}${buzz}<div class="mn-go">${btn('저장해 두기', () => bookmarks())}${btn('하는 법', help)}${btn('첫 화면으로', goHome)}${handset() ? btn(soundName(), soundToggle, 'mn-sound', false, '누를 때마다 켬, 작게, 끔으로 바뀌어요') : ''}${textButton()}${btn('저장 꺼내기', () => keepsafe.sheet())}${buzzbox.door()}${btn('의견 보내기', tellMaker)}${appInfo.button()}</div><p class="small">${problem ? `${nativeApp.on ? '휴대폰에 저장할 자리가 모자라요. 앱을 끄기' : '이 브라우저는 저장을 막고 있어요. 창을 닫기'} 전에 ‘저장 꺼내기’를 눌러 꺼내 두세요.` : '한 주가 지날 때마다, 무엇을 고를 때마다 저절로 저장돼요. 첫 화면에서 ‘이어하기’를 누르면 여기로 돌아와요.'}${
       gameVersion ? ' 지금 하는 게임은 ' + gameVersion + ' 버전이에요.' : ''
     }</p></div>`,
   )
@@ -587,7 +587,9 @@ const viewTable = () => ({
   // 이야기 앞에 서는 놀이가 있으면 그것부터 한다. 다 하고 나면 같은 이야기가 열린다.
   story: (item) => {
     const kind = eventPlays.front(s, item)
-    return kind ? eventPlays.open(kind, item) : storyView(item)
+    if (!kind) return storyView(item)
+    tune(seasonTune(s))
+    return eventPlays.open(kind, item)
   },
   receipt: receiptView,
   holiday: holidayView,
@@ -657,6 +659,9 @@ function safeFlow() {
     )
   }
 }
+const ownTune = new Set(
+  'story season eve marks asks yearend gift rush exam shortlist apply regular decisions wait winterStage additional end retake highday'.split(' '),
+)
 function render() {
   if (view === 'start') view = 'game'
   save()
@@ -684,6 +689,8 @@ function render() {
     s.queue.shift()
     return render()
   }
+  // 제 곡을 고르지 않는 화면에 앞 이야기의 곡이나 첫 화면의 곡이 남지 않게 한다.
+  if (!ownTune.has(item.kind)) tune(seasonTune(s))
   try {
     open(item)
   } catch (error) {

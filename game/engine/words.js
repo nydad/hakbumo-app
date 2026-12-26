@@ -35,6 +35,12 @@ const friendNames = [
   ['도윤', '시우', '준서', '지안'],
   ['하린', '소율', '나은', '채원'],
 ]
+// 단짝 이름이 넷뿐이면 몇 판 만에 같은 친구가 또 온다. 새로 시작한 집(flags.names 3부터)은 여덟 가운데 고른다.
+const moreFriends = [
+  ['하람', '우진', '은찬', '연준'],
+  ['아윤', '세아', '보민', '시은'],
+]
+const friendPool = (s) => [...friendNames[s.family.girl ? 1 : 0], ...(s.flags?.names >= 3 ? moreFriends[s.family.girl ? 1 : 0] : [])]
 const crushNames = [
   ['서아', '유나', '다인'],
   ['은우', '이안', '태오'],
@@ -49,12 +55,12 @@ function otherName(s, pool, key) {
 // 절교한 채로 끝난 달을 차례대로. 두 번 절교한 집은 앞의 달이 partedBefore 에 남는다(affairs.js 의 partNow).
 const partings = (s) => [...(s.flags?.partedBefore || []), s.flags?.parted].filter((t) => t != null)
 // 전학을 가면 단짝이 새로 생긴다. 옛 동네 단짝의 이야기를 할 때만 {옛친구}라고 적는다.
-const oldBuddy = (s) => otherName(s, friendNames[s.family.girl ? 1 : 0], 'buddy'),
+const oldBuddy = (s) => otherName(s, friendPool(s), 'buddy'),
   // 전학을 가거나(newSchool) 절교한 채로 끝나면(parted) 그 뒤의 단짝은 새로 사귄 아이다.
   buddyAt = (s, turn) => {
     const gone = [oldBuddy(s)]
     for (const when of [s.flags?.newSchool, ...partings(s)].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
-      gone.push(otherName(s, friendNames[s.family.girl ? 1 : 0].filter((n) => !gone.includes(n)), 'buddy/' + when))
+      gone.push(otherName(s, friendPool(s).filter((n) => !gone.includes(n)), 'buddy/' + when))
     return gone.at(-1)
   }
 const buddyName = (s) => buddyAt(s, s.turn)
@@ -125,9 +131,17 @@ const crushName = (s) => {
   return pool.find((n) => n !== name && !soundsLike(s, n))
 }
 // 이웃도 이사를 가면 바뀐다. 카레 사진을 보고 따라 이사 온 집만 옛 이웃 그대로다.
+// 소식을 전해 주는 이웃집 아이는 집마다 다른 이름이다. flags.names 가 3보다 작은 옛 저장은 부르던 이름(민준) 그대로 부른다.
+const neighborNames = ['민준', '선우', '규민', '동현', '세준', '기범', '창민', '형준']
+const neighborOf = (s, key, not) => {
+  const names = neighborNames.filter((n) => n !== not && !soundsLike(s, n))
+  return names[Math.floor(randomAt(s.seed, 'name/' + key) * names.length)]
+}
+const firstNeighbor = (s) => (s.flags?.names >= 3 ? neighborOf(s, 'neighbor') : soundsLike(s, '민준') ? '현우' : '민준')
 const neighborName = (s) => {
-  const old = soundsLike(s, '민준') ? '현우' : '민준'
-  return s.flags?.moved == null || s.seen?.['z-moved-neighbor'] != null ? old : ['현우', '건우'].find((n) => n !== old && !soundsLike(s, n))
+  const old = firstNeighbor(s)
+  if (s.flags?.moved == null || s.seen?.['z-moved-neighbor'] != null) return old
+  return s.flags?.names >= 3 ? neighborOf(s, 'neighbor/new', old) : ['현우', '건우'].find((n) => n !== old && !soundsLike(s, n))
 }
 function subjectBy(s, best) {
   const core = [0, 1, 2, 3, 4].map((i) => [s[skills[i]] ?? 0, i])

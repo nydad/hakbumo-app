@@ -310,6 +310,21 @@ console.log('통과 · 단짝과 멀어진 날의 종이 두 갈래와 졸업 �
   const paper = scene(spring, 114, 'd-laundry', 0)
   assert(paper.text.includes(e.childCard(resume(spring), false).title))
   assert.match(paper.text, /점까지/)
+  // 봄에 본 점과 상관없이 9월 접수 뒤에도 아이가 말했던 학과를 기억한다.
+  const id = e.childCard(spring, false).id
+  const backup = e.colleges.find((c) => c.id !== id && !e.canApply(spring, c.id, []))
+  for (const sent of [true, false]) {
+    const z = resume(spring)
+    z.picks = [sent ? id : backup.id]
+    e.resolveApplicationTalk(z, false, z.picks)
+    z.queue = []
+    z.hush = 0
+    for (z.week = 2; z.week <= 3; z.week++) {
+      const text = e.otherLines(z, [], false).map((l) => l.text).join(' ')
+      assert.doesNotMatch(text, /고고학과|해양학과|수의학과|무대미술과/, paper.text + ' → ' + text)
+      if (sent) assert.doesNotMatch(text, /낸 원서에 .*없었다|올해는 그 과를 안 뽑/, text)
+    }
+  }
 }
 console.log('통과 · 단짝과 정한 과, 봄에 본 점, 원서와 겨울 회상, 지원이 막힌 네 가지 사정')
 
@@ -474,13 +489,16 @@ console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래,
     const z = resume(s)
     assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
     assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
+    assert.doesNotMatch(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     for (const row of z.history.slice(-9)) row.role = 'us'
     const together = e.homeLater.afterBills(z, m, 'couple')
     assert.match(together, /산책/)
+    assert.match(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     assert.match(together, [/28만 원/, /준비물값/, /안내문/][i])
     assert.equal(e.homeLater.afterBills(z, m, 'twohomes'), '')
     assert.equal(e.homeLater.afterBills(z, m, 'sameroof'), '')
     z.부부 = 22
+    assert.doesNotMatch(e.paths.tenYears(z, m, 'home').me, /시외버스/)
     assert.notEqual(e.relationshipEnding(z, m, 3), 'couple')
     assert.doesNotMatch(e.homeLater.afterBills(z, m, 'home'), /산책/)
   }
@@ -493,3 +511,71 @@ console.log('통과 · 각자 쓰는 생활비와 체험학습비 여섯 갈래,
   }
 }
 console.log('통과 · 돈을 나눈 뒤 함께한 계절과 생활비 세 갈래, 다시 가까워진 집과 따로 지내는 집')
+
+// 대회에 나가고, 설명회로 가고, 혼자 새벽에 뛰고, 아이와 같이 뛴 네 경우.
+for (const mode of [0, 1, 2, 3]) {
+  const s = family(906)
+  scene(s, 56, 'r-run', mode % 2)
+  if (mode === 3) s.history = Array.from({ length: 24 }, (_, n) => ({ turn: 60 + n, board: ['hobby:3', 'hobby:3', 'rest', 'rest', 'rest', 'rest', 'rest'] }))
+  const { result } = scene(s, 86, 'r-race', mode === 3 ? 1 : mode)
+  if (mode === 3) assert.match(result.then, /둘이 메달/)
+  if (mode === 2) assert.match(result.then, /메달은 없고/)
+  const z = resume(s)
+  z.turn = 92
+  z.hush = 0
+  const medal = () => e.feedLine(z, 'life', { only: (r) => String(r.t).includes('대회에서 받은 메달') })
+  assert.equal(e.pastChoice(z, 'r-race'), mode === 3 ? -1 : mode)
+  assert.equal(!!medal(), mode === 0)
+  const body = (far) => e.paths.tenYears(z, {}, far ? 'distance' : 'home', far).body
+  for (const far of [true, false]) {
+    assert.doesNotMatch(body(far), /혈압약/)
+    if (mode === 2) {
+      assert.match(body(far), /10\.02km/)
+      assert.doesNotMatch(body(far), /메달|결승선/)
+    }
+  }
+  delete z.storyAnswers
+  z.log = []
+  z.album = []
+  z.feed = {}
+  z.feedSaid = {}
+  assert(!medal())
+  assert.doesNotMatch(body(true), /메달|결승선|10\.02/)
+}
+console.log('통과 · 대회와 설명회, 새벽에 혼자 뛴 날과 아이와 완주한 날의 메달')
+
+// 같은 진로 희망서에 대해 상담하는 동안 흥미가 바뀐다. 분리수거 날의 책은 다음 장면과 편지까지 추적한다.
+for (const end of ['good', 'scar', 'lost']) for (const books of [0, 1, 2]) for (const reply of [0, 1]) {
+  let s = family(330 + books, books % 2, reply)
+  const right = (books + reply) % 2, warm = end === 'good'
+  s.turn = 102
+  s.interests = [1, 2, 50, 4]
+  s.신뢰 = warm ? 88 : 55
+  s.crux = { id: 'paper', step: 1, from: e.weekNo(s), at: e.weekNo(s), how: [], score: 0, k: 1, side: right }
+  assert.match(scene(s, 102, 'hx-paper-1', warm ? 1 : 2).text, /동물자원학과/)
+  s.interests = [80, 1, 2, 3]
+  assert.match(scene(s, 102, 'hx-paper-2', warm ? 1 : 0, 2).text, /약학과/)
+  assert.match(scene(s, 103, 'hx-paper-3', books).text, /동물자원학과/)
+  s = resume(s)
+  assert.match(scene(s, 103, 'hx-paper-4', warm ? 1 : 0, 2).text, /약학과/)
+  scene(s, 104, 'hx-paper-5', end === 'lost' ? 1 - right : right)
+  assert.equal(s.crux.end, end)
+  s = resume(s)
+  const { text, result } = scene(s, 104, 'hx-paper-' + end, reply, 2)
+  const z = resume(s), letter = e.crux.echo(z, false)
+  assert.equal(z.cruxes.paper.major, '동물자원학과')
+  assert.doesNotMatch(text + result.then, /사학과|경영학과/)
+  if (end === 'good') {
+    assert.equal(text.includes('공책'), books === 2, text)
+    assert.equal(letter.includes('책 열한 권'), books !== 2, letter)
+    if (books === 2) assert.doesNotMatch(text + result.then, /책 열한 권|책을 찾아서/)
+    delete z.cruxes.paper.how
+    assert.doesNotMatch(e.crux.echo(z, false), /공책|열한 권/)
+  }
+  if (end === 'scar' && reply === 0) assert.match(result.then, [/밑줄/, /책등/, /도서관/][books])
+  if (end === 'lost') {
+    assert.equal(letter.includes('쪽지'), !!reply, letter)
+    assert.equal(letter.includes('잘 자라고'), !reply, letter)
+  }
+}
+console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 대화와 쪽지, 저장 뒤 편지 18가지')

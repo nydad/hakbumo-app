@@ -6,8 +6,8 @@
 //   buzzbox.door(꾸밈)    지난 문자를 여는 단추
 const buzzbox = (() => {
   // 마지막 말이 떠 있는 시간과, 말이 하나씩 오는 사이. 글자 수만큼 읽을 틈을 준다. 자동으로 빨리 볼 때는 짧아진다.
-  const stay = (text) => Math.max(3600, 1600 + text.length * 90),
-    step = (text) => Math.max(1500, 700 + text.length * 90)
+  const stay = (text) => Math.max(5000, 2200 + text.length * 110),
+    step = (text) => Math.max(2400, 1100 + text.length * 110)
   let gone = 0,
     whole = false
   const when = (r) => `${stamp(r)} ${weekNames[r.week % 4]} · ${r.at}`
@@ -56,7 +56,7 @@ const buzzbox = (() => {
         void text.offsetWidth
         text.classList.add('on')
         const last = i >= said.length - 1
-        gone = setTimeout(last ? drop : () => say(i + 1), (last ? stay : step)(said[i] || '') * flow.warp * autoHurry(0.6))
+        gone = setTimeout(last ? drop : () => say(i + 1), (last ? stay : step)(said[i] || '') * flow.warp)
       }
     say(0)
   }

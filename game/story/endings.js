@@ -4383,7 +4383,7 @@ const {
       '몇 년 뒤로',
       { side: billNotes(r), low: true },
     )
-    play(cold(r.tie, r.metrics) ? 'sad' : 'night')
+    play(cold(r.tie, r.metrics) ? 'sad' : apart ? 'apart' : 'night')
     ring('coin')
   }
   // 초5의 얼굴이 어떻게 어른이 됐는지 증명사진 네 장으로 한눈에 보여 준다. 멀어진 집에는 지금 사진이 없다.
@@ -4429,7 +4429,7 @@ const {
       '우리 집은 요즘',
       { side: idPhotos(r, z) },
     )
-    play('warm')
+    play(cold(r.tie, r.metrics) ? 'ending' : 'warm')
     ring('page')
   }
   // 몇 년 뒤 우리 집 그림의 달. 결말 글이 설날이면 겨울이고, 나머지는 봄이다.

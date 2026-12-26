@@ -126,7 +126,7 @@
         btn('별 붙일 부탁을 눌러 주세요', go, 'yr-go gold', true) +
         '</div>',
     )
-    music('warm')
+    music(affairHeavy(s) ? seasonTune(s) : 'warm')
     sound('page')
   }
 
@@ -194,7 +194,7 @@
         `<p class="ye-after">${(seen && after) || ''}</p><div class="ye-foot yr-two"></div></div>`,
     )
     draw()
-    music('warm')
+    music(affairHeavy(s) ? seasonTune(s) : 'warm')
   }
   const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}">${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span>`
   function kidPage(item) {
@@ -219,7 +219,7 @@
         (soon ? `<p class="ye-soon">${soon.line}</p>` : '') +
         `<div class="ye-foot yr-two">${foot(item)}</div></div>`,
     )
-    music('warm')
+    music(affairHeavy(s) ? seasonTune(s) : 'warm')
     sound('page')
   }
   function stampPage(item) {

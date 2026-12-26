@@ -1,7 +1,7 @@
 'use strict'
 // 이사와 살림처럼 화면에서 바로 이어지는 뒷이야기
 // 이사하면 {이웃} 이름표는 새 동네 아이를 가리킨다. 카레 사진을 보고 따라온 집만 옛 이웃이라 이름을 따로 부른다.
-const oldNeighbor = (s) => calledName(s.name === '민준' ? '현우' : '민준')
+const oldNeighbor = (s) => calledName(firstNeighbor(s))
 // 이사는 했는데 학교는 그대로인 집
 const sameSchool = (s) => s.flags.newSchool !== s.flags.moved
 // 이삿날 단짝과 헤어진 얘기. 학교까지 옮긴 집에만 붙고, 절교했거나 절교하는 중이면 안 붙는다.

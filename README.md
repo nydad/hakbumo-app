@@ -122,6 +122,7 @@ node tests/auto-fresh.mjs     # 지난 집의 자동 설정이 새 집에 따라
 node tests/links.mjs     # 글과 규칙이 묻는 이야기와 톡이 정말 있는지
 npm run test:continuity  # 한 집의 앞선 선택이 저장 후 뒷장면과 실제 원서 화면에 이어지는지
 node tests/ownership.mjs # 자동 플레이 중 직접 정한 계절과 대답, 다시 맡긴 일 구별
+node tests/same-child.mjs # 같은 아이 12명을 화면의 여섯 방식으로 끝까지 길러 결말과 앨범 비교
 npm run test:balance     # 방식별 성적, 사이, 통장 표
 node tests/highs.mjs --long    # 같은 아이를 여섯 학교에 보낸 결과와 학비 비교 4종
 node tests/endings.mjs --long  # 졸업 198판, 대사와 시간표 대조, 저장 전후 결말 비교

@@ -20,7 +20,7 @@ const auto = {
 const autoOn = () => auto.on
 // 조짐을 보고 물어보는 부모인지. 아이 말을 듣는 부모일수록 자주 묻는다.
 const autoAsks = (s) => roll(s, 'auto/ask/' + s.omen?.id, 0) < ({ study: 0.35, balance: 0.7, like: 0.9, easy: 0.2, save: 0.5 }[auto.mode === 'mine' ? 'balance' : auto.way] ?? 0.6)
-// 아주 빠르게는 자동일 때만 더 줄인다. 손으로 할 때의 빠르기는 그대로다.
+// 별일 없는 날짜는 자동으로 아주 빠르게 볼 때 더 줄인다. 글을 읽는 시간에는 쓰지 않는다(flow.js 의 dwell, reading).
 const autoHurry = (by) => (auto.on && flow.speed === 3 ? by : 1)
 const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh } = (() => {
   // 누른 순간에만 구별한다. 다음 화면을 기다리는 중에 부모가 먼저 누르면 부모의 선택이다.
@@ -607,21 +607,19 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
         : sum(news.map((v) => v.length))
     // 계절 카드는 세 달마다 같은 얼굴이 온다. 처음 보는 글처럼 오래 읽지 않는다.
     const time = p.skim
-      ? limit(500 + size * 11, 900, 4200)
+      ? limit(700 + size * 32, 1600, 8000)
       : p.quick
-        ? limit(150 + size * 14, 250, 2600)
+        ? limit(300 + size * 90, 700, 9000)
         : picks.length
-          ? limit(450 + size * 27, 2700, 10500)
+          ? limit(700 + size * 125, 5000, 60000)
           : p.page
-            ? limit(2000 + size * 55, 3500, 28000)
-            : limit(250 + size * 25, 700, p.brief ? 5000 : 7000)
-    // 8년을 본 끝에 나오는 졸업 장면은 아주 빠르게로 보던 사람도 읽을 수 있게 덜 줄인다.
-    // 큰일만 보는 사람은 한 판을 20분 안에 끝내려는 사람이라 조금 빨리 읽는다.
-    return time * (p.page ? Math.max(0.45, reading()) : reading() * (auto.mode === 'big' ? 0.75 : 1))
+            ? limit(2000 + size * 125, 4500, 60000)
+            : limit(600 + size * 115, 1800, p.brief ? 16000 : 30000)
+    return time * reading()
   }
   // 아무리 빨라도 무엇을 골랐는지는 눈에 들어와야 한다. 까닭이 길면 그만큼 더 짚고 있는다.
   const aimTime = (p) =>
-    p.quiet ? 0 : p.quick ? Math.max(260, 480 * reading()) : Math.max(480, (300 + (p.why || '').length * 60) * reading())
+    p.quiet ? 0 : p.quick ? Math.max(450, 700 * reading()) : Math.max(900, (500 + (p.why || '').length * 130) * reading())
 
   // ── 손과 띠 ─────────────────────────────────────────
   // 소매 색은 나(엄마 아빠)의 옷 색이다. 검지로 버튼을 짚는다.
@@ -904,7 +902,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (doing.n < rows.length) {
       rows[doing.n++].classList.add('in')
       sfx('type')
-      doing.left = (doing.n === rows.length ? 1100 : 700) * reading()
+      doing.left = ((doing.n === rows.length ? 900 : 500) + words(rows[doing.n - 1]).length * 125) * reading()
       return
     }
     const { item } = doing

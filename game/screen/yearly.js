@@ -2682,7 +2682,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       later(k < 1 ? 40 : 500, develop)
     }
     develop()
-    music('warm')
+    music(affairHeavy(s) ? seasonTune(s) : 'warm')
     sound('page')
   }
   // 학교가 바뀌는 2월에는 새 교복을 입고 잰다.

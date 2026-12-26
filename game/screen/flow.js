@@ -25,20 +25,48 @@ const flow = {
   small: null, // 자동 플레이가 글이나 일을 마지막으로 보여 준 주
 }
 const sfx = (name) => typeof Sound !== 'undefined' && Sound.sfx(name)
-const tune = (name) => typeof Sound !== 'undefined' && Sound.bgm(name)
+let tuned = '',
+  tuneJob = 0
+const tune = (name) => {
+  clearTimeout(tuneJob)
+  tuneJob = 0
+  tuned = name
+  return typeof Sound !== 'undefined' && Sound.bgm(name)
+}
+// 흐르는 화면으로 돌아왔을 때. 이야기의 곡이 나오던 참이면 4초를 두고 바꾼다. 그사이 다음 이야기가 오면 계절 곡이 잠깐 끼어들지 않는다.
+const tuneBack = () => {
+  if (tuneJob) return
+  if (!['tense', 'sad', 'warm', 'night'].includes(tuned)) return tune(seasonTune(s))
+  tuneJob = setTimeout(() => {
+    tuneJob = 0
+    if (view === 'flow') tune(seasonTune(s))
+  }, 4000 * flow.warp)
+}
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // 옆으로 눕힌 휴대폰인가. 이때는 flow.css 가 화면을 두 칸으로 나눈다. 조건은 거기와 같아야 한다.
 const lying = () => matchMedia('(orientation: landscape) and (min-width: 600px) and (max-height: 430px)').matches
 // 손에 쥐고 하는 화면인가. PC 는 지금 모습을 그대로 둔다.
 const handset = () => innerWidth <= 810 || lying()
-// 밝은 계절 곡이 집안 사정을 모르는 척하지 않게, 시험과 큰일과 별거를 먼저 본다. 별거는 몇 해씩 가기도 해서 한 달씩 걸러 튼다.
+// 밝은 계절 곡이 집안 사정을 모르는 척하지 않게, 시험과 큰일과 별거를 먼저 본다. 별거는 몇 해씩 가기도 해서 가을과 겨울에는 한 달씩 걸러 튼다.
 const seasonTune = (z) => {
   const m = month(z),
-    old = stage(z) > 1
-  if (old && (examOf(z) || (!z.sat && year(z) >= 9 && [9, 10, 11].includes(m)))) return 'exam'
-  if (affairHeavy(z)) return 'night'
-  if (on(z, 'separate') && m % 2) return 'apart'
+    old = stage(z) > 1,
+    near = examPhase(z)
+  // 시험을 다 치른 주부터는 계절 곡으로 돌아간다.
+  if (old && ((near != null && near < 1) || (!z.sat && year(z) >= 9 && [9, 10, 11].includes(m)))) return 'exam'
+  // 봄과 여름 곡은 밝아서 큰일이 덜 풀린 집에는 안 튼다. 가을과 겨울 곡은 차분해서 큰일이 한창일 때만 바꾼다.
+  if (m > 2 && m < 9 ? affairLow(z) : affairHeavy(z) && !(affairOf(z) && z.affair.heat < 60)) return 'night'
+  if (on(z, 'separate') && (m % 2 || (m > 2 && m < 9))) return 'apart'
   return ['spring', 'summer', 'autumn', 'winter'][seasonOf(z)] + (old ? '2' : '')
+}
+// 이야기 한 장의 곡. 고르기 전에 보이는 얼굴과 말투만 본다. 웃는 장면에는 무거운 곡을 안 튼다.
+const storyTune = (z, v) => {
+  const light = v.warm || v.tone === 'smile' || /^(giggle|cheer|proud)$/.test(v.face),
+    low = /^(uneasy|quiet|startled|sulky|tears)$/.test(v.face)
+  if (v.tone === 'tears') return 'sad'
+  if (!light && (v.crisis || (!z.affair && affairByOpen(v.id)))) return 'tense'
+  if (!light && (v.tone === 'upset' || (low && (v.big || v.alarm === 'alert')))) return 'night'
+  return seasonTune(z)
 }
 
 // 기다림을 한곳에 모아, 멈춤 단추 하나로 전부 얼렸다가 이어 간다.
@@ -146,9 +174,12 @@ function flowSync() {
 const datePace = () => [1.8, 1, 0.5, 0.25][flow.speed]
 const pace = () => (tapOn() ? 1 : [2.3, 1, 0.45, 0.2][flow.speed]) * autoHurry(0.36)
 // 저절로 넘길 때 글을 읽을 시간. ‘보통’은 소리 내지 않고 편히 읽는 빠르기(한 글자에 0.13초쯤)에 맞춘다. 글이 없는 주의 빠르기는 pace 를 따른다.
-const dwell = () => (tapOn() ? 1 : [2.6, 1.65, 0.9, 0.32][flow.speed]) * autoHurry(0.36)
-// 멈춰 서서 읽는 자리는 흐르는 자리만큼 줄이지 않는다.
-const reading = () => (tapOn() ? 1 : [1.9, 1, 0.64, 0.4][flow.speed]) * autoHurry(0.32)
+// ‘아주 빠르게’에서도 보통 사람이 눈으로 읽는 빠르기(한 글자에 0.07초)보다 줄이지 않는다. 빨라지는 것은 별일 없는 날짜뿐이다.
+const dwell = () => (tapOn() ? 1 : [2.6, 1.65, 1.2, 0.9][flow.speed])
+// 멈춰 서서 읽는 자리. 한 글자에 0.13초를 이만큼 곱한다.
+// 손으로 넘길 때도 다음 줄, 알림, 떴다 사라지는 표시는 저절로 나온다. 그 틈도 고른 빠르기를 따르고, 가장 빨라도 눈으로 읽을 만큼은 둔다.
+const linger = (text) => (900 + String(text).length * 75) * [1.7, 1.15, 0.95, 0.8][flow.speed]
+const reading = () => (tapOn() ? 1 : [1.9, 1, 0.75, 0.55][flow.speed])
 // 자동 플레이는 큰일과 이야기를 따라간다. 늘 있는 저녁 얘기는 그 사이가 빌 때만 나온다.
 // 초등학교와 중학교는 더 빨리 지나가서, 고른 일의 뒷이야기와 식구들이 알아서 한 작은 일도 조용한 때에만 보여 준다(작은 일은 수첩에 다 적힌다).
 // 이어지는 큰일의 한 줄도 매주 나오지는 않는다. 큰일의 이야기는 다 보여 준다.
@@ -690,7 +721,7 @@ function flowView() {
   buzzbox.spot()
   if (typeof vowCard !== 'undefined') vowCard.spot()
   write(typeof familyPanel === 'function' ? familyPanel(s) : '')
-  tune(seasonTune(s))
+  tuneBack()
   flow.hush++
   flowSync()
   const item = current(s)
@@ -716,7 +747,7 @@ function showSlips(then) {
     base = { month: slip.small ? 1200 : 3000, height: 1300 }[slip.kind] || 1200 + (slip.kind === 'month' ? 0 : slip.rows?.length || 0) * 190,
     // 휴대폰에서는 점수를 받아 든 얼굴이 먼저 보이고 종이가 올라온다.
     late = slip.mood && innerWidth <= 810 ? (tapOn() ? 700 : 1100) : 0,
-    stay = (base + words * 110) * reading() + late,
+    stay = (base + words * 130) * reading() + late,
     next = () => {
       dropSlip(slip)
       showSlips(then)
@@ -728,7 +759,7 @@ function showSlips(then) {
     drawLines({ month: '한 달 동안 들어온 돈과 나간 돈이에요.', exam: '시험 점수가 나왔어요.', report: '성적표를 받아 왔어요.', height: tell(s, '벽에 {아이} 키를 표시했어요.'), vow: '냉장고에 붙인 다짐이에요.' }[slip.kind] || '쪽지를 읽어 보세요.')
   }
   // 한 줄짜리 가계부는 눌러서 넘길 때도 따로 누르게 하지 않는다.
-  if (slip.small && tapOn()) flowWait(2400, next)
+  if (slip.small && tapOn()) flowWait(Math.max(2600, linger($('stamp').innerText)), next)
   else flowPause(stay, next, { ready: 450 + late, hold: 350 })
 }
 // 다 읽은 줄을 치운다.
@@ -812,7 +843,7 @@ function playScene(lines, done, { out, slip } = {}) {
           safely(() => showSlip(paper, 0))
           stand()
         }
-        later(900 + Math.min(1500, lines[at - 1].text.length * 22), lay)
+        later(linger(lines[at - 1].text), lay)
         flow.scene = () => {
           flow.jobs.forEach((j) => !j.quiet && clearTimeout(j.id))
           flow.jobs = flow.jobs.filter((j) => j.quiet)
@@ -840,7 +871,8 @@ function playScene(lines, done, { out, slip } = {}) {
     }
     const more = () => {
       if (!next()) return stand()
-      later((flow.heading && early(s) ? 420 : 650) + Math.min(900, lines[at - 1].text.length * (early(s) ? 9 : 14)), () => {
+      // 앞줄을 다 읽을 만큼 두고 다음 줄을 올린다. 기다리기 싫으면 누른다.
+      later(linger(lines[at - 1].text), () => {
         show(true)
         more()
       })
@@ -882,11 +914,11 @@ function weekSpan(lines, letters) {
   if (!lines.length) return (stage(s) < 2 ? 280 : 620) * pace()
   const whys = sum(lines.map((l) => l.why?.length || 0))
   // 글자 수만큼 읽을 시간을 주고, 글이 바뀐 것을 알아채는 틈만 조금 붙인다.
-  if (!whys) return Math.max(1700, Math.min(9000, 350 + letters * 80)) * dwell()
+  if (!whys) return Math.max(1900, Math.min(18000, 500 + letters * 80)) * dwell()
   // 빠르게 볼 때도 처음 듣는 규칙은 읽을 수 있게 덜 줄인다.
   const first = lines.some(teaches),
     by = (dwell() * 1.5 * (letters - whys) + reading() * 2.6 * whys) / letters
-  return (600 + letters * (first ? 52 : 46)) * (first ? Math.max(by, 0.75 * autoHurry(0.6)) : by)
+  return (600 + letters * (first ? 52 : 46)) * (first ? Math.max(by, 1.2) : by)
 }
 // 한 달을 닫은 주의 종이. 처음 한 달, 처음 모자란 달, 지난달과 많이 달라진 달에만 큰 가계부를 편다. 나머지는 한 줄이면 된다.
 function beatSlips(beat) {
@@ -1139,7 +1171,8 @@ function showRise(rose) {
     box.innerHTML = rows.join('')
     riseOff()
     $('stamp').after(box)
-    setTimeout(() => box.remove(), 2400)
+    // 누르면 다음 글이 나와도 남아 있다. 다 읽을 만큼 떠 있다가 사라진다.
+    setTimeout(() => box.remove(), Math.max(4500, 1500 + linger(box.innerText)))
   }
   sfx('up')
   if (typeof panelMoved === 'function') panelMoved(rose)
@@ -1154,8 +1187,8 @@ function endWeek(beat) {
     if (beat.month || beat.closed) {
       flowButtons()
       flowRoad()
-      tune(seasonTune(s))
     }
+    tuneBack()
     runWeek()
   }
   $('stamp').innerHTML = ''
@@ -1166,7 +1199,7 @@ function endWeek(beat) {
     flowRoad()
     $('stamp').innerHTML = '<div class="fl-year">' + yearCard(s) + '</div>'
     sfx('schoolbell')
-    return flowPause(1600 * Math.max(0.5, pace()), next, { ready: 450, hold: 350 })
+    return flowPause(tapOn() ? 1600 : readSpan($('stamp').innerHTML), next, { ready: 450, hold: 350 })
   }
   next()
 }
@@ -1215,7 +1248,7 @@ function arrive(item) {
   sfx(noise)
   if (typeof Sound !== 'undefined') Sound.duck(900)
   // 누가 왜 부르는지 읽고 나서 화면이 바뀐다. 글자 수에 맞추고, 바쁘면 눌러서 바로 연다.
-  flowWait(Math.max(380 * autoHurry(0.6), autoOn() ? 320 * pace() : (600 + text.length * 70) * pace()), () => {
+  flowWait(autoOn() ? (500 + text.length * 70) * dwell() : Math.max(1300, linger(text)), () => {
     // 넘기던 손이 막 뜬 화면의 ‘확인’이나 보기까지 누르지 않게 여기서부터 다시 센다.
     flow.skipped = performance.now()
     render()
@@ -1916,7 +1949,7 @@ function storyView(item) {
         scene: portrait(affairs[heavy].who, v, /uneasy|quiet|startled|sulky|tears/.test(v.face) ? v.face : 'quiet'),
         // 이 일의 세로 그림이 있으면 사람 대신 그것이 화면을 채운다.
         trouble: typeof troubleCss === 'undefined' ? '' : troubleCss(heavy),
-        tune: 'tense',
+        tune: storyTune(s, v),
         noise: 'fail',
       },
       () => {
@@ -1997,7 +2030,7 @@ function storyView(item) {
   write(typeof familyPanel === 'function' ? familyPanel(s) : '')
   hintPicks(v.picks)
   flow.shown = v.picks
-  tune(hard ? 'tense' : v.tone === 'tears' ? 'sad' : seasonTune(s))
+  tune(storyTune(s, v))
   flowSync()
 }
 // 큰 선택 앞에 떠오르는 수첩의 한 줄. 이 보기들에서 갈리는 버릇 가운데 벌써 아는 것이다. 어느 보기 얘기인지는 말하지 않는다.
@@ -2150,11 +2183,11 @@ function curtain({ small, name, word, kind = '', seal = '', scene, tone = 'open'
     next()
   }
   $('under').innerHTML = btn(`${word} <i aria-hidden="true">▼</i>`, go, 'gold wide fl-next' + (goes ? '' : ' still'))
-  $('under').firstElementChild.style.setProperty('--wait', 2400 * reading() + 'ms')
+  $('under').firstElementChild.style.setProperty('--wait', 2400 * Math.max(0.85, reading()) + 'ms')
   if (song) tune(song)
   sfx(noise)
   flowSync()
-  if (goes) flowWait(2400 * reading(), go).page = true
+  if (goes) flowWait(2400 * Math.max(0.85, reading()), go).page = true
 }
 // 고른 일로 이어지는 큰일이 시작되거나, 심해지거나, 끝났을 때 결과 맨 위에 붙는 줄
 function affairRow(a) {
@@ -2326,7 +2359,7 @@ function staleTold(r) {
   if (r.staleSaid) at.n++
   return r.staleSaid
 }
-// 바뀐 것은 가장 큰 것 하나만 막대나 말로 보이고, 나머지는 단추 하나로 접는다.
+// 바뀐 것은 가장 큰 것과 그 반대쪽에서 가장 큰 것만 막대나 말로 보이고, 나머지는 단추 하나로 접는다.
 function changeRows(s, r, big, ended) {
   const size = (c) => stirOf([c.key, c.n]),
     of = new Map((r.moved || []).map(([key, n]) => [effectAlias[key] || key, n])),
@@ -2338,8 +2371,11 @@ function changeRows(s, r, big, ended) {
   if (!list.length || s.turn === lastTurn(s)) return [chipRow(list), '']
   const small = !big && !ended && list.every((c) => size(c) < 3),
     cash = list.find((c) => moneyKeys.includes(c.key)),
-    top = ended || big ? [] : [(small && cash) || list[0]],
-    bars = small ? [] : top.filter((c) => moveTalk[c.key] && c.key !== '행운' && s[c.key] != null && Math.abs(c.n) >= 3),
+    lead = (small && cash) || list[0],
+    // 제일 크게 바뀐 것만 보이면 나쁜 것만 눈에 남는다. 좋아진 것과 나빠진 것이 다 있으면 반대쪽에서 가장 큰 것도 같이 보인다.
+    other = !small && !big && list.find((c) => c.good !== lead.good && !moneyKeys.includes(c.key) && size(c) >= 1),
+    top = ended || big ? [] : [lead, other].filter(Boolean),
+    bars = small ? [] : top.filter((c) => c === lead && moveTalk[c.key] && c.key !== '행운' && s[c.key] != null && Math.abs(c.n) >= 3),
     told = top.filter((c) => !bars.includes(c)),
     rest = list.filter((c) => !top.includes(c)),
     all = chipRow(rest)
@@ -2485,15 +2521,13 @@ function resultView(r, next = render) {
     (r.road ? `<p class="fl-extra later">${icon('home', 18)} ${r.road}</p>` : '') +
     (r.later ? `<p class="fl-extra later">${icon('chat', 18)} ${(typeof tease !== 'undefined' && tease.after(s, r)) || '이 일은 여기서 끝나지 않는다.'}</p>` : '') +
     (still ? '' : starRow(s))
-  // 자동으로 아주 빠르게 볼 때도 큰일이 시작된 날과 끝난 날은 덜 줄인다.
-  const stay = !!r.affair && (r.affair.was == null || !!r.affair.over),
-    heat = ended ? '' : affairRow(r.affair),
+  const heat = ended ? '' : affairRow(r.affair),
     known = r.learned && !ended ? learnedRow(s, r) : '',
     // 크게 보여 준 것은 여기서 뺀다. 큰일이 끝난 날은 끝이 셈으로 보이지 않게 모두 접어 둔다.
     [gauges, fold] = ready ? changeRows(s, r, big, still) : ['', '']
   // 짧은 결과는 글만 읽고 넘어가고, 글이 길거나 큰일이 움직였으면 막대까지 볼 틈을 준다.
   // 막대와 숫자는 읽는 것이 아니라 훑는 것이라 한글만 센다.
-  const slow = stay ? Math.max(0.36, reading()) : reading(),
+  const slow = reading(),
     much = heat || big ? 0.5 : limit((r.then.length - 90) / 40, 0, 1),
     look = (gauges.split('<li').length - 1) * 150 * much + bareText(heat).replace(/[^가-힣]/g, '').length * 55 + bareText(known + extra).length * 42,
     wait = Math.max(2500, r.then.length * 130, Math.min(14000, text.ms + 200 + r.then.length * 36 + look)) * slow,

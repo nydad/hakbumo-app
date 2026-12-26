@@ -198,7 +198,7 @@ const admitKit = (() => {
       box.textContent = lines[n]
       box.nextElementSibling?.style.setProperty('--fill', (100 * ++n) / lines.length + '%')
       hear('tick')
-      setTimeout(tick, still() ? 160 : pace)
+      setTimeout(tick, still() ? 160 : pace + box.textContent.length * 45)
     }
     tick()
   }
@@ -1577,6 +1577,7 @@ function highdayView(item = s.queue[0]) {
     '',
     K.stay(item),
   )
+  K.music(!item.open ? 'wait' : item.won ? 'warm' : 'sad')
   const head = K.head('중3 ' + month(s) + '월, 고등학교 발표', school)
   if (!item.open) {
     write(

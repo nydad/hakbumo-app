@@ -202,7 +202,7 @@ const linesR = [
     t: '저녁에 운동을 나갔다가 {아이} 친구 엄마를 세 명 만났다. 셋 다 이 시간에 여기서 걷고 있었다. 인사하느라 별로 못 걸었다.' },
   { act: 'life', if: (s) => on(s, 'r-run') && s.turn - s.seen['r-run'] >= 6, st: [1, 2], place: 'hospital', who: 'meOnly', run: 'talk', emote: '♪', light: 'day', fx: '체력+1',
     t: '검진에서 내 혈압이 내려갔다고 한다. 의사 선생님이 뭘 했냐고 묻길래 저녁마다 걷고 뛰었다고 했다. 나와서 빵집에 들렀다.' },
-  { act: 'life', if: (s) => on(s, 'r-race') && s.turn - s.seen['r-race'] >= 1, st: [2], place: 'living', who: 'me', face: 'giggle', run: 'rest', emote: '♪',
+  { act: 'life', if: (s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 0 && s.turn - s.seen['r-race'] >= 1, st: [2], place: 'living', who: 'me', face: 'giggle', run: 'rest', emote: '♪',
     t: '10km 대회에서 받은 메달을 거실에 걸었다. {아이}이/가 뒤집어 보더니 다 뛰기만 하면 누구나 주는 거냐고 물었다. 그렇다고 했다.' },
   { act: 'life', if: (s) => on(s, 'r-trip'), st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '♪',
     t: '고등학교 친구 넷이 하는 단톡방에 제주도에서 찍은 사진이 또 올라왔다. 내가 눈을 감은 사진만 골라서 올린다. 셋을 다 내보내고 싶다.' },

@@ -1613,7 +1613,7 @@ const {
       const now = line.dataset.k === key
       if (now && !line.classList.contains('on')) again(line, 'fp-pop', 400)
       // 접힌 줄에서는 괜찮은 수치를 안 적는다. 방금 움직인 것은 잠깐 적어 둔다.
-      if (now && moved) again(line, 'fp-lit', 3200)
+      if (now && moved) again(line, 'fp-lit', 5000)
       line.classList.toggle('on', now)
       line.classList.toggle('first', line.dataset.k === list[0])
       line.hidden = !list.includes(line.dataset.k)
@@ -1672,7 +1672,7 @@ const {
     const said = root.querySelector(`.fp-full [data-mood=${who}]`)
     swap(said.firstElementChild, `<q>${quip(s, who)}</q>`)
     clearTimeout(said.back)
-    said.back = setTimeout(() => said.isConnected && swap(said.firstElementChild, spoken(s, who)), 2600)
+    said.back = setTimeout(() => said.isConnected && swap(said.firstElementChild, spoken(s, who)), Math.max(3200, 1200 + quip(s, who).length * 90))
   }
   // 판을 다시 그리지 않고 지금 값으로 맞춘다.
   function panelRefresh() {
@@ -1870,8 +1870,8 @@ const {
       now = performance.now(),
       due = Math.max(now, lane.due)
     lanes.set(at, lane)
-    if (due - now > 2300) return
-    lane.due = due + 780
+    if (due - now > 3000) return
+    lane.due = due + 2300
     setTimeout(() => {
       lane.tag?.remove()
       lane.tag = run()
@@ -1887,7 +1887,7 @@ const {
       const tag = badge('fp-up ' + (good ? 'good' : 'bad'), key, signed(n, moneyKeys.includes(key) ? '만' : ''), named)
       root.append(tag)
       perch(root, at, tag, near)
-      setTimeout(() => tag.remove(), 1200)
+      setTimeout(() => tag.remove(), 2600)
       for (const el of root.querySelectorAll(`[data-k="${key}"]`)) again(el, good ? 'fp-good' : 'fp-bad', 900)
       const who = faceSpot(root, key)
       if (who && !['home', 'bond', 'other', 'couple'].includes(ownerOf(key))) again(who, 'fp-hop', 420)
@@ -1908,7 +1908,7 @@ const {
       mini.busy = setTimeout(() => {
         mini.busy = 0
         if (mini.isConnected) settle()
-      }, 3200)
+      }, 5000)
     }
     // 누가 먼저 판을 새로 그렸어도 이전 자리에서 출발한다.
     for (const [key, n] of list)
@@ -1921,8 +1921,10 @@ const {
       if (purse !== s.현금) goal = null
     } else if (purse != null && Math.abs(purse - s.현금) >= 1) waiting = setTimeout(panelRefresh, 30000)
     settle()
+    // 여섯을 한꺼번에 띄우면 아무것도 못 읽는다. 좋아진 것과 나빠진 것에서 하나씩, 그리고 돈만 띄운다. 나머지는 결과 칸에 적혀 있다.
+    const seen = [true, false].map((good) => list.find(([key, n]) => key !== '현금' && better(key, n) === good)).filter(Boolean)
     list
-      .slice(0, 6)
+      .filter((row) => row[0] === '현금' || seen.includes(row))
       .forEach(([key, n], i) => setTimeout(() => root.isConnected && floater(root, key, n), i * 90))
     const told = list.slice(0, 6).map(([key, n]) => aloud(s, key) + ' ' + signed(n))
     if (told.length) root.querySelector('.fp-voice').textContent = told.join(', ')

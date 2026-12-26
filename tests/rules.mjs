@@ -2687,6 +2687,30 @@ test('소리: 시험, 큰일, 별거 때 그 곡이 나오고 고등학교는 �
   far.flags.separate = far.turn + 6
   assert(e.on(far, 'separate'))
   assert.equal(tune(far), 'apart')
+  // 시험을 다 치른 주부터는 계절 곡이다.
+  assert.equal(tune(at('고1-7', { week: 0 })), 'exam')
+  assert.equal(tune(at('고1-7', { week: 1 })), 'summer2')
+  // 아이의 큰일이 덜 풀린 여름에는 밝은 곡을 안 튼다. 차분한 가을 곡은 한창일 때만 바꾼다.
+  const kid = Object.keys(e.affairs).find((k) => e.affairs[k].who === 'child')
+  assert.equal(tune(at('초6-6', { affair: { id: kid, heat: 34, weeks: 9 } })), 'night')
+  assert.equal(tune(at('초6-6', { affair: { id: kid, heat: 20, weeks: 9 } })), 'summer')
+  assert.equal(tune(at('초6-10', { affair: { id: kid, heat: 50, weeks: 9 } })), 'autumn')
+})
+test('소리: 이야기의 얼굴과 말투에 맞는 곡이 나온다', () => {
+  const text = codeOf('flow.js'),
+    code = (name) => new RegExp(`const ${name} = (\\([^)]*\\) => \\{[\\s\\S]*?\\n\\})`).exec(text)[1],
+    pick = runInThisContext(`(() => { const seasonTune = ${code('seasonTune')}; return ${code('storyTune')} })()`),
+    s = e.fastForward(e.startFamily({}, 9), e.turnOf('초6-5'))
+  Object.assign(s, { affair: null, scar: null })
+  const open = Object.values(e.affairs)[0].open,
+    scene = (more) => pick(s, { id: 'x', tone: '', face: '', alarm: 'talk', big: false, crisis: false, warm: false, ...more })
+  assert.equal(scene({}), 'spring')
+  assert.equal(scene({ crisis: true, face: 'uneasy' }), 'tense')
+  assert.equal(scene({ crisis: true, face: 'proud' }), 'spring')
+  assert.equal(scene({ id: open, face: 'uneasy' }), 'tense')
+  assert.equal(scene({ tone: 'tears' }), 'sad')
+  assert.equal(scene({ big: true, face: 'quiet' }), 'night')
+  assert.equal(scene({ alarm: 'alert', tone: 'smile' }), 'spring')
 })
 test('성향: 아이마다 다르고, 단서와 고른 일이 쌓여야 드러나고, 드러난 말이 타고난 것과 맞다', () => {
   const homes = Array.from({ length: 24 }, (_, i) => e.startFamily({}, 700 + i)),

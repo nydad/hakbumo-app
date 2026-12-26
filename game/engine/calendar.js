@@ -160,7 +160,9 @@ function scheduledTasks(s, turn = s.turn) {
     tasks = [],
     task = (kind, week) => tasks.push({ kind, week }),
     // 그날에 이야기 한 편이 온다. 달력에 적히는 이름은 이야기의 day 에 있다.
-    tale = (id, week) => tasks.push({ kind: 'story', id, week })
+    tale = (id, week) => tasks.push({ kind: 'story', id, week }),
+    // 달력에 붙박인 이야기도 셋에 두 집만 겪는다. 앞에 키운 아이와 겪었으면 셋에 한 집이다.
+    maybe = (id, week) => (s.seed == null || roll(s, 'day/' + id, 0) < (s.flags?.met?.includes(id) ? 0.3 : 0.6)) && tale(id, week)
   if (typeof asks !== 'undefined') tasks.push(...asks.tasks(s, turn))
   // 달만 넣고 묻는 자리(달력)에는 저녁 기록이 없어서 힘을 셀 수 없다.
   if (typeof gifts !== 'undefined' && s.history) tasks.push(...gifts.tasks(s, turn))
@@ -190,11 +192,11 @@ function scheduledTasks(s, turn = s.turn) {
   // 수련회 전날 밤의 가방과 설날 윷놀이(playdays.js, 화면은 pack.js)
   if (playDays.campOn(turn, s)) task('camp', 2)
   if (playDays.yutOn(turn, s)) task('yut', 3)
-  // 봄에 아이가 달력에 동그라미를 친 날. 초등학교에서 보내는 마지막 어린이날이라 어느 집이나 온다.
-  if (y === 3 && m === 5) tale('v-lastday', 0)
+  // 봄에 아이가 달력에 동그라미를 친 날. 초등학교에서 보내는 마지막 어린이날이다.
+  if (y === 3 && m === 5) maybe('v-lastday', 0)
   // 고1 6월 실험은 7월 성적표의 과학에, 고2 4월 발표는 7월 성적표의 사회에 들어간다.
-  if (y === 7 && m === 6) tale('c-socks', 2)
-  if (y === 8 && m === 4) tale('d-survey', 1)
+  if (y === 7 && m === 6) maybe('c-socks', 2)
+  if (y === 8 && m === 4) maybe('d-survey', 1)
   for (const day of envelopes(s, turn)) tasks.push(day)
   // 원서를 내서 갈 학교가 정해진 집은 일반고 지망을 적지 않는다. 1월에는 추첨 결과 대신 입학 안내문이 온다.
   if (y === 6 && m === 12 && !highTaken(s)) task('school', 1)
@@ -218,7 +220,7 @@ function scheduledTasks(s, turn = s.turn) {
     if (m === 9) task('apply', 2)
     // 재수하면 같은 날이 한 번 더 온다. 이야기는 다른 편이다.
     const again = y === 10 ? '-again' : ''
-    if (m === 10) tale('e-pray' + again, 2)
+    if (m === 10) maybe('e-pray' + again, 2)
     if (m === 11) {
       task('exam', 2)
       const kinds = (s.picks || []).filter((i) => eligibleForTest(s, i)).map((i) => colleges[i].kind)
@@ -414,7 +416,7 @@ const inSeason = (s, { e, a, b }) =>
 // 아이 성향에 맞는 이야기는 조금 더 자주 온다(nature.js). 꼭 오는 이야기와 앞을 겪은 이야기에는 듣지 않는다.
 const storyLean = (s, e) => (!storyLeans[e.id] || e.must || everyHome.includes(e.id) || followsUp(e) ? 1 : leanOf(s, storyLeans[e.id]))
 function poolPick(s, taken, salt, around = () => true) {
-  const ready = storyBook().pool.filter(
+  let ready = storyBook().pool.filter(
     (r) =>
       inSeason(s, r) &&
       !s.seen[r.e.id] &&
@@ -428,6 +430,9 @@ function poolPick(s, taken, salt, around = () => true) {
       around(r.e),
   )
   if (!ready.length) return null
+  // 이 집에 안 올 이야기로 정해진 것은 다른 것이 없을 때만 꺼낸다.
+  const own = ready.filter((r) => !skipsHome(s, r.e))
+  if (own.length) ready = own
   // 앞으로 나올 수 있는 달이 얼마 안 남은 이야기를 먼저 꺼낸다. 설날 이야기는 한 해에 한 번뿐이다.
   const chances = ({ e, b }) => {
     let n = 0
@@ -449,8 +454,8 @@ function poolPick(s, taken, salt, around = () => true) {
     same = new Set(taken.map((id) => storyOf(id)?.topic))
   const weight = (r) =>
     (r.e.weight || 1) *
-    // 잘 오는 이야기가 집마다 다르다. 절반쯤은 좀처럼 안 온다. 그래야 다음 판에 못 본 이야기가 남는다.
-    (roll(s, 'mine/' + r.e.id, 0) < 0.45 ? 0.15 : 1) *
+    // 잘 오는 이야기가 집마다 다르다. 절반은 좀처럼 안 온다(skipsHome). 그래야 다음 판에 못 본 이야기가 남는다.
+    (skipsHome(s, r.e) ? 0.15 : 1) *
     (r.e.pick.some((p) => p.next) ? 0.5 : 1) *
     (longAgo && local(r.e.id) ? (canPass(r.e) ? 6 : 5) : 1) *
     (s.topics.at(-1) === r.e.topic ? 0.2 : s.topics.slice(-4).includes(r.e.topic) ? 0.35 : 1) *
@@ -485,9 +490,6 @@ const everyHome = [
   'p-name',
 ]
 // 처음 키우는 부모라면 웬만하면 겪는 날. 교복을 맞추고, 첫 성적표를 받는다.
-// 스토어 소개의 첫 그림이다. 처음 온 사람은 그 일을 겪어 봐야 한다. 이야기 자리는 다른 것과 똑같이 하나를 쓴다.
-const promised = 'a-game-pay',
-  owedFirst = (s, id) => id === promised && !s.flags.met?.length
 const firstTime = [
   'b-uniform',
   'b-report',
@@ -538,16 +540,21 @@ function outbid(s, e) {
 }
 // 일부러 드물게 둔 이야기: 큰일 도중에 이사한 집(-away, z-moved), 겨울 캠프에 보낸 집(f-winter-camp), 먼 자사고에 다니는 집(g-far),
 // 전화가 없는 집(b-parents-borrow), 두 번 바닥난 집(h-broke-again), 이번 계절 카드(o-). 그 집에서만 말이 되므로 넓히지 않는다.
+// 누구에게나 똑같이 오는 이야기가 많으면 두 사람이 만나서 “나는 이랬는데” 할 말이 없다.
+// 어느 집이든 겪는 날(everyHome)과 할 줄 알아야 하는 것(guides)을 빼면, 아무리 자주 오는 이야기도 열 집에 다섯 집을 넘기지 않는다.
+const oftenest = 0.5
+const steadyTale = (s, e) => everyHome.includes(e.id) || guides.includes(e.id) || firstTime.includes(e.id) || e.big || e.arc || followsUp(e) || (s.elder && e.id.startsWith('i-'))
+const skipsHome = (s, e) => !steadyTale(s, e) && roll(s, 'mine/' + e.id, 0) >= (s.flags.met?.includes(e.id) ? 0.2 : oftenest)
 function comesTo(s, e) {
   const met = s.flags.met || [],
     // 성향에 맞아도 꼭 오지는 않고, 안 맞아도 아주 안 오지는 않는다.
     lean = storyLean(s, e),
     by = (n) => (lean === 1 ? n : Math.min(Math.max(n, 0.92), n * lean))
-  if (outbid(s, e)) return false
+  if (outbid(s, e) || (e.must && skipsHome(s, e))) return false
   // 앞 회차를 이은 집에는 그 집에만 오는 이야기가 따로 있다. 어느 집에나 있을 가벼운 일은 절반만 와서 자리를 내준다.
   if (s.elder && e.id.startsWith('i-') && roll(s, 'kin/' + e.id, 0) < 0.5) return false
   // odds 는 이 집에 올 확률이다. 앞에 키운 아이와 겪은 일은 그 넷에 하나만 온다.
-  if (e.odds != null && (met.length || e.id !== promised) && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
+  if (e.odds != null && roll(s, 'odds/' + e.id, 0) >= by(e.odds * (met.includes(e.id) ? 0.25 : 1))) return false
   if (guides.includes(e.id) && met.includes(e.id)) return roll(s, 'comes/' + e.id, 0) < (e.odds != null ? 0.4 : 0.1)
   if (e.arc) {
     // 여러 해 이어지는 갈래는 통째로 오거나 통째로 빠진다. 넷 가운데 하나가 빠지고, 셋에 한 집과 다 겪어 본 집은 둘이 빠진다.
@@ -568,7 +575,7 @@ function comesTo(s, e) {
   if (e.must || e.odds != null) return true
   // 회사에 뽑힌 고3에게는 올 수 있는 이야기가 몇 없어서 거르지 않는다.
   if (hiredNow(s) && jobOk.has(e.id)) return true
-  if (e.big) return everyHome.includes(e.id) || luck < by(known ? 0.3 : 0.86)
+  if (e.big) return everyHome.includes(e.id) || luck < by(known ? 0.25 : 0.62)
   // 재수하는 해는 한 해뿐이라 웬만하면 온다.
   if (year(s) >= 10) return luck < by(known ? 0.35 : 0.75)
   // 처음 키울 때는 정해진 달의 일이 웬만하면 온다. 두 번째 아이부터는 못 본 이야기에 자리를 내준다.
@@ -775,7 +782,7 @@ function issueMonth(s) {
         .map((r) => {
           const own = ownTurn(s, r),
             left = monthsLeft(s, r)
-          return { e: r.e, first: r.e.must ? (r.e.id.startsWith('w-love-') ? 7 + roll(s, 'plan/first/' + r.e.id, 0) * 0.9 : 8) : followsUp(r.e) || owedFirst(s, r.e.id) ? 5 : left ? -left : 6, late: s.turn > own + 1 || !left, last: !left }
+          return { e: r.e, first: r.e.must ? (r.e.id.startsWith('w-love-') ? 7 + roll(s, 'plan/first/' + r.e.id, 0) * 0.9 : 8) : followsUp(r.e) ? 5 : left ? -left : 6, late: s.turn > own + 1 || !left, last: !left }
         }),
     )
     .sort((a, b) => b.first - a.first)
@@ -801,12 +808,12 @@ function issueMonth(s) {
       fits(s, e) &&
       around(e) &&
       // 달을 옮길 수 있는 이야기가 앞의 것들과 닮았으면 다음 달로 미룬다. 이달의 빈자리는 아래에서 다른 이야기가 채운다.
-      !(late === false && !e.must && !owedFirst(s, e.id) && alike(s, e, taken) >= 1) &&
+      !(late === false && !e.must && alike(s, e, taken) >= 1) &&
       // 초등과 중학교는 달마다 정해 둔 이야기만으로 꽉 찬다. 절반 넘게 거른다. 못 본 이야기는 다음 판에서 만난다.
       // 저절로 지나갈 작은 일은 한 달에 하나까지 덜 거른다.
       // 달을 옮길 수 있는 이야기는 벌써 일이 있는 달을 비켜 간다. 꼭 와야 하는 이야기와 앞을 겪은 이야기는 두 달까지만 비킨다.
       (late != null
-        ? !(canPass(e) ? s.queue.some((q) => q.kind === 'story' && passesBy(s, q)) : crowded(+(late && (last || !thick)))) || (late && (e.must || followsUp(e) || kinTale(e) || owedFirst(s, e.id)) && (last || !crowded(y === 9 ? 1 : 2)))
+        ? !(canPass(e) ? s.queue.some((q) => q.kind === 'story' && passesBy(s, q)) : crowded(+(late && (last || !thick)))) || (late && (e.must || followsUp(e) || kinTale(e)) && (last || !crowded(y === 9 ? 1 : 2)))
         : (e.big && !(playday && !firstTime.includes(e.id) && !everyHome.includes(e.id) && e.topic !== '입시' && !e.pick.some((p) => p.next || p.risk?.next || p.high))) ||
         e.must ||
         followsUp(e) ||
@@ -822,7 +829,7 @@ function issueMonth(s) {
         ((y <= 7 && roll(s, 'plan/other/' + e.id) < 0.5) || alike(s, e, taken) >= 1) && poolPick(s, taken, 'other', (x) => around(x) && !canPass(x))
       const came = other || e
       // 고등학교 이야기가 새로 온 수만큼 중학교 때의 보통 이야기를 한 편씩 건너뛴다. 그래야 목표가 있는 집만 자꾸 멈추지 않는다.
-      if ((early(s) || s.elder) && !(owedFirst(s, came.id) || came.big || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.gaveSeats || 0) < highSeats(s) + kinSeats(s)) {
+      if ((early(s) || s.elder) && !(came.big || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.gaveSeats || 0) < highSeats(s) + kinSeats(s)) {
         s.flags.gaveSeats = (s.flags.gaveSeats || 0) + 1
         continue
       }
@@ -830,7 +837,7 @@ function issueMonth(s) {
       // 비킬지 말지는 집마다 이야기 하나에 한 번만 정한다(gives). 달마다 다시 정하면 여러 달 안에 아무 때나 오는 이야기는 달마다 걸려서 끝내 못 온다.
       // 졸업식처럼 어느 집이든 겪는 날과 친구 넷의 이야기(r-)는 안 비킨다. 못 본 것은 다음 판에서 만난다.
       // 벌써 붐비는 9월과 12월에는 예전처럼 거의 다 비킨다.
-      const steady = /^r-/.test(came.id) || owedFirst(s, came.id) || everyHome.includes(came.id) || !gives(s, came, thick && !last) || (came.big && (came.topic === '입시' || came.pick.some((p) => p.next || p.risk?.next || p.high)))
+      const steady = /^r-/.test(came.id) || everyHome.includes(came.id) || !gives(s, came, thick && !last) || (came.big && (came.topic === '입시' || came.pick.some((p) => p.next || p.risk?.next || p.high)))
       if (!other && !(steady || came.must || followsUp(came) || firstTime.includes(came.id) || canPass(came) || kinTale(came)) && (s.flags.smallSeats || 0) < owedSeats(s)) {
         s.flags.smallSeats = (s.flags.smallSeats || 0) + 1
         gave++
@@ -839,9 +846,7 @@ function issueMonth(s) {
       // 큰 이야기라도 뒤가 안 이어지면 비킨다. 졸업식처럼 어느 집이나 겪는 날은 온다.
       // 멈출 일이 하나도 없는 달이면 이달이 지나면 못 오는 이야기는 온다.
       const lastCall = last && came === e && e.odds != null && !seniorYear.full(s) && !crowded()
-      if (heavy && !lastCall && !(came.must || owedFirst(s, came.id) || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
-      // 꼭 보여 주기로 한 것이 온 만큼 보통 이야기 한 편이 비켜 준다. 멈추는 횟수는 그대로다.
-      if (owedFirst(s, came.id)) s.flags.smallSeats = (s.flags.smallSeats || 0) - 1
+      if (heavy && !lastCall && !(came.must || followsUp(came) || everyHome.includes(came.id) || firstTime.includes(came.id) || canPass(came) || kinTale(came) || came.topic === '입시' || (came.at && came.big))) continue
       taken.push(came.id)
       add({ kind: 'story', id: came.id, week: storyWeek(s, came) })
     }

@@ -1774,7 +1774,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     write(typeof familyPanel === 'function' ? familyPanel(s) : '')
     hintPicks(picks)
     requestAnimationFrame(() => seeAll())
-    tune('night')
+    tune('exam')
     flowSync()
     ticking(9)
   }
@@ -1979,7 +1979,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       '</div>'
     write(typeof familyPanel === 'function' ? familyPanel(s) : '')
     requestAnimationFrame(() => seeAll())
-    tune('night')
+    tune('exam')
     flowSync()
   }
   // 모의고사 등급 다섯 장. 넷은 차례로 넘어가고, 목표가 걸린 한 장만 직접 뒤집는다. 다 보면 next 로 성적표를 편다.

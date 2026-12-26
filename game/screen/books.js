@@ -567,7 +567,8 @@ const {
       fromStart ? '처음부터 시작' : '이때로 가기',
     )
   }
-  function bookmarks(info = '') {
+  // just 는 방금 저장한 칸이다. 그 칸에 도장을 찍어서 저장된 것이 한눈에 보이게 한다.
+  function bookmarks(info = '', just = -1) {
     if (preview) return
     const pinned = read(bookmarkKey, [null, null, null]),
       previous = read(previousKey),
@@ -576,7 +577,9 @@ const {
       const pin = () => {
         pinned[i] = structuredClone(s)
         put(bookmarkKey, pinned)
-        bookmarks(problem || `${i + 1}번 칸에 ${stamp(s)}을 저장했어요.`)
+        bookmarks(problem || `<b>✓ 저장했어요.</b> ${i + 1}번 칸에 ${stamp(s)}이 들어 있어요.`, problem ? -1 : i)
+        sfx(problem ? 'fail' : 'stamp')
+        document.querySelector('.slotCard.just')?.scrollIntoView({ block: 'nearest' })
       }
       if (!pinned[i]) return pin()
       ask(
@@ -589,13 +592,13 @@ const {
     const slots = pinned
       .map(
         (v, i) =>
-          `<div class="slotCard${v ? '' : ' empty'}"><em>${i + 1}</em>` +
-          `<div><b>${v ? stamp(v) : '빈칸'}</b><small>` +
+          `<div class="slotCard${v ? '' : ' empty'}${i === just ? ' just' : ''}"><em>${i === just ? '✓' : i + 1}</em>` +
+          `<div><b>${v ? stamp(v) : '빈칸'}${i === just ? ' <i class="slotNow">방금 저장했어요</i>' : ''}</b><small>` +
           (v ? summaryOf(v) : can ? '지금 이 순간을 넣어 둘 수 있어요.' : '게임 중에만 저장할 수 있어요.') +
           '</small></div>' +
           row(
             (v ? btn('이때로 가기', () => returnTo(v), 'gold') : '') +
-              (can ? btn(v ? '지금으로 바꾸기' : '여기에 저장', () => keep(i), v ? 'pale' : 'mint') : ''),
+              (can && i !== just ? btn(v ? '지금으로 바꾸기' : '여기에 저장', () => keep(i), v ? 'pale' : 'mint') : ''),
           ) +
           '</div>',
       )
