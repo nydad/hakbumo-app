@@ -2202,3 +2202,25 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 노트북과 보증금, 89만 원과 400만 원 경계, 다섯 달 뒤의 입금과 수첩의 납입액 다섯 가지')
 }
+
+// 같은 담임이 세 달 연속 ‘조금만 더’라고 재촉하지 않도록, 남은 기간과 상황에 맞춘 말을 대조한다.
+{
+  for (const key of ['subject', 'rest', 'tired', 'stress']) for (const y of [2, 3]) {
+    for (let seed = 1; seed <= 16; seed++) {
+      const s = family(seed)
+      const r = { key, who: 'teacher', lv: 2, y, need: 8, per: 2, sub: 1, line: 55 }
+      const lines = ['late', 'close', 'last'].map((kind, i) => {
+        s.turn = y * 12 + 9 + i
+        const a = askTalk.near(s, r, { kind, got: 5 + i, more: 3 - i, left: 3 - i, by: 1, can: 3 - i })
+        assert(a && !/[{}]|undefined|NaN/.test(a.text + a.why))
+        assert(!a.text.includes(y === 2 ? '3월에' : '4월에'))
+        return a.text
+      })
+      assert.equal(new Set(lines).size, 3)
+      assert(lines.filter((v) => v.includes('조금만 더 하면')).length <= 1)
+      assert.match(lines[0], /세 달/)
+      assert.match(lines[2], /이번 달/)
+    }
+  }
+  console.log('통과 · 초5와 초6에서 담임의 부탁 네 가지가 학년 말에 세 번 돌아오는 문구 128조합')
+}
