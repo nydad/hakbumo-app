@@ -748,3 +748,72 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   }
   console.log('통과 · 배정 후 버스 연습·교육청 전화·지난 집의 보기, 이사 여부와 졸업 일기')
 }
+
+// 같은 학교라도 부모가 한 일과 아이 눈에 비친 버릇이 다르다. 한 해 사이 부모 역할을 바꿔도 내용은 이어진다.
+{
+  const kept = new Set()
+  const read = globalThis.read
+  try {
+    for (let seed = 1; seed <= 100; seed++) {
+      const home = family(seed, seed % 2, seed % 3 === 0 ? 0 : 1)
+      home.role = 'near'
+      const intro = scene(home, 25, 'a-open')
+      const name = intro.text.match(/별명은 (.+?)\./)?.[1]
+      assert(name && !/[{}]/.test(name), intro.text)
+      if (kept.has(name)) continue
+      kept.add(name)
+      const replies = new Set()
+      for (const i of [0, 1, 2, 3]) {
+        const s = resume(home)
+        s.round = i === 3 ? 2 : 1
+        globalThis.read = (key, fallback) => i === 3 && key === e.recall.picksKey ? { 'a-open': [[1, 0, 0, '']] } : fallback
+        const answer = scene(s, 25, 'a-open', i === 3 ? 2 : i)
+        if (i === 3) assert(answer.result.then.includes(name), answer.result.then)
+        assert(s.due.some((d) => d.id === 'a-open-again'))
+        const z = resume(s)
+        z.role = name === '잠깐만' ? 'info' : 'work'
+        const next = scene(z, 36, 'a-open-again')
+        assert(next.text.includes('‘' + name + '’'), next.text)
+        replies.add(next.text)
+      }
+      assert.equal(replies.size, 4, name)
+    }
+    assert.equal(kept.size, 4)
+    const old = family()
+    old.seen['a-open'] = 25
+    old.flags.waited = true
+    assert.match(scene(old, 36, 'a-open-again').text, /잠깐만.*응응/)
+  } finally {
+    if (read) globalThis.read = read
+    else delete globalThis.read
+  }
+  console.log('통과 · 공개수업 때 아이가 붙여 준 별명 넷과 어른의 대응 넷, 다음 공개수업과 예전 저장')
+}
+
+// 아이가 처음 짚어 주는 친구는 실제 사진 뒤에 이름이 있어야 한다. 초5의 선택은 고3 단체 대화로 간다.
+{
+  const features = [
+    ['수영', '수영'], ['앙코르', '춤'], ['수요일', '학원'], ['개미', '과학'],
+    ['옷핀', '세탁소'], ['동생들', '동생 셋'], ['딸기', '뷔페'], ['연필깎이', '드라이버'],
+    ['뛰어왔나', '지각'], ['지우개', '지우개'],
+  ]
+  const found = new Set()
+  for (let seed = 1; seed <= 180; seed++) {
+    const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
+    const view = scene(s, 30, 'r-class')
+    const feature = features.find(([mark]) => view.text.includes(mark))
+    assert(feature && view.lines.some((line) => line.includes(feature[1])), view.text + ' / ' + view.lines)
+    if (found.has(feature)) continue
+    found.add(feature)
+    for (const i of [0, 1, 2]) {
+      const z = resume(s)
+      const picked = scene(z, 30, 'r-class', i)
+      const after = scene(resume(z), 118, 'r-four')
+      assert.match(after.text, [/이름 다 맞힌/, /피자 세 판/, /냉장고/][i], picked.result.say)
+      assert(!/[{}]|undefined/.test(JSON.stringify(after.lines)))
+    }
+  }
+  assert.equal(found.size, features.length)
+  assert.doesNotMatch(scene(family(), 118, 'r-four').text, /이름 다 맞힌|피자 세 판|냉장고/)
+  console.log('통과 · 반 사진 속 친구 열 명과 고3 단체 대화로 이어지는 선택 세 가지씩')
+}
