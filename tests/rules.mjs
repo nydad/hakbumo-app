@@ -3318,7 +3318,7 @@ test('이번 주의 집: 월요일마다 바뀌고, 겪은 이야기가 달라�
   assert.equal(at('2026-12-21T00:00:00+09:00').n, 1)
   assert.equal(at('2026-12-27T23:59:00+09:00').n, 1)
   assert.equal(at('2026-12-28T00:00:00+09:00').n, 2)
-  assert.equal(new Set(Array.from({ length: 48 }, (_, i) => e.lastYear.week(Date.parse('2026-12-22T00:00:00+09:00') + i * 7 * 864e5)).map((w) => w.kind + w.seed)).size, 48)
+  assert.equal(new Set(Array.from({ length: 48 }, (_, i) => e.lastYear.week(Date.parse('2026-12-22T00:00:00+09:00') + i * 7 * 864e5)).map((w) => w.seed)).size, 48)
   const week = at('2026-12-24T09:00:00+09:00'),
     [a, b] = [1, 2].map(() => e.lastYear.settle(Object.assign(e.lastYear.grower(week).grow().z, { weekly: { n: 1 } })))
   assert.deepEqual(a, b)
