@@ -1843,7 +1843,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       fit: (r) => (r.money?.lessons >= 2500 ? 4 : r.money?.lessons >= 1000 ? 2 : 0),
       say: (r) => [
         '문제집은 다 풀고 산다',
-        `지난번에 학원과 과외에 ${Math.round(r.money.lessons).toLocaleString('ko-KR')}만 원을 썼다. 이번에는 문제집 한 권도 다 풀면 산다.`,
+        `지난번에 사교육비로 ${Math.round(r.money.lessons).toLocaleString('ko-KR')}만 원을 썼다. 이번에는 문제집 한 권도 다 풀면 산다.`,
       ],
     },
     {

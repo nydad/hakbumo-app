@@ -3787,7 +3787,7 @@ const {
     if (!m) return ''
     const first = r.cost ? r.cost.total : 0
     const rows = [
-      ['학원과 과외', m.lessons],
+      ['사교육비', m.lessons],
       ['학원 오가는 차비', m.rides],
       ['놀러 다니고 외식한 값', m.fun],
       ['대학 첫 학기', first],

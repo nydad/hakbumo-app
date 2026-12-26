@@ -112,7 +112,7 @@ const lastYear = (() => {
         ['통장', money(z.현금)],
         ['내신', grade(z)],
       ],
-      now: (z) => `지난 일곱 해 동안 학원과 과외에 ${money(feeSoFar(z))}을 썼어요. 통장은 ${money(-z.현금)} 마이너스예요.`,
+      now: (z) => `지난 일곱 해 동안 사교육비로 ${money(feeSoFar(z))}을 썼어요. 통장은 ${money(-z.현금)} 마이너스예요.`,
     },
     silent: {
       name: '집에 오면 말이 없는 아이',

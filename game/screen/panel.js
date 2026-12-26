@@ -2195,7 +2195,7 @@ const {
   // 취미로 몸에 붙은 힘 다섯 가지(gifts.js). 공부한 저녁도 같은 자리에 세어 준다.
   function powers(s) {
     if (typeof gifts === 'undefined') return ''
-    const study = s.history.reduce((n, h) => n + (h.board || []).filter((k) => /^(academy|tutor|self)/.test(k)).length * 4, 0),
+    const study = studyNights(s),
       rows = gifts.rows(s).map((r) => {
         const now = r.lv ? tell(s, `{아이} ${gifts.gain(r.key, r.lv)}. `) : '',
           pick = r.side && giftLines[r.key].day[r.side],
@@ -2203,7 +2203,7 @@ const {
           next = r.next == null ? '' : `${r.lv + 1}단계까지 ${r.need}번 남았어요.`
         return `<li data-on="${r.lv ? 1 : 0}">${pic(slotIcon('hobby:' + r.hobby), 22)}<b>${r.name}</b>${giftDay.pips(r.lv)}<em>${r.did} ${r.n}번</em><small>${now}${tell(s, way)}${next}</small></li>`
       })
-    rows.push(`<li data-on="1">${pic(slotIcon('self:1'), 22)}<b>공부</b><i></i><em>공부한 저녁 ${study}번</em><small>학원, 과외, 혼자 공부를 합쳤어요. 이 저녁은 과목 실력에 들어갔어요.</small></li>`)
+    rows.push(`<li data-on="1">${pic(slotIcon('self:1'), 22)}<b>공부</b><i></i><em>공부한 저녁 ${study.estimated ? '약 ' : ''}${study.total}번</em><small>학원·과외·현강·인강·스터디와 혼자 공부한 날을 합쳤어요. ${study.estimated ? '출석 기록이 없는 기간은 시간표로 계산했어요.' : '수업에 빠진 날은 뺐어요.'}</small></li>`)
     return section(tell(s, '{아이}이/가 할 줄 아는 것'), list('fp-list fp-powers', rows), '취미를 오래 하면 아래 힘이 한 단계씩 올라가요. 세 달마다 무슨 취미를 시킬지 고를 수 있어요.')
   }
   const calledBy = (s) => {
@@ -2312,7 +2312,7 @@ const {
         more(
           '숫자로 보기',
           table(
-            ['달', '학원비', '지난달보다', '통장'],
+            ['달', '사교육비', '지난달보다', '통장'],
             [...past].reverse().map((h) => {
               const moved = `<span class="${h.change < 0 ? 'down' : 'up'}">${signed(h.change, '만')}</span>`
               return [stamp(h), man(h.tuition), moved, man(h.cash)]
@@ -2353,7 +2353,7 @@ const {
           .join(' '),
       ) +
       redBox(s) +
-      section('지난 열두 달', chart) +
+      section('지난 열두 달', chart, past.length ? '사교육비에 학원·과외·현강·인강·스터디와 재수 비용을 넣었어요. 지난달과 비교한 금액은 통장 잔액의 차이예요.' : '') +
       section(
         '집과 빚',
         line('집주인에게 맡긴 보증금', man(s.보증금 + lent)) +

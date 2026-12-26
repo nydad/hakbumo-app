@@ -910,7 +910,7 @@ function monthMoney(s, plain = false) {
       ['통장 믿고 더 쓴 돈', -loose],
       ['{첫째} 용돈과 방값', -upkeep],
       ['월세와 관리비', -housing],
-      ['학원과 과외', -tuition],
+      ['수업과 스터디', -tuition],
       ['취미와 가족 저녁', -play],
       ['차비', -rides],
       [only?.bill || '', -apart],
@@ -1860,6 +1860,21 @@ function sameWhy(s, lines) {
   }
 }
 const weekNames = ['첫째 주', '둘째 주', '셋째 주', '넷째 주']
+// 공부한 저녁은 월말 시간표가 아니라 그 주에 찍힌 표시로 센다.
+// 표시의 합을 적기 전의 저장은 월말 시간표를 네 주로 환산한 값임을 함께 알린다.
+function studyNights(s) {
+  let total = 0, estimated = false
+  const count = (row, board, weeks) => {
+    if (Number.isInteger(row.studied) && row.studied >= 0 && row.studied <= weeks * 7) total += row.studied
+    else if (weeks) {
+      estimated = true
+      total += (board || []).filter((k) => slotSubject(k) != null && splitSlot(k)[0] !== 'hobby').length * weeks
+    }
+  }
+  for (const h of s.history) count(h, h.board, 4)
+  if (s.meter) count(s.meter, s.board, s.meter.weeks)
+  return { total, estimated }
+}
 // 한 주가 저절로 지나간다. 화면은 돌려받은 beat 를 순서대로 보여 주기만 한다.
 function weekTick(s) {
   const before = snapshot(s),
@@ -1869,7 +1884,8 @@ function weekTick(s) {
     s.board = planBoard(s)
   const passed = passWeek(s, true),
     now = runningCosts(s),
-    meter = (s.meter ||= { weeks: 0, ...Object.fromEntries(Object.keys(now).map((k) => [k, 0])) })
+    meter = (s.meter ||= { weeks: 0, studied: 0, ...Object.fromEntries(Object.keys(now).map((k) => [k, 0])) })
+  if (meter.studied != null) meter.studied += passed.nights.filter((n) => n.out != null && n.out !== -1).length
   for (const k of Object.keys(now)) meter[k] += now[k]
   meter.weeks++
   if (typeof betWeek === 'function') betWeek(s)
@@ -2032,6 +2048,7 @@ function wearRoots(s) {
 }
 function closeMonth(s) {
   const money = monthMoney(s),
+    attended = s.meter?.studied,
     start = s.monthStart ?? s.현금
   s.meter = null
   ;(s.tended ||= { near: START, work: START, info: START, us: START })[s.role] = s.turn
@@ -2097,6 +2114,7 @@ function closeMonth(s) {
     cash: s.현금,
     change: s.현금 - start,
     tuition: money.tuition + money.repeat,
+    ...(attended != null ? { studied: attended } : {}),
     hours: studied * 9 + rides * 3,
     travel: rides * 3,
     driver: rides ? s.plan.drive : -1,

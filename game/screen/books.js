@@ -803,7 +803,7 @@ const {
       ['아이 뜻대로 정한 계절', (r) => (r.counts?.seasons ? r.counts.pledges : null), (v) => v + '번'],
       ['아이를 데리러 간 달', (r) => r.counts?.rides, (v) => v + '개월'],
       ['통장 잔액이 마이너스였던 달', (r) => r.counts?.red, (v) => v + '개월'],
-      ['학원과 과외에 쓴 돈', (r) => r.money?.lessons, wonText],
+      ['사교육비', (r) => r.money?.lessons, wonText],
       ['그동안 자란 키', grown, (v) => v + 'cm'],
     ]
       .map(([t, get, show]) => [t, get(a), get(b), show])

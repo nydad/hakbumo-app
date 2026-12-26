@@ -2964,6 +2964,23 @@ test('둘째 이야기(stories-n)와 해마다 오는 여덟 편: 첫째의 칸�
     }
   }
 })
+test('수첩에 적힌 공부한 저녁은 매주의 출석과 맞고, 중간에 시간표를 바꾸거나 다시 열어도 같다', () => {
+  const full = ['academy:0', 'live:1', 'tutor:2', 'study:3', 'online:4', 'self:0', 'hobby:2']
+  const old = { history: [{ board: full }], meter: { weeks: 2 }, board: ['study:0', 'hobby:1'] }
+  same(e.studyNights(old), { total: 26, estimated: true })
+  let s = at(92, 42), expected = 0
+  for (let i = 0; i < 4; i++) {
+    s.board = i === 3 ? ['study:0', 'online:1', 'rest', 'rest', 'rest', 'rest', 'family'] : [...full]
+    s.스트레스 = 94
+    s.신뢰 = 15
+    const { nights } = e.weekTick(s)
+    expected += nights.filter(({ out }) => [0, 1, 2].includes(out)).length
+    s = copy(s)
+    same(e.studyNights(s), { total: expected, estimated: false })
+  }
+  assert.equal(s.history.at(-1).studied, expected)
+  assert(expected > 8 && expected < 20, '하루 이상 결석하고, 마지막 주보다 앞의 공부가 많았다')
+})
 // 문자와 살림 줄: 아이가 보내는 문자는 날짜를 멈추지 않고, 답한 만큼만 움직인다
 test('문자: 한 판에 스무 번 넘게 오고, 안 읽어도 멈추지 않고, 답 하나는 수치를 1~3 만 움직인다', () => {
   const ids = e.buzzTalks.map((t) => t.id)
