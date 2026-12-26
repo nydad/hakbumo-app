@@ -216,7 +216,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'tomato', name: '방울토마토 화분', at: ['pot', 'sill'],
       got: '과학 시간에 심은 방울토마토를 {아이}이/가 버스에 태워 집까지 들고 왔다. 물은 {아이}이/가 주기로 했는데 요일마다 다른 사람이 준다.',
-      come: { from: '초5-6', to: '초5-9', odds: 0.6, place: 'door', who: 'child', face: 'cheer', run: 'walk', emote: '♪', t: '{아이}이/가 과학 시간에 심은 방울토마토를 들고 왔다. 버스에서 흙을 반쯤 쏟았다는데 줄기는 멀쩡하다. 유리문 앞에 두기로 했다.' },
+      come: { from: '초5-6', to: '초5-9', odds: 0.6, if: (s) => schoolToday(s), place: 'door', who: 'child', face: 'cheer', run: 'walk', emote: '♪', t: '{아이}이/가 과학 시간에 심은 방울토마토를 들고 왔다. 버스에서 흙을 반쯤 쏟았다는데 줄기는 멀쩡하다. 유리문 앞에 두기로 했다.' },
       later: { after: 13, place: 'house:7', who: 'family', face: 'giggle', run: 'rest', if: pair, t: '올해는 방울토마토가 열 개 열렸다. 세 개씩 나눠 먹고 하나가 남아서 가위바위보를 했다. 가위바위보는 {짝}이/가 이겼다.' },
     },
     {
@@ -282,7 +282,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'lostumbrella', name: '주인 모를 우산', at: ['pot', 'lean'],
       got: '비 오는 날 {아이}이/가 빌려 온 우산이다. 누가 빌려줬는지 잊어버려서 아직 못 돌려줬다.',
-      come: { from: '중1-6', to: '중3-9', months: [6, 7, 8, 9], odds: 0.45, place: 'door', who: 'child', face: 'startled', run: 'walk', emote: '?', light: 'rain', t: '{아이}이/가 남의 우산을 쓰고 왔다. 학교에서 누가 빌려줬다는데 누군지 기억이 안 난단다. 같은 반인 건 맞냐고 물으니 그것도 모르겠단다.' },
+      come: { from: '중1-6', to: '중3-9', months: [6, 7, 8, 9], odds: 0.45, if: (s) => schoolToday(s), place: 'door', who: 'child', face: 'startled', run: 'walk', emote: '?', light: 'rain', t: '{아이}이/가 남의 우산을 쓰고 왔다. 학교에서 누가 빌려줬다는데 누군지 기억이 안 난단다. 같은 반인 건 맞냐고 물으니 그것도 모르겠단다.' },
       // 그 뒤에 전학을 갔으면 주인을 만날 수가 없다.
       later: { after: 16, if: (s) => !(s.flags.newSchool >= s.things?.find((r) => r.id === 'lostumbrella')?.turn), place: 'door', who: 'child', face: 'giggle', run: 'walk', emote: '!', light: 'rain', t: '드디어 우산 주인을 찾았다. 1년 넘게 옆 반에 있던 애다. 돌려주려고 했더니 새로 샀다고 가지라고 했단다. 이제 진짜 우리 우산이다.' },
     },

@@ -68,3 +68,43 @@ for (const i of [0, 1, 2]) {
   assert.doesNotMatch(got, /셋이/)
 }
 console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여행의 사진과 기념품')
+
+// 학교 '달력'과 이 아이가 실제로 교실에 있는 날은 다를 수 있다.
+for (const [turn, week, atSchool] of [[52, 2, true], [52, 3, false], [53, 2, false], [53, 3, true], [58, 0, false], [59, 1, true], [59, 2, false], [120, 1, false]]) {
+  const s = Object.assign(family(), { turn, week })
+  assert.equal(e.schoolToday(s), atSchool, turn + '/' + week)
+  for (const id of ['lostumbrella', 'tomato']) assert.equal(e.homeThings.byId(id).come.if(s), atSchool, id)
+  for (const text of ['학교에 가면서 휴대폰만 챙겼다.', '수학 시간에 칠판 앞에 나왔다.']) assert.equal(e.amiss(s, text), !atSchool, text)
+}
+{
+  const s = Object.assign(family(), { turn: 58, week: 2, gifts: { run: 'a', read: 'b' } })
+  assert(!globalThis.gifts.line(s)?.gift?.nick)
+  assert.equal(globalThis.gifts.nick(s), '')
+  s.turn = 60
+  const name = globalThis.gifts.line(s)?.gift?.nick
+  assert(name)
+  assert.equal(globalThis.gifts.nick(resume(s)), name)
+  assert(!globalThis.gifts.line(s)?.gift?.nick)
+  s.turn = 102
+  s.crux = { id: 'quit', step: 4 }
+  assert(!e.schoolToday(s))
+  delete s.crux
+  assert(e.schoolToday(s))
+  s.turn = 119
+  s.week = 0
+  s.seen['e-graduation'] = s.turn
+  assert(!e.schoolToday(s))
+}
+{
+  const s = family()
+  s.turn = 91
+  s.crux = { id: 'report', how: [0], side: 1, step: 2 }
+  const report = e.storyOf('hx-report-2')
+  s.board = ['self:0', 'family']
+  assert.doesNotMatch(report.text(s), /저번에도|또 하나|더 다니/)
+  s.board.push('academy:2')
+  assert.match(report.text(s), /또 하나/)
+  const { text, result } = scene(resume(s), 94, 'hx-report-scar', 0)
+  assert.doesNotMatch(text + result.then, /학교에 갔|올랐네|급식|제육 나왔/)
+}
+console.log('통과 · 방학과 개학, 등교 거부와 졸업, 별명이 붙는 때, 학원 유무에 따른 점수표 대화')

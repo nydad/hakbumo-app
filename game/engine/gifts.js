@@ -158,8 +158,8 @@
 
   // ── 흐르는 줄 ──
   // 학교에서 벌어진 일은 학교에 가는 주에만 나온다.
-  const atSchool = /학교|급식|교실|반 |반장|선생님|시간에|체육|모의고사|5교시|수능 국어/,
-    suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.home && dormWeek(s)) && !((isVacation(s) || schoolOut(s) || absentNow(s)) && atSchool.test(r.t)),
+  const atSchool = /학교|급식|교실|반 |반장|선생님|시간에|쉬는 시간|모둠|체육|모의고사|5교시|수능 국어/,
+    suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.home && dormWeek(s)) && ((!atSchool.test(r.t) && r.place !== 'classroom') || schoolToday(s)),
     // 아이가 친구 일로 힘들 때 친구가 많다는 말을 하지 않는다.
     quiet = (s, key) => (key === 'mix' && shunned(s)) || hurt(s, key)
   const lineOf = (s, key, r, more) => ({
@@ -238,7 +238,7 @@
   const nick = (s) => ((s.giftSeen || {}).nick != null ? nickRow(s)?.name || '' : '')
   // 별명이 처음 붙는 날에만 돌려준다.
   function callOut(s) {
-    if ((s.giftSeen ||= {}).nick != null || shunned(s)) return null
+    if ((s.giftSeen ||= {}).nick != null || shunned(s) || !schoolToday(s)) return null
     // 새 반에서 혼자 지낸 해에 반 애들이 별명을 지어 줬다고 하면 말이 안 된다.
     if (Math.floor((s.seen['w-newkid-open'] ?? -99) / 12) === Math.floor(s.turn / 12)) return null
     const got = nickRow(s)
