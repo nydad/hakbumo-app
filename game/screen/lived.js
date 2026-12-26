@@ -74,9 +74,9 @@ const { keepLived, gatherLived, livedOf, missedOf, affairTip, hideName, homeMark
     const mark = homeMark(z)
     // 앨범에서 열두 권을 넘겨도 먼저 읽은 일기의 주인과 날짜는 남겨 둔다.
     if (z.end) {
-      const days = (all.days ||= {})
+      const days = (all.days ||= {}), ways = z.end.diaryWays || recall.dayWays(z)
       for (const [id, turn] of Object.entries(recall.datesOf(z)))
-        days[id] ||= { child: z.name, turn, family: { girl: z.family.girl, mom: z.family.mom, diff: z.family.diff } }
+        days[id] ||= { child: z.name, turn, ...(ways[id] && { way: ways[id] }), family: { girl: z.family.girl, mom: z.family.mom, diff: z.family.diff } }
       for (const [id, how] of Object.entries(z.affairs || {})) {
         const row = all.affairs[id]?.[mark]
         if (row && row.how === how && row.child === z.name) row.graduated = true

@@ -142,6 +142,20 @@ for (const [id, original] of openers) {
         const later = e.homeThings.byId(thing.id, saved).later.t
         assert(later.includes(thing.name) && !/우산상/.test(later))
         assert(!/[{}]|undefined|NaN/.test(thing.say))
+        // 상장만 바뀌고 한 달 뒤 액자 대신 새 우산이 나타나거나, 다른 선택의 일기가 붙어서는 안 된다.
+        const page = e.recall.days({ origin: { name: saved.name, family: saved.family }, diaryDates: e.recall.datesOf(saved), diaryWays: e.recall.dayWays(saved) })
+          .find((x) => x.key === 'day/a-graduation')
+        assert(page)
+        if (!result.slipped) assert.match(page.text, [/액자/, /고기/, /토끼/][j], [track, j])
+        const after = saved.after?.find((x) => x.id === grad.id)
+        assert(after, track)
+        saved.turn = Math.floor(after.at / 4)
+        saved.week = after.at % 4
+        const line = e.afterLine(saved, (x) => x.id === grad.id)
+        assert(line && !/우산|[{}]/.test(line.text), [track, j, line?.text])
+        if (!j) assert(line.text.includes(memory.name) && line.text.includes('액자'), track)
+        if (j === 2) assert.match(line.text, /토끼/)
+        if (result.slipped) assert.match(line.text, /절반/)
       }
       if (!choice.risk && !choice.miss && !p.dare) break
     }
@@ -152,7 +166,7 @@ assert.equal(cards.size, tracks.size)
 const oldHome = e.startFamily(opts, 77)
 assert.equal(e.firstSpring.prize(oldHome), null)
 assert(e.firstSpring.graduation(oldHome).includes('우산상'))
-console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3개씩과 상장·수첩·그 뒤의 말 대조 통과')
+console.log('첫 사건 12편, 결과 ' + tracks.size + '개, 졸업식 선택 3개씩과 상장·수첩·일기·한 달 뒤의 말 대조 통과')
 
 // 같은 계절에 버튼을 다시 눌러도 그대로, 집이 바뀌거나 시간이 지나면 다른 말.
 // 좋아하는 것과 부모가 데리러 갈 수 있는 날은 따로 확인한다.

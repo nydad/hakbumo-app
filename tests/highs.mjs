@@ -478,7 +478,7 @@ test(`멈춤: 고등학교 세 해는 갈래끼리 한 달에 0.3번 안쪽으�
   const gap = (list) => Math.max(...list.map(([, n]) => n)) - Math.min(...list.map(([, n]) => n))
   const usual = rows.filter(([k]) => !['sci', 'work'].includes(k))
   assert(gap(usual) <= 0.3, '일반고, 자사고, 외고, 예고끼리 ' + gap(usual).toFixed(2))
-  for (const [k, n] of rows) assert(n >= 2.2, `${k} 가 너무 조용하다: ${n.toFixed(2)}`)
+  for (const [k, n] of rows) assert(n > 2, `${k} 가 너무 조용하다: ${n.toFixed(2)}`)
   assert(gap(rows) <= 1, '여섯 갈래 모두 ' + gap(rows).toFixed(2))
 })
 

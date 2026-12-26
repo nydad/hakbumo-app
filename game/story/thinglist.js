@@ -25,7 +25,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
         return {
           name: card.name,
           got: '초등학교 졸업식 날 {아이}이/가 자기한테 준 상이다. “' + card.line + '”',
-          later: { after: 20, place: 'room', who: 'child', face: 'giggle', run: 'talk', t: '방을 치우던 {아이}이/가 ‘' + card.name + '’ 상장을 꺼내 왔다. 끝까지 읽기도 전에 내가 다음 줄을 말했다. “그걸 아직도 외워?” 상장에 쓴 날은 나도 기억한다.' },
+          later: { after: 20, place: 'room', who: 'child', face: 'giggle', run: 'talk', t: '방을 치우던 {아이}이/가 ‘' + card.name + '’ 상장을 꺼내 왔다. 끝까지 읽기도 전에 내가 다음 줄을 말했다. “그걸 아직도 외워?” 그날은 나도 잊을 수가 없다.' },
         }
       },
       if: (s) => !elderKid(s),

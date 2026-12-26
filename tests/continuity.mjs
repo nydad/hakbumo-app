@@ -681,3 +681,208 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   }
   console.log('통과 · 휴대폰을 약속한 집과 빌려 쓴 집, 처음 묻는 집, 단짝이 두 번 바뀐 집, 쪽지 간격')
 }
+
+// 5월 사진과 중학교 배정. 그때 누가 있었고 실제로 뭘 했는지 여름, 입학, 고3 겨울까지 확인한다.
+{
+  const wakes = new Set(), responses = new Set()
+  for (let k = 0; k < 48; k++) {
+    const s = family(7493 * k + 53, k % 2, (k >> 1) % 2)
+    for (const i of [0, 1, 2]) {
+      const z = structuredClone(s)
+      const { text, result } = scene(z, 38, 'v-lastday', i)
+      wakes.add(e.storyOf('v-lastday').text(z))
+      assert.match(text, /일곱 시/)
+      responses.add(result.then)
+      const home = resume(z)
+      const a = home.after.find((x) => x.id === 'v-lastday')
+      home.turn = Math.floor(a.at / 4)
+      home.week = a.at % 4
+      const line = e.afterLine(home)
+      assert.equal(line.pick, result.say)
+      assert.match(line.text, [/놀이공원 표/, /네 컷 사진/, /비밀번호/][i])
+      const assign = scene(home, 46, 'a-assign')
+      if (i === 1) assert.match(assign.text, /네 컷 사진/)
+      const box = scene(home, 118, 'v-box')
+      assert.match(box.text, [/입장권/, /네 컷 사진/, /비밀번호/][i])
+    }
+  }
+  assert.equal(wakes.size, 8)
+  assert(responses.size > 6)
+  for (const cut of [false, true]) {
+    const s = family(119)
+    if (cut) s.affair = { id: 'cut', heat: 30, turns: [], truth: 'held', clues: [] }
+    const { text, result } = scene(s, 38, 'v-lastday', 1)
+    const name = e.buddyName(s)
+    assert.equal(result.say.includes('유치원'), cut)
+    assert.equal(text.includes('이름을 지우고'), cut)
+    if (cut) assert.doesNotMatch(result.say + result.then, new RegExp(name))
+    const z = resume(s)
+    z.affair = null
+    z.turn = 39
+    e.partNow(z)
+    const other = e.buddyName(z)
+    assert.notEqual(name, other)
+    const line = e.afterLine(z)
+    assert(line && !line.text.includes(other) && !line.pick.includes(other))
+    assert.equal(line.text.includes('유치원'), cut)
+    assert.equal(line.pick, result.say)
+    assert.doesNotMatch(scene(z, 46, 'a-assign').text, /네 컷 사진/)
+    assert.equal(scene(z, 118, 'v-box').text.includes('유치원'), cut)
+  }
+  console.log('통과 · 어린이날 아침 여덟 가지, 48집의 세 선택, 절교 전후 사진과 고3 겨울 상자')
+}
+{
+  const read = globalThis.read
+  try {
+    for (const answer of [0, 1, 2]) for (const moved of [true, false]) {
+      const s = family(3900 + answer)
+      s.round = answer === 2 ? 2 : 1
+      globalThis.read = (key, fallback) => key === e.recall.picksKey ? { 'a-assign': [[1, 0, 0, '']] } : fallback
+      const first = scene(s, 46, 'a-assign', answer)
+      assert(s.due.some((d) => d.id === 'a-bus'))
+      const z = resume(s)
+      if (moved) z.flags.newSchool = 47
+      const next = scene(z, 48, 'a-bus')
+      assert.match(next.text, moved ? /이사 오고/ : [/벨/, /교육청/, /일곱 시 반/][answer])
+      if (moved) assert.doesNotMatch(next.title + next.text, /네 정거장|벨|교육청|일곱 시 반/)
+      const book = { origin: { name: z.name, family: z.family }, diaryDates: e.recall.datesOf(z), diaryWays: e.recall.dayWays(z) }
+      const day = (r) => e.recall.days(r).find((x) => x.key === 'day/a-assign').text
+      assert.match(day(book), [/벨/, /교육청/, /일곱 시 반/][answer], first.result.say)
+      assert.doesNotMatch(day({ ...book, diaryWays: null }), /버스를 혼자 타 본 적|소리를 질렀/)
+    }
+  } finally {
+    if (read) globalThis.read = read
+    else delete globalThis.read
+  }
+  console.log('통과 · 배정 후 버스 연습·교육청 전화·지난 집의 보기, 이사 여부와 졸업 일기')
+}
+
+// 같은 학교라도 부모가 한 일과 아이 눈에 비친 버릇이 다르다. 한 해 사이 부모 역할을 바꿔도 내용은 이어진다.
+{
+  const kept = new Set()
+  const read = globalThis.read
+  try {
+    for (let seed = 1; seed <= 100; seed++) {
+      const home = family(seed, seed % 2, seed % 3 === 0 ? 0 : 1)
+      home.role = 'near'
+      const intro = scene(home, 25, 'a-open')
+      const name = intro.text.match(/별명은 (.+?)\./)?.[1]
+      assert(name && !/[{}]/.test(name), intro.text)
+      if (kept.has(name)) continue
+      kept.add(name)
+      const replies = new Set()
+      for (const i of [0, 1, 2, 3]) {
+        const s = resume(home)
+        s.round = i === 3 ? 2 : 1
+        globalThis.read = (key, fallback) => i === 3 && key === e.recall.picksKey ? { 'a-open': [[1, 0, 0, '']] } : fallback
+        const answer = scene(s, 25, 'a-open', i === 3 ? 2 : i)
+        if (i === 3) assert(answer.result.then.includes(name), answer.result.then)
+        assert(s.due.some((d) => d.id === 'a-open-again'))
+        const z = resume(s)
+        z.role = name === '잠깐만' ? 'info' : 'work'
+        const next = scene(z, 36, 'a-open-again')
+        assert(next.text.includes('‘' + name + '’'), next.text)
+        replies.add(next.text)
+      }
+      assert.equal(replies.size, 4, name)
+    }
+    assert.equal(kept.size, 4)
+    const old = family()
+    old.seen['a-open'] = 25
+    old.flags.waited = true
+    assert.match(scene(old, 36, 'a-open-again').text, /잠깐만.*응응/)
+  } finally {
+    if (read) globalThis.read = read
+    else delete globalThis.read
+  }
+  console.log('통과 · 공개수업 때 아이가 붙여 준 별명 넷과 어른의 대응 넷, 다음 공개수업과 예전 저장')
+}
+
+// 아이가 처음 짚어 주는 친구는 실제 사진 뒤에 이름이 있어야 한다. 초5의 선택은 고3 단체 대화로 간다.
+{
+  const features = [
+    ['수영', '수영'], ['앙코르', '춤'], ['수요일', '학원'], ['개미', '과학'],
+    ['옷핀', '세탁소'], ['동생들', '동생 셋'], ['딸기', '뷔페'], ['연필깎이', '드라이버'],
+    ['뛰어왔나', '지각'], ['지우개', '지우개'],
+  ]
+  const found = new Set()
+  for (let seed = 1; seed <= 180; seed++) {
+    const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
+    const view = scene(s, 30, 'r-class')
+    const feature = features.find(([mark]) => view.text.includes(mark))
+    assert(feature && view.lines.some((line) => line.includes(feature[1])), view.text + ' / ' + view.lines)
+    if (found.has(feature)) continue
+    found.add(feature)
+    for (const i of [0, 1, 2]) {
+      const z = resume(s)
+      const picked = scene(z, 30, 'r-class', i)
+      const after = scene(resume(z), 118, 'r-four')
+      assert.match(after.text, [/이름 다 맞힌/, /피자 세 판/, /냉장고/][i], picked.result.say)
+      assert(!/[{}]|undefined/.test(JSON.stringify(after.lines)))
+    }
+  }
+  assert.equal(found.size, features.length)
+  assert.doesNotMatch(scene(family(), 118, 'r-four').text, /이름 다 맞힌|피자 세 판|냉장고/)
+  console.log('통과 · 반 사진 속 친구 열 명과 고3 단체 대화로 이어지는 선택 세 가지씩')
+}
+
+// 절교는 단짝의 속사정, 부모가 직접 본 일과 전해 들은 일, 아이가 꺼낸 말이 각각 달라진다.
+{
+  let count = 0
+  const openings = new Set()
+  const marks = {
+    band: [/실팔찌/, /손목/, /팔찌/, /팔찌/],
+    sign: [/손등/, /주먹/, /손등/, /손등/],
+    phone: [/폰/, /폰/, /폰/, /폰/],
+    half: [/아이스크림/, /아이스크림/, /아이스크림/, /아이스크림/],
+  }
+  for (const truth of ['held', 'tease', 'relay']) for (const first of [0, 1, 2]) for (const follow of [0, 1, 2]) for (const letter of [0, 1, 2]) {
+    const s = family(71 + count, 1, count % 2)
+    const second = count % 4
+    s.temper = { ...s.temper, detail: second === 0, competitive: second === 1 }
+    if (second === 2) s.flags.phone = true
+    s.truths = { cut: truth }
+    const opening = scene(s, 28, 'w-cut-open', first)
+    const key = s.flags.cutKeepsake
+    openings.add(key)
+    const pattern = marks[key]
+    assert(pattern, String(key))
+    assert.match(opening.text, pattern[0])
+    const u = resume(s)
+    const next = scene(u, 29, first === 2 ? 'w-cut-mom' : 'w-cut-mart', follow)
+    if (first !== 2) assert.match(next.text, first === 0 ? /옆에만 있어/ : /놀지 말라며/)
+    else assert.doesNotMatch(next.result.then, /또 싸웠어/)
+    assert.match(scene(u, 29, 'w-trip-rain', undefined, 1).text, pattern[1])
+    const z = resume(u)
+    const writing = scene(z, 29, 'w-cut-note', letter, 2)
+    assert.match(writing.text, first === 2
+      ? [/엘리베이터/, /말하지 말랬잖아/, /전화하지 말고/][follow]
+      : [/장난이래|다 들었어|아니라고/, /지나갔잖아/, /악수/][follow])
+    const sent = letter === 1 || (letter === 0 && truth !== 'tease')
+    assert.equal(!!z.flags.cutSent, sent)
+    for (const last of [0, 1, 2]) {
+      const w = resume(z)
+      scene(w, 30, sent ? 'w-cut-answer' : 'w-cut-move', last)
+      for (const end of ['good', 'bad']) {
+        const view = scene(resume(w), 31, 'w-cut-' + end, 0)
+        assert.match(view.text, pattern[end === 'good' ? 2 : 3])
+        if (end === 'good') {
+          assert.equal(view.text.includes('못 가게'), sent && last === 2)
+          if (truth === 'relay') assert.equal(view.text.includes('놀이터에서 전화'), sent && last === 0)
+          if (truth === 'tease') assert.equal(view.text.includes('네 목소리 따라'), !sent)
+        } else if (truth === 'tease') {
+          assert.equal(view.text.includes('끝내 미안하다는 말을 못'), !sent)
+        } else if (truth === 'relay') {
+          assert.equal(view.text.includes('답까지 받고도'), sent && last === 2)
+        }
+      }
+      count++
+    }
+  }
+  assert.equal(openings.size, 4)
+  const old = family()
+  old.affair = { id: 'cut', heat: 60, from: 112 }
+  assert.doesNotMatch(scene(old, 29, 'w-trip-rain').text, /팔찌|주먹|아이스크림|걔한테/)
+  assert.doesNotMatch(scene(old, 30, 'w-cut-bad').text, /팔찌|주먹|아이스크림|폰/)
+  console.log('통과 · 절교하던 날의 네 가지 모습, 부모 대응과 편지 ' + count + '가지, 화해·멀어짐과 예전 저장')
+}

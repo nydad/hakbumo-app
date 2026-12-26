@@ -19,6 +19,7 @@ const againPicks = {
   'a-assign': {
     over: [1, 0],
     say: '“배정은 안 바뀌어. 아침 버스를 타 보자”',
+    flag: 'assignEarly',
     mark: '규칙',
     fx: '스스로+4 짜증-3 체력-5 신뢰-1',
     next: 'a-bus:2',
@@ -329,11 +330,16 @@ const againPicks = {
   },
   'a-open': {
     over: [2, 0],
-    say: '“오늘부터 잠깐만을 몇 번 하나 세 봐”',
+    say: '“오늘부터 내가 그 말을 몇 번 하나 세 봐”',
+    flag: 'nickTally',
+    leave: (s) => schoolNickname.leave(s),
     mark: '규칙',
     fx: '신뢰+5 의욕+3 짜증+5',
     next: 'a-open-again:11',
-    then: '고치겠다고 말만 해서는 안 고쳐진다. {아이}이/가 냉장고에 표를 붙이고 내가 ‘잠깐만’ 할 때마다 줄을 그었다. 첫날은 열네 번, 토요일에는 여섯 번이었다. 그런데 표를 붙인 뒤로 {아이}이/가 나를 부르는 횟수가 두 배로 늘었다.',
+    then: (s) => {
+      const { name, tally } = schoolNickname.today(s)
+      return '{아이}이/가 냉장고에 표를 붙이고 내가 ‘' + name + '’' + particle(name, '이라고/라고') + ' 할 때마다 줄을 그었다. ' + tally
+    },
     place: 'fridge',
     who: 'child',
     face: 'giggle',

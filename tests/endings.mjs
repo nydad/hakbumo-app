@@ -14,7 +14,7 @@ const focus = {
   운동: ['함께'],
   경청: ['묻기', '함께', '기다리기'],
   절약: ['아끼기', '함께'],
-  맡김: ['맡기기', '기다리기'],
+  맡김: ['맡기기'],
 }
 function plan(s, goal, ordinary, hobby = 3) {
   const c = ordinary(s)
@@ -23,7 +23,7 @@ function plan(s, goal, ordinary, hobby = 3) {
     board[Math.max(0, board.findIndex((k) => k.startsWith('hobby:')))] = 'hobby:' + hobby
     return { ...c, board }
   }
-  if (goal === '맡김') return { dir: s.wishDir === 'study' ? 'balance' : s.wishDir, role: c.role }
+  if (goal === '맡김') return c
   if (goal === '경청') return { dir: s.wishDir === 'study' ? 'balance' : s.wishDir, role: s.turn % 12 === 9 ? 'us' : 'near' }
   return { dir: s.turn < 51 ? 'balance' : 'save', role: s.turn >= 51 && s.현금 < 300 ? 'work' : c.role }
 }
@@ -54,7 +54,7 @@ function play(n, way, { answer, hobby, child } = {}) {
   if (way === '절약') options.diff = 2
   const wanted = hobby ? focus.운동 : focus[way],
     s = child ?? e.startFamily(options, seed + (focus[way] ? 234 : 1337)),
-    policy = way === '쉬엄쉬엄' ? { ...e.autoPolicy('easy'), item: undefined, pass: false } : policyOf(wanted ? '골고루' : way),
+    policy = ['쉬엄쉬엄', '맡김'].includes(way) ? { ...e.autoPolicy('easy'), item: undefined, pass: false } : policyOf(wanted ? '골고루' : way),
     { pick, season } = policy,
     log = []
   if (wanted) policy.season = (s) => plan(s, hobby ? '운동' : way, season, hobby)
