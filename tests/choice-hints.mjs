@@ -50,6 +50,7 @@ try {
         const info = Object.fromEntries(v.picks.map((p) => [p.i, {
           hidden: topMarks(p).hid, html: topMarks(p).html,
           changes: openChips(p).map((c) => c.key),
+          full: pickButton(p, () => {}, 1).split('class="fl-marks')[0],
         }]))
         return { titles, info }
       }
@@ -87,6 +88,9 @@ try {
     assert.doesNotMatch(meal.titles[1], /지쳐요|예민해져요/)
     assert(meal.info[1].hidden && meal.info[1].changes.includes('체력'))
     assert.match(low.info[1].html, /fl-tag warn.*내 체력/)
+    assert.match(low.titles[0], /내 체력.*2만 원/)
+    assert.match(low.info[1].full, /fl-tag warn.*내 체력이 \d+까지 떨어져요/)
+    assert.doesNotMatch(meal.info[1].full, /내 체력이 \d+까지/)
     assert.match(rest.titles[0], /금요일 점심을 예약할까/)
     assert.doesNotMatch(rest.titles[0], /예민해져요/)
     assert(rest.info[0].hidden && rest.info[0].changes.includes('예민'))

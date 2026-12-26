@@ -1397,9 +1397,15 @@ function setPickHints(v) {
     p.sure = p.ask || p.like || p.stale || p.dare || !childThere(s, source, raws[p.i]) ? 0 : surely(p.chips)
   }
 }
+// 체력이 위험한 선택은 간단히와 자세히를 오가도 놓치지 않게 한다.
+const exhaustedBy = (p) => (sureChips(p) || []).find((c) => c.key === '체력' && c.n < 0 && s.체력 + c.n < 25)
+const exhaustionTag = (c, short = false) => {
+  const text = short ? '내 체력이 바닥나요' : '내 체력이 ' + Math.max(0, Math.round(s.체력 + c.n)) + '까지 떨어져요'
+  return `<span class="fl-tag warn">${icon('alert', 16)} ${text}</span>`
+}
 function topMarks(p) {
   if (p.why) return { html: '', hid: false }
-  const marks = marksOf(p).filter((m) => !p.same?.includes(m.k)),
+  const marks = marksOf(p).filter((m) => m.exhausted || !p.same?.includes(m.k)),
     top = (list) => list.toSorted((a, b) => b.w - a.w)[0],
     mine = marks.filter((m) => m.mine),
     kid = marks.find((m) => m.kid),
@@ -1410,7 +1416,8 @@ function topMarks(p) {
   // 월 지출과 중요한 경고, 이미 알게 된 아이 반응은 짧은 줄에서도 빼지 않는다.
   const thought = p.thought && !p.ask && !p.hidden ? { full: '<span class="fl-tag dim">' + p.thought + '</span>' } : null
   const gain = thought && (!get || get.w < 75) ? thought : get
-  const shown = (kid ? [kid, cost || get || thought]
+  const payment = cost?.exhausted && top(parent.filter((m) => m.payment))
+  const shown = (payment ? [cost, payment] : kid ? [kid, cost || get || thought]
     : cost?.w >= 90 ? [cost, gain] : [gain, cost]).filter(Boolean)
   const draw = (brief) => shown.map((m) => (brief ? m.brief || m.full : m.full)).join(''),
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
@@ -1467,8 +1474,8 @@ function marksOf(p) {
         .replace(/[이가] (?:일주일에|(.요일)에) 하루 늘어요 \(달마다 (\d+만 원)\)/, (_, day, won) => ` ${day ? day + ' ' : ''}하루 더, 달마다 ${won}`)
         .replace(/ \((?!달마다)[^)]*\)/, ''),
     // 이걸 고르면 내가 앓아누울 만큼 지친다. 화살표만으로는 지금 몇인지를 모르고 고른다.
-    spent = (sureChips(p) || []).find((c) => c.key === '체력' && c.n < 0 && s.체력 + c.n < 25)
-  if (spent) add(costs, 100, tag('warn', `${alarm} 내 체력이 ${Math.max(0, Math.round(s.체력 + spent.n))}까지 떨어져요`), tag('warn', `${alarm} 내 체력이 바닥나요`))
+    spent = exhaustedBy(p)
+  if (spent) add(costs, 100, exhaustionTag(spent), exhaustionTag(spent, true), { mine: true, exhausted: true })
   if (p.slip) add(costs, 97, slipTag(p.slip))
   // 다른 길이 닫히거나 달마다 돈이 나가는 약속이 그다음이다.
   if (p.board) add(costs, typeof p.high === 'string' && p.high ? 95 : /달마다 \d+만 원/.test(p.board) ? 84 : 57, tag('', `${icon('calendar', 16)} ${p.board}`), tag('', `${icon('calendar', 16)} ${first(p.board)}`))
@@ -1509,7 +1516,7 @@ function marksOf(p) {
       const worse = s[c.key] + (high ? Math.max(c.n, 0) : Math.min(c.n, 0))
       if (high ? Math.round(worse) < edge : Math.round(worse) > edge) continue
     }
-    add(c.good, weigh(c), tag(c.good ? 'good' : 'bad', moveWords(c)), undefined, { mine: plainToMe.includes(c.key) })
+    add(c.good, weigh(c), tag(c.good ? 'good' : 'bad', moveWords(c)), undefined, { mine: plainToMe.includes(c.key), payment: moneyKeys.includes(c.key) && !c.good })
   }
   return list
 }
@@ -1589,8 +1596,10 @@ function pickButton(p, fn, n, past = '') {
   if (p.dare) return darePick(p, fn, n)
   const mood = p.heavy ? null : likeMood(p),
     brief = topMarks(p),
+    spent = !p.why && exhaustedBy(p),
     tags =
     (formTag(p.form)?.[0] || '') +
+    (spent ? exhaustionTag(spent) : '') +
     (p.vow ? `<span class="fl-tag ${p.vow.bad ? 'warn' : 'clue'}">${icon('bookmark', 16)} ${p.vow.text}</span>` : '') +
     (p.slip ? slipTag(p.slip) : '') +
     (p.heat && p.heatShown ? heatTag(p.heat, affairNote(s)) : '') +
