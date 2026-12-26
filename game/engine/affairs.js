@@ -89,7 +89,8 @@ const affairHushes = (s, e) => {
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)
-  if (now.clash?.includes(e.id)) return true
+  // 끝난 지 두 달이 넘은 일은 고등학교의 위기 때문에 무거운 집이어도 더는 막지 않는다.
+  if ((affairOf(s) || weekNo(s) - (s.affairEnd ?? -99) < 8) && now.clash?.includes(e.id)) return true
   // 위기의 다음 장은 앞 장에서 이어진다. 다른 큰일이 남긴 자리 때문에 끊기지 않는다.
   if (e.must || affairStories.includes(e) || /^hx-/.test(e.id)) return false
   return affairHeavy(s) && !e.big && (sunny(e) || (now.who === 'child' && ['친구', '놀이', '사랑'].includes(e.topic)))
