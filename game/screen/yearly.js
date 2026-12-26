@@ -2053,7 +2053,10 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     const key = sheet + ':' + i
     if (cuts.has(key)) return cuts.get(key)
     const from = typeof gallery === 'undefined' ? null : gallery[sheet]
-    if (!from?.naturalWidth) return null
+    if (!from?.naturalWidth) {
+      if (typeof artLoad === 'function') artLoad([sheet])
+      return null
+    }
     const cw = from.naturalWidth / 4,
       ch = from.naturalHeight / 2,
       [c, g] = leaf(436, 434)

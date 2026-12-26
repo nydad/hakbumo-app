@@ -42,7 +42,10 @@ const snapDay = (() => {
       full = key + '/' + seed + (shut ? '/shut' : '')
     if (cuts.has(full)) return cuts.get(full)
     const from = gallery[sheet]
-    if (!from?.naturalWidth) return null
+    if (!from?.naturalWidth) {
+      artLoad([sheet])
+      return null
+    }
     const c = document.createElement('canvas'),
       g = c.getContext('2d'),
       w = from.naturalWidth / 4,

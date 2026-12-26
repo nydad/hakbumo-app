@@ -13,6 +13,7 @@
     "check": "node build/web.mjs --check",
     "build": "node build/web.mjs",
     "single": "node build/single.mjs",
+    "site": "node build/site.mjs",
     "card": "node tools/card.mjs",
     "sound": "node tools/sound_check.mjs",
     "test": "node build/web.mjs --check && node tests/names.mjs && node tests/build.mjs && node tests/rules.mjs && node tests/highs.mjs && node tools/story_check.mjs && node tests/words.mjs && node tests/flow.mjs 8",

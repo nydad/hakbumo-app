@@ -1,0 +1,32 @@
+// 웹판을 https://jasiknongsa.web.app 에 올릴 꼴로 만든다. 올리는 설정은 firebase.json 에 있다.
+//   node build/site.mjs     build/out/site 에 만든다
+// 게임은 build/web.mjs 가 만든 그대로다. 여기서는 이 주소에서만 필요한 것을 붙인다.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { build, description, direct, home, run, swap, title } from './web.mjs'
+
+const site = 'https://jasiknongsa.web.app'
+const out = join(home, 'build/out/site')
+function buildSite() {
+  // 예전 빌드의 파일은 build 가 확인하고 지운다.
+  build({ out })
+  // Firebase 는 같은 것을 firebaseapp.com 에서도 연다. 저장은 주소마다 따로라, 한 주소로 모은다.
+  writeFileSync(
+    join(out, 'move.js'),
+    `if (/\\.firebaseapp\\.com$/.test(location.hostname)) location.replace('${site}' + location.pathname + location.search + location.hash)\n`,
+  )
+  const page = join(out, 'index.html'),
+    tag = (name, text) => `    <meta property="og:${name}" content="${text}" />\n`
+  writeFileSync(
+    page,
+    swap(
+      readFileSync(page, 'utf8'),
+      / *<\/head>/,
+      `    <script src="move.js"></script>\n    <link rel="canonical" href="${site}/" />\n` +
+        tag('type', 'website') + tag('url', site + '/') + tag('title', title) + tag('description', description) + tag('image', site + '/card.webp') +
+        '  </head>',
+    ),
+  )
+  return out
+}
+if (direct(import.meta.url)) run(() => console.log(buildSite()))

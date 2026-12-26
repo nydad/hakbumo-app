@@ -587,6 +587,13 @@ const {
     asked = new Set()
   let queue = [],
     loading = 0
+  // 앱에는 그림이 다 들어 있다. 웹은 첫 화면만 보고 가는 사람에게 다 보내지 않는다.
+  // 화면을 처음 건드리면(touched) 초반에 쓸 것을 받고, 나머지(backlog)는 노는 동안 한 장씩 받는다. 당장 쓸 그림은 later 가 먼저 부른다.
+  const thrifty = !(typeof nativeApp !== 'undefined' && nativeApp.on),
+    spareGap = 20000
+  let touched = !thrifty,
+    firstDays = [],
+    backlog = []
   const srcOf = (name) => (packed ? packed[name] : 'assets/' + name + '.webp')
   function fetchArt(name, hurry = false) {
     if (!listed(name) || asked.has(name)) return
@@ -631,8 +638,9 @@ const {
     () => [...assets, ...extra.filter((name) => !name.startsWith('mini-') && !['teachers2', 'moments6', 'moments7', 'moments8', 'moments9', 'moments10', 'moments11'].includes(name))],
   ]
   function pump() {
-    while (started && loading < 2 && (queue.length || bundles.length))
+    while (started && loading < 2 && (queue.length || (touched && bundles.length)))
       if (queue.length) fetchArt(queue.shift())
+      else if (thrifty && bundles.length === 1) backlog = bundles.shift()()
       else later(bundles.shift()())
     // 다 받았다고 알린다. 웹 빌드는 이때부터 오프라인에 쓸 파일을 챙긴다.
     if (started && !loading) dispatchEvent(new Event('artdone'))
@@ -644,6 +652,19 @@ const {
     queue = [...new Set([...names, ...queue])]
     pump()
   }
+  function firstTouch() {
+    if (touched) return
+    touched = true
+    later(firstDays)
+  }
+  // 첫 화면을 떠난 뒤에, 보고 있을 때만, 다른 그림을 받지 않을 때 한 장씩.
+  function trickle() {
+    if (document.hidden || view === 'start') return
+    firstTouch()
+    if (loading || queue.length) return
+    backlog = backlog.filter((name) => listed(name) && !asked.has(name))
+    if (backlog.length) later([backlog.shift()])
+  }
   let started = false
   // 제목 그림부터 부르고 나머지는 두 장씩 이어서 받는다. 이름을 주면 그 그림들을 줄 맨 앞에 세운다.
   function artLoad(names) {
@@ -654,18 +675,27 @@ const {
     document.fonts?.load?.('12px Gal').catch(() => {})
     // 하던 집이 있으면 자주 나오는 장소와 아이 얼굴(다른 얼굴이 올 때까지 대신 서는 kids)부터 받는다.
     // 처음이면 나오는 차례대로 받는다: 이름 짓기, 우리 집, 동네(regions), 첫날 이야기, 계절 계획(home 부터).
-    const old = typeof read === 'function' && read(slot)
+    const old = typeof read === 'function' && read(slot),
+      going = old?.family && !old.end,
+      opening = [
+        ...words('family kids town daily momdad4 cheer rooms homefocus regions after years uneasy'),
+        ...words('home dream cards moments2 icons giggle moments3'),
+      ]
+    if (thrifty) {
+      // 이름 짓는 화면의 두 장만 먼저 받아 둔다.
+      for (const kind of ['pointerdown', 'keydown', 'click']) addEventListener(kind, firstTouch, { once: true, capture: true })
+      setInterval(trickle, spareGap)
+      // 큰일을 알리는 그림(troubles)은 막이 뜰 때 손에 없으면 빠지므로 일찍 받는다.
+      firstDays = [...(going ? [] : opening.splice(2)), 'troubles']
+    }
     later(
-      old?.family && !old.end
+      going
         ? [
             ...words('home daily kids startled'),
             kidSheet(),
             ...words((old.elder?.kind === 'next' ? 'elder ' : '') + 'momdad1 momdad4 mini-parents season after'),
           ]
-        : [
-            ...words('family kids town daily momdad4 cheer rooms homefocus regions after years uneasy'),
-            ...words('home dream cards moments2 icons giggle moments3'),
-          ],
+        : opening,
     )
   }
   // 지금 키우는 아이의 온몸 그림. ahead 는 몇 달 뒤인지다.
@@ -6300,7 +6330,8 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
   // sit 은 낮은 휴대폰에서 남는 높이를 위로 얼마나 자를지다. 이불 쓴 아이와 병원 의자는 머리가 이름표 밑에 들어가지 않게 가운데로 둔다.
   function troubleCss(id) {
     const cell = casting.troubleOf(id) - 1
-    if (cell < 0 || !inHand.has('troubles')) return ''
+    if (cell < 0) return ''
+    if (!inHand.has('troubles')) return later(['troubles']), ''
     return `--trouble:${sharedUrl('troubles')};--col:${cell % 4};--row:${Math.floor(cell / 4)};--sit:${[2, 5].includes(cell) ? 0.5 : 1}`
   }
   const bodyOf = (year, girl) => casting.bodyOf(year, girl, listed)
