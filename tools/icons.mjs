@@ -1,11 +1,10 @@
-// 홈 화면과 앱의 아이콘을 만든다. 지쳐서 고개를 돌린 엄마와 혼자 신난 아이(store/art/icon-front.webp) 뒤에 노란색 하나를 깐다.
-// 아이 얼굴만 크게 두면 구글이 어린이용 앱으로 볼 수 있어서 어른을 크게 세웠다.
+// 게임 시작 화면의 별 열쇠고리가 달린 남색 책가방(store/art/icon-front.webp)을 주황 바탕에 놓는다.
 //   node tools/icons.mjs [저장할 폴더=game/icons]
 //     icon-48.png, icon-192.png, icon-512.png  모서리를 둥글린 판. 48 은 브라우저 탭에 쓴다
 //     maskable-192.png, maskable-512.png    안드로이드가 제 모양으로 오려 쓰는 판. 볼 것은 가운데 80% 안에 둔다
 //     apple-touch-icon.png                  아이폰용 180. 모서리는 아이폰이 둥글린다
 //   --app 을 주면 스토어에 올릴 앱의 것만 만든다(app_icons.mjs 가 부른다)
-//     full.png(네모), mask.png(동그라미), front.png(사람), sky.png(바탕). 뒤의 둘은 안드로이드가 따로 움직이는 두 겹이다
+//     full.png(네모), mask.png(동그라미), front.png(가방), sky.png(바탕). 뒤의 둘은 안드로이드가 따로 움직이는 두 겹이다
 //   --look 파일 을 주면 48px 로 줄인 모습까지 나란히 찍어 준다
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -33,9 +32,9 @@ async function draw([list, look, front]) {
   const people = new Image()
   people.src = front
   await people.decode()
-  // 바탕은 한 가지 색이다. 빛이나 무늬를 깔면 작은 크기에서 얼굴이 묻힌다.
+  // 바탕은 한 가지 색이다. 빛이나 무늬를 깔면 작은 크기에서 가방이 묻힌다.
   function sky(g) {
-    g.fillStyle = '#ffcf4a'
+    g.fillStyle = '#ff9d33'
     g.fillRect(0, 0, S, S)
   }
   // 그림은 안드로이드의 108dp 판에 맞춰 두었고 볼 것은 가운데 3분의 2에 있다. 판마다 그림을 놓는 너비를 적는다.
@@ -46,7 +45,7 @@ async function draw([list, look, front]) {
     if (kind !== 'front') sky(g)
     if (kind === 'sky') return c
     const size = looks[kind]
-    // 어깨는 판 밖으로 나가야 떠 있는 것처럼 보이지 않는다.
+    // 가방 손잡이와 모서리가 원형 마스크 안에 들어오도록 가운데에 놓는다.
     g.imageSmoothingQuality = 'high'
     g.drawImage(people, (S - size) / 2, (S - size) / 2, size, size)
     if (kind !== 'round') return c

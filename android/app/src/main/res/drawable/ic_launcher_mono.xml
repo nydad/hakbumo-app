@@ -1,12 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 바탕 화면 색에 맞춘 아이콘(안드로이드 13 부터). 엄마와 아이의 모양만 한 가지 색으로 그린다. -->
+<!-- 안드로이드 13 이상에서 쓰는 테마 아이콘. 손잡이와 앞주머니, 별 모양 지퍼 장식은 비워 둔다. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M46,28 a13,13 0 1,0 0.01,0 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M27,80 C27,65 35,58 46,58 C50,58 53,59 55,61 C53,65 54,69 56,71 C52,73 50,76 49.5,80 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M67,53 a8.5,8.5 0 1,0 0.01,0 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M53.5,82 C54,76 59,73 67,73 C75,73 80,76 80.5,82 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="
+            M44,32 C44,20 64,20 64,32
+            C73,35 78,43 78,54 L78,68 Q78,78 68,78
+            L40,78 Q30,78 30,68 L30,54 C30,43 35,35 44,32 Z
+
+            M48,31 Q54,30 60,31 C59,25 49,25 48,31 Z
+
+            M36,46 C40,32 66,30 67,48 L67,53
+            L70,58 L75,59 Q76,59.3 75,60.5 L71,64.5
+            L72,70 Q72,71.5 70.5,70.8 L65.5,68
+            L60.5,70.8 Q59,71.5 59,70 L60,64.5
+            L56,60.5 Q55,59.3 56,59 L61.5,58 L64,53
+            L64,48 C63,35 43,36 39,47 Q36.5,49 36,46 Z
+
+            M40,51 L48,51 Q54,51 54,57 L54,67 Q54,73 48,73
+            L40,73 Q34,73 34,67 L34,57 Q34,51 40,51 Z
+            M40,54 L48,54 Q51,54 51,57 L51,59 L37,59
+            L37,57 Q37,54 40,54 Z
+            M37,62 L51,62 L51,67 Q51,70 48,70 L40,70
+            Q37,70 37,67 Z" />
 </vector>

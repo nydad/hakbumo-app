@@ -1,6 +1,6 @@
 // 앱 아이콘과 시작 그림을 게임 그림으로 만든다. 아이콘 그리개는 tools/icons.mjs 다. 그림이 바뀌었을 때만 돌린다.
 //   node tools/app_icons.mjs [눈으로 볼 그림을 둘 곳]
-//     android  mipmap-xxxhdpi/ic_launcher_picture.webp, ic_launcher_sky.webp  적응형 아이콘의 사람과 바탕, 108dp. 휴대폰이 가운데 72dp 를 제 모양으로 오린다
+//     android  mipmap-xxxhdpi/ic_launcher_picture.webp, ic_launcher_sky.webp  적응형 아이콘의 가방과 바탕, 108dp. 휴대폰이 가운데 72dp 를 제 모양으로 오린다
 //              drawable-xxxhdpi/splash_icon.webp        시작 그림 288dp. 가운데 동그라미 192dp 만 보인다
 //     ios      AppIcon-512@2x.png, splash-2732x2732*.png
 //     store    icon-512.png(구글 플레이), icon-1024.png(앱스토어)
@@ -41,11 +41,12 @@ async function draw([full, mask, front, sky]) {
     g.drawImage(c, at + inner - 1, 0, 1, size, at + inner, 0, far, size)
     return c
   }
-  // 휴대폰은 가운데 72dp 를 보여 준다. 바탕과 사람을 두 겹으로 내면 휴대폰을 기울일 때 두 겹이 조금 다르게 움직인다.
+  // 휴대폰은 가운데 72dp 를 보여 준다. 바탕과 가방을 두 겹으로 내면 휴대폰을 기울일 때 두 겹이 조금 다르게 움직인다.
   const back = spread(432, 296, await load(sky)),
     folk = make(432),
     icon = make(432),
-    splash = spread(1152, 789, m),
+    // mask 그림은 가운데 80%가 보이도록 그렸다. 시작 화면의 지름 768px에 맞춘다.
+    splash = spread(1152, 768 / 0.8, m),
     k = folk.getContext('2d')
   k.imageSmoothingQuality = 'high'
   k.drawImage(await load(front), 0, 0, 432, 432)
