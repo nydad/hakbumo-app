@@ -57,6 +57,8 @@ try {
         await page.touchscreen.tap(...from)
         assert.equal(await page.evaluate(() => $('pop').open), false, where + ' 닫기에 손이 닿지 않았다')
         console.log('○', where, '닫기 이동', distance, 'px')
+        // 같은 자리를 잇달아 누르면 게임이 한 번으로 친다(game.js 의 bounced). 다음 크기는 손을 뗀 뒤에 누른다.
+        await page.waitForTimeout(450)
       }
       assert.deepEqual(errors, [])
       await page.close()
