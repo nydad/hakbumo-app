@@ -1158,6 +1158,8 @@ const storiesR = (() => {
           fx: '체력-9 신뢰-5 부부-3',
           owe: riseSays(0.75),
           leave: riseTry(0.75),
+          // 회사 일을 뒤로 미룬 집의 고비(h-work-2, h-work-3)가 이 야근을 센다.
+          flag: 'riseLate@5',
           then: '저녁 일곱 시가 지나면 사무실에 셋이 남는다. 다 이번 승진 대상자다. 서로 먼저 가라고 하면서 아무도 안 일어난다. 집에 오면 {아이}은/는 자고 있고, 식탁에 내 밥만 덮여 있다.',
           place: 'office',
           light: 'night',
@@ -1291,6 +1293,7 @@ const storiesR = (() => {
           fx: '체력-10 신뢰-4 부부-3',
           owe: riseSays(0.75),
           leave: riseTry(0.75),
+          flag: 'riseLate@5',
           then: '발표 자료를 여섯 번 고쳤다. 밤 열 시에 들어오니 {아이}이/가 컵라면에 물을 부어 줬다. 자기 시험 때 내가 그렇게 해 줬단다. 둘이 마주 앉아 한 젓가락씩 먹었다.',
           place: 'kitchenNight',
           who: 'me',

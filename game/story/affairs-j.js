@@ -25,8 +25,8 @@
     // 늦가을부터 겨울에 시작하면 학년이 바뀐 뒤에 끝난다. 그때는 부르는 애도 바뀌기 쉬워서 봄에서 가을 사이에만 연다.
     months: [3, 4, 5, 6, 7, 8, 9, 10],
     within: 'school',
-    // 전화를 받고 나가는 일이라 휴대폰이 없는 초등학생 집에는 오지 않는다.
-    when: (s) => s.turn >= 48 || on(s, 'phone') || on(s, 'folder'),
+    // 전화를 받고 나가는 일이라 휴대폰이 없는 집에는 오지 않는다.
+    when: hasCell,
     truths: { scared: 3, joined: 2, chain: 2 },
     heat: 60,
     creep: 2.4,

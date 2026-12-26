@@ -524,6 +524,8 @@ const giftPicks = {
   },
   's-nophone': {
     mix: {
+      // 단짝과 틀어져 있는 동안에는 {친구}네로 보내지 않는다.
+      if: (s) => !palSoreNow(s),
       lv: 1,
       over: 0,
       say: '{친구}네 집까지 걸어가 보라고 한다',

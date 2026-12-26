@@ -52,7 +52,13 @@ Object.assign(afterBook, {
   ],
   'b-phone-due': [
     { t: '{아이} 새 휴대폰 사용 시간을 보니 하루에 여섯 시간이 넘는다. 여덟 달이나 기다려서 산 거라길래 이번 주까지만 봐주기로 했다.', place: 'living', who: 'me', face: 'giggle', run: 'phone', emote: '땀', fx: '집중-1' },
-    { t: '할머니가 냉장고에 붙은 휴대폰 전단지를 또 보고 가셨다. 기말고사 끝나면 꼭 사 주라고 나한테 다짐까지 받으셨다. 이번에는 정말 사 줘야 한다.', place: 'fridge', who: 'meOnly', face: 'startled', run: 'rest', emote: '땀' },
+    {
+      t: (s) =>
+        on(s, 'phone')
+          ? '할머니가 휴대폰을 사 주신 뒤로 {아이}은/는 저녁마다 할머니한테 전화를 건다. 전화 요금은 내가 내는데 고맙다는 말은 할머니만 들으신다.'
+          : '할머니가 냉장고에 붙은 휴대폰 전단지를 또 보고 가셨다. 기말고사 끝나면 꼭 사 주라고 나한테 다짐까지 받으셨다. 이번에는 정말 사 줘야 한다.',
+      place: 'fridge', who: 'meOnly', face: 'startled', run: 'rest', emote: '땀',
+    },
     { t: '{아이}한테 제일 싼 휴대폰을 사 줬더니 사진 몇 장에 저장 공간이 꽉 찼다. 자꾸 사진을 지우고 있는 걸 보니 돈을 좀 더 쓸걸 싶었다.', place: 'living', who: 'family', face: 'giggle', run: 'phone', emote: '♪' },
   ],
   'b-blank': [
@@ -194,7 +200,7 @@ Object.assign(afterBook, {
   'h-burnout': [
     { t: '{아이}이/가 부엌에 나와서 계란을 부쳤다. 상담을 다니고 나서 뭘 하겠다고 한 건 처음이다. 껍데기가 씹혔지만 맛있다고 다 먹었다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', fx: '의욕+1', w: 6 },
     {
-      t: '힘들어하는 걸 시험까지만 버티게 했는데, 시험이 끝나도 {아이}은/는 책가방을 안 연다. 불을 끄고 자지도 않으면서 누워만 있다. 덜컥 겁이 났다.', place: 'room', who: 'me', face: 'quiet', run: 'down', emote: '...', light: 'night', fx: '의욕-2', w: 3,
+      t: '힘들어하는 {아이}한테 시험까지만 버티자고 했더니 이제는 책가방도 안 연다. 불을 끄고 자지도 않으면서 누워만 있다. 덜컥 겁이 났다.', place: 'room', who: 'me', face: 'quiet', run: 'down', emote: '...', light: 'night', fx: '의욕-2', w: 3,
       slip: { t: '{아이}을/를 데리고 병원에 두 번째로 갔다. 의사 선생님이 집에서는 시험 얘기를 하지 말라고 하셨다. 오는 길에 다른 얘기를 꺼내려니 그것도 어려웠다.', place: 'carBack', who: 'child', face: 'quiet', run: 'ride', emote: '...', w: 3 },
     },
     { t: '{아이}이랑/랑 저녁마다 걷는데 비가 와서 오늘은 쉬자고 했다. 그런데 {아이}이/가 우산 두 개를 들고 서 있었다. 걷는 시간을 기다린 것 같아서 한 바퀴 더 돌았다.', place: 'umbrella', who: 'me', face: 'quiet', run: 'walk', light: 'rain' },
@@ -235,7 +241,7 @@ Object.assign(afterBook, {
     },
   ],
   'h-evict': [
-    { t: '월세가 싼 집은 방이 하나 적다. {짝}이/가 {아이} 이삿짐은 안방에 넣자고 했다. 우리는 거실에서 자면 된다고 했지만 둘 다 마음이 무거웠다.', place: 'moving', who: 'family', face: 'quiet', run: 'walk', emote: '...' },
+    { t: '월세가 싼 집은 방이 좁아서 아직 못 푼 상자가 한쪽에 쌓여 있다. {아이}이/가 체육복을 찾느라 상자를 세 개나 뜯었다. 저는 괜찮다는데 보는 내가 미안했다.', place: 'moving', who: 'me', face: 'quiet', run: 'walk', emote: '...' },
     { t: '할머니가 다리가 아프다며 경로당 여행에 안 가셨다. 우리 밀린 월세 내라고 통장을 다 주셔서 그런 것 같다. {아이}도 눈치챘는지 자주 전화를 건다.', place: 'grandma', who: 'grandma', face: 'quiet', run: 'rest', emote: '...' },
     { t: '{아이}이/가 가스비를 아낀다고 찬물로 머리를 감았다. 월세 밀린 얘기를 들었나 보다. 집주인하고 약속한 두 달이 얼마 안 남았다.', place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...', fx: '스트레스+1' },
   ],

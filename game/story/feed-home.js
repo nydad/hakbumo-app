@@ -351,7 +351,7 @@ const homeLines = [
   { act: 'town', town: 6, st: [0, 1, 2], if: (s) => !s.sat, place: 'street', who: 'me', face: 'giggle',
     run: 'rest', emote: '!', light: 'day',
     t: '마린시티는 높은 건물 사이로 바람이 몰아친다. {아이} 시험지가 날아가서 내가 주차장까지 쫓아갔다. {아이}은/는 안 잡아도 된다고 한다.' },
-  { act: 'town', town: 6, st: [0, 1, 2], if: (s) => year(s) > 3 || on(s, 'phone'), place: 'subway',
+  { act: 'town', town: 6, st: [0, 1, 2], if: hasCell, place: 'subway',
     who: 'meOnly', run: 'phone', emote: '땀', light: 'night',
     t: '퇴근길에 부산 2호선에서 졸다가 종점인 양산까지 가 버렸다. {아이}이/가 데리러 가냐고 문자를 보냈다. 택시비가 3만 원 나왔다.' },
   { act: 'town', town: 6, st: [1, 2], if: (s) => lessonsOf(s) > 0, months: [8], place: 'street',

@@ -651,10 +651,10 @@ function purseWeek(s) {
   // 한도가 차거나 월급날에 싸운 고비가 막 지나간 집에는 돈 얘기를 바로 또 하지 않는다.
   const sore = ['h-broke', 'h-broke-again', 'h-limit', 'h-ring'].some((id) => s.turn - (s.seen[id] ?? -99) < 4)
   if (s.streak.red <= 3 || s.현금 > -30 || s.turn - last < 8 || sore) return false
-  // 학원에 다니는 동안에만 오는 장면은 조금 앞에 세운다.
+  // 학원에 다니는 동안에만 오는 장면은 조금 앞에 세운다. 밤마다 배달하던 걸 벌써 들킨 집(h-rider)에는 같은 장면(red-mate)이 또 오지 않는다.
   const rank = (id) => roll(s, 'purse/' + id, 0) * (id === 'z2-red-fee' ? 0.5 : 1)
   const [id] = purseTales
-    .filter((id) => !met.includes(id) && taleFits(s, id) && (id === 'z2-red-mate' ? !on(s, 'moonlight') : !dormTerm(s)))
+    .filter((id) => !met.includes(id) && taleFits(s, id) && (id === 'z2-red-mate' ? !on(s, 'moonlight') && s.seen['h-rider'] == null : !dormTerm(s)))
     .sort((a, b) => rank(a) - rank(b))
   return id ? openTale(s, id) : false
 }

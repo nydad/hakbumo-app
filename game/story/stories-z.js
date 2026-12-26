@@ -5,8 +5,10 @@ const oldNeighbor = (s) => calledName(s.name === '민준' ? '현우' : '민준')
 // 이사는 했는데 학교는 그대로인 집
 const sameSchool = (s) => s.flags.newSchool !== s.flags.moved
 // 이삿날 단짝과 헤어진 얘기. 학교까지 옮긴 집에만 붙고, 절교했거나 절교하는 중이면 안 붙는다.
+// 절교한 채로 전학 온 집은 w-cut-away 를 겪었거나 곧 겪는다.
+const cutLoose = (s) => s.affairs?.cut === 'bad' || s.affair?.id === 'cut' || s.seen['w-cut-away'] != null
 const goodbye = (s) =>
-  sameSchool(s) || s.flags.parted != null || s.affairs?.cut === 'bad' || s.affair?.id === 'cut'
+  sameSchool(s) || s.flags.parted != null || cutLoose(s)
     ? ''
     : ' 이삿날에는 {옛친구}이/가 와서 트럭에 짐 싣는 걸 끝까지 보고 갔다. 둘 다 잘 가라는 말은 안 했다.'
 const storiesZ = [
@@ -699,7 +701,7 @@ const storiesZ = [
     to: '중3-11',
     months: [3, 4, 5, 6, 9, 10, 11],
     weight: 3.2,
-    if: (s) => s.area === 3 && has(s, 'academy'),
+    if: (s) => s.area === 3 && has(s, 'academy') && hasCell(s),
     topic: '학원',
     place: 'regions:5',
     tag: '탄천',
@@ -1311,7 +1313,7 @@ const storiesZ = [
           fx: '부부-5 체력-4',
           // 결국 와서 자고 갔으니 ‘못 오게 한 사촌이 또 전화했다’는 뒷이야기는 오지 않는다.
           next: '',
-          then: '시험이라고 둘러댔는데, {아이}이/가 그저께 사촌들 단톡방에 바다에서 튜브 타고 노는 사진을 올려 놨다. 시험은 잘 보고 있냐고 다시 전화가 와서 얼굴이 화끈거렸다. 미안해서 그냥 오라고 했다. 넷이 와서 3일을 자고 갔다.',
+          then: '시험이라고 둘러댔는데, {짝}이/가 그저께 친척 단톡방에 {아이}이/가 튜브 타고 노는 사진을 올려 놨다. 시험은 잘 보고 있냐고 다시 전화가 와서 얼굴이 화끈거렸다. 미안해서 그냥 오라고 했다. 넷이 와서 3일을 자고 갔다.',
           face: 'uneasy',
           tone: 'awkward',
         },
@@ -2171,7 +2173,12 @@ const storiesZ = [
         mark: '함께', plain: true,
         fx: '스트레스-6 체력-4 현금-4',
         next: 'z-moved-friend:3',
-        then: '{아이}은/는 {옛친구}이랑/랑 밥 한 그릇을 두 시간 동안 먹었다. 어찌나 떠드는지 국을 다시 데웠다. 갈 때 반찬을 싸 줬더니 {옛친구}은/는 통은 다음에 갖다드리겠다고 했다. 또 오겠다는 말이라 반가웠다.',
+        flag: 'oldPal',
+        then: (s) =>
+          (cutLoose(s) && !((s.count?.['z-moved'] || 0) > 0)
+            ? '{옛친구} 엄마한테 전화했더니 토요일에 {옛친구}을/를 태우고 왔다. 절교하고 처음 보는 거라 둘 다 밥만 먹었다. 그러다 {옛친구}이/가 한 그릇 더 달라고 하니까 {아이}이/가 웃었다. 그 뒤로는 어찌나 떠드는지 국을 다시 데웠다.'
+            : '{아이}은/는 {옛친구}이랑/랑 밥 한 그릇을 두 시간 동안 먹었다. 어찌나 떠드는지 국을 다시 데웠다.') +
+          ' 갈 때 반찬을 싸 줬더니 {옛친구}은/는 통은 다음에 갖다드리겠다고 했다. 또 오겠다는 말이라 반가웠다.',
         place: 'kitchenNight',
         tag: '저녁 식탁',
         who: 'friend',

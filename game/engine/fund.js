@@ -65,7 +65,10 @@ const fundLines = {
   at100: [
     'bank',
     'couple',
-    '대학 통장이 100만 원을 넘었다. {짝}이/가 화면을 찍어서 나한테 보냈다. 모으면 모이기는 하는구나 싶다.',
+    (s) =>
+      s.fund?.each === 0
+        ? '다달이 넣지도 못하는데 세뱃돈하고 이자가 쌓여서 대학 통장이 100만 원을 넘었다. {짝}이/가 화면을 찍어서 나한테 보냈다.'
+        : '대학 통장이 100만 원을 넘었다. {짝}이/가 화면을 찍어서 나한테 보냈다. 모으면 모이기는 하는구나 싶다.',
   ],
   at300: [
     'kitchenNight',
@@ -143,6 +146,20 @@ const fundLines = {
     '대학 통장에서 100만 원을 꺼냈다. 앱이 ‘정말 꺼내시겠어요?’ 하고 또 물어서 잠깐 망설였다. 형편이 풀리면 꼭 다시 채워 놓을 생각이다.',
   ],
 }
+// 사이가 틀어진 부부는 케이크를 사거나 맥주를 같이 마시지 않는다. 금액마다 다른 말을 한다.
+const fundCold = (s, full) => {
+  const head = `대학 통장이 ${{ 1000: '천만 원', 1500: '1,500만 원' }[full] || full / 1000 + '천만 원'}을 넘었다. `
+  if (full === 1000) return head + '{짝}한테 보여 줄까 하다가 요즘 서로 말도 잘 안 해서 그냥 앱을 닫았다.'
+  if (on(s, 'separate')) return head + '화면을 찍어서 {짝}한테 보냈다. 이튿날 ‘고생했네’ 하고 답이 왔다.'
+  return (
+    head +
+    {
+      1500: '화면을 찍어서 {짝}한테 보냈다. 읽었다는 표시만 뜨고 답이 없다. 저녁에 냉장고를 여니 맥주가 두 캔 들어 있었다.',
+      2000: '가계부에 숫자만 적어 놨더니 이튿날 그 옆에 {짝} 글씨로 동그라미가 쳐져 있었다.',
+      3000: '{짝}도 봤을 텐데 둘 다 그 얘기를 안 했다. 밤에 가계부를 펴 보니 {짝}이/가 먼저 적어 놨다.',
+    }[full]
+  )
+}
 // 흐르는 화면에 섞이는 한 줄. ruleLine 과 같은 모양이다.
 function fundLine(s) {
   if (s.hush > 0 || !fundLines[s.fund?.say]) return null
@@ -150,7 +167,6 @@ function fundLine(s) {
     full = said.startsWith('at') ? +said.slice(2) : 0
   // 넘었다고 말하기 전에 그 돈을 꺼냈거나, 말이 밀리는 동안 다음 금액까지 넘었으면 말하지 않는다. 얼마 전에 넣는 돈을 줄이기로 한 집에는 못 넣었다는 말도 하지 않는다.
   if ((full && (s.대학통장 < full || s.대학통장 >= (fundMarks.find((v) => v > full) ?? 1e9))) || (said.startsWith('miss') && s.turn - (s.fund.cut ?? -9) < 4)) return void (s.fund.say = '') || null
-  // 사이가 틀어진 부부는 케이크를 사거나 맥주를 같이 마시지 않는다.
   const cold = full >= 1000 && (s.부부 < 32 || on(s, 'separate')),
     // 같은 일이 또 생기면 다른 말로 한다. 준비한 말을 다 했으면 말하지 않는다.
     key = [said, said + 'b', said + 'c'].find((k) => fundLines[k] && s.fund.told[k] == null)
@@ -158,7 +174,7 @@ function fundLine(s) {
   if (!key) return null
   s.fund.told[key] = s.turn
   const [place, who, text] = cold
-    ? ['kitchenNight', 'meOnly', `대학 통장이 ${full === 1000 ? '천만 원' : full === 1500 ? '1,500만 원' : full / 1000 + '천만 원'}을 넘었다. {짝}한테 보여 줄까 하다가 요즘 서로 말도 잘 안 해서 그냥 앱을 닫았다.`]
+    ? ['kitchenNight', 'meOnly', fundCold(s, full)]
     : fundLines[key]
   return {
     act: 'fund',

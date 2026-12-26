@@ -7330,7 +7330,7 @@ const feedLines = [
     t: '반찬 가게 사장님이 애가 학원을 안 다녀서 얼굴이 좋다고 한다. 칭찬인지 아닌지 몰라서 기분이 이상했다.' },
   // 돈
   { act: 'money', place: 'bank', who: 'meOnly', run: 'down', emote: '돈',
-    t: '월급이 들어온 지 40분 만에 반이 빠져나갔다. 카드값이랑 학원비가 같은 날이라 늘 이렇다.' },
+    t: '월급이 들어온 지 40분 만에 반이 빠져나갔다. 카드값이랑 월세가 같은 날이라 늘 이렇다.' },
   { act: 'money', st: [1, 2], if: (s) => !s.sat, place: 'moments4:3', who: 'meOnly', run: 'write',
     emote: '돈', light: 'night',
     t: '카드 명세서를 보니 거의 다 {아이}한테 들어간 돈이다. 이번 달에 내 건 양말 한 묶음 샀다.' },

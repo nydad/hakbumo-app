@@ -6467,4 +6467,29 @@ test('이어짐: 친구와 틀어지는 큰일을 앞에서 겪은 집은 다음
     })
   assert(less > 5, '덜 겪은 집 ' + less)
 })
+test('이어짐: 같은 고비를 또 겪으며 같은 보기를 골라도 제목이 바뀐 고비까지 다음 글이 나온다', () => {
+  const s = at(60, 7)
+  s.count = {}
+  const story = e.storyOf('h-broke'),
+    p = story.pick.at(-1),
+    first = e.tell(s, p.then)
+  s.log.unshift({ turn: s.turn, title: e.tell(s, story.title), body: e.tell(s, p.say) + ' → ' + first })
+  s.count['h-broke'] = 1
+  assert.notEqual(e.tell(s, story.title), s.log[0].title)
+  assert.notEqual(e.tell(s, p.then), first, '두 번째에도 첫 글이 나온다')
+})
+test('이어짐: 휴대폰을 사 주기로 하고 미루는 동안에는 전화를 받고 뛰어나가는 큰일이 안 온다', () => {
+  for (const id of ['b-firstphone', 'b-folder']) {
+    const s = at(48, 7),
+      due = e.storyOf('b-phone-due'),
+      wait = e.storyOf(id).pick.find((p) => p.next?.startsWith('b-phone-due'))
+    delete s.flags.phone
+    e.putFlags(s, wait.flag)
+    // 약속한 날이 오는 달까지 휴대폰이 없다. 그날 무엇을 골라도 휴대폰은 생긴다.
+    for (; s.turn <= 48 + Number(wait.next.split(':')[1]); s.turn++) assert(!e.hasSmart(s) && !e.affairs.boss.when(s), id + ' ' + s.turn)
+    assert(due.pick.every((p) => p.flag === 'phone'))
+  }
+  // 새 깃발이 없는 옛 저장의 중학생은 전처럼 휴대폰이 있다고 친다.
+  assert(e.affairs.boss.when({ ...at(50, 7), flags: {} }))
+})
 finish()

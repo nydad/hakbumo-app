@@ -228,6 +228,8 @@ const has = (s, slot) =>
 const lessonKind = (key) => ['academy', 'tutor', 'live'].includes(key.split(':')[0])
 const lessonCount = (board) => board.filter(lessonKind).length
 const lessonsOf = (s) => lessonCount(s.board || [])
+// 학원이나 과외를 한 달이라도 시켜 본 집인가. 처음부터 안 보낸 집의 빚은 학원비 탓이 아니다.
+const everTaught = (s) => lessonsOf(s) > 0 || s.count?.cut > 0 || (s.history || []).some((h) => lessonCount(h.board || []) > 0)
 // 학교에 나가는 주인가. 학교에서 벌어지는 줄은 방학에 나오지 않는다.
 const classWeek = (s) => !isVacation(s) && !schoolOut(s)
 // 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
@@ -236,6 +238,10 @@ const on = (s, flag) => {
   const v = s.flags?.[flag]
   return v === true || (typeof v === 'number' && v >= s.turn) || (flag === 'jobless' && jobHunting(s))
 }
+// 아이한테 전화를 걸 수 있나. 중학생은 다 있다고 치되, 사 주기로 하고 미루는 동안(phoneWait)에는 없다.
+const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || (s.turn >= 48 && !on(s, 'phoneWait'))
+// 카톡이 되는 휴대폰이 있나. 폴더폰을 그대로 쓰는 아이도 중2부터는 있다고 친다.
+const hasSmart = (s) => on(s, 'phone') || (s.turn >= 48 && !on(s, 'phoneWait') && (s.turn >= 60 || !on(s, 'folder')))
 // 희망퇴직한 {짝}은 새 회사 첫 월급날(f-newcard)이 올 때까지 쉬는 중이다. 뒷이야기가 밀리면 월급이 반으로 주는 여섯 달보다 길어진다.
 const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))

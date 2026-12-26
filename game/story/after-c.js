@@ -418,7 +418,7 @@ Object.assign(afterBook, {
   'f-threepm': [
     { t: '회사를 그만둔 {짝}이/가 아침마다 {아이}을/를 깨운다. 보름째 한 번도 안 늦었다. 먼저 출근하면서 그걸 보면 기분이 좀 이상하다.', place: 'room', who: 'partner', face: 'sleepy', run: 'sleep', light: 'dusk' },
     { t: '빨래를 개던 {아이}이/가 {짝} 셔츠에서 도서관 대출증을 꺼냈다. {짝} 회사 근처에 도서관이 있냐고 묻기에 그렇다고 했다. 회사 그만둔 걸 숨기느라 거짓말이 자꾸 는다.', place: 'living', who: 'me', face: 'uneasy', run: 'rest', emote: '?', fx: '짜증+1' },
-    { t: '{짝}은/는 이제 밤에 잘 자는데 이번에는 내가 잠을 못 잔다. 새벽 두 시에 식탁에 앉아 보험료하고 학원비를 또 더해 봤다. 아무리 더해도 똑같다.', place: 'kitchenNight', who: 'meOnly', face: 'uneasy', run: 'write', emote: '돈', light: 'night', fx: '체력-1' },
+    { t: '{짝}은/는 이제 밤에 잘 자는데 이번에는 내가 잠을 못 잔다. 새벽 두 시에 식탁에 앉아 보험료하고 카드값을 또 더해 봤다. 아무리 더해도 똑같다.', place: 'kitchenNight', who: 'meOnly', face: 'uneasy', run: 'write', emote: '돈', light: 'night', fx: '체력-1' },
   ],
   'f-apron': [
     { t: '설거지를 같이 하면 {짝}이/가 면접 얘기를 한 마디씩 해 준다. 어제는 왜 그만뒀냐는 질문만 몇 번을 들었다고 했다. 듣기만 했는데 고맙다고 한다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', fx: '부부+1' },
