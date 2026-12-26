@@ -408,12 +408,12 @@ function elementaryCard(s, c) {
 // 걱정거리가 둘이거나 아이가 큰일을 겪는 계절에는 한 장만 온다. 여느 카드가 둘이나 빠지면 그 일을 챙길 길이 안 보인다.
 function onceOffers(s) {
   if (finished(s) || year(s) >= 10 || s.repeatMode === 3) return []
-  const matches = s.turn < 48 && typeof forks !== 'undefined' ? forks.relevant(s) : [],
+  const matches = typeof forks !== 'undefined' ? forks.relevant(s) : [],
     due = onceDirs.find((c) => c.when?.(s) && !(highOf(s).dorm && c.home) && onceAfford(s, c) && !(c.key === 'jonghap' && (vows.on(s, 'none') || vows.on(s, 'two')))),
     seen = (c) => unmetWeight(s, 'once:' + c.key) < 1,
     fresh = s.turn === START ? [] : onceDirs.filter((c) => c.fresh && onceFits(s, c)),
     // 앞의 아이 때 본 카드가 같은 철에 꼭 또 오지는 않게 한다. 아직 못 본 카드가 있으면 자리를 내주고, 없어도 세 집에 한 집만 다시 본다.
-    set = due && (s.turn >= 48 || elementaryCard(s, due)) &&
+    set = due && (s.turn >= 48 ? !(aching(s) || shunned(s)) : elementaryCard(s, due)) &&
       (!seen(due) || (!fresh.some((c) => !seen(c)) && roll(s, 'once/again') <= 0.34)) ? due : null,
     room = (troublesOf(s).length > 1 || aching(s) ? 1 : 2) - (set ? 1 : 0)
   if (s.turn === START || room < 1) return set ? [set] : []
