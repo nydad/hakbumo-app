@@ -16,13 +16,18 @@ const heir = (() => {
   // 나중에 생긴 성향은 졸업 기록에 없을 수 있다. 그 집의 씨앗으로 채운다.
   const temperOf = (r, born) => ({ ...makeFamily(r.origin.family, r.origin.seed).temper, ...born.temper })
   const unlike = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]).length
-  function apart(r, from) {
+  // 새 집을 지을 때만 최근 두 아이를 본다. 같은 아이로 되돌아갈 때 쓰는 씨앗에는 손대지 않는다.
+  function apart(r, from, older = []) {
     if (!whose(r) || !sound(r.origin.family)) return from
-    const born = bornAs(r),
-      temper = temperOf(r, born)
+    const prev = older.find((x) => whose(x) && x.origin.seed !== r.origin.seed && sound(x.origin.family))
+    const kids = [r, prev].filter(Boolean).map((x) => {
+      const born = bornAs(x)
+      return { temper: temperOf(x, born), affinity: born.affinity }
+    })
     for (let i = 0; i < 400; i++) {
-      const z = makeFamily({ ...r.origin.family }, from + i * 7919)
-      if (unlike(z.temper, temper) >= 4 && z.affinity !== born.affinity) return from + i * 7919
+      const seed = from + i * 7919,
+        z = makeFamily({ ...r.origin.family }, seed)
+      if (kids.every((kid) => unlike(z.temper, kid.temper) >= 4 && z.affinity !== kid.affinity && firstSpring.key(z) !== firstSpring.key(kid))) return seed
     }
     return from
   }

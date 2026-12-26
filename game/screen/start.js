@@ -1197,13 +1197,20 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     14: '작명소에 돈 냈어?',
     19: '나 그냥 12번이라고 불러.',
   }
+  // 중간에 그만두고 새로 시작한 집도 직전에 만난 아이다. 졸업장과 같은 꼴로 필요한 값만 건넨다.
+  function newSeed(after, from) {
+    const old = kept(),
+      latest = old?.family && !old.end
+        ? { origin: { family: old.family, seed: old.seed, area: old.area }, temper: old.temper, affinity: old.affinity }
+        : after
+    return heir.apart(latest, from, read(archiveKey, []))
+  }
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
   function stepName(anew, after = lastBook()) {
     // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
     ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
-    if (anew)
-{
-      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: heir.apart(after, Date.now()), fast: phone() }
+    if (anew) {
+      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()), fast: phone() }
       if (fast()) plan.area = luckyTown()
     }
     const pair = (key, tag, names) =>
@@ -2616,12 +2623,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     {
       art: ['town', 0],
       cast: rows('cheer,kid,mid'),
-      shoe: 1,
       noise: 'bell',
-      turns: ['mid'],
-      text: '“{나}, 나 이제 5학년이야! 위에 6학년밖에 없어!”\n신발 한 짝은 벌써 거실까지 날아갔다.',
-      // 휴대폰에서 바로 시작한 사람이 읽는 글. 1분 안에 첫 사건까지 가게 짧게 쓴다.
-      short: '“{나}, 나 이제 5학년이야!”\n신발 한 짝은 벌써 거실까지 날아갔다.',
+      turns: ['mid', '', 'mid'],
     },
     {
       art: ['after', 1],
@@ -2630,27 +2633,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       text: '가방에서 가정통신문이 한 뭉치 나왔는데 전부 내일까지다.\n‘부모님이 바라는 장래 희망’ 칸이 비었다. 뭐라고 쓸까?',
       short: '가정통신문에 ‘부모님이 바라는 장래 희망’ 칸이 있다.\n뭐라고 쓸까?',
       peek: 'kids',
-      // 내가 쓴 것, 주고받은 말, 앨범에 남을 내 말과 그 뒤
-      picks: [
-        [
-          '의사',
-          '“{나}, 나 피 보면 우는데?”\n“괜찮아. 의사는 남의 피만 봐.”',
-          '의사는 남의 피만 봐.',
-          '{아이}은/는 피 보면 운다고 했다. 그래도 의사라고 써서 냈다.',
-        ],
-        [
-          '하고 싶은 거',
-          '“진짜? 그럼 돈 많은 백수 해도 돼?”\n“돈은 누가 버는데?” “{나}가.”',
-          '돈은 누가 버는데?',
-          '{아이}은/는 돈은 {나}가 벌면 된다고 했다. 어이가 없었지만 그렇게 적어 냈다.',
-        ],
-        [
-          '건강하게만',
-          '“그럼 수학 못 봐도 돼?”\n“…몸이 건강하면 수학도 잘 보게 돼 있어.”',
-          '몸이 건강하면 수학도 잘 보게 돼 있어.',
-          '{아이}이/가 그럼 수학은 못 봐도 되냐고 물었다. ‘건강하게만’이라고 써 놓고 좀 찔렸다.',
-        ],
-      ],
     },
     {
       ...couple,
@@ -2677,9 +2659,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   // 경력을 고른 사람에게는 그 경력이 나오는 부부 대화까지 보여 준다.
   const taleOf = (z, brief) => {
     const talk = trades.find((v) => v.key === z.flags.veteran)?.talk,
+      { hello, dream, shoe, picks } = firstSpring.form(z),
+      scenes = tale.map((v, i) => {
+        if (!i) return { ...v, text: hello, shoe: shoe || z.flags.veteran === 'album' }
+        return v.form ? { ...v, dream, picks } : v
+      }),
       day = brief
-        ? tale.filter((v, i) => i < 2 || (talk && v.art === couple.art && v.turns)).map((v) => (v.short ? { ...v, text: v.short } : v))
-        : tale
+        ? scenes.filter((v, i) => i < 2 || (talk && v.art === couple.art && v.turns)).map((v) => (v.short ? { ...v, text: v.short } : v))
+        : scenes
     return !talk
       ? day
       : day.map((v) =>
@@ -2877,7 +2864,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 조사서의 빈칸을 내가 채운다. 아이는 그 자리에서 한마디 한다.
     const choose = ({ picks, peek }) => {
       const box = stage.querySelector('.st-picks')
-      const answer = ([label, reply, said, then, word = label]) => {
+      const answer = ([word, reply]) => {
         if (!asking) return
         asking = null
         el.classList.remove('asking')
@@ -2885,9 +2872,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         const long = word.length > 2 ? ' long' : ''
         stage.querySelector('.blank').outerHTML = `<b class="ink${long}">${word}</b>`
         noise('page')
-        s.flags.hope = word
-        // 졸업할 때 그해에 한 말로 다시 나올 수 있게 앨범에 남긴다.
-        note(s, '부모님이 바라는 장래 희망', said + ' → ' + tell(s, then), 'paper', true)
+        firstSpring.sign(s, word)
         save()
         ready([peek], () => {
           if (tale[at]?.peek !== peek || !stage.firstChild) return
@@ -2926,7 +2911,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       stage.className = 'st-stage'
       stage.innerHTML = scene.form
         ? `<div class="st-form"><h2>학생 기초 조사서</h2><p><span>5학년 3반</span><b>${s.name}</b></p>
-            <p><span>내가 바라는 장래 희망</span><b class="pencil">돈 많은 백수</b></p>
+            <p><span>내가 바라는 장래 희망</span><b class="pencil">${scene.dream}</b></p>
             <p><span>부모님이 바라는 장래 희망</span><b class="blank"></b></p></div>
           <div class="st-picks" role="group" aria-label="부모님이 바라는 장래 희망"></div>`
         : scene.years
