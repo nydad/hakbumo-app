@@ -2757,3 +2757,48 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert.doesNotMatch(old, /손전등|장래 희망|연필/)
   console.log('통과 · 반찬통, 회사, 서랍과 짝꿍의 첫 장면과 부산에서 온 전화, 새 책상에서 한 일과 열 달 뒤 만화')
 }
+
+// 네 번째 장을 여는 집. 앞의 세 선택을 바꾸고 저장을 다시 열어도 그 집에서 있었던 일만 읽는다.
+{
+  const starts = {
+    shoes: [/열쇠/, /빵/, /나머지는 비밀/],
+    desk: [/이불 밑/, /다른 엄마/, /우유 잔/],
+    work: [/그려 준/, /갈아타는/, /숙제는 했어/],
+    meal: [/불고기/, /이름표/, /세 그릇/],
+  }
+  const knocks = [/쪽지/, /글씨/, /전화해서 미안해/]
+  const check = (words, signs, selected) => signs.forEach((re, n) => assert.equal(re.test(words), n === selected, words))
+  const options = [0, 1, 2]
+  const lengths = { text: 0, then: 0 }
+  let n = 0
+  for (const [id, signs] of Object.entries(starts)) {
+    const page = 'z2-' + id + '-4'
+    for (const a of options) for (const b of options) for (const c of options) {
+      const s = family(8301 + n, a % 2, b % 2)
+      s.현금 = 1500
+      s.yarn = { id, how: [], step: 1 }
+      for (const [step, choice] of [a, b, c].entries()) {
+        s.yarn.step = step + 1
+        scene(s, 30 + step, 'z2-' + id + '-' + s.yarn.step, choice)
+      }
+      s.yarn.step = 4
+      for (const answer of options) {
+        const { text, picks, result } = scene(resume(s), 33, page, answer)
+        check(text, signs, a)
+        if (id === 'desk' && answer === 2) check(result.then, knocks, b)
+        assert(picks.every((p) => p.thought?.endsWith('?')), id)
+        lengths.text = Math.max(lengths.text, text.length)
+        lengths.then = Math.max(lengths.then, result.then.length)
+        n++
+      }
+    }
+    const old = family()
+    old.yarn = { id, how: [], step: 4 }
+    const v = scene(resume(old), 33, page, 2)
+    check(v.text, signs, -1)
+    if (id === 'desk') check(v.result.then, knocks, -1)
+  }
+  assert.equal(n, 324)
+  assert(lengths.text <= 160 && lengths.then <= 150, JSON.stringify(lengths))
+  console.log('통과 · 신발과 공책, 회사 숙제와 반찬통의 마지막 장 ' + n + '가지와 이전 선택을 모르는 저장')
+}
