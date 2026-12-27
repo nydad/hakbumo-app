@@ -4905,3 +4905,31 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 초6 학교에서 연락한 사람, 폴더폰과 스마트폰, 중3 시험 날까지 이어지는 기억 ' + n + '가지와 예전 저장')
 }
+
+// 폴더폰도 문자와 통화는 된다. 단톡방에는 스마트폰이 있어야 직접 들어간다.
+{
+  for (const phone of ['', 'folder', 'phone']) {
+    const base = family(372, 0, 1)
+    if (phone) base.flags[phone] = true
+    base.turn = 52
+    const s = resume(base)
+    for (const three of ['good', 'bad']) {
+      s.affairs = { three }
+      const ride = scene(s, 52, 'b-cars')
+      assert.equal(ride.text.includes('폰을'), !phone, ride.text)
+      assert.equal(ride.text.includes('새 친구'), !phone && three === 'bad')
+    }
+    const game = scene(s, 53, 'b-pc', 1)
+    assert.equal(game.text.includes('모르는 번호'), !phone)
+    assert.equal(game.result.then.includes('아까 그 번호'), !phone)
+    assert.equal(game.result.then.includes('한테도 걸었다'), !!phone)
+    const porridge = e.storyOf('b-marry').pick[1].then(s)
+    assert.equal(porridge.includes('집으로'), !phone)
+    assert.doesNotMatch(porridge, /맛이 없어서/)
+    s.turn = 61
+    assert.equal(e.storyOf('b-blue').if(s), phone === 'phone')
+    assert.equal(e.storyOf('b-blue-mine').if(s), phone !== 'phone')
+    if (phone) assert.match(scene(s, 61, 'b-door', 2).result.then, /시우한테서 문자가/)
+  }
+  console.log('통과 · 폴더폰, 스마트폰과 폰 없는 집의 학원 마중, PC방 전화, 배탈과 방문, 새벽 단톡방')
+}
