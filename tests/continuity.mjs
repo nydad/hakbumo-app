@@ -4012,3 +4012,45 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   assert(!news(low, /시험을 잘 본 옷/))
   console.log('○ 시험 주 문자와 한 줄은 이번 시험의 해당 과목·점수·등급에 맞게')
 }
+
+// 고1 첫 시험의 과목은 종이에 찍힌 그대로, 영수증의 5만 원은 두 달 전 선택에 따라.
+{
+  for (const face of [0, 1, 2]) for (const score of [94, 100]) {
+    const s = family()
+    s.faced = { 'c-grade3': face }
+    const item = e.storyOf('c-grade3')
+    assert(!item.if(s))
+    s.marksLog = [
+      { turn: 85, rows: [{ sub: '수학', band: score === 100 ? 1 : 2, score: score === 100 ? 100 : 77 }, { sub: '국어', band: 1, score }] },
+      { turn: 88, rows: [{ sub: '수학', band: 3, score: 74 }] },
+    ]
+    if (score === 100) s.marksLog[0].rows.reverse()
+    assert(item.if(s))
+    const v = scene(s, 86, 'c-grade3', 1)
+    const said = v.text + JSON.stringify(v.lines)
+    assert(said.includes('국어') && said.includes(score + '점') && said.includes('1등급'), said)
+    assert(!said.includes('74점') && !said.includes('77점'))
+    assert.match(v.result.then, /실수도 실력/)
+    if (score === 100) assert(!/틀린 문제|오답/.test(v.result.then))
+    assert(s.due.some((q) => q.id === 'c-mistake'))
+    assert.match(scene(resume(s), 89, 'c-mistake').text, /첫 중간고사/)
+  }
+  for (const mom of [0, 1]) for (const girl of [0, 1]) for (const i of [0, 1, 2]) {
+    const s = family(710, girl, mom)
+    s.자율 = 90
+    scene(s, 87, 'c-income', i)
+    const b = resume(s)
+    assert.equal(e.pastChoice(b, 'c-income'), i)
+    assert.equal(b.due.some((q) => q.id === 'c-receipt'), i !== 1)
+    if (i === 1) continue
+    for (const j of [0, 1]) {
+      const c = resume(s), cash = c.현금
+      const v = scene(c, 89, 'c-receipt', j)
+      if (!i) assert.match(v.text, /커피값 4만 원.*5만 원/)
+      else assert.match(v.text, /살림해서 남긴 3만 원.*용돈 2만 원/)
+      assert.equal(c.현금, cash - (j ? 4 : 5))
+      assert.match(v.result.then, j ? /신발 가게/ : /지갑/)
+    }
+  }
+  console.log('○ 고1 첫 시험과 그때 했던 말, 월급 인터뷰와 영수증까지')
+}
