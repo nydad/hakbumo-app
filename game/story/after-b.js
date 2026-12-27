@@ -41,14 +41,14 @@ Object.assign(afterBook, {
     { t: '학교에서 단체 사진값을 걷는다. {아이}은/는 짧은 소매 밖으로 손목이 다 나왔다며 사지 말라고 했다. 그래도 졸업하면 생각날 것 같아서 한 장 샀다.', place: 'paper', who: 'me', face: 'sulky', run: 'rest', emote: '...' },
   ],
   'b-exam-mid': [
-    { t: '{아이}이/가 수학 쪽지 시험지를 반으로 접어서 동그라미 많은 쪽부터 보여 줬다. 잘했다고 했더니 틀린 쪽도 펴 줬다. 지난번에 틀린 것만 봐서 서운했나 보다.', place: 'paper', who: 'me', face: 'focus', run: 'rest' },
+    { t: '{아이}이/가 수학 쪽지 시험지를 반으로 접어서 동그라미 많은 쪽부터 보여 줬다. 잘했다고 했더니 나머지도 펴 줬다. 지난번엔 잘했다는 말을 너무 늦게 해 줬다.', place: 'paper', who: 'me', face: 'focus', run: 'rest' },
     { t: '{아이}이/가 학교에서 오면 묻지도 않은 쪽지 시험 점수부터 말한다. 첫 중간고사 때 크게 좋아해 준 뒤로 그런다. 별로인 날에도 일단 잘했다고 해 준다.', place: 'door', who: 'me', face: 'cheer', run: 'cheer', emote: '♪', fx: '신뢰+1' },
     { t: '{아이}이/가 수행평가 점수를 {짝}한테만 말했다. 나한테 말하면 또 몇 점부터 A인지 찾아볼 거란다. 틀린 말은 아니라서 뭐라고 못 했다.', place: 'dinner', who: 'family', face: 'sulky', run: 'talk', emote: '...' },
   ],
   'b-exam-low': [
     { t: '틀리면 창피하다고 수학 서술형을 빈칸으로 낸 {아이} 생각이 나서, 회의 때 모르는 걸 모른다고 말했다. 저녁에 그 얘기를 했더니 {아이}이/가 혼났냐고 걱정해 줬다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'talk', light: 'night' },
     null,
-    { t: '{아이}이/가 수학 학원을 하루 더 가면서 문제집도 늘어 가방이 무겁다. 같이 등록한 애 하나는 벌써 윗반으로 올라갔다는데, 잘 시킨 건지 모르겠다.', place: 'academy', who: 'child', face: 'sleepy', run: 'walk', emote: '땀' },
+    { t: '수학 학원에서 새로 받은 문제집 때문에 {아이} 가방이 무겁다. 같이 등록한 애 하나는 벌써 윗반으로 올라갔다는데, 잘 시킨 건지 모르겠다.', place: 'academy', who: 'child', face: 'sleepy', run: 'walk', emote: '땀' },
   ],
   'b-phone-due': [
     { t: '{아이} 새 휴대폰 사용 시간을 보니 하루에 여섯 시간이 넘는다. “기다린 시간에 비하면 얼마 안 돼.” 그 말엔 할 말이 없었다.', place: 'living', who: 'me', face: 'giggle', run: 'phone', emote: '땀', fx: '집중-1' },

@@ -3192,3 +3192,91 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert.doesNotMatch(scene(resume(weekend), 69, 'r-rise-win', 2).result.then, /같이 못 먹은/)
   console.log('통과 · 김치찌개와 야근, 주말 근무, 첫 탈락을 알린 세 가지 방법과 두 해의 승진 발표')
 }
+
+// 방학에 적은 28칸. 맡겨도 혼자 잘 놀던 아이와 다음 날부터 같이 적은 아이가 한 달 뒤에 같은 일을 말하지 않는다.
+{
+  const paths = new Set()
+  for (let seed = 1; seed <= 40 && paths.size < 2; seed++) {
+    const s = family(seed)
+    s.현금 = 200
+    const wantsHelp = e.likes(s, '맡기기') < 0
+    const first = scene(s, 52, 'v-days', 1, 3).result
+    const next = scene(resume(s), 53, 'v-days-end', null, 2).text
+    assert(s.due.some((d) => d.id === 'v-days-end' && d.turn === 53))
+    if (wantsHelp) {
+      assert.match(first.then, /네 번째 칸/)
+      assert.match(next, /번갈아/)
+      assert.doesNotMatch(next, /버스|계란말이|시장/)
+      paths.add('같이')
+    } else {
+      assert.match(first.then, /모르는 버스/)
+      assert.match(next, /시장.*계란말이/)
+      assert.doesNotMatch(next, /내 글씨/)
+      paths.add('혼자')
+    }
+    // 예전 저장에는 뜻대로 됐는지 남아 있지 않다.
+    delete s.flags.daysHelp
+    delete s.flags.daysBus
+    assert.doesNotMatch(scene(resume(s), 53, 'v-days-end').text, /버스|번갈아|시장/)
+  }
+  assert.equal(paths.size, 2)
+  for (const start of [0, 2]) {
+    const s = family()
+    s.현금 = 200
+    scene(s, 52, 'v-days', start, 3)
+    const last = scene(resume(s), 53, 'v-days-end', 2, 2)
+    assert.match(last.text, start === 0 ? /일곱 칸엔 ‘잠’/ : /열아홉 칸엔.*아이스크림/)
+    assert.match(last.result.then, /잔소리 네 번 참음/)
+  }
+  for (const box of [null, 0, 1, 2]) {
+    const s = family(9)
+    if (box != null) scene(s, 53, 'v-days-end', box, 2)
+    s.marksLog = [{ turn: 55, rows: [{ sub: '수학', score: 86 }, { sub: '국어', score: 74 }] }]
+    const low = resume(s)
+    low.marksLog[0].rows[0].score = 53
+    const l = scene(low, 55, 'b-exam-low', 1)
+    assert.match(l.text, /53점/)
+    const m = scene(resume(s), 55, 'b-exam-mid', 2)
+    const high = resume(s), h = scene(high, 55, 'b-exam-high', 1)
+    for (const [t, pat] of [[l.result.then, /방학 마지막 날/], [m.text, /방학 끝날 때 같이/], [h.text, /28칸/]]) assert.equal(pat.test(t), box === 1)
+    assert.match(h.text, /86점.*안방.*새끼손가락.*베개/)
+    assert.match(h.result.then, /웃었다/)
+    assert(high.due.some((d) => d.id === 'b-napkin' && d.turn === 56))
+    assert.match(scene(resume(high), 56, 'b-napkin', 1).result.then, /베개.*웃지 말지/)
+    assert.doesNotMatch(scene(resume(high), 58, 'b-napkin').text, /다음 달/)
+  }
+  for (const [score, letter] of [[59, 'E'], [60, 'D'], [69, 'D'], [70, 'C'], [79, 'C'], [80, 'B'], [89, 'B'], [90, 'A'], [100, 'A']]) {
+    const s = family()
+    s.marksLog = [{ turn: 55, rows: [{ sub: '국어', score: 81 }, { sub: '수학', score }] }, { turn: 57, rows: [{ sub: '수학', score: 42 }] }]
+    const exam = scene(resume(s), 55, 'b-exam-mid', 2)
+    assert(exam.text.includes(score + '점'))
+    assert(exam.result.then.includes(score + '점이면 ' + letter))
+    if (score === 100) {
+      assert.doesNotMatch(exam.picks.map((p) => p.say).join(' '), /틀린|틀렸/)
+      assert.match(scene(s, 55, 'b-exam-mid', 0).result.then, /백 점/)
+    }
+  }
+  const s = family()
+  scene(s, 53, 'v-parrot', 1)
+  assert.match(scene(resume(s), 54, 'v-parrot-owner').text, /한 달 만/)
+  assert.doesNotMatch(scene(resume(s), 58, 'v-parrot-owner').text, /한 달 만/)
+}
+
+// 대회 준비 중에 관심사가 바뀌어도 등수가 적힌 편지는 실제 나간 곳에서 온다.
+{
+  for (const [k, name] of ['소설 공모전', '비행기 대회', '심폐소생술 대회', '단편 영화제'].entries()) {
+    for (const i of [0, 1, 2]) {
+      const s = family(k + 1)
+      s.interests = [0, 1, 2, 3].map((x) => x === k ? 70 : 4)
+      const first = scene(s, 97, 'v-contest', i)
+      assert(first.text.includes(name))
+      assert.equal(s.due.some((d) => d.id === 'v-contest-end'), i !== 1)
+      if (i === 1) continue
+      s.interests.push(s.interests.shift())
+      const last = scene(resume(s), 98, 'v-contest-end')
+      assert(last.text.includes(name), first.text + ' → ' + last.text)
+      assert.equal(last.text.includes('내가 볼래'), first.result.then.includes('나 대신'))
+    }
+  }
+}
+console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약속, 늦게 온 새 주인과 네 가지 대회 결과')
