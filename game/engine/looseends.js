@@ -25,7 +25,16 @@ const looseEnds = (() => {
           half = s.seen?.['w-debt-half']
         return split(s) && from != null && s.turn - from >= (half != null ? 4 : 6) && s.turn - (half ?? from) >= 2 && s.부부 >= 62 && !on(s, 'separate') && ![...s.queue, ...(s.due || [])].some((q) => q.id === 'w-debt-half')
       },
-      row: () => ({ t: '냉장고에 붙어 있던 전기세, 관리비 종이를 {짝}이/가 뗐다. “이거 이제 떼도 되지?” 빚은 아직 남았지만 다음 달부터는 한 통장에서 내기로 했다. 자석 자국만 두 개 남았다.', place: 'fridge', who: 'couple', face: 'home', run: 'talk' }),
+      row: (s) => ({
+        t: '“이거 이제 떼도 되지?” {짝}이/가 냉장고에 붙여 둔 종이를 뗐다. ' +
+          ([
+            '나 혼자 체험학습비를 냈던 얘기를 꺼냈다. 다음엔 같이 내자고 했다.',
+            '준비물값만 모으던 통장에 생활비도 같이 넣기로 했다.',
+            '체험학습비를 14만 원씩 내라며 애가 계산기부터 내밀던 날 얘기를 했다.',
+          ][pastChoice(s, 'w-debt-half')] || '전기세와 관리비를 나눠 적은 자리엔 자석 자국만 두 개 남았다.') +
+          ' 빚은 남았지만 다음 달부터는 한 통장에서 낸다.',
+        place: 'fridge', who: 'couple', face: 'home', run: 'talk',
+      }),
       then(s) {
         // 돈을 각자 쓴다는 뒷줄과 걱정거리도 여기서 끝난다.
         if (s.wake?.id === 'debt') s.wake = null

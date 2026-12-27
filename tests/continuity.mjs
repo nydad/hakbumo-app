@@ -3609,3 +3609,49 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('통과 · 사과 편지, 접촉 금지, 전학과 졸업, 그날 저녁과 마지막 편지 ' + count + '가지')
 }
+
+// 돈이 모자라 학원을 끊고도 멀다고 둘러댄 집, 아이에게 이미 이유를 말해 준 집.
+{
+  let count = 0
+  for (const debt of ['coin', 'kin', 'wage']) for (const cell of ['phone', 'folder', 'none']) {
+    const z = family(158, cell === 'folder' ? 0 : 1, debt === 'coin' ? 0 : 1)
+    z.truths = { debt }
+    if (cell !== 'none') z.flags[cell] = true
+    scene(z, 37, 'w-debt', 0)
+    scene(z, 38, 'w-debt-pay', 1)
+    const keep = scene(z, 39, 'w-debt-again', 1).result
+    assert.match(keep.then, /300만 원/)
+    for (const idx of [0, 1, 2]) {
+      const s = resume(z)
+      scene(s, 40, 'w-debt-cut', 1)
+      const a = scene(resume(s), 41, 'w-debt-kid', idx)
+      if (idx === 0) assert.match(a.result.then, /공부 못해서.*7분/)
+      if (idx === 1) {
+        assert.match(a.result.then, /학원 다시/)
+        assert.equal(a.result.then.includes('휴대폰'), cell === 'phone')
+      }
+      const g = resume(z)
+      scene(g, 41, 'w-debt-gran', idx)
+      const repaid = scene(resume(g), 42, 'w-debt-good')
+      assert.match(repaid.text, /돌려줬다/)
+      assert.equal(repaid.text.includes('5백만 원'), idx === 0)
+      assert.equal(repaid.text.includes('카드'), debt !== 'wage')
+      const x = scene(s, 43, 'w-debt-bad', 0)
+      assert.equal(x.text.includes('카드'), debt !== 'wage')
+      assert.equal(x.result.then.includes('휴대폰 요금'), cell !== 'none')
+      const c = scene(s, 45, 'w-debt-half', idx)
+      if (idx === 2) assert.equal(c.result.then.includes('사진을 찍어'), cell === 'phone')
+      const end = resume(s)
+      end.log = []
+      end.album = []
+      assert.match(e.tell(end, e.affairs.debt.letter.bad), [/28만 원/, /준비물값/, /14만 원/][idx])
+      Object.assign(end, { turn: 50, week: 1, 부부: 80, queue: [], due: [], hush: 0 })
+      const joined = e.looseEnds.line(end)
+      assert.match(joined?.text || '', [/나 혼자/, /준비물값/, /계산기/][idx])
+      assert.match(joined.text, /한 통장/)
+      assert.equal(e.looseEnds.line(resume(end)), null)
+      count++
+    }
+  }
+  console.log('통과 · 학원을 쉰 이유, 맡은 통장과 카드, 휴대폰과 체험학습비가 편지와 화해로 이어지는 ' + count + '가지')
+}
