@@ -4975,3 +4975,53 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert.match(ring.result.then, /두 번 더.*네 번째/)
   console.log('통과 · 32집의 7월 배정 주, 방학 경계 일곱 번과 결석 문자, 변성기 전화, 방문과 양파, 세 가지 큰일')
 }
+
+// 지갑의 5만 원. 직접 물은 날과 짝이 축의금 얘기를 먼저 꺼낸 날에 똑같은 일을 기억한다.
+{
+  const ask = (saved, hand) => {
+    const s = resume(saved)
+    s.log = s.album = []
+    if (!hand) {
+      const v = scene(s, 56, 'b-wallet', 1)
+      return [v.text, v.result.then]
+    }
+    scene(s, 56, 'b-wallet')
+    const q = s.queue[0], how = e.passOf(s, q, true)
+    assert.equal(how?.who, 'partner')
+    return [e.tell(s, how.what), e.takePass(s, q, how).then]
+  }
+  let n = 0
+  for (const [first, drawer, recall] of [[0, -1, /네 말 믿어/], [1, -1, /담임께/], [2, -1, /손잡이/], [2, 0, /그냥 물어봐/], [2, 1, /손잡이/], [2, 2, /손잡이/]]) {
+    const s = family(992 + first, 1, first % 2)
+    s.truths = { lost: 'clean' }
+    scene(s, 38, 'w-lost-open', first)
+    if (drawer >= 0) scene(s, 40, 'w-lost-drawer', drawer)
+    scene(s, 42, 'w-lost-good', 1)
+    for (const hand of [false, true]) {
+      const [text, then] = ask(s, hand)
+      assert.match(text, recall)
+      assert.match(then, /축의금/)
+      assert.doesNotMatch(then, /스물다섯/)
+      const old = resume(s)
+      old.storyAnswers = {}
+      assert.doesNotMatch(ask(old, hand)[0], /믿어|담임께|손잡이|마트 가는 길/)
+      n++
+    }
+  }
+  for (const [id, choice] of [['w-scam-bad', 0], ['z2-shoes-3', 2]]) for (const paid of [true, false]) {
+    const s = family(71)
+    if (id === 'w-scam-bad') {
+      s.truths = { scam: 'card' }
+      scene(s, 45, 'w-scam-open', 0)
+    } else s.yarn = { id: 'shoes', step: 3, how: [0, 1] }
+    scene(s, 46, id, paid ? choice : 1)
+    s.yarn = null
+    for (const hand of [false, true]) {
+      const then = ask(s, hand)[1]
+      assert.equal(then.includes('스물다섯'), paid, then)
+      assert.equal(then.includes('이천 원'), paid, then)
+      n++
+    }
+  }
+  console.log('통과 · 서랍, 담임과 설거지 값이 지갑에서 없어진 돈으로 이어지는 직접 선택과 배우자의 대답 ' + n + '가지')
+}
