@@ -68,7 +68,8 @@ const homeThings = (() => {
         const key = what === 'high' && highRow(s, n === 'won')
         return !!key && s.turn - s.high.sent[key].open < 4
       })
-    if (roll(s, 'thing/' + t.id, 0) >= t.come.odds) return false
+    // 앞의 아이 때 똑같은 줄로 받은 물건은 덜 온다. 못 본 줄이 그 자리에 온다.
+    if (roll(s, 'thing/' + t.id, 0) >= t.come.odds * (!t.come.forms && lineOld(s, 'thing:' + t.id, t.come) ? 0.4 : 1)) return false
     const from = turnAt(t.come.from),
       to = turnAt(t.come.to)
     if (s.turn < from || s.turn > to || (t.come.months && !t.come.months.includes(month(s)))) return false
@@ -109,6 +110,7 @@ const homeThings = (() => {
     if (come) {
       s.thingAt = now
       const got = keep(s, come)
+      if (!come.come.forms) lineRead('thing:' + come.id, come.come)
       return say(s, 'family', lineForm(s, 'thing:' + come.id, come.come), { thing: got })
     }
     if (since < (early(s) ? 5 : 7)) return null

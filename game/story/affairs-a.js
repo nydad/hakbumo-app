@@ -1336,6 +1336,8 @@ affairStories.push(
       '{아이}이/가 사실은 걔랑 같은 반이라고 털어놨다. ' +
       leftGrade(s) +
       ' 때 {아이}을/를 놀리던 단톡방을 만든 애 얘기다. ' +
+      // 조사 중이라는 말을 끝으로 이 일이 지나간 집은 어떻게 끝났는지 여기서 안다.
+      (on(s, 'leftReport') && !on(s, 'leftSign') ? '그때 신고한 일은 그 애가 주의를 받고 끝났다. ' : '') +
       (leftLast(s) ? '중학교에 들어가고' : '새 학년이 되고') +
       ' 여태 말을 안 한 거다. 왜 이제 말하냐고 했더니 “말하면 {나}이/가 또 울 것 같은 얼굴 할까 봐”라고 했다. 이번 주부터는 모둠까지 같다.',
     pick: [
@@ -1377,7 +1379,7 @@ afterBook['w-left-good'] = [
 ]
 afterBook['w-left-bad'] = [
   { t: '{아이}이/가 그린 고양이 그림에 새 학교 애가 ‘잘 그린다’라고 써 줬다며 보여 줬다. 그래도 버스에서는 예전 학교 애들을 만날까 봐 모자를 눌러쓴다.', w: 3, place: 'paper', who: 'child', face: 'home', run: 'rest', if: leftThere },
-  { t: '사서 선생님이 점심마다 {아이} 먹으라고 귤을 챙겨 주신다고 한다. 교실은 아직 불편한지 종이 치고 나서야 들어간다.', w: 3, place: 'library', who: 'child', face: 'quiet', run: 'rest', if: leftOnDays },
+  { t: '사서 선생님이 점심마다 {아이} 먹으라고 귤을 챙겨 주신다고 한다. 점심시간에는 아직 교실보다 도서관이 편하단다.', w: 3, place: 'library', who: 'child', face: 'quiet', run: 'rest', if: leftOnDays },
   { t: '{아이}이/가 상담실에서 하는 보드게임을 처음 이겼다고 자랑했다. 학교 얘기를 하면서 웃는 걸 오랜만에 봤다.', w: 3, place: 'counsel', who: 'child', face: 'home', run: 'rest', if: leftOnDays },
 ]
 afterBook['w-left-hall'] = [

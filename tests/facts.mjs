@@ -38,6 +38,8 @@ const rules = [
   ],
   ['학원을 한 번도 안 다녔는데 다니는 말을 한다', (s, t, x) => !x.taught && new RegExp('학원비(를|도) (내|냈|결제)|' + x.name + '(이|이가|가)? 학원 (가방|숙제|차)').test(t) && !told.test(t)],
   ['시험이 없는 때에 시험이 코앞이라고 한다', (s, t) => e.examPhase(s) == null && e.year(s) < 9 && /시험이 코앞|시험이 다음 주/.test(t) && !told.test(t)],
+  ['일을 줄이고 여섯 시에 나오는 집인데 둘 다 야근이라고 한다', (s, t) => [1, 2].includes(e.pastChoice(s, 'h-work-1')) && /둘 다 야근/.test(t)],
+  ['차로 데려다주는 집인데 아침에 버스를 탄다', (s, t, x, at) => at === '매주 줄 morning' && s.turn < 84 && [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus') && /버스/.test(t)],
 ]
 if (!(part >= 1 && part <= parts && parts <= homes)) {
   console.log(`--part 는 1/3 처럼 적는다(나누는 수는 ${homes}까지): ${asked}`)
@@ -56,7 +58,7 @@ for (let i = part - 1; i < homes; i += parts) {
     seen++
     if (fine.some(([part]) => t.includes(part))) return
     for (const [why, off] of rules)
-      if (off(z, t, x)) {
+      if (off(z, t, x, at)) {
         const key = why + ' · ' + at
         if (!bad.has(key)) bad.set(key, e.stamp(z) + ' ' + (z.week + 1) + '주 | ' + t.slice(0, 200))
       }
@@ -82,7 +84,12 @@ for (let i = part - 1; i < homes; i += parts) {
       continue
     }
     const z = { ...s }
-    for (const l of e.weekTick(s).lines || []) look(z, l.text, '매주 줄 ' + l.act)
+    for (const l of e.weekTick(s).lines || []) {
+      look(z, l.text, '매주 줄 ' + l.act)
+      // 끝난 큰일의 뒷줄은 세 달 안에만 온다. 때를 기다리는 줄(wait)만 더 늦게 와도 된다.
+      const r = l.act === 'wake' && e.affairs[z.wake?.id]?.wake?.[z.wake.how]?.[(s.wake?.used || 0) - 1]
+      if (r && !r.wait && e.weekNo(z) - z.affairEnd > 12) bad.set('끝난 지 오래된 큰일의 뒷줄이다 · ' + z.wake.id, e.stamp(z) + ' | ' + l.text.slice(0, 200))
+    }
   }
   grown++
 }

@@ -839,7 +839,8 @@ function issueMonth(s) {
     // 이 집의 달이 된 이야기. 이달이 아니면 못 오는 이야기가 먼저고, 다음 달로 미룰 수 있는 이야기는 남은 자리에 온다.
     .concat(
       storyBook()
-        .roam.filter((r) => inSeason(s, r) && s.turn >= ownTurn(s, r) && !s.due.some((d) => d.id === r.e.id))
+        // 앞의 아이 때 글자까지 읽은 보통 이야기는 여기서 안 부른다. 빈자리는 아래에서 못 본 이야기부터 채운다(poolPick).
+        .roam.filter((r) => inSeason(s, r) && s.turn >= ownTurn(s, r) && !s.due.some((d) => d.id === r.e.id) && (r.e.must || steadyTale(s, r.e) || !readTale(s, r.e)))
         .map((r) => {
           const own = ownTurn(s, r),
             left = monthsLeft(s, r)
@@ -2291,7 +2292,7 @@ function crisisFace(s, e) {
   const lived = (x) => (s.count[x.id] || 0) - (x === e ? sum(faces.map((f) => s.count[f.id] || 0)) : 0),
     least = Math.min(...all.map(lived)),
     left = all.filter((x) => lived(x) === least)
-  if (left.includes(e) && e.own?.(s)) return e
+  if (left.includes(e) && e.own?.(s) && !s.flags.met?.includes(e.id)) return e
   // 앞에 키운 아이와 겪은 모습은 뒤로 미룬다.
   const unmet = left.filter((x) => !s.flags.met?.includes(x.id)),
     list = unmet.length ? unmet : left
@@ -2347,8 +2348,8 @@ function findCrisis(s) {
   const worst = Math.max(...ready.map((e) => e.level || 1))
   const same = ready.filter((e) => (e.level || 1) === worst),
     fresh = same.filter((e) => s.seen[e.id] == null),
-    // 앞에 키운 아이와 겪지 않은 고비가 있으면 그것부터 온다.
-    unmet = fresh.filter((e) => !s.flags.met?.includes(e.id)),
+    // 앞에 키운 아이와 겪지 않은 고비나 못 본 모습이 남은 고비가 있으면 그것부터 온다.
+    unmet = fresh.filter((e) => !s.flags.met?.includes(crisisFace(s, e).id)),
     pool = [unmet, fresh, same].find((list) => list.length),
     // 올 만한 고비가 여럿이면 앞의 이야기들과 덜 닮은 것이 잘 뽑힌다.
     odds = pool.map((e) => 0.12 ** alike(s, e))

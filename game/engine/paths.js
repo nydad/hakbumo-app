@@ -73,10 +73,12 @@ const paths = (() => {
       .map((kind) => [kind, Math.max(lastOf(s, (r) => r.pal === kind), s.seen?.[storyFor(kind)] ?? -99)])
       .sort((a, b) => a[1] - b[1])
     if (s.seen?.['r-class'] != null && s.turn - Math.max(...pals.map(([, t]) => t)) >= 4)
-      for (const [kind] of pals) {
-        const r = feedLine(s, 'pal', { only: (r) => r.pal === kind && (!only || only(r)) })
-        if (r) return r
-      }
+      // 다시 키우는 집에서는 앞의 아이 때 못 본 줄이 있는 친구를 먼저 다 돌아본다.
+      for (const fresh of s.flags.met?.length ? [true, false] : [false])
+        for (const [kind] of pals) {
+          const r = feedLine(s, 'pal', { fresh, only: (r) => r.pal === kind && (!only || only(r)) })
+          if (r) return r
+        }
     if (s.turn - Math.max(START, lastOf(s, (r) => r.act === 'life')) >= 5) return feedLine(s, 'life', only ? { only } : {})
     return null
   }

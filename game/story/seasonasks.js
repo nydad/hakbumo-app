@@ -134,8 +134,8 @@ const forks = (() => {
       id: 'swim6', at: [T(M6, 겨울)], w: 1.3,
       ask: '중학교 가기 전 마지막 겨울이다. 수영장 겨울반과 수학 선행반이 같은 요일이다. 하루씩만 가면 둘 다 할 수는 있다.',
       picks: [
-        ['수학 선행 대신 수영을 한다', '운동할 시간이 생겨요', '중학교 수학을 늦게 시작해요', 'like', 'near', '의욕+5 피로-4 현금-6', '+hobby:3', '중학교 첫 수학 시간에 반 애들 절반은 벌써 배운 눈치였다고 한다. {아이}은/는 겨울에 수영을 한 대신 이제부터 해야 한다.', '스트레스+3', 'classroom', 'uneasy'],
-        ['수영 대신 중1 수학을 듣는다', '중1 수학을 미리 봐요', '겨울 수영반을 놓쳐요', 'study', 'info', '수학+3 의욕-3 현금-12 꾸준+2', '+academy:1', '중학교 첫 주 수학 공책 귀퉁이에 수영장이 그려져 있다. 칸마다 파란색으로 물을 채워 놨다. “여름에는 갈 수 있겠지?”', '피로+3', 'room', 'quiet'],
+        ['수학 선행 대신 수영을 한다', '운동할 시간이 생겨요', '중학교 수학을 늦게 시작해요', 'like', 'near', '의욕+5 피로-4 현금-6', '+hobby:3', '수학 시간에 반 애들 절반은 벌써 배우고 온 눈치라고 한다. 지난겨울에 선행 대신 수영을 한 {아이}은/는 나오는 것마다 처음이라 따라가기 바쁘다.', '스트레스+3', 'classroom', 'uneasy'],
+        ['수영 대신 중1 수학을 듣는다', '중1 수학을 미리 봐요', '겨울 수영반을 놓쳐요', 'study', 'info', '수학+3 의욕-3 현금-12 꾸준+2', '+academy:1', '중1 수학 공책 귀퉁이에 수영장이 그려져 있다. 칸마다 파란색으로 물을 채워 놨다. “다음 방학에는 갈 수 있겠지?”', '피로+3', 'room', 'quiet'],
         ['수영과 수학을 하루씩 한다', '수학과 수영을 둘 다 해요', '양쪽 다 진도가 느려요', 'balance', 'near', '수학+1 의욕+2 피로+3 현금-12', '+academy:1 +hobby:3', '한 주에 한 번씩만 하니 수영도 수학도 제자리다. 수영 선생님도 수학 선생님도 하루만 더 오라고 한다.', '집중-2', 'gym', 'home'],
       ],
     },
@@ -625,7 +625,7 @@ const forks = (() => {
       ask: '{아이}이/가 방학 동안 스터디 카페를 끊어 달라고 한다. 집은 덥고 냉장고가 가까워서 공부가 안 된단다.',
       picks: [
         ['스터디 카페를 끊어 준다', '집에서보다 오래 앉아 있어요', '가서 뭘 하는지는 몰라요', 'study', 'work', '집중+4 수학+1 현금-15 꾸준+2', '+self:1', '여름에 끊은 스터디 카페에서 문자가 왔다. 남은 시간이 서른 시간이란다. {아이}은/는 분명히 날마다 갔다고 했다.', '신뢰-2', 'chat', 'quiet'],
-        ['식탁에 나란히 앉아서 한다', '모르는 걸 바로 물어봐요', '내가 저녁에 못 쉬어요', 'balance', 'near', '신뢰+3 국어+1 체력-3', '+self:0', '여름 내내 식탁에서 공부한 {아이}이/가 이제 제 방 책상에는 안 앉는다. 저녁 먹을 때마다 책을 옆으로 밀어 놓는다.', '스스로-2', 'dinner', 'home'],
+        ['식탁에 나란히 앉아서 한다', '모르는 걸 바로 물어봐요', '내가 저녁에 못 쉬어요', 'balance', 'near', '신뢰+3 국어+1 체력-3', '+self:0', '여름에 저녁마다 식탁에서 공부한 {아이}이/가 이제 제 방 책상에는 안 앉는다. 저녁 먹을 때마다 책을 옆으로 밀어 놓는다.', '스스로-2', 'dinner', 'home'],
         ['아침마다 도서관에 다니게 한다', '돈이 안 들고 일찍 일어나요', '자리가 없는 날은 그냥 와요', 'save', 'us', '꾸준+4 피로+3 현금+4', '+hobby:4', '도서관에 다닌 여름에 {아이}이/가 읽은 소설이 열한 권이다. 문제집은 반 권을 풀었다. 늘 앉던 자리가 소설책 앞이었단다.', '수학-1', 'library', 'shy'],
       ],
     },
@@ -966,7 +966,7 @@ const forks = (() => {
     if (id === 'team2' && has(s, 'academy')) return f.ask.replace('같은 반 친구', '학원 친구')
     if (id === 'far1' && s.seen['a-assign'] != null && !routeChanged(s)) {
       const plan = on(s, 'assignEarly') ? '방학에 일찍 일어나는 연습까지 했는데 매일 아침이 빠듯하다.'
-        : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 탔을 땐 이 정도는 아니었잖아.” 아침 버스에 빈자리가 없다.'
+        : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 가 봤을 땐 이 정도는 아니었잖아.” 아침마다 학교 가는 길이 꽉 막힌다.'
           : pastChoice(s, 'a-assign') === 1 ? '배정받은 날엔 교육청에 전화까지 해 보고도 별수 없었다. 아침마다 다니려니 네 정거장이 멀긴 멀다.'
             : ''
       if (plan) return plan + ' {아이}이/가 저녁만 먹으면 곯아떨어진다.'
@@ -998,9 +998,8 @@ const forks = (() => {
     if (id === 'end3' && (csatOnly(s) || took(s, 'start3') === 1)) return '수능에 집중하기로 한 {아이}이/가 책을 세 무더기로 갈랐다. “지금 보던 거, 새로 풀 거, 시간 재고 풀 거. 다 하기는 어렵겠지?”'
     if (f.sore) {
       const cause = s.affair?.id === 'cut' && s.seen['w-cut-own'] != null ? '틀어졌던 단짝이랑 다시 말은 하는데 아직 눈치를 본다.' : hurtBy[s.affair?.id]
-      if (cause) return cause + (id === 'sore1'
-        ? ' 저녁을 먹고도 {아이}이/가 식탁에 남아 있다. “{나}, 이따 뭐 해?”'
-        : ' {아이}이/가 며칠째 같은 쪽을 폈다 덮는다. “나 이거 내일 하면 안 돼?”')
+      // 뒤에는 이 고민의 글(ask 와 askForms) 가운데 앞의 판에서 안 본 것이 붙는다.
+      if (cause) return cause + ' ' + f.ask
     }
     if (id === 'pool5' && s.seen['a-swim'] != null) return '등록한 수영장을 방학에도 가고 싶단다. {아이}이/가 달력에 동그라미를 쳐 놓은 날이 수학 특강 첫날이다.'
     if (id === 'read5') {
@@ -1131,7 +1130,7 @@ const forks = (() => {
     trip6: [['초여름 여행 때 빌린 차에 흠집이 났다고 해서 8만 원을 물어 줬다. 사진을 찾아보니 셋이 그 흠집 앞에서 웃고 있다. {아이}은/는 그래도 그 사진이 제일 좋단다.']],
   }
   // 학교 가는 날에만 나오는 줄
-  const inClass = new Set('math6/1 camp1/2 money1/0 final2/0 fit3/0 join1/2 mate1/2 lead2/1 jump2/0 taskmid/0 dyehigh/0 broke2/1'.split(' '))
+  const inClass = new Set('math6/1 swim6/0 camp1/2 money1/0 final2/0 fit3/0 join1/2 mate1/2 lead2/1 jump2/0 taskmid/0 dyehigh/0 broke2/1'.split(' '))
   for (const f of book) afterBook['only-fork-' + f.id] = f.picks.map(([, , , , , , , t, fx, place = 'living', face = 'home'], i) => {
     // 회사와 단톡방, 마트에 있는 줄은 아이 없이 내가 겪은 일이다.
     const alone = /^(office|store|paper|chat|kitchenNight)$/.test(place) && !/^\{아이\}/.test(t)
@@ -1167,7 +1166,10 @@ const forks = (() => {
       // 다시 가까워진 부부는 말없이 윷을 치우지 않는다. 학교에 못 가게 된 아이는 급식을 먹지 않고, 친구 일이 한창인 아이가 그 주에 셋이 모여 놀지 않는다. 축제 보충은 그 학년에만 한다.
       ...(f.id === 'cold1' && i > 0 && { if: (s) => s.부부 < 50 }),
       ...(f.id === 'free1' && i === 0 && { if: (s) => s.affairs?.skip !== 'bad' && !absentNow(s) }),
-      ...(f.id === 'free1' && i === 1 && { if: (s) => affairs[s.affair?.id]?.kind !== 'peer' }),
+      // 중1 봄에 새 반에서 혼자 지낸 집(w-newkid)에는 봄에 사귄 친구 셋이 오지 않는다.
+      ...(f.id === 'free1' && i === 1 && { if: (s) => affairs[s.affair?.id]?.kind !== 'peer' && !(s.seen['w-newkid-open'] >= 48) }),
+      // 밤 열 시에 끝나는 대비반(p-sci-camp)에 다니는 두 달 동안은 열 시에 졸려서 자는 줄이 안 온다.
+      ...(f.id === 'ricemid' && i === 1 && { if: (s) => pastChoice(s, 'p-sci-camp') !== 0 || s.turn - s.seen['p-sci-camp'] > 2 }),
       ...(f.id === 'stage1' && i === 0 && { if: (s) => s.turn % 12 > 5 }) }
   })
   const textOf = (f) => f.ask + f.picks.map((p) => p.slice(0, 3)).flat().join(' ')
@@ -1234,8 +1236,10 @@ const forks = (() => {
       list = book.filter((f) => fits(s, f))
     const pool = [list.filter((f) => need && kind(f) === need), list.filter((f) => !kind(f))].find((l) => l.length)
     if (!pool) return null
-    const tie = s.turn < 48 ? interestsOfChild(s) : null
-    return pool
+    const tie = s.turn < 48 ? interestsOfChild(s) : null,
+      // 앞의 아이 때 못 본 고민이 하나라도 있으면 그 가운데서 고른다.
+      fresh = pool.filter((f) => !s.flags.met?.includes('fork:' + f.id))
+    return (fresh.length ? fresh : pool)
       .map((f) => ({ f, at: roll(s, 'fork/' + f.id) ** (1 / (pull(s, f, tie) * unmetWeight(s, 'fork:' + f.id))) }))
       .reduce((a, b) => (b.at > a.at ? b : a)).f
   }
@@ -1262,7 +1266,7 @@ const forks = (() => {
     // 읽은 글의 표는 정할 때(take) 남긴다. 그 집 사정에 맞춘 글을 물었으면 남길 것이 없다.
     const raw = question(s, f, card?.only.key),
       own = askOf(s, f)
-    return { id: f.id, ask: tell(s, raw), form: raw === own || f.id === 'team2' ? own : '', picks }
+    return { id: f.id, ask: tell(s, raw), form: raw.endsWith(own) || f.id === 'team2' ? own : '', picks }
   }
   // 보기에 적힌 저녁 하나를 넣거나 뺀다. 벌써 있는 저녁은 또 넣지 않는다.
   function plan(s, board, pick) {

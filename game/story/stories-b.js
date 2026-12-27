@@ -450,7 +450,7 @@ const storiesB = [
         place: 'street',
         tag: '휴대폰 대리점',
         face: 'giggle',
-        then: '{아이}은/는 첫날 밤에 새 폰을 머리맡에 두고 잤다. 쓰던 폴더폰은 할머니가 전에 쓰시던 거랑 똑같아서 편하다며 가져가셨다. 폰이 생긴 뒤로 {아이}은/는 불러도 대답이 늦다.',
+        then: '{아이}은/는 첫날 밤에 새 폰을 머리맡에 두고 잤다. 쓰던 폴더폰은 할머니가 전에 쓰시던 거랑 똑같다며 전화할 때만 쓰시겠다고 가져가셨다. 폰이 생긴 뒤로 {아이}은/는 불러도 대답이 늦다.',
       },
       {
         say: '“중간고사 끝나면 꼭 사 준다”',
@@ -1276,7 +1276,7 @@ const storiesB = [
     face: 'uneasy',
     tone: 'awkward',
     title: '쾅 닫은 방문이 고장 났다',
-    text: '지난달에 싸우고 쾅 닫은 뒤로 {아이} 방문이 안 닫힌다. 경첩이 휘어서 주먹 하나만큼 벌어져 있다. 휴대폰을 하는지 문제집을 푸는지 거실에서 다 보이니 {아이}은/는 빨리 고쳐 달라고 성화다.',
+    text: '지난달에 싸우고 쾅 닫은 뒤로 {아이} 방문이 삐걱거리더니 이제는 아예 안 닫힌다. 경첩이 휘어서 주먹 하나만큼 벌어져 있다. 휴대폰을 하는지 문제집을 푸는지 거실에서 다 보이니 {아이}은/는 빨리 고쳐 달라고 성화다.',
     pick: [
       {
         say: '사람을 불러서 고친다',
@@ -1550,7 +1550,7 @@ const storiesB = [
         say: '아무것도 안 묻고 한 통을 다 준다',
         mark: '기다리기',
         fx: '신뢰+5 짜증+4',
-        then: '문 앞에 두고 왔더니 조금 있다가 고맙다고 ‘ㄱㅅ’ 두 글자가 왔다. 저녁 먹을 때는 국도 더 달라고 했다. 요즘 통 말이 없던 애라 그것만으로도 반가웠다.',
+        then: '문 앞에 두고 왔더니 조금 있다가 고맙다고 ‘ㄱㅅ’ 두 글자가 왔다. 저녁 먹을 때는 국도 더 달라고 했다. 카톡에는 3일이나 답이 없던 애라 그것만으로도 반가웠다.',
         place: 'kitchenNight',
         who: 'me',
         face: 'home',
@@ -2996,7 +2996,8 @@ const storiesB = [
     from: '중1-10',
     to: '중2-11',
     weight: 1.4,
-    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && !on(s, 'nightTook') && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !(s.turn - s.seen['h-big-care'] < 3),
+    // 숙제하러 간다던 데에 없던 날(h-lie)과 같은 일이다. 그 일을 겪고 나서 처음인 것처럼 또 오지 않는다.
+    if: (s) => s.seen['h-lie'] == null && on(s, 'phone') && !on(s, 'phoneHeld') && !on(s, 'nightTook') && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !(s.turn - s.seen['h-big-care'] < 3),
     topic: '사춘기',
     place: 'shutDoor',
     who: 'meOnly',

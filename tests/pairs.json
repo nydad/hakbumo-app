@@ -308,5 +308,16 @@
   {"after": "w-cut-open", "then": "s-textbook", "not": "네 집에도", "affair": "cut"},
   {"after": "w-cut-open", "then": "h-runaway", "not": "사실 여기 있어요", "blocked": true, "later": 24, "affair": "cut"},
   {"after": "a-left-out", "then": "s-party", "not": "네 명이다", "blocked": true, "affair": "left"},
-  {"after": "a-left-out", "then": "b-kickout", "not": "친구들하고 놀려던", "blocked": true, "affair": "left"}
+  {"after": "a-left-out", "then": "b-kickout", "not": "친구들하고 놀려던", "blocked": true, "affair": "left"},
+  {"after": "h-work-1", "pick": 1, "then": "m-sitter", "blocked": true, "later": 8},
+  {"after": "w-vote-open", "pick": 2, "then": "w-vote-bad", "not": "웃음거리가 된 뒤로", "truth": "script"},
+  {"after": "b-door", "pick": 0, "then": "b-hinge", "not": "방문이 안 닫힌다"},
+  {"after": "a-level-test", "pick": 0, "then": "a-level-test", "not": "2월"},
+  {"after": "w-sick-wait", "then": "b-only", "blocked": true, "affair": "sick"},
+  {"after": "h-lie", "pick": 2, "then": "b-speaker", "blocked": true},
+  {"after": "w-leak-board", "pick": 0, "then": "w-leak-good", "not": "뒷장을 봐서 난 거였다", "truth": "seen"},
+  {"after": "f-elevator", "then": "h-evict", "not": "같은 동네 작은 집을 계약"},
+  {"after": "w-account-buy", "pick": 1, "then": "w-account-bad", "not": "새 계정을 만들고"},
+  {"after": "w-scam-open", "pick": 1, "then": "w-scam-bad", "truth": "card", "not": "내 통장에서 나간 오만 원은 끝내"},
+  {"after": "w-scold-open", "pick": 1, "then": "s-seat", "blocked": true, "affair": "scold"}
 ]

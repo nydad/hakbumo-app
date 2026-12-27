@@ -195,9 +195,9 @@ const storiesM = [
     from: '초5-9',
     to: '중1-12',
     money: 300,
-    // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
+    // 일을 넘기거나 시간을 못 박고 여섯 시에 나오는 집(h-work-1)에는 둘 다 야근이라는 말이 오지 않는다.
     // 할머니가 우리 집에 와 계시는 동안에도 안 온다.
-    if: (s) => s.family.diff === 1 && bothIn(s) && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !on(s, 'jobless') && !on(s, 'remote') && pastChoice(s, 'h-far-office') !== 2 && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    if: (s) => s.family.diff === 1 && bothIn(s) && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !on(s, 'jobless') && !on(s, 'remote') && pastChoice(s, 'h-far-office') !== 2 && ![1, 2].includes(pastChoice(s, 'h-work-1')) && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
     keepAnswer: true,
     topic: '집',
     place: 'dinner',
@@ -344,7 +344,7 @@ const storiesM = [
         pick: [
           { say: '“저희가 낼게요. 수술하세요” 한다', then: '415만 원을 냈다. {짝아버지}은/는 수술실에 들어가시면서 {짝} 손에 꼬깃꼬깃한 5만 원을 쥐여 주셨다. “애 맛있는 거 사 줘.” {짝}은/는 그 돈을 못 쓰고 지갑 맨 뒤에 넣었다. 수술은 잘됐다. {아이} 다음 방학 특강은 못 보낸다.', place: 'hospital', who: 'couple' },
           { say: '세 집이 똑같이 내자고 전화를 돌린다', then: '세 집이 277만 원씩 냈다. 막내네는 카드로 여섯 달을 나눴단다. 수술은 잘됐는데 병실에 다 모이니 아무도 의자에 안 앉는다. {짝아버지}이/가 누가 다퉜냐고 물으셨다. {짝}은/는 집에 오는 내내 창밖만 봤다.', place: 'hospital', who: 'couple' },
-          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 제 방 책상을 혼자 창가로 옮겨 놓은 것도 며칠 뒤에 알았다.' },
+          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 제 방 책상을 혼자 옮겨 놓은 것도 며칠 뒤에 알았다.' },
         ],
       },
     ],
@@ -837,6 +837,9 @@ function moneyStory(s, taken = []) {
       fits(s, e),
   )
   if (!ready.length) return ''
+  // 앞에 키운 아이와 겪은 것뿐인 달에는 그냥 넘긴다. 못 본 돈 이야기가 아직 올 수 있으면 그것을 기다린다.
+  const known = (e) => !!s.flags.met?.includes(e.id) && !faceIsNew(s, e)
+  if (ready.every(known) && mine.some((e) => !known(e) && s.seen[e.id] == null && s.현금 >= e.money && s.turn < turnOf(e.to))) return ''
   // 통장 크기에 맞는 일을 고른다. 오천만 원이 있는 집에 이백만 원은 걱정이 아니다. 앞에 키운 아이와 겪은 일은 미룬다.
   const weight = (e) => (s.flags.met?.includes(e.id) ? 0.15 : 1) * (e.months ? 3 : 1) * (e.money > 0 ? 0.3 + Math.min(1, e.money / Math.max(600, s.현금)) * 1.7 : 0.6)
   let at = roll(s, 'money/pick') * sum(ready.map(weight))

@@ -959,7 +959,7 @@
     max: 18,
     later: { good: ['w-sick-offer', 3], bad: ['w-sick-early', 3] },
     // 내가 멀쩡하다가 갑자기 앓아눕는 얘기, 놀러 가는 얘기, 다른 병 검사 얘기는 이 일과 어긋난다.
-    clash: ['h-flu', 'c-trip', 'd-checkup', 'b-recheck', 'b-recheck-late', 'b-gym', 'b-dayoff', 'c-menopause', 'c-sleep', 'c-kimjang'],
+    clash: ['h-flu', 'c-trip', 'd-checkup', 'b-recheck', 'b-recheck-late', 'b-gym', 'b-dayoff', 'b-only', 'c-menopause', 'c-sleep', 'c-kimjang'],
     // 한 번 크게 놀란 사람이 또 검진을 미루지는 않는다. 속이 아픈 동안에는 맵고 쓴 것도 안 먹는다.
     skips: ['b-recheck', 'd-first-me'],
     mute: /검진|커피|매운|맥주|소주|라면을 끓|얼굴이 좋아졌는데|숨이 안 찼|잠을 좀 잤더니|배드민턴을 한 시간/,

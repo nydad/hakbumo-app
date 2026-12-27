@@ -141,6 +141,29 @@ for (const id of asked) {
   assert.deepEqual(left(plain, faced), [faced.id], '새 꼴이 남은 이야기를 읽은 것으로 쳤다')
   assert.deepEqual(left(plain), [plain.id], '다 읽은 집에 아무것도 안 준다')
 }
+// 고비와 계절 고민도 앞의 아이 때 못 본 모습이 남아 있으면 그것이 온다.
+{
+  for (const b of e.crises.filter((x) => !x.as && e.crises.some((f) => f.as === x.id)))
+    for (let i = 0; i < 8; i++) {
+      const s = e.startFamily({ name: '시우', girl: i & 1, mom: (i >> 1) & 1, diff: 1 }, 70 + i)
+      Object.assign(s, { turn: 40 + i * 5, 부부: 16, 현금: 100 })
+      s.flags.phone = true
+      const first = e.crisisFace(s, b)
+      s.flags.met = [first.id]
+      const others = e.crises.some((f) => (f.as === b.id || f === b) && f !== first && (f === b || ((!f.if || f.if(s)) && !e.classMisses(s, f) && !e.highMisses(s, f))))
+      if (others && e.crisisFace(s, b) === first) wrong.push(`앞에서 읽은 고비 ${first.id} 이/가 또 온다`)
+    }
+  let asks = 0
+  for (let i = 0; i < 60; i++) {
+    const s = e.startFamily({ name: '시우', diff: 1 }, 300 + i)
+    Object.assign(s, { turn: 27 + (i % 16) * 3, 현금: 50 })
+    const first = e.forks.now(s)
+    if (!first) continue
+    s.flags.met = ['fork:' + first.id]
+    if (e.forks.now(s).id !== first.id) asks++
+  }
+  assert(asks > 40, `다시 키울 때 다른 고민이 온 철이 ${asks}번뿐이다`)
+}
 // 남해 집은 단독 주택이다. 아파트에서만 있는 말이 나오면 틀린다. 괄호 안은 회사나 병원, 마트의 승강기라 맞는 이야기다.
 const flats = /아랫집|윗집|위층|분리수거장|관리실|엘리베이터/,
   elsewhere = ['b-pimple', 's-parking', 'h-work-2', 'hx-paper-2', 'w-rival-hurt-you', 'z2-red-mate']

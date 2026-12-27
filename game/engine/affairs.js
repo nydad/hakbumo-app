@@ -1063,7 +1063,7 @@ function closeAffair(s, how) {
   // {친구}과/와 얽힌 일이 끝나고 두어 달은 까닭 없이 또 싸웠다는 줄이 나오지 않는다(course.js 의 feedLine).
   if (affairFaces[id]?.with === '단짝') s.palSore = weekNo(s) + 11
   if (how === 'bad') s.scar = { id, from: s.turn, until: s.turn + (e.short ? 4 : 12) }
-  if (e.wake?.[how]?.length) s.wake = { id, how, at: weekNo(s) + 2, used: 0 }
+  if (e.wake?.[how]?.length) s.wake = { id, how, from: weekNo(s), at: weekNo(s) + 2, used: 0 }
   const [next, months] = e.later?.[how] || []
   if (next && storyOf(next)) s.due.push({ turn: s.turn + months, id: next, from: { title: e.name, say: '', turn: s.turn } })
 }
@@ -1616,6 +1616,8 @@ function wakeLine(s) {
       w.at = now + 1
       return null
     }
+    // 세 달이 지난 줄은 버린다. 그때까지 밀리면 다 나은 팔에 아직 힘이 없다고 하고, 벌써 같이 노는 둘이 아직 서먹하다고 한다.
+    if (!r.wait && now - (w.from ?? s.affairEnd) > 12) continue
     if ((r.if && !r.if(s)) || (on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t))) continue
     w.at = now + 3 + Math.floor(roll(s, 'wake/' + w.used) * 2)
     return besides(w.id, () => sceneLine(s, 'wake', r, { affair: true }))

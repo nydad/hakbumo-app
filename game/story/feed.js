@@ -23,7 +23,9 @@ const jasaDay = (s) => s.school === jasaSchool && !s.sat,
   leftDay = (s) => s.school !== jasaSchool && s.flags.leftJasa != null && s.turn - s.flags.leftJasa < 14 && !s.sat,
   localDay = (s) => !!s.school && highKind(s) === 'local' && !s.sat,
   // 걸어서 12분인 고등학교에 다니는 아이는 아침에 버스를 안 탄다.
-  onFoot = (s) => stage(s) === 2 && localDay(s) && s.commute === 12
+  onFoot = (s) => stage(s) === 2 && localDay(s) && s.commute === 12,
+  // 버스로 처음 가 보는 날(a-bus)을 기다리는 집은 그때까지 차로 데려다준다. 아침에 버스를 탔다는 줄은 그 뒤에 나온다.
+  beforeBus = (s) => [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus')
 // 고등학교 입시 줄에 쓰는 물음. 줄은 feed-home.js 맨 끝에 있고 네 묶음이다.
 //   aim       중학생. 냉장고에 목표를 붙여 둔 동안과 원서를 낸 앞뒤
 //   high      고등학생. 다니는 학교의 하루, 회사에 뽑힌 고3의 실습, 일반고로 옮긴 뒤
@@ -7809,7 +7811,7 @@ const feedLines = [
   { act: 'morning', st: [2, 3], months: [11, 12, 1, 2], if: (s) => !s.sat && s.repeatMode !== 3, place: 'door',
     face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night',
     t: '겨울 아침 일곱 시는 아직 깜깜하다. 잔 것 같지도 않다면서 {아이}이/가 신발을 신는다. 보기가 안쓰럽다.' },
-  { act: 'morning', lean: '-detail', st: [1, 2], if: (s) => !onFoot(s), place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
+  { act: 'morning', lean: '-detail', st: [1, 2], if: (s) => !onFoot(s) && !beforeBus(s), place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
     t: '{아이}이/가 뛰어가는데 버스가 기다려 줬단다. 타고 보니 다른 버스여서 한 정거장 만에 내렸다고 한다.' },
   { act: 'morning', lean: '-order', st: [1], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'chat', who: 'me',
     face: 'uneasy', run: 'phone', emote: '땀', light: 'day',
@@ -8561,7 +8563,7 @@ const feedLines = [
     t: '밤 열한 시에 분리수거장에서 이웃집 아빠를 만났다. 둘 다 잠옷 바람이라 대충 인사만 하고 들어왔다.' },
   { act: 'neighbor', lean: 'social', st: [1, 2], if: (s) => !s.sat && !s.seen['f-rumor'], place: 'store', who: 'friend',
     face: 'home', run: 'talk', emote: '♪', fx: '친구+1',
-    t: '{아이}이/가 {이웃}한테 줄넘기를 가르쳐 주고 왔단다. {이웃}은/는 학원 때문에 저녁에 놀아 본 적이 별로 없다고 한다.' },
+    t: '{아이}이/가 {이웃}한테 배드민턴 치는 법을 가르쳐 주고 왔단다. {이웃}은/는 학원 때문에 저녁에 놀아 본 적이 별로 없다고 한다.' },
   { act: 'neighbor', st: [2], if: (s) => s.area !== 5 && !hasCollege(s), place: 'elevator', who: 'couple', run: 'talk',
     emote: '...', light: 'night',
     t: '윗집 애가 대학에 붙었다고 떡을 돌렸다. 맛있게 먹으면서도 우리도 돌릴 수 있을까 걱정이 됐다.', months: [3, 12] },

@@ -877,7 +877,8 @@
       aid: '‘정보를 모은다’나 ‘좋아하는 걸 밀어준다’를 고르면 잦아들어요.',
       why: '학교에서 자기만 혼난다고 생각해서 {아이}이/가 매주 의욕을 잃고 스트레스가 쌓인다. 정보를 모으거나 좋아하는 걸 밀어주면 잦아든다.',
       hint: '담임 얘기만 나오면 입을 닫았다',
-      clash: ['a-counsel', 'b-demerit'],
+      // 제비뽑기로 맨 앞에 앉은 이야기(s-seat)가 끼면 선생님이 앞자리로 옮기신 일(w-scold-seat)이 말이 안 된다.
+      clash: ['a-counsel', 'b-demerit', 's-seat'],
       mute: /담임 선생님|먼저 손 들었거든/,
       signs: [
         { first: true, if: atSchool, place: 'dinner', who: 'child', face: 'quiet', run: 'rest', t: '학교 재미있었냐고 물었더니 {아이}이/가 “담임 선생님 빼고 다” 했다. 혼났냐고 물으니 “그런 거 아니야” 하고 말을 돌렸다.' },

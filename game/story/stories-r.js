@@ -1164,7 +1164,8 @@ const storiesR = (() => {
       odds: 0.4,
       must: true,
       mine: true,
-      if: (s) => !on(s, 'separate') && !['sick'].includes(s.affair?.id),
+      // 주말마다 {아이}이랑/랑 뛰기로 한 집(계절 물음 diet2)에는 한 해가 지나야 온다.
+      if: (s) => !on(s, 'separate') && !['sick'].includes(s.affair?.id) && !(s.forks?.diet2?.i === 1 && s.turn - s.forks.diet2.turn < 12),
       topic: '몸',
       place: 'wayHome',
       who: 'me',
