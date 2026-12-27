@@ -7182,10 +7182,12 @@ test('이어짐: 거실 책장 뒤에서 자는 집에는 안방이 나오지 �
     '자려고 누웠는데 {아이}이/가 안방에 와서 묻는다.',
     '안방 문을 퉁퉁 치면서 지나간다.',
     '셋 다 안방으로 도망쳐서 문틈을 막고 잤다.',
+    '하필 안방 변기는 어제 막혔다.',
+    '방으로 가던 {아이}이/가 안방 앞에 섰다.',
     '안방이 조용하다. 안방은 왜. 안방을 치웠다. 안방 서랍에 넣었다.',
   ]) {
     const told = e.tell(s, t)
-    assert(!told.includes('안방') && !/뒤으로|뒤이|뒤을|뒤은/.test(told), told)
+    assert(!told.includes('안방') && !/뒤으로|뒤이|뒤을|뒤은|뒤 앞/.test(told), told)
     assert(e.tell({ ...s, flags: { ...s.flags, small: undefined } }, t).includes('안방'))
   }
   assert(e.tell(s, '장마에 할머니 댁 안방 천장이 내려앉았다.').includes('안방'))

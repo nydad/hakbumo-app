@@ -3762,11 +3762,13 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     const next = scene(resume(s), 85, 'w-group-open')
     assert.match(next.text, [/1점/, /5점/, /감사합니다/, /고양이/][i])
   }
-  for (const truth of ['made', 'both', 'self']) for (const at of [26, 61]) for (const i of [0, 1, 2]) {
+  // 폰이 없던 집은 중2 봄에 산다. 사기 전인 4월(61)에는 태블릿으로 쓰고, 산 뒤와 5월(62)부터는 제 폰으로 쓴다.
+  for (const truth of ['made', 'both', 'self']) for (const [at, phone] of [[26, 0], [26, 1], [61, 0], [61, 1], [62, 0]]) for (const i of [0, 1, 2]) {
     const s = family()
     s.truths = { meme: truth }
+    if (phone) s.flags.phone = true
     const opened = scene(s, at, 'w-meme-open', i)
-    if (i === 2) assert.equal(opened.result.then.includes('태블릿'), at < 60)
+    if (i === 2) assert.equal(opened.result.then.includes('태블릿'), !phone && at < 62)
     assert.equal(scene(resume(s), at, 'w-meme-new').text.includes('장난이라고 했지'), i === 2)
   }
   console.log('통과 · 사회 점수와 과학 실험, 아이가 다 고친 표, 교사와 나눈 말 ' + count + '가지와 지난 발표, 사진에 한 대답')
@@ -4398,7 +4400,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     s.flags.phone = phone
     s.truths = { three: cause }
     const stayed = scene(s, t, 'w-three-room', 2)
-    assert.equal(stayed.result.then.includes('내 폰'), !phone && t < 60)
+    assert.equal(stayed.result.then.includes('내 폰'), !phone && t < 62)
     assert(s.flags.threeStay)
     const a = resume(s)
     if (t === 50) assert(!p.campOn(50, a))
