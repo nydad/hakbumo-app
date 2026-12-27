@@ -168,7 +168,7 @@ const storiesB = [
       if (on(s, 'phonepromise')) {
         const when = s.seen['a-phone']
         if (when == null) return ad + '중학교 가면 사 주겠다고 약속한 건 나다. 입학식 날부터 이 전단지를 가방에 넣고 다녔단다.'
-        return ad + [friendAt(s, when) + '한테 젤리를 주고 폰을 1분씩 빌려 쓰던 ', '비 오는 날 서로 찾아다니다가 다 젖은 ', '준비물을 몰라서 회사로 전화하던 '][s.faced?.['a-phone'] || 0] + (year({ turn: when }) === 2 ? '5' : '6') + '학년 때, 내가 그렇게 약속했다.'
+        return ad + [friendAt(s, when) + '한테 젤리를 주고 폰을 1분씩 빌려 쓰던 ', '비 오는 날 서로 찾아다니다가 다 젖은 ', '준비물을 몰라서 회사로 전화하던 ', '길을 잃고 공중전화로 나를 부르던 '][s.faced?.['a-phone'] || 0] + (year({ turn: when }) === 2 ? '5' : '6') + '학년 때, 내가 그렇게 약속했다.'
       }
       if (on(s, 'borrowCall')) return ad + '급할 때만 친구 엄마 폰을 빌려 쓰기로 했었다. “준비물 물어보는 건 급한 거야, 안 급한 거야?” 그걸 매번 정하는 것도 힘들단다.'
       return ad + '중학교 반 단톡방에 들어가려면 자기 번호가 있어야 한단다. “내가 글 쓸 때마다 {나} 얼굴 뜨면 좀 그렇잖아.”'

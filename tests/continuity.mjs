@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { engine as e } from './engine.mjs'
 
 const family = (seed = 71, girl = 1, mom = 1) => e.makeFamily({ girl, mom, name: girl ? '하린' : '시우', diff: 1 }, seed)
+// 여러 꼴로 오는 이야기(base.js 의 faceStory)에서 처음 꼴의 글을 볼 때 쓴다. 다른 꼴은 rules.mjs 가 본다.
+const firstFace = (s, ...ids) => ((s.faced = { ...s.faced, ...Object.fromEntries(ids.map((id) => [id, 0])) }), s)
 const resume = (s) => e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
 function scene(s, turn, id, i, week = 0) {
   s.turn = turn
@@ -80,7 +82,7 @@ function scene(s, turn, id, i, week = 0) {
 {
   let n = 0
   for (const shop of [0, 1, 2]) for (const delivery of [0, 1, 2]) for (const answer of [0, 1, 2]) {
-    const s = family(510 + n, shop % 2, answer % 2)
+    const s = firstFace(family(510 + n, shop % 2, answer % 2), 'z2-red-mart', 'z2-red-mate')
     s.현금 = -75
     const day = scene(s, 35, 'z2-red-mart', shop)
     assert.equal(day.result.then.includes('차용증'), shop === 2)
@@ -834,6 +836,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
       const s = structuredClone(homes.find((v) => (e.likes(v, p.mark) < 0) === missed))
       assert(s, label)
       s.현금 = 2000
+      if (examples[id + i]) firstFace(s, id)
       const turn = later[id] ?? e.turnOf(story.at || story.from)
       if (id.startsWith('l-') || id.startsWith('w-love-')) s.heart = { id: 'eraser', state: 'dating' }
       const { result } = scene(s, turn, id, i)
@@ -920,7 +923,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
 {
   const wakes = new Set(), responses = new Set()
   for (let k = 0; k < 48; k++) {
-    const s = family(7493 * k + 53, k % 2, (k >> 1) % 2)
+    const s = firstFace(family(7493 * k + 53, k % 2, (k >> 1) % 2), 'v-lastday')
     for (const i of [0, 1, 2]) {
       const z = structuredClone(s)
       const { text, result } = scene(z, 38, 'v-lastday', i)
@@ -1119,7 +1122,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   for (const [plan, rice, savings, reason] of cases) for (const i of [0, 1, 2]) for (const again of [false, true]) {
     const s = family()
     if (rice !== -1) scene(s, 26, 'ho-w-rice', rice)
-    const z = resume(s)
+    const z = firstFace(resume(s), id)
     const dorm = plan === '기숙사'
     if (dorm) z.school = '새벽별과학고'
     if (again) z.flags.met = [id]
@@ -1522,7 +1525,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
   let checked = 0
   for (const turn of [30, 33, 34, 41]) for (const i of [0, 1, 2]) {
     for (const each of [null, ...e.fundSteps]) for (const cash of [-20, 1000]) for (const changeAfter of [false, true]) {
-      const s = family(500 + checked++, turn % 2, i % 2)
+      const s = firstFace(family(500 + checked++, turn % 2, i % 2), 'u-open')
       s.현금 = cash
       const opened = scene(s, turn, 'u-open', i, 2)
       assert.equal(s.대학통장, 0)
@@ -1966,7 +1969,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
         assert.match(ride.result.then, /8천 원.*천 원짜리 두 장.*떡볶이/)
         bus.add(ride.result.then)
       }
-      const middle = resume(x)
+      const middle = firstFace(resume(x), 's-buscard')
       middle.log = []; middle.album = []
       const later = scene(middle, 53, 's-buscard')
       assert.match(later.text, [/데리러/, /걸어온/, /떡볶이/][i])
@@ -1993,7 +1996,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     if (n % 4 === 3) scene(s, 25, 'ho-w-reasons', 2)
     const base = resume(s)
     for (const i of [0, 1, 2]) {
-      const home = resume(base)
+      const home = firstFace(resume(base), 'h-info-1')
       home.flags.phone = !!(n & 1)
       home.flags.folder = !!(n & 4)
       home.flags.tvSold = !!(n & 8)
@@ -2650,12 +2653,12 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     assert.doesNotMatch(scene(resume(home), 35, next).text, repeated)
   }
   for (const i of [0, 1]) {
-    const home = family(8757)
+    const home = firstFace(family(8757), 'h-answer')
     scene(home, 26, 'z-eun-jam', i)
     const sameMonth = scene(resume(home), 26, 'h-answer', null, 3)
     assert.equal(/집에서 끝내기/.test(sameMonth.text), i === 0)
   }
-  const home = family(8758)
+  const home = firstFace(family(8758), 'h-answer')
   scene(home, 26, 'h-answer', 2)
   assert.match(scene(resume(home), 27, 'z-eun-jam').text, /이름까지 베껴/)
   assert.doesNotMatch(scene(resume(home), 36, 'z-eun-jam').text, /이름까지 베껴/)

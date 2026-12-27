@@ -1910,7 +1910,7 @@ function readBefore(item, id) {
   const book = read(readKey, {}),
     now = roundOf(s)
   const old = now > 1 && s.seen[id] == null && read(metKey, []).includes(id) && !(typeof handedBook !== 'undefined' && handedBook[id])
-  item.again ??= (book[id] ?? (old ? 0 : now)) < now
+  item.again ??= !faceIsNew(s, storyOf(id)) && (book[id] ?? (old ? 0 : now)) < now
   // 자동 플레이가 넘긴 이야기는 읽은 것으로 치지 않는다.
   if (book[id] == null && !item.again && !autoOn()) put(readKey, { ...book, [id]: now })
   return item.again
@@ -2060,7 +2060,9 @@ function storyView(item) {
   $('book').dataset.mood = hard ? 'crisis' : v.big ? 'big' : ''
   // 전화나 문자면 보낸 사람의 얼굴이 함께 뜬다.
   const caller = v.form === 'call' ? v.lines?.map((l) => l[0]).find((name) => name !== '나') : ''
-  const photo = schoolDetail(yarnPhoto(item.shown ? sober(v) : v), homeFace(s, storyOf(v.id)) ? 0 : schoolDetails[v.id])
+  // 다른 꼴로 온 날(base.js 의 faceStory)에는 처음 꼴의 물건을 찍은 그림을 쓰지 않는다.
+  const near = item.shown ? sober(v) : v,
+    photo = homeFace(s, storyOf(v.id)) ? near : schoolDetail(yarnPhoto(near), schoolDetails[v.id])
   setScene(s, { ...photo, big: v.big || hard, caller, text: [v.text, ...v.lines].join(' ') })
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   $('week').innerHTML = ''

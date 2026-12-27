@@ -377,13 +377,32 @@ const afterYears = (() => {
       read: '도서관 입구에 붙은 책 소개를 읽다가 익숙한 글씨를 발견했다. 맨 아래에 한 줄이 덧붙어 있었다. ‘마지막 두 쪽은 집에 와서 읽으세요. 울게 되거든요.’ 나는 그 책을 빌렸다.',
     },
     's-subtitle': {
-      read: '시사회 전날 {아이}이/가 영화 대본을 보내왔다. 마지막 열 쪽이 없다고 했더니 답장이 왔다. ‘이번엔 내가 먼저 범인 얘기 안 하려고.’ 나는 그 열 쪽이 궁금해서 한숨도 못 잤다.',
+      read: '시사회 전날 {아이}이/가 영화 대본을 보내왔다. 마지막 열 쪽이 없다고 했더니 답장이 왔다. ‘또 내가 끝을 먼저 말해 버릴까 봐.’ 나는 그 열 쪽이 궁금해서 한숨도 못 잤다.',
     },
+  }
+  // 다른 꼴로 온 날(base.js 의 faceStory)에 맞춘 말. 비워 둔 자리는 처음 꼴의 말이 그대로 맞는다.
+  const faceReplies = {
+    's-subtitle': [, [
+      , '시사회가 끝나자 {아이}이/가 셋을 나란히 앉혀 놓고 물었다. “무슨 얘기 같아?” 나는 은행을 터는 얘기라고 했다. “은행은 나오지도 않았는데?” {짝}이/가 옆에서 어깨를 폈다. “사랑 얘기지?” 이번에도 맞았다.',
+      '{아이}이/가 만든 영화를 보는데 {짝}이/가 또 먼저 웃었다. “방금 뭐라고 했는데?” 내가 물으니 사과를 하나 집어 준다. 앞줄에 앉은 {아이}이/가 뒤도 안 돌아보고 말했다. “분위기가 웃겼겠지.”',
+    ], [
+      , '{아이}이/가 만든 영화에서 남자가 계속 뛰었다. “왜 뛰는 것 같아?” “개 찾으러.” “그건 옛날 영화고.” 집에 가는 길에 문자가 왔다. ‘개도 한 마리 넣을까?’',
+      '{아이}이/가 만든 영화는 첫 줄부터 우리말 자막이 나왔다. “영어 숙제 아니니까 편하게 봐.” 끝나기 10분 전에 {아이}이/가 휴지를 내 무릎에 놓고 갔다. 개가 나오는 영화였다.',
+    ]],
+  }
+  // 그날 고른 말이 몇째 꼴의 몇째 보기인지. 꼴이 여럿이면 제목도 꼴마다 다르다.
+  const spoken = (s, id, say) => {
+    const story = storyOf(id)
+    for (let n = 0; story && n <= (story.faces?.length || 0); n++) {
+      const tale = faceStory(story, n),
+        i = tale.pick.findIndex((p) => typeof p.say === 'string' && tell(s, p.say) === say)
+      if (i >= 0) return { n, i, title: tell(s, tale.title) }
+    }
   }
   const reply = (s, { id, say }) => {
     if (!Object.hasOwn(replies, id)) return ''
-    const i = storyOf(id)?.pick.findIndex((p) => typeof p.say === 'string' && p.say === say)
-    if (i >= 0) return replies[id][i] || ''
+    const day = spoken(s, id, say)
+    if (day) return faceReplies[id]?.[day.n]?.[day.i] || replies[id][day.i] || ''
     for (const [key, text] of Object.entries(extraReplies[id] || {})) {
       const option = key === 'again' ? againPicks[id] : giftPicks[id]?.[key]
       if (option && say === tell(s, option.say)) return text
@@ -406,7 +425,8 @@ const afterYears = (() => {
     if (!id) return
     const story = storyOf(id)
     return r.choices.find(({ title, say }) => {
-      if (title !== story.title) return false
+      const day = spoken(r.origin, id, say)
+      if (day ? title !== day.title : ![story, ...(story.faces || [])].some((f) => tell(r.origin, f.title) === title)) return false
       const text = reply(r.origin, { id, say })
       // 예전 앨범에서 반 사진의 뒷말까지 일치하면 같은 선택에 잇는다.
       if (id === 'r-class' && text === replies[id][0] && r.ten.kid === tell(r.origin, text.replace('옆에 앉은 사람과 눈이 마주쳤다.', '이번에는 나도 자신 있었다.'))) return true

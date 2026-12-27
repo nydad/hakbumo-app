@@ -1425,7 +1425,8 @@ function afterChoice(s, e, i, slipped, title, by = false, picked = null, say = '
   ;(s.after ||= []).push({
     id: e.id, i, slipped: slipped || undefined, at, from: weekNo(s), title,
     ...(picked?.miss && { missed: !!picked.missed }),
-    ...(typeof e.pick?.[i]?.say === 'function' && say && { say }),
+    // 단짝 이름이 든 보기는 그날 읽은 대로 적는다. 뒤에 단짝이 바뀌어도 이름은 그대로다.
+    ...((typeof e.pick?.[i]?.say === 'function' || /\{친구\}/.test(e.pick?.[i]?.say)) && say && { say }),
     ...(r.keep && { keep: r.keep }), ...(by && { by }),
   })
 }

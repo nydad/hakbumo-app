@@ -35,6 +35,11 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'console', name: '게임기', at: ['coffee', 'shelf', 'case'], from: ['a-console:0!', 'a-console:1'],
       got: '{짝}이/가 회사 경품이라며 안고 온 게임기다. 알고 보니 6개월 할부로 산 42만 원짜리였다.',
+      // 들여온 핑계가 집마다 다르다(stories-a.js 의 a-console 이 온 꼴).
+      variant(s) {
+        const said = [, '옆자리 대리님이 준 거라던', '홍삼이라며 택배로 온'][s.faced?.['a-console'] || 0]
+        return said ? { got: '{짝}이/가 ' + said + ' 게임기다. 알고 보니 6개월 할부로 산 42만 원짜리였다.' } : null
+      },
       later: { after: 22, place: 'living', who: 'family', face: 'cheer', run: 'cheer', emote: '!', if: pair, t: '셋이 오랜만에 게임기를 켰다. 이제 {아이}이/가 봐주면서 하는데도 내가 진다. {짝}은/는 할부 다 갚은 지가 언젠데 아직 재밌단다.' },
     },
     {

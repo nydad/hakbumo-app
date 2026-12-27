@@ -48,7 +48,7 @@ function romance(s, id) {
   e.hearts.mark(plot, 1, { turn: s.turn - 5, from: s.turn - 5, state })(s)
 }
 function pressure(s, id) {
-  const before = { 'h-nap': 'h-nosebleed', 'h-early': 'h-nosebleed', 'h-runaway': 'h-lock', 'h-burnout': 'h-listless', 'h-broke-again': 'h-broke' }[id]
+  const before = { 'h-nap': 'h-nosebleed', 'h-early': 'h-nosebleed', 'h-runaway': 'h-lock', 'h-burnout': 'h-listless', 'h-broke-again': 'h-broke', 'h-shingles': 'h-shoes' }[id]
   if (before) {
     s.count[before] = before === 'h-broke' ? 2 : 1
     s.seen[before] = s.turn - 8
@@ -56,6 +56,7 @@ function pressure(s, id) {
   if (id === 'h-broke-again') Object.assign(s, { 현금: -3500, debt: 2600, area: 5 })
   if (id === 'h-nap' || id === 'h-early') s.streak.tired = id === 'h-nap' ? 3 : 6
   if (id === 'h-runaway') Object.assign(s, { 신뢰: 15, 스트레스: 80, streak: { ...s.streak, cold: 12 } })
+  if (id === 'h-shingles') s.streak.wornPartner = 5
   if (id === 'h-burnout') Object.assign(s, { 열정: 25, streak: { ...s.streak, low: 10 } })
   if (id.startsWith('h-big-')) s.현금 = 4700
   // 크게 싸우고도 반년 넘게 부부 사이가 바닥인 집의 갈림길

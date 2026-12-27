@@ -93,6 +93,13 @@ function homeFace(s, e) {
   return pickOne(s, 'face/' + e.id, left.length ? left : all, 0)
 }
 const faceTale = (s, e) => faceStory(e, homeFace(s, e))
+// 앞의 아이 때 다른 꼴만 보았으면 이번 글은 처음 읽는 것이다. 화면(flow.js)이 ‘전에 읽은 이야기’로 치지 않는다.
+const faceIsNew = (s, e) => {
+  if (!e?.faces) return false
+  const n = homeFace(s, e),
+    met = s.flags?.met || []
+  return !met.includes(faceMark(e.id, n)) && (n > 0 || e.faces.some((_, i) => met.includes(faceMark(e.id, i + 1))))
+}
 // 별거 중에는 짝이 집에 있는 이야기를 보내지 않는다. 조건에 separate 를 직접 적은 이야기와 고비는 그 조건대로 둔다.
 const bothHome = new WeakMap()
 const tellsOfBoth = (e) => {
@@ -2098,7 +2105,7 @@ function choose(s, item, i, by = '') {
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
   // 졸업식이 끝나고 식사를 어떻게 해도 식장에서 받은 상장은 갖고 온다.
-  const thing = typeof homeThings === 'undefined' || (p.again && e.id !== 'a-graduation') ? null : homeThings.fromStory(s, e.id, swapped || e.worn ? -1 : i, slipped)
+  const thing = typeof homeThings === 'undefined' || (p.again && e.id !== 'a-graduation') ? null : homeThings.fromStory(s, e.id, swapped || (e.worn && !e.sameThing) ? -1 : i, slipped)
   s.topics.push(e.topic)
   for (const k of motifsOf(e)) (s.motif ||= {})[k] = s.turn
   s.topics = s.topics.slice(-8)

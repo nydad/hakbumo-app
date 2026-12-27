@@ -224,6 +224,7 @@ function pickOne(s, key, pool, t = s.turn) {
 //   after  보기마다 몇 주 뒤에 돌아오는 줄. 안 적은 자리에는 afterBook 의 줄이 온다
 //   again  두 번째로 겪는 집의 보기(again.js), gift  아이가 나서는 보기(giftpicks.js). true 면 거기 적힌 대로, 칸을 적으면 그것만 바꿔 쓴다. 없으면 안 나온다
 //   if     이 꼴로 와도 되는 집
+//   sameThing  true 면 처음 꼴에서 집에 남던 물건(things.js)이 이 꼴에서도 남는다
 const faceMade = new WeakMap()
 function faceStory(e, n) {
   const f = n > 0 && e?.faces?.[n - 1]

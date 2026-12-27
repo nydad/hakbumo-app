@@ -1994,6 +1994,8 @@ test('같은 취미를 오래 지켜도 그날 직접 고른 대답에 따라 �
     assert.equal(replies.length, story.pick.length, id)
     for (const [i, text] of replies.entries()) {
       const z = at(e.turnOf(story.at || story.from), home.seed)
+      // 처음 꼴의 말을 본다. 다른 꼴의 말은 끝에 있는 '다시 오는 이야기' 시험이 본다.
+      z.faced = { [id]: 0 }
       const item = ask(z, story), view = e.openStory(z, item), p = view.picks.find((v) => v.i === i)
       assert(p && !p.why, id + ' ' + i)
       e.choose(z, item, i)
@@ -2026,6 +2028,7 @@ test('취미를 익힌 아이가 나서거나 두 번째 집에서 새 보기를
     for (const [key, text] of Object.entries(list)) shelf({}, () => {
       const home = lives.find((v) => v.tie === tie).s, again = key === 'again'
       const z = at(Math.max(30, e.turnOf(story.at || story.from)), home.seed)
+      z.faced = { [id]: 0 }
       if (again) {
         const first = e.makeFamily({}, 31)
         first.round = 1
@@ -5553,7 +5556,7 @@ test('가족 여행: 고른 여름에는 여행지의 일이 꼭 하나 오고, 
       if (String(item.id).startsWith('w-trip-')) {
         assert.equal(e.month(s), 8)
         came.push(item.id)
-        assert(s.album.some((r) => r.turn === s.turn && r.title === e.tell(s, e.storyOf(item.id).title)), item.id + ' 사진이 앨범에 없다')
+        assert(s.album.some((r) => r.turn === s.turn && r.title === e.tell(s, e.faceTale(s, e.storyOf(item.id)).title)), item.id + ' 사진이 앨범에 없다')
       }
     }
     assert.equal(came.length, s.holidayHistory.filter((h) => h.kind === 4).length)
@@ -7543,12 +7546,15 @@ test('꼭 오는 날: 앞의 아이 때 본 사람에게는 첫머리가 다르�
   }
 })
 test('집마다 다른 첫 장면: 꼴이 고르게 갈리고, 고른 뒤에는 안 바뀌고, 앞 집에서 본 꼴은 뒤로 가고, 옛 저장은 처음 꼴이다', () => {
-  const ids = ['a-chart', 'a-assign', 'p-name', 'e-eve', 'a-bus', 'c-first-day', 'a-phone', 'd-gosam', 'c-grade3', 'a-red', 'c-justkids', 'a-basic', 'a-cat', 'a-album', 'i-sample', 'h-hand', 'u-errand', 'v-first', 'w-trip-wave'],
+  const ids = ['a-chart', 'a-assign', 'p-name', 'e-eve', 'a-bus', 'c-first-day', 'a-phone', 'd-gosam', 'c-grade3', 'a-red', 'c-justkids', 'a-basic', 'a-cat', 'a-album', 'i-sample', 'h-hand', 'u-errand', 'v-first', 'w-trip-wave',
+      'z2-red-mart', 'z2-red-mate', 'w-trip-phone', 'm-grad', 'h-info-1', 'h-gone', 'a-console', 's-buscard', 'a-used-sale', 'h-answer', 'h-fridge', 'm-back', 's-subtitle', 'v-lastday', 'v-track', 'v-days', 'v-days-end', 'u-open'],
     // 꼴이 둘뿐인 이야기
-    pair = ['a-album', 'u-errand', 'v-first', 'w-trip-wave']
+    pair = ['a-album', 'u-errand', 'v-first', 'w-trip-wave', 'v-days', 'v-days-end'],
+    // 꼴이 넷인 이야기
+    four = ['a-phone']
   for (const id of ids) {
     const raw = e.storyOf(id),
-      all = pair.includes(id) ? [0, 1] : [0, 1, 2],
+      all = pair.includes(id) ? [0, 1] : four.includes(id) ? [0, 1, 2, 3] : [0, 1, 2],
       seen = all.map(() => 0),
       item = { kind: 'story', id, week: 0 },
       home = (seed, met) => {
@@ -7570,7 +7576,7 @@ test('집마다 다른 첫 장면: 꼴이 고르게 갈리고, 고른 뒤에는 
     assert.equal(s.faced[id], n, id)
     s.seed += 5
     assert.equal(e.openStory(s, item).title, title, id)
-    // 두 꼴을 본 사람에게는 남은 꼴이 온다.
+    // 다른 꼴을 다 본 사람에게는 남은 꼴이 온다.
     for (const left of all) {
       const met = [id, ...all.filter((k) => k !== left).map((k) => e.faceMark(id, k))]
       for (let i = 0; i < 4; i++) assert.equal(face(home(700 + i * 31, met)), left, id)
@@ -8458,5 +8464,117 @@ test('새 줄기: 뒤의 이야기가 장기와 줄넘기를 한 번 떠올리�
   // 한 번도 못 이긴 줄기가 벌어지는 동안에는 할머니 댁 옆집 할아버지를 이기지 않는다.
   s.yarn = { id: 'late20' }
   assert(!e.storyOf('gm-janggi').if(s))
+})
+
+const facedTales = 'z2-red-mart z2-red-mate w-trip-phone m-grad h-info-1 h-gone a-console s-buscard a-used-sale h-answer h-fridge m-back s-subtitle v-lastday v-track v-days v-days-end u-open a-phone'.split(' ')
+// 고른 꼴로 이야기를 하나 겪게 한다.
+const facedPick = (s, id, n, i) => {
+  ;(s.faced ||= {})[id] = n
+  const item = { kind: 'story', id, week: s.week || 0 }
+  s.queue = [item]
+  const view = e.openStory(s, item),
+    r = e.choose(s, item, i)
+  assert(r, id + ' ' + n + ' ' + i)
+  return { view, r }
+}
+test('다시 오는 이야기 열아홉 편: 꼴마다 제목과 첫 장, 보기 셋의 말과 결과가 다 다르고, 걸린 숫자는 같다', () => {
+  for (const id of facedTales) {
+    const raw = e.storyOf(id),
+      // a-phone 의 앞선 두 꼴은 보기의 말을 처음 꼴과 같이 쓴다. 새로 붙인 셋째 꼴만 견준다.
+      all = [raw, ...raw.faces.map((_, i) => e.faceStory(raw, i + 1))].filter((x) => id !== 'a-phone' || !x.worn || x.worn.n === 3),
+      s = at(40, 5),
+      told = (t) => e.tell(s, (typeof t === 'function' ? t(s) : t) || '')
+    for (const part of [(x) => x.title, (x) => x.text, ...[0, 1, 2].flatMap((i) => [(x) => x.pick[i].say, (x) => x.pick[i].then])]) {
+      const texts = all.map((x) => told(part(x)))
+      assert.equal(new Set(texts).size, all.length, id + ' ' + texts[0])
+    }
+    for (const x of all.slice(1)) for (const i of [0, 1, 2]) {
+      assert.deepEqual([x.pick[i].fx, x.pick[i].mark, x.pick[i].flag, x.pick[i].next], [raw.pick[i].fx, raw.pick[i].mark, raw.pick[i].flag, raw.pick[i].next], id)
+      // 마음에 안 든 날과 잘 안 된 날의 글도 그 꼴의 것이어야 한다. a-phone 의 변기에 빠진 폰은 어느 꼴에나 맞는다.
+      if (raw.pick[i].miss) assert.notEqual(told(x.pick[i].miss.then), told(raw.pick[i].miss.then), id)
+      if (raw.pick[i].risk && id !== 'a-phone') assert.notEqual(told(x.pick[i].risk.then), told(raw.pick[i].risk.then), id)
+    }
+  }
+})
+test('다시 오는 이야기의 뒷말: 카드가 막힌 자리, 배달을 안 날, 베낀 숙제, 폰을 조르던 까닭을 그 집이 겪은 대로 말한다', () => {
+  const say = (s, t) => e.tell(s, typeof t === 'function' ? t(s) : t)
+  // 카드가 막힌 자리와 다 갚은 날
+  const paid = [/두부|과자|봉투째/, /분식집|순대/, /만화책/]
+  for (const n of [0, 1, 2]) for (const i of [0, 1, 2]) {
+    const s = at(35, 3)
+    s.현금 = -75
+    facedPick(s, 'z2-red-mart', n, i)
+    s.turn = 59
+    s.현금 = 50
+    const black = e.storyOf('z2-black')
+    paid.forEach((word, k) => assert.equal(word.test(say(s, black.text)), k === n, n + ' ' + say(s, black.text)))
+    for (const p of black.pick.slice(1)) if (n) assert.doesNotMatch(say(s, p.then), /찬장|두부/)
+    const treat = say(s, black.pick[0].then)
+    assert.match(treat, /“띡” 하고 카드가 한 번에 긁혔다/)
+    if (n) assert.match(treat, [, /분식집/, /서점/][n])
+  }
+  for (const n of [0, 1, 2]) {
+    const s = at(44, 3)
+    s.현금 = -75
+    facedPick(s, 'z2-red-mate', n, 0)
+    s.turn = 53
+    assert.match(say(s, e.storyOf('h-rider').text), [/찌개/, /볶음밥/, /쪽지/][n])
+  }
+  for (const n of [0, 1, 2]) {
+    const s = at(26, 3)
+    facedPick(s, 'h-answer', n, 2)
+    s.turn = 27
+    assert.match(say(s, e.storyOf('z-eun-jam').text), [/이름까지 베껴/, /해설 참조/, /틀린 답까지/][n])
+  }
+  // 고른 뒤에 흐르는 줄도 그 꼴의 것이 온다.
+  const s = at(35, 3)
+  facedPick(s, 'h-fridge', 2, 1)
+  const x = s.after.find((v) => v.id === 'h-fridge')
+  assert.match(e.afterRow(s, x).t, /엉덩이로 닫는다/)
+})
+test('다시 오는 이야기: 자막 없는 영화를 다른 꼴로 본 집도 십 년 뒤에 그날 고른 말에 맞는 장면을 읽는다', () => {
+  const id = 's-subtitle',
+    home = [...familyLives()].find((v) => v.tie === e.afterYears.subject.get(id)).s,
+    lines = new Set()
+  for (const n of [0, 1, 2]) for (const i of [0, 1, 2]) {
+    const z = at(e.turnOf(e.storyOf(id).from), home.seed)
+    facedPick(z, id, n, i)
+    assert.equal(z.familyScenes?.length, 1)
+    const r = e.epilogue(e.moments.mend(e.mendSave(structuredClone({ ...home, familyScenes: z.familyScenes }))), 3)
+    assert.equal(e.afterYears.replyDay(r)?.say, z.familyScenes[0].say, n + ' ' + i)
+    if (n && i) assert.match(r.ten.kid, [, [, /은행/, /사과/], [, /개 찾으러/, /휴지/]][n][i])
+    lines.add(r.ten.kid)
+  }
+  // 첫 보기는 어느 꼴에서나 멈춰 가며 적었으므로 말이 같다.
+  assert.equal(lines.size, 7)
+})
+test('다시 오는 이야기: 핑계가 다른 게임기도 거실에 남고, 단짝이 바뀌어도 그날 고른 말의 이름은 그대로고, 못 본 꼴은 처음 읽는 글이다', () => {
+  for (const n of [0, 1, 2]) {
+    const s = at(31, 3)
+    s.things = []
+    facedPick(s, 'a-console', n, 0)
+    const got = s.things.find((t) => t.id === 'console')
+    assert(got, '게임기가 안 남는다 ' + n)
+    assert.match(got.say, [/경품/, /대리님/, /홍삼/][n])
+  }
+  for (const n of [1, 2]) {
+    const s = at(38, 119),
+      name = e.buddyName(s)
+    facedPick(s, 'v-lastday', n, 1)
+    s.turn = 39
+    e.partNow(s)
+    assert.notEqual(e.buddyName(s), name)
+    const line = e.afterLine(s, (x) => x.id === 'v-lastday')
+    assert(line.pick.includes(name) && !line.pick.includes(e.buddyName(s)), line.pick)
+  }
+  const fresh = (n, met) => {
+    const s = at(38, 5)
+    s.faced = { 'v-track': n }
+    s.flags.met = met
+    return e.faceIsNew(s, e.storyOf('v-track'))
+  }
+  const mark = (n) => e.faceMark('v-track', n)
+  assert.deepEqual([fresh(0, []), fresh(0, ['v-track']), fresh(1, ['v-track']), fresh(1, ['v-track', mark(1)]), fresh(0, ['v-track', mark(2)]), fresh(0, ['v-track', mark(0)])], [false, false, true, false, true, false])
+  assert.match(readFileSync(new URL('../game/screen/flow.js', import.meta.url), 'utf8'), /item\.again \?\?= !faceIsNew\(/)
 })
 finish()
