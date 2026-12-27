@@ -1236,8 +1236,8 @@ const cutMemory = (() => {
             : pastAffairChoice(s, 'w-party-next') === 2
               ? '내가 엄마들 단톡방에 쓴 뒤로 {아이}은/는 창피하다며 먼저 말을 안 걸었고, 그새 애들은 넷이 다니는 데 익숙해졌다. '
             : pastAffairChoice(s, 'w-party-next') === 1
-              ? '다음에는 부르겠다는 말은 들었는데 둘 다 먼저 말을 안 꺼냈고, 그새 애들은 넷이 다니는 데 익숙해졌다. '
-            : '{아이}은/는 저만 미워하는 줄 알고 먼저 말을 안 걸었고, 그새 애들은 넷이 다니는 데 익숙해졌다. ') + '이번 토요일에도 {아이}은/는 ' + gifted + '집에 있다.',
+              ? '영화 때 부르려고 했다는 말은 들었는데 둘 다 먼저 말을 안 꺼냈고, 그새 애들은 넷이 다니는 데 익숙해졌다. '
+            : '{아이}은/는 이제 토요일에도 된다는 말을 먼저 못 꺼냈고, 그새 애들은 넷이 다니는 데 익숙해졌다. ') + '이번 토요일에도 {아이}은/는 ' + gifted + '집에 있다.',
           seats: '차에 넷밖에 못 타서 {상대} 엄마가 인원을 정한 거였다. ' + (on(s, 'partyTold') || [0, 2].includes(pastAffairChoice(s, 'w-party-next'))
             ? '같이 가자는 말은 들었는데, 그 뒤로도 어디 갈 때마다 차에 탈 넷이 먼저 정해졌다. '
             : pastAffairChoice(s, 'w-party-monday') === 1 || pastAffairChoice(s, 'w-party-open') === 1 || pastAffairChoice(s, 'w-party-next') === 1
