@@ -1627,6 +1627,8 @@ function otherLines(s, nights, must) {
   // 벌어진 채로 남은 일을 매듭짓는 줄. 다른 얘기에 밀려 철이 지나면 거짓말이 된다(looseends.js).
   if (put(looseEnds.line(s))) return lines
   if (dormTerm(s)) return dormLines(s)
+  // 큰일이 다음 주에 터지는데 아직 조짐을 한 번도 못 본 집. 배치표나 다른 얘기보다 먼저 보여 준다.
+  if (s.omen && !s.omen.used?.length && weekNo(s) + 1 >= s.omen.until && put(signLine(s))) return lines
   if (!must && put(healLine(s))) return lines
   if (!must && typeof beside !== 'undefined' && put(beside.line(s))) return lines
   if (!must && typeof hearts !== 'undefined' && put(hearts.summer(s))) return lines

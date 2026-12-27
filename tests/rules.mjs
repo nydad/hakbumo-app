@@ -8593,7 +8593,8 @@ test('다시 오는 이야기를 다시 읽어 찾은 것: 은행에 안 간 아
   }
   // 그 뒤로 따로 살게 된 집도 읽는 십 년 뒤 장면에는 짝이 옆자리에 없다.
   const file = readFileSync(new URL('../game/story/afteryears.js', import.meta.url), 'utf8'),
-    later = file.slice(file.indexOf('const faceReplies'), file.indexOf('const spoken'))
+    from = file.indexOf('const faceReplies'),
+    later = file.slice(from, file.indexOf('\n  }\n', from))
   assert.match(later, /은행/)
   assert.doesNotMatch(later, /\{짝\}|셋이|셋을/)
   // 초5 집에도 오는 고비라 중학교 원서 내는 날은 아직 없다.
