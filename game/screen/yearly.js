@@ -2961,11 +2961,11 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     const place = [0, 1, 2, 7].includes(s.area) ? 'moving' : 'living'
     enter('noodle', { place, who: 'family', face: 'cheer', tone: 'smile' })
     $('stamp').innerHTML =
-      `<div class="yr-table" aria-hidden="true">${['가위', '가위', '진짜 가위'].map((t) => `<span>${bowl()}<b>${t}</b></span>`).join('')}</div>`
+      `<div class="yr-table" aria-hidden="true">${['부엌', '책', '아이 방'].map((t) => `<span>${bowl()}<b>${t}</b></span>`).join('')}</div>`
     $('caption').innerHTML =
-      '<p>이삿짐 상자를 밥상 삼아 짜장면을 비볐다. 포장을 뜯을 가위가 없어서 손으로 뜯었다. ‘가위’라고 쓴 상자가 세 개나 되는데 다 열어 봐도 없었다.</p>' +
+      '<p>새집에서 먹는 첫 저녁이다. 밥상을 아직 못 풀어서 이삿짐 상자 위에 짜장면 세 그릇을 올려놓고 먹었다.</p>' +
       `<div class="yr-said">${face('child', 'cheer', 52)}<q>“${tell(s, noodleSaid[level()])}”</q></div>`
-    $('under').innerHTML = movedRow(moved) + btn('단무지 하나 더 집기', () => render(), 'yr-go')
+    $('under').innerHTML = movedRow(moved) + btn('다 먹고 짐 풀기', () => render(), 'yr-go')
     music('warm')
   }
   // 짜장면 한 그릇. 글자 하나가 도트 하나다.
