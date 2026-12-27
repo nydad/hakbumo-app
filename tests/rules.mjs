@@ -3063,6 +3063,10 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   // 우산 이야기에 더한 줄은 여기서 이미 붙인 줄 뒤에 온다.
   for (const r of e.linesL.filter((r) => r.late)) assert(e.feedLines.indexOf(r) >= from + late.length, '먼저 붙인 줄의 번호가 밀린다')
   same(e.feedLines.slice(from, from + late.length).map((r) => r.t), late.map((r) => r.t))
+  // 첫사랑 파일에 나중에 더한 줄은 그보다도 뒤, 맨 끝에 있다.
+  const last = e.linesL.filter((r) => r.late)
+  assert(last.length)
+  same(e.feedLines.slice(-last.length).map((r) => r.t), last.map((r) => r.t))
   // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
   for (const more of [{ sat: {} }, { repeatMode: 3 }]) {
     const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...legacy.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
@@ -7230,11 +7234,11 @@ test('이어짐: 학교에 못 가는 아침이 한창이면 교실 이야기와
 })
 test('이어짐: 큰일에 밀려 늦게 온 뒷이야기는 글 속의 달수도 늦은 만큼 적는다', () => {
   const s = at(76, 7),
-    open = (late) => e.openStory(s, { kind: 'story', id: 'c-mistake', from: { turn: s.turn - 2 - late, i: 0 } })
+    open = (late) => e.openStory(s, { kind: 'story', id: 'c-justkids', from: { turn: s.turn - 3 - late, i: 0 } })
   const words = (v) => v.title + ' ' + v.text
-  assert(words(open(0)).includes('두 달') && !words(open(3)).includes('두 달') && words(open(3)).includes('다섯 달'), words(open(3)))
+  assert(words(open(0)).includes('세 달') && !words(open(3)).includes('세 달') && words(open(3)).includes('여섯 달'), words(open(3)))
   // 앞에서 고른 달을 모르는 옛 저장은 적힌 그대로 둔다.
-  assert(words(e.openStory(s, { kind: 'story', id: 'c-mistake' })).includes('두 달'))
+  assert(words(e.openStory(s, { kind: 'story', id: 'c-justkids' })).includes('세 달'))
 })
 test('이어짐: 두 번 절교해도 앞의 단짝은 그때 그 아이로 남고, 옛 저장에서는 부르던 이름 그대로다', () => {
   const s = at(50, 7),
