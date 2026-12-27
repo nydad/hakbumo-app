@@ -232,8 +232,6 @@ feedLines.push(
 )
 // 다시 키울 때 글자까지 똑같이 나오던 때에 하나씩 더 쓴 줄. 역시 맨 끝에 붙인다.
 feedLines.push(
-  { act: 'pal', pal: 'dance', if: palIn('dance', '초5-6', '초6-2', 'before'), place: 'hallway', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪',
-    atSchool: true, t: '{춤친구}이/가 복도 유리문 앞에서 춤 연습을 한다. {아이}이/가 옆에서 숫자를 세어 준단다. 자꾸 일곱을 빼먹어서 둘 다 처음부터 다시 한다.' },
   { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-12', 'before'), place: 'cafeteria', who: 'friend', face: 'focus', run: 'write', emote: '♪',
     t: '과학고를 준비하는 {과학친구}이/가 급식 줄에서도 문제를 푼다. 앞이 비어도 안 가서 {아이}이/가 등을 밀어 준단다. “한 문제에 세 걸음이야.”' },
   { act: 'weather', st: [1, 2], months: [11], if: (s) => s.week === 1, place: 'kitchen', face: 'giggle', run: 'rest', emote: '♪',

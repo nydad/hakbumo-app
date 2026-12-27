@@ -1,6 +1,6 @@
-// node tests/facts.mjs
+// node tests/pairs.mjs
 // 앞에서 겪은 일과 뒤의 글이 부딪치지 않는지 짝마다 확인한다.
-// tests/facts.json 한 줄은 이런 뜻이다. after 이야기를 겪고(pick 이 있으면 그 보기를 고르고) 나서 then 이야기가 올 때
+// tests/pairs.json 한 줄은 이런 뜻이다. after 이야기를 겪고(pick 이 있으면 그 보기를 고르고) 나서 then 이야기가 올 때
 //   not      이 말이 나오면 틀린다
 //   blocked  그 이야기는 아예 오지 않아야 한다
 //   affair   앞의 일이 벌어진 큰일이 아직 끝나지 않았을 때
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { engine as e } from './engine.mjs'
 
-const pairs = JSON.parse(readFileSync(new URL('./facts.json', import.meta.url), 'utf8'))
+const pairs = JSON.parse(readFileSync(new URL('./pairs.json', import.meta.url), 'utf8'))
 const windowOf = (x) => {
   if (x.at) {
     const at = [x.at].flat().map((a) => (typeof a === 'string' ? e.turnOf(a) : a))
@@ -85,7 +85,7 @@ for (const row of pairs) {
   const a = e.storyOf(after),
     b = e.storyOf(then)
   if (!a || !b) {
-    wrong.push(`${after} 또는 ${then} 이/가 없다. 이야기를 지웠으면 facts.json 에서도 지운다`)
+    wrong.push(`${after} 또는 ${then} 이/가 없다. 이야기를 지웠으면 pairs.json 에서도 지운다`)
     continue
   }
   const [a0, a1] = windowOf(a),

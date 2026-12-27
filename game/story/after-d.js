@@ -106,9 +106,7 @@ Object.assign(afterBook, {
   // ── m ──
   'm-sitter': [
     { t: supperPlans.visit, place: 'living', who: 'me', face: 'home', run: 'talk', fx: '신뢰+1' },
-    { t: '여섯 시에 퇴근하려고 가방을 싸는데 박 부장이 회의를 잡았다. {짝}한테 전화했더니 그쪽도 못 나온다고 한다. 결국 {아이} 저녁은 또 편의점이었다.', place: 'office', who: 'boss', face: 'uneasy', run: 'phone', emote: '땀', w: 4, forms: [
-      { t: '{짝}이/가 일찍 오기로 한 날인데 일곱 시 반에야 뛰어 들어왔다. 버스에서 졸다가 종점까지 갔단다. {아이}은/는 벌써 계란밥을 해 먹고 {짝} 것도 한 그릇 떠 놨다.', place: 'kitchen', who: 'family', face: 'home', run: 'rest' },
-    ] },
+    { t: '여섯 시에 퇴근하려고 가방을 싸는데 박 부장이 회의를 잡았다. {짝}한테 전화했더니 그쪽도 못 나온다고 한다. 결국 {아이} 저녁은 또 편의점이었다.', place: 'office', who: 'boss', face: 'uneasy', run: 'phone', emote: '땀', w: 4 },
     { t: supperPlans.later, place: 'living', who: 'child', face: 'home', run: 'phone', light: 'night' },
   ],
   'm-tax': [

@@ -1362,12 +1362,10 @@ function feedLine(s, act, extra = {}) {
     if (!best || score > best.score) best = { r, i, score, odd }
   }
   if (!best || (extra.fresh && lineMet(s, best.odd.mark))) return null
-  const { i } = best,
-    // 같은 때 같은 뜻으로 쓴 꼴(forms)이 있는 줄은 앞의 판에서 안 본 꼴부터 나온다.
-    r = best.r.forms ? pickOne(s, 'form/' + best.odd.mark, unmetRows(s, act, formsOf(best.r)), 0) : best.r
+  const { r, i } = best
   s.feed[i] = s.turn
   said[best.odd.mark] = s.turn
-  lineRead(act, r)
+  if (typeof meetStory === 'function') meetStory('line:' + best.odd.mark)
   noteStuff(s, best.odd.stuff)
   s.grain = best.odd.grain
   noteHabit(s, best.odd.habit)
