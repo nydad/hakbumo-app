@@ -962,7 +962,7 @@
     clash: ['h-flu', 'c-trip', 'd-checkup', 'b-recheck', 'b-recheck-late', 'b-gym', 'b-dayoff', 'c-menopause', 'c-sleep', 'c-kimjang'],
     // 한 번 크게 놀란 사람이 또 검진을 미루지는 않는다. 속이 아픈 동안에는 맵고 쓴 것도 안 먹는다.
     skips: ['b-recheck', 'd-first-me'],
-    mute: /검진|커피|매운|맥주|소주|라면을 끓/,
+    mute: /검진|커피|매운|맥주|소주|라면을 끓|얼굴이 좋아졌는데|숨이 안 찼|잠을 좀 잤더니|배드민턴을 한 시간/,
     scar: ['덜 나은 몸', '쓰러진 뒤로 내 체력이 쉽게 떨어져요. ‘우리 둘을 챙긴다’나 ‘쉬엄쉬엄 간다’를 고르면 빨리 돌아와요.'],
     season: {
       hot: [

@@ -3268,8 +3268,11 @@ test('문자: 답을 안 하면 한 번 재촉하고 끝나며, 늦게라도 답
 })
 test('살림 줄: 네 집 평균 서른다섯 번 넘게 흐르고 같은 줄이 되풀이되지 않는다', () => {
   const pol = policyOf('골고루'),
-    homely = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', 'vacation', 'school', 'morning', 'sleep', 'money']
+    homely = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', 'vacation', 'school', 'morning', 'sleep', 'money'],
+    // 그 집이 이번 주 저녁에 한 일. 살림 얘기와 같은 자리를 나눠 쓴다.
+    nightly = ['academy', 'tutor', 'live', 'study', 'online', 'self', 'hobby', 'rest']
   let life = 0,
+    evenings = 0,
     clues = 0
   for (const seed of [74, 105, 198, 260]) {
     const s = e.startFamily({ girl: 1 }, seed),
@@ -3284,12 +3287,15 @@ test('살림 줄: 네 집 평균 서른다섯 번 넘게 흐르고 같은 줄이
         // 해마다 붙이는 부탁은 몇 해 뒤에 같은 말로 다시 올 수 있다.
         if (l.act !== 'ask') seen.push(l.text)
         if (homely.includes(l.act)) life++
+        if (nightly.includes(l.act)) evenings++
         if (l.act === 'clue') clues++
       }
     }
     assert.equal(new Set(seen).size, seen.length, '같은 줄이 두 번 나왔다 ' + seed)
   }
-  assert(life / 4 >= 35, '살림 줄: ' + life / 4)
+  assert(life / 4 >= 30 && (life + evenings) / 4 >= 35, `살림 줄: ${life / 4}, 저녁 줄까지: ${(life + evenings) / 4}`)
+  // 한때 써 둔 저녁 줄 이천삼백 개가 살림 줄에 밀려 거의 안 나왔다. 학원에 보낸 집과 안 보낸 집이 똑같이 읽혔다.
+  assert(evenings / 4 >= 2, '저녁에 한 일을 말하는 줄: ' + evenings / 4)
   // 아이를 알아 가는 단서가 다른 줄에 밀려 사라지지 않는다.
   assert(clues / 4 >= 10, '단서 줄: ' + clues / 4)
 })

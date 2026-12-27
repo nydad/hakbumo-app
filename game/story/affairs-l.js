@@ -1407,6 +1407,23 @@ function photoReply(s, page) {
     return ' 나중에 내가 더 보낸 ' + (old ? '만오천' : '이만') + ' 원도 돌아오지 않았다.'
   }
 
+  function repayAtSink(s) {
+    const protest = pastAffairChoice(s, 'w-scam-rest') === 2 ? '그때 용돈도 못 받았잖아.'
+      : s.seen?.['w-scam-rest'] != null ? '안 갚아도 된다며.'
+      : pastAffairChoice(s, 'w-scam-open') === 2 ? '수업료로 치자며.' : ''
+    const answer = protest ? '“' + protest + '” 맞다. 내가 말을 바꿨다. “미안해. 그땐 내가 앞뒤 생각을 못 했어.” ' : ''
+    // 부모가 뒤늦게 더 보낸 돈은 아이한테 얹지 않는다. 통장에서 빠진 오만 원도 또 빼지 않는다.
+    const money = {
+      more: '십사만 원을 채워 줬다. 설거지로 일흔 번이다. ',
+      pool: '친구들 몫까지 십오만 원을 메웠다. 설거지로 일흔다섯 번이다. ',
+      card: '내 통장에서 나간 오만 원이면 설거지 스물다섯 번이다. ',
+    }[scam(s)]
+    const dishes = pastChoice(s, 'z2-shoes-3') === 2
+    const memory = dishes && s.seen?.['z2-shoes-4'] >= s.seen['z2-shoes-3']
+      ? '“할머니 신발 살 때도 한 번에 이천 원이었는데.”'
+      : dishes ? '“그때도 한 번에 이천 원이었잖아.”' : '한 번에 이천 원씩이다.'
+    return answer + money + memory + ' 달력에 칸을 그리던 {아이}이/가 물었다. “밥그릇 하나만 씻어도 한 번이야?”'
+  }
   affairs.scam = {
     name: '돈만 보냈다',
     who: 'child',
@@ -1481,7 +1498,13 @@ function photoReply(s, page) {
     scar: ['떼인 돈이 남긴 상처', '{아이}이/가 아직 돈 얘기만 나오면 말을 돌려요. ‘정보를 모은다’나 ‘돈을 아낀다’를 고르면 나아져요.'],
     wake: {
       good: [
-        { t: '토요일에 {아이}이/가 중고로 산 만화책을 받으러 마트 앞까지 같이 나갔다. 돈만 떼인 뒤로 {아이}은/는 물건을 직접 보고 나서야 돈을 건넨다.', place: 'street', who: 'me', face: 'home', run: 'talk' },
+        {
+          t: (s) => [
+            '택배를 뜯자마자 {아이}이/가 만화책을 한 장씩 넘겨 봤다. 맨 뒤까지 다 보고서야 구매 확정을 눌렀다. “이제 돈 가도 돼.”',
+            '문구점에서 사 준 볼펜으로 {아이}이/가 뭘 적는다. 사고 싶은 만화책 값, 배송비, 파는 사람한테 물어볼 것. “이번엔 보내기 전에 보여 주려고.”',
+          ][pastChoice(s, 'w-scam-good')] || '중고로 나온 만화책이 싸다며 {아이}이/가 파는 글을 보여 줬다. 이번엔 둘이 후기를 먼저 읽었다.',
+          place: 'living', who: 'child', face: 'home', run: 'talk',
+        },
       ],
       bad: [
         { t: '{아이}한테 뭐 갖고 싶은 거 없냐고 물었더니 없다고 한다. 돈을 떼인 뒤로는 사고 싶은 게 있어도 나한테는 말을 아끼는 것 같다.', place: 'dinner', who: 'me', face: 'quiet', run: 'talk' },
@@ -1737,7 +1760,7 @@ function photoReply(s, page) {
       ],
     },
     {
-      id: 'w-scam-good',
+      id: 'w-scam-good', keepAnswer: true,
       chain: true,
       topic: '돈',
       place: 'living',
@@ -1749,7 +1772,7 @@ function photoReply(s, page) {
       text: (s) =>
         ({
           more: '{아이}이/가 물건 파는 글을 보여 주면서 이건 믿어도 되냐고 물었다. 저번에는 돌려준다는 말에 세 번을 보내서 십사만 원을 떼였다고, 이제는 제 입으로 다 말한다. 돈은 못 찾았다. 그래도 보내기 전에 묻기는 한다.',
-          pool: '{친구}이랑/랑 {셋째}한테 받았던 십만 원은 {아이}이/가 다음 용돈부터 조금씩 갚기로 했다. 떼였다고 말했더니 둘 다 나중에 줘도 된다고 했단다. 그 사람한테 보낸 돈은 못 찾았다. 오늘은 사고 싶은 게 있다며 파는 글부터 나한테 보여 줬다.',
+          pool: '{아이}이/가 돈을 떼였다고 털어놓자 {친구}이랑/랑 {셋째}이/가 기다려 주겠다고 했단다. 친구들 몫 십만 원은 용돈을 받을 때마다 나눠 갚기로 했다. 오늘은 사고 싶은 게 있다며 파는 글부터 나한테 보여 줬다.',
           card: '내 통장에서 말없이 보냈던 오만 원을 {아이}이/가 갚겠다고 했다. 그 사람한테서는 한 푼도 못 받았다. 오늘은 사고 싶은 게 있다며 파는 글부터 나한테 보여 줬다.',
         })[scam(s)] + extraLoss(s),
       pick: [
@@ -1769,7 +1792,7 @@ function photoReply(s, page) {
       ],
     },
     {
-      id: 'w-scam-bad',
+      id: 'w-scam-bad', keepAnswer: true,
       chain: true,
       topic: '돈',
       place: 'room',
@@ -1786,7 +1809,7 @@ function photoReply(s, page) {
         })[scam(s)] + extraLoss(s),
       pick: [
         {
-          say: '떼인 돈을 집안일로 조금씩 갚게 한다',
+          say: '설거지 한 번에 이천 원씩 쳐서 갚게 한다',
           mark: '규칙',
           fx: '스스로+5 꾸준+3 현금-14 스트레스+4',
           // 모아 보낸 돈까지 먼저 마련한다. 내 통장에서 나간 집은 첫날 이미 차감했다.
@@ -1795,9 +1818,7 @@ function photoReply(s, page) {
             card: { fx: '스스로+5 꾸준+3 스트레스+4' },
           },
           place: 'kitchen',
-          then: (s) => pastChoice(s, 'z2-shoes-3') === 2
-            ? '떼인 만큼은 일단 내가 메웠다. {아이}이/가 이번에도 설거지로 갚겠다고 한다. 할머니 신발 살 때처럼 한 번에 이천 원이다. 그때보다 훨씬 더 해야 한다. 달력에 칸을 그리다가 {아이}이/가 한숨을 쉬었다. 그래도 저녁에 부엌에 둘이 서 있으니 말은 좀 하게 된다.'
-            : '떼인 만큼은 일단 내가 메우고, 설거지 한 번에 이천 원씩 쳐서 갚기로 했다. 첫 주에는 날마다 하더니 둘째 주부터는 이틀에 한 번이다. 그릇을 하나 깨기도 했다. 다 메우려면 멀었는데, 저녁에 부엌에 둘이 서 있으니 말은 좀 하게 된다.',
+          then: repayAtSink,
         },
         {
           say: '떼인 돈 얘기는 여기서 그만하기로 한다',

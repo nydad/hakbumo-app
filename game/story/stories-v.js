@@ -1977,7 +1977,7 @@ const storiesV = (() => {
         run: 'talk',
         slip: { w: 6, if: school, t: '{아이}이/가 반성문을 쓰면서 친해진 선생님께 물리 문제를 물으러 다닌다. 갈 때마다 창문은 잘 있냐고 하신단다.', place: 'hallway', who: 'child', face: 'home', run: 'talk' },
       },
-      { w: 6, t: '학원 앞에서 기다리는데 {아이}이/가 휴대폰 불을 한 번 켰다 껐다. 나도 차 불을 한 번 켰다. 옆 차 아저씨가 고장 났냐고 물었다.', place: 'carsNight', who: 'child', face: 'home', run: 'ride', light: 'night' },
+      { w: 6, if: (s) => has(s, 'academy'), t: '학원 앞에서 기다리는데 {아이}이/가 휴대폰 불을 한 번 켰다 껐다. 나도 차 불을 한 번 켰다. 옆 차 아저씨가 고장 났냐고 물었다.', place: 'carsNight', who: 'child', face: 'home', run: 'ride', light: 'night' },
     ],
     'v-top': [null, null, { w: 7, if: (s) => school(s) && !(s.flags.newSchool >= s.seen['v-top']), t: '전교 1등이 {아이}한테 물었단다. “전에 급식실에서 식판 같이 치워 준 거 기억나?” {아이}은/는 그래서 자기였구나 하고 웃었다.', place: 'cafeteria', who: 'child', face: 'startled', run: 'talk' }],
     'v-top-why': [

@@ -211,8 +211,8 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'passletter', name: '고등학교 합격 통지서', at: ['wall', 'shelf'], from: ['high:won'],
       got: '{붙은학교}에서 온 합격 통지서다. {아이}이/가 직접 뽑아서 벽에 붙였다.',
-      come: { place: 'room', who: 'child', face: 'proud', run: 'rest', emote: '반짝', t: '{붙은학교} 합격 통지서가 왔다. {아이}이/가 안 접히게 두 손으로 들고 가서 방 벽에 붙였다. 테이프를 네 귀퉁이에 두 겹씩 붙였다.' },
-      later: { after: 13, alone: true, place: 'room', who: 'meOnly', face: 'home', run: 'rest', t: '{아이} 방에 붙은 고등학교 합격 통지서 모서리가 말려 올라가서 테이프를 새로 붙였다. 붙던 날 {아이}이/가 소리 지른 게 1년도 더 됐다.' },
+      come: { if: (s) => s.turn < 84, place: 'room', who: 'child', face: 'proud', run: 'rest', emote: '반짝', t: '{붙은학교} 합격 통지서가 왔다. {아이}이/가 안 접히게 두 손으로 들고 가서 방 벽에 붙였다. 테이프를 네 귀퉁이에 두 겹씩 붙였다.' },
+      later: { after: 13, alone: true, if: (s) => !s.high?.left && year(s) < 10, place: 'room', who: 'meOnly', face: 'home', run: 'rest', t: '{아이} 방에 붙은 고등학교 합격 통지서 모서리가 말려 올라가서 테이프를 새로 붙였다. 붙던 날 {아이}이/가 소리 지른 게 1년도 더 됐다.' },
     },
     {
       id: 'faillet', name: '떨어진 학교의 안내문', at: ['desk', 'shelf'], from: ['high:lost'],

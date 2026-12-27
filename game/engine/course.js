@@ -1224,6 +1224,8 @@ function feedOf(act) {
           split: r.t.includes('{친구}') && /반이 갈렸|반이 끝에서/.test(r.t),
           // 회사에 뽑힌 고3의 집에는 안 나오는 줄
           college: collegeTalk.test(r.t),
+          // 배우는 집에만 나오는 줄은 다 학원에 오가는 얘기다. 과외만 하는 집에는 안 나오고, 토요일과 주말 얘기는 그날 학원에 가야 나온다.
+          hall: !/lessonsOf\(s\) > /.test(String(r.if || '')) ? -1 : /토요일|주말/.test(r.t) ? 5 : 0,
           // 아이가 카톡을 보내거나 휴대폰을 보는 줄. 스마트폰이 없는 초등학생과 중학생 집에는 안 나온다.
           kakao: says(r, /\{아이\}[^.]*(카톡|단톡방|이모티콘|스마트폰|휴대폰|유튜브 채널)/, 'phone') && !['meOnly', 'moms', 'partnerOnly'].includes(r.who),
           stuff: stuffIn(r.t),
@@ -1322,6 +1324,7 @@ function feedLine(s, act, extra = {}) {
     if (pal && (pal.same ? odd.split : odd.room)) continue
     if (odd.kakao && st < 2 && !on(s, 'phone')) continue
     if (odd.college && act !== 'high' && on(s, 'hired')) continue
+    if (odd.hall >= 0 && !(s.board || []).slice(odd.hall).some((k) => /^(academy|live):/.test(k))) continue
     // 회사에 다니는 아이도 1월이면 학교에 안 간다. 수능을 안 봐서 달력으로만 안다.
     if (s.turn >= 118 && year(s) === 9 && on(s, 'hired') && /교복|등교|교문|담임|급식|매점|야자|수업|교실|방학|개학|학부모 모임/.test(String(r.t))) continue
     if (mutes.length && mutes.some((m) => m.test(String(r.t)))) continue
@@ -1489,7 +1492,7 @@ function weekLines(s, nights) {
   // 줄이 하나뿐인 주에는 살림 얘기를 한 줄 곁들인다(전에 고른 일의 뒷모습, 초5 때 친구들 소식이 있으면 그것부터). 한 장면에 이어 나오므로 누르는 수는 그대로다.
   const one = lines.length === 1 && lines[0]
   if (one && !one.why && !one.sign && !one.grew && !one.gift && !one.nature && !one.thing && one.text.length < 105 && !awayNow(s) && !dormTerm(s)) {
-    const life = kinLine(s) || afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s)
+    const life = kinLine(s) || afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s, nights)
     if (life) lines.push(life)
   }
   for (const l of lines) if (l.pick && !l.did && !pickOnce(s, l.pick)) l.pick = ''
@@ -1541,16 +1544,47 @@ const highTalk = (s) => year(s) < 7 && s.turn < 83 && !!s.high && (!!s.high.aim 
 // 짝, 할머니, 이웃, 날씨 같은 살림 얘기. 초등과 중학교는 여덟 주, 고등학교는 두 주에 한 번 차례가 온다.
 // 조짐이 보이는 동안과 무거운 일이 있던 주, 시험 주는 건너뛴다. 덜 나온 갈래부터 나와서 같은 사람 얘기가 잇달지 않는다.
 const lifeGap = (s) => (early(s) ? 8 : 2)
-function lifeLine(s) {
+// 가장 이야기가 될 만한 저녁 하나. 빠진 날과 막힌 날이 먼저다.
+function nightLine(s, nights, fresh) {
+  const told = nights
+    .map((n) => ({
+      n,
+      score:
+        // 바로 앞 몇 주에 이미 한 이야기(과외, 학원 …)는 뒤로 미룬다.
+        (s.toldKinds || []).filter((k) => k === n.type).length * -0.45 +
+        roll(s, 'told/' + s.week + n.day) + (n.out === -1 ? 0.9 : n.out === 2 ? 0.1 : n.out === 0 ? 0.25 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+  for (const { n } of told) {
+    const line = feedLine(s, n.type, { ...n, hob: n.type === 'hobby' ? +splitSlot(n.key)[1] : null, fresh })
+    if (!line) continue
+    s.toldKinds = [...(s.toldKinds || []), n.type].slice(-3)
+    return line
+  }
+  return null
+}
+function lifeLine(s, nights = []) {
   if (s.omen || s.hush > 0 || examPhase(s) === 0 || weekNo(s) - (s.lifeAt ?? -9) < lifeGap(s)) return null
   const told = (s.lifeTold ||= {}),
-    off = isVacation(s) ? 'vacation' : schoolOut(s) || absentNow(s) ? 'sleep' : year(s) >= 10 ? 'morning' : 'school',
+    off = isVacation(s) ? 'vacation' : schoolOut(s) || (year(s) < 10 && !schoolToday(s)) ? 'sleep' : year(s) >= 10 ? 'morning' : 'school',
     kinds = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', off, schoolOut(s) || crux.away(s) ? 'sleep' : 'morning', s.week === 3 ? 'money' : 'sleep']
       .map((act) => [act, (told[act] || 0) + roll(s, 'life/' + s.week + act) * 1.6])
-      .sort((a, b) => a[1] - b[1])
+  // 새로 끼는 갈래는 지금까지 다른 갈래가 나온 만큼은 나온 것으로 친다. 고등학교에 가거나 예전 저장을 열었을 때 한꺼번에 몰리지 않는다.
+  const usual = Math.floor(kinds.reduce((sum, [act]) => sum + (told[act] || 0), 0) / kinds.length),
+    extra = { when: examPhase(s) },
+    add = (act, share = 1) => kinds.push([act, (told[act] ??= usual * share) / share + roll(s, 'life/' + s.week + act) * 1.6])
+  // 이번 주 저녁에 한 일. 학원부터 쉬는 날까지 한 갈래라 다른 갈래의 두 곱으로 나온다. 캠프나 기숙 학원에 가 있으면 뺀다.
+  if (nights.length && !awayNow(s) && !(s.repeatMode === 3 && !s.sat)) add('night', 2)
+  // 힘든 철에는 그 일이, 원서를 내서 들어간 고등학교에 다니는 동안에는 그 학교의 하루가 보인다.
+  if (spellOf(s)) {
+    add('spell', 0.5)
+    Object.assign(extra, { spell: s.spell.id, phase: spellPhase(s) })
+  }
+  if (s.school && (schoolToday(s) || onField(s)) && (highKind(s) !== 'local' || cameFrom(s) || leftDay(s))) add('high')
+  kinds.sort((a, b) => a[1] - b[1])
   // 다시 키우는 집에서는 처음 보는 줄이 있는 갈래를 먼저 다 돌아본다. 하나도 없을 때만 본 줄이 나온다.
   for (const [act, fresh] of [...(s.flags.met?.length ? kinds.map(([act]) => [act, true]) : []), ...kinds.map(([act]) => [act, false])]) {
-    const line = feedLine(s, act, { when: examPhase(s), fresh })
+    const line = act === 'night' ? nightLine(s, nights, fresh) : feedLine(s, act, { ...extra, fresh })
     if (!line) continue
     told[act] = (told[act] || 0) + 1
     s.lifeAt = weekNo(s)
@@ -1699,7 +1733,9 @@ function otherLines(s, nights, must) {
   if (!must && s.omen?.id === 'susi' && !s.omen.used?.length && put(affairLine(s))) return lines
   if (!must && !(young && s.week % 2) && typeof homeThings !== 'undefined' && put(homeThings.line(s))) return lines
   if (!must && typeof gifts !== 'undefined' && put(gifts.echo(s))) return lines
-  if (!must && !calm && put(lifeLine(s))) return lines
+  // 수능이 끝난 겨울에는 대학이 어떻게 됐는지가 두 주에 한 번쯤 보인다. 살림 얘기보다 뒤에 두면 차례가 안 온다.
+  if (!(s.hush > 0) && year(s) === 9 && s.sat && s.turn >= 117 && !on(s, 'hired') && roll(s, 'result/' + s.week) < 0.55 && put(feedLine(s, 'result'))) return lines
+  if (!must && !calm && put(lifeLine(s, nights))) return lines
   // 첫사랑이 있는 집에는 두 달에 한 번쯤 그 아이 얘기가 흐른다.
   if (!must && typeof hearts !== 'undefined' && put(hearts.line(s))) return lines
   // 지금 벌어진 큰일이 먼저고, 그다음이 몇 주 전에 고른 일의 뒷모습이다.
@@ -1727,24 +1763,8 @@ function otherLines(s, nights, must) {
   }
   // 냉장고에 고등학교를 붙여 둔 집과 원서를 낸 집은 그 얘기가 저녁 얘기를 대신할 때가 있다. 다른 줄에 밀리는 주가 많아서 실제로는 한 해에 두어 번 나온다.
   if (highTalk(s) && roll(s, 'aim/' + s.week) < 0.3 && put(feedLine(s, 'aim', { when: examPhase(s) }))) return lines
-  // 수능이 끝난 겨울에는 대학이 어떻게 됐는지가 두 주에 한 번쯤 보인다.
-  if (year(s) === 9 && s.sat && s.turn >= 117 && !on(s, 'hired') && roll(s, 'result/' + s.week) < 0.55 && put(feedLine(s, 'result'))) return lines
   if (calm) return lines
-  // 가장 이야기가 될 만한 저녁 하나. 빠진 날과 막힌 날이 먼저다.
-  const told = nights
-    .map((n) => ({
-      n,
-      score:
-        // 바로 앞 몇 주에 이미 한 이야기(과외, 학원 …)는 뒤로 미룬다.
-        (s.toldKinds || []).filter((k) => k === n.type).length * -0.45 +
-        roll(s, 'told/' + s.week + n.day) + (n.out === -1 ? 0.9 : n.out === 2 ? 0.1 : n.out === 0 ? 0.25 : 0),
-    }))
-    .sort((a, b) => b.score - a.score)
-  for (const { n } of told)
-    if (put(feedLine(s, n.type, { ...n, hob: n.type === 'hobby' ? +splitSlot(n.key)[1] : null }))) {
-      s.toldKinds = [...(s.toldKinds || []), n.type].slice(-3)
-      break
-    }
+  put(nightLine(s, nights))
   const m = month(s),
     when = examPhase(s),
     { bad, good } = moodsOf(s)
@@ -1782,7 +1802,7 @@ function otherLines(s, nights, must) {
     return lines
   }
   const others = [
-    year(s) >= 10 ? 'morning' : isVacation(s) ? 'vacation' : schoolOut(s) || absentNow(s) ? 'weekend' : 'school',
+    year(s) >= 10 ? 'morning' : isVacation(s) ? 'vacation' : !schoolToday(s) ? 'weekend' : 'school',
     when != null ? 'exam' : 'weather',
     s.board.some((k) => acts[splitSlot(k)[0]].out) && s.repeatMode !== 3
       ? { near: 'ride-me', work: 'ride-partner', info: 'ride-bus', us: 'ride-partner' }[s.role]

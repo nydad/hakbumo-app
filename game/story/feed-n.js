@@ -118,7 +118,7 @@ const linesN = (() => {
     { act: 'dormhome', if: home, place: 'living', who: 'child', face: 'home', run: 'talk', emote: '♪', t: '기숙사에서 온 {아이}이/가 텅 빈 {첫째} 방을 보더니 자기 방도 이렇게 치울 거냐고 물었다. 절대 안 치운다고 했다.' },
     { act: 'dorm', if: home, place: 'kitchenNight', who: 'meOnly', run: 'rest', emote: '...', light: 'night', t: '{첫째}도 나가 살고 {아이}도 기숙사에 있다. 쌀을 반 컵만 씻는데도 밥이 남는다.' },
     { act: 'dorm', if: near, place: 'chat', who: 'meOnly', run: 'phone', emote: '♪', light: 'night', t: '{첫째}이/가 {아이} 기숙사로 과자를 부쳤다고 한다. 둘 다 나한테는 말을 안 했는데 택배가 도착했다는 문자가 나한테 왔다.' },
-    { act: 'result', if: home, place: 'chat', who: 'child', face: 'uneasy', run: 'phone', emote: '...', t: '{첫째}이/가 {아이}한테 결과 나왔냐고 안 묻고 밥 먹었냐고만 묻는다. {아이}은/는 그게 더 티가 난다고 한다.' },
+    { act: 'result', if: (s) => home(s) && !hasCollege(s) && (s.queue.some((q) => ['decisions', 'wait'].includes(q.kind)) || (s.turn === 118 && s.admission === '정시')), place: 'chat', who: 'child', face: 'uneasy', run: 'phone', emote: '...', t: '{첫째}이/가 {아이}한테 결과 나왔냐고 안 묻고 밥 먹었냐고만 묻는다. {아이}은/는 그게 더 티가 난다고 한다.' },
     // ── 재수하는 해. 첫째도 재수를 했으면 터울이 아홉 살이다(heir.js 의 gap). late 는 줄 번호가 안 밀리게 맨 끝에 붙이는 줄이다(feed-kid2.js).
     { late: 1, act: 'self', st: [3], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '♪', t: '{첫째}이/가 재수할 때 쓰던 스톱워치를 {아이}한테 줬다. 건전지를 갈았더니 아직 간다. {아이}은/는 {형} 기록부터 깨겠다고 한다.' },
     { late: 1, act: 'me', st: [3], months: [6, 7, 8, 9, 10, 11], if: (s) => home(s) && !s.sat && big(s).gap === 9, place: 'kitchenNight', who: 'meOnly', run: 'write', emote: '...', light: 'night', t: '{첫째} 재수하던 해에 쓴 일기를 펴 봤다. 3월에 ‘말을 아끼자’라고 적어 놨다. 4월에도 5월에도 똑같이 적혀 있다. 올해 일기에도 그렇게 적었다.' },
