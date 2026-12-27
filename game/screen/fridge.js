@@ -562,7 +562,7 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
     })[kind] ||
     (cityZone(s.area)
       ? '이 원서를 쓰면 일반고는 집 근처 두 곳만 적을 수 있어요. 서울 전체에서 고르는 두 칸은 못 써요.'
-      : s.area === 5
+      : countryside(s)
         ? '이 원서를 쓰면 읍내 일반고에는 같이 못 내요. 떨어지면 48분 걸리는 학교로 가요.'
         : '이 원서를 쓰면 일반고 1지망은 못 써요. 떨어지면 2지망으로 적은 학교부터 봐요.')
   const facts = (s, kind) => {

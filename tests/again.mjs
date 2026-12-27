@@ -16,7 +16,7 @@ function play({ device, round }) {
   const before = entryTest.lastBook(),
     seed = entryTest.newSeed(before, 20261226 + device * 9703 + round * 15991),
     girl = device % 2
-  s = startFamily({ name: ['시우', '하린'][girl], girl, mom: (device >> 1) % 2, diff: [1, 0, 2][device % 3], area: device % 11 }, seed)
+  s = startFamily({ name: ['시우', '하린'][girl], girl, mom: (device >> 1) % 2, diff: [1, 0, 2][device % 3], area: device % 15 }, seed)
   if (before) entryTest.hire(s, entryTest.tradesFor(before)[0].key)
   entryTest.openDay(s)
   s.round = roundOf(s)

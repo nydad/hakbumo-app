@@ -1,5 +1,6 @@
 // 화면에 나갈 수 있는 글을 전부 실제 이름으로 읽어 본다.
 //   node tests/words.mjs            받침 있는 이름과 없는 이름, 딸과 아들, 엄마와 아빠를 섞은 여덟 집으로 읽는다
+//   node tests/words.mjs --part 1/4   넷으로 나눠 그 몫만 읽는다. 넷을 다 돌려야 한 번 읽은 것이다
 //   node tests/words.mjs --show 12  읽은 글을 무작위로 골라 보여 준다
 // 이름표나 '이/가' 가 그대로 남는 곳, 받침에 따라 틀리는 조사, undefined 와 NaN 을 찾는다.
 import { readdirSync, readFileSync } from 'node:fs'
@@ -21,17 +22,29 @@ const homes = [
   { name: 'Jay', girl: 0, mom: 0 },
   { name: 'Lynn', girl: 1, mom: 1 },
 ]
+const asked = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '1/1',
+  [part, parts] = String(asked).split('/').map(Number)
+if (!(part >= 1 && part <= parts)) {
+  console.log('--part 는 1/4 처럼 적는다: ' + asked)
+  process.exit(2)
+}
+// 글을 하나씩 돌아가며 맡는다. 결말과 상장은 다 모아 보고 빠진 것을 찾으므로 마지막 몫에서 한꺼번에 읽는다.
+let unit = 0
+const mine = () => unit++ % parts === part - 1,
+  last = part === parts
 const faults = ledger(),
   ends = new Set(),
   papers = new Set(),
   shown = []
 let texts = 0
 
+// 여덟 집이 사는 동네. 동네가 늘어도 읽는 집은 바뀌지 않게 적어 둔다. 나머지 동네는 아래 corners 에서 옮겨 가며 본다.
+const livesIn = [0, 3, 6, 9, 1, 4, 7, 10]
 // 가족마다 방식을 달리해 끝까지 굴리고, 세 달마다 상태를 떠 둔다. 조건이 붙은 글은 맞는 상태를 골라 읽는다.
 const shots = homes.map((home, h) => {
   const list = [],
     way = Object.keys(ways)[h % Object.keys(ways).length],
-    s = e.startFamily({ ...home, diff: h % 3, area: (h * 3) % e.towns.length }, 4100 + h * 613)
+    s = e.startFamily({ ...home, diff: h % 3, area: livesIn[h] }, 4100 + h * 613)
   const keep = () => list.push(structuredClone(s))
   keep()
   for (let turn = 27; turn <= 117; turn += 3) {
@@ -173,6 +186,7 @@ function turnsOf(story) {
   return story.crisis ? [30, 55, 90, 110] : [30, 60, 90, 112, 117]
 }
 for (const raw of book.all.values()) {
+  if (!mine()) continue
   const story = raw
   const turns = turnsOf(story),
     // () => false 는 엔진이 때를 보아 직접 부르는 고비다.
@@ -254,7 +268,7 @@ for (const raw of book.all.values()) {
 // 2. 흐르는 줄. 과목 줄은 여섯 과목을 다 넣어 본다.
 const optional = (name) => e[name]
 for (const [i, row] of (optional('feedLines') || []).entries())
-  homes.forEach((_, h) => {
+  if (mine()) homes.forEach((_, h) => {
     const turn = [30, 55, 90, 124][row.st ? row.st[h % row.st.length] : h % 4],
       m = row.months ? row.months[h % row.months.length] : 0,
       inMonth = m ? Math.floor(turn / 12) * 12 + ((m + 9) % 12) : turn
@@ -264,7 +278,7 @@ for (const [i, row] of (optional('feedLines') || []).entries())
 
 // 3. 계절 대화와 끼어들기는 조건에 맞는 상태로, 나머지 표는 통째로 훑는다. 칸 이름이 바뀌거나 표가 늘어도 빠지지 않는다.
 const each = (where, text, options = {}) =>
-  homes.forEach((_, h) => {
+  mine() && homes.forEach((_, h) => {
     const turn = options.turn?.(h) ?? 24 + ((h * 13) % 90)
     read(where, stateFor(shots[h], turn, options.if && ((z) => options.if(z, options.report)), options.if), text, options.extra)
   })
@@ -291,7 +305,7 @@ const bigTurns = (id) => {
 }
 // 속사정마다, 그 일이 올 수 있는 여러 달에서 읽는다.
 const eachBig = (where, id, from, text, test, more = {}) =>
-  homes.forEach((_, h) => {
+  mine() && homes.forEach((_, h) => {
     const truths = Object.keys(e.affairs[id].truths || {})
     const affair = (z) => ({ ...z, truths: { ...z.truths, ...(truths.length ? { [id]: truths[h % truths.length] } : {}) }, lastAffair: id, affair: { id, from: z.turn * 4 - 6, last: z.turn * 4 - 2, heat: more.heat ?? 60, peak: 70, step: 1 }, ...more.state?.(z) })
     const s = affair(stateFor(shots[h], from[(h * 7) % from.length] + (more.late || 0) + (h % 4), test && ((z) => test(affair(z))), test))
@@ -370,7 +384,7 @@ for (const [id, slide] of Object.entries(optional('slides') || {})) {
     for (const r of slide[kind] || []) if (typeof r.t === 'function' || r.if) each(`slides.${id}.${kind}`, r.t, { if: r.if })
     // 엔진이 고른 그대로. 글이 함수여도 차례를 다 돌려 본다.
     for (let n = 1; n <= 12; n++)
-      homes.forEach((_, h) => {
+      if (mine()) homes.forEach((_, h) => {
         const [was, value] = falls[(n + h) % falls.length],
           s = { ...stateFor(shots[h], 30 + ((h * 13) % 80)), [slide.key]: value }
         s.count = { ...s.count, ['slide/' + id + kind]: n }
@@ -415,6 +429,7 @@ for (const name of Object.keys(e).filter((name) => !done.has(name) && typeof e[n
   globalThis.read = (key, def) => (key === 'hakbumo-picks' ? books : def)
   for (const kind of ['', 'second', 'next'])
     for (const [id, row] of Object.entries(e.againPicks)) {
+      if (!mine()) continue
       const story = e.storyOf(id)
       if (!story) {
         faults.add(`againPicks ${id}: 그런 이야기가 없다`, '')
@@ -436,6 +451,7 @@ for (const name of Object.keys(e).filter((name) => !done.has(name) && typeof e[n
 }
 // 몸에 붙은 힘의 마지막 가을 줄과 고등학교에서 온 종이. 이름표를 엔진이 채운다.
 homes.forEach((_, h) => {
+  if (!mine()) return
   const s = structuredClone(shots[h].findLast((shot) => shot.turn < 114))
   for (const { key, hobby } of globalThis.gifts.rows(s))
     for (const turn of [114, 115, 116]) {
@@ -453,6 +469,7 @@ homes.forEach((_, h) => {
 // 4. 계절 화면과 가계부. 실제로 여는 순간의 상태로 만든다.
 shots.forEach((list) =>
   list.forEach((shot) => {
+    if (!mine()) return
     const s = structuredClone(shot),
       where = `계절 화면 ${e.stamp(s)}`
     try {
@@ -499,7 +516,7 @@ function readEnding(s, expected) {
   }
 }
 // 진행 중 만날 일이 드문 결말도 빼지 않는다. 편지와 전화, 십 년 뒤에 이름을 넣어 여덟 집 모두 읽는다.
-for (const options of homes) {
+for (const options of last ? homes : []) {
   for (const { s, tie } of familyLives(options)) readEnding(s, tie)
   const parents = ready({}, { offers: [3], registered: 3 }, options)
   for (const row of parents.history) if (row.turn % 2 === 0) row.role = 'us'
@@ -521,12 +538,12 @@ for (const options of homes) {
     for (const [key, text] of Object.entries(rows)) read('십 년 뒤 ' + id + ' ' + key, child, text)
   readEnding(ready({}, { registered: 3, offers: [3], 자율: 55 }, options), 'home')
 }
-for (const [h, list] of shots.entries()) {
-  const last = [list.findLast((shot) => shot.turn <= 119), list.at(-1)]
+for (const [h, list] of last ? shots.entries() : []) {
+  const grown = [list.findLast((shot) => shot.turn <= 119), list.at(-1)]
   for (const [i, c] of [...lives, ...corners, ...e.colleges.map(() => ({}))].entries()) {
     // 셋에 하나는 재수까지 마친 집이다.
     const again = i % 3 === 2,
-      shot = structuredClone(last[+again]),
+      shot = structuredClone(grown[+again]),
       s = { ...shot, ...c, seen: { ...shot.seen, ...c.seen }, flags: { ...shot.flags, ...c.flags }, turn: again ? 131 : 119 },
       id = (i * 5 + h * 7) % (e.colleges.length + 3)
     // 서른여섯 곳에 하나씩 보내고, 가끔은 아무 데도 붙지 않는다.
@@ -577,7 +594,7 @@ for (const [h, list] of shots.entries()) {
     { repeatMode: 2 },
     ...Array(6).fill({}),
   ]
-  for (const [i, why] of reasons.entries())
+  for (const [i, why] of last ? reasons.entries() : [])
     for (const h of [i % 8, (i + 3) % 8]) {
       const shot = shots[h].at(-1),
         plain = { ...months({ board: ['rest', 'rest', 'rest', 'self:1', 'rest', 'rest', 'rest'] }), ...trust({}), residences: [{ area: 0 }] },
@@ -597,10 +614,10 @@ for (const file of sources)
     if (!/^\s*\/\//.test(line)) homes.slice(0, 4).forEach((_, h) => particleFlaws(shots[h][0], line).forEach((flaw) => faults.add(`${file}:${i + 1} ${flaw}`, homes[h].name)))
 
 sayMissing()
-console.log(`\n글 ${texts.toLocaleString('ko-KR')}번을 여덟 집 이름으로 읽었다 · 이야기 ${book.all.size}개 · 흐르는 줄 ${(optional('feedLines') || []).length}줄 · 결말 ${ends.size}가지 · 상장 ${papers.size}/${e.awardShelf().all}장`)
-const unseen = Object.keys(e.endings).filter((tie) => !ends.has(tie))
+console.log(`\n${parts > 1 ? `${parts}몫 가운데 ${part}번째 · ` : ''}글 ${texts.toLocaleString('ko-KR')}번을 여덟 집 이름으로 읽었다 · 이야기 ${book.all.size}개 · 흐르는 줄 ${(optional('feedLines') || []).length}줄 · 결말 ${ends.size}가지 · 상장 ${papers.size}/${e.awardShelf().all}장`)
+const unseen = Object.keys(e.endings).filter((tie) => last && !ends.has(tie))
 if (unseen.length) faults.add('읽지 못한 결말', unseen.join(' '))
-const unread = e.awardShelf().names.filter((a) => !papers.has(a.id))
+const unread = e.awardShelf().names.filter((a) => last && !papers.has(a.id))
 if (unread.length) faults.add('읽지 못한 상장', unread.map((a) => a.id).join(' '))
 console.log(`학교와 앞선 사건을 따로 마련해 조건을 확인한 이야기 ${specialStories}개 · ${specialHomes}가지 상황 · 선택 ${specialChoices}개`)
 if (unmet.length) faults.add('조건에 맞는 상태를 만나지 못해 글만 읽은 이야기', unmet.join(' '))

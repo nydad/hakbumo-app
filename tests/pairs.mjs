@@ -23,7 +23,7 @@ const windowOf = (x) => {
 }
 // 앞의 일을 겪은 집. 이야기에 위험이 있어 결과가 갈려도 고른 보기는 그대로 적어 둔다.
 function home(first, pick, turn, i, elder) {
-  const s = e.startFamily({ name: ['시우', '하린'][i % 2], girl: i % 2, mom: (i >> 1) % 2, diff: i % 3, area: (i * 5) % 11 }, 700 + i)
+  const s = e.startFamily({ name: ['시우', '하린'][i % 2], girl: i % 2, mom: (i >> 1) % 2, diff: i % 3, area: (i * 7) % 15 }, 700 + i)
   // 둘째를 키우는 집에만 오는 이야기가 있다.
   if (elder) s.elder = { kind: 'second', name: '지훈', girl: 0 }
   s.turn = turn
@@ -141,21 +141,21 @@ for (const id of asked) {
   assert.deepEqual(left(plain, faced), [faced.id], '새 꼴이 남은 이야기를 읽은 것으로 쳤다')
   assert.deepEqual(left(plain), [plain.id], '다 읽은 집에 아무것도 안 준다')
 }
-// 남해 집은 단독 주택이다. 아파트에서만 있는 말이 나오면 틀린다. 괄호 안은 회사나 병원, 마트의 승강기라 맞는 이야기다.
+// 남해와 홍천 집은 단독 주택이다. 아파트에서만 있는 말이 나오면 틀린다. 괄호 안은 회사나 병원, 마트의 승강기라 맞는 이야기다.
 const flats = /아랫집|윗집|위층|분리수거장|관리실|엘리베이터/,
   elsewhere = ['b-pimple', 's-parking', 'h-work-2', 'hx-paper-2', 'w-rival-hurt-you', 'z2-red-mate']
 for (const x of e.storyBook().all.values()) {
   const [from, to] = windowOf(x),
     owner = e.affairs[e.affairIdOf(x.id)]
   if (elsewhere.includes(x.id) || to < 26) continue
-  for (let i = 0; i < 4; i++) {
-    const s = e.startFamily({ name: '시우', girl: i % 2, mom: i >> 1, diff: 1, area: 5 }, 50 + i)
+  for (let i = 0; i < 8; i++) {
+    const s = e.startFamily({ name: '시우', girl: i % 2, mom: (i >> 1) % 2, diff: 1, area: [5, 14][i >> 2] }, 50 + i)
     s.flags.phone = true
     let open = false
     for (s.turn = Math.max(26, from); s.turn <= Math.min(119, to); s.turn++) if (!x.if || x.if(s)) { open = true; break }
-    if (!open || owner?.when?.(s) === false || /area !== 5/.test(String(x.crisis || ''))) continue
+    if (!open || owner?.when?.(s) === false || /!countryside\(s\)/.test(String(x.crisis || ''))) continue
     const bad = pagesOf(s, x).split('\n').find((t) => flats.test(t))
-    if (bad) { wrong.push(`남해 집에 온 ${x.id} 에 ‘${bad.slice(0, 60)}’`); break }
+    if (bad) { wrong.push(`${e.towns[s.area][0]} 집에 온 ${x.id} 에 ‘${bad.slice(0, 60)}’`); break }
   }
 }
 // 앞의 일이 없어도 이 표의 집에는 안 오는 짝은 막힌 것인지 알 수 없다. later 나 area 를 적어 올 수 있는 집으로 맞춘다.

@@ -6,7 +6,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const artNo = { study: 1, balance: 2, like: 3, easy: 4, save: 5, near: 6, work: 7, info: 8, us: 9 }
   const kinds = ['academy', 'tutor', 'live', 'study', 'online', 'self', 'hobby', 'family', 'rest']
   const kindLines = {
-    academy: '셔틀이 여섯 시에 온다. 저녁은 그 전에 먹여야 한다.',
+    academy: '버스가 여섯 시에 온다. 저녁은 그 전에 먹여야 한다.',
     tutor: '선생님이 집으로 온다. 거실부터 치워야 한다.',
     live: '주말에 세 시간씩 듣는다. 앞자리에 앉으려면 일찍 가야 한다.',
     study: '친구 넷이 모여서 한다. 공부도 하고 떡볶이도 먹고 온다.',

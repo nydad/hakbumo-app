@@ -1287,8 +1287,8 @@
       span: [['고1-5', '고2-9']],
       within: 'school',
       // 고1 겨울에 동의서를 받아 온 집(c-parttime)은 그 일이 지나고 몇 달 뒤에만 온다.
-      // 토요일마다 실험실에 나가는 아이가 같은 토요일에 알바를 할 수는 없다.
-      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3 && s.seen['g-lab'] == null && s.seen['g-lab-sci'] == null,
+      // 토요일마다 실험실이나 도서관에 나가는 아이가 같은 토요일에 알바를 할 수는 없다.
+      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3 && s.seen['g-lab'] == null && s.seen['g-lab-sci'] == null && s.heart?.id !== 'library',
       truths: { want: 3, home: 2, friend: 2 },
       heat: 57,
       creep: 1.9,

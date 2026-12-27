@@ -274,7 +274,7 @@ const giftLines = {
       { t: '{아이}이/가 버스에서 졸았는데 얼굴만 아는 옆 반 애가 깨워 줘서 제때 내렸다고 한다. {아이}은/는 그 애 이름을 모르는데 그 애는 {아이} 이름을 불렀다.', place: 'busStop', run: 'walk', face: 'startled', light: 'dusk' },
       { t: '싸운 애 둘이 {아이}한테 따로따로 전화를 했다. {아이}은/는 저녁을 먹다가 전화를 두 번 받더니 내일 셋이 떡볶이를 먹기로 했다고 한다.', place: 'dinner', run: 'phone', face: 'home', home: 1 },
       { t: '반 대항 경기에 나갈 사람을 {아이}이/가 제일 먼저 다 적었다. 반에서 누가 뭘 잘하는지 안 물어봐도 안다.', place: 'classroom', run: 'write', face: 'proud', light: 'day' },
-      { t: '{아이}과/와 시장에 갔는데 인사하는 사람이 넷이었다. 하나는 옆 학교 선배고 하나는 떡집 딸이란다. 나는 뒤에서 장바구니만 들고 서 있었다.', place: 'street', who: 'me', run: 'walk', face: 'cheer', light: 'day', home: 1 },
+      { t: '{아이}과/와 시장에 갔는데 인사하는 사람이 넷이었다. 하나는 옆 학교 애고 하나는 떡집 딸이란다. 나는 뒤에서 장바구니만 들고 서 있었다.', place: 'street', who: 'me', run: 'walk', face: 'cheer', light: 'day', home: 1 },
       { t: '비가 쏟아졌는데 {아이}이/가 우산도 없이 안 젖고 왔다. 세 명이 번갈아 씌워 줬단다. 마지막 애는 집이 반대쪽이라고 한다.', place: 'door', run: 'walk', face: 'home', light: 'rain', home: 1 },
     ],
     last: [

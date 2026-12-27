@@ -103,7 +103,7 @@ const yearDays = (() => {
   const together = (s) => highKind(s) === 'local' && !railway(s)
   // {이웃}은 고1 가을에 학교를 쉬다가 기차 고치는 학교로 옮긴다(stories-f.js 의 f-rumor). 그 소문을 들은 집에서만
   // 쉬는 동안 무대에 안 나오고, 고2에는 다른 학교 아이다. 못 들은 집에서는 졸업할 때까지 같은 학교에 다닌다.
-  const nextDoor = (s) => s.area !== 5 && s.flags.moved == null
+  const nextDoor = (s) => !countryside(s) && s.flags.moved == null
   const resting = (s) => nextDoor(s) && year(s) === 7 && s.seen['f-rumor'] != null
   const railway = (s) => nextDoor(s) && year(s) === 8 && s.seen['f-rumor'] != null
   function rivalRow(s, v, rank) {
@@ -176,7 +176,7 @@ const yearDays = (() => {
         ? '{이웃}네 학교도 다음 달에 축제를 한다고 한다.'
         : year(s) === 6
           ? '{이웃}은/는 {것}이다. 그 반은 벌써 아침마다 연습한다고 한다.'
-          : `${last ? '' : s.area === 5 ? '한 반인 ' : '같은 동에 사는 '}{이웃}도 나온다. ‘{것}’을/를 한다고 한다.`
+          : `${last ? '' : countryside(s) ? '한 반인 ' : '같은 동에 사는 '}{이웃}도 나온다. ‘{것}’을/를 한다고 한다.`
     const then = !last
       ? ''
       : last.rival.rank < last.rank

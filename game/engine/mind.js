@@ -567,8 +567,8 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const way = wayNow(s, asked, 'school'),
       local = schoolOptions(s).at(-1),
       science = [1, 2].includes(mainTrack(s)),
-      // 남해에서 외고나 자사고에 낸 집은 먼 학교 한 곳만 남아서 고를 것이 없다.
-      only = shutFirst(s) && s.area === 5
+      // 시골에서 외고나 자사고에 낸 집은 먼 학교 한 곳만 남아서 고를 것이 없다.
+      only = shutFirst(s) && countryside(s)
     const score = (p) =>
       -{ 12: 0, 28: 1, 48: 2.2 }[p.min] * { study: 0.5, balance: 1, like: 0.8, easy: 1.7, save: 1 }[way] +
       (p.wish ? { study: 0.4, balance: 1, like: 4, easy: 1.2, save: 0.8 }[way] : 0) +

@@ -41,7 +41,7 @@ const storiesD = (() => {
     '9월': [
       // 원서 쓸 데와 이유를 밥상에서 벌써 다 들은 집(affairs-u.js 의 susi)이 세탁기에서 처음 보지는 않는다.
       ['d-laundry', 3, (s) => together(s) && s.seen?.['w-susi-own'] == null && s.seen?.['w-susi-good'] == null],
-      ['d-wonseo-moms', 2, (s) => s.area !== 5],
+      ['d-wonseo-moms', 2, (s) => !countryside(s)],
       ['d-search', 1],
     ],
     '10월': [
@@ -434,8 +434,8 @@ const storiesD = (() => {
       id: 'd-winter',
       at: '고2-10',
       odds: 0.6,
-      // 큰 학원이 여는 겨울 특강이라 남해 집에는 오지 않는다.
-      if: (s) => together(s) && s.area !== 5,
+      // 큰 학원이 여는 겨울 특강이라 시골 집에는 오지 않는다.
+      if: (s) => together(s) && !countryside(s),
       topic: '학원',
       big: true,
       place: 'living',
@@ -813,10 +813,10 @@ const storiesD = (() => {
       alarm: 'talk',
       photo: true,
       title: '고3 되기 전 마지막 여행',
-      // 바닷가 동네(남해, 해운대)에 살면 바다 보러 가자는 말에 한마디가 붙는다
+      // 바닷가 동네(남해, 해운대, 송도)에 살면 바다 보러 가자는 말에 한마디가 붙는다
       text: (s) =>
         '{짝}이/가 강릉 숙소를 보여 주면서 이번에 안 가면 수능이 끝날 때까지 못 간다고 했다. 1박 2일에 58만 원이다. ' +
-        ([5, 6].includes(s.area) ? '바다는 집 앞에도 있는데 거기 바다는 다르다고 한다. ' : '') +
+        ([5, 6, 12].includes(s.area) ? '바다는 집 앞에도 있는데 거기 바다는 다르다고 한다. ' : '') +
         '{아이}은/는 가고 싶은 눈치다. 남들은 윈터스쿨이다 뭐다 바쁜 때라 나도 선뜻 대답이 안 나왔다.',
       pick: [
         {
@@ -835,7 +835,7 @@ const storiesD = (() => {
           place: 'beach',
           face: 'cheer',
           tone: 'smile',
-          then: '차에는 온종일 있었고 바다에는 40분 있었다. {아이}은/는 모래밭에 서 있다가 파도에 신발이 다 젖었다. 셋이 찍은 사진은 바람 때문에 얼굴이 하나도 안 보인다. 그래도 고3 되기 전에 다녀오길 잘했다.',
+          then: '길이 막혀서 차에는 온종일 있었고 바다에는 40분 있었다. {아이}은/는 모래밭에 서 있다가 파도에 신발이 다 젖었다. 셋이 찍은 사진은 바람 때문에 얼굴이 하나도 안 보인다. 그래도 고3 되기 전에 다녀오길 잘했다.',
         },
         {
           say: '“수능 끝나고 제대로 가자”',
@@ -2956,7 +2956,7 @@ const storiesD = (() => {
       from: '고2-4',
       to: '고3-4',
       weight: 1.3,
-      if: (s) => s.flags.moved == null && s.area !== 5,
+      if: (s) => s.flags.moved == null && !countryside(s),
       months: [4, 7, 10, 12],
       week: 'exam',
       topic: '이웃',
@@ -3443,7 +3443,7 @@ const storiesD = (() => {
       from: '고2-4',
       to: '고3-8',
       weight: 1.6,
-      if: (s) => (has(s, 'academy') || has(s, 'live')) && s.area !== 5,
+      if: (s) => (has(s, 'academy') || has(s, 'live')) && !countryside(s),
       topic: '학원',
       place: 'living',
       who: 'me',
@@ -3652,7 +3652,7 @@ const storiesD = (() => {
       from: '고2-3',
       to: '고3-9',
       weight: 15,
-      if: (s) => has(s, 'live') && s.area !== 5,
+      if: (s) => has(s, 'live') && !countryside(s),
       topic: '학원',
       place: 'street',
       who: 'meOnly',
@@ -3704,7 +3704,7 @@ const storiesD = (() => {
       from: '고2-1',
       to: '고3-10',
       months: [1, 2, 3, 6, 9, 10],
-      if: (s) => together(s) && s.area !== 5 && !s.cruxMute,
+      if: (s) => together(s) && !countryside(s) && !s.cruxMute,
       weight: 2.2,
       topic: '놀이',
       place: 'living',
@@ -3866,7 +3866,7 @@ const storiesD = (() => {
           fx: '스스로+5 스트레스-4 정보-5',
           place: 'roomDay',
           face: 'home',
-          then: '이튿날 아침에 아까워서 다시 내려가 봤더니 두 권밖에 없었다. 나머지 한 권은 {아이} 책상 밑에 있었다. {나}이/가 떨어진 데라서가 아니라 과가 괜찮아서 보는 거라고 한다. 좋아서 입이 근질근질한 걸 겨우 참았다.',
+          then: '이튿날 아침에 아까워서 다시 가 봤더니 두 권밖에 없었다. 나머지 한 권은 {아이} 책상 밑에 있었다. {나}이/가 떨어진 데라서가 아니라 과가 괜찮아서 보는 거라고 한다. 좋아서 입이 근질근질한 걸 겨우 참았다.',
         },
       ],
     },

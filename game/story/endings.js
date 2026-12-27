@@ -1146,8 +1146,8 @@ const {
             [m.self >= 72, '걔는 {나}이랑/랑 통화할 때 목소리가 달라요. 아기 같아요. 말하지 마세요.'],
           ],
     )
-    // {이웃}네는 같은 동 8층이다. 이사했거나 남해에 살면 이제 마주칠 일이 없다.
-    const sameDoor = s.area !== 5 && s.flags.moved == null
+    // {이웃}네는 같은 동 8층이다. 이사했거나 시골집에 살면 이제 마주칠 일이 없다.
+    const sameDoor = !countryside(s) && s.flags.moved == null
     const neighbor = speak(s, 'neighbor', [
       [
         home.apart,
@@ -2505,7 +2505,7 @@ const {
       ],
       [
         kept.filter((r) => r.wished),
-        (r) => `냉장고에 ${pinned(r)}이 아직 있어. 그날은 좋았는데. 그날처럼 하면 되는데 왜 안 될까.`,
+        (r) => `냉장고에 ${pinned(r)}이 아직 있어. 그거 고를 때는 우리 둘이 마음이 맞았는데. 요즘은 왜 그게 안 될까.`,
         (r) =>
           `냉장고에 ${pinned(r)} 있잖아. ` +
           pickOne(s, 'letter/matched', [
@@ -3345,7 +3345,7 @@ const {
       return homeLater.choose(s, 'ending/pair', [
         '산책하면서 하는 얘기의 절반은 아직 {아이} 얘기다.',
         '화요일 산책은 비가 와도 한다. ' +
-          (s.area === 5 ? '비 오는 날은 둘 다 장화를 신는다.' : '비 오는 날은 지하 주차장이라도 돈다.'),
+          (countryside(s) ? '비 오는 날은 둘 다 장화를 신는다.' : '비 오는 날은 지하 주차장이라도 돈다.'),
       ])
     if (m.bond > 74)
       return homeLater.choose(s, 'ending/pair', [
@@ -3381,13 +3381,13 @@ const {
     ])
   }
 
-  // 남해에는 지하철도 엘리베이터도 없고 버스는 한 시간에 한 대다. 결말에서 그 말과 자리만 바꾼다.
+  // 남해와 홍천에는 지하철도 엘리베이터도 없고 버스는 한 시간에 한 대다. 결말에서 그 말과 자리만 바꾼다.
   const seaside = {
     separate: ['엘리베이터 문이 닫힐 때까지', '버스가 모퉁이를 돌 때까지', 'door'],
     trophy: ['지하철에서', '밤에 부엌에 서서', 'chat'],
     quiet: ['버스를 두 대 보냈다.', '버스를 그냥 보냈다. 다음 버스는 한 시간 뒤다.', 'busStop'],
   }
-  // 결말 글. 자리만 바꾸는 남해와, 성적 얘기로 멀어진 집이 아닌데 전화가 짧아진 집은 말을 바꾼다.
+  // 결말 글. 자리만 바꾸는 시골집과, 성적 얘기로 멀어진 집이 아닌데 전화가 짧아진 집은 말을 바꾼다.
   function sceneOf(s, tie, sea) {
     const text = endings[tie][1],
       home = livedAs(s)
@@ -3425,7 +3425,7 @@ const {
           .replace(/\{짝\}이랑\/랑 /, '')
           .replace('{짝}이/가 얼른 소리부터 키운다', '얼른 소리부터 키운다')
           .replace('{짝}이/가 저것도 우리 애가 고친 거 아니냐고 한다', '저것도 우리 애가 고친 건가 싶어서 올려다본다')
-    const sea = s.area === 5 && seaside[tie]
+    const sea = countryside(s) && seaside[tie]
     const t = s.temper,
       [day, dayWords, daySpot] = dayOf(s, metrics, tie, c),
       letter = letterOf(s, metrics, tie)
@@ -3557,7 +3557,7 @@ const {
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.
       before: later.before,
       since: later.since,
-      homePlace: later.place || endings[tie][3],
+      homePlace: later.place || yardPlace(s, endings[tie][3]),
       // 졸업하고 10년. 내가 무엇을 하고 사는지, 아이와 어떤지, 초5 때 넷이 어디 있는지(paths.js)
       ten: typeof paths !== 'undefined' ? {
         ...paths.tenYears(s, metrics, tie, hearsay), ...(s.short && { pals: [] }),

@@ -500,7 +500,7 @@ const visit = (() => {
       ['egg', 'paper', '아침에 부엌에 나가 보니 식탁에 쪽지가 있었다.', ['계란 내가 부쳐 먹었어.', '하나는 타서 그것도 내가 먹음.', '프라이팬은 뜨거워서 안 씻었어.'], { home: 1, not: 'cast', place: 'kitchen' }],
       ['tooth', 'paper', '세면대 옆에 뭉친 휴지랑 쪽지가 있었다.', ['어금니 빠졌어!!', '휴지에 싼 거 버리지 마.', '학교 가서 애들 보여 줄 거야.'], { home: 1, class: 1, sunny: 1, not: 'left newkid', if: (s) => s.seen['a-tooth'] == null, place: 'living' }],
       ['form', 'paper', '내 신발 위에 종이가 한 장 놓여 있었다.', ['체험 학습 신청서에 사인해 줘. 가방 앞주머니에 있어.', '내일까지 내야 돼.', '선생님이 또 까먹으면 안 된대.'], { home: 1, class: 1, not: 'skip', place: 'door' }],
-      ['cat', 'paper', '방에 가 보니 아이는 없고 책상에 쪽지만 있었다.', ['경비실 앞에 고양이 또 왔대.', '보고만 올게. 안 만질게.', '다섯 시 반까지 옴.'], { home: 1, sunny: 1, place: 'room' }],
+      ['cat', 'paper', '방에 가 보니 아이는 없고 책상에 쪽지만 있었다.', ['경비실 앞에 고양이 또 왔대.', '보고만 올게. 안 만질게.', '다섯 시 반까지 옴.'], { home: 1, sunny: 1, if: (s) => !countryside(s), place: 'room' }],
       ['ramen', 'paper', '저녁에 와 보니 라면 한 봉지 밑에 쪽지가 깔려 있었다.', ['라면 끓여 먹으려다가 참았어.', '혼자 있을 때 가스 켜지 말랬잖아.', '그러니까 저녁에 이거 끓여 줘.'], { home: 1, place: 'kitchen' }],
       ['gym', 'paper', '세탁기 위에 쪽지가 있었다.', ['체육복 빨아 달라고 말하는 걸 깜빡했어.', '오늘 체육이라 빨래통에서 꺼내 입고 감.', '냄새 조금밖에 안 나.'], { home: 1, class: 1, not: 'skip cast', place: 'living' }],
       ['gift', 'paper', '지갑 옆에 두 번 접은 종이가 있었다.', ['{다른부모} 생일 선물 사게 이천 원만 보태 줘.', '저금통 다 세 봤는데 만 삼천 원이야.', '{다른부모}한테는 말하지 마.'], { home: 1, both: 1, sunny: 1, not: 'debt scam', place: 'living' }],
@@ -536,7 +536,7 @@ const visit = (() => {
       ['nurse', 'text', '점심때 학교에 간 아이한테서 문자가 왔다.', ['목 아파서 보건실 갔다 왔어', '약 먹었으니까 전화 안 해도 돼', '조퇴는 안 할래'], { class: 1, not: 'skip', place: 'classroom' }],
       ['shoes', 'paper', '현관에 젖은 운동화가 있고 그 안에 종이가 꽂혀 있었다.', ['운동화가 덜 말라서 {나} 거 신고 갔어.', '이제 나한테 딱 맞아.', '좀 신기했음.'], { home: 1, class: 1, sunny: 1, if: (s) => !!s.family.girl === !!s.family.mom, place: 'door' }],
       ['flower', 'paper', '식탁에 카네이션 한 송이랑 종이가 있었다.', ['편의점에서 산 거라 좀 시들었어.', '물에 꽂으면 살아난대.', '고맙다는 말은 부끄러워서 여기다 써.'], { home: 1, again: 1, trust: 45, months: [5], place: 'kitchen' }],
-      ['lastbus', 'text', '밤 열한 시에 문자가 왔다.', ['버스에서 졸다가 종점까지 갔어', '다시 타고 가는 중', '데리러 안 와도 돼. 이번엔 서서 갈게'], { home: 1, again: 1, place: 'busStop' }],
+      ['lastbus', 'text', '밤 열한 시에 문자가 왔다.', ['버스에서 졸다가 종점까지 갔어', '다시 타고 가는 중', '데리러 안 와도 돼. 이번엔 서서 갈게'], { home: 1, again: 1, if: (s) => !countryside(s), place: 'busStop' }],
     ],
   ]
   const noteAll = letters.flat().length
@@ -571,7 +571,7 @@ const visit = (() => {
       open = letters[level].filter((n) => !had.has(n[0]) && fitsNow(s, n))
     if (!open.length) return null
     const [id, by, seen, lines, { place }] = open[Math.floor(randomAt(s.seed, 'note/' + today) * open.length)],
-      note = { id, stage: level, by, seen, place, lines: lines.map((v) => tell(s, v)), name: calledName(s.name), stamp: stamp(s), day: today }
+      note = { id, stage: level, by, seen: tell(s, seen), place, lines: lines.map((v) => tell(s, v)), name: calledName(s.name), stamp: stamp(s), day: today }
     put(noteKey, { day: today, list: [...got.list, note] })
     return note
   }

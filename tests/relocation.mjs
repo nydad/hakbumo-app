@@ -52,7 +52,7 @@ for (const turn of [27, 40, 51, 64]) {
       assert.equal(e.relocation(s, to).monthly, next[2] - town[2])
       move(s, to)
       assert.equal(s.flags.newSchool, turn)
-      assert.equal(s.commute, to === 5 ? 28 : 12)
+      assert.equal(s.commute, e.ruralTown(to) ? 28 : 12)
       assert.notEqual(e.neighborName(s), neighbor)
       assert.notEqual(e.buddyName(s), old)
       assert.equal(e.buddyAt(s, turn - 1), old)

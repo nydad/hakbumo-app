@@ -1206,10 +1206,12 @@ function feedOf(act) {
           home: mate.test(r.t) && says(r, /회사|출근|퇴근|야근|회식|출장/, 'jobless'),
           // 그림이나 악기를 배우는 저녁
           paper: r.sub == null && /문제|풀이|채점|시험지|오답|공식|정답|단원|교재/.test(r.t),
-          // 마당 있는 남해 집에는 없는 것
-          flat: /엘리베이터|베란다|윗집|아랫집|위층|아래층|층간|경비|관리비|관리실|지하철|주차장|현관 비밀번호/.test(
+          // 마당 있는 시골집에는 없는 것
+          flat: /엘리베이터|베란다|윗집|아랫집|위층|아래층|층간|경비|관리비|관리실|주차장|현관 비밀번호/.test(
             r.t,
           ),
+          // 지하철이 있는 동네의 일
+          rail: /지하철/.test(r.t),
           // 그 과목을 잘해야 말이 되는 자랑
           brag: /100점|만점|다 맞|전부 맞|1등급|1등/.test(r.t),
           // 부부가 다정하거나 셋이 즐거운 줄, 아이가 나한테 살가운 줄. 사이가 멀어진 동안에는 안 나온다.
@@ -1248,8 +1250,16 @@ const sunny = (r) =>
   ['cheer', 'giggle', 'proud'].includes(r.face) || r.run === 'cheer' || ['♪', '반짝', '♥'].includes(r.emote) || merry.test(String(r.t))
 // 얼굴이 웃고 있지 않아도 신나는 날의 얘기다.
 const merry = /장기 ?자랑|학예회|발표회|축제|체육 대회|운동회|소풍|노래방|놀이공원/
-// 남해에는 강변도 지하철도 없다. 짝이 나가 있는 동안에는 그림에도 짝이 서지 않는다.
-const seaside = { river: 'beach', riverBike: 'beach', subway: 'busStop' }
+// 남해에는 강변이 없고, 남해와 홍천에는 지하철도 아파트 엘리베이터도 없다. 짝이 나가 있는 동안에는 그림에도 짝이 서지 않는다.
+const seaside = { river: 'beach', riverBike: 'beach' }
+// 이웃은 정류장에서 만나고, 엘리베이터에서 벌어지는 나머지 일은 현관에서 본다.
+const yardPlace = (s, key, who = '') =>
+  key === 'subway' || key === 'moments11:9'
+    ? railless(s) ? 'busStop' : key
+    : key === 'elevator' && countryside(s)
+      ? /moms|friend|neighbor|rival/.test(who) ? 'busStop' : 'door'
+      : key
+const placeHere = (s, key, who) => (s.area === 5 && seaside[key]) || yardPlace(s, key, who)
 const alone = { family: 'me', couple: 'meOnly', partner: 'child' }
 // 본 줄을 차례 번호로만 적어 두면 새 판에서 줄 하나만 끼워 넣어도 번호가 밀려 본 줄이 또 나온다. 그래서 글로 만든 짧은 이름도 같이 적는다.
 // 누가 뭘 했다로 끝나고 웃음도 걱정도 새로 아는 것도 없는 줄. 초등과 중학교에서는 뒤로 미룬다.
@@ -1319,7 +1329,7 @@ function feedLine(s, act, extra = {}) {
     )
       continue
     if ((apart && odd.apart) || (odd.bed && on(s, 'rooms')) || (home && odd.home) || (extra.sub === 5 && odd.paper)) continue
-    if ((s.area === 5 && odd.flat) || (odd.brag && !strong)) continue
+    if ((countryside(s) && odd.flat) || (railless(s) && odd.rail) || (odd.brag && !strong)) continue
     // 진로 칸 싸움에 져서 아이가 존댓말만 하는 세 달(senior.js 의 cruxMute)에도 살가운 줄은 안 나온다.
     if ((cold && odd.pair) || ((far || s.cruxMute) && odd.close) || (sore && odd.spat)) continue
     if (pal && (pal.same ? odd.split : odd.room)) continue
@@ -1379,7 +1389,7 @@ function feedLine(s, act, extra = {}) {
     out: extra.out ?? null,
     day: extra.day ?? null,
     key: extra.key || '',
-    place: (s.area === 5 && seaside[r.place]) || r.place || '',
+    place: placeHere(s, r.place, r.who) || '',
     who: (apart && alone[r.who]) || r.who || 'child',
     face: r.face || '',
     run: r.run || 'walk',

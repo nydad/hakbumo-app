@@ -48,9 +48,9 @@ const paths = (() => {
       b = turnAt(to)
     return (s) => s.turn >= a && s.turn <= b && four(s).includes(kind) && (!also || !!also(s))
   }
-  // 남해에 사는 집에는 ‘이쪽 대학’이 없어서 강릉으로 간 친구는 거기 남는다.
+  // 시골에 사는 집에는 ‘이쪽 대학’이 없어서 강릉으로 간 친구는 거기 남는다.
   const way = (s, kind) =>
-    kind === 'move' && s.area === 5 ? 'b' : on(s, `pal-${kind}-a`) ? 'a' : on(s, `pal-${kind}-b`) ? 'b' : randomAt(s.seed, 'way/' + kind) < 0.5 ? 'a' : 'b'
+    kind === 'move' && countryside(s) ? 'b' : on(s, `pal-${kind}-a`) ? 'a' : on(s, `pal-${kind}-b`) ? 'b' : randomAt(s.seed, 'way/' + kind) < 0.5 ? 'a' : 'b'
   // 그 친구의 갈림길을 이미 봤나. 뒤의 줄은 이걸 보고서야 나온다.
   const after = (s, kind, months = 2) => s.seen?.[storyFor(kind)] != null && s.turn - s.seen[storyFor(kind)] >= months
   // 초등이나 중학교 때 전학을 갔거나 먼 도시로 이사한 집은 넷을 길에서 마주칠 수 없다. 이런 집에는 흐르는 줄이 쉰다.
@@ -175,11 +175,11 @@ const paths = (() => {
     move: [
       '나 그쪽으로 대학 가! 이번에는 일주일 말고 4년이야',
       '난 강릉. 해양경찰 시험 볼 거야. 또 혼자 버스 타고 와',
-      '난 강릉. 해양경찰 시험 볼 거야. 다음엔 2박 3일 말고 오래 있다 가',
+      '난 강릉. 해양경찰 시험 볼 거야. 다음엔 2박 3일 말고 오래 있다 갈래',
     ],
   }
   const chosen = (s, kind) => [1, 2, 3].find((n) => on(s, `pal-${kind}-${n}`))
-  // 남해에 사는 집처럼 고른 쪽으로 못 간 친구는 간 곳만 적는다.
+  // 시골에 사는 집처럼 고른 쪽으로 못 간 친구는 간 곳만 적는다.
   const told = (s, kind) => {
     const n = chosen(s, kind)
     return n && on(s, `pal-${kind}-${way(s, kind)}`) ? said[kind][n - 1] : ends[kind][way(s, kind)][0]
@@ -216,7 +216,7 @@ const paths = (() => {
   ]
   // 셋째 칸은 아이를 잘 못 보고 사는 집에서 쓰는 글이다.
   const bodies = [
-    [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 2, '가끔 새벽에 혼자 강변을 뛴다. 휴대폰을 바꿔도 그날 혼자 뛴 10.02km 기록은 꼭 옮겨 놓는다.'],
+    [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 2, '가끔 새벽에 혼자 나가 뛴다. 휴대폰을 바꿔도 그날 혼자 뛴 10.02km 기록은 꼭 옮겨 놓는다.'],
     [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 0, '10km 대회에는 해마다 나간다. 기록은 늦어지는데 {아이}이/가 결승선에서 찍어 준 사진은 늘었다.', '10km 대회에는 해마다 나간다. 기록은 늦어지는데 끝까지 뛰기는 한다. 받은 메달은 신발장 위에 그냥 쌓아 둔다.'],
     [(s) => on(s, 'r-race'), '지금도 가끔 10km를 뛴다. 돌아오면 {아이}이/가 기록부터 묻는다. 몇 분이 걸리든 일단 잘했다고 해 준다.', '가끔 10km를 뛴다. 전보다 오래 걸리지만 중간에 쉬지는 않는다.'],
     [(s) => on(s, 'r-run'), '저녁에 운동하러 나가는 버릇이 아직 있다. 예전에 중간에 주저앉았던 육교도 이제는 한 번에 올라간다.'],

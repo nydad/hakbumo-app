@@ -101,7 +101,7 @@ Object.assign(afterBook, {
       t: (s) =>
         crisisReplies(s, 'h-minus', 0) === 2
           ? '통장을 같이 본 뒤로 일요일 밤마다 {짝}과/와 잔액을 확인한다. 이번 주에는 4천 원이 늘었다. 얼마 안 되지만 오랜만에 둘이 기분이 좋았다.'
-          : '{짝}이/가 팔려고 내놓은 골프채에 반값에 안 되냐는 문자가 왔다. {짝}이/가 답을 못 쓰고 자꾸 지우기에 내가 대신 썼다. 그 돈으로 이번 달 관리비를 냈다.',
+          : '{짝}이/가 팔려고 내놓은 골프채에 반값에 안 되냐는 문자가 왔다. {짝}이/가 답을 못 쓰고 자꾸 지우기에 내가 대신 썼다. 그 돈은 이번 달 월세에 보탰다.',
       place: 'living', who: 'couple', face: 'quiet', run: 'phone', emote: '돈', light: 'night',
     },
     {
@@ -176,7 +176,7 @@ Object.assign(afterBook, {
   'h-shoes': [
     { t: '집안일을 혼자 다 맡았더니 이번에는 내가 지쳐서 현관에 주저앉았다. {짝}이/가 보더니 이제 반씩 하자고 했다. 오늘 설거지는 {짝}이/가 하는 중이다.', place: 'door', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
     { t: '집안일 도와주는 분을 한 달만 부르고 나니 싱크대에 또 그릇이 쌓인다. {짝}이/가 한 달만 더 부를까 하는데 한 번에 6만 5천 원이라 우리가 하기로 했다.', w: 5, place: 'kitchen', who: 'couple', face: 'uneasy', run: 'rest', emote: '돈' },
-    { t: '{짝}이/가 집에 와서도 차에서 안 내린다. 창밖을 보니 삼십 분째 실내등만 켜 놓고 앉아 있다. 내려가 보려다가 혼자 있고 싶은가 싶어 그냥 뒀다.', place: 'carsNight', who: 'partnerOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1' },
+    { t: '{짝}이/가 집에 와서도 차에서 안 내린다. 창밖을 보니 삼십 분째 실내등만 켜 놓고 앉아 있다. 나가 보려다가 혼자 있고 싶은가 싶어 그냥 뒀다.', place: 'carsNight', who: 'partnerOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1' },
   ],
   'h-us-3': [
     { t: '아침에 {짝}이/가 뭐라고 하는데 “응” 하고 나가려다 돌아가서 다시 물었다. 두부 사 오라는 말이었다. 전에는 {짝}이/가 손 수술을 한다는 말도 그렇게 흘려들었다.', place: 'door', who: 'couple', face: 'startled', run: 'talk', fx: '부부+1' },
@@ -502,7 +502,7 @@ Object.assign(afterBook, {
   // ── 고3 ──
   'd-record': [
     { t: '남의 발표가 잘못 적혔던 생기부가 고쳐졌다. {아이}이/가 자기 발표가 적힌 칸을 찍어서 할머니한테 보냈다. 글씨가 작아서 안 보인다고 하셔서 내가 전화로 읽어 드렸다.', place: 'living', who: 'child', face: 'proud', run: 'phone', fx: '의욕+1' },
-    { t: '남의 발표가 적혔던 생기부를 고친 뒤로 {아이}이/가 {짝}하고 나를 앉혀 놓고 면접 연습을 한다. 진짜로 자기가 한 발표라 제법 술술 말한다.', place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '땀' },
+    { if: (s) => !s.cruxMute, t: '남의 발표가 적혔던 생기부를 고친 뒤로 {아이}이/가 {짝}하고 나를 앉혀 놓고 면접 연습을 한다. 진짜로 자기가 한 발표라 제법 술술 말한다.', place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '땀' },
     { t: '생기부에 잘못 적힌 남의 발표를 {아이}이/가 한 줄 알고 자랑했더니 반장 엄마가 좀 보여 달란다. 사실대로는 못 말하고 찾아본다고만 했다.', place: 'street', who: 'leader', face: 'uneasy', run: 'talk', emote: '땀', fx: '짜증+1' },
   ],
   'd-chonghoe': [

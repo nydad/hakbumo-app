@@ -122,7 +122,7 @@ const {
   // 기숙사 고등학교의 학기 중. 방학에는 집에 있어서 다른 집과 같은 말을 쓴다.
   const roomer = (s) => typeof dormTerm === 'function' && dormTerm(s)
   const apart = (s) => on(s, 'separate')
-  const city = (s) => s.area !== 5
+  const city = (s) => !countryside(s)
   const under = (s) => !apart(s)
   const moods = {
     child: {
@@ -683,7 +683,8 @@ const {
             '{짝}이랑/랑 걷다가 치킨집에 들어갔다',
             '둘이 커피를 마셨다. 결국 애 이야기를 했다',
             [city, '주차장까지 {짝} 손을 잡고 걸었다'],
-            [(s) => !city(s), '{짝} 손을 잡고 방파제 끝까지 걸었다'],
+            [(s) => s.area === 5, '{짝} 손을 잡고 방파제 끝까지 걸었다'],
+            [(s) => !city(s) && s.area !== 5, '{짝} 손을 잡고 둑길 끝까지 걸었다'],
           ],
         ],
         [exam(-1, 0), 'listen', ['시험은 애가 보는데 잠은 내가 설친다', '“시험 잘 봤어?”를 하루 참기로 했다']],

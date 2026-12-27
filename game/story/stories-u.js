@@ -32,7 +32,7 @@ const storiesU = (() => {
   }
   // 고2 겨울에 책이 한 글자도 안 들어오던 아이(stories-hx.js 의 empty)가 다시 공부하게 된 집. 이런 집에는 고3 봄과 여름의 큰일이 따로 안 온다.
   const rested = (s) => s.cruxes?.empty != null && s.turn > s.cruxes.empty.turn && !on(s, 'hired') && !inDorm(s),
-    yard = (s) => (s.area === 5 ? '버스 정류장 의자' : '놀이터 벤치')
+    yard = (s) => (countryside(s) ? '버스 정류장 의자' : '놀이터 벤치')
   // 토요일을 통째로 비운 집에서만 쉬던 시간을 줄인다. 옛 저장에는 마지막 대답이 없다.
   function saturday(s) {
     const { end, reply } = s.cruxes?.empty || {}
@@ -1357,8 +1357,8 @@ const storiesU = (() => {
 
     // ── 초5 겨울 ──
     tale('errand', '초5-12', '초5-2', '이웃', {
-      // 남해 집은 마당 있는 집이라 엘리베이터가 없다.
-      if: (s) => s.area !== 5,
+      // 시골 집은 마당 있는 집이라 엘리베이터가 없다.
+      if: (s) => !countryside(s),
       place: 'elevator',
       who: 'child',
       face: 'proud',
@@ -1675,7 +1675,7 @@ const storiesU = (() => {
       alarm: 'phone',
       light: 'day',
       title: '다른 집은 다 허락했다는 워터파크',
-      text: '{아이}이/가 친구 다섯이서 워터파크에 가겠다고 한다. 어른은 없다. 지하철로 한 시간 반이고 표가 4만 5천 원이다. 다른 집은 다 허락했단다. {친구} 엄마한테 물어보니 그 집도 똑같은 말을 들었다고 한다.',
+      text: '{아이}이/가 친구 다섯이서 워터파크에 가겠다고 한다. 어른은 없다. 가는 데만 한 시간 반이고 표가 4만 5천 원이다. 다른 집은 다 허락했단다. {친구} 엄마한테 물어보니 그 집도 똑같은 말을 들었다고 한다.',
       pick: [
         {
           say: (s) => (hasCell(s) ? '' : '{친구} 폰으로 ') + '두 시간마다 문자하기로 하고 보낸다',
@@ -1703,7 +1703,7 @@ const storiesU = (() => {
           face: 'uneasy',
         },
         {
-          say: '구민 수영장으로 바꾸자고 한다',
+          say: '동네 수영장으로 바꾸자고 한다',
           mark: '아끼기',
           plain: true,
           fx: '체력+5 피로-6 스스로+4 친구-5 의욕-3 현금-1',
@@ -2244,7 +2244,7 @@ Object.assign(afterBook, {
       miss: { t: '워터파크에서 찍은 사진이 왔다. 물에 들어간 애들 넷과 수건을 뒤집어쓰고 휴대폰을 보는 {아이}. 내게 보낸 그 문자 한 통을 쓰던 때란다.', face: 'shy', who: 'child', place: 'chat', run: 'phone' },
     },
     { t: '{친구}이/가 집에 와서 무릎 딱지를 보여 줬다. 그날 매점 앞에 내가 있어서 다행이었단다. {아이}은/는 못 들은 척했다.', place: 'living', who: 'friend', face: 'home', run: 'talk' },
-    { t: '{아이}이/가 구민 수영장 열 번 표를 사 달라고 한다. 다섯이 또 가기로 했단다. 미끄럼틀 기록은 스물네 번이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'talk' },
+    { t: '{아이}이/가 동네 수영장 열 번 표를 사 달라고 한다. 다섯이 또 가기로 했단다. 미끄럼틀 기록은 스물네 번이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'talk' },
   ],
   'u-wall': [
     {

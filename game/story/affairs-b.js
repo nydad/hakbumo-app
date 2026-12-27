@@ -45,7 +45,7 @@ affairs.night = {
     { when: 'hot', t: '할머니가 {아이} 눈 밑을 보고 왜 이러냐고 물으셨다. {아이}이/가 “공부해서요” 하길래 폰 때문이라고는 말 못 하고 사과만 깎았다.', place: 'grandma', who: 'grandmaMe', face: 'uneasy', run: 'talk' },
     { when: 'hot', t: '새벽 두 시에 {아이} 방 앞에 가 보니 안에서 게임 소리가 났다. 내 발소리가 들렸는지 바로 끊겼다. 매일 밤 이러고 있으니 나도 지친다.', place: 'shutDoor', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', light: 'night' },
     { when: 'hot', t: '{아이}한테 우유를 사 오라고 했는데 휴지를 들고 왔다. 잠을 못 자니까 무슨 말을 해도 반은 흘려듣는다.', place: 'door', who: 'me', face: 'sleepy', run: 'walk', emote: '...' },
-    { when: 'hot', t: '{아이}이/가 학원 버스에서 잠들어 차고지까지 갔다고 기사님이 전화를 하셨다. 데리러 가면서 화도 나고 걱정도 됐다.', place: 'busStop', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night', if: (s) => lessonsOf(s) > 0 && s.area !== 5 },
+    { when: 'hot', t: '{아이}이/가 학원 버스에서 잠들어 차고지까지 갔다고 기사님이 전화를 하셨다. 데리러 가면서 화도 나고 걱정도 됐다.', place: 'busStop', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night', if: (s) => lessonsOf(s) > 0 && !countryside(s) },
     { when: 'hot', t: '나갈 시간이 다 됐는데 {아이}이/가 양말을 신다 말고 현관 벽에 기대 잠들어 있었다. 깨우다가 아침부터 둘 다 짜증만 냈다.', place: 'door', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', if: classWeek },
     { when: 'hot', t: '{아이} 방 휴지통에서 에너지 음료 캔이 네 개나 나왔다. 안 보이게 과자 상자로 덮어 놓은 걸 보고 더 화가 났다.', place: 'room', who: 'meOnly', face: 'startled', run: 'rest', emote: '땀' },
     { when: 'hot', t: '{아이}이/가 체육 시간에 주저앉았다고 보건실에서 전화가 왔다. 놀라서 받았더니 자는 거라고, 그냥 재우겠다고 하셨다.', place: 'nurse', who: 'nurse', face: 'sleepy', run: 'sleep', if: classWeek },

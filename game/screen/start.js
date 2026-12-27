@@ -1199,7 +1199,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
   function stepName(anew, after = lastBook()) {
     // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
-    ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
+    ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3', 'regions2'].forEach(grab)
     if (anew) {
       plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()) }
       if (phone()) plan.area = luckyTown()
@@ -1535,19 +1535,24 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     '128.4,34.82 128,34.68 127.7,34.62 127.35,34.45 126.95,34.4 126.5,34.25 126.15,34.5 126.35,34.9 ' +
     '126.25,35.2 126.45,35.6 126.6,35.95 126.45,36.35 126.1,36.7 126.45,36.95 126.8,37 126.6,37.35 ' +
     '126.35,37.55'
-  // 동네 번호: 지도 위 자리, 이름표를 옮길 만큼, 정식 이름
+  // 동네 번호: 지도 위 자리, 이름표를 옮길 만큼, 정식 이름, 지도에 적을 이름(없으면 동네 이름)
+  // 지도에는 동네 이름만으로 어디인지 모르는 곳을 도시 이름으로 적는다. 수성구는 대구다.
   const pins = [
-    [83, 19, 0, 0, '서울 은평구'],
-    [109, 36, 0, 0, '강남 대치동'],
-    [83, 36, 0, 0, '양천구 목동'],
-    [109, 53, 0, 0, '분당 정자동'],
-    [...at(128.63, 35.86), 4, -10, '대구 수성구'],
+    [83, 16, 0, 0, '서울 은평구'],
+    [109, 32, 0, 0, '강남 대치동'],
+    [83, 32, 0, 0, '양천구 목동'],
+    [109, 48, 0, 0, '분당 정자동'],
+    [...at(128.63, 35.86), 4, -10, '대구 수성구', '대구'],
     [...at(127.89, 34.84), 1, 10, '경남 남해'],
-    [...at(129.16, 35.16), 4, -7, '부산 해운대'],
-    [109, 19, 0, 0, '노원구 중계동'],
-    [83, 53, 0, 0, '안양 평촌'],
-    [...at(127.38, 36.35), -5, -9, '대전 둔산동'],
-    [...at(126.91, 35.13), -3, -8, '광주 봉선동'],
+    [...at(129.16, 35.16), 4, -7, '부산 해운대', '부산'],
+    [109, 16, 0, 0, '노원구 중계동'],
+    [83, 48, 0, 0, '안양 평촌'],
+    [...at(127.38, 36.35), 3, 10, '대전 둔산동', '대전'],
+    [...at(126.91, 35.13), -5, -7, '광주 봉선동', '광주'],
+    [109, 64, 0, 0, '수원 영통'],
+    [83, 64, 0, 0, '인천 송도'],
+    [...at(127.29, 36.48), -7, -9, '세종 새롬동'],
+    [...at(127.89, 37.7), 7, -5, '강원 홍천'],
   ]
   function drawMap(c) {
     c.width = MW
@@ -1591,12 +1596,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           p('#fffaf0', Math.round(a[0] + ((b[0] - a[0]) * i) / n), Math.round(a[1] + ((b[1] - a[1]) * i) / n))
     }
     const seoul = at(126.98, 37.5)
-    road(seoul, pins[9])
+    road(seoul, pins[13])
+    road(pins[13], pins[9])
+    road(seoul, pins[14])
     road(pins[9], pins[4])
     road(pins[4], pins[6])
     road(pins[9], pins[10])
     road(pins[10], pins[5])
-    for (const i of [4, 5, 6, 9, 10]) {
+    for (const i of [4, 5, 6, 9, 10, 13, 14]) {
       const [x, y, dx, dy] = pins[i].slice(0, 4).map(Math.round)
       for (let k = 0; k <= 10; k++) p('#2a1b33', Math.round(x + (dx * k) / 10), Math.round(y + (dy * k) / 10))
       p('#2a1b33', x - 1, y - 2, 3, 5)
@@ -1609,21 +1616,21 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     for (let i = 0; i < 44; i++) {
       if (i % 2) continue
       g.fillRect(sx + 5 + i, Math.round(sy - 5 - (i * 14) / 44), 1, 1)
-      g.fillRect(sx + 5 + i, Math.round(sy + 5 + (i * 24) / 44), 1, 1)
+      g.fillRect(sx + 5 + i, Math.round(sy + 5 + (i * 36) / 44), 1, 1)
     }
     p('#c9432f', sx - 5, sy - 5, 11)
     p('#c9432f', sx - 5, sy + 5, 11)
     p('#c9432f', sx - 5, sy - 5, 1, 11)
     p('#c9432f', sx + 5, sy - 5, 1, 11)
     // 자루
-    for (let i = 0; i < 13; i++) p('#2a1b33', 112 + i, 62 + i, 8, 5)
-    for (let i = 0; i < 12; i++) p(i < 2 ? '#c98a3c' : '#8a4a35', 113 + i, 63 + i, 5, 3)
+    for (let i = 0; i < 13; i++) p('#2a1b33', 112 + i, 74 + i, 8, 5)
+    for (let i = 0; i < 12; i++) p(i < 2 ? '#c98a3c' : '#8a4a35', 113 + i, 75 + i, 5, 3)
     const glass = (x, y, k) => {
       const u = Math.max(0, Math.abs(x - 96) - (27 - k - 9)),
-        v = Math.max(0, Math.abs(y - 36) - (28 - k - 9))
-      return Math.abs(x - 96) <= 27 - k && Math.abs(y - 36) <= 28 - k && Math.hypot(u, v) <= 9
+        v = Math.max(0, Math.abs(y - 41) - (36 - k - 9))
+      return Math.abs(x - 96) <= 27 - k && Math.abs(y - 41) <= 36 - k && Math.hypot(u, v) <= 9
     }
-    for (let y = 6; y < 67; y++)
+    for (let y = 4; y < 79; y++)
       for (let x = 67; x < MW; x++) {
         if (!glass(x, y, 0)) continue
         if (!glass(x, y, 1)) p('#2a1b33', x, y)
@@ -1631,7 +1638,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         else if (!glass(x, y, 3)) p('#d99a43', x, y)
         else if (!glass(x, y, 4)) p('#2a1b33', x, y)
         else {
-          const river = 28 + Math.sin((x - 70) / 7) * 2.4,
+          const river = 24 + Math.sin((x - 70) / 7) * 2.4,
             wet = Math.abs(y - river) < 1.9
           p(
             wet
@@ -1649,11 +1656,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 돋보기에 비친 빛
     for (let i = 0; i < 7; i++) p('#ffffff', 74 + i, 19 - i, 2)
     // 돛단배
-    p('#ffffff', 74, 73, 1, 7)
-    for (let i = 0; i < 5; i++) p('#fff6df', 75, 74 + i, i + 1)
-    p('#994235', 69, 81, 13, 2)
-    p('#6d2f2a', 71, 83, 9, 1)
-    p('#d9f0e2', 65, 84, 20)
+    p('#ffffff', 55, 99, 1, 7)
+    for (let i = 0; i < 5; i++) p('#fff6df', 56, 100 + i, i + 1)
+    p('#994235', 50, 107, 13, 2)
+    p('#6d2f2a', 52, 109, 9, 1)
+    p('#d9f0e2', 46, 110, 20)
   }
   // 한 달 월급이 어디로 가는지. 초5 때 돈이다.
   // 첫 가계부와 같은 숫자가 나오게 셈은 monthMoney 에 맡긴다. 저녁을 다 쉬는 집을 하나 세워 물어본다.
@@ -1696,7 +1703,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   const pin = (name, [x, y, dx, dy], cost, i) =>
     `<button type="button" class="st-pin" data-tone="${tone(cost)}" data-town="${i}"
       style="left:${((x + dx) / MW) * 100}%;top:${((y + dy) / MH) * 100}%"
-      aria-label="${name}, 월세 ${manwon(cost.rent)}"><span><b>${cost.rent}</b><i>${name}</i></span></button>`
+      aria-label="${pins[i][4]}, 월세 ${manwon(cost.rent)}"><span><b>${cost.rent}</b><i>${name}</i></span></button>`
   function stepTown() {
     remember()
     const costs = towns.map((_, i) => budget(i))
@@ -1704,7 +1711,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       2,
       '어디에 살까요?',
       `<div class="st-map"><canvas aria-hidden="true"></canvas>
-        ${towns.map((v, i) => pin(v[0], pins[i], costs[i], i)).join('')}
+        ${towns.map((v, i) => pin(pins[i][5] || v[0], pins[i], costs[i], i)).join('')}
         <p class="st-key"><b>월세 (만 원)</b>${[
           ['high', '넉넉해요'],
           ['mid', '아껴야 해요'],
@@ -1750,7 +1757,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       // 이사는 닫아 두어서 농어촌 전형을 쓸 수 있는 시골은 여기서만 고를 수 있다.
       $$('.st-about p').innerHTML = v[6] + (ruralTown(i) ? ' <b class="st-rural">대학에 농어촌 전형으로 원서를 낼 수 있다.</b>' : '')
       $$('.st-ride p').innerHTML =
-        `큰 학원가까지 <b>${v[3]}분</b>. 밤 10시에 끝나면 집에 <b>${late < 23 * 60 ? 10 : 11}시 ${late % 60}분</b>에 와요.`
+        `큰 학원가까지 <b>${v[3]}분</b>. 밤 10시에 끝나면 집에 <b>${late < 23 * 60 ? 10 : 11}시${late % 60 ? ` ${late % 60}분` : ''}</b>에 와요.`
       // 월급 한 줄을 생활비와 월세가 차례로 먹고, 남는 만큼이 학원비다. 모자라면 월세가 줄 밖으로 넘친다.
       const whole = Math.max(pay, base + rent),
         share = (n) => (Math.max(0, n) / whole) * 100 + '%'
@@ -2531,10 +2538,13 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       for (let x = 0; x < PW; x += 9) k.p('#94796a', x + 4, 58 + ((x / 9) % 2) * 2, 4)
     },
   ]
+  // 뒤에 더한 네 동네(영통, 송도, 세종, 홍천)의 엽서는 닮은 동네의 것을 빌린다. 사진을 받는 동안에만 보인다.
+  cardsOf.push(cardsOf[8], cardsOf[6], cardsOf[3], cardsOf[0])
   // 동네마다 쓰는 사진 [시트 칸]. 다 받았으면 엽서 대신 이것을 붙인다.
   const albumOf =
     'regions 0,regions 1,regions 2,regions 4,regions 6,regions 8,' +
-    'regions 7,regions 3,regions 5,moments3 7,moments3 8'
+    'regions 7,regions 3,regions 5,moments3 7,moments3 8,' +
+    'regions2 0,regions2 1,regions2 2,regions2 3'
   function postcard(c, i) {
     const [sheet, cell] = albumOf.split(',')[i].split(' '),
       shot = scenery(sheet, +cell)

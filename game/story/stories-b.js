@@ -494,7 +494,7 @@ const storiesB = [
     ],
     text: (s) =>
       (hasCell(s) ? '' : (s.affairs?.three === 'bad' ? '새 친구' : '{친구}') + ' 폰을 {아이}이/가 받았다. ') +
-      (s.area === 5
+      (countryside(s)
         ? '읍내 학원 앞에 비상등 켠 트럭이 세 대, 승용차가 두 대다. 이 동네에서는 이게 교통 체증이다. 뒤 트럭이 빵 하고 울렸다.'
         : '학원 앞에 비상등 켠 차가 스무 대쯤 서 있다. 뒤차가 빵 하고 울렸고, 저 앞에서는 주차 단속 차가 온다.'),
     pick: [
@@ -503,7 +503,7 @@ const storiesB = [
         mark: '기다리기',
         fx: '체력-6 친구+4 신뢰+3',
         then: (s) =>
-          (s.area === 5 ? '읍내는 한 바퀴가 3분이면 끝나서 몇 바퀴를 돌며 기다렸다. ' : '길이 막혀서 한 바퀴 도는 데 25분이나 걸렸다. ') +
+          (countryside(s) ? '읍내는 한 바퀴가 3분이면 끝나서 몇 바퀴를 돌며 기다렸다. ' : '길이 막혀서 한 바퀴 도는 데 25분이나 걸렸다. ') +
           '차에 탄 {아이}이/가 내 것도 샀다면서 핫바를 내밀었다. 한 입 베어 먹은 자국이 있었지만, 마침 배가 고파서 맛있게 먹었다.',
         place: 'wayHome',
         who: 'me',
@@ -877,7 +877,7 @@ const storiesB = [
     face: 'uneasy',
     alarm: 'letter',
     title: '첫 성적표를 어디에 붙일까',
-    text: '{짝}이/가 {아이} 첫 성적표를 들고 냉장고 앞에 섰다. 등수는 없고 A, B 같은 글자만 있다. 그런데 문에 붙일 자리가 없다. 급식표, 관리비 고지서, 치킨 쿠폰은 떼면 안 되고, 뗄 수 있는 건 {아이}이/가 여섯 살 때 그린 ‘우리 가족’ 그림 하나다.',
+    text: '{짝}이/가 {아이} 첫 성적표를 들고 냉장고 앞에 섰다. 등수는 없고 A, B 같은 글자만 있다. 그런데 문에 붙일 자리가 없다. 급식표, 가스비 고지서, 치킨 쿠폰은 떼면 안 되고, 뗄 수 있는 건 {아이}이/가 여섯 살 때 그린 ‘우리 가족’ 그림 하나다.',
     pick: [
       {
         say: '그림을 떼고 성적표를 붙인다',
@@ -1779,7 +1779,7 @@ const storiesB = [
     from: '중1-9',
     to: '중2-2',
     weight: 2,
-    if: (s) => !on(s, 'separate') && on(s, 'phone') && !on(s, 'phoneHeld') && s.area !== 5 && !on(s, 'grandHere'),
+    if: (s) => !on(s, 'separate') && on(s, 'phone') && !on(s, 'phoneHeld') && !countryside(s) && !on(s, 'grandHere'),
     topic: '집',
     place: 'door',
     who: 'meOnly',
@@ -1848,7 +1848,7 @@ const storiesB = [
       },
       {
         say: '{이웃} 엄마한테 봐 달라고 부탁한다',
-        no: (s) => (s.flags.moved != null || s.area === 5 ? '현관 비밀번호를 알려 줄 만한 이웃이 가까이에 없어요.' : ''),
+        no: (s) => (s.flags.moved != null || countryside(s) ? '현관 비밀번호를 알려 줄 만한 이웃이 가까이에 없어요.' : ''),
         mark: '맡기기', plain: true,
         fx: '신뢰+2 꾸준+2 짜증+5',
         then: '현관 비밀번호를 알려 줬더니 다 꺼져 있다고 연락이 왔다. 고맙기는 한데 ‘집이 참 사람 사는 집 같네요~’라는 말이 걸렸다. 가 보니 거실에 {짝} 바지가 널브러져 있었다. 그날 밤 셋이 대청소를 했다.',
@@ -1953,7 +1953,7 @@ const storiesB = [
     ],
     text: (s) =>
       '방송반에 들어간 {아이}이/가 방송실 전화로 걸었다. 20분 뒤면 ' +
-      (s.area === 5 ? '전교생 백이십 명이' : '7백 명이') +
+      (countryside(s) ? '전교생 백이십 명이' : '7백 명이') +
       ' 밥을 먹으면서 듣는다고 목소리가 떨린다. 나는 회사라 가져다줄 수도 없다.',
     pick: [
       {
@@ -2077,7 +2077,7 @@ const storiesB = [
     to: '중2-11',
     weight: 2.4,
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
-    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && has(s, 'academy') && s.area !== 5,
+    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && has(s, 'academy') && !countryside(s),
     topic: '학원',
     photo: true,
     place: 'dinner',
@@ -2180,7 +2180,7 @@ const storiesB = [
         mark: '나서기', plain: true,
         fx: '신뢰+2 국어+1 체력-6',
         then: (s) =>
-          (s.area === 5 ? '읍내 두 군데를' : '네 군데를') +
+          (countryside(s) ? '읍내 두 군데를' : '네 군데를') +
           ' 돌고 마지막으로 도서관에 가 보니 {아이}이/가 지하 매점에 있었다. 문제집 옆에 빈 짜장라면 그릇이 있었다. 여긴 왜 왔냐고 묻는데, 찾아다녔다는 말은 못 하고 책 빌리러 왔다고 했다.',
         place: 'library',
         who: 'me',
@@ -2475,7 +2475,7 @@ const storiesB = [
         say: '그냥 내가 들고 나간다',
         mark: '아끼기', plain: true,
         fx: '짜증-3 체력-5 스스로-3',
-        then: (s) => (s.area === 5 ? '쓰레기를 내놓다가' : '분리수거장에서') + ' {이웃} 아빠를 만났는데, 그 집도 애가 안 하겠다고 해서 자기가 나왔단다. 서서 용돈 얘기를 하다 보니 한 번에 천 원이면 우리 집이 제일 적었다. 좀 올려 줘야 하나 싶다.',
+        then: (s) => (countryside(s) ? '쓰레기를 내놓다가' : '분리수거장에서') + ' {이웃} 아빠를 만났는데, 그 집도 애가 안 하겠다고 해서 자기가 나왔단다. 서서 용돈 얘기를 하다 보니 한 번에 천 원이면 우리 집이 제일 적었다. 좀 올려 줘야 하나 싶다.',
         place: 'playground',
         tag: '분리수거장',
         who: 'neighborDad',
@@ -3814,7 +3814,7 @@ const storiesB = [
     from: '중1-3',
     to: '중2-2',
     weight: 1.8,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'guard',
@@ -3919,7 +3919,7 @@ const storiesB = [
     from: '중1-6',
     to: '중2-2',
     weight: 2,
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '부부',
     photo: true,
     place: 'elevator',
@@ -4922,7 +4922,7 @@ const storiesB = [
     from: '중1-5',
     to: '중2-12',
     weight: 2.2,
-    if: (s) => s.area !== 5,
+    if: (s) => !countryside(s),
     topic: '집',
     place: 'room',
     who: 'me',

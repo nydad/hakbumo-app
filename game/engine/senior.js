@@ -306,7 +306,7 @@ const crux = (() => {
     if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < (s.turn < row.to ? 8 : 3) || weekTaken(s)) return false
     const { id } = row,
       page = storyOf(`hx-${id}-1`)
-    if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s)) || (book()[id].ready && !book()[id].ready(s))) return false
+    if (!page || !fits(s, page) || (id === 'empty' && s.cruxMute) || (book()[id].when && !book()[id].when(s)) || (book()[id].ready && !book()[id].ready(s))) return false
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
@@ -336,7 +336,7 @@ const crux = (() => {
   const helpDirs = (id) => book()[id]?.dirs || ['easy']
   // 아이의 속마음은 둘 가운데 하나다. 0 이면 갈림길의 첫째 보기, 1 이면 둘째 보기가 맞는다.
   const side = (s, id) => (s.crux?.id === id ? s.crux.side : null) ?? +(roll(s, 'crux/side/' + id, 0) < 0.5)
-  // 교복을 안 입은 월요일부터 끝 장면까지 학교에 안 나가는 때
+  // 교복을 안 입은 수요일부터 끝 장면까지 학교에 안 나가는 때
   const away = (s) => s.crux?.id === 'quit' && s.crux.step > 3
   // 단짝과 인사만 하는 사이로 끝난 고3(hx-pair-scar). 수시 발표가 난 뒤에 푸는 줄(looseends.js 의 pal)이 나올 때까지 단짝이 집에 놀러 오지 않는다.
   const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
