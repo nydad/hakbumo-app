@@ -3029,8 +3029,12 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   const late = [...e.linesN, ...e.linesY].filter((r) => r.late)
   // 그 뒤에 더한 줄은 이 줄들보다도 뒤에 있다.
   const from = e.feedLines.indexOf(late[0])
-  assert(from > Math.max(...[...e.linesKid2, ...e.linesL].map((r) => e.feedLines.indexOf(r))), '뒤 파일의 줄 번호가 밀린다')
+  assert(from > Math.max(...[...e.linesKid2, ...e.linesL.filter((r) => !r.late)].map((r) => e.feedLines.indexOf(r))), '뒤 파일의 줄 번호가 밀린다')
   same(e.feedLines.slice(from, from + late.length).map((r) => r.t), late.map((r) => r.t))
+  // 첫사랑 파일에 나중에 더한 줄은 그보다도 뒤, 맨 끝에 있다.
+  const last = e.linesL.filter((r) => r.late)
+  assert(last.length)
+  same(e.feedLines.slice(-last.length).map((r) => r.t), last.map((r) => r.t))
   // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
   for (const more of [{ sat: {} }, { repeatMode: 3 }]) {
     const z = Object.assign(e.startFamily({ girl: 1, mom: 1, diff: 1, name: '봄', elder: { ...legacy.heirOf(JSON.parse(JSON.stringify(heirBook(31, {}, heirBook(31))))), gap: 9 } }, 5), { turn: 126 }, more)
