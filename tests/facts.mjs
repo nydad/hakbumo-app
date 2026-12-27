@@ -4,8 +4,9 @@
 // 걸리면 글의 조건을 고친다. 읽어 보고 맞는 글이면 아래 fine 에 그 글의 한 구절과 까닭을 적는다.
 import { engine as e, familyOf, policyOf, ways } from './engine.mjs'
 
-const [part, parts] = (process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '1/1').split('/').map(Number),
-  homes = 45,
+const homes = 45,
+  asked = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '1/1',
+  [part, parts] = (/^(\d+)\/(\d+)$/.exec(asked) || []).slice(1).map(Number),
   names = Object.keys(ways),
   flat = (v) => (Array.isArray(v) ? v.map(flat).join(' ') : v && typeof v === 'object' ? flat(v.text ?? v.t ?? '') : String(v ?? '')),
   // 지난 일이나 남의 일을 말하는 글은 지금 형편과 달라도 된다.
@@ -38,6 +39,10 @@ const rules = [
   ['학원을 한 번도 안 다녔는데 다니는 말을 한다', (s, t, x) => !x.taught && new RegExp('학원비(를|도) (내|냈|결제)|' + x.name + '(이|이가|가)? 학원 (가방|숙제|차)').test(t) && !told.test(t)],
   ['시험이 없는 때에 시험이 코앞이라고 한다', (s, t) => e.examPhase(s) == null && e.year(s) < 9 && /시험이 코앞|시험이 다음 주/.test(t) && !told.test(t)],
 ]
+if (!(part >= 1 && part <= parts && parts <= homes)) {
+  console.log(`--part 는 1/3 처럼 적는다(나누는 수는 ${homes}까지): ${asked}`)
+  process.exit(1)
+}
 const bad = new Map()
 let seen = 0,
   grown = 0

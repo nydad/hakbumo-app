@@ -255,7 +255,7 @@ Object.assign(afterBook, {
     },
   ],
   'h-evict': [
-    { t: '월세가 싼 집은 방이 좁아서 아직 못 푼 상자가 한쪽에 쌓여 있다. {아이}이/가 체육복을 찾느라 상자를 세 개나 뜯었다. 저는 괜찮다는데 보는 내가 미안했다.', place: 'moving', who: 'me', face: 'quiet', run: 'walk', emote: '...' },
+    { t: '작은 집이라 아직 못 푼 상자가 한쪽에 쌓여 있다. {아이}이/가 체육복을 찾느라 상자를 세 개나 뜯었다. 저는 괜찮다는데 보는 내가 미안했다.', place: 'moving', who: 'me', face: 'quiet', run: 'walk', emote: '...' },
     { t: '할머니가 다리가 아프다며 경로당 여행에 안 가셨다. 우리 밀린 월세 내라고 통장을 다 주셔서 그런 것 같다. {아이}도 눈치챘는지 자주 전화를 건다.', place: 'grandma', who: 'grandma', face: 'quiet', run: 'rest', emote: '...' },
     { t: '{아이}이/가 가스비를 아낀다고 찬물로 머리를 감았다. 월세 밀린 얘기를 들었나 보다. 집주인하고 약속한 두 달이 얼마 안 남았다.', place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...', fx: '스트레스+1' },
   ],

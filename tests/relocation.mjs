@@ -256,3 +256,47 @@ console.log('통과 · 월세를 올린 집과 10곳으로 이사한 집의 다�
   assert(e.fits(s, e.storyOf('b-hinge')), '새 집 방문의 다음 이야기가 막혔다')
 }
 console.log('통과 · 옛집에서 고치던 방문은 두고 오고, 새 집에서 고친 방문은 뒷이야기가 온다')
+
+// 이사는 닫아 두었다. 집을 알아보자고 하는 이야기를 골라도 동네를 고르는 화면은 안 열리고, 어느 집도 동네가 안 바뀐다.
+{
+  assert.equal(e.movingOpen, false)
+  let n = 0
+  for (const id of ['z-far-talk', 'z-child-no', 'z-child-go', 'z-rent-bill', 'z-owner-son']) {
+    const i = e.storyOf(id).pick.findIndex((p) => p.mini === 'move')
+    assert(i >= 0, id)
+    const s = home(54)
+    s.정보 = 65
+    const at = s.area
+    play(s, id, i)
+    assert(!s.queue.some((q) => q.kind === 'move'), id)
+    assert.equal(s.area, at)
+    n++
+  }
+  // 돈이 바닥난 집: 처음에는 같은 동네 작은 집, 그다음에는 보증금, 다 써도 고를 것은 하나 남는다.
+  for (const id of ['h-broke-again', 'h-evict']) {
+    const s = home(54)
+    s.현금 = -4000
+    const at = s.area, rent = e.monthMoney(s, true).housing, deposit = s.보증금
+    play(s, id, 0)
+    assert(s.flags.small && s.area === at, id)
+    e.closeMonth(s)
+    s.turn++
+    assert(e.monthMoney(s, true).housing < rent, id + ' 월세가 안 줄었다')
+    assert.equal(s.보증금, Math.max(0, deposit - 600))
+    let left = s.보증금
+    for (let k = 0; k < 8 && left >= 600; k++) {
+      play(s, id, 0)
+      assert.equal(s.보증금, left - 600)
+      left = s.보증금
+    }
+    s.flags.granny = true
+    s.count[id] = 5
+    const item = { id, kind: 'story', week: 0 }
+    s.queue = [item]
+    const view = e.openStory(s, item)
+    assert(view.picks.some((p) => !p.why), id + ' 고를 것이 하나도 없다')
+    assert.match(view.picks.find((p) => p.i === 0).why, /보증금/)
+    n++
+  }
+  console.log('통과 · 이사를 닫아도 집 얘기 ' + n + '가지가 끝까지 이어지고 돈이 바닥난 집은 같은 동네에서 줄인다')
+}

@@ -95,6 +95,8 @@ const number = (v) => +v.replace('−', '-').replace(/[,만+]/g, '')
 function wrongs(name, text, h) {
   const bad = [],
     has = (re, why) => re.test(text) && bad.push(`${why}: ${text.match(re)[0]}`)
+  // 이사는 닫아 두었다(locations.js 의 movingOpen).
+  has(/이사 알아보기/, '닫은 이사가 열려 있다')
   has(/.{0,12}(undefined|NaN|\[object|Infinity|\{[가-힣]+\}|이\/가|을\/를|은\/는).{0,12}/, '깨진 글')
   has(/.{0,8}\d+ 번이에요/, '숫자와 ‘번’을 띄어 적었다')
   has(/날에서 .{0,8}/, '‘날에서’')

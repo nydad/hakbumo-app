@@ -2389,7 +2389,7 @@ const {
     // 형편보다 비싼 동네에서 시작한 집. s.보증금 에는 우리 돈만 들어 있다.
     const lent = s.flags.lent || 0,
       town = towns[s.area],
-      canMove = typeof moveView === 'function' && !s.repeatMode && !finished(s)
+      canMove = movingOpen && typeof moveView === 'function' && !s.repeatMode && !finished(s)
     return (
       `<div class="fp-passbook">${pic('현금', 40)}<div><span>통장에 있는 돈</span>` +
       `<b class="${s.현금 < 0 ? 'down' : ''}">${man(s.현금)}</b></div><p>${monthly(s)}</p></div>` +
