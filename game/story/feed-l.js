@@ -16,6 +16,8 @@ const linesL = (() => {
     pal = (states, more) => on1('pal', states, (s) => s.flags?.parted == null && (!more || !!more(s))),
     refuse = (states, more) => on1('refuse', states, more),
     secret = (states, more) => on1('secret', states, more),
+    // 우산을 돌려준 날 저녁. 이미 같이 머리를 자르고 왔다면 그때의 옆머리 얘기는 늦었다.
+    umbrella = (when) => secret('dating', (s) => seen(s, 'l-secret-meet') && !seen(s, 'l-secret-cut') && when(pastChoice(s, 'l-secret-meet'))),
     broken = (states, more) => on1('breakup', states, more),
     library = (states, more) => on1('library', states, more),
     silent = (states, more) => on1('silent', states, more),
@@ -61,7 +63,7 @@ const linesL = (() => {
     row(refuse('friend', (s) => year(s) < 7 && school(s)), 'classroom', 'child', 'home', 'write', '{그애}이/가 {아이}한테 수행평가 준비물을 빌려 갔다고 한다. 고맙다는 말도 했단다. {아이}은/는 이제 후문으로 안 다닌다.'),
     row(refuse('', (s) => year(s) >= 6 && year(s) < 8), 'living', 'child', 'home', 'phone', '학원 상담 전화에 {아이}이/가 직접 대답했다. “고맙지만 안 다닐래요.” 나는 그 말을 못 해서 작년에 학습지를 두 개나 받았다.'),
     row(refuse('', (s) => seen(s, 'l-refuse-late') && !seen(s, 'l-refuse-bus') && school(s)), 'busStop', 'child', 'shy', 'walk', '{아이}이/가 요즘 버스에서 서서 온다. 자리가 나도 안 앉는다. {그애}이/가 뒷문 쪽에 서 있어서 그렇다는 건 {친구}한테 들었다.'),
-    row(refuse('', (s) => seen(s, 'l-refuse-late') && open(s)), 'kitchenNight', 'me', 'quiet', 'talk', '“그때 좋다고 했으면 어땠을까?” {아이}이/가 귤을 까다가 물었다. 그랬으면 중3 때쯤 벌써 헤어졌을 거라고 하니 {아이}이/가 그만 말하라며 내 입에 귤을 넣었다.', { light: 'night' }),
+    row(refuse('', (s) => seen(s, 'l-refuse-late') && !seen(s, 'l-refuse-bus') && open(s)), 'kitchenNight', 'me', 'quiet', 'talk', '“그때 좋다고 했으면 어땠을까?” {아이}이/가 귤을 까다가 물었다. 중3 때쯤 헤어졌을지도 모른다고 했더니 {아이}이/가 그만 말하라며 내 입에 귤을 넣었다.', { light: 'night' }),
     row(refuse('like', (s) => year(s) >= 8), 'room', 'child', 'focus', 'write', '{아이} 연습장에 {그애} 이름이 적혀 있다. 그 옆에 ‘영어 단어 40개’도 적혀 있다. 단어 쪽은 다 외웠는지 줄이 그어져 있다.'),
     row(refuse('dating', null), 'busStop', 'crush', 'giggle', 'walk', '{아이}이랑/랑 {그애}이/가 정류장에 나란히 서 있는 걸 봤다. 버스가 왔는데 둘 다 안 타고 다음 걸 기다린다. 나도 못 본 척 지나갔다.', { emote: '♥' }),
     row(refuse('friend', (s) => year(s) === 9 && school(s)), 'busStop', 'crush', 'home', 'walk', '{그애}이/가 아침마다 먼저 버스에 타서 {아이} 자리를 맡아 놓는다. 그 버스를 놓치기 싫어서 {아이}은/는 요즘 한 번도 지각을 안 했다.', { fx: '꾸준+1' }),
@@ -71,8 +73,10 @@ const linesL = (() => {
     row(secret('like', (s) => open(s)), 'pharmacy', 'me', 'home', 'talk', '{아이}이/가 약국에서 염색약에 손이 텄을 때 바르는 걸 물었다. 우리 집에는 염색한 사람이 없다. 연고를 하나 사서 말없이 건네줬다.'),
     row(secret('', (s) => !seen(s, 'l-secret-meet')), 'door', 'child', 'shy', 'walk', '{아이}한테서 미용실 냄새가 난다. 머리는 그대로인데 어디 다녀왔냐고 물으니 친구 따라 갔다 왔단다.', { emote: '...' }),
     row(secret('dating', (s) => shut(s) && school(s)), 'library', 'meOnly', undefined, 'walk', '{아이}이/가 도서관에 간 날이라 간식을 들고 가 봤다. 자리에 가방만 있다. 간식을 가방 위에 올려놓고 왔는데 저녁에 아무 말이 없다.', { emote: '?' }),
-    row(secret('dating', (s) => open(s)), 'dinner', 'child', 'proud', 'talk', '{그애}이/가 미용 실기 시험에서 떨어졌다가 두 번째에 붙었단다. {아이}이/가 제 시험 붙은 것처럼 세 번을 말했다.', { emote: '♥' }),
-    row(secret('dating', (s) => seen(s, 'l-secret-meet')), 'living', 'me', 'giggle', 'rest', '{그애}이/가 나를 현관에서 잠깐 본 게 다인데 내 옆머리 길이가 서로 다르다고 했단다. 거울을 보니 정말 왼쪽이 더 길다. 10년 다닌 미용실에서도 안 해 준 말이다.'),
+    row(secret('dating', (s) => open(s) && !seen(s, 'l-secret-meet') && !seen(s, 'l-secret-cut')), 'dinner', 'child', 'proud', 'talk', '{그애}이/가 미용사 실기 시험에 두 번 만에 붙었단다. {아이}이/가 제 시험 붙은 것처럼 세 번을 말했다.', { emote: '♥' }),
+    row(umbrella((i) => i !== 0 && i !== 2), 'living', 'me', 'giggle', 'rest', '우산 갖다 주던 날 {그애}이/가 내 옆머리가 짝짝이인 걸 봤단다. 거울을 보니 정말 왼쪽이 더 길다. 10년 다닌 미용실에서도 안 해 준 말이다.'),
+    row(umbrella((i) => i === 0), 'dinner', 'child', 'giggle', 'talk', '“{나}, 우리 된장국에 뭐 넣어?” 우산 갖다 준 날 먹은 국이 생각난다고 {그애}이/가 물어봤단다. 그날은 봉지에 든 걸 끓였는데.', { late: true }),
+    row(umbrella((i) => i === 2), 'living', 'me', 'home', 'talk', '{아이}이/가 사진을 한 장 보여 줬다. 손등에 핸드크림을 짜서 웃는 얼굴을 그려 놨다. “그때 {나}이/가 준 거. 이제 손 안 튼대.”', { late: true }),
     row(secret('dating', (s) => month(s) === 12 || month(s) === 1), 'door', 'child', 'home', 'walk', '{아이}이/가 목도리를 안 하고 들어왔다. 아침에는 하고 나갔다. {그애}이/가 미용실에서 나올 때 추워 보여서 줬다고 한다.', { light: 'night' }),
     row(secret('over', null), 'house:8', 'child', 'quiet', 'rest', '{아이}이/가 앞머리를 집에서 혼자 잘랐다. 삐뚤삐뚤하다. 미용실에 가자고 하니 {그애}이/가 일하는 데는 안 간단다. 나는 딴 데로 갈 생각이었다.'),
     row(secret('over', (s) => year(s) >= 8), 'street', 'me', 'uneasy', 'walk', '{그애}이/가 일하는 미용실 앞을 지나는데 {아이}이/가 길을 건너서 걷는다. 유리문 안에서 {그애}이/가 수건을 개고 있었다.', { light: 'dusk' }),
@@ -122,4 +126,4 @@ const linesL = (() => {
     summer(() => true, 'room', 'child', 'home', 'phone', '{아이}이/가 여름부터 만난 그 애랑 찍은 네 컷 사진을 책상에 세워 놨다. 그 옆에 영화표 두 장도 있다. 여름에 내가 책상을 치우다가 본 그 표다.'),
   ]
 })()
-feedLines.push(...linesL)
+feedLines.push(...linesL.filter((r) => !r.late))

@@ -226,3 +226,5 @@ feedLines.push(
   { act: 'life', st: [0, 1], place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '?',
     t: '{아이}이/가 내 어릴 때 사진을 보더니 자기랑 똑같다고 한다. 한참 번갈아 보다가 물었다. “근데 언제부터 이렇게 됐어?”' },
 )
+// 우산을 돌려준 날의 다른 두 대사. 예전 저장에서 뒷줄들의 번호가 밀리지 않게 한다.
+feedLines.push(...linesL.filter((r) => r.late))
