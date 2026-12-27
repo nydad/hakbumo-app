@@ -5257,16 +5257,25 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
 
 // 2월 말 빈 학교에서 괴롭힘을 당하거나 겨울방학 중에 감기로 결석하지 않는다.
 {
-  const cold = '하린이가 감기로 하루 결석했는데 필기를 찍어 보낸 애가 다섯이다.'
   for (const [turn, week, open] of [[28, 2, true], [28, 3, false], [29, 2, false], [29, 3, true], [70, 3, false], [59, 1, true], [59, 2, false]]) {
     const s = Object.assign(family(91), { turn, week })
-    assert.equal(e.amiss(s, cold), !open)
     assert.equal(e.leftSchool(s), open)
     if (turn === 59) {
       s.seen['w-left-eve'] = 58
       assert.equal(e.leftSchool(resume(s)), open)
     }
   }
+  // 이 문구는 공통 주간 글이 아니라 친구 사귀는 힘이 3단계로 오르는 날에 뽑힌다.
+  const friend = family(389)
+  Object.assign(friend, { turn: 70, week: 3, gifts: { mix: 'a' }, giftSeen: { mix: 2, said: ['mix30', 'mix32'] },
+    history: Array.from({ length: 42 }, (_, i) => ({ turn: 24 + i, board: ['hobby:1'] })) })
+  assert.equal(globalThis.gifts.level(friend, 'mix'), 3)
+  assert.equal(globalThis.gifts.line(friend), null)
+  assert.equal(friend.giftSeen.mix, 2)
+  friend.turn++
+  friend.week = 0
+  assert.match(globalThis.gifts.line(friend).text, /결석.*사진이 다섯 장/)
+  assert.equal(friend.giftSeen.mix, 3)
   // 11주 전 냉장고에 붙인 쪽지의 맞춤법이 시험에 나오는 날은 개학 뒤로 미뤄진다.
   const s = firstFace(family(920), 's-spelling')
   s.turn = 35
@@ -5284,5 +5293,13 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   const miss = resume(s)
   miss.after[0].missed = true
   assert.match(e.afterLine(miss).text, /덕분에 나았어/)
+  const early = firstFace(family(921), 's-spelling')
+  scene(early, 32, 's-spelling', 2, 1)
+  const noteDue = early.after.find((x) => x.id === 's-spelling')
+  assert.equal(noteDue.at, 35 * 4)
+  noteDue.missed = false
+  early.turn = 36
+  early.week = 1
+  assert.match(e.afterLine(resume(early)).text, /‘낫다’와 ‘낳다’/)
   console.log('통과 · 2월 말의 복도와 겨울방학 결석, 개학 뒤 한 번만 오는 맞춤법 문제와 냉장고의 하트')
 }

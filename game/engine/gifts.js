@@ -158,7 +158,7 @@
 
   // ── 흐르는 줄 ──
   // 학교에서 벌어진 일은 학교에 가는 주에만 나온다.
-  const atSchool = /학교|급식|교실|반 |반장|선생님|시간에|쉬는 시간|모둠|체육|모의고사|5교시|수능 국어/,
+  const atSchool = /학교|급식|교실|결석|반 |반장|선생님|시간에|쉬는 시간|모둠|체육|모의고사|5교시|수능 국어/,
     // 단짝이 밥 먹으러 안 오게 된 뒤 석 달은(f-leftover) 단짝과 잘 지내는 줄을 미룬다.
     cold = (s) => s.turn - (s.seen['f-leftover'] ?? -99) < 3,
     suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.t.includes('{친구}') && cold(s)) && !(r.home && dormWeek(s)) && ((!atSchool.test(r.t) && r.place !== 'classroom') || schoolToday(s)) && !affairMutes(s).some((m) => m.test(r.t)),
