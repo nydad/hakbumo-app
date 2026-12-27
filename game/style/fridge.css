@@ -477,8 +477,10 @@
     align-items: start;
     gap: 12px 20px;
   }
-  .fr-list {
+  .fr-steps {
     grid-row: 1;
+  }
+  .fr-list {
     margin: 0;
   }
   .fr-side {

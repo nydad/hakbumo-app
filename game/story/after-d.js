@@ -260,7 +260,7 @@ Object.assign(afterBook, {
   'p-check-mine': [
     { t: '선생님께 들은 말을 {아이}한테 숨긴 게 계속 걸린다. 냉장고에 붙은 학교 이름을 보던 {아이}이/가 “나 열심히 해야겠네” 한다. 웃지도 않았다.', place: 'fridge', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
     { t: '냉장고에 붙은 학교를 바꾼 뒤로 {아이}이/가 묻지 않아도 학교 얘기를 한다. 오늘은 거기 간 선배 얘기만 30분을 했다. 국이 다 식었다.', place: 'dinner', who: 'me', face: 'cheer', run: 'talk', fx: '의욕+1' },
-    { t: '학교 이름을 떼고 나니 {아이}이/가 냉장고를 더 자주 연다. 가을에 다시 얘기하자고 한 걸 잊었나 했더니 달력 10월에 동그라미를 쳐 놨다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk' },
+    { t: '학교 이름을 떼고 나니 {아이}이/가 냉장고를 더 자주 연다. 가을에 다시 얘기하자고 한 걸 잊었나 했더니 그 자리에 ‘가을에 다시 정하기’라고 써 붙이고 동그라미까지 쳐 놨다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk' },
   ],
   'p-sci-form': [
     { t: '영재학교에 원서를 낸 {아이}이/가 물컵에 얼음을 띄워 놓고 다 녹으면 넘치냐고 묻는다. 나는 넘친다고 했다가 졌다. 설거지는 내가 했다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk' },

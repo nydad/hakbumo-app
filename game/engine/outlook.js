@@ -307,6 +307,8 @@ function checkLamps(s) {
   // 방금 본 시험이 크게 올랐는데 불이 꺼졌다고 하면 앞뒤가 안 맞게 들린다. 두 달 뒤에도 꺼져 있으면 그때 말한다.
   const test = s.marksLog?.at(-1)
   if (top < was && test?.diff > 2 && s.turn - test.turn < 3) return
+  // 거꾸로 방금 본 시험을 망쳤는데 불이 켜졌다고도 하지 않는다. 첫 시험은 견줄 점수가 없어 평균을 본다.
+  if (top > was && test && s.turn - test.turn < 3 && (test.diff == null ? test.mean < 60 : test.diff < -2)) return
   s.lamp = top
   s.lampTold = s.turn
   s.lampNews = { from: was, to: top, turn: s.turn }

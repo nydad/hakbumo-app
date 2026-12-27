@@ -76,7 +76,7 @@ const awaySchool = (s) => awayTerm(s) && !isVacation(s) && !schoolOut(s)
 // 학교에 못 가는 아침이 한창인가. 교실에 거의 못 들어가는 아이가 오늘 체육을 했다거나 내일 모둠 숙제를 한다고 하면 어긋난다.
 const skipsNow = (s) => s.affair?.id === 'skip' && s.affair.heat >= 46 && !isVacation(s) && !schoolOut(s)
 // 교실에 있어야 벌어지는 이야기인가. 첫머리의 글만 본다.
-const classWords = /급식|교생|수련회|체험학습|수학여행|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사/
+const classWords = /급식|교생|수련회|체험학습|수학여행|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사|합창 대회 연습/
 const ofClass = (e) => (e.classTold ??= classWords.test([e.title, e.text, e.lines].map(String).join(' ')))
 // 교실에 안 가는 아이의 집에서는 그런 이야기를 돌아갈 때까지 미룬다. 그 일 자체의 이야기, 달력에 적힌 날, 한 번뿐인 입시와 졸업은 그대로 온다.
 function classWaits(s, e) {
@@ -793,7 +793,8 @@ function affairWeek(s) {
     // 이달에 벌써 세 번 고르는 집에서는 다음 이야기가 한두 주 기다린다.
     // 날짜를 잡아 둔 일(soon)은 다른 일이 있어도 그 주에 온다.
     busy = !e.beats?.[a.step]?.soon && ((!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q)))
-  if ((busy && !late) || examWeek(s) === s.week) return
+  // 가족 여행을 간 주에는 집에서 벌어지는 일이 한 주 기다린다.
+  if ((busy && !late) || examWeek(s) === s.week || s.queue.some((q) => q.week === s.week && String(q.id).startsWith('w-trip-'))) return
   // 이야기가 올 수 있는 주에만 날을 센다. 시험이나 다른 일로 못 고른 주까지 세면 손도 못 써 보고 늦는다.
   if (a.form === 'clock' && now > a.from) {
     // 학교에서만 벌어지는 장면이 남았으면 여름방학에는 날을 멈추고 개학을 기다린다.

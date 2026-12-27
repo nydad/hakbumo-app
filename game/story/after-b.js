@@ -225,7 +225,7 @@ Object.assign(afterBook, {
     { t: '내가 졸다가 차를 박은 뒤로 운전은 {짝}이/가 다 한다. 피곤했는지 저녁을 먹다가 졸길래, 미안해서 설거지는 내가 하고 {짝}을/를 먼저 눕혔다.', place: 'kitchenNight', who: 'family', face: 'sleepy', run: 'doze', emote: 'zzz', light: 'night', fx: '짝체력-1' },
   ],
   'h-shingles': [
-    { t: '대상포진으로 쉬던 {짝}이/가 등이 아직 따끔거린다면서 가방을 앞으로 메고 출근했다. 하루만 더 쉬라고 해도 안 듣는다. 저녁에는 집안일에 손도 못 대게 했다.', place: 'door', who: 'couple', face: 'home', run: 'walk', emote: '땀' },
+    { t: '대상포진 병가를 마친 {짝}이/가 등이 아직 따끔거린다면서 가방을 앞으로 메고 출근한다. 하루쯤 더 쉬라고 해도 안 듣는다. 저녁에는 집안일에 손도 못 대게 했다.', place: 'door', who: 'couple', face: 'home', run: 'walk', emote: '땀' },
     {
       t: '{짝}이/가 대상포진인데도 출근해서 더 받아 온 30만 원을 식탁에 내놓았다. 등이 아파 의자에 기대지도 못하는 걸 보니 그 돈을 쓰기가 미안하다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1',
       slip: { t: '대상포진으로 입원했던 {짝}이/가 월요일부터 출근하겠다고 해서 {아이}까지 나서서 말렸다. 처음부터 쉬게 했으면 이렇게까지 심해지지는 않았다.', place: 'living', who: 'couple', face: 'quiet', run: 'sleep', emote: '...', light: 'night' },

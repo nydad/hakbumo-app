@@ -142,7 +142,7 @@
           { t: '지갑을 식탁에 두고 씻으러 가다가 도로 들고 들어갔다. {아이}이/가 그걸 보고 있었다. {아이} 빚 얘기가 터진 뒤로 생긴 버릇이다.', place: 'living', who: 'me', face: 'quiet', run: 'walk' },
           { t: '{아이}이/가 친구 생일 선물을 산다며 만 원을 달라고 했다. 선물 사진까지 보여 주는데도 나는 정말이냐고 한 번 더 물었다.', place: 'chat', who: 'me', face: 'uneasy', run: 'talk' },
           { t: '돈을 빌려 달라고 할까 봐 애들이 {아이}을/를 피한다고 한다. 매점에도 혼자 갔다 온단다. 듣고 나니 점심 먹은 게 얹힌 것 같았다.', place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
-          { t: '{짝}이/가 {아이}한테 빚 갚느라 판 이어폰을 다시 사 주자고 했다. 나는 또 팔면 어떡하냐고 했다. 말해 놓고 보니 {아이}이/가 문 앞에 서 있었다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk' },
+          { t: '{짝}이/가 {아이}한테 이어폰을 하나 사 주자고 했다. 나는 그걸 팔아서 또 돈을 걸면 어떡하냐고 했다. 말해 놓고 보니 {아이}이/가 문 앞에 서 있었다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk' },
           { t: '밤에 {아이} 방에서 말소리가 났다. 또 돈 거는 게임 때문인가 싶어 문을 벌컥 열었더니 드라마를 틀어 놓고 영어 대사를 따라 하고 있었다. 서로 민망했다.', place: 'peek', who: 'child', face: 'startled', run: 'phone', light: 'night' },
           // 몇 달 뒤 어떻게 됐는지로 맺는다.
           { t: '지갑을 식탁에 둔 채 씻고 나와서 아차 했다. 지갑은 그대로 있고 그 옆에 {아이}이/가 제 휴대폰을 잠금까지 풀어서 올려놨다. 이제 봐도 된단다. 나는 안 보고 돌려줬다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'rest', light: 'night' },

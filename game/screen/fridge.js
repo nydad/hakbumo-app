@@ -493,7 +493,7 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
             ? '<p class="fr-help">칸마다 작년에 붙은 아이들의 성적을 적었어요. 내신 등급은 1이 가장 좋고 5까지 있어요. 백분위 75는 100명 가운데 75명보다 잘했다는 뜻이에요.</p>'
             : '')
         : '') +
-      `</div><div><ol class="fr-list">${rows(s)}</ol><button type="button" class="fr-more" data-fr="all">대학 이름 모두 보기</button></div></div>`
+      `</div><div class="fr-steps"><ol class="fr-list">${rows(s)}</ol><button type="button" class="fr-more" data-fr="all">대학 이름 모두 보기</button></div></div>`
     )
   }
   function fridgeSheet() {
@@ -501,11 +501,14 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
   }
   // 대학 이름은 지어낸 것이라 이름만 봐서는 어디쯤인지 모른다. 모든 대학을 급마다 적은 표. 냉장고, 수첩, 원서 화면에서 연다.
   // 의대와 약대는 어느 학교든 맨 위 칸이라, 한 대학이 여러 칸에 나올 수 있다.
+  // 중학교에 들어간 뒤로는 살아온 기록으로 자격을 보고, 그 전에는 지금 사는 동네에 그대로 산다고 본다.
+  const mayUse = (s, c) =>
+    !c.special || (year(s) >= 4 && s.residences?.length ? !eligibility(s, c) : c.special === '농어촌 6년' ? countryside(s) : regions[c.area] === regions[s.area])
   function schoolRows(s, i) {
     const list = new Map()
     for (const c of colleges) {
-      // 우리 집이 못 쓰는 지역인재와 농어촌 자리는 적지 않는다.
-      if (rungAt(c) !== i || (c.special === '농어촌 6년' ? !countryside(s) : c.special && regions[c.area] !== regions[s.area])) continue
+      // 우리 집이 못 쓰는 지역인재와 농어촌 자리는 적지 않는다. 그런 자리뿐인 대학은 어디쯤인지 알 수 있게 남긴다.
+      if (rungAt(c) !== i || (!mayUse(s, c) && colleges.some((x) => x.school === c.school && mayUse(s, x)))) continue
       const row = list.get(c.school) || list.set(c.school, { tag: collegeTag(c).split(',')[0], tier: c.tier, best: 0, majors: [] }).get(c.school)
       row.best = Math.max(row.best, c.pct)
       row.majors.push(c.major + (c.special ? `<i>${c.special === '지역인재' ? '지역' : '농어촌'}</i>` : ''))
@@ -518,11 +521,13 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
   function collegeChart() {
     const look = ladder(s),
       still = !finished(s) && s.registered == null,
-      ours = countryside(s) || regions[s.area] !== '수도권'
+      lacks = ['농어촌 6년', '지역인재'].filter((k) => !colleges.some((c) => c.special === k && mayUse(s, c))).map((k) => (k === '지역인재' ? '지역' : '농어촌'))
     modal(
       '대학 배치표',
       '<div class="fr-all"><p>대학 이름은 이 게임에서 지어낸 이름이에요. 위에 있을수록 들어가기 어려워요. 학과마다 합격선이 달라서 한 대학이 여러 칸에 나오기도 해요.</p>' +
-        (ours ? `<p>${countryside(s) ? '<i>농어촌</i>은 시골에서 중학교와 고등학교를 다닌 학생만, ' : ''}<i>지역</i>은 이 지역에서 학교를 다닌 학생만 쓸 수 있어요.</p>` : '') +
+        '<p><i>농어촌</i>은 시골에서, <i>지역</i>은 그 지역에서 중학교와 고등학교를 다닌 학생만 쓸 수 있어요.' +
+        (lacks.length ? ` 우리 집은 ${lacks.join('과 ')} 자리를 못 써요.` : '') +
+        '</p>' +
         rungs
           .map(([name], i) => {
             const here = still && pinned(s) && look.clear && i === look.now

@@ -7,7 +7,7 @@ const linesR = [
   // 할머니 (⑦)
   // 다음 세대의 나는 초등학교를 나왔다.
   { act: 'grandma', st: [0], if: (s) => !nextKid(s), place: 'grandma', who: 'me', face: 'giggle', run: 'talk', emote: '!',
-    t: '{아이}이/가 할머니 댁 서랍에서 내 국민학교 성적표를 찾았다. 산수가 ‘양’이다. 그날부터 수학 문제집을 풀라고 하면 그 종이를 꺼내 온다.' },
+    t: '{아이}이/가 할머니 댁 서랍에서 {짝} 국민학교 성적표를 찾았다. 산수가 ‘양’이다. 그날부터 수학 문제집을 풀라고 하면 그 종이를 꺼내 온다.' },
   { act: 'grandma', st: [0, 1], months: [9], place: 'grandma', who: 'grandma', face: 'giggle', run: 'rest', emote: '♪',
     t: '{아이}이/가 빚은 송편은 찌다가 다 터졌다. 할머니가 제일 먼저 집어 드시더니 속이 보여서 골라 먹기 좋다고 하신다.' },
   { act: 'grandma', st: [0, 1], place: 'kitchen', face: 'home', run: 'rest', emote: '♥',
@@ -202,7 +202,7 @@ const linesR = [
   { act: 'life', if: (s) => on(s, 'r-run'), st: [0, 1, 2], place: 'river', who: 'meOnly', run: 'walk', emote: '땀', light: 'dusk', fx: '체력+1',
     t: '저녁에 운동을 나갔다가 {아이} 친구 엄마를 세 명 만났다. 셋 다 이 시간에 여기서 걷고 있었다. 인사하느라 별로 못 걸었다.' },
   { act: 'life', if: (s) => on(s, 'r-run') && s.turn - s.seen['r-run'] >= 6, st: [1, 2], place: 'hospital', who: 'meOnly', run: 'talk', emote: '♪', light: 'day', fx: '체력+1',
-    t: '검진에서 내 혈압이 내려갔다고 한다. 의사 선생님이 뭘 했냐고 묻길래 저녁마다 걷고 뛰었다고 했다. 나와서 빵집에 들렀다.' },
+    t: '병원에서 혈압을 재 보니 전보다 내려갔다고 한다. 의사 선생님이 뭘 했냐고 묻길래 저녁마다 걷고 뛰었다고 했다. 나와서 빵집에 들렀다.' },
   { act: 'life', if: (s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 0 && s.turn - s.seen['r-race'] >= 1, st: [2], place: 'living', who: 'me', face: 'giggle', run: 'rest', emote: '♪',
     t: '10km 대회에서 받은 메달을 거실에 걸었다. {아이}이/가 뒤집어 보더니 다 뛰기만 하면 누구나 주는 거냐고 물었다. 그렇다고 했다.' },
   { act: 'life', if: (s) => on(s, 'r-trip'), st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '♪',

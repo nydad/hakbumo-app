@@ -2147,6 +2147,32 @@ button.ad-path {
 .ad-lay .ad-env.fresh {
   animation: ad-fly 0.5s cubic-bezier(0.2, 0.85, 0.3, 1.08) both;
 }
+/* 급은 넓은 화면에서 학과 옆에, 좁은 화면에서는 줄 사이를 좁혀 밑에 적는다. 봉투가 커지면 아래 글이 다음 장으로 밀린다. */
+@media (min-width: 481px) {
+  .ad-lay .ad-env:has(.ad-rank) {
+    grid-template-columns: auto auto;
+    column-gap: 6px;
+    align-items: baseline;
+    justify-content: center;
+  }
+  .ad-lay .ad-env:has(.ad-rank) :is(b, q, .ad-from) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .ad-lay button.ad-env:has(.ad-rank) {
+    padding-top: 23px;
+    padding-bottom: 5px;
+    line-height: 1.2;
+  }
+  .ad-lay .ad-env .ad-rank {
+    line-height: 1.1;
+    letter-spacing: -0.4px;
+  }
+  .ad-lay .ad-env:has(.ad-rank) q {
+    margin-top: 2px;
+  }
+}
 .ad-lay .ad-env q {
   margin-top: 5px;
   padding: 1px 8px 2px;

@@ -120,7 +120,7 @@
       { when: 'mid', place: 'desk', who: 'child', face: 'quiet', run: 'rest',
         t: '{상대}, {셋째}이랑/랑 셋이 똑같이 맞춘 열쇠고리가 {아이} 책상 서랍에 들어 있었다. 버리지는 않은 걸 보니 아직 미련이 있는 것 같다.' },
       { when: 'mid', place: 'street', who: 'moms', face: 'uneasy', run: 'talk',
-        t: '{셋째} 엄마가 길에서 나를 붙잡고 애들한테 무슨 일이 있냐고 물었다. {셋째}이/가 집에서는 아무 말도 안 한단다. 나도 아직 잘 모른다고 했다.' },
+        t: '{셋째} 엄마가 길에서 나를 붙잡고 애들한테 무슨 일이 있냐고 물었다. {셋째}이/가 집에서는 아무 말도 안 한단다. 애들끼리 좀 다퉜다고만 했다.' },
       { when: 'mid', place: 'wayHome', who: 'me', face: 'home', run: 'walk', light: 'dusk',
         t: '친구랑 싸우면 어떻게 했냐고 {아이}이/가 물었다. 스무 살 때 싸우고 여태 연락을 안 하는 친구가 있는데, 그 얘기는 차마 못 했다.' },
       { when: 'mid', if: atSchool, place: 'kitchen', who: 'me', face: 'home', run: 'talk',
