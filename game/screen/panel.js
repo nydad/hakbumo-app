@@ -63,8 +63,15 @@ const {
     [31, '말수가 줄었다'],
     [0, '냉전 중이다'],
   ]
+  // 사이가 44.9인데 하트만 45로 보이면 “속얘기를 왜 안 해?”가 된다.
+  // 이야기의 대답이 바뀌는 경계에서만 한 발 먼저 반올림하지 않는다.
+  const trustLines = new Set([...Object.values(trustLevels), topNeeds.신뢰[1]])
+  const shownNumber = (key, v) => {
+    const n = Math.round(v)
+    return key === '신뢰' && n > v && trustLines.has(n) ? n - 1 : n
+  }
   const between = (key, v) =>
-    (key === '부부' ? coupleWords : bondWords).find(([from]) => Math.round(v) >= from)[1]
+    (key === '부부' ? coupleWords : bondWords).find(([from]) => shownNumber(key, v) >= from)[1]
   // 만 원 단위의 돈. 12345 는 '1억 2,345만'
   function man(n) {
     const all = Math.abs(Math.round(n)),
@@ -946,7 +953,7 @@ const {
   // 이번 계절을 시작할 때보다 얼마나 움직였나. 3보다 적게 바뀐 것은 없던 일로 친다.
   const drift = (s, key, v = s[key]) => {
     const from = s.since?.[key],
-      n = Number.isFinite(from) ? Math.round(v) - Math.round(from) : 0
+      n = Number.isFinite(from) ? shownNumber(key, v) - shownNumber(key, from) : 0
     return Math.abs(n) < 3 ? 0 : n
   }
   // 막대 위에 시작 때 자리를 표시하고(was), 숫자 옆에 바뀐 만큼을 적는다(by).
@@ -965,7 +972,7 @@ const {
     `<small class="fp-by" data-look="${byLook(s, key, v)}" aria-hidden="true">${byText(s, key, v)}</small>`
   const valueText = (s, key, v) => {
     const n = drift(s, key, v)
-    return Math.round(v) + (n ? `, 이번 계절에 ${Math.abs(n)} ${n > 0 ? '올라서' : '내려가서'} ${better(key, n) ? '좋아졌어요' : '나빠졌어요'}` : '')
+    return shownNumber(key, v) + (n ? `, 이번 계절에 ${Math.abs(n)} ${n > 0 ? '올라서' : '내려가서'} ${better(key, n) ? '좋아졌어요' : '나빠졌어요'}` : '')
   }
   // 내리막이 있는 수치는 떨어지기 시작하는 자리에, 나머지는 위험한 칸이 시작하는 자리에 붉은 눈금을 긋는다.
   const redLine = (key) => (fallOf(key) ? slides[fallOf(key)].edge : meta[key]?.[3] || 0)
@@ -978,14 +985,14 @@ const {
       { edge } = slides[fallOf(key)]
     return `<span class="fp-slope" data-k="${key}" data-slide="${falling(s, key)}" data-lv="${state(key, v)}" style="--v:${limit(v)};--z:${edge}" aria-hidden="true">${rail(s, key, v)}</span>`
   }
-  const number = (v) => `<b class="fp-n">${Math.round(v)}</b>`
+  const number = (v, key) => `<b class="fp-n">${shownNumber(key, v)}</b>`
   // 하트는 값만큼 아래에서부터 차오른다.
   function heart(s, key) {
     const v = seenValue(s, key)
     return (
       `<span class="fp-heart" data-slide="${falling(s, key)}" data-k="${key}" data-lv="${state(key, v)}" style="--v:${limit(v)}">` +
       `${heartArt('fp-shell')}<span class="fp-fill">${heartArt('fp-blood')}</span>` +
-      `${heartArt('fp-crack', 'M7 1v3h-2v2h3v3h-2v2')}${number(v)}${byMark(s, key, v)}</span>`
+      `${heartArt('fp-crack', 'M7 1v3h-2v2h3v3h-2v2')}${number(v, key)}${byMark(s, key, v)}</span>`
     )
   }
   // 아직 붉지는 않지만 걱정되는 값. 접힌 판에서도 얼굴 밑에 보인다(panel.css).
@@ -1000,8 +1007,8 @@ const {
     const v = seenValue(s, key)
     return (
       `<span class="fp-bar" ${gauge(s, key)} role="meter" aria-label="${aloud(s, key)}" ` +
-      `aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" aria-valuetext="${valueText(s, key, v)}"${key === '친구' && !lonely(s) ? ' hidden' : ''}>` +
-      `<i class="fp-l">${meta[key][1]}</i>${rail(s, key, v)}${number(v)}${byMark(s, key, v)}</span>`
+      `aria-valuemin="0" aria-valuemax="100" aria-valuenow="${shownNumber(key, v)}" aria-valuetext="${valueText(s, key, v)}"${key === '친구' && !lonely(s) ? ' hidden' : ''}>` +
+      `<i class="fp-l">${meta[key][1]}</i>${rail(s, key, v)}${number(v, key)}${byMark(s, key, v)}</span>`
     )
   }
   const names = (s) => ({ child: s.name, me: '나', partner: tell(s, '{짝}') })
@@ -1223,7 +1230,7 @@ const {
     const v = seenValue(s, key)
     return (
       `<span class="fp-tie fp-${at}" role="meter" aria-label="${aloud(s, key)}" ` +
-      `aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" aria-valuetext="${valueText(s, key, v)}">${heart(s, key)}` +
+      `aria-valuemin="0" aria-valuemax="100" aria-valuenow="${shownNumber(key, v)}" aria-valuetext="${valueText(s, key, v)}">${heart(s, key)}` +
       (key === '부부' ? slope(s, key) : '') +
       `<span class="fp-tag" data-word="${key}"><i>${withWhom(s, key)}</i> ` +
       `<b>${(key === '부부' && coupleState(s)) || between(key, v)}</b></span>${key === '부부' ? why(s, 'couple') : ''}` +
@@ -1249,6 +1256,8 @@ const {
         return { key, rank: 950, text: '한결 가까워졌어요. 걱정되는 일이 보일 때 물어보면 아이가 속얘기를 해 줘요.' }
       if (rose(trustLevels.dinner) && beforeCrush(s))
         return { key, rank: 900, text: '이제 좋아하는 애가 생기면 저녁 먹을 때 한마디 더 들을 수 있어요.' }
+      if (rose(trustLevels.close))
+        return { key, rank: 850, text: '아이가 내 말을 더 믿어 줘요. 주사위가 붙은 선택도 아이에게 더 잘 통해요.' }
     }
     if (!pressing.includes(key)) return null
     const now = Math.round(limit(s[key])),
@@ -1439,7 +1448,7 @@ const {
     const lines = theirs[who].map(
       (key) =>
         `<span class="fp-line${key === now ? ' on' : ''}${key === list[0] ? ' first' : ''}" ${gauge(s, key)}${list.includes(key) ? '' : ' hidden'}><i>${meta[key][1]}</i>` +
-        `${number(seenValue(s, key))}${byMark(s, key, seenValue(s, key))}${rail(s, key, seenValue(s, key))}</span>`,
+        `${number(seenValue(s, key), key)}${byMark(s, key, seenValue(s, key))}${rail(s, key, seenValue(s, key))}</span>`,
     )
     return (
       `<span class="fp-mini" data-who="${who}">${frame(s, who, size)}` +
@@ -1647,9 +1656,9 @@ const {
       el.querySelector('em').textContent = standing(s, key).word
     }
     const n = el.querySelector('.fp-n')
-    if (n) n.textContent = Math.round(v)
+    if (n) n.textContent = shownNumber(key, v)
     const meter = el.closest('[role=meter]')
-    meter?.setAttribute('aria-valuenow', Math.round(v))
+    meter?.setAttribute('aria-valuenow', shownNumber(key, v))
     if (own) return
     meter?.setAttribute('aria-valuetext', valueText(s, key, v))
     const by = el.querySelector('.fp-by'),
@@ -2066,7 +2075,7 @@ const {
   // 이름, 막대, 숫자, 그리고 지금 어느 정도인지 한마디
   const trait = (s, key, text, name = meta[key][1]) =>
     `<li data-lv="${state(key, s[key])}" style="--v:${limit(s[key])}">${pic(key, 22)}<b>${name}</b>` +
-    `${track}${number(s[key])}<small>${tell(s, text)}</small></li>`
+    `${track}${number(s[key], key)}<small>${tell(s, text)}</small></li>`
   const saying = (words, v) => words.find(([from]) => Math.round(v) >= from)[1]
 
   // 수첩은 화면의 하트와 같은 값을 읽는다. 대답이 갈리는 경계는 반올림 전의 실제 값으로 본다.
@@ -2077,12 +2086,24 @@ const {
     if (s.신뢰 >= topNeeds.신뢰[1] && year(s) >= 7) return '집에 내 편이 있다는 믿음이 힘이 돼요. 잘하는 과목도 더 깊이 공부할 수 있어요.'
     return '걱정스러운 일이 보일 때 물어보면 무슨 일이 있었는지 얘기해 줘요.'
   }
+  function bondExample(s) {
+    if (finished(s)) return ''
+    const { distant, close } = trustLevels
+    const here = bold.example(s.신뢰)
+    const chances = [0, distant, close].map((v) => {
+      const n = bold.example(v)
+      return here === n ? `<strong aria-current="true">지금 ${n}%</strong>` : n + '%'
+    })
+    return soft('주사위가 붙은 선택도 사이에 따라 달라져요. 아직 아이의 성향을 모른다고 가정해 볼게요.') +
+      '<div class="fp-bond">' + table(['나랑 사이', distant + ' 미만', distant + '~' + (close - 1), close + ' 이상'], [['통할 확률', ...chances]]) + '</div>'
+  }
   function childHabits(s, ways) {
     const close = trait(s, '신뢰', bondHint(s))
     const why = more('아이와 가까워지면 뭐가 좋을까?',
-      soft('“무슨 일 있어?” 하고 물을 때 아이가 속얘기를 해 주면 일이 덜 커져요. 평소에도 가까울수록 스트레스를 덜 받고 의욕을 지키기 쉬워요. 같은 시간을 공부해도 더 많이 배워요.') +
-      soft('고등학교에선 이미 잘하는 과목을 더 끌어올릴 때도 도움이 돼요. 의욕과 스스로 하는 힘, 얼마나 지쳤는지도 함께 봐요.') +
-      soft('졸업 뒤에 어떻게 지낼지는 그동안 쌓은 신뢰에 따라 달라져요. 마지막 두 해와 지금 사이가 특히 중요해요.'))
+      soft(`‘나랑 사이’가 ${trustLevels.talk} 이상이면 “무슨 일 있어?” 하고 물을 때 아이가 속얘기를 해 줘요. 미리 알면 일이 덜 커져요.`) +
+      bondExample(s) +
+      soft('평소에도 가까울수록 스트레스를 덜 받고 의욕을 지키기 쉬워요. 같은 시간을 공부해도 더 많이 배워요. 고등학교에선 잘하는 과목을 더 끌어올릴 때도 도움이 돼요.') +
+      soft('졸업 뒤에도 그동안 쌓은 신뢰가 남아요. 함께 보낸 모든 해가 영향을 주고, 그중에서도 마지막 두 해와 지금의 사이가 중요해요.'))
     const today = finished(s) ? [] : [
       trait(s, '열정', s.열정 >= 60 ? '하고 싶어서 공부하면 배운 게 더 잘 남아요.' : '좋아하는 걸 하는 저녁이 의욕을 키워 줘요.'),
       trait(s, '피로', s.피로 > 56 ? '지금은 같은 시간을 공부해도 덜 배워요. 쉬는 저녁을 만들어 보세요.' : '덜 피곤할수록 수업을 따라가기 쉬워요.'),

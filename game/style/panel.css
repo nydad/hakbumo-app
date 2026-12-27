@@ -2588,6 +2588,14 @@ button.fp-next:hover:enabled {
   text-align: left;
   white-space: normal;
 }
+.fp-book .fp-bond :is(th, td) {
+  padding-inline: 3px;
+  text-align: center;
+}
+.fp-bond strong {
+  color: #17594f;
+  border-bottom: 2px solid currentColor;
+}
 .fp-wide {
   overflow-x: auto;
 }

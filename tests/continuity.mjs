@@ -4136,3 +4136,27 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 초등 때 맡았던 일과 중학교 때 야근한 날, 퇴직을 알게 된 때와 새 직장 첫 월급 54가지')
 }
+
+// 수첩에서 비교하는 주사위 확률을 실제 초등학교 앞머리 보기와 대조한다.
+{
+  const preview = (s, id) => scene(s, id === 's-bangs' ? 36 : 89, id).picks.find((p) => p.dare).dare.n
+  const s = family(1409)
+  s.known = {}
+  s.natures = {}
+  const spouse = preview(s, 'f-threepm')
+  for (const [trust, chance] of [[0, 35], [39.9, 35], [40, 45], [64.9, 45], [65, 55], [100, 55]]) {
+    s.신뢰 = trust
+    assert.equal(preview(s, 's-bangs'), chance)
+    assert.equal(globalThis.bold.example(trust), chance)
+    assert.equal(preview(s, 'f-threepm'), spouse)
+  }
+  // 좋아하는 방법과 알아낸 성향까지 같을 때, 관계가 더해져도 확률은 20~85 안에 든다.
+  s.known = { 웃기: 1 }
+  s.natures = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i, 1]))
+  assert.equal(preview(s, 's-bangs'), 85)
+  s.신뢰 = 20
+  s.known = { 웃기: -1 }
+  s.natures = {}
+  assert.equal(preview(s, 's-bangs'), 20)
+  console.log('○ 수첩의 35·45·55%와 앞머리를 같이 자르는 보기, 아이의 신뢰와 무관한 영화 보기, 확률 상한과 하한')
+}
