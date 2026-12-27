@@ -4160,3 +4160,64 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   assert.equal(preview(s, 's-bangs'), 20)
   console.log('○ 수첩의 35·45·55%와 앞머리를 같이 자르는 보기, 아이의 신뢰와 무관한 영화 보기, 확률 상한과 하한')
 }
+
+// 비상 연락처 3번. 가방을 싼 중1 수련회를 다시 가지 않고, 전화를 받은 날만 그렇게 기억한다.
+{
+  const keep = (s) => {
+    const copy = resume(s)
+    copy.log = copy.album = []
+    return copy
+  }
+  let total = 0
+  for (const first of [0, 1, 2]) for (const cell of ['none', 'folder', 'phone']) {
+    const seen = new Set()
+    for (let seed = 70; seed <= 110 && seen.size < 4; seed++) {
+      const s = family(seed, first % 2, seed % 2)
+      scene(s, 37, 'h-near-1', first)
+      if (cell !== 'none') s.flags[cell] = true
+      for (const i of [0, 1, 2]) {
+        const a = keep(s)
+        a.role = 'work'
+        const trip = scene(a, 53, 'h-near-2', i)
+        const missed = trip.result.slipped
+        const index = missed ? 3 : i
+        if (seen.has(index)) continue
+        seen.add(index)
+        assert.match(trip.text, [/월요일/, /계단/, /스피커/][first])
+        assert.doesNotMatch(trip.text + trip.lines.join(' ') + trip.result.then, /수련회/)
+        if (i === 2) {
+          assert.equal(trip.result.then.includes('회사에서 정말'), cell !== 'none')
+          assert.equal(trip.result.then.includes('방문 두 번'), cell === 'none')
+        }
+        const b = keep(a)
+        const coat = scene(b, 93, 'h-near-3')
+        assert.match(coat.text, [/그냥 한번 걸어/, /배 아플 땐/, /비상 연락처 1번/, /두 번 걸어도/][index])
+        const why = e.homeLater.why(b, { tie: 'keys' })
+        assert.match(why, [/진짜 받네/, /3번/, /이름을 썼다/, /두 번이나 놓쳤다/][index])
+        assert(!/[{}]/.test(why))
+        total++
+      }
+    }
+    assert.equal(seen.size, 4)
+  }
+  const old = family()
+  old.seen['h-near-2'] = 60
+  assert.doesNotMatch(scene(old, 90, 'h-near-3').text, /체험관|1번|두 번/)
+  assert.doesNotMatch(e.homeLater.why(old, { tie: 'keys' }), /놓쳤다|3번|1번|진짜 받네/)
+  for (const i of [0, 1, 2]) {
+    const s = family()
+    scene(s, 62, 'h-info-2', i)
+    const b = keep(s)
+    const q = b.after.find((a) => a.id === 'h-info-2')
+    assert(q)
+    if (i === 1) assert(q.at - q.from >= 8)
+    b.turn = Math.floor(q.at / 4)
+    b.week = q.at % 4
+    const line = e.afterLine(b, (a) => a.id === 'h-info-2')
+    assert.match(line.text, [/목요일/, /또 아깝다고/, /세 개 맞힌/][i])
+    assert.doesNotMatch(line.text, /모르고 문제집|시험을 준비시킨/)
+    assert.match(scene(b, 88, 'h-info-3').text, [/설명회/, /다 풀라더니/, /내가 이겼/][i])
+    total++
+  }
+  console.log('○ 스피커와 비상 연락처, 받지 못한 전화와 이삿날, 두 달 걸린 문제집과 다음 입시 ' + total + '가지')
+}

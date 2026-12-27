@@ -169,8 +169,8 @@ Object.assign(afterBook, {
   ],
   'h-info-2': [
     { t: '설명회에서 옆자리에 앉았던 아저씨가 다음 설명회는 목요일이라고 문자를 보내셨다. 혼자 가면 어색한데 같이 갈 사람이 생겨서 잘됐다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '정보+1' },
-    { t: '이제는 안 보는 시험인 줄 모르고 문제집을 다 풀게 한 뒤로 {아이}이/가 내 말을 잘 안 믿는다. 새 문제집을 사 왔더니 이건 지금도 보는 시험이냐고 묻는다.', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '...' },
-    { t: '고등학교 얘기를 꺼냈더니 {아이}이/가 그건 확실한 거냐고 묻는다. 없어진 시험을 준비시킨 뒤로 이런다. 할 말이 없어서 둘이 같이 찾아봤다.', place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '땀' },
+    { t: '새 문제집을 사 왔더니 {아이}이/가 책을 뒤집어 본다. “이건 지금도 보는 시험 맞지? 또 아깝다고 다 풀라 그럴까 봐.” 이번에는 같이 골랐어야 했다.', w: 9, place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '...' },
+    { t: '고등학교 얘기를 꺼냈더니 {아이}이/가 내 앞으로 펜을 굴려 보냈다. “세 개 맞힌 분이 설명하시겠습니다.” 못 이기는 척하고 둘이 같이 찾아봤다.', place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '땀' },
   ],
   'h-info-3': [
     { t: '토요일 저녁, 도서관에 다녀왔다는 {아이} 바지에 개털이 붙어 있었다. 또 유기견 보호소에 갔나 보다. 모르는 척 현관에 털 떼는 테이프를 걸어 뒀다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
