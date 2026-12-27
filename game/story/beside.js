@@ -10,7 +10,6 @@ const beside = (() => {
   const days = [
     {
       key: '체력', is: (s) => s.체력 <= 42, fx: '체력+7',
-      note: '사이가 좋은 덕분에 내 체력이 {앞값}에서 {값}으로/로 올랐다.',
       rows: [
         { t: '저녁에 소파에 잠깐 누웠는데 눈을 떠 보니 아홉 시다. 설거지가 다 되어 있다. “내일 쌀도 씻어 놨어. 그건 좀 알아줘야 돼.” {아이}이/가 밥솥 눈금까지 보여 줬다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'talk', light: 'night' },
         { t: '“오늘 저녁은 내가 할게.” {아이}이/가 달걀 네 개를 깼는데 두 개는 껍데기째 들어갔다. 골라내면서 먹었다. 앉아서 받아먹는 밥이 얼마 만인지 모르겠다.', place: 'dinner', who: 'me', face: 'home', run: 'talk' },
@@ -21,7 +20,6 @@ const beside = (() => {
     },
     {
       key: '예민', high: true, is: (s) => s.예민 >= 40, fx: '짜증-7',
-      note: '사이가 좋은 덕분에 내 짜증이 {앞값}에서 {값}으로/로 줄었다.',
       rows: [
         { t: '별것 아닌 일로 큰소리를 냈다. 방에 들어갔던 {아이}이/가 요구르트를 들고 도로 나왔다. “이거 먹고 다시 말해 봐. 이번엔 작게.” 웃느라 다시 말할 것도 없었다.', place: 'living', who: 'me', face: 'giggle', run: 'talk' },
         { t: '냄비 뚜껑을 세게 내려놨더니 {아이}이/가 옆에 와서 파를 다듬는다. 아무 말도 안 하다가 다 다듬고 나서야 물었다. “오늘 누가 그랬어?”', place: 'kitchen', who: 'me', face: 'quiet', run: 'talk' },
@@ -32,7 +30,6 @@ const beside = (() => {
     },
     {
       key: '스트레스', high: true, is: (s) => s.스트레스 >= 56, fx: '스트레스-7 의욕+2',
-      note: '사이가 좋은 덕분에 {아이} 스트레스가 {앞값}에서 {값}으로/로 내려갔다.',
       rows: [
         { t: '“나 요즘 좀 힘들어.” {아이}이/가 먼저 말했다. 설거지하는 내 옆에 서서 30분을 얘기했다. 물은 진작 잠갔는데 그릇 하나를 들고 계속 들었다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'talk', light: 'night' },
         { t: '하기 싫은 걸 {아이}이/가 종이에 적어 왔다. 열한 개다. 하나씩 읽어 주더니 세 개는 제 손으로 지웠다. “말하고 나니까 이건 좀 괜찮네.”', place: 'living', who: 'me', face: 'home', run: 'talk' },
@@ -42,6 +39,12 @@ const beside = (() => {
       ],
     },
   ]
+  // 줄 밑에 붙는 말. 얼마나 나아졌는지 화면의 수와 같은 수로 적는다.
+  const notes = {
+    체력: '내 체력이 {앞값}에서 {값}으로/로 올랐다.',
+    예민: '내 짜증이 {앞값}에서 {값}으로/로 줄었다.',
+    스트레스: '{아이} 스트레스가 {앞값}에서 {값}으로/로 내려갔다.',
+  }
   const close = (s) => (s.streak.close || 0) >= 12 && s.신뢰 >= CLOSE
   function line(s) {
     const did = s.flags.beside || {}
@@ -57,7 +60,7 @@ const beside = (() => {
       made = sceneLine(s, 'beside', { ...scene, fx: day.fx, emote: '♥' })
     lineRead('beside', row)
     s.flags.beside = { year: year(s), said: [...said, feedMark({ act: 'beside', t: row.t })] }
-    return { ...made, note: tell(s, day.note, { 앞값: was, 값: Math.round(s[day.key]) }), beside: true }
+    return { ...made, note: tell(s, '사이가 좋은 덕분에 ' + notes[day.key], { 앞값: was, 값: Math.round(s[day.key]) }), beside: true }
   }
   return { line, days }
 })()
