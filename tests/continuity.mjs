@@ -3907,3 +3907,34 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 수시·전문대·정시·추가모집 발표와 접수 시점이 맞는 집에서만 그 얘기를 한다', endings.length * 4)
 }
+
+// 수업을 떠올릴 때 과목과 학년이 맞아야 한다. 학원이 여전히 남았는지도 본다.
+{
+  const line = (s, act, text, sub = 1) => e.feedLine(resume(s), act, { sub, out: 2, only: (r) => r.t.includes(text) })?.text
+  const s = family()
+  s.turn = 65
+  s.dir = 'save'
+  s.board = ['online:1']
+  for (const [prev, now, expect] of [[null, null, false], ['tutor:1', null, false], ['academy:1', 'academy:3', false], ['academy:1', null, true]]) {
+    s.board = ['online:1', ...(now ? [now] : [])]
+    s.history = prev ? [{ turn: 64, board: [prev] }] : []
+    for (const word of ['학원 대신 인강을', '학원 다닐 때는']) assert.equal(!!line(s, 'online', word), expect, word)
+  }
+  s.turn = 121
+  for (const [when, key, yes] of [[101, 'online:1', false], [118, 'online:2', false], [119, 'tutor:1', false], [119, 'online:1', true], [120, 'online:1', false]]) {
+    s.history = [{ turn: when, board: [key] }]
+    const entries = e.feedLines.filter((r) => r.if === e.onlineLastYear)
+    assert.equal(entries.length, 8)
+    for (const r of entries) assert.equal(!!line(s, 'online', r.t), yes, when + key + r.t)
+  }
+  s.turn = 33
+  s.flags = {}
+  s.area = 1
+  s.board = ['academy:1']
+  for (const role of ['work', 'us', 'near', 'info']) for (const cell of [true, false]) {
+    s.role = role
+    s.flags.folder = cell
+    assert.equal(!!line(s, 'partner', '단속 나왔어'), cell && ['work', 'us'].includes(role))
+  }
+  console.log('○ 작년에 들은 인강, 학원 그만둔 뒤, 아이에게 전화할 수 있는 귀갓길')
+}
