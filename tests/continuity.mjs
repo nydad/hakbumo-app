@@ -4221,3 +4221,71 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 스피커와 비상 연락처, 받지 못한 전화와 이삿날, 두 달 걸린 문제집과 다음 입시 ' + total + '가지')
 }
+
+// 뒷말을 한 아이, 뒤에서 제 흉을 들은 아이, 하지도 않은 말을 했다고 오해받은 아이.
+{
+  let count = 0
+  const keep = (s) => {
+    const copy = resume(s)
+    copy.log = copy.album = []
+    return copy
+  }
+  for (const cause of ['said', 'heard', 'added']) for (const first of [0, 1, 2]) {
+    const s = family(108 + first, first % 2, cause === 'heard' ? 0 : 1)
+    s.truths = { talk: cause }
+    s.flags.phone = true
+    scene(s, 61, 'w-talk-open', first)
+    const door = scene(keep(s), 62, 'w-talk-hurt-me', 0)
+    assert.match(door.result.then, { said: /흉본 건 맞아/, heard: /내 흉본 건/, added: /싫다고 안 했어/ }[cause])
+    const wrote = keep(s)
+    scene(wrote, 62, 'w-talk-hurt-me', 1)
+    assert.match(scene(keep(wrote), 63, 'w-talk-hurt-you').text, /다시 전화/)
+    for (const eat of [false, true]) for (const reply of [-1, 0, 1, 2]) {
+      const a = keep(s)
+      if (eat) scene(a, 62, 'w-talk-hurt-you', 1)
+      if (reply >= 0) {
+        const say = scene(a, 63, 'w-talk-sorry', reply)
+        assert.equal(say.text.includes('휴지 줬잖아'), eat)
+        assert.equal(!!a.flags.talkSorry, reply === 0 && cause !== 'added')
+      }
+      const b = keep(a)
+      const good = scene(keep(b), 65, 'w-talk-good').text
+      const bad = scene(keep(b), 65, 'w-talk-bad').text
+      const letter = (side) => e.tell({ ...b, turn: 119 }, e.affairs.talk.letter[side])
+      if (cause === 'said') {
+        assert.equal(good.includes('사과해 줘서'), reply === 0)
+        assert.equal(good.includes('네 흉본 거 미안해'), reply !== 0)
+        assert.equal(letter('good').includes('모퉁이'), reply !== 0)
+        assert.equal(bad.includes('다음 주'), reply === 1)
+        assert.equal(letter('bad').includes('알았어'), reply === 0)
+      } else if (cause === 'heard') {
+        assert.equal(good.includes('요만큼'), reply === 0)
+        assert.equal(good.includes('나도 뒤에서'), reply !== 0)
+        assert.equal(letter('good').includes('요만큼'), reply === 0)
+        assert.equal(bad.includes('서로 사과는'), reply === 0)
+        assert.equal(letter('bad').includes('서로 사과'), reply === 0)
+      } else {
+        assert.equal(good.includes('못 믿어서'), reply === 0)
+        assert.equal(good.includes('놀이터'), reply === 1)
+        assert.equal(letter('bad').includes('안 한 말까지'), reply === 0)
+      }
+      count++
+    }
+    const away = keep(s)
+    scene(away, 64, 'w-talk-away', 0)
+    assert.match(e.tell(keep(away), e.affairs.talk.letter.bad), /답이 안 와서/)
+    if (cause !== 'added') continue
+    const teacher = keep(s)
+    scene(teacher, 62, 'w-talk-teacher', 0)
+    assert(teacher.flags.talkClear)
+    assert.match(scene(keep(teacher), 65, 'w-talk-good').text, /두 개 먹어도 돼/)
+    assert.match(scene(keep(teacher), 63, 'w-talk-third').text, /아직 안 괜찮은데/)
+    for (const i of [0, 1, 2]) {
+      const a = keep(teacher)
+      scene(a, 63, 'w-talk-third', i)
+      assert.match(scene(keep(a), 65, 'w-talk-good').text, [/아직 화는/, /피자/, /놀지 말라고/][i])
+      count++
+    }
+  }
+  console.log('○ 뒷말의 세 속사정, 부모가 만난 날과 아이가 사과한 날, 화해와 졸업 편지 ' + count + '가지')
+}
