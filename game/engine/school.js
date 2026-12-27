@@ -270,8 +270,6 @@ function schoolRank(s, score, sway = 0, sub = 0) {
 const nightWork = (s, k) => sum((s.marksLog || []).filter((r) => s.turn - r.turn < 6).map((r) => r.rows[k]?.plus || 0)) / 2
 // 시험지에 더 나온 힘의 점수도 성적표에 절반은 남는다. 시험은 올랐는데 등급이 그대로면 힘이 헛일로 보인다(gifts.js).
 const giftWork = (s, k) => (typeof gifts === 'undefined' || k > 4 ? 0 : gifts.exam(s, k) / 2)
-// 성적표의 성취도. 예체능은 따로 센다.
-const scoreLetter = (score) => (score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E')
 function recordTerm(s) {
   if (s.academic.some((r) => r.turn === s.turn)) return s.academic.at(-1)
   const first = s.academic.length === 0,
@@ -1533,7 +1531,6 @@ function extraResults(s, i) {
 // 셋 다 멈추지 않고 화면 구석에 떴다 사라지는 종이라서, 같은 말이 한 판에 두 번 나오지 않게 고른다.
 const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
   const five = skills.slice(0, 5)
-  const letter = (score) => 'ABCDE'[[90, 80, 70, 60].findIndex((x) => score >= x)] || 'E'
   const worn = (s) => Math.max(0, s.피로 - 55) * 0.16 + Math.max(0, s.스트레스 - 55) * 0.12
   // 화면에는 평균을 정수로 적는다. 차이도 정수끼리 빼야 89점과 65점 사이가 23점이 되지 않는다.
   const whole = Math.round
@@ -1969,7 +1966,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
       return {
         sub,
         score,
-        grade: high && !gifted ? rank + '등급쯤' : letter(score),
+        grade: high && !gifted ? rank + '등급쯤' : scoreLetter(score),
         diff: before ? score - before.score : null,
         avg,
         band: rank ?? null,
@@ -2207,7 +2204,7 @@ const { sitExam, gradeLines, middleReport, elementaryNote } = (() => {
       return {
         sub,
         score: total,
-        grade: letter(total),
+        grade: scoreLetter(total),
         diff: since(sub, total),
         avg: Math.round(middle * 0.6 + 34),
         paper: Math.round(paper),

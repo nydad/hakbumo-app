@@ -46,6 +46,22 @@ const looseEnds = (() => {
       },
       row: () => ({ t: '{아이}이/가 새 학교 첫날 {그애}한테 온 문자를 보여 줬다. ‘거기 급식은 어때?’ 답을 세 번 고쳐서 보냈다는데, 그 뒤로는 문자 얘기를 안 한다.', place: 'room', who: 'child', face: 'quiet', run: 'phone' }),
     },
+    // 부산에 가기로 약속한 집만. 전학 전 마지막 금요일과 영상 통화에서 한 말은 줄기가 끝난 뒤에도 남는다.
+    busan: {
+      if: (s) => {
+        const call = s.seen?.['z2-desk-4']
+        return call != null && year(s) === year({ turn: call }) && month(s) <= 2 && s.turn > call && pastChoice(s, 'z2-desk-4') === 0
+      },
+      row: (s) => ({
+        t: '부산 다녀온 사진을 넘기다 {아이}이/가 멈췄다. 전학 간 짝꿍이 사 준 돼지국밥 두 그릇. ' +
+          ([
+            '“아, 김밥은 사진도 못 찍고 다 먹었네.” 이번에도 단무지는 쏙 빼고 싸 갔다.',
+            '그 옆에 똑같은 샤프 두 자루가 나란히 놓여 있다. “우리 둘 다 아직 이거 써.”',
+            '“걔 갈 땐 내가 제일 많이 울었잖아. 이번엔 걔가 울었어.” 사진은 거기까지다.',
+          ][pastChoice(s, 'z2-desk-3')] || '“계산할 때 나보고 가만있으래. 자기가 부산 사람이라고.”'),
+        place: 'living', who: 'child', face: 'home', run: 'phone',
+      }),
+    },
     // 고2 때 진로 칸을 두고 싸우다 아이가 져 준 집(hx-paper-lost)
     paper: {
       if: (s) => sent(s) && s.cruxes?.paper?.end === 'lost',

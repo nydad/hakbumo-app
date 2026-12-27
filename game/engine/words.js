@@ -302,6 +302,8 @@ const everTaught = (s) => lessonsOf(s) > 0 || s.count?.cut > 0 || (s.history || 
 const classWeek = (s) => year(s) < 10 && !isVacation(s) && !schoolOut(s)
 // 붙은 대학이 있는 집인가. 재수해서 붙은 겨울에 아직 못 붙은 집처럼 말하는 줄을 거른다.
 const hasCollege = (s) => !!s.offers?.length || s.registered != null || juniorWon(s)
+// 성취도를 시험지, 학기 성적표와 집에서 하는 대화에서 똑같이 읽는다.
+const scoreLetter = (score) => (score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E')
 // 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
 const recordedGrade = (s) => mean((s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean)))
 const on = (s, flag) => {

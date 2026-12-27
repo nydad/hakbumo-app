@@ -1845,7 +1845,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
 
 // 좋은 결말도 비용을 내거나 그 대답을 몇 달 뒤 다시 물으면 두 가지 모두 보인다.
 {
-  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt']
+  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt', 'lend']
   for (let n = 0; n < 8; n++) {
     const s = family(137 + n, 1, n % 2)
     s.체력 = 100
@@ -1865,7 +1865,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     }
     assert(e.shownOnly(s, e.storyOf('w-ai-good')) >= 0)
   }
-  console.log('통과 · 돈이나 다음 약속이 걸린 열 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
+  console.log('통과 · 돈이나 다음 약속이 걸린 열한 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
 }
 
 // 필통을 먼저 산 사람, 버린 필통, 주말에 같이 산 것과 내일 다시 들고 갈 것이 뒤섞이지 않아야 한다.
@@ -3191,4 +3191,230 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert.equal(weekend.flags.risePlan, 'weekend')
   assert.doesNotMatch(scene(resume(weekend), 69, 'r-rise-win', 2).result.then, /같이 못 먹은/)
   console.log('통과 · 김치찌개와 야근, 주말 근무, 첫 탈락을 알린 세 가지 방법과 두 해의 승진 발표')
+}
+
+// 방학에 적은 28칸. 맡겨도 혼자 잘 놀던 아이와 다음 날부터 같이 적은 아이가 한 달 뒤에 같은 일을 말하지 않는다.
+{
+  const paths = new Set()
+  for (let seed = 1; seed <= 40 && paths.size < 2; seed++) {
+    const s = family(seed)
+    s.현금 = 200
+    const wantsHelp = e.likes(s, '맡기기') < 0
+    const first = scene(s, 52, 'v-days', 1, 3).result
+    const next = scene(resume(s), 53, 'v-days-end', null, 2).text
+    assert(s.due.some((d) => d.id === 'v-days-end' && d.turn === 53))
+    if (wantsHelp) {
+      assert.match(first.then, /네 번째 칸/)
+      assert.match(next, /번갈아/)
+      assert.doesNotMatch(next, /버스|계란말이|시장/)
+      paths.add('같이')
+    } else {
+      assert.match(first.then, /모르는 버스/)
+      assert.match(next, /시장.*계란말이/)
+      assert.doesNotMatch(next, /내 글씨/)
+      paths.add('혼자')
+    }
+    // 예전 저장에는 뜻대로 됐는지 남아 있지 않다.
+    delete s.flags.daysHelp
+    delete s.flags.daysBus
+    assert.doesNotMatch(scene(resume(s), 53, 'v-days-end').text, /버스|번갈아|시장/)
+  }
+  assert.equal(paths.size, 2)
+  for (const start of [0, 2]) {
+    const s = family()
+    s.현금 = 200
+    scene(s, 52, 'v-days', start, 3)
+    const last = scene(resume(s), 53, 'v-days-end', 2, 2)
+    assert.match(last.text, start === 0 ? /일곱 칸엔 ‘잠’/ : /열아홉 칸엔.*아이스크림/)
+    assert.match(last.result.then, /잔소리 네 번 참음/)
+  }
+  for (const box of [null, 0, 1, 2]) {
+    const s = family(9)
+    if (box != null) scene(s, 53, 'v-days-end', box, 2)
+    s.marksLog = [{ turn: 55, rows: [{ sub: '수학', score: 86 }, { sub: '국어', score: 74 }] }]
+    const low = resume(s)
+    low.marksLog[0].rows[0].score = 53
+    const l = scene(low, 55, 'b-exam-low', 1)
+    assert.match(l.text, /53점/)
+    const m = scene(resume(s), 55, 'b-exam-mid', 2)
+    const high = resume(s), h = scene(high, 55, 'b-exam-high', 1)
+    for (const [t, pat] of [[l.result.then, /방학 마지막 날/], [m.text, /방학 끝날 때 같이/], [h.text, /28칸/]]) assert.equal(pat.test(t), box === 1)
+    assert.match(h.text, /86점.*안방.*새끼손가락.*베개/)
+    assert.match(h.result.then, /웃었다/)
+    assert(high.due.some((d) => d.id === 'b-napkin' && d.turn === 56))
+    assert.match(scene(resume(high), 56, 'b-napkin', 1).result.then, /베개.*웃지 말지/)
+    assert.doesNotMatch(scene(resume(high), 58, 'b-napkin').text, /다음 달/)
+  }
+  for (const [score, letter] of [[59, 'E'], [60, 'D'], [69, 'D'], [70, 'C'], [79, 'C'], [80, 'B'], [89, 'B'], [90, 'A'], [100, 'A']]) {
+    const s = family()
+    s.marksLog = [{ turn: 55, rows: [{ sub: '국어', score: 81 }, { sub: '수학', score }] }, { turn: 57, rows: [{ sub: '수학', score: 42 }] }]
+    const exam = scene(resume(s), 55, 'b-exam-mid', 2)
+    assert(exam.text.includes(score + '점'))
+    assert(exam.result.then.includes(score + '점이면 ' + letter))
+    if (score === 100) {
+      assert.doesNotMatch(exam.picks.map((p) => p.say).join(' '), /틀린|틀렸/)
+      assert.match(scene(s, 55, 'b-exam-mid', 0).result.then, /백 점/)
+    }
+  }
+  const s = family()
+  scene(s, 53, 'v-parrot', 1)
+  assert.match(scene(resume(s), 54, 'v-parrot-owner').text, /한 달 만/)
+  assert.doesNotMatch(scene(resume(s), 58, 'v-parrot-owner').text, /한 달 만/)
+}
+
+// 대회 준비 중에 관심사가 바뀌어도 등수가 적힌 편지는 실제 나간 곳에서 온다.
+{
+  for (const [k, name] of ['소설 공모전', '비행기 대회', '심폐소생술 대회', '단편 영화제'].entries()) {
+    for (const i of [0, 1, 2]) {
+      const s = family(k + 1)
+      s.interests = [0, 1, 2, 3].map((x) => x === k ? 70 : 4)
+      const first = scene(s, 97, 'v-contest', i)
+      assert(first.text.includes(name))
+      assert.equal(s.due.some((d) => d.id === 'v-contest-end'), i !== 1)
+      if (i === 1) continue
+      s.interests.push(s.interests.shift())
+      const last = scene(resume(s), 98, 'v-contest-end')
+      assert(last.text.includes(name), first.text + ' → ' + last.text)
+      assert.equal(last.text.includes('내가 볼래'), first.result.then.includes('나 대신'))
+    }
+  }
+}
+console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약속, 늦게 온 새 주인과 네 가지 대회 결과')
+
+// 부산에 가려고 떼어 놓은 차비는 한 번만 든다. 공책을 보여 준 날, 만나기로 한 집에만 방학 사진이 온다.
+{
+  for (const goodbye of [0, 1, 2, null]) for (const answer of [0, 1, 2]) {
+    const s = family(801)
+    s.현금 = 300
+    s.yarn = { id: 'desk', step: 3, how: [2, goodbye] }
+    if (goodbye != null) {
+      const promise = scene(s, 31, 'z2-desk-3', goodbye)
+      assert.match(promise.text, [/집에서는 말해도/, /허락받았어/, /이번엔 진짜 말하지 마/][goodbye])
+    }
+    s.yarn.step = 4
+    const pay = s.현금
+    const last = scene(s, 32, 'z2-desk-4', answer)
+    if (answer === 0) {
+      assert.match(last.result.then, /부산.*차비.*돼지국밥/)
+      assert.equal(pay - s.현금, 15)
+    }
+    s.yarn = null
+    s.log = []
+    s.album = []
+    const jan = resume(s)
+    Object.assign(jan, { turn: 33, week: 1, hush: 0 })
+    assert.equal(e.looseEnds.line(jan), null)
+    jan.turn = 34
+    const feb = resume(jan), next = resume(jan)
+    const memory = e.looseEnds.line(jan)
+    if (answer === 0) {
+      assert.match(memory.text, /부산.*짝꿍.*돼지국밥/)
+      assert.match(memory.text, [/단무지/, /샤프/, /걔가 울었어/, /계산할 때/][goodbye ?? 3])
+      assert.equal(jan.현금, pay - 15)
+      assert.equal(e.looseEnds.line(resume(jan)), null)
+      feb.hush = 1
+      assert.equal(e.looseEnds.line(feb), null)
+      feb.turn = 35
+      feb.hush = 0
+      assert.match(e.looseEnds.line(feb).text, /부산/)
+      next.turn = 46
+      assert.equal(e.looseEnds.line(next), null)
+    } else assert.equal(memory, null)
+    // 선택을 잃은 옛 저장에서 만났다고 지어내지 않는다.
+    delete next.storyAnswers
+    next.turn = 34
+    assert.equal(e.looseEnds.line(next), null)
+  }
+  console.log('통과 · 전학 전날 세 가지 약속과 부산에 간 겨울, 가지 않은 겨울, 기억이 일부 없는 저장')
+}
+
+// 처음 탄 버스와 혼자 탄 지하철 사이. 계란빵 먹던 날과 거꾸로 탄 두 아이가 직접 돌아온 날.
+{
+  const saw = new Set()
+  for (let seed = 1; seed <= 40; seed++) {
+    for (const face of [0, 1, 2]) for (const i of [0, 1]) {
+      const s = family(seed)
+      s.faced = { 'a-bus': face }
+      scene(s, 46, 'a-assign', 0)
+      const first = scene(s, 48, 'a-bus', i)
+      const sub = scene(resume(s), 57, 's-subway').text
+      const food = first.result.then.includes('계란빵')
+      const walk = face === 1 && i === 1
+      assert.equal(sub.includes('계란빵'), food, first.result.then + sub)
+      assert.equal(sub.includes('길 건너서'), walk)
+      assert.equal(sub.includes('여덟 정거장'), true)
+      if (face === 1) saw.add(food ? '먹음' : walk ? '건넘' : '엇갈림')
+    }
+    if (saw.size === 3) break
+  }
+  assert.equal(saw.size, 3)
+  console.log('통과 · 거꾸로 탄 버스에서 직접 돌아왔거나 부모가 왔거나 만나지 못한 집과 박물관에 가던 날')
+}
+
+// 간식값을 이미 받았으면 돈 대신 소문을 수습한다. 다른 집까지 통장에 3만 원이 들어가지 않는다.
+{
+  let count = 0
+  for (const truth of ['owed', 'mixed', 'given']) for (const first of [0, 1, 2]) {
+    const s = family(830 + first, first % 2, 1)
+    s.현금 = 200
+    s.truths = { lend: truth }
+    const paid = truth === 'owed' && first === 1
+    const start = scene(s, 26, 'w-lend-open', first)
+    assert.equal(s.현금, paid ? 203 : 200, start.result.then)
+    assert.equal(start.result.then.includes('삼만 원이 들어왔다'), paid)
+    const account = start.picks.find((p) => p.i === first)
+    if (!account.unsure) assert.equal(account.chips.some((c) => c.key === '현금'), paid)
+    if (paid) {
+      const old = resume(s)
+      delete old.storyAnswers
+      old.log = []
+      old.album = []
+      assert.match(scene(old, 26, 'w-lend-class').text, /다 받았/)
+    }
+    s.log = []
+    s.album = []
+    for (const atSchool of [-1, 0, 1, 2]) {
+      const z = resume(s)
+      if (atSchool !== -1) {
+        const room = scene(z, 26, 'w-lend-class', atSchool, 3)
+        assert.equal(room.text.includes('다 받았'), paid)
+        if (first === 2) assert.match(room.text, /내가 했던 말/)
+        if (atSchool === 0 && paid) {
+          assert.match(room.picks.find((p) => p.i === 0).say, /소문/)
+          assert.doesNotMatch(room.result.then, /먼저 갚|금요일/)
+        }
+      }
+      for (const own of [-1, 0, 1, 2]) {
+        const a = resume(z)
+        if (own >= 0) {
+          const page = scene(a, 27, 'w-lend-own', own)
+          assert.doesNotMatch(page.text + page.result.then, /갚아|오천 원|먼저 줬다/)
+          assert.equal(page.text.includes('또 전화'), paid)
+        }
+        for (const end of ['good', 'bad']) for (const last of [0, 1]) {
+          const f = resume(a)
+          const close = scene(f, 27, 'w-lend-' + end, last, 2)
+          if (paid) {
+            assert.match(close.text, /다 받았/)
+            assert.doesNotMatch(close.text + close.result.then, /남은 돈|안 갚|갚지|갚았|못 받/)
+          } else if (truth === 'owed' && atSchool === 0) assert.match(close.text, /남은 이만 원/)
+          if (first === 0 && end === 'good' && last === 1) assert.match(close.result.then, /달력/)
+          if (end === 'good' && (last === 1 || paid)) {
+            const w = resume(f)
+            w.turn = 28
+            w.week = 1
+            const note = e.wakeLine(w)
+            assert.match(note?.text || '', last === 1 ? /커피 몇 번/ : /전화하진 말고/)
+            w.week = 3
+            w.turn = 29
+            assert.equal(e.wakeLine(w), null)
+          }
+          if (truth !== 'owed') assert.doesNotMatch(close.text, /다 받았|이만 원|갚았/)
+          assert.equal(f.현금, 200 + (paid ? 3 : 0) - (own === 2 ? 3 : 0))
+          count++
+        }
+      }
+    }
+  }
+  console.log('통과 · 간식값의 세 가지 사정, 반의 소문, 스스로 한 말, 통장과 결말 ' + count + '가지')
 }
