@@ -197,7 +197,7 @@
     draw()
     music(affairHeavy(s) ? seasonTune(s) : 'warm')
   }
-  const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}">${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span>`
+  const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}"><span>${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span></span>`
   // 올해를 한 문장으로. 밑에는 나, 짝, 아이가 저마다 어땠는지와 내가 고른 일 가운데 가장 잘한 것, 가장 아쉬운 것을 하나씩 적는다.
   function sumPage(item) {
     const r = tally.year(s),

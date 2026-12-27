@@ -51,6 +51,19 @@ const rules = [
       )
     },
   ],
+  ['걸어서 다니는 고등학교인데 학교에서 버스를 타고 온다', (s, t) => s.turn >= 84 && s.commute === 12 && !s.sat && /야자[^.]*버스|막차에서 (또 )?잠들|나 종점이야|눈앞에서 버스를 놓쳤/.test(t) && !told.test(t)],
+  ['학교에 가는 주인데 아직 방학이라고 한다', (s, t) => e.classWeek(s) && /이대로 개학하면|방학하고 밤낮이/.test(t) && !told.test(t)],
+  ['팔에 깁스를 했는데 두 팔로 하는 일을 한다', (s, t, x) => s.affair?.id === 'cast' && new RegExp('(업고|끝까지 뛰었|자전거를 (탔|타고 나))').test(t) && !told.test(t)],
+  ['진로로 싸워 존댓말만 하는데 웃으며 얘기한다', (s, t) => s.cruxMute && /새벽까지 얘기했는데/.test(t)],
+  ['몇 달째 학원이 없는데 학원에 돈을 내거나 특강에 다닌다', (s, t, x) => x.bare > 2 && /교재비를 어제|특강 시간표가|학원 앞에서 {아이}/.test(t) && !told.test(t)],
+  ['기차역이 없는 동네에서 기차를 탄다', (s, t, x, at) => /^매주 줄/.test(at) && e.countryside(s) && /기차를 [^.]*탔|내릴 역/.test(t) && !told.test(t)],
+  ['방학 첫날이나 절반이라는 말이 그때가 아닌데 나온다', (s, t) => {
+    const m = e.month(s)
+    return (/(?<!다음 )방학 첫날(?!처럼)/.test(t) && ![7, 12].includes(m) && !(m === 8 && s.week < 1)) || (/방학이 벌써 절반|방학이 절반/.test(t) && ![1, 8].includes(m)) ? !told.test(t) : false
+  }],
+  ['대학이 정해진 집에서 결과를 기다린다', (s, t) => e.hasCollege(s) && /대학 얘기를 꺼내는 애는 없|발표를 기다리|합격 예측을 돌/.test(t) && !told.test(t)],
+  ['시험이 없던 달에 시험을 망쳤다고 한다', (s, t, x, at) => /^매주 줄/.test(at) && !s.sat && /시험을 망쳤다던/.test(t) && !(s.marksLog?.at(-1)?.turn === s.turn && s.marksLog.at(-1).diff < 0)],
+  ['동창 모임을 그만둔 집에서 동창 모임에 나간다', (s, t) => !s.sat && s.turn >= 96 && e.pastChoice(s, 'd-gosam') === 1 && /동창 모임(에서|에 (갔|나갔))/.test(t)],
   ['시험이 없는 때에 시험이 코앞이라고 한다', (s, t) => e.examPhase(s) == null && e.year(s) < 9 && /시험이 코앞|시험이 다음 주/.test(t) && !told.test(t)],
   ['일을 줄이고 여섯 시에 나오는 집인데 둘 다 야근이라고 한다', (s, t) => [1, 2].includes(e.pastChoice(s, 'h-work-1')) && /둘 다 야근/.test(t)],
   ['차로 데려다주는 집인데 아침에 버스를 탄다', (s, t, x, at) => at === '매주 줄 morning' && s.turn < 84 && [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus') && /버스/.test(t)],
@@ -66,7 +79,8 @@ for (let i = part - 1; i < homes; i += parts) {
   const { options, seed } = familyOf(i + 900),
     s = e.startFamily({ ...options, name: ['서윤', '지우'][i % 2] }, seed),
     base = policyOf(names[i % names.length]),
-    x = { name: s.name, taught: false }
+    // bare 는 저녁표에 학원과 과외, 강의가 하나도 없이 지난 달 수
+    x = { name: s.name, taught: false, bare: 0, turn: s.turn }
   const look = (z, t, at) => {
     if (!t) return
     seen++
@@ -98,9 +112,15 @@ for (let i = part - 1; i < homes; i += parts) {
       e.autoItem(s, it, { ...base, pick })
       continue
     }
+    if (s.turn !== x.turn) {
+      x.turn = s.turn
+      x.bare = (s.board || []).some((k) => /^(academy|live|tutor|online)/.test(k)) ? 0 : x.bare + 1
+    }
     const z = { ...s }
     for (const l of e.weekTick(s).lines || []) {
       look(z, l.text, '매주 줄 ' + l.act)
+      // 휴직한 동안에는 내가 회사에 앉아 있는 줄이 안 나온다.
+      if ((z.flags.onLeave === true || z.flags.onLeave >= z.turn) && l.place === 'office' && l.who !== 'partnerOnly') bad.set('휴직한 집인데 회사에 있다 · ' + l.act, e.stamp(z) + ' | ' + l.text.slice(0, 200))
       // 끝난 큰일의 뒷줄은 세 달 안에만 온다. 때를 기다리는 줄(wait)만 더 늦게 와도 된다.
       const r = l.act === 'wake' && e.affairs[z.wake?.id]?.wake?.[z.wake.how]?.[(s.wake?.used || 0) - 1]
       if (r && !r.wait && e.weekNo(z) - z.affairEnd > 12) bad.set('끝난 지 오래된 큰일의 뒷줄이다 · ' + z.wake.id, e.stamp(z) + ' | ' + l.text.slice(0, 200))

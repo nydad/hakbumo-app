@@ -1460,11 +1460,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
         const { moved } = firstDay(pick, mind, d),
           changes = moveChips(moved) || '지금은 수치가 그대로예요'
         return knob('sn-extra', 'parentDay', d.key,
-          `<b>${d.name}</b><span>${d.line}</span><span class="sn-moves">${changes}</span>`, picked(d.key === v.parentDay))
+          `<b>${d.name}</b><span>${say(d.line)}</span><span class="sn-moves">${changes}</span>`, picked(d.key === v.parentDay))
       }
     const days = parentDays.options(s, c.key)
-    if (!days.length) return `<p>${c.line}</p><p class="sn-reason">${roleNote(c.key)}</p>`
-    return `<p>${c.line}</p><p class="sn-reason">${roleNote(c.key)}</p>
+    if (!days.length) return `<p>${say(c.line)}</p><p class="sn-reason">${roleNote(c.key)}</p>`
+    return `<p>${say(c.line)}</p><p class="sn-reason">${roleNote(c.key)}</p>
       <h3>이번 계절에 하루만 해 볼까?</h3>
       <div class="sn-options">${days.map(option).join('')}
         ${knob('sn-extra sn-default', 'parentDay', '', '<b>따로 정하지 않기</b>', picked(!parentDays.get(s, c.key, v.parentDay)))}</div>
@@ -1612,7 +1612,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (c) put('.sn-how', howLabel(kind, c.key))
     put('.sn-asked', askedBy(kind))
     // 한정 카드는 설명이 두 문장이라, 저녁 일곱 칸이 밀려나지 않게 휴대폰에서는 앞 문장만 적는다.
-    const line = c ? words(c).line : ''
+    const line = c ? say(words(c).line) : ''
     put('.sn-what', c ? (c.only && phone() ? line.split('. ')[0].replace(/\.?$/, '.') : line) : mine ? '' : `<span>${v.o.open}</span>`)
     // 한정 카드가 온 계절에는 다섯 장 가운데 한 장이 빠진다. 무엇이 빠졌는지 넓은 화면은 줄 머리에, 휴대폰은 펼친 카드에 적는다.
     const gone = mine ? [] : onceCards().map((d) => `‘${d.instead.name}’`)
@@ -3088,7 +3088,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       ${c.wished ? `<span class="sm-wish">${face('child', quietCard() ? 'quiet' : 'giggle', 34)}</span>` : ''}
       <span class="sm-text"><span class="sm-top"><b>${c.name}</b>${first}</span>
       <span class="sm-word"${c.only ? ' data-only="1"' : ''}>${said}</span>
-      <span class="sm-line sm-deep">${c.line}${kind === 'dir' ? `<span data-drop="1">${boardLine(c)}</span>` : ''}</span>
+      <span class="sm-line sm-deep">${say(c.line)}${kind === 'dir' ? `<span data-drop="1">${boardLine(c)}</span>` : ''}</span>
       <span class="sm-pair"><span class="sm-gain"><i role="img" aria-label="얻는 것">▲</i><span>${brief(fact.good || named(c.good))}</span></span>
       <span class="sm-loss"><i role="img" aria-label="잃는 것">▼</i><span>${brief(fact.bad || named(c.bad))}</span></span></span>
       ${flags.length ? `<span class="sm-flags sm-deep">${flags.join('')}</span>` : ''}

@@ -85,8 +85,17 @@ function flowArm(job) {
   job.due = performance.now() + job.left
   job.id = setTimeout(() => {
     flow.jobs = flow.jobs.filter((j) => j !== job)
-    job.fn()
+    flowDo(job.fn)
   }, job.left)
+}
+// 기다리던 일이 잘못되면 다음 일이 줄에 안 서서 날짜가 영영 멈춘다. 화면을 새로 연다.
+function flowDo(fn) {
+  try {
+    fn()
+  } catch (error) {
+    if (s && view === 'flow') reopen(error)
+    else throw error
+  }
 }
 // 읽을 것이 있으면 어떤 빠르기에서도 누를 때까지 서 있는다. 드라마처럼 읽어 가는 게임이라 빠르기는 별일 없는 날짜가 지나는 데만 듣는다.
 // 대신 눌러 주는 자동 플레이에서만 글도 저절로 넘어간다.
@@ -117,9 +126,9 @@ function flowOpen() {
   // 뒤에서 조용히 벌어지던 일은 건너뛰지 않고 여기서 한꺼번에 마친다.
   const rest = flow.jobs.toSorted((a, b) => a.due - b.due)
   flowClear()
-  rest.forEach((j) => j.fn())
+  rest.forEach((j) => safely(j.fn))
   sfx('turn')
-  fn()
+  flowDo(fn)
 }
 // 넘기는 손. 글 칸, 그림, 키보드, ‘다음’ 단추가 모두 여기로 온다.
 // 기다리는 글이 없으면 그다음 일을 앞당긴다. 그 사이의 일은 건너뛰지 않고 한꺼번에 벌어진다.
@@ -300,6 +309,7 @@ function nightScene(nights) {
 function runScene(line) {
   setRun(s, {
     place: line.place || 'living',
+    tag: line.tag || '',
     who: line.who || 'child',
     face: line.face,
     act: line.run || 'walk',

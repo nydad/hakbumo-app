@@ -108,7 +108,7 @@
     { mark: '쉬게', like: -1, st: [0], if: withFriend, place: 'living', who: 'friend', face: 'sulky',
       t: '놀러 와서 퍼즐을 맞추던 {친구}이/가 {아이}한테 어려우면 넌 쉬고 있으라고 했다. {아이}은/는 얼굴이 빨개졌고, {친구}이/가 간 뒤에 혼자 앉아 그 퍼즐을 다 맞췄다.',
       say: '{친구}이/가 어려우면 쉬고 있으라고 하자 {아이}은/는 얼굴이 빨개져서 퍼즐을 혼자 다 맞췄다.' },
-    { mark: '쉬게', like: -1, st: [1], if: cram, place: 'academy', who: 'teacher', face: 'uneasy', run: 'write',
+    { mark: '쉬게', like: -1, st: [1], if: cram, place: 'desk', who: 'child', face: 'uneasy', run: 'write', light: 'night',
       t: '밤늦게 {아이}이/가 지난 학원 시험지를 전부 꺼내 다시 풀고 있었다. 낮에 선생님이 힘들어 보이니 이번 시험은 쉬라고 하셨다는데, 자존심이 상한 얼굴이었다.',
       say: '학원 선생님이 이번 시험은 쉬라고 하시자 {아이}은/는 밤에 지난 시험지를 다 다시 풀었다.' },
     { mark: '쉬게', like: -1, st: [1], if: together, place: 'dinner', who: 'partner', face: 'sulky',

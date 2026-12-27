@@ -145,7 +145,7 @@ const storiesL = (() => {
       every: true,
       if: (s) => hearts.goes(s, 'eraser'),
       topic: '사랑',
-      place: 'studyCafe',
+      place: 'street',
       who: 'crush',
       face: 'startled',
       tone: 'smile',
@@ -222,7 +222,8 @@ const storiesL = (() => {
           fx: '의욕+5 신뢰+3 집중-5',
           leave: eraser(1),
           then: (s) => '며칠 뒤에 {아이}이/가 그 지우개 못 봤냐고 물었다. 서랍에서 꺼내 줬더니 필통에 도로 넣었다. ' + (highOf(s).dorm ? '요즘은 집에 오면 {그애}부터 만나러 나간다.' : '요즘은 {그애}이랑/랑 다시 같이 집에 온다.') + ' 책상에 앉으면 공부는 안 하고 지우개만 굴리고 있다.',
-          place: 'moments2:8',
+          place: 'moments9:1',
+          tag: '책상 서랍',
           face: 'home',
         },
         {
@@ -334,7 +335,7 @@ const storiesL = (() => {
           miss: {
             fx: '신뢰-4 의욕-4 체력+2',
             leave: pal(-1),
-            then: '{아이} 얼굴이 굳었다. “그렇게까지 말할 건 없잖아.” 아니라는 말을 듣고 싶어서 물어본 거였나 보다. 사진은 그날 지웠다고 한다.',
+            then: '{아이} 얼굴이 굳었다. “그렇게까지 말할 건 없잖아.” 아니라는 말을 듣고 싶어서 물어본 거였나 보다. 그 뒤로 사진은 나한테 안 보여 준다.',
             face: 'sulky',
           },
         },
@@ -507,6 +508,8 @@ const storiesL = (() => {
             leave: pal(-1),
             then: '{아이}은/는 못 물어보고 영화만 보고 왔다. 내가 물어보라고 하는 바람에 두 시간 내내 그 생각만 했다고 짜증을 냈다. 영화 제목을 물었더니 그것도 모른다.',
             place: 'door',
+            tag: '현관',
+            who: 'child',
             face: 'sulky',
           },
         },
@@ -875,7 +878,8 @@ const storiesL = (() => {
             fx: '스트레스+5 신뢰-3 집중-3',
             leave: refuse(0),
             then: '{아이}은/는 내가 답장까지 쓰라고 하니 부담스럽다고 했다. {그애}한테는 버렸다고 해 버렸단다. 그날 밤에 서랍에서 편지를 꺼내 문제집 사이로 옮겨 놓았다.',
-            place: 'moments2:8',
+            place: 'moments9:1',
+            tag: '책상 서랍',
             who: 'child',
             face: 'quiet',
           },
@@ -1067,8 +1071,8 @@ const storiesL = (() => {
       from: '고2-5',
       to: '고2-2',
       must: true,
-      // 사귀는 걸 들킨 다음의 일이다
-      if: (s) => hearts.goes(s, 'secret') && s.heart.state !== 'like',
+      // 사귀는 걸 들킨 다음의 일이다. 겨울 내내 밤까지 특강을 듣는 집(feed.js 의 classAllDay)에는 토요일이 비지 않는다.
+      if: (s) => hearts.goes(s, 'secret') && s.heart.state !== 'like' && !classAllDay(s),
       topic: '사랑',
       place: 'places:2',
       tag: '미용실 앞',
@@ -1148,7 +1152,7 @@ const storiesL = (() => {
           say: '돈을 제대로 내고 오라고 한다',
           mark: '규칙',
           plain: true,
-          fx: '의욕+5 집중+3 현금-4',
+          fx: '의욕+5 집중+3 현금-2',
           leave: secret(0, { state: 'friend' }),
           then: '{아이}이/가 2만 원을 내밀었더니 {그애}이/가 첫 손님 돈이라면서 봉투에 따로 넣었단다. 앞머리가 짧아져서 이마가 다 보인다. {아이}은/는 문제가 잘 보인다고 했다.',
           face: 'home',
@@ -1269,6 +1273,8 @@ const storiesL = (() => {
           fx: '스스로+6 피로+6 신뢰+1',
           leave: breakup(0),
           then: '아침에 나와 보니 부엌이 깨끗하고 찌그러진 케이크가 상자에 들어 있었다. {아이}은/는 식탁에 엎드려 자고 있었다. 행주까지 빨아 널어 놨다. 듣기 시험은 어땠는지 안 물어봤다.',
+          place: 'kitchen',
+          light: 'day',
           face: 'sleepy',
         },
       ],
@@ -1281,7 +1287,7 @@ const storiesL = (() => {
       every: true,
       if: (s) => hearts.goes(s, 'breakup', 3),
       topic: '사랑',
-      place: 'room',
+      place: 'house:9',
       who: 'child',
       face: 'quiet',
       tone: 'tears',
@@ -1404,8 +1410,8 @@ const storiesL = (() => {
       tone: 'awkward',
       title: '독서실 신발장의 운동화',
       text: says(
-        '{아이}이/가 독서실을 새로 등록했는데 신발장에 {그애} 운동화가 있었다고 한다. 헤어지고 나서 학교에서는 서로 비켜 다녔다. 한 달 치 돈을 벌써 냈는데 자리는 두 칸 건너라고 한다.',
-        '{아이}이/가 새로 등록한 독서실을 이틀 만에 안 가겠다고 한다. 이유를 안 말해서 직접 가 봤더니 신발장에 낯익은 운동화가 있다. {그애} 것이다. 학교에서는 비켜 다니면 되는데 여기서는 그럴 수가 없다.',
+        '{아이}이/가 독서실을 새로 등록했는데 신발장에 {그애} 운동화가 있었다고 한다. 헤어지고 나서는 서로 비켜 다녔다. 한 달 치 돈을 벌써 냈는데 자리는 두 칸 건너라고 한다.',
+        '{아이}이/가 새로 등록한 독서실을 이틀 만에 안 가겠다고 한다. 이유를 안 말해서 직접 가 봤더니 신발장에 낯익은 운동화가 있다. {그애} 것이다. 밖에서는 비켜 다니면 되는데 여기서는 그럴 수가 없다.',
       ),
       pick: [
         {
@@ -1721,7 +1727,7 @@ const storiesL = (() => {
           plain: true,
           fx: '집중+4 짜증-2 신뢰-7 의욕-3',
           leave: library(-1, { state: 'over' }),
-          then: '{아이}은/는 따로 살면 돈이 얼마나 드는지 듣고 책자를 버렸다. 그 주에 {그애}이랑/랑 그만 만나기로 했단다. 어차피 멀어질 거라서 그랬다고 한다. 나는 돈 얘기만 했는데 일이 그렇게 됐다.',
+          then: '{아이}은/는 따로 살면 돈이 얼마나 드는지 듣고 책자를 버렸다. 그 주부터 {그애}이랑/랑 연락도 안 한단다. 어차피 멀어질 거라서 그랬다고 한다. 나는 돈 얘기만 했는데 일이 그렇게 됐다.',
           place: 'kitchenNight',
           face: 'quiet',
         },
@@ -2035,7 +2041,7 @@ const storiesL = (() => {
           // 사귀는 아이가 우리 집에 다녀간 뒤에도 없다고 하면 앞뒤가 안 맞는다.
           then: (s) =>
             '{아이}이/가 물을 마시다가 사레가 들렸다. ' +
-            (s.heart?.state === 'dating' || (s.seen['f-eraser'] != null && s.seen['f-july'] == null) ? '“{나}도 알면서 왜 물어.” 귀까지 빨갛다.' : (s.heart?.id === 'breakup' && s.heart.state === 'over') || s.seen['f-july'] != null || (!s.heart && s.seen['b-tutu'] == null && (s.affairs?.breakup != null || s.affairs?.leak != null)) ? '“{나}도 알면서. 이제 없어.” 그러면서 귀까지 빨갛다.' : s.seen['b-tutu'] != null ? '“22일 때 다 봐 놓고 왜 물어.” 귀까지 빨갛다.' : '없다는데 귀까지 빨갛다.') +
+            (s.heart?.state === 'dating' || (s.seen['f-eraser'] != null && s.seen['f-july'] == null) || (['w-love-night', 'w-love-fest', 'w-love-grade'].some((id) => s.seen[id] != null) && !['over', 'gone', 'friend'].includes(s.heart?.state)) ? '“{나}도 알면서 왜 물어.” 귀까지 빨갛다.' : (s.heart?.id === 'breakup' && s.heart.state === 'over') || s.seen['f-july'] != null || (!s.heart && s.seen['b-tutu'] == null && (s.affairs?.breakup != null || s.affairs?.leak != null)) ? '“{나}도 알면서. 이제 없어.” 그러면서 귀까지 빨갛다.' : s.seen['b-tutu'] != null ? '“22일 때 다 봐 놓고 왜 물어.” 귀까지 빨갛다.' : '없다는데 귀까지 빨갛다.') +
             ' {짝}이/가 등을 두드려 주면서 나를 보고 웃었다. 내 얘기는 그렇게 넘어갔는데 {아이}은/는 밥을 남기고 들어갔다.',
           face: 'shy',
         },

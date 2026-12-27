@@ -83,6 +83,7 @@ export const others = {
   네모폴드태블릿: { width: 840, height: 720 },
   네모폴드세로태블릿: { width: 720, height: 800 },
   태블릿: { width: 1180, height: 760 },
+  세로태블릿: { width: 820, height: 1180 },
 }
 // 한 창에서 벌어지는 일을 지켜본다. faults 는 고쳐야 할 것, hints 는 눈으로 확인해 볼 것이다.
 export async function watch(browser, name, { shots = '', kind = name } = {}) {

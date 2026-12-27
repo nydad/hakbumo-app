@@ -40,14 +40,14 @@ const linesKid = [
   { act: 'rest', lean: '-sensitive', st: [1], place: 'shutDoor', who: 'meOnly', run: 'rest', emote: '?', t: '혼나고 방에 들어간 {아이}이/가 5분 만에 노래를 부른다. 너무 심했나 하고 사과하러 간 나만 방문 앞에 서 있었다.' },
   { act: 'school', lean: '-sensitive', st: [1, 2], place: 'busStop', face: 'giggle', run: 'talk', emote: '!', light: 'day', t: '버스에서 넘어졌는데 다들 쳐다봐서 {아이}이/가 손을 흔들어 줬단다. 듣는 내가 더 창피한데 {아이}은/는 아저씨 한 분이 같이 흔들어 줬다고 좋아한다.' },
   { act: 'family', lean: '-sensitive', st: [1], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♪', fx: '신뢰+1', t: '어제 말이 심했던 것 같아서 {아이}한테 미안하다고 했다. {아이}은/는 무슨 말이었는지 한참 생각한다. 그러더니 사과는 떡볶이로 받겠단다.' },
-  { act: 'sleep', lean: '-sensitive', st: [2], place: 'kitchenNight', who: 'couple', run: 'rest', emote: '...', light: 'night', t: '시험을 망쳤다던 {아이}은/는 밥을 두 그릇 먹고 아홉 시에 잠들었다. 새벽 한 시에 잠이 안 와서 부엌에 나와 앉은 사람은 {짝}과/와 나다.' },
+  { act: 'sleep', lean: '-sensitive', st: [2], if: (s) => s.marksLog?.at(-1)?.turn === s.turn && s.marksLog.at(-1).diff < 0, place: 'kitchenNight', who: 'couple', run: 'rest', emote: '...', light: 'night', t: '시험을 망쳤다던 {아이}은/는 밥을 두 그릇 먹고 아홉 시에 잠들었다. 새벽 한 시에 잠이 안 와서 부엌에 나와 앉은 사람은 {짝}과/와 나다.' },
   { act: 'family', lean: '-sensitive', st: [2], place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♪', fx: '신뢰+1', t: '하루 종일 실수만 하고 왔다고 했더니 {아이}이/가 자기도 어제 그랬다며 달걀을 부쳐 줬다. 노른자가 터졌는데 그걸 보고 둘이 웃었다.' },
 
   // ── 이기고 싶은 아이
   { act: 'rest', lean: 'competitive', st: [0], place: 'living', who: 'partner', face: 'focus', run: 'rest', emote: '욱', t: '{아이}과/와 {짝}이/가 누가 더 오래 양치하나 내기를 했다. 10분이 지나도 둘 다 안 나온다. 가 보니 입에 거품을 물고 서로 노려보고 있다.' },
   { act: 'family', lean: 'competitive', st: [0], place: 'living', who: 'me', face: 'sulky', run: 'rest', emote: '욱', t: '오목에서 진 {아이}이/가 삼세판이라고 했다. 세 판을 지니까 원래 열 판이란다. 졸려서 내가 져 줬더니 일부러 진 거 안다고 다시 하자고 한다.' },
-  { act: 'grandma', lean: 'competitive', st: [0], place: 'grandma', who: 'grandma', face: 'cheer', run: 'rest', emote: '♪', t: '윷놀이에서 할머니가 자꾸 지셔서 {아이}이/가 할머니 편으로 옮겨 앉았다. 그러고는 {짝}과/와 나를 세 판 내리 이겼다. 할머니가 제일 크게 웃으셨다.' },
-  { act: 'school', lean: 'competitive', st: [1], months: [4, 5, 6, 9, 10, 11], place: 'outside:1', who: 'meOnly', run: 'walk', emote: '땀', light: 'night', t: '줄넘기 수행평가에서 두 개 차이로 2등을 한 {아이}이/가 밤에 나가 줄넘기를 하고 있다. 수행평가는 오늘 끝났다.' },
+  { act: 'grandma', lean: 'competitive', st: [0], if: (s) => typeof playDays === 'undefined' || !playDays.yutOn(s.turn, s), place: 'grandma', who: 'grandma', face: 'cheer', run: 'rest', emote: '♪', t: '윷놀이에서 할머니가 자꾸 지셔서 {아이}이/가 할머니 편으로 옮겨 앉았다. 그러고는 {짝}과/와 나를 세 판 내리 이겼다. 할머니가 제일 크게 웃으셨다.' },
+  { act: 'school', lean: 'competitive', st: [1], months: [4, 5, 6, 9, 10, 11], place: 'playground', who: 'child', run: 'walk', emote: '땀', light: 'night', t: '줄넘기 수행평가에서 두 개 차이로 2등을 한 {아이}이/가 밤에 나가 줄넘기를 하고 있다. 수행평가는 오늘 끝났다.' },
   { act: 'friend', lean: 'competitive', st: [1], place: 'fridge', who: 'me', face: 'proud', run: 'rest', emote: '♪', t: '{친구}이/가 키가 1센티 더 크다는 걸 안 뒤로 {아이}이/가 우유를 국그릇에 따라 마신다. 오늘 다시 쟀는데 양말을 세 켤레 신고 왔다.' },
   { act: 'weekend', lean: 'competitive', st: [1, 2], place: 'gym', who: 'partner', face: 'cheer', run: 'cheer', emote: '!', t: '배드민턴에서 {아이}이/가 처음으로 {짝}을/를 이겼다. 소리를 지르며 한 바퀴 돌더니 {짝}이/가 주저앉아 있는 걸 보고 얼른 물을 떠다 줬다.' },
   { act: 'family', lean: 'competitive', st: [2], place: 'living', who: 'partner', face: 'focus', run: 'walk', emote: '땀', light: 'night', t: '오늘 걸은 걸음 수가 {짝}보다 이백 걸음 모자란다고 {아이}이/가 밤 열한 시 반에 거실을 돈다. 그 소리를 듣고 {짝}도 일어나서 안방을 돈다.' },
@@ -61,7 +61,7 @@ const linesKid = [
   { act: 'school', lean: '-competitive', st: [1], place: 'field', face: 'home', run: 'rest', emote: '♪', light: 'day', t: '피구 시합에서 {아이}이/가 제일 먼저 공에 맞았단다. 아깝겠다고 했더니 밖이 그늘이라 시원했다고 한다. 다음에도 빨리 나갈 거란다.' },
   { act: 'weekend', lean: '-competitive', st: [1, 2], place: 'street', who: 'me', face: 'home', run: 'walk', emote: '♥', t: '{아이}이/가 뽑기에서 1등 인형을 뽑았는데, 꽝이 나와서 우는 꼬마의 고무장갑이랑 바꿔 왔다. 우리 집 고무장갑에 구멍이 났더라며 나한테 준다.' },
   { act: 'school', lean: '-competitive', st: [2], months: [3, 9], place: 'classroom', face: 'uneasy', run: 'rest', emote: '땀', t: '반 대표를 뽑는데 아무도 손을 안 들었단다. 창문을 열려고 손을 뻗은 {아이}이/가 뽑혔다. 다들 박수까지 쳤다고 한다.' },
-  { act: 'friend', lean: '-competitive', st: [2], place: 'kitchen', who: 'me', face: 'cheer', run: 'talk', emote: '♪', t: '{친구}이/가 이번 시험을 아주 잘 봤다고 {아이}이/가 신나서 말한다. 너는 어땠냐고 물으니 “아 맞다, 나도 봤지” 한다.' },
+  { act: 'friend', lean: '-competitive', st: [2], place: 'kitchen', who: 'me', face: 'cheer', run: 'talk', emote: '♪', t: '{친구}이/가 이번 시험을 아주 잘 봤다고 {아이}이/가 신나서 말한다. 제 점수를 말할 때보다 목소리가 더 크다.' },
 
   // ── 정해 두면 마음이 편한 아이
   { act: 'weekend', lean: 'order', st: [0], place: 'living', who: 'partner', face: 'focus', run: 'talk', emote: '!', t: '{아이}이/가 짠 일요일 계획표에 ‘다 같이 쉬기 10분’이 있다. 딱 10분이 지나자 소파에서 자던 {짝}을/를 흔들어 깨웠다. 다음은 대청소란다.' },

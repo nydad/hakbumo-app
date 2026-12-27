@@ -2701,7 +2701,9 @@ const {
     const agenda = days.length
       ? `<ol class="fp-agenda">${days.join('')}</ol>`
       : soft('이제 남은 학교 일이 없어요.')
-    const exams = s.marksLog || [],
+    // 아직 안 뒤집은 시험지의 점수를 여기서 먼저 알려 주지 않는다.
+    const shut = s.queue.find((q) => q.kind === 'marks')?.slip?.turn,
+      exams = (s.marksLog || []).filter((r) => r.turn !== shut),
       last = exams.at(-1)
     const tests = !last
       ? soft(
@@ -2804,8 +2806,9 @@ const {
       })
       .reverse()
       .join('')
-    // 수능 등급은 성적표가 오는 12월부터 보인다.
-    const sats = [s.lastExam, month(s) === 11 ? null : s.sat].filter(Boolean)
+    // 수능 등급은 성적표가 오는 12월부터 보인다. 성적표를 다 뒤집기 전에는 여기서 먼저 알려 주지 않는다.
+    const shut = s.queue.some((q) => q.kind === 'decisions' && !q.regular && ['paper', undefined].includes(q.step) && (q.open || []).length < (s.sat?.scores.length || 0)),
+      sats = [s.lastExam, month(s) === 11 || shut ? null : s.sat].filter(Boolean)
     const rows = [...(s.trials || []), ...(s.lastMock || []), ...s.mock, ...sats]
       .sort((a, b) => b.turn - a.turn)
       .map((t) => [

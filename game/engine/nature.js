@@ -184,6 +184,7 @@ function clueLine(s, soonOnly = false) {
     run: r.run || 'walk',
     emote: r.emote || '',
     light: r.light || '',
+    ...(r.tag && { tag: r.tag }),
   }
   // seenMarks 의 것은 고를 일 없이 보기만 해도 안다. 두 번 보면 드러난다.
   const found = seeNature(s)

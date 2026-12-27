@@ -69,11 +69,16 @@ const {
     const over = document.documentElement.scrollHeight - innerHeight
     if (narrow() && over > 0) $('book').style.setProperty('--yr-cut', over + 'px')
   }
-  // 화면을 떠나면 그 화면이 걸어 둔 예약은 버린다.
+  // 화면을 떠나면 그 화면이 걸어 둔 예약은 버린다. 수첩을 펴 둔 동안에는 기다린다. 화면이 바뀌면 읽던 수첩이 저절로 닫힌다.
   function later(ms, fn) {
     const mine = turned,
       at = $('book').dataset.view
-    setTimeout(() => mine === turned && $('book').dataset.view === at && fn(), ms)
+    const go = () => {
+      if (mine !== turned || $('book').dataset.view !== at) return
+      if ($('pop').open) return void setTimeout(go, 300)
+      fn()
+    }
+    setTimeout(go, ms)
   }
   // 숫자를 누르면 그 카드를, 엔터를 누르면 하나뿐인 단추를 누른 것으로 친다.
   document.addEventListener('keydown', (e) => {

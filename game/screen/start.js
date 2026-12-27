@@ -992,11 +992,16 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     ]
     const go = () => {
       clearFlow()
-      s = mendSave(kept() || old)
+      try {
+        s = mendSave(kept() || old)
+      } catch (error) {
+        return lost(error)
+      }
       preview = false
       miniRun = null
       view = 'game'
-      if (s.flags.opening && !s.flags.survey) return prologue(phone())
+      // 두 번째 집은 첫날 이야기 없이 시작하기도 해서 표시가 남는다. 3월 첫째 주가 지났으면 열지 않는다.
+      if (s.flags.opening && !s.flags.survey && s.turn === START && !s.week) return prologue(phone())
       render()
       fence()
     }
@@ -1516,7 +1521,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const homes = presets.map(
       (v, i) =>
         `<button type="button" class="st-home" data-home="${i}"><span class="st-photo"><canvas></canvas>${
-          i === 1 ? '<em>처음이면 여기</em>' : ''
+          i === 1 && !lastBook() ? '<em>처음이면 여기</em>' : ''
         }<q class="st-quip">${homeWords[i].replace('. ', '. <br>')}</q></span>
           <span class="st-words"><b>${v.name}</b><span class="st-tag">${v.tag}</span>
           <span class="st-purse"><span><i>월급</i>${sum(v.salary[0] + v.salary[1])}</span>

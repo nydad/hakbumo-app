@@ -215,7 +215,7 @@ const {
       eased = all.filter((r) => !r.won && r.forgave).length
     if (!all.length) return ''
     if (all.length === 1)
-      return tell(s, '시험 점수를 걸고 약속을 딱 한 번 했다. ' + (won ? '{아이}이/가 지켰다.' : eased ? '점수가 모자랐는데 그냥 봐줬다.' : '점수가 모자라서 약속대로 했다.'))
+      return tell(s, '냉장고에 약속 쪽지를 붙이고 본 시험은 딱 한 번이었다. ' + (won ? '{아이}이/가 지켰다.' : eased ? '점수가 모자랐는데 그냥 봐줬다.' : '점수가 모자라서 약속대로 했다.'))
     const kept = !won ? '한 번도 못 지켰다' : !lost ? '다 지켰다' : `${times(won)} 지켰다`
     const mine = !lost
       ? ''
@@ -224,7 +224,7 @@ const {
         : eased === lost
           ? ' 못 지킨 날은 내가 다 봐줬다.'
           : ` 못 지킨 날 가운데 ${times(eased)}은 내가 봐줬다.`
-    return tell(s, `시험 점수를 걸고 약속을 ${times(all.length)} 했다. {아이}이/가 ${kept}.${mine}`)
+    return tell(s, `냉장고에 약속 쪽지를 붙이고 본 시험은 ${times(all.length)}이었다. {아이}이/가 ${kept}.${mine}`)
   }
 
   // 한 해를 봄, 여름, 겨울로 나눠 하나씩 고른다. 앨범에 남은 일이 먼저고 모자라면 그해 일지에서 채운다.

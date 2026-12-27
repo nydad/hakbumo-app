@@ -203,9 +203,9 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       later: { after: 10, place: 'library', who: 'child', face: 'home', run: 'walk', fx: '국어+0.3', t: '도서관에 갔더니 사서 선생님이 {아이}을/를 알아보셨다. 방학에 만화책을 다 읽고 간 애라고 한다. 이번에는 소설책을 한 권 빌렸다.' },
     },
     {
-      id: 'stageprize', name: '무대에서 받은 상장', at: ['wall', 'case'], from: ['stage:win'],
-      got: '{아이}이/가 학교 가을 무대에서 받은 상장이다. 나는 맨 뒤에 서서 손바닥이 아플 만큼 박수를 쳤다.',
-      come: { place: 'room', who: 'child', face: 'proud', run: 'cheer', emote: '반짝', t: '{아이}이/가 가을 무대에서 받은 상장을 어디에 붙일지 방을 세 바퀴 돌면서 골랐다. 결국 침대에 누우면 보이는 데다 붙였다.' },
+      id: 'stageprize', name: '가을 행사에서 받은 상장', at: ['wall', 'case'], from: ['stage:win'],
+      got: '{아이}이/가 학교 가을 행사에서 받은 상장이다. 나는 그날 손바닥이 아플 만큼 박수를 쳤다.',
+      come: { place: 'room', who: 'child', face: 'proud', run: 'cheer', emote: '반짝', t: '{아이}이/가 학교 가을 행사에서 받은 상장을 어디에 붙일지 방을 세 바퀴 돌면서 골랐다. 결국 침대에 누우면 보이는 데다 붙였다.' },
       later: { after: 11, place: 'living', who: 'grandma', face: 'cheer', run: 'talk', emote: '♪', t: '할머니가 오셔서 {아이} 상장을 소리 내어 읽으셨다. 끝까지 다 읽고 나서 “그래서 이게 몇 등이냐” 하고 물으셨다.' },
     },
     {
@@ -308,7 +308,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 'fourcut', name: '네 컷 사진', at: ['hook', 'wall'],
       got: '{아이}과/와 {친구}이/가 시험 끝난 날 찍은 사진이다. 넷째 칸에서는 둘 다 가발을 거꾸로 썼다.',
       come: { from: '중2-5', to: '고1-12', odds: 0.6, if: calm, place: 'room', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪', fx: '친구+1', t: '{아이}이/가 {친구}과/와 찍은 사진을 벽에 꽂았다. 가발을 거꾸로 쓰고 있어서 누가 누군지 모르겠다. 내가 가리킨 건 {친구}이었다.' },
-      later: { after: 15, place: 'room', who: 'child', face: 'home', run: 'rest', t: '{아이}이/가 네 컷 사진이 바랬다고 햇빛 안 드는 쪽으로 옮겨 꽂았다. 요즘은 바빠서 새로 찍으러 갈 시간이 없다고 한다.' },
+      later: { after: 15, place: 'room', who: 'child', face: 'home', run: 'rest', t: '{아이}이/가 네 컷 사진이 바랬다고 햇빛 안 드는 쪽으로 옮겨 꽂았다. 거꾸로 쓴 가발은 아직 잘 보인다.' },
     },
     {
       id: 'clock', name: '수능 시간표 시계', at: ['desk', 'shelf'],
@@ -428,7 +428,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
         },
         {
           say: '계단마다 낮은 발판을 만들어 준다', mark: '나서기', fx: '부부+5 의욕+3 체력-6 현금-7',
-          then: '토요일 내내 {짝}과/와 톱질을 했다. 소파 앞에 하나, 현관에 하나 놨다. 보리가 냄새만 맡고 안 올라가서 {아이}이/가 먼저 밟아 보였다. 저녁에는 보리가 소파에서 자고 있었다.',
+          then: '토요일 내내 {짝}과/와 톱질을 했다. 소파 앞에 하나, 현관에 하나 놨다. 보리가 냄새만 맡고 안 올라가서 {아이}이/가 먼저 밟아 보였다. 저녁에는 보리가 소파에서 자고 있었다.', place: 'living',
         },
       ],
     },

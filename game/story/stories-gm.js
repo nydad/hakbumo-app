@@ -172,7 +172,7 @@ const storiesGm = (() => {
       title: '{아이}만 쫓아오는 수탉',
       faces: [
         {
-          tag: '할머니 댁 마당',
+          place: 'regions2:4', tag: '할머니 댁 마당',
           title: '화장실 문 앞에 선 수탉',
           text: '할머니 댁 마당 끝에 있는 화장실에 {아이}이/가 들어간 지 사십 분째다. 문 앞에 새로 온 수탉이 버티고 서 있다. 나랑 할머니한테는 관심도 없다. {아이}이/가 문고리만 돌리면 날개를 편다.',
           pick: [
@@ -505,7 +505,7 @@ const storiesGm = (() => {
       to: '중1-7',
       months: [5, 6, 7],
       weight: 2.2,
-      place: 'grandma',
+      place: 'regions2:4',
       tag: '할머니 댁 텃밭',
       who: 'child',
       face: 'proud',
@@ -537,6 +537,7 @@ const storiesGm = (() => {
           fx: '체력+5 의욕+2 스트레스+2',
           who: 'grandma',
           face: 'uneasy',
+          place: 'grandma', tag: '할머니 댁',
           then: '할머니가 한 젓가락 드시더니 맛있다고 하셨다. 어디서 났냐고 물으셔서 {아이}이/가 텃밭 쪽을 가리켰다. 할머니 젓가락이 딱 멈췄다. 그러고는 밥을 한 주걱 더 푸셨다.',
         },
       ],
@@ -563,7 +564,7 @@ const storiesGm = (() => {
           say: '토요일에 알을 보러 간다',
           mark: '함께',
           fx: '신뢰+5 스트레스-6 체력-3',
-          place: 'grandma',
+          place: 'regions2:4',
           tag: '할머니 댁 닭장',
           who: 'me',
           face: 'focus',

@@ -711,6 +711,7 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   width: 66px;
   padding-top: 21px;
   text-align: center;
+  white-space: nowrap;
   text-shadow: 0 2px #2a1b33;
 }
 .st-road li:before {

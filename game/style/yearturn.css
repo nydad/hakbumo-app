@@ -270,8 +270,6 @@
   }
 }
 .ye-seal.ye-no {
-  display: block;
-  line-height: 52px;
   font-size: 14px;
   color: #6b6472;
   border: 2px solid #a59caa;
@@ -338,7 +336,12 @@
   background: #a8322b;
 }
 
-/* 3월 2일 현관. 신발 사진이 장면 오른쪽 아래에 붙는다 */
+/* 3월 2일 현관. 신발 사진이 장면 오른쪽 아래에 붙는다. 휴대폰에서는 그림이 낮아 날짜 딱지를 반쯤 가리니, 날짜는 사진에 적힌 것만 둔다 */
+@media (max-width: 810px) {
+  #time:has(+ #stamp > .ye-door) {
+    visibility: hidden;
+  }
+}
 #stamp:has(> .ye-door) {
   align-items: end;
   justify-items: end;
@@ -592,9 +595,6 @@
     width: 44px;
     height: 44px;
     font-size: 12px;
-  }
-  .ye-stamps .ye-card.open:not(.now) .ye-no {
-    line-height: 40px;
   }
   .ye-last .ye-years {
     color: inherit;

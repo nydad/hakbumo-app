@@ -50,7 +50,8 @@ const seniorYear = (() => {
   function bars(s, c) {
     const left = crux.bars(s, c)
     if (left) return left
-    if (c.recommended && has(s, 'recGone')) return tell(s, '추천은 {친구}이/가 받게 됐어요')
+    // 단짝에게 간 추천은 그 대학 것뿐이다. 추천을 받은 적이 없는 대학은 학교 추천이 없다고만 한다(school.js 의 canApply).
+    if (c.recommended && has(s, 'recGone') && s.recommendations?.includes(c.school)) return tell(s, '추천은 {친구}이/가 받게 됐어요')
     if (has(s, 'homeOnly') && !c.national && !c.free && !offerCosts(s, c).local) return '집에서 다닐 데와 국립대만 쓰기로 했어요'
     return ''
   }
@@ -140,7 +141,7 @@ const seniorYear = (() => {
     if (!c || year(s) !== 9 || hiredNow(s) || c.special) return ''
     if (s.offers?.includes(c.id)) return ''
     if (s.turn >= 117 && s.picks?.includes(c.id)) return s.flags.forgone === c.id ? 'missed' : 'fail'
-    if (c.recommended && has(s, 'recGone')) return 'gone'
+    if (c.recommended && has(s, 'recGone') && s.recommendations?.includes(c.school)) return 'gone'
     if (c.recommended && s.turn > 110 && !s.recommendations?.includes(c.school)) return 'rec'
     if (s.turn < 117 || !s.outcomes?.length) return ''
     return 'far'
@@ -342,7 +343,7 @@ const crux = (() => {
   const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
   // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
   // 말을 걸지 않는 석 달(cruxMute)에는 아이가 먼저 수다를 떠는 이야기도 미룬다.
-  const muteMiss = ['d-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook'],
+  const muteMiss = ['d-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook', 'z2-red-fee', 'z2-black'],
     clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)) ||
       // 쓰러져서 책을 치운 두 달에도 그대로 미룬다.
       (s.turn - s.seen?.['hx-empty-lost'] < 2 && !!book().empty?.clash?.includes(id))
@@ -383,8 +384,8 @@ const crux = (() => {
     s.crux = null
     s.affairEnd = weekNo(s)
     s.affairRest = 10
-    // 절교한 집은 새로 사귄 아이의 이름이 다른 글에 나오기 전에 바로 다음 주부터 말한다.
-    s.cruxWake = { id, end, at: weekNo(s) + (id === 'pair' && end === 'lost' ? 1 : 2), used: 0, met: true }
+    // 절교한 집은 새로 사귄 아이의 이름이 다른 글에 나오기 전에 바로 다음 주부터 말한다. 쓰러져서 책을 치운 집은 쉬기로 한 한 달이 지난 뒤부터 말한다.
+    s.cruxWake = { id, end, at: weekNo(s) + (end !== 'lost' ? 2 : id === 'pair' ? 1 : id === 'empty' ? 4 : 2), used: 0, met: true }
     hushQueue(s, `hx-${id}-${end}`)
     if (end !== 'lost') return
     const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length, why: id })
@@ -429,7 +430,7 @@ const crux = (() => {
         row.band++
         // 등수도 그 등급이 시작하는 자리까지는 내려간다.
         row.rank = Math.max(row.rank, [1, 21, 69, 133, 181][row.band - 1])
-        // 0점은 다음 학기에도 이어진다. 두 번째 성적표에는 이번에도 못 냈다고 적는다.
+        // 0점은 다음 학기에도 이어진다. 두 번째 성적표에는 이번에도 점수가 낮았다고 적는다. 그 뒤로는 다 냈다는 줄(stories-hx.js)이 먼저 오기도 해서 또 안 냈다고는 하지 않는다.
         row.cut = d.why === 'report' && d.left === 1 ? 'late' : d.why || (s.cruxes?.report?.end === 'lost' ? 'report' : 'empty')
       }
       r.score = round(mean(r.rows.filter((q) => !q.art).map((q) => q.score)))
@@ -443,7 +444,7 @@ const crux = (() => {
     const row = r?.rows?.find((q) => q.cut)
     if (!row) return ''
     const name = row.name + particle(row.name.replace('Ⅰ', '1').replace('Ⅱ', '2'), '은/는')
-    if (row.cut === 'late') return ` ${name} 이번에도 못 낸 수행평가가 있어서 한 등급이 내려갔다.`
+    if (row.cut === 'late') return ` ${name} 이번에도 수행평가 점수가 낮아서 한 등급이 내려갔다.`
     return row.cut === 'report' ? ` ${name} 0점 받은 수행평가 때문에 한 등급이 내려갔다.` : ` ${name} 쓰러진 뒤로 시험을 제대로 못 봐서 한 등급이 내려갔다.`
   }
   // 다섯 장면 사이와 끝난 뒤에 흐르는 한 줄

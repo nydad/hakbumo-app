@@ -174,7 +174,7 @@ const slides = {
       { t: '{짝}한테 요즘 왜 말이 없냐고 먼저 물어봤다. 내가 바빠 보여서 그랬다는데, 그 말을 들으니 할 말이 없어서 어깨를 주물러 줬다.', place: 'living', who: 'couple', face: 'quiet', run: 'talk', light: 'night' },
       { t: '{아이} 일로 속이 타던 차에 {짝}이/가 잠깐 나가자고 했다. 동네를 두 바퀴 돌면서 얘기하고 나니 혼자 끙끙댈 때보다는 나았다.', place: 'shadows', who: 'couple', face: 'quiet', run: 'walk', light: 'night', if: slideHurt },
       { t: '수능 볼 때까지는 집에서 큰소리 내지 말자고 {짝}과/와 약속했다. 그 얘기를 하다가 옛날 얘기까지 나와서 맥주를 한 캔씩 더 땄다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'talk', light: 'night', emote: '♪', if: (s) => year(s) >= 9 && !finished(s) },
-      { t: '주말에 장 보러 가는데 {짝}이/가 따라나섰다. 카트를 밀면서 쓸데없는 걸 자꾸 담아도 혼자 다닐 때보다는 낫다.', place: 'wayHome', who: 'couple', face: 'home', run: 'walk', light: 'day', emote: '♪' },
+      { t: '주말에 장 보러 가는데 {짝}이/가 따라나섰다. 카트를 밀면서 쓸데없는 걸 자꾸 담아도 혼자 다닐 때보다는 낫다.', place: 'outside:1', who: 'couple', face: 'home', run: 'walk', light: 'day', emote: '♪' },
       { t: '올해 {짝} 생일에는 미역국을 끓였다. 작년에는 둘 다 바빠서 그냥 넘어갔다. {짝}이/가 먹기 전에 사진부터 찍어서 자기 어머니한테 보냈다.', place: 'dinner', who: 'couple', face: 'home', run: 'rest', emote: '♪', if: (s) => s.seen['c-miyeok'] == null && [9, 10].includes(month(s)) },
     ],
     holdWhy: [
@@ -278,7 +278,7 @@ const slides = {
     low: [
       { t: '현관에서 마주쳤는데 {아이}이/가 고개만 까딱하고 지나갔다. 옆집 어른한테 하는 것 같았다. 불러 세우려다가 말았다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
       { t: '이번 주에 {아이}한테 들은 말이 비키라는 말밖에 없다. 혼을 내야 하는데 또 싸울까 봐 그냥 비켜 줬다.', place: 'fridge', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 저장도 안 해 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
+      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 저장도 안 해 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => s.seen['h-name'] == null && s.seen['c-contact'] == null && year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
       { t: '부모를 인터뷰하는 숙제를 {아이}이/가 나한테 안 묻고 혼자 다 써 놨다. 내 꿈이 뭐냐는 칸에는 ‘모름’이라고 적혀 있었다.', place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', if: (s) => slideSchool(s) && year(s) < 7 },
       { t: '밥 먹으라고 세 번을 불러도 {아이}이/가 대답을 안 했다. 문을 열었더니 노크하라고 소리부터 질러서, 나 혼자 먹고 상을 치웠다.', place: 'shutDoor', who: 'meOnly', face: 'uneasy', run: 'rest', light: 'night', emote: '...' },
       { t: '{아이} 생일에 뭘 갖고 싶냐고 물었더니 돈으로 달라고 한다. 저녁이라도 같이 먹자고 했는데 벌써 친구들이랑 약속을 잡아 놨다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...', if: (s) => year(s) > 3 && month(s) === 10 },
@@ -329,7 +329,7 @@ const slides = {
       { t: '회사에 있는데 {아이}이/가 고래처럼 생긴 구름 사진을 보냈다. 창가에 가서 하늘을 찍어 보냈더니 ‘그건 그냥 구름’이라고 답이 왔다.', place: 'office', who: 'meOnly', face: 'home', run: 'rest', light: 'day', emote: '♪', if: (s) => year(s) > 4 || on(s, 'phone') },
       { t: '{아이}이/가 친구랑 싸운 얘기를 자기가 먼저 꺼냈다. 편을 들어 줬더니 그건 또 아니라고 한다. 그래도 얼마 만에 듣는 얘기인지.', place: 'kitchen', who: 'me', face: 'home', run: 'talk' },
       { t: '저녁에 산책 나가는데 {아이}이/가 따라 나왔다. 아이스크림 때문인 것 같긴 한데 걸으면서 이런저런 얘기를 많이 했다.', place: 'shadows', who: 'me', face: 'home', run: 'walk', light: 'night', emote: '♪' },
-      { t: '시험을 못 봤다고 {아이}이/가 전화로 먼저 말했다. 성적표를 보고서야 알게 될 줄 알았는데, 혼낼 마음이 다 없어졌다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'day', if: (s) => slideSchool(s) && hasCell(s) && [0, 1].includes(examPhase(s)) && !(s.goalLog || []).some((r) => r.won && s.turn - r.turn < 2) },
+      { t: '시험에서 한 과목을 망쳤다고 {아이}이/가 전화로 먼저 말했다. 성적표를 보고서야 알게 될 줄 알았는데, 혼낼 마음이 다 없어졌다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'day', if: (s) => slideSchool(s) && hasCell(s) && [0, 1].includes(examPhase(s)) && !(s.goalLog || []).some((r) => r.won && s.turn - r.turn < 2) },
       { t: '{아이} 방문이 요즘은 반쯤 열려 있다. 지나가다 들여다봐도 뭐라고 안 하고, 어떤 날은 들어와서 앉으라고 한다.', place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night' },
       { t: '{아이}이/가 신발 사러 같이 가자고 해서 두 시간을 따라다녔다. 신발값은 내 카드로 내고, 음료수는 {아이}이/가 샀다.', place: 'street', who: 'me', face: 'home', run: 'walk', light: 'day', emote: '♪', if: (s) => year(s) > 3 },
     ],

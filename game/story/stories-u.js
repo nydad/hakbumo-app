@@ -277,7 +277,7 @@ const storiesU = (() => {
           next: 'u-sat-june:1',
           then: (s) =>
             (typeof crux !== 'undefined' && crux.side(s, 'empty') ? '“안 하다 보면 이걸 왜 하는지 또 모르게 될까 봐.”' : '“내가 쉬는 동안 다른 애들은 다 하고 있잖아.”') +
-            ' 겨울에 울면서 하던 말하고 똑같다. 그래도 이번에는 안 울고 말했다. {아이}은/는 문제집을 덮었고 둘이 아이스크림을 하나씩 먹었다. 걱정이 없어진 건 아닌 것 같다.',
+            ' 새벽에 부엌에서 울면서 하던 말하고 똑같다. 그래도 이번에는 안 울고 말했다. {아이}은/는 문제집을 덮었고 둘이 아이스크림을 하나씩 먹었다. 걱정이 없어진 건 아닌 것 같다.',
           face: 'quiet',
           tone: 'listen',
         },
@@ -285,8 +285,8 @@ const storiesU = (() => {
     },
     back('sat-june', '입시', {
       week: 3,
-      place: 'hallway',
-      who: 'me',
+      place: 'living',
+      who: 'meOnly',
       face: 'uneasy',
       tone: 'awkward',
       alarm: 'calendar',
@@ -548,8 +548,7 @@ const storiesU = (() => {
       light: 'day',
       title: '하루만 학교를 쉬고 싶단다',
       text: (s) =>
-        '화요일 아침 일곱 시, {아이}이/가 교복을 반만 입고 침대에 앉아 있다. 아픈 데는 없고 누구랑 싸운 것도 아니란다. 그냥 오늘 하루만 학교를 안 가면 안 되냐고 묻는다. ' +
-        (onFoot(s) ? '12분 뒤에는 나가야 한다.' : '버스는 12분 뒤에 온다.'),
+        '화요일 아침, {아이}이/가 교복을 반만 입고 침대에 앉아 있다. 아픈 데는 없고 누구랑 싸운 것도 아니란다. 그냥 오늘 하루만 학교를 안 가면 안 되냐고 묻는다. 12분 뒤에는 나가야 한다.',
       pick: [
         {
           say: '학교에 전화하고 하루 쉬게 한다',
@@ -571,11 +570,11 @@ const storiesU = (() => {
           fx: '꾸준+5 신뢰+6 스트레스-3 체력-3 짜증+3',
           then: '{아이}이/가 단추를 마저 채우고 나갔다. 점심시간에 전화가 왔다. 회사에서 차 키를 들고 일어났는데 급식에 돈가스가 나왔다는 얘기였다. 나는 그날 하루 종일 휴대폰만 봤다.',
           place: 'office',
-          who: 'me',
+          who: 'meOnly',
           face: 'home',
         },
         {
-          say: '“버스 놓치겠다. 얼른 입어”',
+          say: '“늦겠다. 얼른 입어”',
           mark: '밀기',
           plain: true,
           fx: '꾸준+9 집중+5 신뢰-5 스트레스+4',
@@ -669,8 +668,7 @@ const storiesU = (() => {
           next: 'u-report-ask:1',
           then: (s) =>
             '아침에 {아이}이/가 뽑아 놓은 종이를 보고 “누가 썼어?” 했다. {짝}이/가 헛기침을 했다. ' +
-            (s.commute === 12 ? '학교 갈' : '버스') +
-            ' 시간이라 그대로 들고 나갔다. 저녁에 물어보니 모르는 낱말이 일곱 개 있었단다.' +
+            '학교 갈 시간이라 그대로 들고 나갔다. 저녁에 물어보니 모르는 낱말이 일곱 개 있었단다.' +
             (sorry(s) ? ' {아이}은/는 하루 종일 선생님 눈을 못 봤단다.' : ''),
           place: 'door',
           who: 'child',
@@ -811,6 +809,8 @@ const storiesU = (() => {
       ],
     }),
     back('four-spoon', '몸', {
+      // 한 글자도 안 읽히는 위기(stories-hx.js 의 empty)를 겪은 아이는 네 시간만 자는 시간표를 더 붙여 두지 않는다.
+      if: (s) => s.seen['hx-empty-1'] == null,
       place: 'dinner',
       who: 'child',
       face: 'sleepy',
@@ -872,7 +872,7 @@ const storiesU = (() => {
           say: '옆 골목에 차를 대고 말을 기다린다',
           mark: '기다리기',
           fx: '신뢰+10 스트레스-8 피로+6 체력-5',
-          then: '10분쯤 있으니까 말이 나왔다. 중학교 때 잘 본 성적표를 아직 지갑에 넣고 다닌단다. 그 뒤로는 그만큼 받은 적이 없어서 친척들 만나는 것도 싫다고 했다. 집에 오니 열한 시 반이었다.',
+          then: '10분쯤 있으니까 말이 나왔다. 중학교 때 잘 본 성적표를 아직 지갑에 넣고 다닌단다. 시험을 못 볼까 봐 겁이 날 때마다 꺼내 본다고 했다. 친척들이 성적을 물어보는 것도 싫단다. 집에 오니 열한 시 반이었다.',
           face: 'uneasy',
           miss: {
             fx: '신뢰-4 스트레스+5 피로+4',
@@ -1153,7 +1153,7 @@ const storiesU = (() => {
       text: (s) =>
         '{아이}이/가 토요일에 대학 구경을 가자고 한다. ' +
         (s.goal
-          ? (s.count['after/c-goal2'] ? '서랍 안쪽에 이름을 붙여 놓은 ' : '책상 앞에 이름을 붙여 놓은 ') +
+          ? '책상 앞에 이름을 붙여 놓은 ' +
             // 진로 칸을 두고 싸운 아이는 가고 싶은 과가 종이에 적은 과와 다르다. 그때는 대학 이름만 말한다.
             (s.cruxes?.paper ? dream(s).school + particle(dream(s).school, '이다/다') : '{목표}이다/다') + '. '
           : '모의고사를 볼 때마다 지망하는 학교로 적어 낸 데다. ') +
@@ -1434,7 +1434,7 @@ const storiesU = (() => {
     }),
     tale('tteokguk', '초5-1', '초5-1', '명절', {
       week: 0,
-      place: 'dinner',
+      place: 'moments3:7', tag: '새해 첫날 아침',
       who: 'child',
       face: 'giggle',
       tone: 'smile',
@@ -1492,12 +1492,14 @@ const storiesU = (() => {
           mark: '맡기기',
           fx: '스스로+9 의욕+3 체력-6 현금-3',
           then: (s) => (hasCell(s) ? '' : '폰을 하나 빌려서 들려 보냈다. ') + '10분마다 문자가 왔다. ‘산 보임.’ ‘소 봤음.’ ‘화장실 가고 싶음.’ 그다음 한 시간은 문자가 없었다. 도착했다는 전화는 할머니가 하셨다. {아이}은/는 내리자마자 화장실로 뛰었단다.',
-          place: 'places:6',
+          place: 'moments13:7',
+          tag: '시외버스 안',
           face: 'cheer',
           miss: {
             fx: '스스로+7 스트레스+5 신뢰-1 현금-3',
             then: (s) => (hasCell(s) ? '' : '폰을 하나 빌려서 들려 보냈다. ') + '버스 문이 닫히는데 {아이} 얼굴이 하얘졌다. 두 시간 동안 전화가 여섯 번 왔다. 도착해서 할머니 손을 잡고 울었단다. 돌아올 때는 내가 데리러 갔다.',
-            place: 'places:6',
+            place: 'moments13:7',
+            tag: '시외버스 안',
             face: 'uneasy',
           },
         },
@@ -1508,7 +1510,8 @@ const storiesU = (() => {
           plain: true,
           fx: '스스로+8 신뢰+3 체력-5 현금-5',
           then: '모자를 눌러쓰고 앉았다. {아이}은/는 옆자리 할아버지께 과자를 드리고 휴게소 화장실도 혼자 다녀왔다. 나는 터미널에서 다음 버스로 온 척했다. 할머니는 보자마자 다 아셨다.',
-          place: 'places:6',
+          place: 'moments13:7',
+          tag: '시외버스 안',
           who: 'me',
           face: 'home',
           risk: {
@@ -1818,7 +1821,7 @@ const storiesU = (() => {
           plain: true,
           fx: '신뢰+5 스트레스-5 체력-5 현금-1',
           then: '저녁은 만두 마흔 개였다. {아이}이/가 스물두 개를 먹으면서 눈사람 이름이 만두라고 했다. 냉동실 문에 ‘만두 있음. 먹는 거 아님’이라고 붙어 있다. 아이스크림 넣을 데는 없다.',
-          place: 'dinner',
+          place: 'kitchen',
           face: 'giggle',
         },
         {
@@ -1947,7 +1950,7 @@ const storiesU = (() => {
     // ── 중2 겨울 ──
     tale('boiler', '중2-12', '중2-1', '집', {
       // 안방을 할머니께 내드린 동안에는 안방 장판에 셋이 못 눕는다(affairs-p.js 의 granny).
-      if: (s) => !(on(s, 'grannyHome') && s.affair?.id === 'granny'),
+      if: (s) => !on(s, 'grandHere') && !(on(s, 'grannyHome') && s.affair?.id === 'granny'),
       place: 'house:9',
       who: 'family',
       face: 'uneasy',
@@ -2038,7 +2041,7 @@ Object.assign(afterBook, {
   'u-nosusi': [
     null,
     { w: 12, t: (s) => (s.seen['hx-empty-lost'] != null ? '하루는 내신, 하루는 수능을 하는' : '낮에는 내신, 밤에는 수능을 하는') + ' {아이}의 새 가방도 벌써 어깨끈이 늘어났다. 내신 문제집도 수능 문제집도 아직 다 들고 다닌다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk' },
-    { w: 13, if: (s) => s.turn < 114 && s.seen['u-june'] == null, t: '원서 칸 여섯 개를 그린 종이에 {아이}이/가 대학 이름을 하나 더 적어 놨다. 이제 두 칸이다. 말은 안 하길래 나도 모른 척했다.', place: 'paper', who: 'child', face: 'quiet', run: 'write' },
+    { w: 13, if: (s) => s.turn < 114 && s.seen['u-june'] == null && s.seen['w-susi-form'] == null, t: '원서 칸 여섯 개를 그린 종이에 {아이}이/가 대학 이름을 하나 더 적어 놨다. 이제 두 칸이다. 말은 안 하길래 나도 모른 척했다.', place: 'paper', who: 'child', face: 'quiet', run: 'write' },
   ],
   'u-june': [
     { w: 11, if: (s) => s.turn * 4 + s.week < 114 * 4 + 2, t: '냉장고에 붙은 대학 이름 여섯 개 가운데 두 개에 줄이 그어져 있다. {아이}이/가 직접 그었단다. {짝}이/가 그걸 보고 오늘은 한숨을 안 쉬었다.', place: 'fridge', who: 'child', face: 'home', run: 'write' },
@@ -2075,7 +2078,7 @@ Object.assign(afterBook, {
   'u-dayoff': [
     {
       w: 7, atSchool: true, t: '학교를 하루 쉰 뒤로 {아이}은/는 결석이 없다. 오늘 아침에는 교복 단추를 채우다가 “그날 좋았는데” 하고 나갔다.', place: 'door', who: 'child', face: 'home', run: 'walk', light: 'day',
-      miss: { atSchool: true, t: '{아이}이/가 교복을 입고 소파에 앉았다. 언제 학교 갈 거냐고 했더니 “아직 일곱 시야.” 점심때 겨우 학교에 간 그날보다 내가 더 조바심을 내고 있다.', face: 'home' },
+      miss: { atSchool: true, t: '{아이}이/가 교복을 입고 소파에 앉았다. 언제 학교 갈 거냐고 했더니 “아직 안 늦었어.” 점심때 겨우 학교에 간 그날보다 내가 더 조바심을 내고 있다.', face: 'home' },
     },
     { w: 7, atSchool: true, t: '점심시간에 회사로 {아이} 전화가 왔다. 이번에는 탕수육이 나왔단다. 나는 이제 차 키부터 들지 않는다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone' },
     { w: 7, atSchool: true, t: '{아이}이/가 신발을 신다가 “오늘 진짜 가기 싫은데 갈게” 했다. 전에는 말없이 나갔다. 저녁에 뭐가 싫었는지 물어보니 체육이란다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', light: 'day' },
@@ -2160,7 +2163,7 @@ Object.assign(afterBook, {
   ],
   'u-sat-aug': [
     { w: 8, if: (s) => !s.sat, t: '토요일 낮에 {아이}이/가 소파에서 자고 있다. 수능이 코앞인데 마음이 급한 건 나 혼자다. 이불을 덮어 주고 나왔다.', place: 'living', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'day' },
-    { w: 8, if: (s) => !s.sat, t: '부엌 타이머가 울리니까 {아이} 방에서 책 덮는 소리가 났다. 토요일마다 두 시간씩이다. 이제는 더 앉아 있지도 않는다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk', light: 'day', miss: { t: '토요일에 {아이} 방문을 열었더니 책상에 엎드려 자고 있었다. 뒤집어 둔 부엌 타이머가 팔꿈치 밑에 있었다. 저녁에 {아이}이/가 “다음 주에는 진짜 두 시간만 할게” 했다.', place: 'desk', face: 'tired', run: 'rest' } },
+    { w: 8, if: (s) => !s.sat, t: '부엌 타이머가 울리니까 {아이} 방에서 책 덮는 소리가 났다. 토요일마다 두 시간씩이다. 이제는 더 앉아 있지도 않는다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk', light: 'day', miss: { t: '토요일에 {아이} 방문을 열었더니 책상에 엎드려 자고 있었다. 뒤집어 둔 부엌 타이머가 팔꿈치 밑에 있었다. 저녁에 {아이}이/가 “다음 주에는 진짜 두 시간만 할게” 했다.', place: 'roomDay', face: 'tired', run: 'rest' } },
     { w: 8, if: (s) => !s.sat, t: '달력에 엑스를 친 토요일인데 {아이}이/가 열 시까지 잔다. 안 깨우기로 한 게 생각나서 나는 빨래만 널었다.', place: 'living', who: 'me', face: 'uneasy', run: 'walk', light: 'day' },
   ],
   'u-dream-way': [
@@ -2315,7 +2318,7 @@ if (typeof soonLines !== 'undefined')
       ['{아이}이/가 6월 모의평가 성적표가 언제 나오는지 달력에 적어 놨다. 그날이 토요일 바로 앞이다.', 'fridge|child|uneasy'],
     ],
     'u-sat-aug': [
-      ['토요일인데 {아이} 방에서 아무 소리도 안 난다. 자는지 공부하는지 물어보려다 말았다.', 'hallway|me|uneasy|day'],
+      ['토요일인데 {아이} 방에서 아무 소리도 안 난다. 자는지 공부하는지 물어보려다 말았다.', 'living|meOnly|uneasy|day'],
       ['{아이}이/가 달력을 11월까지 넘겼다가 도로 덮었다. 뭘 세는 것 같았는데 물어보지는 않았다.', 'fridge|child|uneasy'],
     ],
     'u-report-ask': [

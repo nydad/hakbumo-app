@@ -66,8 +66,10 @@ const playDays = (() => {
     const key = dayKey(s, id),
       open = (names[kind] || names.aside).filter(([, only]) => !only || only.split(' ').some((k) => key.startsWith(k))).map(([t]) => t),
       used = new Set([...(s.snaps || []).flatMap((r) => r.shots.map((v) => v.name)), ...taken]),
-      fresh = open.filter((t) => !used.has(tell(s, t)))
-    return tell(s, pickOne(s, 'snap/' + kind + taken.length, fresh.length ? fresh : open))
+      fresh = open.filter((t) => !used.has(tell(s, t))),
+      // 이름이 모자란 집에서도 같은 날 찍은 석 장끼리는 이름이 달라야 한다. 냉장고에 붙은 사진을 이름으로 찾는다.
+      apart = open.filter((t) => !taken.includes(tell(s, t)))
+    return tell(s, pickOne(s, 'snap/' + kind + taken.length, fresh.length ? fresh : apart.length ? apart : open))
   }
   // 부탁받은 사진. 해마다 찍어 와야 할 것이 다르다.
   const wants = {

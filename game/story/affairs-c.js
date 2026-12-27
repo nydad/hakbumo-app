@@ -92,7 +92,7 @@
       { when: 'hot', t: '친구들이 모임 회비를 보내라고 했다. 그날 집에 일이 있다고 했지만 사실은 돈이 없어서 못 간다. 몇만 원이 이렇게 클 줄 몰랐다.', place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone' },
       { when: 'hot', t: '저녁을 먹던 {아이}이/가 둘이 싸웠냐고 물었다. 아니라고 얼른 대답하기는 했는데 애도 눈치는 챘을 거다.', place: 'dinner', who: 'family', face: 'uneasy', run: 'talk' },
       { when: 'hot', t: '회사에서 달력을 보며 월급날까지 며칠 남았는지 셌다. 옆에서 보던 박 부장이 휴가라도 가냐고 묻는데 웃을 기분이 아니었다.', place: 'office', who: 'boss', face: 'uneasy', run: 'down' },
-      { when: 'hot', t: '차에 대출 광고 명함이 떨어져 있었다. 또 빌리려는 거냐고 {짝}한테 화부터 냈는데, 내려 보니 주차장 차마다 그 명함이 꽂혀 있었다.', place: 'carFront', who: 'couple', face: 'uneasy', run: 'talk' },
+      { when: 'hot', t: '차에 대출 광고 명함이 떨어져 있었다. 또 빌리려는 거냐고 {짝}한테 화부터 냈는데, 내려 보니 주차장 차마다 그 명함이 꽂혀 있었다.', place: 'places:7', who: 'couple', face: 'uneasy', run: 'talk' },
       { when: 'hot', t: '{짝} 손에 결혼반지가 없길래 혹시 팔았냐고 물었다. 살이 쪄서 안 들어간단다. 서랍에 반지가 있는 걸 내 눈으로 보고 나서야 믿었다.', place: 'house:9', who: 'couple', face: 'quiet', run: 'talk' },
       { when: 'hot', t: '왜 말을 안 했냐고 또 물었더니 말하면 이럴 줄 알아서 그랬다고 한다. 어제도 한 얘기다. 같은 말로 몇 번째 싸우는지 모르겠다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', emote: '욱', light: 'night' },
       { when: 'hot', t: '뉴스에 코인이 올랐다는 얘기가 나왔다. {짝}이/가 얼른 홈쇼핑으로 돌렸다. 둘 다 할 말이 없어서 프라이팬 파는 걸 끝까지 봤다.', place: 'living', who: 'couple', face: 'quiet', run: 'rest', light: 'night', if: debtFor('coin') },
@@ -107,7 +107,7 @@
       { when: 'mid', t: '마트에서 시식 만두를 먹다가 {짝}이/가 하나 더 먹겠냐고 물었다. 이번 주에 먼저 말을 건 게 처음이라 그러자고 했다.', place: 'store', who: 'couple', face: 'home', run: 'walk' },
       { when: 'mid', t: '“오늘은 코인 앱 안 열어 봤어.” 묻지도 않았는데 {짝}이/가 말했다. 당연한 소리를 한다 싶다가도 애쓰는 것 같아서 알았다고 했다.', place: 'living', who: 'couple', face: 'quiet', run: 'talk', if: (s) => debtFor('coin')(s) && !on(s, 'debtAppOff') },
       { when: 'mid', t: '은행에서 문자가 오자 {짝}이/가 나를 불러서 같이 열어 봤다. 이번 달 이자를 잘 받았다는 문자였다. 그래도 문자 소리만 나면 아직 가슴이 철렁한다.', place: 'chat', who: 'couple', face: 'quiet', run: 'phone' },
-      { when: 'mid', t: '회식에서 누가 코인으로 차를 바꿨다고 했다. 다들 어떤 코인이냐고 묻는데 나는 듣기 싫어서 화장실에 갔다.', place: 'snack', who: 'meOnly', face: 'quiet', run: 'walk', light: 'night', if: debtFor('coin') },
+      { when: 'mid', t: '회식에서 누가 코인으로 차를 바꿨다고 했다. 다들 어떤 코인이냐고 묻는데 나는 듣기 싫어서 화장실에 갔다.', place: 'places:3', who: 'meOnly', face: 'quiet', run: 'walk', light: 'night', if: debtFor('coin') },
       { when: 'mid', t: '보험료를 줄이려고 찾아보니 똑같은 운전자 보험이 두 개였다. 하나를 해지하면서 서로 자기가 먼저 든 거라고 우겼다.', place: 'screen', who: 'couple', face: 'home', run: 'phone' },
       { when: 'mid', t: '편의점에서 {아이}이/가 삼각김밥을 들었다가 그냥 집에 가서 먹겠다고 했다. 빚 얘기를 안 뒤로 자꾸 그런다. 미안해서 두 개를 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'walk', if: (s) => on(s, 'debtTold') },
       { when: 'mid', t: '“요즘 둘이 왜 소곤소곤 말해?” {아이}이/가 물었다. 아무것도 아니라고 했지만 안 믿는 것 같다. 언제까지 숨길 수 있을지 모르겠다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'talk', if: (s) => !on(s, 'debtTold') && s.seen['w-debt-kid'] == null },
@@ -116,7 +116,7 @@
       { when: 'mid', t: '빚 때문에 {짝}한테 화가 난 할머니가 반찬을 내 이름으로 보내셨다. 그래도 {짝}이/가 좋아하는 멸치볶음이 제일 많았다.', place: 'kitchen', who: 'couple', face: 'quiet', run: 'walk', if: granKnows },
       { when: 'mid', t: '저녁에 {아이}이/가 놀이터에 앉아 있었다. 빚 때문에 학원을 끊은 걸 깜빡하고 가방을 메고 나왔다고 한다. 떡볶이를 사 먹여서 데리고 들어왔다.', place: 'playground', who: 'me', face: 'quiet', run: 'walk', light: 'dusk', if: (s) => on(s, 'debtCut') },
       { when: 'mid', t: '{짝}이/가 자기도 힘들다고 하길래 누구 때문이냐고 쏘아붙였다. 그 뒤로 이틀 동안은 둘 다 밥 먹으라는 말만 했다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', emote: '...', light: 'night' },
-      ...paid({ when: 'mid', t: '빚 갚는 날이 토요일이라 돈은 월요일에 나간다고 한다. {짝}은/는 그사이에 돈이 없어질까 봐 주말 내내 통장을 들여다봤다.', place: 'bank', who: 'partnerOnly', face: 'uneasy', run: 'phone', emote: '돈' }),
+      ...paid({ when: 'mid', t: '빚 갚는 날이 토요일이라 돈은 월요일에 나간다고 한다. {짝}은/는 그사이에 돈이 없어질까 봐 주말 내내 통장을 들여다봤다.', place: 'living', who: 'partnerOnly', face: 'uneasy', run: 'phone', emote: '돈' }),
       { when: 'mid', t: '옆집이 차를 바꿨다. {짝}이/가 나가서 한 바퀴 돌아보고 왔다. 문도 잘 안 열리지만 우리 차도 아직 탈 만하다고 둘이 큰소리를 쳤다.', place: 'carFront', who: 'couple', face: 'quiet', run: 'walk' },
       { when: 'mid', t: '{짝} 생일인데 선물 없이 미역국만 끓였다. {아이}이/가 선물은 없냐고 묻자 {짝}이/가 미역국이면 됐다고 했다. 내년에는 챙겨 줘야겠다.', place: 'dinner', who: 'family', face: 'quiet', run: 'talk', if: (s) => [9, 10].includes(month(s)) },
       { when: 'mid', t: '자다가 {짝} 휴대폰이 울려서 빚 갚으라는 전화인 줄 알고 둘 다 벌떡 일어났다. 배터리가 없다는 소리였다. 이러다 내가 먼저 병나겠다.', place: 'living', who: 'couple', face: 'startled', run: 'sleep', light: 'night' },
@@ -258,7 +258,7 @@
           heat: 8,
           then: '{짝}은/는 식탁에서 봉투를 집어 가고도 아무 말이 없었다. 저녁마다 밥을 하고 설거지까지 하면서 내 눈치만 봤다. 4일째에야 자기가 알아서 갚겠다고 하는데 어디에 썼냐고 물으면 말을 돌렸다. 그사이 내 속만 다 탔다. 이번 달 낼 돈에서 모자란 9만 원은 내가 보탰다.',
           who: 'couple',
-          place: 'living',
+          place: 'house:9',
           tag: '안방',
           light: 'night',
           face: 'quiet',
@@ -317,7 +317,7 @@
           by: {
             wage: {
               heat: -3,
-              then: '셋이 제주도에 가려고 몇 년을 모은 적금이다. 6백만 원을 갚고 나니 다달이 낼 돈은 줄었다. 그런데 {짝} 월급이 또 반만 나오면 이제 꺼내 쓸 돈이 없다. 집에 오는 버스에서 둘 다 그 생각을 하느라 한마디도 안 했다.',
+              then: '셋이 제주도에 가려고 몇 년을 모은 적금이다. 6백만 원을 갚고 나니 다달이 낼 돈은 줄었다. 그런데 이제 급할 때 꺼내 쓸 돈이 없다. 집에 오는 버스에서 둘 다 그 생각을 하느라 한마디도 안 했다.',
             },
           },
           face: 'quiet',
@@ -872,7 +872,7 @@
     hint: '요즘 속이 자주 쓰렸다',
     signs: [
       { t: '저녁만 먹으면 속이 쓰리다. 요즘 야근이 많아서 그런가 보다 하고 약국에서 위장약을 사 먹었다. 식탁에 둔 약봉지를 {아이}이/가 집어 들고 읽어 봤다.', first: true, place: 'kitchen', who: 'me', face: 'uneasy', run: 'rest' },
-      { t: '회사에서 하는 건강검진을 받고 왔다. 위내시경을 하던 의사 선생님이 사진을 한 장 더 찍길래 왜 그러시냐고 물었다. 결과지로 보내 준다고만 하셨다.', place: 'clinic', who: 'doctor', face: 'quiet', run: 'rest' },
+      { t: '회사에서 하는 건강검진을 받고 왔다. 위내시경을 하던 의사 선생님이 사진을 한 장 더 찍길래 왜 그러시냐고 물었다. 결과지로 보내 준다고만 하셨다.', place: 'clinic', who: 'meOnly', face: 'quiet', run: 'rest' },
       { t: '좋아하는 짬뽕을 시켜 놓고 반도 못 먹었다. 앞에 앉은 후배가 요즘 얼굴이 안 좋아 보인다고 했다. 잠을 못 자서 그렇다고 했다.', place: 'cafeteria', tag: '회사 앞 식당', who: 'meOnly', face: 'quiet', run: 'rest' },
       { t: '명치가 뻐근해서 깼더니 새벽 세 시였다. 부엌에 나와 물을 한 컵 마시고 앉아 있었다. 이번 주만 벌써 세 번째다.', place: 'kitchenNight', who: 'meOnly', face: 'uneasy', run: 'rest', light: 'night' },
     ],
@@ -907,7 +907,7 @@
       { when: 'hot', t: '저녁 여덟 시에 회사에서 {아이}한테 밥 먹었냐고 전화했더니 나는 먹었냐고 되물었다. 나도 아직이라 얼른 들어간다고 했다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'night', if: (s) => cut(s) && on(s, 'sickBack') },
       { when: 'hot', t: '{아이} 체육복을 빨아야 한다고 {짝}한테 말하는 걸 깜빡했다. {짝}은/는 왜 말을 안 했냐고 하고, 나는 아픈 사람이 그것까지 챙겨야 하냐고 해서 싸웠다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'talk', if: (s) => cut(s) && schoolDay(s) },
       // 떼기 전, 견딜 만할 때
-      { when: 'mid', t: '병원 대기실 번호표가 214번인데 지금 171번이다. 아침부터 굶고 왔더니 배도 고프고 슬슬 짜증이 난다.', place: 'hospital', who: 'meOnly', face: 'home', run: 'rest', if: before },
+      { when: 'mid', t: '병원 대기실 번호표가 214번인데 지금 171번이다. 아침부터 굶고 왔더니 배도 고프고 슬슬 짜증이 난다.', place: 'clinic', tag: '병원 대기실', who: 'meOnly', face: 'home', run: 'rest', if: before },
       { when: 'mid', t: '{짝}이/가 위에 좋다고 양배추즙을 한 상자 사 왔다. 정말 맛이 없는데 아침저녁으로 따라 주니 안 마실 수도 없다.', place: 'kitchen', who: 'couple', face: 'home', run: 'rest', if: told },
       { when: 'mid', t: '{아이}이/가 라면을 끓이면서 나는 매운 거 안 된다고 하나만 끓였다. 냄새가 날까 봐 창문까지 열어 놓고 먹는다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', if: (s) => before(s) && s.seen['w-sick-wait'] != null },
       { when: 'mid', t: '박 부장한테 병원에 다녀오겠다고 했더니 어디가 아프냐고 물었다. 그냥 검사라고 했는데 후배가 알아서 내 일 하나를 가져가 줬다.', place: 'office', who: 'boss', face: 'uneasy', run: 'talk', if: undated },
@@ -934,7 +934,7 @@
       { when: 'ease', t: '죽 말고 밥을 먹었다. 김치는 맵지 않게 물에 씻어 먹었다. 그것도 맛있어서 한 그릇을 다 비웠다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', if: cut },
       { when: 'ease', t: '살이 빠져서 바지가 자꾸 흘러내린다. {짝}이/가 허리띠에 구멍을 하나 더 뚫어 줬다. 그렇게 빼고 싶던 살인데 이렇게 빠지니 하나도 안 반갑다.', place: 'living', who: 'family', face: 'giggle', run: 'rest', if: cut },
       { when: 'ease', t: '{짝}이/가 커피를 연하게 반 잔만 타 줬다. 맛은 거의 없지만 몇 달 만에 마시니 그것도 좋았다.', place: 'kitchen', who: 'couple', face: 'home', run: 'rest' },
-      { when: 'ease', t: '오랜만에 내가 저녁을 차렸더니 {아이}이/가 “이 맛이지” 했다. 두 달 동안 밥을 한 {짝}이/가 서운하다고 한마디 했다.', place: 'dinner', who: 'family', face: 'giggle', run: 'rest', if: cut },
+      { when: 'ease', t: '오랜만에 내가 저녁을 차렸더니 {아이}이/가 “이 맛이지” 했다. 그동안 밥을 한 {짝}이/가 서운하다고 한마디 했다.', place: 'dinner', who: 'family', face: 'giggle', run: 'rest', if: cut },
       { when: 'ease', t: '한 정거장 먼저 내려서 집까지 걸었다. 전보다 시간은 더 걸려도 이제 중간에 안 쉬고 온다.', place: 'wayHome', who: 'meOnly', face: 'home', run: 'walk', light: 'dusk', if: working },
       { when: 'ease', t: '다음 진료 날을 달력에 적었더니 {짝}이/가 그날 같이 가겠다고 했다. 혼자 가도 되는데 그래도 좋았다.', place: 'kitchen', who: 'couple', face: 'home', run: 'write' },
       { when: 'ease', t: '{짝}이/가 반찬을 해 놓고 통마다 날짜를 붙여 놨다. 나보다 꼼꼼하다. 덕분에 며칠은 반찬 걱정을 안 한다.', place: 'fridge', who: 'meOnly', face: 'home', run: 'rest', if: cut },
@@ -1042,7 +1042,7 @@
             surgery: '병원에서 혹이 깊어 보이니 꼭 큰 병원으로 가라고 했다.',
             stress: '병원에서 잠은 잘 자는지, 밥은 제때 먹는지부터 물었다.',
           },
-          place: 'living',
+          place: 'house:9',
           tag: '안방',
           who: 'couple',
           light: 'night',
@@ -1065,13 +1065,13 @@
       who: 'me',
       face: 'uneasy',
       tone: 'listen',
-      title: '검사 결과를 기다리는 열흘',
+      title: '검사 결과를 기다리는 동안',
       text: (s) =>
         '낮에 큰 병원에서 위에 난 혹을 조금 떼어 검사를 맡겼다. ' +
         (on(s, 'sickSaw') ? '' : '{짝}한테도 오늘 아침에야 말했다. ') +
         '저녁에 나만 죽을 먹고 있으니 {아이}이/가 물었다. ' +
         (on(s, 'sickSaw') ? '“저번에 노트북으로 용종 찾아본 거, {나} 때문이지?” ' : '“{나}, 왜 오늘 죽 먹어?” ') +
-        '나쁜 혹인지 아닌지는 열흘이 지나야 나온다.',
+        '나쁜 혹인지 아닌지는 검사 결과가 나와야 안다. 그때까지는 기다리는 수밖에 없다.',
       pick: [
         {
           say: '위에 혹이 있어서 검사했다고 말한다',
@@ -1181,7 +1181,7 @@
       id: 'w-sick-ward',
       chain: true,
       topic: '가족',
-      place: 'hospital',
+      place: 'er',
       tag: '병실 침대',
       who: 'meOnly',
       face: 'sleepy',
@@ -1272,7 +1272,7 @@
         bySick('위에 난 혹을 떼고', '위에 난 혹을 수술로 떼고', '위가 헐어서 입원했다가')(s) +
         ' 집에서 쉬는데 박 부장이 전화했다. 몸은 좀 어떠냐고 하더니 내 일이 밀려 있으니 다음 주부터 나오라고 한다. ' +
         (apart(s) ? '옆에서 듣던 {아이}은/는' : '옆에서 듣던 {짝}은/는') +
-        ' 절대 안 된다고 한다. 의사 선생님도 아물려면 두 달은 걸린다고 했는데, 두 달을 쉬면 카드값은 또 어떻게 내나 싶다.',
+        ' 절대 안 된다고 한다. 의사 선생님도 아직 더 쉬어야 한다고 했는데, 더 쉬면 카드값은 또 어떻게 내나 싶다.',
       pick: [
         {
           say: '한 달 휴직을 내고 집에서 쉰다',
@@ -1356,6 +1356,7 @@
             (schoolDay(s) ? '학교' : '도서관') +
             ' 복도야. 끊어.” 저녁에 보니 {아이} 눈이 부어 있었다. 울었냐고 물으니 졸려서 그렇다고 한다.',
           place: 'hallway',
+          tag: '복도',
           who: 'child',
           face: 'quiet',
         },
@@ -1404,7 +1405,11 @@
           fx: '현금-450 체력+5 신뢰+2',
           // 쉬는 세 달 동안 회사에 나가는 줄(course.js 의 amissBook)과 회사 이야기(calendar.js 의 leaveMisses)를 쉰다.
           flag: 'onLeave@3',
-          leave: (s) => (s.queue = s.queue.filter((q) => q.kind !== 'story' || q.affair || !leaveMisses(s, storyOf(q.id)))),
+          // 달 뒤쪽에 쉬기 시작했으면 넷째 달까지 쉬어야 세 달이 찬다.
+          leave: (s) => {
+            if (s.week > 1) s.flags.onLeave++
+            s.queue = s.queue.filter((q) => q.kind !== 'story' || q.affair || !leaveMisses(s, storyOf(q.id)))
+          },
           then: '박 부장은 알았다고만 하고, 내 자리에는 바로 다른 사람이 앉았다고 한다. 몸만 생각하자고 마음먹었는데도 서운했다. 세 달 치 월급도 걱정이다. {아이}은/는 집에 오면 내가 있으니까 좋은지 말이 많아졌다.',
           place: 'living',
           who: 'family',

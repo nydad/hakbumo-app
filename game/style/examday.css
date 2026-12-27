@@ -248,6 +248,7 @@
   align-items: center;
   gap: 2px;
   padding: 1px 7px;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
@@ -898,6 +899,11 @@
     padding-inline: 2px;
     font-size: 12px;
     letter-spacing: -0.03em;
+  }
+  /* 책 그림이 붙은 것도 한 줄에 들어간다 */
+  .ed-one u {
+    padding-inline: 4px;
+    font-size: 13px;
   }
   #under .ed-pick.ed-bed.ed-bed {
     grid-template-columns: auto minmax(0, 1fr);

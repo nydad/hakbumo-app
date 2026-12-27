@@ -60,7 +60,7 @@ eventPlays.view('trip', (item) => {
     scene: { ...scene, place: 'living', tag: '출발하는 날', light: 'day' },
     tag: '여름 가족 여행',
     title: '바다까지 가는 길',
-    name: '{나}',
+    name: '나',
     line: tripPlay.opening(s),
     rule: tripPlay.rule(s),
     stake: tripPlay.stake(s),

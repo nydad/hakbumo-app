@@ -44,8 +44,9 @@ const {
     return { found: ties.filter((k) => wall[k]).length, all: ties.length }
   }
   // 아직 못 본 것이 몇 가지인가. 앨범의 맨 앞, 결말 마지막 장, 첫 화면의 이어 하기 단추가 같은 수를 적는다.
+  // 하던 집에서 겪은 일까지 주워 담고 센다. 안 그러면 바로 밑 목록의 수와 어긋난다.
   function leftOver() {
-    const lived = read(livedKey, {}),
+    const lived = gatherLived(),
       { found, all } = wallCount()
     return {
       ends: all - found,

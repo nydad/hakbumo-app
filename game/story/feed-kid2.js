@@ -29,7 +29,7 @@ const linesKid2 = (() => {
     ]),
     // ── 하나하나 따져 보는 아이
     ...like('detail', [
-      { act: 'weekend', st: [0], place: 'store', who: 'me', face: 'focus', run: 'rest', emote: '...', t: '지우개 하나 고르는 데 {아이}이/가 40분을 썼다. 가게에 있는 걸 다 눌러 봤다. 문구점 사장님이 나한테 의자를 갖다주셨다.' },
+      { act: 'weekend', st: [0], place: 'places:2', who: 'me', face: 'focus', run: 'rest', emote: '...', t: '지우개 하나 고르는 데 {아이}이/가 40분을 썼다. 가게에 있는 걸 다 눌러 봤다. 문구점 사장님이 나한테 의자를 갖다주셨다.' },
       { act: 'family', st: [0], place: 'kitchen', who: 'me', face: 'proud', run: 'talk', emote: '!', t: '김밥을 싸는데 {아이}이/가 방금 그 줄에 단무지가 빠졌다고 한다. 썰어 보니 정말 없다. 옆에서 내내 세고 있었던 거다.' },
       { act: 'vacation', st: [0, 1], place: 'living', who: 'family', face: 'startled', run: 'talk', emote: '땀', t: '놀러 가기 전날 {아이}이/가 챙길 것을 스물여섯 가지나 적었다. 밴드에 여벌 양말까지 다 챙겼다. 도착해서 보니 {아이} 수영복이 없었다.' },
       { act: 'rest', st: [1], place: 'desk', face: 'focus', run: 'phone', emote: '...', t: '이어폰을 하나 산다고 {아이}이/가 후기를 다 읽고 표까지 만들었다. 3일을 비교하더니 맨 처음에 본 걸로 사겠다고 한다.' },
@@ -47,7 +47,7 @@ const linesKid2 = (() => {
       { act: 'weekend', st: [1], place: 'store', who: 'me', face: 'home', run: 'walk', emote: '♪', fx: '신뢰+1', t: '운동화를 사러 가서 {아이}이/가 첫 가게에서 5분 만에 골랐다. 하루 종일 걸릴 줄 알았는데 시간이 남아서 둘이 국수를 먹고 걸어왔다.' },
       { act: 'partner', st: [1, 2], months: [9, 10], place: 'living', who: 'partner', face: 'cheer', run: 'talk', emote: '♥', t: '{짝} 생일 선물을 {아이}이/가 보자마자 골랐단다. 샛노란 장화다. {짝}은/는 맑은 날에도 그걸 신고 쓰레기를 버리러 간다.' },
       // 친구 일로 숙소 방을 정한 해에는 그 얘기를 덮어쓰지 않는다.
-      { act: 'school', st: [2], months: [4, 5, 6, 9, 10], if: (s) => year(s) < 9 && !(s.seen['w-three-room'] >= 84), place: 'dorm', who: 'friend', face: 'sleepy', run: 'talk', emote: '땀', t: '여행 가서 잘 방을 정할 때 {아이}이/가 맨 위 칸에 덜컥 이름을 썼단다. 코 고는 애 셋이 있는 방이었다. 한숨도 못 자고 왔다.' },
+      { act: 'school', st: [2], months: [4, 5, 6, 9, 10], if: (s) => year(s) < 9 && !(s.seen['w-three-room'] >= 84), place: 'tripBus', who: 'friend', face: 'sleepy', run: 'talk', emote: '땀', t: '여행 가서 잘 방을 정할 때 {아이}이/가 맨 위 칸에 덜컥 이름을 썼단다. 코 고는 애 셋이 있는 방이었다. 한숨도 못 자고 왔다.' },
       { act: 'morning', st: [2], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♪', light: 'day', t: '뭘 입고 출근할지 못 정하고 옷 두 벌을 들고 서 있었다. {아이}이/가 지나가면서 “왼쪽” 한다. 그걸 입고 갔더니 잘 어울린다는 말을 두 번 들었다.' },
     ]),
     // ── 넘어져도 금방 일어나는 아이
@@ -120,7 +120,7 @@ const linesKid2 = (() => {
     ...like('love4', [
       { act: 'weather', st: [0], place: 'kitchen', who: 'family', face: 'focus', run: 'talk', emote: '땀', light: 'rain', t: '비가 얼마나 오는지 잰다고 {아이}이/가 국그릇 세 개를 밖에 내놨다. 저녁에 국을 푸려는데 그릇이 없다. 셋 다 컵에 떠먹었다.' },
       { act: 'family', st: [0], place: 'dinner', who: 'family', face: 'giggle', run: 'talk', emote: '♪', t: '방귀가 왜 소리가 나는지 {아이}이/가 책에서 찾아 왔다. 밥 다 먹고 듣겠다고 했다. {짝}이/가 못 참고 먼저 소리를 냈다.' },
-      { act: 'vacation', st: [0, 1], months: [7, 8], place: 'river', who: 'family', face: 'focus', run: 'walk', emote: '!', t: '계곡에 갔는데 {아이}이/가 물에는 안 들어가고 돌만 뒤집는다. 밑에 사는 벌레를 본단다. 튜브는 {짝}이랑/랑 내가 탔다.' },
+      { act: 'vacation', st: [0, 1], months: [7, 8], place: 'regions2:4', who: 'family', face: 'focus', run: 'walk', emote: '!', t: '계곡에 갔는데 {아이}이/가 물에는 안 들어가고 돌만 뒤집는다. 밑에 사는 벌레를 본단다. 튜브는 {짝}이랑/랑 내가 탔다.' },
       { act: 'morning', st: [1], place: 'kitchen', who: 'me', face: 'focus', run: 'rest', emote: '땀', light: 'day', t: '식빵이 꼭 잼 바른 쪽으로 떨어지는지 {아이}이/가 알아본다고 한다. 네 번 떨어뜨려서 세 번이 그랬다. 나는 바닥을 네 번 닦고 출근했다.' },
       { act: 'weekend', st: [1], place: 'playground', who: 'family', face: 'home', run: 'rest', emote: '♥', light: 'night', fx: '스트레스-1', t: '별똥별이 떨어지는 밤이라고 {아이}이/가 우리를 놀이터로 끌고 나갔다. 셋이 미끄럼틀에 기대서 한 시간을 봤다. {짝}만 하나 봤다고 한다.' },
       { act: 'rest', st: [1, 2], place: 'kitchen', who: 'me', face: 'focus', run: 'talk', emote: '♥', t: '커피를 젓다가 숟가락을 뺐는데 {아이}이/가 그대로 두라고 한다. 거품이 언제까지 도는지 본단다. 둘이 머리를 맞대고 보느라 커피가 다 식었다.' },

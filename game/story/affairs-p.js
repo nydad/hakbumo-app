@@ -24,7 +24,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     atSchool = classWeek
 
   // ── 같은 말을 하시는 할머니 ──
-  // 큰집과 막내네가 있고 우리 집이 할머니 댁에서 제일 가깝다. {짝아버지}은/는 면허 이야기(stories-r.js 의 r-licence)를 본 집에서만 말한다.
+  // 큰집과 막내네가 있고 우리 집이 할머니 댁에서 제일 가깝다. {짝아버지}은/는 면허 이야기(stories-r.js 의 r-licence)나 허리 수술(stories-m.js 의 m-back)을 본 집에서만 말한다.
   // 누구의 어머니인지는 적지 않는다. 엄마 집에서도 아빠 집에서도 ‘어머니’라고 부른다.
   //
   // 속사정은 셋이다. 병원에서 결과를 듣는 날(w-granny-result) 드러나고, 그 뒤의 이야기는 갈린다.
@@ -38,12 +38,14 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     ill = (s) => told(s) && why(s) !== 'pills',
     pills = (s) => told(s) && why(s) === 'pills',
     here = (s) => on(s, 'grannyHome'),
-    grandpa = (s) => s.seen['r-licence'] != null,
+    grandpa = (s) => s.seen['r-licence'] != null || s.seen['m-back'] != null,
     there = (s) => !here(s),
     // 큰집이 벌써 아는 집. 왜 우리만 늦게 듣냐고 따지러 올 집(affairs-s.js 의 w-granny-hurt-kin)에서는 그 전화를 받은 뒤부터다.
     kinKnow = (s) => s.seen['w-granny-hurt-kin'] != null || (s.affair?.due !== 1 && (told(s) || pastChoice(s, 'w-granny-open') === 1)),
     // 세 집이 날을 나누기로 한 집
     shared = (s) => on(s, 'grannyShare') || pastAffairChoice(s, 'w-granny-hurt-kin') === 1,
+    // 돈을 받고 우리가 맡기로 한 집
+    ours = (s) => pastAffairChoice(s, 'w-granny-kin') === 1,
     // 병원 다니는 얘기는 검사를 받은 뒤에만 흐른다.
     tested = (s) => s.seen['w-granny-test'] != null,
     // 요양등급은 신청하고 한 달쯤 지나야 나온다.
@@ -87,7 +89,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'hot', if: there, t: '할머니 댁 냉장고에 두부가 일곱 모 들어 있었다. 사다 놓은 걸 잊고 또 사신 거다. 날짜 지난 것만 골라서 몰래 버렸다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'down' },
       { when: 'hot', if: before, t: '회사에서 ‘치매 초기 증상’을 찾아봤다. 같은 말을 한다, 물건 둔 곳을 잊는다. 할머니 얘기 같아서 점심도 안 넘어갔다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'phone' },
       { when: 'hot', if: there, t: '할머니가 새벽 다섯 시에 전화하셔서 오늘이 무슨 요일이냐고 물으셨다. 일요일이라고 말씀드리고 나니 잠이 다 깼다.', place: 'living', who: 'meOnly', face: 'sleepy', run: 'phone', light: 'night' },
-      { when: 'hot', if: there, t: '{아이} 저녁이 3일째 배달이다. 퇴근하고 할머니 댁에 들렀다 오면 여덟 시가 넘는다. {아이}은/는 괜찮다는데 혼자 먹었을 걸 생각하니 속상했다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
+      { when: 'hot', if: there, t: '{아이} 저녁이 3일째 배달이다. 퇴근하고 할머니 댁에 들렀다 오면 여덟 시가 넘는다. {아이}은/는 괜찮다는데 혼자 먹었을 걸 생각하니 속상했다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
       { when: 'hot', if: there, t: '할머니가 지갑이 없어졌다고 전화하셔서 저녁을 먹다 말고 갔다. 지갑은 김치냉장고 위에 있었다. 집에 오니 열 시가 넘었다.', place: 'wayHome', who: 'meOnly', face: 'sleepy', run: 'walk', light: 'night' },
       { when: 'hot', if: (s) => tested(s) && kinKnow(s) && pastChoice(s, 'w-granny-result') !== 1, t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
       { when: 'hot', t: '주말에 할머니 댁에 누가 갈지를 두고 {짝}이랑/랑 말다툼을 했다. 둘 다 회사 일이 밀려 있었다. 결국 내가 간다고 하고 먼저 누웠다.', place: 'living', who: 'couple', face: 'sulky', run: 'talk', emote: '욱', light: 'night', if: (s) => there(s) && !on(s, 'jobless') },
@@ -198,6 +200,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       big: true,
       topic: '할머니',
       place: 'busStop',
+      light: 'day',
       who: 'grandmaMe',
       face: 'uneasy',
       tone: 'listen',
@@ -679,8 +682,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         '할머니가 저녁에 나가셨다가 길을 잃어서 밤 열한 시에야 찾았다. 다치신 데는 없는데 기운이 하나도 없으셔서 응급실에 왔다. ' +
         // 안방까지 내드린 집에 서로 미뤘다고 하지 않는다.
         (here(s) && why(s) !== 'pills' ? '우리 집에 모셔 왔는데 그날은 ' + (apart(s) ? '내가' : '나도 {짝}도') + ' 늦어서 저녁까지 혼자 계셨다. ' : ({
-          real: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 알고도 저녁마다 들를 사람을 못 정하다가 이렇게 됐다. ',
-          knew: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 할머니는 벌써 알고 혼자 숨기셨고, 우리는 알고 나서도 저녁마다 들를 사람을 못 정했다. ',
+          real: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : ours(s) ? '우리가 맡기로 했는데 하필 내가 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 알고도 저녁마다 들를 사람을 못 정하다가 이렇게 됐다. ',
+          knew: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : ours(s) ? '우리가 맡기로 했는데 하필 내가 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 할머니는 벌써 알고 혼자 숨기셨고, 우리는 알고 나서도 저녁마다 들를 사람을 못 정했다. ',
           pills: on(s, 'grannyMeds') ? '치매가 아니라 약이 겹쳐서 그러신 건데, 줄인 뒤에도 남은 약을 몰래 드신 걸 몰랐다. ' : '치매가 아니라 약이 겹쳐서 그러신 건데 여태 약을 못 줄여 드렸다. ',
         })[why(s)]) +
         (on(s, 'dogGranny') && !grandpa(s) ? '당분간은 할머니도 보리도 큰집에서 지내기로 했다.' : '당분간은 큰집에서 모시기로 했다.') + ' 나도 며칠째 몸살이다.',
@@ -689,7 +692,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
           say: '휴가를 내고 며칠 할머니 옆에서 잔다',
           mark: '함께', plain: true,
           fx: '짜증-7 부부+6 체력-6 신뢰-1',
-          place: 'nurse',
+          place: 'grandma',
           tag: '할머니 옆자리',
           then: '큰집에 모셔다 드리고 이틀을 할머니 옆에 이불을 펴고 잤다. 자다가 할머니가 내 손을 잡으셨다. 아침에는 나를 보고 언제 왔냐고 하셨다. 그동안 바쁘다고 짜증 내면서 받은 전화가 다 생각나서 밥이 안 넘어갔다.',
         },

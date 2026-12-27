@@ -55,6 +55,8 @@ const tally = (() => {
       skills.forEach((key, i) => {
         const d = s[key] - normOf(s) - (from[key] - from.norm),
           name = subjectName(i) + (i === 5 ? ' 솜씨' : '')
+        // 한 해 동안 덜 늘었어도 아직 또래보다 잘하거나 실기로 대학에 붙은 아이한테 뒤처졌다고 하지 않는다.
+        if (d < 0 && (s[key] >= normOf(s) || (i === 5 && s.offers?.some((id) => colleges[id]?.kind === '실기')))) return
         if (Math.abs(d) >= 3.5) add(key, 'child', d > 0, Math.min(18, Math.abs(d) * 2), d > 0 ? `{아이} ${name}${particle(name, '은/는')} 많이 늘었` : `{아이} ${name}${particle(name, '은/는')} 또래보다 뒤처졌`)
       })
     return list.sort((a, b) => b.size - a.size)

@@ -25,8 +25,8 @@
     [6, /(미역국|생일).*(케이크|미역국|초[를가])|케이크.*생일/, /케이크 대신|생일이라 .*굽|미역국만|케이크 굽는|케이크를 굽던/],
     // 집에서 튀긴 닭은 배달 상자에 담겨 있지 않다.
     [2, /치킨|통닭|닭다리|튀겨 줬/, /돈가스|닭을 (사다가|튀)|치킨(집|값|이 넘어)|치킨 (먹고 싶|시켜도|생각|앞|한 마리 값)|치킨을 시키려다|다음 치킨|사진이 왔다|안 드실|기숙사에서 먹은|다리 하나를 남겨/],
-    [3, /피자/, /가지 피자|가지인|가지는|냉동 피자/],
-    [4, /라면.{0,70}(같이 먹|둘이|셋이|셋이서|한 젓가락|나눠|말아서)|(둘이|셋이|같이).{0,40}라면/, /컵라면|점심|안 된다|끓이면 안|모자라|급하게|PC방|이틀째/],
+    [3, /피자/, /가지 피자|가지인|가지는|냉동 피자|피자 전단지/],
+    [4, /라면.{0,70}(같이 먹|둘이|셋이|셋이서|한 젓가락|나눠|말아서)|(둘이|셋이|같이).{0,40}라면/, /컵라면|라면 뚜껑|점심|안 된다|끓이면 안|모자라|급하게|PC방|이틀째/],
     [1, /갈비|불고기|잡채/, /닭갈비|떡갈비|얼려|싸 줬|세 통|먹고 싶다|죽을 (먹|쑤)|순식간|회식/],
     [7, /볶음밥|계란밥|오므라이스/, /제육|어제 계란밥|아침|급식|내일은|한 달을|전화했다|만든다|계란은/],
     [8, /셋이 따로 먹|(저녁|밥)을 혼자|혼자 (늦게 )?(저녁|밥)을? ?(먹|차)|식은 (밥|국)을? ?(먹|데워|마저|두 )|덮어 (둔|놨|뒀)|(밥|국|곰국)을 데워|국은 다 식어/, /급식|점심|자습|댓글|같이 먹/],
@@ -63,7 +63,7 @@
       ['paper', words('living kitchen kitchenNight desk'), null, /채점|시험지/, /성적표|서랍|답지|파일|버[렸리]|눈치|말을 못|학원비|찢|전화|내놓|숨기|엎어|밥|먹|도로|상자|뽑|볼펜|우편|봉투|사진|다 맞|안 보여|접[어었]/, null, 0.8],
       ['peek', words('living desk room'), /^(child)?$/, /인강|노트북/, /같이|옆에|나란히|설명|졸|자고|누워|엎드|잠들|화장실|나온|나[와왔]|보여|소리가 나면|피자|깎|식탁|텔레비전|거실|소파|전화|창문|달이|껐/, /night/, 0.6],
       // 자리가 안 적힌 아이와의 얘기는 데리러 갔다 오는 차 안에서도 한다.
-      ['wayHome', words('living kitchen'), /^me$/, /물었|묻는다|물어봤|말했|한다|얘기/, /거실|식탁|부엌|소파|현관|밥|먹|방[에으문을은이 ]|폰|자다|누[워웠]|눕|책|공책|문제집|숙제|텔레비전|드라마|옷|바지|빨래|집에|들어[왔와오갔]|꺼내|내밀|보여|적[어었]|종이|사진|전화|문자|통화|컵|화분|고양이|강아지|아침|밤|저녁|일어|청소|냉장고|커피|용돈|가방|신발|양말|쓰레기|불을|베개|이불|시험지|성적표|영수증|달력|주말|옆에|서 있|안[아겼]|상자|봉투|통장|거울|머리|요리|국|반찬|라면|과자|약을|게임|컴퓨터|들고|펴|앉|냄새|서랍|창|벽|의자|수첩|냉동|화장실|영화|영상|뉴스|설거지|구[워웠]|찾[아느]|양파|그렸|시장|발라|옮|쉬|방학/, /^(dusk|)$/, 0.5],
+      ['wayHome', words('living kitchen'), /^me$/, /물었|묻는다|물어봤|말했|한다|얘기/, /배치표|액자|거실|식탁|부엌|소파|현관|밥|먹|방[에으문을은이 ]|폰|자다|누[워웠]|눕|책|공책|문제집|숙제|텔레비전|드라마|옷|바지|빨래|집에|들어[왔와오갔]|꺼내|내밀|보여|적[어었]|종이|사진|전화|문자|통화|컵|화분|고양이|강아지|아침|밤|저녁|일어|청소|냉장고|커피|용돈|가방|신발|양말|쓰레기|불을|베개|이불|시험지|성적표|영수증|달력|주말|옆에|서 있|안[아겼]|상자|봉투|통장|거울|머리|요리|국|반찬|라면|과자|약을|게임|컴퓨터|들고|펴|앉|냄새|서랍|창|벽|의자|수첩|냉동|화장실|영화|영상|뉴스|설거지|구[워웠]|찾[아느]|양파|그렸|시장|발라|옮|쉬|방학/, /^(dusk|)$/, 0.5],
       ['house:9', words('living kitchenNight'), grown, /./, /거실|식탁|부엌|소파|텔레비전|드라마|영화|영상|뉴스|홈쇼핑|현관|냉장고|밥|국[을이물]|라면|설거지|그릇|커피|술|맥주|마시|책상|베란다|방문|각방|방에|방 불|방까지|이혼|원룸|짐[을은]|나가|나갔|들어[와왔오갔]|청소|빨래|반찬|과일|깎|간식|야식|빵|먹|약속|나란히|퇴근|밖에|마주|피아노|달력|대야|발[이을]|걸었|꿰매|피자|저녁을|배달|인터폰|바구니|게임|옆에 있|불을 끄고 다|창|종이|공책|쓰고|틀어|입원|통장|앞 동|시끄럽|옆에 앉|발표 날/, /night/, 0.8],
       // 아이 방에도 책상이 있다.
       ['room', words('desk'), /^(child)?$/, /./, /거실|옆에|나란히|식탁|소파|발등|고양이|강아지|같이|과외|선생님이|부엌|마주|텔레비전|나와|나온/, /^(night|dusk|)$/, 0.4],
@@ -87,10 +87,10 @@
     if (/안경값|안경.{0,8}영수증|때린 지 두 주.{0,30}영수증/.test(text)) return 'moments13:3'
     if (/붓만 여덟|물감과 붓|붓과 물감/.test(text)) return 'moments13:9'
     if (/달력|방학 계획표|공부 계획표/.test(text)) return 'moments13:8'
-    if (/고등학교 다섯 군데|학교를 하나씩 알아|대학 안내|안내문 (세|네) 장|제주에 있는 대학/.test(text)) return 'moments13:2'
-    if (/심의 결과|학폭위|확인서|신청서|희망 대학|사과문|서류|원서 칸|여섯 칸|조사서|동의서|접수증|지원서|가정통신문|보고서|생활기록부|담임 선생님이 상담|상담을 앞두고/.test(text)) return 'moments13:1'
+    if (/고등학교 다섯 군데|학교를 하나씩 알아|대학 안내|안내문 (세|네) 장|책자를 덮|쓸 수 있는 과가|제주에 있는 대학/.test(text)) return 'moments13:2'
+    if (/심의 결과|학폭위|가해 관련 학생|칸이 꽉 찼|칸을 꽉 채웠|처음 받은 캡처|한 칸이 채워져|여섯 군데 가운데|확인서|신청서|희망 대학|사과문|서류|원서 칸|여섯 칸|조사서|동의서|접수증|지원서|가정통신문|보고서|생활기록부|담임 선생님이 상담|상담을 앞두고/.test(text)) return 'moments13:1'
     if (has('moments4') && /등록금|연수비|영수증|병원비|명세서|할부금|가계부|카드값|생활비|대비반값|회비를|용돈을 반으로/.test(text)) return 'moments4:3'
-    if (/채점|시험(지|에서|에는|에 |을| 결과)|모의고사|중간고사|기말고사|단원 평가|틀린 (것|문제)|깎였|서술형|문제집|학습지|쪽지 시험|해마다 쓴 공책|공책 (여덟|아홉) 권/.test(text)) return ''
+    if (/채점|시험(지|에서|에는|에 |을| 결과| 점수)|모의고사|중간고사|기말고사|단원 평가|틀린 (것|문제)|깎였|서술형|문제집|학습지|쪽지 시험|해마다 쓴 공책|공책 (여덟|아홉) 권/.test(text)) return ''
     return 'moments13:6'
   }
 
@@ -100,6 +100,17 @@
       main = !!scene.title && !run,
       day = light === 'day'
     if (typeof place !== 'string') return place
+    // 등교 시간의 교문 앞은 비 오는 밤 학원 앞이 아니다.
+    if (place === 'carFront' && o.year > 3 && /교문 앞/.test(text) && !/night|dusk/.test(light)) return 'campus:1'
+    if (place === 'living' && /도서관 지하 돈가스/.test(text)) return 'places:4'
+    if (place === 'elevator' && /놀이터 의자에 앉아/.test(text)) return 'playground'
+    if (place === 'hall' && /체고에 들어가서 나간 첫 대회|진짜 1등이 시상대로/.test(text)) return 'field'
+    if (scene.tag === '거실 책장 앞') return 'living'
+    // 낮의 길은 동네 풍경이다. 가게에 간 날에는 바다나 강 대신 상가와 서점을 보여 준다.
+    if (/^area:/.test(place)) {
+      if (has('outside') && /서점에 갔/.test(text)) return 'outside:2'
+      if (has('places') && /안경점|안경을 맞추|테를 고르|안경을 새로|미용실|신발 사러|옷을 사는 데|문구점까지/.test(text)) return 'places:2'
+    }
     if (place === 'paper' && has('moments13')) {
       const paper = paperOf(text, has)
       if (paper) return paper
@@ -116,6 +127,7 @@
       if ((kitchens.has(place) || place === 'dinner' || place === 'living') &&
         (o.month <= 2 || o.month === 12) && /귤(을|만|도)? (까|먹|한 조각)|귤껍질/.test(text) &&
         !/베란다|마트|시장|버스|길거리|과일가게|귤을 안/.test(text)) return 'moments11:7'
+      if (place === 'shutDoor' && (o.month <= 2 || o.month === 12) && /방에 귤을 넣어/.test(text)) return 'moments11:7'
       if (place === 'moms' && !/밤|테이크아웃|들고|회사/.test(text) && /커피 두 잔|커피가 식|커피를 마시며/.test(text)) return 'moments11:5'
       if (place === 'desk' && /지갑(을|에|에서| 속).{0,18}(편지|쪽지|종이)/.test(text)) return 'moments11:3'
     }
@@ -125,7 +137,7 @@
       const hit = props.find(([, at, yes, no]) => at.has(place) && yes.test(text) && !no?.test(text))
       if (hit) return 'moments5:' + hit[0]
       // 그림 속 둘은 겨울 겉옷을 입고 있다.
-      if (pairs.has(who) && !day && (o.month > 9 || o.month < 4) && bench.has(place) && /벤치|나란히 앉|놀이터에서 .{0,8}얘기/.test(text)) return 'moments5:7'
+      if ((o.area < 4 || o.area === 7) && pairs.has(who) && !day && (o.month > 9 || o.month < 4) && bench.has(place) && /벤치|나란히 앉|놀이터에서 .{0,8}얘기/.test(text)) return 'moments5:7'
       // 처음 보는 장면에서는 얼굴이 먼저다. 고른 뒤나 흐르는 줄에서만 책상을 보여 준다.
       if (place === 'library' && !main && pairs.has(who) && /문제집|문제|시험|나란히|마주|공부/.test(text)) return 'moments5:8'
     }
@@ -141,12 +153,16 @@
       if (kitchens.has(place) && !main && n && !(day && (n === 4 || n === 8))) return 'meals:' + n
       if (place === 'kitchen' && !main && day && /아침(밥|상|을 (먹|차))|계란말이/.test(text)) return 'meals:5'
     }
+    // 저녁을 차리거나 치우는 글에는 해가 드는 낮 부엌을 보여 주지 않는다.
+    if (place === 'kitchen' && !light && /저녁을 (차리(는데|다가|면서)|먹고 나서|먹으러 갔)|저녁에 설거지를 하|저녁때 /.test(scene.text || '')) return 'kitchenNight'
     if (has('outside')) {
       if (place === 'classroom' && light === 'night' && /야자|야간 자율|자습/.test(text)) return 'outside:4'
       if (place === 'street' && day && /서점/.test(text)) return 'outside:2'
       if (place === 'street' && /시장 (끝|안|골목|입구)/.test(text)) return 'outside:3'
-      if (place === 'store' && /마트/.test(text) && !/편의점/.test(scene.tag || '')) return 'outside:1'
+      if (place === 'store' && (/마트/.test(text) || (/장을 (봤|보다가|보는데|보러)/.test(text) && !/편의점/.test(text))) && !/편의점/.test(scene.tag || '')) return 'outside:1'
     }
+    // 밤에 분리수거장에 나간 줄은 놀이터가 아니라 그 자리를 보여 준다. 시골 글에는 이 말이 없다.
+    if (run && place === 'playground' && light === 'night' && has('places') && /분리수거장에/.test(text)) return 'places:8'
     return (run && nookOf(scene, text, o)) || place
   }
 
@@ -165,20 +181,22 @@
       const evening = light === 'dusk' || late || (!light && (o.month < 6 || o.month > 8))
       // 텔레비전을 보는 저녁에는 화면이 켜진 쪽을 보여 준다. '/tv' 는 art.js 가 화면을 켜라는 표시다.
       if (/식탁보|텔레비전을 팔/.test(text)) return ''
-      if (evening && /텔레비전|드라마|연속극|배우가|뉴스에|영화/.test(text))
+      if (evening && /텔레비전|드라마|연속극|배우가|뉴스에|영화|축구를 소리 없이|추가 시간이|후반만/.test(text))
         return /텔레비전[^.]{0,8}(끄|끈|꺼|껐|못 켜|못 켠|안 켠)|그냥 껐|폰으로|고장|앞에 섰|극장/.test(text) ? 'house2:5' : 'house2:5/tv'
       return evening && half < (o.settled ? 0.2 : 0.5) ? 'house2:5' : ''
     }
-    if (key === 'door') return half < 0.5 ? (day || (!light && /아침|등교/.test(text)) ? 'house2:1' : 'house2:2') : ''
+    // 아침이나 한낮이라고 적힌 글에는 밤하늘이 보이는 현관을 쓰지 않는다.
+    if (key === 'door' && !light && /^(토요일 (아침마다|점심때)|주말 아침에|아침 (일곱|여덟) 시|아침에 |열두 시 반에 현관|점심시간에 )|^\S+ (아침에 (정장|신발)|일요일 아침)|학교에 간 줄 알았던|교복을 입고 현관까지/.test(scene.text || '')) return 'house2:1'
+    if (key === 'door') return half < 0.5 ? (day || (!light && /아침|등교/.test(text) && !/재우고 아침|술 냄새|김치통|열한 시에 들어와|밤 열 시|비가 많이/.test(text)) ? 'house2:1' : 'house2:2') : ''
     if (key === 'kitchen') return !late && light !== 'dusk' && half < 0.5 ? 'house2:4' : ''
     if (key === 'kitchenNight') return light !== 'dusk' && !day && half < 0.5 ? 'house2:3' : ''
     if (key === 'desk') {
-      if (o.now === 0) return !late && half < 0.7 ? 'house2:7' : ''
+      if (o.now === 0) return !late && !/밤 (아홉|열)|전 밤|밤에|밤이 늦|열(한|두)? 시|저녁 내내|저녁까지/.test(text) && half < 0.7 ? 'house2:7' : ''
       if (o.now === 1) return half < 0.5 && (day || late) ? (day ? 'house2:7' : 'house2:8') : ''
       return o.now === 2 && !day && half < 0.7 ? 'house2:8' : ''
     }
     // 방문이 조금 열린 저녁 복도. 문을 닫았다는 글에는 안 맞는다.
-    if (key === 'shutDoor') return !day && /문틈|불빛|소리가|말소리|웃음소리|열리더니|새어/.test(text) && !/닫|잠갔|잠겼|쾅|밑으로|두드렸는데/.test(text) ? 'house2:9' : ''
+    if (key === 'shutDoor') return !day && /문틈|불빛|소리가|말소리|웃음소리|열리더니|새어/.test(text) && !/닫|잠갔|잠겼|잠그|쾅|밑으로|두드렸는데/.test(text) ? 'house2:9' : ''
     return ''
   }
 

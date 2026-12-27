@@ -136,7 +136,7 @@ const {
     shutDoor: ['닫힌 방문 앞', 1, 'moments:3', 'n'],
     dinner: ['저녁 밥상', 21, 'moments:8', 'l', { light: 'lamp', shot: [0.26, 0.24, 0.74] }],
     paper: ['식탁 위', 10, 'moments:6', 'l', { shot: [0.1, 0.36, 0.64] }],
-    chat: ['단톡방', 21, 'moments:5', 'l'],
+    chat: ['휴대폰 화면', 21, 'moments:5', 'l'],
     fridge: ['냉장고 앞', 21, 'moments:9', 'd', { shot: [0, 0.08, 0.6] }],
     screen: ['노트북 앞', 10, 'moments:2', 'l'],
     peek: ['아이 등 뒤', 1, 'moments2:4', 'n'],
@@ -432,10 +432,10 @@ const {
   const lent = [
     ['places:3', 'snack street', /고기|고깃|갈빗/],
     ['noodles:1', 'snack dinner', /중국집/],
-    ['places:4', 'snack', /국밥|국집|순두부|냉면|칼국|우동|돈가스|중국집/],
+    ['places:4', 'snack', /국밥|국집|국숫집|순두부|냉면|칼국|우동|돈가스|중국집/],
     ['places:5', 'snack', /햄버거/],
     ['places:9', 'street', /헬스장$/],
-    ['places:2', 'street', /안경점|교복|수선|구둣|신발|화장품|대리점|선물|치과|상가/, /day/],
+    ['places:2', 'street', /안경점|교복|수선|구둣|신발|화장품|대리점|선물|치과|상가|미용실|세탁소|문구점/, /^(day)?$/],
     ['places:6', 'busStop tripBus', /버스$|버스 안/, /night|dusk|rain/],
     ['places:7', 'playground wayHome living elevator', /지하 주차장|마트 주차장|아파트 주차장/],
     ['places:8', 'playground shadows', /분리수거장/],
@@ -454,10 +454,18 @@ const {
     return hit ? hit.to : place
   }
   // ‘집에 가는 길’ 그림은 차 안이다. 걸어서 온 날은 우리 동네 길을, 버스를 탄 날은 버스 안을 보여 준다.
+  // 대치동의 동네 그림도 네온이 켜진 밤이라, 낮에는 상가 앞을 보여 준다.
+  const dayStreet = (area) => (area === 1 ? 'places:2' : 'area:' + (area || 0))
   function homeward(place, { text = '', light = '' }, o) {
-    if (place !== 'wayHome' || /차 안|차에서|차에 |차를 |차 댈|창문을 내|운전|조수석|뒷자리|주차|신호|시동|택시/.test(text)) return place
-    if (/걸었|걸어[왔오갔]|걸으면|걷자|걸음|나란히 걷/.test(text)) return /night|dusk/.test(light) ? 'busStop' : 'area:' + (o.area || 0)
-    return /버스에서|버스 안/.test(text) && listed('places') ? 'places:6' : place
+    // 학원가 그림은 늘 네온이 켜진 밤이다. 아침이나 낮이라고 적힌 글은 사는 동네의 낮 길로 보여 준다.
+    if (place === 'street' && (light === 'day' || (!light && /대낮|점심때인데|토요일 낮|토요일 아침에|하굣길|며칠 뒤 아침|아침에 버스가|일요일 아침|열한 시에 다 나갔/.test(text)))) return dayStreet(o.area)
+    // 국밥이나 칼국수를 먹는 글에 떡볶이집을 보여 주지 않는다.
+    if (place === 'snack' && /국밥|칼국수|콩물국수|갈비탕|제육볶음/.test(text)) return 'places:4'
+    if (place !== 'wayHome' || /차 안|차에서|차에 |차를 |차 댈|창문을 [내다]|운전|조수석|뒷자리|주차|신호|시동|택시/.test(text)) return place
+    if (/버스를 기다리/.test(text)) return 'busStop'
+    if (/갈아타는 역/.test(text)) return 'subway'
+    if (/걸었|걸어[왔오갔]|걸으면|걷자|걸음|나란히 걷|걷다 말고|길에서 만난|육교를|모퉁이를 돌|뒷산|벚나무 길|장바구니를 양손|옆 건물 계단/.test(text)) return /night|dusk/.test(light) || /새벽/.test(text) ? 'busStop' : dayStreet(o.area)
+    return /버스에서|버스 안|내릴 정류장/.test(text) && listed('places') ? 'places:6' : place
   }
   // 이름표 없이 철과 시간으로 갈아 끼우는 자리. 열쇠말은 그대로 둔다.
   function redecorated(key, o, light) {
@@ -472,6 +480,8 @@ const {
           ? { spring: 'house:1', fall: 'house:2', winter: 'house:3' }[cold ? 'winter' : termOf(m)]
           : ''
     if (key === 'kitchen' || key === 'kitchenNight') return light === 'dusk' ? 'house:6' : ''
+    // 학원가 그림은 높은 건물에 네온이 켜진 도시다. 시골 읍내는 장이 서는 읍내 길로 보여 준다.
+    if (key === 'street') return countryside(o) ? 'regions2:9' : ''
     if (key === 'busStop') return light === 'day' && !countryside(o) ? 'places:1' : ''
     if (key === 'beach') return cold ? 'moments4:5' : m > 5 && m < 10 ? 'moments4:6' : ''
     if (key === 'chat') return light === 'day' ? 'moments4:4' : ''
@@ -2124,15 +2134,17 @@ const {
     // 눈 덮인 옛 정류장은 겨울에만 쓴다. 다른 철에는 새 그림을, 받는 동안에는 밤거리를 보여 준다.
     if (key === 'busStop') {
       // 두 그림이 모두 저녁이라, 낮에는 버스가 오는 동네 길을 빌린다. 시골은 그 동네 길이다.
-      if (light === 'day') return { ...findPlace(o.area === 14 ? 'regions2:5' : countryside(o) ? areaArt[o.area] : 'regions:1', o), name }
+      if (light === 'day' || countryside(o)) return { ...findPlace(o.area === 14 ? 'regions2:5' : countryside(o) ? areaArt[o.area] : 'regions:1', o), name }
       cold ? (art = null) : (no = 3)
     }
     // 강변 그림에는 큰 다리와 아파트가 서 있다. 홍천의 강가는 따로 그린 것을 쓴다.
     if (/^river/.test(key) && o.area === 14)
       return { ...findPlace(light !== 'day' ? 'regions2:6' : key === 'river' ? 'regions2:4' : 'regions2:7', o), name }
+    // 남해에는 큰 강도 고층 건물도 없다. 바닷가 동네 길을 쓴다.
+    if (/^river/.test(key) && o.area === 5) return { ...findPlace(areaArt[5], o), name }
     if (key === 'river' && termOf(m) === 'fall') [art, glow] = ['outing:2', 's']
     // 봄꽃 핀 교문에는 교복 입은 아이들이 서 있다. 초등학생과 재수생에게는 쓰지 않는다.
-    if (key === 'gate' && ((light !== 'day' && (m < 3 || m > 5)) || o.year < 4 || o.year > 9)) art = null
+    if (key === 'gate' && (light === 'night' || (light !== 'day' && (m < 3 || m > 5)) || o.year < 4 || o.year > 9)) art = null
     const spot = { key, no, name, light: lightOf[no], ...fix }
     if (fix.light) {
       spot.wash = fix.light
@@ -2577,6 +2589,7 @@ const {
   }
   // 낮으로 그려진 새 그림에서 밤이 보일 곳(553x310 칸 기준)과 나머지를 누르는 색
   const nightPanes = {
+    'house:7': ['166,0 553,0 553,236 166,236', '#a9a0cc'],
     'outside:1': ['177,48 434,48 434,137 236,137 236,107 177,107', '#e6dfee'],
     'outside:2': ['200,61 384,61 384,149 262,149 262,108 200,108', '#f0d6c4'],
     // 휴게소는 불 켜진 가게만 남기고 둘레를 밤으로 바꾼다.
@@ -2990,11 +3003,11 @@ const {
     const style = (draw('style', 3) + slot + change) % 3
     return { hair, accent, style, freckles: !draw('freckles/' + slot, 3) }
   }
-  // 머리띠는 딸만 한다. 아들에게 두르면 앞머리 위에 끈이 떠 있는 것처럼 보인다.
-  const bandOff = (look) => (look.style === 2 ? { ...look, style: 0 } : look)
+  // 리본과 머리띠는 딸만 한다. 아들에게 머리카락을 덧그리면 정수리에 뿔이 난 것처럼, 머리띠를 두르면 끈이 떠 있는 것처럼 보인다.
+  // 아들은 머리색과 옷 색, 주근깨로만 달라진다.
   // 고개를 숙이거나 옆으로 돌려도 머리 위 같은 자리에 놓이도록 정수리 조금 아래의 양끝을 잰다.
-  function hairPiece(g, image, f, girl, look, pad, mini) {
-    const { style, hair, accent } = look
+  function hairPiece(g, image, f, look, pad, mini) {
+    const { style, accent } = look
     if (!style) return
     let y = Math.round(f.top + (f.chin - f.top) * 0.22)
     const solid = (x) => x >= 0 && x < image.width && image.data[4 * (y * image.width + x) + 3] > 128
@@ -3024,7 +3037,7 @@ const {
       if (right - left < 100) return
     }
     const scale = (right - left) / 240,
-      color = style === 1 && !girl ? hairTones[hair] : accents[accent],
+      color = accents[accent],
       tone = (n) => `rgb(${color.map((x) => clamp(x + n, 0, 255))})`
     g.save()
     g.translate(left, y)
@@ -3048,7 +3061,7 @@ const {
       line(band, tone(-38), 20)
       line(band, tone(0), 15)
       line(band, '#fff1cb', 3)
-    } else if (girl) {
+    } else {
       g.translate(24, 12)
       g.rotate(-0.46)
       const bow = 'M0 -9 Q-62 -66 -51 -4 Q-67 44 -6 12 L7 12 Q62 46 53 -3 Q64 -59 0 -9Z'
@@ -3060,15 +3073,6 @@ const {
       const knot = 'M-8 -10 Q0 -16 9 -10 L11 11 Q1 16 -9 11Z'
       line(knot, INK, 5)
       fill(knot, 18)
-    } else {
-      // 바깥으로 뻗친 머리카락과 그 안쪽에 비치는 빛.
-      g.translate(-3, 23)
-      g.globalCompositeOperation = 'destination-over'
-      const tuft = 'M26 53 Q-15 40 -40 10 Q-10 17 -7 8 Q-27 3 -42 -20 Q-6 -11 20 -25 Q16 -34 5 -52 Q32 -49 47 -27'
-      line('M-23 -10 L-6 -10 M1 -11 L17 -17 M-19 21 L-5 20', '#efac74', 4)
-      fill('M-37 -15 Q-16 -5 44 -32 Q6 0 -17 0Z M-31 16 Q7 22 38 -10 Q0 39 -31 16', 25)
-      fill(tuft, 0)
-      line(tuft, INK, 7)
     }
     g.restore()
   }
@@ -3121,7 +3125,7 @@ const {
     if (!['years', 'grown'].includes(body)) {
       const [head, i] = partsOf([sheet, idx]).at(-1),
         girl = /^(pals|mini)-/.test(head) ? head.includes('girl') : head === 'phone' ? i % 4 < 2 : head === 'buddy2' ? [0, 1, 4, 6].includes(i) : head === 'examcrowd' ? i === 4 : i < 4
-      hairPiece(g, image, f, girl, girl ? look : bandOff(look), pad, mini)
+      if (girl) hairPiece(g, image, f, look, pad, mini)
     }
     if (look.freckles && f.near) {
       const [x, , , y] = f.near
@@ -4177,6 +4181,8 @@ const {
     /책(?![상장])|노트|문제|시험지|숙제|외[우운웠]|인강|수업|풀이|읽|적[었어는]|썼|펜|요점|자습|설명/
   // 어른만 있는 줄에 표정이 없으면 말풍선을 따른다. 빈 운동화를 보면서 활짝 웃지 않게 한다.
   const bubbles = { '...': 'listen', 땀: 'awkward', 욱: 'upset' }
+  const leaving =
+    /현관|신발|운동화|문을 열|문 앞|벨|나[가간갔서선]|나왔|집에 [오온왔]|들어[오온왔]|돌아[오온왔]|다녀|다니|등교|학교에 가|데리러|올라왔|사 [들왔]|받아 왔|산책|우산|버스|배웅|출근|퇴근|택배|뛰었|걸었/
   // 날짜가 저절로 흐르는 화면. beat.act 는 몸짓이고, 하루 줄을 통째로 넘기면 beat.run 을 몸짓으로 읽는다.
   function setRun(s, beat = {}) {
     const act = motions.has(beat.run) ? beat.run : motions.has(beat.act) ? beat.act : 'walk'
@@ -4187,9 +4193,11 @@ const {
         : { me: 'meOnly', money: 'meOnly', partner: 'partnerOnly' }[kind[0]]
     const errand = kind[0] === 'ride' && kind[1] === 'bus' ? 'busStop' : errands[kind[0]],
       there = beat.place || errand || 'living',
-      road = (act === 'walk' && routes[there]) || there,
+      // 냉장고 앞이나 책상 앞에서 하는 말은 그 자리에서 보여 준다. 나가고 들어오는 글만 현관으로 옮긴다.
+      stays = beat.text && (routes[there] === 'door' ? !leaving.test(beat.text) : there === 'library' && /도서관에 갔|도서실 책/.test(beat.text)),
+      road = (act === 'walk' && !stays && routes[there]) || there,
       // 학원가 그림은 늘 네온이 켜진 밤이다. 낮의 길은 지금 사는 동네의 그림으로 보여 준다.
-      place = road === 'street' && beat.light === 'day' ? 'area:' + s?.area : road,
+      place = road === 'street' && beat.light === 'day' ? dayStreet(s?.area) : road,
       idle = beat.face === 'focus' && act !== 'write' && !bookish.test(beat.text || ''),
       face = idle ? '' : beat.face,
       grown = who && !(casts[who] || '').includes('child'),
@@ -4312,7 +4320,7 @@ const {
       job: work?.[1],
       facts: o,
     }
-    t.title = scene.tag || (o.view ? named.name : placeName(spot.key, s))
+    t.title = scene.tag || (spot.key === 'cafeteria' && /^(meOnly|boss|cook)$/.test(who) && !/급식/.test(story) ? '회사 식당' : o.view ? named.name : placeName(spot.key, s))
     return t
   }
   function stageUp(s, scene, how) {

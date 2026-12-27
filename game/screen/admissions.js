@@ -235,7 +235,8 @@ const admitKit = (() => {
     const full = innerHeight - autoRoom(),
       turnBox = under.querySelector('.ad-turn'),
       heard = turnBox?.querySelector('.ad-after'),
-      blocks = [...paper.children].filter((n) => n !== title),
+      // 고를 것을 큰 카드로 옮겨 빈 줄만 남은 칸은 세지 않는다. 세면 제목만 있는 빈 종이가 한 장 생긴다.
+      blocks = [...paper.children].filter((n) => n !== title && !(n.matches('.stack') && !n.childElementCount)),
       on = (n) =>
         n.dataset.on ||
         (n.matches(pickish) || (n.matches('.stack, .ad-offers, .ad-rates') && n.querySelector('button')) ? 'pick' : 'read'),
@@ -447,7 +448,7 @@ const admitKit = (() => {
   const links = (list, on = 'read') => '<div class="ad-tiny ad-links" data-on="' + on + '">' + list.filter(Boolean).join('') + '</div>'
   const gist = (html) => (phone() ? '<div class="ad-gist" data-on="gist">' + html + '</div>' : '')
 
-  const won = (n) => Math.round(n).toLocaleString('ko-KR') + '만 원'
+  const won = (n) => (Math.round(n) ? Math.round(n).toLocaleString('ko-KR') + '만 원' : '0원')
   // ‘세 명’은 띄고 ‘14명’은 붙인다.
   const people = (n) => (count[n] ? count[n] + ' 명' : n + '명')
   // 한 집에서 같은 말을 두 번 하지 않는다. 벌써 쓴 말의 번호는 가족에게 적어 두고, 다 쓰면 처음부터 다시 쓴다(more 가
@@ -1113,7 +1114,8 @@ const admitKit = (() => {
     const c = colleges[id],
       name = c.school.replace(/대학교?$/, ''),
       twice = list.filter(([v]) => colleges[v].school === c.school).length > 1
-    return !twice ? name : list.length > 3 ? c.major : name + ' ' + c.major
+    // 여섯 장을 늘어놓으면 네 글자까지만 들어간다. 긴 과 이름은 잘리기 전에 줄인다.
+    return !twice ? name : list.length > 3 ? (c.major.length > 4 ? c.major.slice(0, 3) + '…' : c.major) : name + ' ' + c.major
   }
   // 원서를 쓸 때 채운 봉투가 발표 때 그대로 다시 나온다.
   const strip = (list) =>
@@ -3155,7 +3157,7 @@ function applicationDesk(regular) {
           cls = 'ad-env full ' + v.fit[1] + (item.fresh === id ? ' fresh' : '') + (now ? ' now' : '')
         const body =
           '<b>' +
-          (c.school.length > 4 ? c.school.slice(0, -1) : c.school) +
+          (c.school.length > 4 && !mood ? c.school.slice(0, -1) : c.school) +
           '</b><i>' +
           c.major +
           '</i>' +
@@ -4968,6 +4970,7 @@ function auditionView(item = s.queue[0]) {
         : lines.practice[item.practice - 1]
   show(
     {
+      tag: '실기 시험장',
       place: { sport: 'gym', music: 'hall', art: 'examRoom' }[kind],
       who: 'child',
       face: item.energy <= 0 ? 'sleepy' : item.last === 'rest' ? 'quiet' : 'focus',
@@ -5390,7 +5393,7 @@ const admitLines = (() => {
   // rushed 는 두 합격선을 숫자로 적을 수 없는 곳(논술과 실기, 벌써 맨 위라 숫자가 그대로인 곳)에 쓴다.
   const cause = {
     slip: [
-      '{아이}이/가 면접 마지막 질문에 대답을 못 했다고 털어놨다. 그날 집에 올 때 얼굴이 안 좋았던 게 그래서였다.',
+      '{아이}이/가 면접 마지막 질문에 대답을 못 했다고 털어놨다. 그 얘기는 오늘 처음 들었다.',
       '“면접 때 머리가 하얘졌었어.” {아이}이/가 그 말을 이제 했다. 하루만 더 연습시킬걸 싶어서 속이 쓰렸다.',
       '면접에서 말이 막혔던 곳이다. {아이}은/는 알고 있었다는 얼굴로 창을 닫았는데 나는 며칠 동안 그 면접 생각이 났다.',
     ],

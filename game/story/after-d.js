@@ -11,7 +11,7 @@ Object.assign(afterBook, {
   // 자사고에 간 집
   'g-bus': [
     { t: '통학 버스에서 {아이} 옆자리에 앉는 애가 같은 반이란다. 둘 다 타자마자 자느라 이번 주에야 알았다고 한다.', place: 'busStop', who: 'child', face: 'sleepy', run: 'ride' },
-    { t: '아침에 {아이}을/를 태워다 주고 오다가 또 막혀서 회사에 늦었다. 보다 못한 {짝}이/가 다음 주부터 이틀은 대신 가 주기로 했다.', place: 'carFront', who: 'meOnly', run: 'ride', emote: '땀', light: 'day' },
+    { t: '아침에 {아이}을/를 태워다 주고 오다가 또 막혀서 회사에 늦었다. 보다 못한 {짝}이/가 다음 주부터 이틀은 대신 가 주기로 했다.', place: 'office', who: 'meOnly', run: 'rest', emote: '땀', light: 'day' },
     { t: '{아이}이/가 갈아타는 역에서 깜빡 졸아서 지각을 했다. 벌점보다 혼자 뛰어온 게 서러웠던 모양이다. 통학 버스 자리를 다시 물어봤는데 벌써 다 찼다.', place: 'wayHome', who: 'child', face: 'uneasy', run: 'walk', emote: '땀' },
   ],
   'g-yaja': [
@@ -110,7 +110,7 @@ Object.assign(afterBook, {
     { t: supperPlans.later, place: 'living', who: 'child', face: 'home', run: 'phone', light: 'night' },
   ],
   'm-tax': [
-    { t: '봄옷을 사 달라던 {아이}한테 작년 걸 한 해만 더 입자고 했다. 소매가 짧긴 짧다. 연말정산으로 세금을 더 낸 것만 아니면 그냥 사 줬을 거다.', place: 'hallway', who: 'me', face: 'sulky', run: 'talk', fx: '스트레스+1' },
+    { t: '봄옷을 사 달라던 {아이}한테 작년 걸 한 해만 더 입자고 했다. 소매가 짧긴 짧다. 연말정산으로 세금을 더 낸 것만 아니면 그냥 사 줬을 거다.', place: 'living', who: 'me', face: 'sulky', run: 'talk', fx: '스트레스+1' },
     { t: (s) => '연말정산에서 세금을 더 내게 돼서 이번 달 월급에서' + (month(s) === 2 ? '' : '도') + ' 80만 원이 빠졌다. ' + (month(s) >= 4 ? '이번 달이 마지막이다.' : month(s) === 3 ? '다음 달까지는 이렇게 가야 한다.' : '4월까지는 이렇게 가야 한다.') + ' 점심은 구내식당에서 먹고 커피는 집에서 타 간다.', place: 'cafeteria', who: 'meOnly', face: 'home', run: 'rest', emote: '돈', w: 4 },
     { t: '주말에 물류 창고 일을 나간 다음 날은 둘 다 점심때까지 못 일어난다. {아이}이/가 라면을 세 개 끓여서 불렀다. 셋이 오랜만에 같이 앉아서 먹었다.', place: 'kitchen', who: 'family', face: 'home', run: 'rest', light: 'day', w: 2 },
   ],
@@ -131,7 +131,7 @@ Object.assign(afterBook, {
     { t: '대학원 등록금을 낸 {짝}이/가 저녁마다 책을 읽는다. {아이}이/가 어른도 시험을 보냐길래 개강하면 {짝}도 본다고 했더니 되게 좋아했다.', place: 'dinner', who: 'me', face: 'home', run: 'talk', w: 5 },
     { t: '{짝}이/가 새벽까지 대학원 책을 읽다가 식탁에 엎드려 잔다. 깨워서 들어가라고 했더니 한 장만 더 보겠다고 한다. 저러다 몸이 상할까 걱정이다.', place: 'kitchenNight', who: 'partnerOnly', run: 'sleep', emote: 'zzz', light: 'night', w: 5, forms: [
       { t: '새벽에 부엌 불이 켜져 있어서 나가 봤다. {짝}이/가 대학원 책 위에 안경을 벗어 놓고 잔다. 밑줄 그은 데를 읽어 봤는데 한 줄도 모르겠다.' },
-      { t: '{짝}이/가 대학원 발표를 앞두고 새벽 한 시에 냉장고 앞에서 연습을 한다. 물을 꺼내려고 기다렸다가 박수를 쳐 줬다. 눈이 빨갛다.', run: 'talk', emote: '땀' },
+      { t: '{짝}이/가 대학원 첫날에 할 자기소개를 새벽 한 시에 냉장고 앞에서 연습한다. 물을 꺼내려고 기다렸다가 박수를 쳐 줬다. 눈이 빨갛다.', run: 'talk', emote: '땀' },
     ] },
     {
       t: (s) => {
@@ -156,7 +156,7 @@ Object.assign(afterBook, {
   ],
   'm-market-down': [
     { t: '{짝}이/가 팔아 버린 주식이 조금 올랐다고 했다. 그 얘기는 이제 그만하자고 했더니 {짝}도 앱을 지웠다.', place: 'living', who: 'couple', face: 'quiet', run: 'phone', w: 3 },
-    { t: '안 판 주식이 며칠 오르더니 도로 내려갔다. 없는 돈으로 치기로 했으면서 아침마다 화장실에서 본다.', place: 'hallway', who: 'meOnly', face: 'home', run: 'phone', w: 3 },
+    { t: '안 판 주식이 며칠 오르더니 도로 내려갔다. 없는 돈으로 치기로 했으면서 아침마다 화장실에서 본다.', place: 'house:8', who: 'meOnly', face: 'home', run: 'phone', w: 3 },
     {
       t: '주식을 다 팔고 나니 적금 만기 문자가 왔다. {짝}이랑/랑 이번에는 주식 생각 말고 그냥 적금에 다시 넣기로 했다.',
       place: 'bank', who: 'couple', run: 'talk', w: 3,
@@ -296,7 +296,7 @@ Object.assign(afterBook, {
   'p-work-next': [
     {
       t: '너른들공고 발표를 기다리는 동안 {아이}이/가 집에 있는 나사를 다 조여 놨다. 그 바람에 화장실 문이 안 닫힌다. 도로 풀어 달라고 했더니 또 신이 났다.',
-      place: 'hallway', who: 'child', face: 'focus', run: 'write', w: 1,
+      place: 'house:8', who: 'child', face: 'focus', run: 'write', w: 1,
       if: (s) => !!s.high?.sent.job && s.high.sent.job.open == null && s.turn === 80,
     },
     { t: '공고를 접은 {아이}이/가 침대 밑에 넣어 둔 공구 상자를 도로 꺼냈다. 문손잡이가 헐겁다는 할머니 전화를 받고 나서다. 토요일에 가서 고쳐 드렸다.', place: 'grandma', who: 'grandma', face: 'proud', run: 'talk' },

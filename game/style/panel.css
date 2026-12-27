@@ -1415,7 +1415,8 @@ button.fp-next:hover:enabled {
 }
 .fp-chain {
   display: grid;
-  grid-template-columns: var(--zf) var(--zh) 50px calc(var(--zh) + 21px) var(--zf) var(--zh);
+  /* 하트 밑의 ‘나·하람’이 옆 이름표에 붙지 않게 하트 칸을 조금 넓힌다. */
+  grid-template-columns: var(--zf) calc(var(--zh) + 10px) 50px calc(var(--zh) + 21px) var(--zf) var(--zh);
   align-items: start;
   gap: 4px;
 }
@@ -1727,7 +1728,7 @@ button.fp-next:hover:enabled {
     --zh: 27px;
   }
   .fp-chain {
-    grid-template-columns: var(--zf) var(--zh) 44px calc(var(--zh) + 19px) var(--zf) var(--zh);
+    grid-template-columns: var(--zf) calc(var(--zh) + 12px) 44px calc(var(--zh) + 19px) var(--zf) var(--zh);
     gap: 3px;
   }
   .fp-chain .fp-n {

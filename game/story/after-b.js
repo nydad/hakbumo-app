@@ -107,7 +107,7 @@ Object.assign(afterBook, {
     { t: '{아이}한테 사랑한다는 카톡을 받은 {짝}이/가 그걸 휴대폰 첫 화면으로 해 놓고 회사에서도 자랑했다. {아이}은/는 창피하다며 요즘 꼭 필요한 말만 보낸다.', place: 'living', who: 'partner', face: 'shy', run: 'phone', emote: '♪', light: 'night' },
   ],
   'f-bowls': [
-    { t: '엘리베이터에서 만난 {이웃} 엄마가 이제 차에서 김밥 대신 밥을 먹인다며 보온 도시락을 보여 줬다. 뒤에 선 {이웃}이/가 기운이 없어 보여서 안쓰러웠다.', place: 'elevator', who: 'rival', face: 'quiet', run: 'rest', emote: '...' },
+    { t: '엘리베이터에서 만난 {이웃} 엄마가 이제 차에서 김밥 대신 밥을 먹인다며 보온 도시락을 보여 줬다. 뒤에 선 {이웃}이/가 기운이 없어 보여서 안쓰러웠다.', place: 'elevator', who: 'moms', face: 'quiet', run: 'rest', emote: '...' },
     { t: '{이웃}이/가 또 저녁을 먹으러 왔다. 이번에는 {이웃} 엄마가 7시 전에만 보내 달라고 먼저 전화를 했다. 급하게 먹다 체할까 봐 밥을 미리 차려 뒀다.', place: 'dinner', who: 'rival', face: 'home', run: 'rest', emote: '땀' },
     {
       t: '{이웃}이/가 학원을 빠지고 우리 집에 와 있었는데, 내가 {이웃} 엄마한테 못 봤다고 해 버렸다. 정말이냐고 또 묻는데 이제 와서 사실대로 말하기도 그렇다.', place: 'elevator', who: 'moms', face: 'uneasy', run: 'rest', emote: '땀',
@@ -299,7 +299,7 @@ Object.assign(afterBook, {
   ],
   'c-fail': [
     { t: '이번에는 {아이}이/가 먼저 국밥집에 가자고 했다. 고등학교에 떨어지고 나서 갔던 그 집이다. 면접 얘기도 먼저 꺼내는데 이제는 웃으면서 한다.', place: 'snack', who: 'me', face: 'home', run: 'talk' },
-    { t: '자리가 남은 고등학교에 전화해 본 뒤로 내가 통화만 하면 {아이}이/가 방에서 나와 본다. 보험 회사라고 했더니 도로 들어갔다. 이제 그만 알아봐야겠다.', place: 'hallway', who: 'me', face: 'uneasy', run: 'phone', emote: '...', if: (s) => s.turn < 84 },
+    { t: '자리가 남은 고등학교에 전화해 본 뒤로 내가 통화만 하면 {아이}이/가 방에서 나와 본다. 보험 회사라고 했더니 도로 들어갔다. 이제 그만 알아봐야겠다.', place: 'living', who: 'me', face: 'uneasy', run: 'phone', emote: '...', if: (s) => s.turn < 84 },
     { t: '떨어지고 시작한 고등학교 수학 문제집에 {아이}이/가 모르는 문제마다 별표를 쳐 놨다. 푼 문제보다 별표가 더 많다. 그래도 그만하자는 말은 안 한다.', place: 'desk', who: 'child', face: 'focus', run: 'write' },
   ],
   // 첫 등록금을 낸 뒤. 자사고, 외고, 예고와 체고가 따로 있다.

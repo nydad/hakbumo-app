@@ -3049,7 +3049,7 @@
   font-size: 15px;
   line-height: 1.45;
 }
-.af-told .fl-q {
+.af :is(p, .af-told) .fl-q {
   color: #7a3b2f;
 }
 .af-told span {

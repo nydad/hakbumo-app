@@ -172,7 +172,7 @@
       close: ['담임 선생님이 보내신 문자를 {아이}한테도 보여 줬다. ‘{해} 주셔서 고맙습니다. 이제 거의 다 왔어요.’', '학교 앞에서 담임 선생님을 만났다. “{해} 주셔서 고맙습니다. 거의 다 하셨어요. {아이}한테도 말해 줬어요.”'],
       late: [
         ['담임 선생님한테 문자가 왔다. ‘3월에 부탁드린 일은 어떠세요? 남은 {남은} 동안 {해} 주세요.’', nextYear],
-        ['알림장에 담임 선생님 글씨가 있다. ‘{해} 주세요.’ 그 밑에 {아이}이/가 연필로 ‘{남은} 남음’이라고 적었다.', (s) => small(s) && classWeek(s)],
+        ['알림장에 담임 선생님 글씨가 있다. ‘{해} 주세요.’ {아이}이/가 옆에서 같이 읽더니 이제 {남은} 남았다고 한다.', (s) => small(s) && classWeek(s)],
         ['담임 선생님이 다른 일로 전화하셨다가 물으셨다. “3월에 말씀드린 건 좀 어떠세요? {해} 주시면 좋겠어요.” 끊고 나서 냉장고에 붙은 종이를 다시 읽었다. 학년이 끝나려면 {남은} 남았다.', (s) => grown(s) && nextYear(s)],
         // 고3 담임은 1월까지 남은 달을 세지 않고 수능 얘기를 한다.
         ['담임 선생님한테 문자가 왔다. ‘수능 볼 때까지 {해} 주세요. 조금만 더 하면 돼요.’ 냉장고에 붙은 종이를 다시 읽었다.', beforeSat],
@@ -210,9 +210,9 @@
     save: '돈 모으기로 한 거',
   }
   // 담임 선생님이 부탁을 부르는 말. 뒤에 ‘주세요’나 ‘주셔서’가 붙는다.
-  const asked = { tired: '집에서 푹 재워', stress: '집에서 편하게 해', subject: '집에서 {과목}을/를 봐', rest: '저녁에 쉬게 해' }
+  const asked = { tired: '집에서 푹 재워', stress: '집에서 편하게 해', subject: '집에서도 {과목}을/를 챙겨', rest: '저녁에 쉬게 해' }
   // 기숙사에 사는 아이는 주말에만 집에서 잔다.
-  const askedDorm = { tired: '주말에 푹 재워', stress: '주말에 편하게 해', subject: '주말에 {과목}을/를 봐' }
+  const askedDorm = { tired: '주말에 푹 재워', stress: '주말에 편하게 해', subject: '주말에도 {과목}을/를 챙겨' }
   const inDormYear = (s, r) => (r.y ?? year(s)) >= 7 && !!highOf(s).dorm
   // 이번 달을 아직 못 셀 때, 무엇이 되면 세는지
   const howTo = {
@@ -361,7 +361,7 @@
       const count = u === '돈' ? `${got < 0 ? '−' : '+'}${moneyText(got)}, 목표 ${moneyText(r.need)}` : `${Math.max(0, got)}/${cut || r.need}${u}`,
         less = cut ? amount(r, cut) : ''
       return {
-        ...{ place: away || r.who === 'teacher' ? 'chat' : 'fridge', who: r.who === 'child' ? 'child' : r.who === 'partner' && !away ? 'couple' : 'meOnly', face: 'home' },
+        ...{ place: away || /문자가 왔다/.test(row[0]) ? 'chat' : /현관에서/.test(row[0]) ? 'door' : /양치 컵/.test(row[0]) ? 'house:8' : /자려고 누웠/.test(row[0]) ? 'house:9' : r.who !== 'teacher' || /^(냉장고|상담 때)/.test(row[0]) ? 'fridge' : /^학교 앞/.test(row[0]) ? 'gate' : 'chat', who: r.who === 'child' ? 'child' : r.who === 'partner' && !away ? 'couple' : r.who === 'teacher' && /^학교 앞/.test(row[0]) ? 'teacherMe' : 'meOnly', face: 'home' },
         text: fill(s, r, (r.y ?? year(s)) === 2 ? row[0].replaceAll('3월에', '4월에') : row[0], { 약속: fill(s, r, promised[r.key] || ''), 남은: monthsText(left), 줄임: less, 로: particle(less, '으로/로'), 해: fill(s, r, (inDormYear(s, r) && askedDorm[r.key]) || asked[r.key] || '') }),
         why: `★ ${fill(s, r, lines[r.key].name)} ${count}.${sure}`,
         whyTone: !sure ? '' : (u === '번' ? can >= more : by) ? 'good' : 'bad',

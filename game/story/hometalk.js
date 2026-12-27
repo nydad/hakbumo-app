@@ -292,7 +292,7 @@
       ],
     },
     {
-      id: 'samebus', st: [1, 2], phone: 'any', day: 'school', ...now, at: '저녁 6:13', if: (s) => outNights(s) > 0,
+      id: 'samebus', st: [1, 2], phone: 'any', crowd: true, day: 'school', ...now, at: '저녁 6:13', if: (s) => outNights(s) > 0,
       lines: ['혹시 지금 버스야?', ['나', '응'], '맨 뒤에서 두 번째?', '뒤돌아보지 마'],
       back: [
         r('앞만 보고 있어. 왜?', ['나 지금 맨 뒤야', '지금부터 내 얘기 들려도 모르는 척해 줘'], '신뢰+2', [
@@ -315,7 +315,7 @@
       ],
     },
     {
-      id: 'buswindow', st: [1, 2], ...now, day: 'school', at: '오후 4:48',
+      id: 'buswindow', st: [1, 2], ...now, crowd: true, day: 'school', at: '오후 4:48',
       lines: ['지금 전화해 줄 수 있어?', '내가 뭐라고 해도 집에 바로 오라고 해 줘', '스피커로 받을 거야'],
       back: [
         r('알았어. 지금 걸게', ['와 연기', '진짜 혼나는 줄'], '신뢰+2', [
@@ -456,7 +456,8 @@
       ],
     },
     {
-      id: 'lunchbreak', st: [3], ...now, low: true, at: '낮 12:18',
+      // 방학에는 교복 입은 아이들이 점심을 먹으러 나오지 않는다.
+      id: 'lunchbreak', st: [3], months: [3, 4, 5, 6, 9, 10, 11], ...now, low: true, at: '낮 12:18',
       lines: ['나 밥 먹으러 왔는데', '옆 테이블 애들 우리 학교 교복 입었어', '아 이제 우리 학교 아니지'],
       back: [
         r('뭐 먹으러 갔어?', ['돈가스', '가게 아줌마가 아직 학생이라고 불러 줌'], '신뢰+2', [
@@ -634,7 +635,7 @@
   // 같은 시기여도 아이가 무슨 일로 말을 걸지는 저마다 다르다.
   const classmates = [
     {
-      id: 'senddraft', st: [1, 2], ...now, once: '지운 톡', day: 'school', low: true, at: '저녁 8:16',
+      id: 'senddraft', st: [1, 2], ...now, crowd: true, once: '지운 톡', day: 'school', low: true, at: '저녁 8:16',
       lines: ['내일 같이 등교할 사람', ['삭제'], '아 여기다 보냄', ['나', '난 되는데'], '아니 반 단톡에 보내려고 ㅠ'],
       back: [
         r('연습은 했네. 이제 보내 볼까?', ['보냈어', '안 읽은 숫자만 줄고 답이 없어', '잠깐만'], '스스로+2 신뢰+1', [
@@ -646,7 +647,7 @@
       ],
     },
     {
-      id: 'endside', st: [1, 2], ...now, once: '급식실 자리', day: 'school', dorm: true, at: '낮 12:52',
+      id: 'endside', st: [1, 2], ...now, crowd: true, once: '급식실 자리', day: 'school', dorm: true, at: '낮 12:52',
       if: (s) => s.친구 >= 48,
       lines: ['오늘 애들이 내 자리 비워 놨길래', '나 좀 감동받았거든', '근데 의자가 없었음'],
       back: [
@@ -659,7 +660,7 @@
       ],
     },
     {
-      id: 'twochairs', st: [1, 2], ...now, day: 'school', dorm: true, soon: true, at: '낮 12:57',
+      id: 'twochairs', st: [1, 2], ...now, crowd: true, day: 'school', dorm: true, soon: true, at: '낮 12:57',
       if: (s) => before(s, 'lunchpair', 0, 1) && s.친구 >= 48,
       lines: ['나 점심 때 답장 안 하면', '누구랑 밥 먹고 있는 줄 알라고 했잖아', '지금 세 명이야', '그래서 오늘은 일부러 답장함'],
       back: [
@@ -683,7 +684,7 @@
       ],
     },
     {
-      id: 'stopwalk', st: [2], ...now, once: '밤 마중', day: 'school', low: true, at: '밤 9:48',
+      id: 'stopwalk', st: [2], ...now, crowd: true, once: '밤 마중', day: 'school', low: true, at: '밤 9:48',
       lines: ['나 오늘은 데리러 안 와도 돼', '집에 같이 갈 애 생겼어', ['나', '누군데?'], '나랑 집 방향이 같은 애'],
       back: [
         r('그래. 같이 오니까 좀 낫지?', ['응', '근데 지금 알았어', '우리 집 지나서 두 정거장은 더 가야 걔네 집이래'], '친구+2 신뢰+1', [

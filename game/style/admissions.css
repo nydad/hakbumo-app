@@ -3961,11 +3961,11 @@ button.ad-path {
     color: #1f6b52;
   }
   .ad-gist em.down,
-  .ad-gist em.far {
+  .ad-gist em.bold {
     color: #a33b2e;
   }
-  .ad-gist em.bold {
-    color: #8a5312;
+  .ad-gist em.far {
+    color: #554b5c;
   }
   .ad-gist p {
     display: flex;
@@ -4055,13 +4055,13 @@ button.ad-path {
   border-left-color: #2f8a64;
 }
 :is(.ad-big, .ad-one-card).even {
-  border-left-color: #4a78b5;
+  border-left-color: #dfac4b;
 }
 :is(.ad-big, .ad-one-card).bold {
-  border-left-color: #d18a25;
+  border-left-color: #cd6a56;
 }
 :is(.ad-big, .ad-one-card).far {
-  border-left-color: #b4483a;
+  border-left-color: #8c8391;
 }
 .ad-bt {
   display: flex;
@@ -4111,16 +4111,16 @@ button.ad-path {
   color: #17553f;
 }
 :is(.ad-big, .ad-one-card) .ad-bt > em.even {
-  background: #d5e3f5;
-  color: #234a7c;
+  background: #ffe9b8;
+  color: #714a05;
 }
 :is(.ad-big, .ad-one-card) .ad-bt > em.bold {
-  background: #ffe2ad;
-  color: #704207;
+  background: #ffd9cd;
+  color: #8a3529;
 }
 :is(.ad-big, .ad-one-card) .ad-bt > em.far {
-  background: #f6d2c9;
-  color: #8a2a1d;
+  background: #e2dce4;
+  color: #554b5c;
 }
 :is(.ad-big, .ad-one-card) b.ad-bn {
   display: block;

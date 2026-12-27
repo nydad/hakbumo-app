@@ -1089,7 +1089,7 @@
     why: '좋아하는 애가 누군지 반에 다 퍼져서 {아이}은/는 매주 스트레스가 쌓이고 의욕이 떨어진다. 쉬엄쉬엄 가거나 좋아하는 걸 밀어주면 잦아든다.',
     hint: '{친구}이랑/랑 소곤거리는 날이 많았다',
     signs: [
-      { t: '{아이}이/가 {친구}이랑/랑 방에서 소곤거리다가 내가 문을 여니까 말을 뚝 그쳤다. 둘 다 얼굴이 빨개져 있었다.', first: true, place: 'peek', who: 'friend', face: 'startled', run: 'talk' },
+      { t: '{아이}이/가 {친구}이랑/랑 방에서 소곤거리다가 내가 문을 여니까 말을 뚝 그쳤다. 둘 다 얼굴이 빨개져 있었다.', first: true, place: 'roomDay', who: 'friend', face: 'startled', run: 'talk' },
       { t: '숙제를 봐 주려고 {아이} 공책을 넘기는데 뒷장에 낙서가 가득했다. 뭐냐고 묻기도 전에 {아이}이/가 홱 가져가 버렸다.', place: 'desk', who: 'me', face: 'startled', run: 'write' },
       { t: '저녁을 먹다가 {아이}이/가 {나}은/는 몇 살 때 처음 누구를 좋아했냐고 물었다. 그건 왜 묻냐고 하니 밥을 급하게 먹고 들어갔다.', place: 'dinner', who: 'me', face: 'shy', run: 'talk' },
       { t: '{아이}이/가 아침마다 거울 앞에서 앞머리만 만지다가 늦게 나간다. 요즘 무슨 좋은 일이 있냐고 물었더니 “아니거든” 하고 뛰어나갔다.', place: 'door', who: 'child', face: 'shy', run: 'walk', if: atSchool },

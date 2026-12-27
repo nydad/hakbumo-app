@@ -121,6 +121,12 @@ const cases = {
     await press('.st-resume', /이어하기/)
     await page.waitForFunction(() => view === 'prologue', null, { timeout: 6000 }).catch(() => assert.fail('첫날 이야기를 건너뛰었다'))
   }],
+  // 두 번째 집에서 자동으로 첫날을 보다가 닫고 손으로 이어 하면 표시가 남아서, 나중에 자동을 켜고 이어 할 때 첫날이 다시 열렸다.
+  '몇 달 키운 집에서는 첫날 이야기가 다시 열리지 않는다': [휴대폰, { slot: { ...child('하린', 6), round: 2, flags: { ...child('하린', 6).flags, opening: true, survey: undefined } }, auto: leftOn }, async (page, press) => {
+    await press('.st-resume', /이어하기/)
+    await page.waitForFunction(() => view !== 'start')
+    assert.notEqual(await page.evaluate(() => view), 'prologue', '초5 9월에 3월 2일 이야기가 열렸다')
+  }],
   // 2월의 마지막 글을 읽다가 새로 고치면 새 학년 3월 2일 아침의 현관이 안 나왔다.
   '해가 바뀌는 주에 새로 고쳐도 3월 2일 현관이 나온다': [휴대폰, { slot: march }, async (page, press) => {
     await press('.st-resume', /이어하기/)

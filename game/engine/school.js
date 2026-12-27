@@ -187,7 +187,8 @@ function assignSchool(s, pairs) {
 function courseChoice(s, id, online = false) {
   if (!Number.isInteger(id) || !menus[id] || s.subjects.includes(id)) return false
   const item = menus[id],
-    joint = jointCourse(s, id)
+    joint = jointCourse(s, id),
+    liked = item.field === mainTrack(s)
   s.subjects.push(id)
   s.interests[item.field] += 4
   adjust(s, skills[item.exam], 1.3)
@@ -214,7 +215,7 @@ function courseChoice(s, id, online = false) {
         : '과목 안내에 이런 질문이 있었다. “' +
           item.topic +
           // 고1과 고2에 한 번씩 고른다. 두 번째에는 다른 말을 한다.
-          (s.subjects.length > 1 ? '” {아이}은/는 이번에도 그 줄에 동그라미부터 쳤다. 숙제가 많은지는 그다음에 물어봤다고 한다.' : '” {아이}은/는 그 줄만 읽고 골랐다고 했다.')) +
+          (!liked ? '” {아이}은/는 다른 과목을 듣고 싶어 했는데 신청서에는 내가 고른 걸 적었다.' : s.subjects.length > 1 ? '” {아이}은/는 이번에도 그 줄에 동그라미부터 쳤다. 숙제가 많은지는 그다음에 물어봤다고 한다.' : '” {아이}은/는 그 줄을 보고 이 과목도 적었다고 했다.')) +
         (!joint
           ? ''
           : online
@@ -275,7 +276,8 @@ function recordTerm(s) {
   const first = s.academic.length === 0,
     common = year(s) === 7
   const kTerm = year(s) - 8,
-    course = common ? null : menus[s.subjects[kTerm]]
+    // 고른 과목은 한 학기에 끝난다. 1학기 성적표에만 적고 2학기에는 다음 과목을 듣는다.
+    course = common || month(s) === 12 ? null : menus[s.subjects[kTerm]]
   const joint = ['school', 'online'].includes(s.joints[kTerm])
   const lastMath = [1, 2].includes(mainTrack(s)) ? '미적분Ⅱ' : '경제 수학'
   const list =

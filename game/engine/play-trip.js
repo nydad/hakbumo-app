@@ -246,7 +246,11 @@ const tripPlay = (() => {
   function auto(s) {
     let at = start(s)
     for (let i = 0; i < 12 && at.step !== 'end'; i++) at = at.step === 'stop' ? act(s, at, guess(s, at)) : at.step === 'lost' ? blame(s, at, 0) : after(at)
-    return result(s, at)
+    // 길을 안 보고 건너뛴 집은 무엇을 두고 왔는지 모른다. 숙소에서 그 얘기가 나오기 전에 한 줄로 알려 준다.
+    const r = result(s, at),
+      lost = small(s) ? '토끼 인형 몽이를' : gear(s, '을/를'),
+      told = { back: '차를 돌려 찾아왔다. ', call: '전화해서 집으로 부쳐 달라고 했다. ' }[at.did?.[1]]
+    return told ? { ...r, body: `가는 길에 {아이}이/가 휴게소에 ${lost} 두고 와서 ${told}` + r.body } : r
   }
   const opening = (s) => coastTrip(s).replace('왔다', '간다') + openingOf(s)
   function openingOf(s) {

@@ -40,9 +40,10 @@ const packPlay = (() => {
   }
 
   // ── 가방 싸기 ─────────────────────────────────────────
-  function bagGame(kind, then) {
+  function bagGame(kind, then, item = {}) {
     const bag = bags[kind],
-      packed = {},
+      // 싸다가 껐다 켜도 넣은 짐이 그대로 있게 하던 일에 적는다.
+      packed = (item.pack ||= {}),
       find = (id) => bag.items.find((v) => v.id === id),
       must = bag.items.filter((v) => v.must),
       auto = watching()
@@ -87,6 +88,7 @@ const packPlay = (() => {
       el('need').innerHTML = `<span class="pk-star">★</span> 꼭 필요한 것 ${got}/${must.length}`
       el('room').textContent = `남은 칸 ${WIDE * TALL - bag.items.reduce((n, v) => n + (packed[v.id] == null ? 0 : v.w * v.h), 0)}`
       root.querySelector('.pk-close').classList.toggle('pk-ready', got === must.length)
+      if (!over) save()
     }
     const say = (text) => (el('say').textContent = t(text))
     function put(id, at) {
@@ -184,13 +186,16 @@ const packPlay = (() => {
       then(r)
     }
     // 끝까지 맡긴 집에서는 {아이}가 다 싸 놓은 가방을 보여 주고 지퍼만 닫는다.
-    if (auto) Object.assign(packed, playDays.autoBag(s, kind))
+    if (auto) {
+      for (const id of Object.keys(packed)) delete packed[id]
+      Object.assign(packed, playDays.autoBag(s, kind))
+    }
     const wired = new AbortController()
     root.querySelector('.pk-close').dataset.auto = '1'
     size()
     addEventListener('resize', size, { signal: wired.signal })
     paint()
-    say(auto ? '{아이}이/가 꼭 필요한 것부터 넣고 남는 자리에 이것저것 넣었다.' : '“{나}, 이거 다 들어가?”')
+    say(auto ? '{아이}이/가 필요할 것 같은 것부터 혼자 골라 넣었다.' : '“{나}, 이거 다 들어가?” 아래 물건을 누르면 가방에 들어가요.')
   }
   const brief = (kind, go, skip) => {
     const b = bags[kind]
@@ -209,7 +214,7 @@ const packPlay = (() => {
       pass: skip,
     })
   }
-  function camp() {
+  function camp(item) {
     const after = (r) => {
       paper(
         t('체험학습에서 돌아온 {아이}'),
@@ -218,7 +223,8 @@ const packPlay = (() => {
         { place: bags.camp.place, who: 'child', face: r.missed.length > 1 || r.wet ? 'sleepy' : 'giggle' },
       )
     }
-    brief('camp', () => bagGame('camp', after), () => after(playDays.keepBag(s, 'camp', playDays.autoBag(s, 'camp'))))
+    if (item?.pack) return bagGame('camp', after, item)
+    brief('camp', () => bagGame('camp', after, item), () => after(playDays.keepBag(s, 'camp', playDays.autoBag(s, 'camp'))))
   }
   // ── 설날 윷놀이 ───────────────────────────────────────
   // 살살, 그냥, 세게 가운데 하나로 던진다. 판은 하던 일(item.yut)에 저장되고, 무엇이 나올지는 차례마다 정해져 있어서 다시 켜도 같다.
@@ -493,7 +499,7 @@ const packPlay = (() => {
       stake: '이겨도 져도 {아이}과/와 가까워져요.',
       start: '윷을 던지러 간다',
       go: () => yutGame(item),
-      skip: '옆에서 구경만 한다',
+      skip: '내 차례도 할머니께 맡긴다',
       pass() {
         const r = playDays.autoYut(s)
         paper(r.won ? '설날 윷놀이에서 이겼다' : '설날 윷놀이에서 졌다', r.text, r.moved, { place: 'grandma', who: 'grandmaMe', face: 'cheer' })

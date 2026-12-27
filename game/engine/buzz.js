@@ -20,6 +20,7 @@
 //   soon   때가 되면 다른 문자보다 먼저 온다    quick  이번 주에만 답할 수 있다
 //   slot   지금 시간표에 이 활동이 있는 아이에게만 첫 이야기가 온다
 //   once   같은 상황에서 갈리는 대화들. 이 중 하나만 겪는다
+//   crowd  애들과 어울리는 얘기. 따돌림을 겪는 동안에는 안 온다
 //   lines  글이면 아이가 한 말, ['나', 글] 은 내가 한 말, ['사진', 장소, 설명, 나온 사람/표정]
 //   back   [{ say, then, fx, mark, not: { then, fx }, more: [{ say, then }] }] not 은 그 방식(mark)을 싫어하는 아이의 대답이다
 //   late   답이 없을 때 아이가 하는 말. false 면 재촉하지 않는다
@@ -60,6 +61,8 @@ const buzz = (() => {
     if (!!t.done !== finished(s) || !!t.work !== field || (dormTerm(s) && !t.dorm)) return false
     if (on(s, 'separate') && /\{(짝|다른부모)\}/.test(words)) return false
     if (palSoreNow(s) && words.includes('{친구')) return false
+    // 반에서 혼자 남은 아이는 애들과 몰려다니는 얘기를 하지 않는다.
+    if (t.crowd && (shunned(s) || affairFaces[s.affair?.id]?.for === '따돌림')) return false
     if (on(s, 'hired') && collegeTalk.test(words)) return false
     // 새벽까지 폰을 하는 큰일을 겪는 동안에는 밤에 온 문자가 이상하게 읽힌다.
     if ((s.affair || s.omen)?.id === 'night' && /밤|새벽/.test(t.at)) return false
@@ -69,6 +72,8 @@ const buzz = (() => {
   }
   // 앞의 아이 때 본 문자는 되도록 뒤로 미룬다. 그 표는 화면이 이야기와 같은 자리에 적는다(flow.js 의 meetStory).
   const metBefore = (s, id) => !!s.flags.met?.includes?.('buzz:' + id)
+  // 앞의 아이 때 본 문자는 때가 됐어도 먼저 오지 않는다. 10월의 마중과 옛날 문자가 집마다 똑같이 왔다.
+  const dueNow = (s, t) => !!t.soon && !metBefore(s, t.id)
   function pick(s) {
     const mutes = affairMutes(s),
       seen = new Set(s.buzz.map((r) => r.id)),
@@ -78,7 +83,7 @@ const buzz = (() => {
       if (seen.has(t.id) || once.has(t.once) || !fits(s, t) || mutes.some((m) => m.test(wordsOf(t)))) continue
       // 늘 보던 일상 대화도 아이마다 우선순위를 달리한다. 지난 답과 이어지는 대화와 시험 주는 그대로 둔다.
       const rare = !t.soon && t.when == null && roll(s, 'buzz/ours/' + t.id, 0) < 0.4
-      const score = roll(s, 'buzz/' + s.week + t.id) + (t.soon ? 3 : 0) + (t.when != null ? 0.6 : t.far ? 0.15 : 0) +
+      const score = roll(s, 'buzz/' + s.week + t.id) + (dueNow(s, t) ? 3 : 0) + (t.when != null ? 0.6 : t.far ? 0.15 : 0) +
         (t.months || t.if || t.slot ? 0.3 : 0) + (t.slot?.startsWith('hobby:') ? 0.4 : 0) - (rare ? 0.65 : 0) - (metBefore(s, t.id) ? 1.5 : 0)
       if (!best || score > best.score) best = { t, score }
     }

@@ -1569,6 +1569,7 @@ dialog:has(.bookWide) {
   border-color: #b9793f;
 }
 .wallFrame b {
+  display: block;
   margin-top: 5px;
   font-family: Gal, monospace;
   font-size: 14px;

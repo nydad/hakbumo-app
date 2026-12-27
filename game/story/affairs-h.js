@@ -171,7 +171,7 @@
     wake: {
       good: [
         { t: '{아이}이/가 통화하면서 “나는 거기 안 낄래” 하는 소리가 들렸다. 누가 또 남 얘기를 하자고 한 모양인데 이번에는 먼저 끊었다.', place: 'room', who: 'child', face: 'focus', run: 'phone', if: texting },
-        { t: '{아이}이/가 우산 없는 {상대}을/를 집 앞까지 씌워 주고 왔단다. 뒷말 때문에 싸웠던 애다. 무슨 얘기 했냐고 물으니 “그냥 숙제 얘기” 했다.', place: 'umbrella', who: 'child', face: 'home', run: 'walk', light: 'rain' },
+        { t: '{아이}이/가 우산 없는 {상대}을/를 집 앞까지 씌워 주고 왔단다. 뒷말 때문에 싸웠던 애다. 무슨 얘기 했냐고 물으니 “그냥 숙제 얘기” 했다.', place: 'door', who: 'child', face: 'home', run: 'walk', light: 'rain' },
         { t: '내가 {이웃} 엄마 얘기를 꺼냈더니 {아이}이/가 “그 아줌마 없는 데서 할 말이야?” 했다. 뒷말로 고생해 본 애가 하는 말이라 뜨끔했다.', place: 'dinner', who: 'me', face: 'home', run: 'talk' },
       ],
       bad: [
@@ -524,7 +524,7 @@
           mark: '함께',
           fx: '체력-6 현금-1 짜증-4',
           heat: -7,
-          place: 'snack',
+          place: 'moms',
           who: 'moms',
           face: 'uneasy',
           tone: 'listen',
@@ -808,7 +808,7 @@
       chain: true,
       big: true,
       topic: '친구',
-      place: 'room',
+      place: 'house:9',
       who: 'me',
       face: 'quiet',
       tone: 'listen',

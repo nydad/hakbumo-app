@@ -371,12 +371,25 @@ const givenNames = [
   효주 다율 유리 은우 은지 하람 세인 승연 주연 혜린 태린 태연 라윤 연재 라임 보미 나율 주원 유민 슬아 리원 서원 민경 서인 율
   고은 지호 루아 은재 다혜 세빈 다원 소영 도희 지혜 재이 세영 정윤 수정 나경 채율 서빈 은수 소원 도은`,
 ].map((names) => names.split(/\s+/))
+// 숫자가 아닌 셈(NaN)은 저장할 때 null 이 된다. 있던 칸이 그렇게 깨지면 그 칸만 새 집의 값으로 채운다. 하나 때문에 집을 통째로 못 열면 안 된다.
+// 새 집에서도 비어 있는 칸(null)은 무엇이 들어 있어도 그대로 둔다. nearFrom 은 가까이 있다가 떠나면 비운다.
+const kindOf = (v) => (Array.isArray(v) ? 'list' : v === null ? 'none' : Number.isNaN(v) ? 'nan' : typeof v)
+function healSave(z, fresh) {
+  for (const [k, v] of Object.entries(fresh)) {
+    if (v === null || k === 'nearFrom' || z[k] === undefined) continue
+    if (kindOf(z[k]) !== kindOf(v)) z[k] = v
+    // 겹쳐 담긴 숫자(정과 서운함, 고단한 날 수)도 같다.
+    else if (kindOf(v) === 'object') for (const [n, w] of Object.entries(v)) if (typeof w === 'number' && z[k][n] === null) z[k][n] = w
+  }
+  z.queue = (z.queue || []).filter((q) => q && typeof q === 'object')
+}
 // 새 칸이 생기기 전에 저장한 집도 빠진 칸 없이 이어서 한다.
 function mendSave(z) {
   const fresh = makeFamily({ ...z.family, name: z.name, area: z.area }, z.seed),
     before21 = z.affairs === undefined,
     before31 = z.clues === undefined,
     beforeHighs = z.high === undefined
+  healSave(z, fresh)
   for (const k of Object.keys(fresh)) if (z[k] === undefined) z[k] = fresh[k]
   // 나중에 생긴 성향은 그 집의 씨앗으로 정한다. 언제 열어도 같은 아이다.
   z.temper = { ...fresh.temper, ...z.temper }

@@ -89,7 +89,7 @@ const linesL = (() => {
     row(broken('dating', (s) => !seen(s, 'l-breakup-end')), 'desk', 'child', 'sulky', 'phone', '{아이}이랑/랑 {그애}이/가 시험 끝나고 뭘 먹을지로 싸웠단다. 떡볶이냐 돈가스냐로 이틀째 말을 안 한다고 한다.', { emote: '욱' }),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump') && seen(s, 'l-breakup-cake')), 'dinner', 'child', 'quiet', 'rest', '텔레비전에 케이크 굽는 장면이 나오자 {아이}이/가 얼른 리모컨을 찾았다. 작년에 {그애} 생일 케이크를 굽던 애다. 나도 모르는 척 뉴스로 돌렸다.'),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump')), 'chat', 'child', 'uneasy', 'phone', '{아이}이/가 {그애} 프로필 사진을 봤다가 껐다가 한다. 바뀐 건 없다는데 십 분 뒤에 또 본다.', { light: 'night' }),
-    row(broken('over', (s) => school(s)), 'hallway', 'child', 'uneasy', 'walk', '학교에서 {그애}을/를 만나면 뭐라고 해야 되냐고 {아이}이/가 물었다. 그냥 지나가면 된다고 했는데, 오늘 둘 다 비키다가 같은 쪽으로 세 번 비켰단다.', { emote: '땀' }),
+    row(broken('over', (s) => school(s) && !(s.flags.newSchool >= s.heart.from)), 'hallway', 'child', 'uneasy', 'walk', '학교에서 {그애}을/를 만나면 뭐라고 해야 되냐고 {아이}이/가 물었다. 그냥 지나가면 된다고 했는데, 오늘 둘 다 비키다가 같은 쪽으로 세 번 비켰단다.', { emote: '땀' }),
     row(broken('over', (s) => seen(s, 'l-breakup-slump')), 'desk', 'child', 'focus', 'write', '{아이}이/가 접어 뒀던 수학 문제집을 끝까지 풀었다. 책 뒤에 날짜를 적는 칸이 있는데 ‘드디어’라고 적어 놨다.', { fx: '집중+1' }),
     row(broken('friend', null), 'studyCafe', 'crush', 'home', 'rest', '{그애}이/가 독서실에서 졸고 있길래 {아이}이/가 책상을 툭 치고 지나갔단다. 다음 날에는 {아이}이/가 졸다가 {그애}한테 똑같이 당했다.'),
     row(broken('dating', (s) => seen(s, 'l-breakup-seat')), 'street', 'child', 'shy', 'walk', '{아이}이랑/랑 {그애}이/가 독서실 문 닫는 시간에 같이 나온다. 헤어졌던 얘기는 수능 끝나고 하기로 했단다.', { light: 'night', emote: '♥' }),

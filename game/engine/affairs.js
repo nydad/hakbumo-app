@@ -1294,6 +1294,7 @@ const sceneLine = (s, act, r, more) => ({
   run: r.run || 'walk',
   emote: r.emote || '',
   light: r.light || '',
+  ...(r.tag && { tag: r.tag }),
   moved: r.fx ? applyEffects(s, r.fx) : [],
   ...more,
 })
@@ -1553,7 +1554,8 @@ function signLine(s) {
     const { id, asked, eased } = s.calm,
       rows = eased ? [affairFaces[id].calm] : calmLines[id] || calmLines[affairs[id]?.who] || calmLines.child
     s.calm = null
-    if (affairs[id]?.who !== 'couple' || !on(s, 'separate')) return sceneLine(s, 'sign', { t: rows[(s.seed + (asked ? 1 : 0)) % rows.length], place: 'living', who: affairs[id]?.who === 'child' ? 'child' : 'me', face: 'home', run: 'rest' })
+    // 고등학교의 위기(senior.js)가 벌어진 집에는 {아이}한테 별일이 없었다는 줄을 안 낸다.
+    if (!(s.crux && rows === calmLines.child) && (affairs[id]?.who !== 'couple' || !on(s, 'separate'))) return sceneLine(s, 'sign', { t: rows[(s.seed + (asked ? 1 : 0)) % rows.length], place: 'living', who: affairs[id]?.who === 'child' ? 'child' : 'me', face: 'home', run: 'rest' })
   }
   const o = s.omen,
     rows = affairs[o?.id]?.signs
@@ -1640,7 +1642,12 @@ const palSoreNow = (s) => affairFaces[(s.affair || s.nap || s.omen)?.id]?.with =
 const affairTalk = (s, where) => {
   const e = affairOf(s)
   if (!e || s.affair.moved) return ''
-  const text = where === 'season' ? e.season?.[affairPhase(s)] : s.affair.heat >= 30 ? e[where] : ''
+  let text = where === 'season' ? e.season?.[affairPhase(s)] : s.affair.heat >= 30 ? e[where] : ''
+  // 동네에서 놀거나 학원과 도서관에 다닌 방학(calendar.js 의 vacationTypes)에는 멀리 가서 하는 말을 빼고 고른다.
+  if (where === 'photo' && text && s.holiday?.turn === s.turn && [0, 2, 6].includes(s.holiday.kind)) {
+    text = text.filter((t) => !/여기|집에 두고 왔|나 없을 때/.test(t))
+    if (!text.length) return ''
+  }
   // 여름과 가을에 똑같은 글이 나오지 않게 계절마다 번갈아 꺼낸다.
   return text ? tell(s, Array.isArray(text) ? text[(Math.floor(s.turn / 3) + s.seed) % text.length] : text) : ''
 }

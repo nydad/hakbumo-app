@@ -24,7 +24,7 @@
     { mark: '넘어진날', like: 1, st: [1], if: atSchool, place: 'classroom', who: 'teacher', face: 'home', run: 'talk',
       t: '발표하다가 말이 막힌 {아이}이/가 다음 시간에 또 손을 들었다고 한다. 선생님이 오늘은 끝까지 했다고 문자를 보내 주셨다.',
       say: '발표하다 말이 막힌 {아이}은/는 바로 다음 시간에 또 손을 들었다.' },
-    { mark: '넘어진날', like: 1, st: [2, 3], if: atHome, place: 'desk', who: 'child', face: 'focus', run: 'write', light: 'night',
+    { mark: '넘어진날', like: 1, st: [2, 3], if: atHome, place: 'room', who: 'child', face: 'focus', run: 'write', light: 'night',
       t: '모의고사를 못 본 날인데 {아이} 방에서 연필 소리가 난다. 간식을 들고 들어가 보니 틀린 문제를 오려서 공책에 붙이고 있었다.',
       say: '모의고사를 못 본 날에도 {아이}은/는 저녁부터 틀린 문제를 오려 붙였다.' },
     { mark: '넘어진날', like: 1, st: [2, 3], if: atHome, place: 'living', who: 'child', face: 'home', run: 'talk',
@@ -163,7 +163,7 @@ clueBook.push(
   { mark: '맡기기', like: -1, st: [0], place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk', emote: '땀',
     t: '저녁에 먹을 걸 {아이}한테 정하라고 했다. 냉장고를 세 번 열어 보고도 못 정했다. 볶음밥이랑 국수 중에 고르라니까 바로 볶음밥이란다.',
     say: '저녁 메뉴를 알아서 정하라고 한 날 {아이}은/는 냉장고만 세 번 열어 봤다.' },
-  { mark: '맡기기', like: -1, st: [0], place: 'library', who: 'child', face: 'uneasy', run: 'walk', emote: '...', light: 'day',
+  { mark: '맡기기', like: -1, st: [0], place: 'library', who: 'child', face: 'uneasy', run: 'rest', emote: '...', light: 'day',
     t: '도서관에서 아무 책이나 골라 오라고 했더니 {아이}이/가 40분 동안 빈손으로 서 있었다. 사서 선생님이 두 권을 들고 와서 고르라고 하시자 하나를 얼른 집었다.',
     say: '도서관에서 아무 책이나 고르라고 한 날 {아이}은/는 40분 동안 빈손으로 서 있었다.' },
 )

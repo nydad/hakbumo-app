@@ -55,7 +55,8 @@ const storiesG = (() => {
           mark: '함께',
           fx: '피로-4 신뢰+5 체력-8',
           then: '나도 다섯 시 반에 일어나야 한다. 가는 동안 {아이}은/는 거의 자고, 돌아 나오는 길이 막혀서 회사에 두 번이나 늦었다. 그래도 차에서 내릴 때마다 고맙다고는 한다.',
-          place: 'carFront',
+          place: 'gate',
+          light: 'day',
           who: 'me',
           face: 'sleepy',
         },
@@ -587,7 +588,8 @@ const storiesG = (() => {
       to: '고2-11',
       months: [4, 5, 6, 9, 10, 11],
       weight: 9,
-      if: (s) => local(s) && s.commute === 12,
+      // 자습실 자리를 맡으려고 여섯 시 반에 일어나는 집(d-seat31 의 셋째 보기)에는 안 온다.
+      if: (s) => local(s) && s.commute === 12 && pastChoice(s, 'd-seat31') !== 2,
       topic: '학교',
       place: 'door',
       who: 'me',
@@ -636,6 +638,7 @@ const storiesG = (() => {
       who: 'child',
       face: 'startled',
       tone: 'nag',
+      light: 'day',
       title: '7시 버스를 또 놓쳤다',
       text: '학교까지 버스로 28분인데 7시 차를 타야 앉아서 간다. 그다음 차부터는 꽉 차서 가방 멘 채로 서서 간다. {아이}이/가 머리를 말리다가 오늘도 놓치고는 다리 아픈데 택시 타면 안 되냐고 전화를 했다.',
       pick: [

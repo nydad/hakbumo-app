@@ -39,7 +39,8 @@ eventPlays.view('love', (item) => {
         asks = seen.length < 2 || at.more
       board({
         scene: room,
-        pic: true,
+        // 단서가 둘이면 글이 길다. 휴대폰에서 고를 단추가 밀려나지 않게 그림을 접는다.
+        pic: seen.length < 2,
         html:
           `<div class="pl pl-love">${top(text('ask'), seen.length < 2 ? `단서 ${seen.length}/2` : '')}` +
           `<ul class="pl-who">${people.map((v) => `<li><b>${v.name}</b> ${v.line}</li>`).join('')}</ul>` +
@@ -59,7 +60,6 @@ eventPlays.view('love', (item) => {
     guess() {
       board({
         scene: room,
-        pic: true,
         html:
           `<div class="pl pl-love">${top(text('ask'))}` +
           notes() +
@@ -83,7 +83,7 @@ eventPlays.view('love', (item) => {
     scene: { ...room, place: at.plot === 'refuse' ? 'street' : 'room', face: at.plot === 'refuse' ? 'uneasy' : 'shy' },
     tag: '요즘 우리 집',
     title: text('title'),
-    name: '{나}',
+    name: '나',
     line: text('line'),
     rule: text('rule') + ` 두 개까지는 괜찮고, 세 개째부터는 ${odds(crushPlay.risk(s))}은 들켜요.`,
     start: '슬쩍 알아본다',

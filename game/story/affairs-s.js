@@ -181,8 +181,10 @@
         // 우리 집으로 모셔 온 집과, 앞에서 큰집에 한 번이라도 알린 집. 할머니가 서운해하신 날(hurt-her)에는 벌써 큰집이랑 통화한 뒤다.
         (on(s, 'grannyHome') && pastChoice(s, 'w-granny-room') !== 1
           ? '할머니를 우리 집으로 모셔 왔다는 말을 아직 못 했다.'
-          : ['open', 'result', 'room'].some((id) => pastChoice(s, 'w-granny-' + id) === 1) || s.seen['w-granny-hurt-her'] != null || s.seen['w-granny-kin'] != null
+          : ['open', 'result', 'room'].some((id) => pastChoice(s, 'w-granny-' + id) === 1)
           ? '지난번에는 바로 알렸는데, 그 뒤에 있었던 일은 미루다가 아직 말을 못 했다.'
+          : s.seen['w-granny-hurt-her'] != null || s.seen['w-granny-kin'] != null
+          ? '할머니가 길을 잃으신 건 큰집도 아는데, 그 뒤에 있었던 일은 미루다가 아직 말을 못 했다.'
           : '길을 잃으신 뒤로 할머니 말씀대로만 하느라 큰집에는 말을 못 했다.'),
       pick: [
         { say: '있었던 일을 처음부터 다 말해 준다', mark: '맡기기', fx: '부부+6 체력-6 짜증+4', then: '한 시간 가까이 통화했다. 큰집은 다음 병원 날에는 자기네가 모시고 가겠다고 했다. 할머니께 말씀드리니 걔네 차는 멀미가 난다며 싫어하셨다.' },

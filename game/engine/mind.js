@@ -972,13 +972,13 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       const grade = gradeOf(s, 'audition', s.표현 + Math.min(14, drillMonths(s)) - 14, 2)
       return {
         grade,
-        why: '손만 풀고 들어가게 하려고',
+        why: '몸만 풀고 들어가게 하려고',
         result: {
           title: '실기 시험을 봤다',
           body: [
             '대기실에서 너무 오래 연습하는 바람에 {아이}은/는 막상 들어가서는 힘이 빠졌다고 한다. 좀 쉬라고 말릴 걸 그랬다.',
             '“한 번 삐끗했는데 그냥 계속했어.” {아이}이/가 나오면서 말했다. 안 멈추고 끝까지 한 게 어디냐고 해 줬다.',
-            '“나 안 틀렸어.” {아이}이/가 나오자마자 말했다. 손이 떨려서 죽는 줄 알았다면서도 신이 나 있었다.',
+            '“나 연습한 대로 다 했어.” {아이}이/가 나오자마자 말했다. 떨려서 죽는 줄 알았다면서도 신이 나 있었다.',
           ][grade],
           fx: ['피로+4 스트레스+3', '피로+3 의욕+1', '의욕+3 피로+3'][grade],
           scene: { place: 'wayHome', who: 'me', face: ['sleepy', 'home', 'cheer'][grade] },
@@ -1240,9 +1240,9 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
       near = !isRegular && juniorBid(s)
     if (won.length || waits.length) later(s, { kind: 'wait', regular: isRegular }, 3)
     else if (isRegular) later(s, { kind: 'additional' }, 3)
-    // 면접이나 몰린 지원자 때문에 떨어진 곳이 있으면 그 얘기를 한 줄 적는다.
+    // 면접이나 몰린 지원자 때문에 떨어진 곳이 있으면 그 얘기를 한 줄 적는다. 시험이 겹쳐 안 갔거나 서류나 수능 최저에서 떨어진 곳은 합격선 때문이 아니다.
     const blown = s.outcomes.find((r) => !r.win && r.slip > 0),
-      crowded = s.outcomes.find((r) => !r.win && r.rush > 0 && r.score < r.cut && r.score >= r.cut - r.rush && r.cut - colleges[r.id][isRegular ? 'cut' : 'bar'] >= 4),
+      crowded = s.outcomes.find((r) => /^(예비|불합격)/.test(r.result) && r.rush > 0 && r.score < r.cut && r.score >= r.cut - r.rush && r.cut - colleges[r.id][isRegular ? 'cut' : 'bar'] >= 4),
       nameOf = (r) => colleges[r.id].title + particle(colleges[r.id].title, '은/는'),
       // 작년과 올해의 합격선. 실기와 논술은 내신으로 뽑지 않아서 숫자를 안 적는다.
       risen = (r) => {
@@ -1252,7 +1252,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const lines = [
       won.length ? titles(won).join(', ') + ' 합격이다.' : waits.length ? '바로 붙은 곳은 없었다.' : '한 곳도 붙지 못했다.',
       waits.length ? waits.map((r) => nameOf(r) + ' ' + r.result).join(', ') + '이다. 앞사람이 다른 데로 가면 차례가 온다.' : '',
-      blown ? nameOf(blown) + ' 면접에서 말이 막혔다고 한다.' : crowded ? `${nameOf(crowded)} 올해 지원자가 갑자기 몰려서 합격선이 ${risen(crowded)} 올랐다.` : '',
+      blown ? nameOf(blown) + ' 면접 점수가 모자랐다고 한다.' : crowded ? `${nameOf(crowded)} 올해 지원자가 갑자기 몰려서 합격선이 ${risen(crowded)} 올랐다.` : '',
       near ? '전문대는 ' + near.place.title + (near.state === 'win' ? '에 붙었다.' : '에서 떨어졌다.') : '',
       won.length ? '{아이}이/가 화면을 한 번 더 새로 열어 봤다. 그대로였다.' : waits.length ? '{아이}은/는 예비 번호를 달력에 적어 뒀다.' : isRegular ? '{아이}은/는 아직 추가 합격이 남았다고 했다.' : '{아이}이/가 먼저 밥 먹자고 했다. 나는 밥이 잘 안 넘어갔다.',
     ]

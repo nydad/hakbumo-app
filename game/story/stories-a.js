@@ -968,6 +968,8 @@ const storiesA = [
         who: 'partner',
         face: 'home',
         alarm: 'talk',
+        // 텔레비전을 치우고 책장을 산 집(a-tv)은 책장을 또 얻어 오지 않는다.
+        if: (s) => ![0, 1].includes(pastChoice(s, 'a-tv')),
         title: '얻어 온 책장에서 나온 배치표',
         text: '{짝}이/가 얻어 온 책장 서랍에서 고3용 대학 배치표가 나왔다. 일곱 칸 중 아직 갈 수 있는 칸에는 다 불이 켜진단다. 초5인 {아이} 이름표는 지금대로 크면 갈 칸에 붙였다. 전 주인은 ‘서울’에 동그라미를 쳐 놨다. “우린 어디?” {짝}이/가 하트 자석을 내민다.',
         pick: [
@@ -1805,7 +1807,7 @@ const storiesA = [
     faces: [
       {
         place: 'store',
-        who: 'child',
+        who: 'meOnly',
         face: 'cheer',
         alarm: 'phone',
         form: 'call',
@@ -1865,6 +1867,7 @@ const storiesA = [
         face: 'startled',
         form: 'scene',
         lines: null,
+        light: 'day',
         title: '열네 번 만에 열린 배정 화면',
         text: (s) =>
           '열 시가 되자마자 배정 화면이 멈췄다. 내복 바람인 {아이}이/가 내 의자 반쪽에 붙어 앉았다. 열네 번 만에 이름이 떴다. ' + middleBus.far(s) +
@@ -2522,6 +2525,7 @@ const storiesA = [
             say: '한 정거장만 같이 타고 내린다',
             then: '나는 앞문, {아이}은/는 뒷문 쪽에 섰다. 한 정거장 만에 내려서 보니 {아이}이/가 손잡이를 두 손으로 잡고 있었다. 손은 안 흔들어 줬다. 저녁에 물으니 내가 어디서 내렸는지는 봤단다.',
             place: 'busStop',
+            light: 'day',
             who: 'me',
             face: 'school',
             risk: { word: '사람이 많아 못 내리면', place: 'gate', light: 'day', then: '사람이 많아서 못 내리고 교문까지 같이 갔다. 같은 반 애가 “너희 {나}도 입학했어?” 하고 물었단다. {아이}은/는 그 말만 하고 저녁 먹는 내내 조용했다. 이튿날은 나 몰래 십 분 먼저 나갔다.' },
@@ -2537,7 +2541,7 @@ const storiesA = [
             if: middleBus.same, place: 'busStop', who: 'friend', face: 'giggle', run: 'talk', w: 3,
             slip: { t: '학교에 가려던 {아이}이/가 문을 잡고 내 발부터 본다. 버스에서 못 내리고 교문까지 따라간 날 뒤로 그런다. 슬리퍼를 신고 있으면 안심하고 나간다.', place: 'door', who: 'me', face: 'sulky', run: 'rest', w: 3 },
           },
-          { t: '정류장에 세 명이 서 있다. {아이}과/와 {친구}, 그리고 {친구}이/가 결석한 날 버스에서 사귄 옆 반 애다. 셋 다 서로 자기가 먼저 왔다고 한다.', if: middleBus.same, place: 'busStop', who: 'friend', face: 'cheer', run: 'talk', w: 3 },
+          { t: '정류장에 세 명이 서 있다. {아이}과/와 {친구}, 그리고 {친구}이/가 결석한 날 버스에서 사귄 옆 반 애다. 셋 다 서로 자기가 먼저 왔다고 한다.', if: middleBus.same, place: 'busStop', light: 'day', who: 'friend', face: 'cheer', run: 'talk', w: 3 },
         ],
       },
     ],
@@ -4208,7 +4212,8 @@ const storiesA = [
         say: '지금 당장 학원에 들어가라고 한다',
         mark: '규칙',
         fx: '꾸준+4 신뢰-4 의욕-3',
-        place: 'academy',
+        place: 'living',
+        light: 'night',
         who: 'child',
         face: 'sulky',
         then: '조금 뒤에 ‘도착했습니다’ 문자가 왔다. 밤에 빨래를 하려고 주머니를 뒤집으니 모래가 한 줌 나왔다. 놀고 싶었던 건 알겠는데 거짓말을 한 건 마음에 걸린다. 말을 꺼낼까 하다가 그냥 빨았다.',
@@ -4217,7 +4222,7 @@ const storiesA = [
         say: '속은 척하고 “열심히 해” 한다',
         mark: '기다리기',
         fx: '스스로+4 신뢰+2 짜증+4',
-        place: 'living',
+        place: 'house:8',
         who: 'me',
         face: 'shy',
         tone: 'smile',
@@ -4969,6 +4974,7 @@ const storiesA = [
     face: 'cheer',
     alarm: 'talk',
     photo: true,
+    light: 'night',
     title: '밤 열 시에 온 눈',
     faces: [
       {
@@ -5279,7 +5285,7 @@ const storiesA = [
     to: '초6-12',
     weight: 2.4,
     topic: '사춘기',
-    place: 'playground',
+    place: 'places:2',
     tag: '마트 앞',
     who: 'friend',
     face: 'startled',

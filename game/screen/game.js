@@ -21,7 +21,9 @@ const volatileCopies = new Map(),
 function read(k, def = null) {
   if (volatileCopies.has(k)) return structuredClone(volatileCopies.get(k))
   try {
-    return JSON.parse(localStorage.getItem(k)) ?? def
+    const v = JSON.parse(localStorage.getItem(k)) ?? def
+    // 목록이 있어야 할 칸에 다른 것이 들어 있으면 첫 화면부터 비어 버린다. 그런 칸은 없는 것으로 친다.
+    return def && typeof def === 'object' && (typeof v !== 'object' || Array.isArray(v) !== Array.isArray(def)) ? def : v
   } catch {
     return def
   }
@@ -413,9 +415,10 @@ document.addEventListener('click', (e) => {
     handle()
   } catch (error) {
     // 버튼이 다시 그린 화면이 잘못됐을 때도 게임이 멎지 않게 한다. 창 안의 일은 뒤에 있는 화면과 상관없다.
-    const item = s && !$('pop').open && !['start', 'prologue'].includes(view) && current(s)
-    if (!item) throw error
-    rescue(error, item)
+    if (!s || $('pop').open || ['start', 'prologue'].includes(view)) throw error
+    const item = !s.end && current(s)
+    if (item) rescue(error, item)
+    else reopen(error)
   } finally {
     locked = false
   }
@@ -652,25 +655,55 @@ function safeFlow() {
     if (!s.board?.length) s.board = planBoard(s, 'balance')
     return flowView()
   } catch (error) {
-    fault(error)
-    home(true)
-    modal(
-      '화면을 열지 못했어요',
-      '<p>하던 데까지는 저장돼 있어요. 앱을 껐다가 다시 켜 주세요. 또 그러면 아래 단추로 알려 주세요.</p>' + btn('의견 보내기', () => tellMaker(), 'gold wide'),
-    )
+    lost(error)
   }
+}
+// 더 갈 길이 없을 때. 아무 말 없이 서 있거나 빈 화면으로 두지 않고 첫 화면으로 나와 알려 준다.
+function lost(error) {
+  console.error(error)
+  fault(error)
+  flowClear()
+  miniRun = null
+  home(true)
+  modal(
+    '화면을 열지 못했어요',
+    '<p>하던 데까지는 저장돼 있어요. 앱을 껐다가 다시 켜 주세요. 또 그러면 아래 단추로 알려 주세요.</p>' + btn('의견 보내기', () => tellMaker(), 'gold wide'),
+  )
+}
+// 멈춰 선 일이 없는데 탈이 났을 때(흐르는 날짜, 졸업 화면). 한 번은 화면을 새로 열어 보고, 1분 안에 또 나면 첫 화면으로 간다.
+let reopened = -1e5
+function reopen(error) {
+  if (performance.now() - reopened < 60000) return lost(error)
+  reopened = performance.now()
+  console.error(error)
+  fault(error)
+  render()
 }
 const ownTune = new Set(
   'story season asks yearend gift shortlist apply regular decisions wait additional end retake highday'.split(' '),
 )
 function render() {
+  try {
+    openNow()
+  } catch (error) {
+    lost(error)
+  }
+}
+function openNow() {
   if (view === 'start') view = 'game'
   save()
   document.querySelector('.word i').textContent = roundOf(s) + '회차'
   if (s.unread) {
     // 결과를 읽다가 껐다 켜면 첫 화면 곡이 남아 있다.
     if (tuned === 'title') tune(seasonTune(s))
-    return tellResult(s.unread)
+    try {
+      return tellResult(s.unread)
+    } catch (error) {
+      // 받은 결과는 벌써 반영돼 있다. 글만 못 보여 주는 것이니 다음 일로 넘어간다. 그대로 두면 켤 때마다 여기서 막힌다.
+      console.error(error)
+      fault(error)
+      s.unread = null
+    }
   }
   // 결말 앞에서 대학 통장을 정리하고 첫 등록금을 낸다.
   if (s.end) return fundWaits(s) ? fundView() : endingView()
@@ -731,7 +764,15 @@ function fault(error) {
     if (list.at(-1)?.text !== text) put(faultKey, [...list, { at: whereNow(), text, version: gameVersion }].slice(-5))
   } catch {}
 }
-addEventListener('error', (e) => e.error && fault(e.error))
+addEventListener('error', (e) => {
+  if (!e.error) return
+  fault(e.error)
+  // 시계가 부른 일이 넘어져 누를 것이 하나도 안 남았으면 화면을 새로 연다.
+  setTimeout(() => {
+    const stuck = s && !['start', 'prologue', 'flow'].includes(view) && !$('pop').open
+    if (stuck && ![...document.querySelectorAll('#left button, #paper button')].some((n) => !n.disabled && n.offsetHeight && !n.closest('.fp'))) reopen(e.error)
+  }, 1500)
+})
 addEventListener('unhandledrejection', (e) => e.reason?.name !== 'AbortError' && fault(e.reason))
 function tellMaker() {
   const build = document.querySelector('meta[name="app-build"]')?.content,
@@ -834,5 +875,20 @@ try {
 document.addEventListener('touchstart', () => {}, { passive: true })
 flowBoot()
 autoBoot()
-artLoad()
-home()
+try {
+  artLoad()
+} catch (error) {
+  fault(error)
+}
+try {
+  home()
+} catch (error) {
+  // 저장이 깨져 첫 화면도 못 그릴 때. 빈 화면 대신 까닭을 말하고, 저장은 건드리지 않는다.
+  console.error(error)
+  fault(error)
+  // 첫 화면의 꾸밈은 글 칸을 숨긴다. 꾸밈을 벗기고, 채우지 못한 빈 틀은 치운다.
+  $('book').dataset.view = 'game'
+  for (const n of document.querySelectorAll('header, .frame, #paper')) n.style.display = 'none'
+  $('caption').innerHTML = '<p>저장한 것을 읽지 못해서 첫 화면을 열지 못했어요. 저장은 그대로 있어요. 앱을 껐다가 다시 켜 보고, 또 그러면 알려 주세요.</p>'
+  $('under').innerHTML = btn('다시 열기', () => location.reload(), 'gold wide') + btn('의견 보내기', () => tellMaker(), 'wide')
+}

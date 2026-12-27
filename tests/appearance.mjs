@@ -79,6 +79,33 @@ try {
       console.log(`○ ${who} · 아이 ${looks}가지, 친구 ${pals}명, 사진첩과 저장 전후 일치`)
     }
   }
+  // 아들은 색만 달라진다. 머리카락을 덧그리면 정수리에 뿔이 난 것처럼 보였다. 칠한 점의 수가 집마다 같아야 한다.
+  const heads = await page.evaluate(async () => {
+    const out = {}
+    for (const sheet of ['kids', 'mini-boy1', 'mini-girl1']) {
+      artLoad([sheet])
+      while (!gallery[sheet]?.complete || !gallery[sheet].naturalWidth) await new Promise((ok) => setTimeout(ok, 100))
+      const pic = gallery[sheet],
+        w = pic.naturalWidth / 4,
+        h = pic.naturalHeight / 2,
+        cell = sheet === 'kids' ? 5 : 0,
+        sizes = new Set()
+      for (let seed = 0; seed < 12; seed++) {
+        const c = document.createElement('canvas')
+        c.width = c.height = 443
+        const g = c.getContext('2d', { willReadFrequently: true })
+        g.drawImage(pic, (cell % 4) * w, Math.floor(cell / 4) * h, w, h, 0, 0, 443, 443)
+        dressChild(g, sheet, cell, seed)
+        sizes.add(g.getImageData(0, 0, 443, 443).data.filter((v, i) => i % 4 === 3 && v > 128).length)
+      }
+      out[sheet] = sizes.size
+    }
+    return out
+  })
+  assert.equal(heads.kids, 1, '아들 머리에 덧그린 것이 있다')
+  assert.equal(heads['mini-boy1'], 1, '아들의 온몸 그림 머리에 덧그린 것이 있다')
+  assert(heads['mini-girl1'] > 1, '딸의 리본이 사라졌다')
+  console.log('○ 아들은 머리에 덧그린 것 없이 색만 다르다')
   // 표정이 바뀌어도 옷은 그대로다. 가슴께의 평균색을 웃는 얼굴과 견준다.
   const drift = await page.evaluate(async () => {
     const out = [],

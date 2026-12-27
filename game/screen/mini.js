@@ -2568,7 +2568,9 @@ function interviewView() {
   function round(n) {
     if (n === rounds.length) return finish()
     const [ask, raw] = rounds[n],
-      left = new Set(raw.flatMap((v, i) => (v[0] === '*' ? [i] : [])))
+      left = new Set(raw.flatMap((v, i) => (v[0] === '*' ? [i] : []))),
+      // 같은 말을 두 번 눌러도 한 번 잘못 짚은 것으로 친다.
+      wrong = new Set()
     play(scene, '면접관이 된 {나}', ask, 'full')
     write(
       '<div class="mini-chair"><i data-m="kid">' +
@@ -2614,7 +2616,8 @@ function interviewView() {
         if (!left.size && shown === raw.length) close()
         return
       }
-      slips++
+      if (!wrong.has(i)) slips++
+      wrong.add(i)
       sfx('bad')
       el('kid').innerHTML = bust('sulky')
       shake(bit)

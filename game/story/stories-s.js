@@ -579,6 +579,7 @@ const storiesS = (() => {
           plain: true,
           fx: '신뢰+4 스트레스-2 꾸준-2 의욕+2',
           then: '내가 이겼다. {아이}이/가 삼세판이라고 우겨서 다시 했는데 또 내가 이겼다. 한 조각을 {아이} 접시에 놔줬더니 불쌍해서 주는 거냐고 묻는다. 먹기는 먹었다.',
+          place: 'meals:3',
           who: 'me',
           face: 'giggle',
         },
@@ -794,6 +795,7 @@ const storiesS = (() => {
           mark: '정보',
           fx: '친구+5 의욕+2 체력-5 신뢰+1',
           then: '저녁 여덟 시로 옮겼더니 일곱 명이 왔다. 다들 가방을 멘 채로 피자를 먹고 아홉 시 반에 갔다. 거실 바닥에서 수학 문제집이 한 권 나왔는데 주인을 아직 못 찾았다.',
+          light: 'night',
           face: 'cheer',
           miss: {
             fx: '스트레스+4 신뢰-3 친구+2 체력-3',
@@ -943,7 +945,7 @@ const storiesS = (() => {
     }),
     small('eggdrop', '중1-3', '중3-11', '학교', {
       months: term,
-      place: 'moments4:9',
+      place: 'playground',
       who: 'child',
       face: 'focus',
       tone: 'smile',
@@ -1088,7 +1090,7 @@ const storiesS = (() => {
           plain: true,
           fx: '체력+3 집중+3 피로-2 현금-2',
           then: '{아이}은/는 5분 더 자고 교실에서 김밥을 먹는다. 참기름 냄새 때문에 반 애들이 자꾸 하나만 달란다. 김밥집 아주머니는 이제 내가 들어가면 말 안 해도 한 줄을 싸 주신다.',
-          place: 'places:6',
+          place: 'classroom',
           light: 'day',
           face: 'home',
         },
@@ -1168,7 +1170,7 @@ const storiesS = (() => {
     }),
     small('longrun', '중1-4', '중3-10', '학교', {
       months: [4, 5, 9, 10],
-      place: 'gym',
+      place: 'field',
       who: 'child',
       face: 'uneasy',
       tone: 'listen',
@@ -1537,6 +1539,10 @@ const storiesS = (() => {
 
     // ── 고등학교 ──
     small('laststop', '고1-3', '고3-9', '학교', {
+      // 걸어서 12분인 학교와 기숙사에서는 야자를 마치고 버스를 타지 않는다.
+      if: (s) => s.commute > 12,
+      // 걸어서 12분인 학교에 다니는 아이는 야자 끝나고 버스를 안 탄다.
+      if: (s) => s.commute > 12,
       months: term,
       place: 'places:6',
       who: 'child',
@@ -1628,7 +1634,7 @@ const storiesS = (() => {
       face: 'proud',
       tone: 'smile',
       title: '잉크를 끝까지 쓴 볼펜',
-      text: '{아이}이/가 볼펜 한 자루를 끝까지 다 썼다고 들고 나왔다. 잉크가 진짜로 하나도 없다. 늘 잃어버리기만 했지 다 써 본 건 태어나서 처음이란다. 영어 문제집 한 권이 이 볼펜으로 끝났다.',
+      text: '{아이}이/가 볼펜 한 자루를 끝까지 다 썼다고 들고 나왔다. 잉크가 진짜로 하나도 없다. 쓰다 만 볼펜을 잃어버리는 날이 훨씬 많던 애다. 영어 문제집 한 권이 이 볼펜으로 끝났다.',
       pick: [
         {
           say: '똑같은 볼펜을 한 상자 사 준다',
@@ -1989,7 +1995,7 @@ const storiesS = (() => {
       ],
     }),
     small('listening', '고1-3', '고3-9', '학교', {
-      // 차로 등교하는 길의 이야기다. 걸어서 다니는 집에는 안 온다.
+      // 차로 데려오는 밤길의 이야기다. 걸어서 다니는 집에는 안 온다.
       if: (s) => !onFoot(s) && s.seen['g-ride'] == null && s.seen['g-far'] == null,
       months: term,
       place: 'wayHome',
@@ -1997,7 +2003,7 @@ const storiesS = (() => {
       face: 'focus',
       tone: 'tired',
       title: '차에서 트는 영어 듣기',
-      text: '{아이}이/가 차에 타면 1.5배속 영어 듣기를 튼다. 등굣길 25분이 전부 영어다. 나는 아침마다 날씨 얘기도 못 꺼낸다. 어제는 내가 좋아하는 노래가 나오려던 참에 껐다.',
+      text: '{아이}이/가 차에 타면 1.5배속 영어 듣기를 튼다. 밤에 데려오는 25분이 전부 영어다. 나는 오늘 어땠냐는 말도 못 꺼낸다. 어제는 내가 좋아하는 노래가 나오려던 참에 껐다.',
       pick: [
         {
           say: '문제를 같이 풀어 본다',
@@ -2007,7 +2013,7 @@ const storiesS = (() => {
           face: 'giggle',
           miss: {
             fx: '스트레스+3 신뢰-3 영어+1',
-            then: '“{나}이/가 말하면 안 들려.” {아이}이/가 이어폰을 꽂았다. 차 안이 조용해졌다. 나는 학교 앞까지 깜빡이 소리만 들었다.',
+            then: '“{나}이/가 말하면 안 들려.” {아이}이/가 이어폰을 꽂았다. 차 안이 조용해졌다. 나는 집 앞까지 깜빡이 소리만 들었다.',
             face: 'quiet',
           },
         },
@@ -2019,9 +2025,9 @@ const storiesS = (() => {
           face: 'home',
           miss: {
             fx: '신뢰-3 스트레스+2 스스로+5 영어+1',
-            then: '{아이}은/는 화요일부터 버스를 타겠다고 했다. 진짜로 일주일을 버스로 갔다. 나는 노래를 크게 틀고 출근했는데 옆자리가 비어서 별로 안 신났다.',
+            then: '{아이}은/는 화요일부터 버스를 타겠다고 했다. 진짜로 일주일을 버스로 왔다. 나는 노래를 크게 틀고 퇴근했는데 옆자리가 비어서 별로 안 신났다.',
             place: 'busStop',
-            light: 'day',
+            light: 'night',
             who: 'child',
             face: 'sulky',
           },
@@ -2031,7 +2037,7 @@ const storiesS = (() => {
           mark: '기다리기',
           plain: true,
           fx: '영어+2 집중+5 신뢰-2 짜증+3',
-          then: '세 달이 지나니 나도 몇 문장은 외웠다. {아이}은/는 듣기에서 하나 틀렸다고 한다. 학교 앞에서 내리면서 하는 말은 “갔다 올게” 하나다.',
+          then: '세 달이 지나니 나도 몇 문장은 외웠다. {아이}은/는 듣기에서 하나 틀렸다고 한다. 집 앞에서 내리면서 하는 말은 “다 왔네” 하나다.',
           face: 'focus',
         },
       ],
@@ -2090,7 +2096,7 @@ const storiesS = (() => {
       alarm: 'phone',
       light: 'dusk',
       title: '모의고사 끝나고 걸어온 날',
-      text: '모의고사가 끝났는데 {아이}이/가 버스를 안 타고 걸어오고 있다고 한다. 한 시간 반 거리다. 시험은 어땠냐고 물으니 “그냥” 하고 숨소리만 들린다. 지금 반쯤 왔단다.',
+      text: '학교에서 사설 모의고사를 본 날인데 {아이}이/가 버스를 안 타고 걸어오고 있다고 한다. 한 시간 반 거리다. 시험은 어땠냐고 물으니 “그냥” 하고 숨소리만 들린다. 지금 반쯤 왔단다.',
       pick: [
         {
           say: '나도 걸어가서 중간에서 만난다',
@@ -2182,13 +2188,13 @@ const storiesS = (() => {
       if: (s) => !countryside(s),
       months: [8],
       week: 2,
-      place: 'moments4:9',
+      place: 'playground',
       who: 'child',
       face: 'focus',
       tone: 'smile',
       light: 'night',
-      title: '옥상에서 별 보는 숙제',
-      text: '방학 과제로 {아이}이/가 밤하늘을 관찰해야 한다. 밤 열한 시에 옥상에 올라왔는데 아파트 불빛 때문에 별이 네 개밖에 안 보인다. 그 가운데 하나는 움직인다. 비행기다.',
+      title: '놀이터에서 별 보는 숙제',
+      text: '방학 과제로 {아이}이/가 밤하늘을 관찰해야 한다. 밤 열한 시에 놀이터에 나왔는데 아파트 불빛 때문에 별이 네 개밖에 안 보인다. 그 가운데 하나는 움직인다. 비행기다.',
       pick: [
         {
           say: '차를 타고 어두운 데로 나간다',
@@ -2196,7 +2202,9 @@ const storiesS = (() => {
           plain: true,
           fx: '과학+2 의욕+4 피로+4 체력-4',
           then: '한 시간을 달려서 논 옆에 차를 세웠다. {아이}이/가 별자리를 여섯 개 찾았다. 모기는 그보다 많이 만났다. 새벽 두 시에 오면서 편의점 핫바를 하나씩 먹었다.',
-          place: 'carsNight',
+          place: 'regions2:4',
+          tag: '별 보러 간 논길',
+          light: 'night',
           who: 'me',
           face: 'cheer',
         },
@@ -2657,6 +2665,7 @@ const storiesS = (() => {
             fx: '스트레스+3 신뢰-3 스스로+4 짜증+1',
             then: '차는 찾았는데 이번에는 {아이}이/가 안 보였다. 전화가 안 터지는 데였다. 방송까지 하고 나서 만났다. {아이}은/는 엘리베이터 앞에서 계속 기다렸다고 한다.',
             place: 'elevator',
+            tag: '마트 엘리베이터',
             who: 'child',
             face: 'sulky',
           },
@@ -2733,7 +2742,7 @@ const storiesS = (() => {
       atSchool: true,
       own: true,
       every: true,
-      place: 'places:2',
+      place: 'moms',
       tag: '회사 근처 카페',
       who: 'meOnly',
       tone: 'smile',
@@ -2887,7 +2896,7 @@ const storiesS = (() => {
       own: true,
       months: [12, 1, 2],
       every: true,
-      place: 'house:7',
+      place: 'house:9',
       who: 'meOnly',
       tone: 'tired',
       light: 'night',
@@ -2975,7 +2984,8 @@ const storiesS = (() => {
     small('coupon', '초5-4', '고3-5', '직장', {
       own: true,
       every: true,
-      place: 'office',
+      place: 'moms',
+      tag: '회사 앞 카페',
       who: 'meOnly',
       tone: 'smile',
       light: 'day',
@@ -2987,6 +2997,7 @@ const storiesS = (() => {
           mark: '돈',
           plain: true,
           fx: '짜증-2 현금-1 체력+3',
+          place: 'office',
           then: '신입이 이튿날 커피를 두 잔 들고 왔다. 그리고 엑셀로 두 시간 걸리던 일을 10분 만에 하는 법을 알려 줬다. 나는 그 표를 3년 동안 손으로 만들었다.',
         },
         {

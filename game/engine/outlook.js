@@ -160,7 +160,7 @@ function rungWhy(s, was, up) {
     side = up ? 1 : -1,
     high = now.grade != null
   // 고등학교 첫 성적표를 받으면 셈하는 바탕이 바뀐다.
-  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 ${s.academic.length > 1 ? '' : '첫 '}내신이 ${gradeText(now.grade)}으로 나와서`
+  if (high && was.grade == null) return csatOnly(s) ? '' : s.academic.length > 1 ? `고등학교 내신을 다 합치니 ${gradeText(now.grade)}이라` : `고등학교 내신이 ${gradeText(now.grade)}이라`
   const diffs = now.gaps.map((n, k) => n - was.gaps[k]),
     k = diffs.indexOf(up ? Math.max(...diffs) : Math.min(...diffs)),
     sub = skills[k] + particle(skills[k], '이/가'),
@@ -287,7 +287,7 @@ function rungLine(s) {
     day: null,
     key: '',
     place: 'kitchen',
-    who: 'me',
+    who: row[0].includes('{짝}') ? 'couple' : 'me',
     face: up ? 'cheer' : 'worry',
     run: up ? 'cheer' : 'walk',
     emote: up ? '반짝' : '',
@@ -369,7 +369,9 @@ function lampLine(s) {
       unmetRows(s, 'lamp', lampLines[way].filter(([t, , , ok], i) => !told.includes(i) && (!ok || ok(s, cell)) && !(on(s, 'separate') && t.includes('{짝}'))), (x) => x[0]),
     )
   s.count['lamp/' + way] = (s.count['lamp/' + way] || 0) + 1
-  if (!row || lately) return null
+  // 말없이 켜졌다가 도로 꺼진 칸을 처음 꺼진 것처럼 두 번 말하지 않는다. 켜진 것도 같다.
+  if (!row || lately || s.lampLast === way + cell) return null
+  s.lampLast = way + cell
   s.lampSaid = s.turn
   told.push(lampLines[way].indexOf(row))
   lineRead('lamp', row[0])

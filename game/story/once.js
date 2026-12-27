@@ -1381,7 +1381,7 @@ const storiesOnce = [
     face: 'uneasy',
     alarm: 'talk',
     title: '5학년이 물어본 분수 나눗셈',
-    text: '토요일마다 도서관에서 5학년을 가르치는 {아이}이/가 심각한 얼굴로 들어왔다. “걔가 분수 나눗셈은 왜 뒤집어서 곱하냬.” {아이}도 5학년 때 나한테 똑같은 걸 물어봤다.',
+    text: '토요일마다 동네 5학년을 가르치는 {아이}이/가 심각한 얼굴로 들어왔다. “걔가 분수 나눗셈은 왜 뒤집어서 곱하냬.” {아이}도 5학년 때 나한테 똑같은 걸 물어봤다.',
     pick: [
       {
         say: '“너도 물었어” 하고 식빵을 꺼낸다',
@@ -1924,8 +1924,8 @@ Object.assign(afterBook, {
     { t: '이번 달 용돈 봉투는 {짝}과/와 식탁에서 같이 넣었다. 똑같이 세어 넣고 이름도 둘이 나눠 썼다. {짝}이/가 내 글씨를 보고 오랜만에 웃었다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', fx: '부부+1' },
   ],
   'h-shoes-bath': [
-    { t: '집안일을 혼자 다 맡았더니 이번에는 내가 욕실에서 졸았다. {짝}이/가 문을 두드리더니 이제 반씩 하자고 했다. 오늘 빨래는 {짝}이/가 돌렸는데 수건을 또 양말이랑 넣었다.', place: 'hallway', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
-    { t: '도와주는 분이 오시던 한 달이 끝났다. 욕실 바닥이 벌써 도로 누레졌다. {짝}이/가 일요일 아침에 솔을 들고 들어가더니 한 시간 만에 나와서 허리를 두드린다.', w: 5, place: 'hallway', who: 'couple', face: 'uneasy', run: 'rest', emote: '땀' },
+    { t: '집안일을 혼자 다 맡았더니 이번에는 내가 욕실에서 졸았다. {짝}이/가 문을 두드리더니 이제 반씩 하자고 했다. 오늘 빨래는 {짝}이/가 돌렸는데 수건을 또 양말이랑 넣었다.', place: 'house:8', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
+    { t: '도와주는 분이 오시던 한 달이 끝났다. 욕실 바닥이 벌써 도로 누레졌다. {짝}이/가 일요일 아침에 솔을 들고 들어가더니 한 시간 만에 나와서 허리를 두드린다.', w: 5, place: 'house:8', who: 'couple', face: 'uneasy', run: 'rest', emote: '땀' },
     { t: '{짝}이/가 집에 와서도 바로 안 씻고 소파에서 잔다. 깨우면 씻었다고 한다. 머리에 모자 자국이 그대로다. 나도 피곤해서 그냥 불만 껐다.', place: 'living', who: 'partnerOnly', face: 'quiet', run: 'sleep', emote: 'zzz', light: 'night', fx: '부부-1' },
   ],
   'h-shoes-dinner': [
@@ -1954,7 +1954,7 @@ Object.assign(afterBook, {
   'h-flu-spin': [
     { t: '천장이 돌던 날부터 {짝}이/가 열한 시면 텔레비전을 끈다. 드라마가 한창인데도 끈다. 덕분에 요즘은 일곱 시간씩 잔다.', place: 'living', who: 'couple', face: 'home', run: 'rest', light: 'night' },
     {
-      t: '어지러운 건 다 나았는데 출근길에 계단에서는 꼭 난간을 잡는다. 뒤에 오던 사람이 답답한지 나를 앞질러 간다.', place: 'busStop', who: 'meOnly', face: 'uneasy', run: 'walk',
+      t: '어지러운 건 다 나았는데 출근길에 계단에서는 꼭 난간을 잡는다. 뒤에 오던 사람이 답답한지 나를 앞질러 간다.', light: 'day', place: 'busStop', who: 'meOnly', face: 'uneasy', run: 'walk',
       slip: { t: '응급실에 다녀온 뒤로 {아이}이/가 열한 시면 내 휴대폰을 가져간다. 나보고 일찍 자라고 한다. 내가 늘 하던 말이라 꼼짝 못 하고 누웠다.', place: 'house:9', who: 'me', face: 'home', run: 'rest', light: 'night', fx: '신뢰+1' },
     },
     { t: '시리얼이 또 떨어졌다. 내가 누워 있던 날부터 {아이}은/는 저녁에도 밥 대신 시리얼을 찾는다. 이번 주만 벌써 두 통째다.', place: 'kitchen', who: 'me', face: 'home', run: 'eat' },

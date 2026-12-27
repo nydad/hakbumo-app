@@ -231,7 +231,7 @@ const hearing = (() => {
     if (grade)
       return {
         grade,
-        title: cuts.length ? '한 번 끼어든 밤' : '대답을 늦게 한 밤',
+        title: cuts.length > 1 ? '자꾸 끼어든 밤' : cuts.length ? '한 번 끼어든 밤' : '대답을 늦게 한 밤',
         body:
           (cuts.length
             ? '{아이}이/가 말하는 중에 내가 ' + quote(cuts[0]) + ' 하고 끼어들었다. 한 가지는 끝내 못 들었지만 나머지는 말해 줬다. '

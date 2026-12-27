@@ -187,7 +187,7 @@
         say(`{이웃}은/는 급식에 치킨이 나오게 하겠다고 한다.${r.kind ? ' 교감 선생님은 점심시간이 짧다고 하신 적이 있다.' : ''}`) +
         `<div class="pl-picks" style="margin-top:auto">${Object.entries(matches.pledges)
           .map(([key, p]) =>
-            kit.pick(`${p.name}<small>${tell(s, p.say)} ${tell(s, p.word)}${key === 'time' ? `. ${kit.odds(r.refuse).replace(/번$/, '번은')} 선생님이 안 된다고 하세요` : ''}</small>`, () => {
+            kit.pick(`${p.name}<small>${tell(s, p.say)} ${tell(s, p.word)}${key === 'time' ? `. ${kit.odds(r.refuse).replace(/번$/, '번은')} 선생님이 막아요` : ''}</small>`, () => {
               kit.save(item, { pledge: key, open: 0 })
               voteCount(item)
             }, '', key === auto),
