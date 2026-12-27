@@ -1635,15 +1635,15 @@ function otherLines(s, nights, must) {
   if (!must && put(healLine(s))) return lines
   if (!must && typeof beside !== 'undefined' && put(beside.line(s))) return lines
   if (!must && typeof hearts !== 'undefined' && put(hearts.summer(s))) return lines
-  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다. 뒤에 두면 다른 줄에 밀려 졸업할 때까지 한 번도 안 나온다.
-  if (!must && year(s) === 9 && month(s) > 4 && dating(s) && s.turn - (s.flags.loveLine ?? 0) > 2 && !s.omen && !(s.hush > 0) && !affairLow(s) && !awayNow(s) && examPhase(s) !== 0 && put(feedLine(s, 'love'))) {
-    s.flags.loveLine = s.turn
-    return lines
-  }
   // 기숙사에 살던 고3은 수능 달에 짐을 싸서 집에 온다.
   if (s.turn === suneungMonth && s.week === 0 && highs[highKind(s)].dorm && put(feedLine(s, 'dormback'))) return lines
   // 수능만 보기로 한 집이 원서를 쓰기 전에 마음을 바꾸는 날. 원서 화면보다 먼저 나와야 한다(senior.js).
   if (put(seniorYear.turnLine(s))) return lines
+  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다. 뒤에 두면 다른 줄에 밀려 졸업할 때까지 한 번도 안 나온다. 그 주에만 나오는 위의 두 줄보다는 뒤다.
+  if (!must && year(s) === 9 && month(s) > 4 && dating(s) && s.turn - (s.flags.loveLine ?? 0) > 2 && !s.omen && !(s.hush > 0) && !affairLow(s) && !awayNow(s) && examPhase(s) !== 0 && put(feedLine(s, 'love'))) {
+    s.flags.loveLine = s.turn
+    return lines
+  }
   // 배치표의 불이 꺼지거나 켜진 주에는 그 얘기부터 한다.
   // 학교에 안 나가는 동안에는 배치표 얘기를 안 한다. 불은 냉장고에서 볼 수 있다.
   const off = crux.away(s)

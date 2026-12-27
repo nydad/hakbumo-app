@@ -10,7 +10,7 @@ const months = {
   'v-cold-voice': '고3-5', 'v-lastroom': '고3-12', 't-dog-walk': '초5-9', 't-turtle-tank': '중1-3',
   'h-blackout': '고1-7', 'h-big-summer': '중2-7', 'h-big-care': '중1-12', 'h-big-bonus': '중2-12',
   'r-stall': '고1-9', 'r-shop': '고3-5', 'r-race': '고2-9', 'r-pal-night': '고2-9', 'u-dream-bus': '고3-6', 'u-dream-way': '고3-7', 'u-dream-winter': '고3-1',
-  'h-evict': '중2-9', 'h-us-1': '초6-9', 'h-us-2': '중2-9', 'h-near-1': '초6-9', 'h-info-1': '초6-9', 'h-work-1': '초6-9',
+  'h-evict': '중2-9', 'h-post': '중2-9', 'h-us-1': '초6-9', 'h-us-2': '중2-9', 'h-near-1': '초6-9', 'h-info-1': '초6-9', 'h-work-1': '초6-9',
 }
 const jasa = new Set('c-pass g-bus g-yaja g-first g-bill g-leave g-leave2 g-moms g-friends g-report g-half g-class'.split(' '))
 const elders = new Map()
@@ -68,6 +68,12 @@ function pressure(s, id) {
   }
   if (id === 'h-evict') s.현금 = -5000
   if (id === 'h-far-office') s.flags.movedFar = s.turn - 1
+  // 크게 싸우고도 반년 넘게 바닥인 부부. 갈림길 넷 가운데 파견이 오는 집은 아래에서 찾는다.
+  if (id === 'h-post') {
+    Object.assign(s, { 부부: 20, role: 'work', slides: { couple: { from: 0, coldAt: e.weekNo(s) - 40, told: 0, said: 20 } } })
+    s.count['h-fight'] = 1
+    s.seen['h-fight'] = s.turn - 14
+  }
   const role = /^h-(us|near|work|info)-/.exec(id)?.[1]
   if (role) Object.assign(s, { role: role === 'near' ? 'info' : 'near', tended: { [role]: s.turn - 13 }, 부부: 48, 신뢰: 52, 정보: 21 })
 }
