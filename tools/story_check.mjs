@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 이야기 데이터가 규격에 맞는지 검사한다.
 //   node tools/story_check.mjs                    있는 이야기 파일 전부
+//   node tools/story_check.mjs --all              60개 뒤의 경고와 모든 오류까지
 //   node tools/story_check.mjs stories-a.js       한 파일
 //   node tools/story_check.mjs affairs-a.js      이어지는 일 한 파일(그 안에 적은 '그 뒤' 줄까지)
 //   node tools/story_check.mjs slides.js         내리막의 줄과 내레이션
@@ -271,7 +272,7 @@ const natures = [{ key: 'people', is: (s) => s.temper.social }, { key: 'drive', 
 const elderKid = (s) => s.elder?.kind === 'second', nextKid = (s) => s.elder?.kind === 'next', hadJob = (s) => nextKid(s) && !!s.elder.job, finished = (s) => year(s) >= 9 && !!s.sat, awayNow = () => false, numb = (s) => (s.streak.numb || 0) >= 12, weekNo = (s) => s.turn * 4 + s.week
 const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
-const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = () => false
+const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = (s) => s.seen['d-winter-camp'] === s.turn || s.queue.some((q) => q.id === 'd-winter-camp')
 const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, faceTale = (s, e) => e
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
@@ -293,7 +294,7 @@ const get = (code) => vm.runInContext(code, sandbox)
 const tell = get('tell')
 const loaded = {}
 // 고등학교 입시(highs.js)는 이야기의 글과 조건이 묻는 함수라 엔진 없이도 읽어 둔다.
-for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'hearts.js', 'plays.js', 'play-match.js', 'outlook.js']) {
+for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'things.js', 'hearts.js', 'plays.js', 'play-match.js', 'outlook.js']) {
   try {
     vm.runInContext(codeOf(file).replace("'use strict'", ''), sandbox, { filename: file })
   } catch (e) {
@@ -334,6 +335,51 @@ for (const { f, e } of allStories) {
 }
 // 옛 저장의 말과 대조할 때도 이 검사에서 불러온 실제 보기를 본다.
 sandbox.storyOf = (id) => storyById.get(id)
+// 기본 표본은 그대로 두고, 그 표본에 없는 오래된 약속과 잡혀 있는 일정도 읽는다.
+// 실제로 사건이 뜨는 빈도는 이 표본이 아니라 처음부터 플레이하는 시험에서 확인한다.
+const pets = get('petKinds'), sampleHigh = get('highKind'), sampleFriends = get('paths').four
+function historySample(turn, n, reads) {
+  const i = 160 + n * 7, s = livedState(turn, i, reads)
+  for (const id of Object.keys(s.seen)) {
+    const ago = [6, 9, 12, 18][n % 4]
+    if (turn - ago >= 24) s.seen[id] = turn - ago
+  }
+  if (turn >= 60 || n % 3 === 0) s.flags.phone = true
+  if (turn >= 32 && n % 4 < 2) {
+    const kind = n % 4 ? 'dog' : 'turtle'
+    s.pet = { kind, name: pets[kind].name, turn: kind === 'dog' ? 29 : 28 }
+  }
+  if (turn >= 38 && n % 5 !== 0) {
+    const each = [5, 10, 20, 30][n % 4], missed = n % 3 === 1 ? 3 : 0
+    s.fund = { each, from: 34, book: [], missed, told: {} }
+    s.대학통장 = (turn - 34 - missed) * each
+  }
+  if (turn === 81) s.high.sent[n % 2 ? 'jasa' : 'lang'] = { turn: 79, in: null }
+  if (turn >= 84 && turn < 120) {
+    const kind = sampleHigh(s)
+    if (kind === 'local' && turn >= 86) {
+      if (n % 3 === 0) s.high.left = [turn - 1, 'jasa']
+      if (n % 3 === 1) s.high.sent.sci = { turn: 79, in: false }
+    }
+    if (turn >= 86) {
+      const rows = skillNames.slice(0, 5).map((sub, k) => {
+        const rank = n % 8 === 0 ? 1 : Math.min(5, (n % 5) + 1 + (k % 2))
+        return { sub, score: n % 8 === 0 ? 100 : 100 - rank * 9 - k, band: kind === 'gift' ? null : rank }
+      })
+      s.marksLog = [{ turn: 85, name: '1학기 중간고사', rows }]
+    }
+    if (turn === 106) s.queue.push({ id: 'd-winter-camp', kind: 'story' })
+    if (turn >= 108 && n % 3 !== 0) s.cruxes = { empty: { turn: 107, end: n % 2 ? 'good' : 'scar', reply: n % 3 } }
+    if (turn >= 117) s.sat = { mean: 70, scores: Array.from({ length: 6 }, () => ({ grade: 3 })) }
+  }
+  // 친한 친구의 앞일은 met 안의 함수가 읽어서 readsOf만으로는 잡히지 않는다.
+  for (const kind of sampleFriends(s)) {
+    const id = 'r-' + kind, story = storyById.get(id)
+    const start = story?.from && turnOf(story.from)
+    if (start && start < turn) s.seen[id] = start
+  }
+  return s
+}
 const extraIds = new Set()
 // 이야기가 어느 큰일에 딸렸는지와, 그 일에 숨은 속사정의 열쇠들
 const homeOf = new Map()
@@ -486,6 +532,13 @@ for (const file of files.filter((f) => !isLines(f))) {
     const reads = readsOf(e),
       lived = turns.filter((t) => t != null).slice(0, 12)
     if (lived.length) for (let i = 0; i < 160; i++) states.push(livedState(lived[i % lived.length], i, reads))
+    if (lived.length && e.if) {
+      // 시기가 따로 없는 뒷이야기에도 중3 원서·기숙사·수능 이후의 집을 포함한다.
+      const times = e.chain && !e.from && !e.at ? [30, 60, 81, 87, 99, 111, 118, 124] : lived
+      // 같은 달에 폰 유무, 지역, 학교가 한 값으로 고정되지 않도록 달마다 연속된 씨앗을 쓴다.
+      for (const [j, turn] of times.entries())
+        for (let i = 0; i < 12; i++) states.push(historySample(turn, j * 12 + i, reads))
+    }
     // 첫사랑의 뒤 편은 그 줄거리를 겪고 있는 집에서만 온다. 말문이 열린 집과 닫힌 집, 사귀는 집과 헤어진 집을 섞는다.
     const plot = /^l-([a-z]+)-/.exec(e.id)?.[1],
       plots = get('hearts').plots
@@ -1234,10 +1287,11 @@ if (showCount || showId) {
   }
 }
 console.log(`\n오류 ${errors.length}개, 아직 안 쓴 글 ${blanks.length}곳, 경고 ${warns.length}개`)
-errors.slice(0, 80).forEach((e) => console.log('  ✗ ' + e))
-blanks.slice(0, 80).forEach((e) => console.log('  □ ' + e))
-warns.slice(0, 60).forEach((e) => console.log('  · ' + e))
-if (warns.length > 60) console.log(`  · 그 밖의 경고 ${warns.length - 60}개`)
+const all = args.includes('--all')
+errors.slice(0, all ? undefined : 80).forEach((e) => console.log('  ✗ ' + e))
+blanks.slice(0, all ? undefined : 80).forEach((e) => console.log('  □ ' + e))
+warns.slice(0, all ? undefined : 60).forEach((e) => console.log('  · ' + e))
+if (!all && warns.length > 60) console.log(`  · 그 밖의 경고 ${warns.length - 60}개`)
 process.exit(errors.length || blanks.length ? 1 : 0)
 function sayOf(f) {
   try {
