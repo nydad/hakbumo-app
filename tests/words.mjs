@@ -24,7 +24,7 @@ const homes = [
 ]
 const asked = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '1/1',
   [part, parts] = String(asked).split('/').map(Number)
-if (!(part >= 1 && part <= parts)) {
+if (!/^\d+\/\d+$/.test(asked) || part < 1 || part > parts) {
   console.log('--part 는 1/4 처럼 적는다: ' + asked)
   process.exit(2)
 }

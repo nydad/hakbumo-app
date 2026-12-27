@@ -53,7 +53,7 @@ const rules = [
   ],
   ['시험이 없는 때에 시험이 코앞이라고 한다', (s, t) => e.examPhase(s) == null && e.year(s) < 9 && /시험이 코앞|시험이 다음 주/.test(t) && !told.test(t)],
 ]
-if (!(part >= 1 && part <= parts && parts <= homes)) {
+if (!/^\d+\/\d+$/.test(asked) || part < 1 || part > parts || parts > homes) {
   console.log(`--part 는 1/3 처럼 적는다(나누는 수는 ${homes}까지): ${asked}`)
   process.exit(1)
 }
