@@ -7893,4 +7893,19 @@ test('큰일에 밀려 늦게 온 뒷이야기는 고른 뒤의 결과에도 실
   assert.match(then(5), /^다섯 달 동안/)
 })
 
+// 남은 일이 ‘어른한테 알리기’인 집이 상담 전화만 하고도 다 끝낸 것으로 나오던 일
+test('돈 거는 게임의 마지막 날에는 아직 못 한 일을 고르고 그 일을 한 결과가 나온다', () => {
+  const said = [[/얼마인지/, /다 적었다/, /이름과 돈을 적기/], [/상담 전화/, /1336에 전화해서/, /1336에 전화를/], [/담임 선생님/, /담임 선생님께 메시지/, /담임 선생님께 전화해서/]]
+  said.forEach(([ask, both, alone], rest) => {
+    const s = at(e.turnOf('고1-9')),
+      item = { kind: 'story', id: 'w-bet-last', week: s.week }
+    s.affair = { id: 'bet', from: 0, last: 0, heat: 50, peak: 50, step: 0, got: [0, 1, 2].filter((k) => k !== rest) }
+    s.queue = [item]
+    assert.equal(e.bigForms.lacks(s), rest)
+    assert.match(e.openStory(s, item).picks.find((p) => p.i === 1).say, ask)
+    assert.match(e.choose(copy(s), copy(item), 0).then, both)
+    assert.match(e.choose(copy(s), copy(item), 1).then, alone)
+  })
+})
+
 finish()
