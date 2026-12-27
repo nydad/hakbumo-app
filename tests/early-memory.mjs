@@ -9,7 +9,11 @@ const all = process.argv.includes('--all')
 const pairs = all
   ? Array.from({ length: 72 }, (_, n) => styles.map((_, j) => [n, j])).flat()
   : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [20, 5], [23, 0], [49, 0], [49, 4], [63, 0], [66, 3]]
-const tally = { 판: 0, 장면: 0, 주간글: 0, 문자: 0, 답장: 0, 답장회상: 0, 회상한집: 0, 지갑: 0, 이어폰회상: 0, 첫생리: 0, 발표: 0, 하차벨: 0, 교육청: 0, 이사: 0 }
+const tally = {
+  판: 0, 장면: 0, 직접선택: 0, 주간사건: 0, 주간글: 0,
+  문자: 0, 재알림: 0, 답장: 0, 답장회상: 0, 회상한집: 0,
+  지갑: 0, 이어폰회상: 0, 첫생리: 0, 발표: 0, 하차벨: 0, 교육청: 0, 이사: 0,
+}
 const play = (n, j) => {
   const { options, seed } = familyOf(700 + n)
   options.name = ['시우', '지유', '현준', '하린', '윤재', '도아', '윤', '솔'][n % 8]
@@ -25,6 +29,12 @@ const play = (n, j) => {
   const where = (what) => '가족 ' + n + ', 방식 ' + j + ', ' + s.turn + '달 ' + s.week + '주, ' + what
   const opening = ['네 말 믿어', '담임께 부탁', '손잡이에서', '그냥 물어봐']
   let lostDone = false, assignment
+  const before = { ...tally }
+  function remember(id, i) {
+    if (['w-lost-good', 'w-lost-bad', 'w-lost-away'].includes(id)) lostDone = true
+    answers.set(id, i)
+    tally.장면++
+  }
   function story(item) {
     const { id } = item, at = where(id)
     const pass = e.passOf(s, item)
@@ -68,18 +78,23 @@ const play = (n, j) => {
     }
     const r = pass ? e.takePass(s, item, pass) : e.choose(s, item, i)
     assert(r && !s.queue.includes(item), at)
+    if (!pass) {
+      // 고른 뒤 시간표가 바뀌어도 기록에 남을 말은 누르기 전에 본 그대로여야 한다.
+      assert.equal(r.say, v.picks.find((p) => p.i === i).say, at)
+      tally.직접선택++
+    }
     if (id === 'a-assign') {
       assert.match(r.then, /벨|교육청/, at + ' ' + r.then)
       assignment = { area: s.area, action: r.then.includes('벨') ? '하차벨' : '교육청' }
     }
     if (id === 'b-wallet' && i === 1)
       assert.equal(r.then.includes('스물다섯'), answers.get('z2-shoes-3') === 2 || answers.get('w-scam-bad') === 0, at)
-    if (['w-lost-good', 'w-lost-bad', 'w-lost-away'].includes(id)) lostDone = true
-    answers.set(id, i)
-    tally.장면++
+    remember(id, i)
   }
   function reply(msg) {
-    tally.문자++
+    // 답이 늦어 원래 대화에 한마디 더 온 경우, 새 대화와 따로 센다.
+    if (msg.late != null) tally.재알림++
+    else tally.문자++
     if (e.roll(s, 'chat-test/' + msg.id) >= 0.78) return
     for (const row of s.buzz) row.seen = true
     const choose = (rows) => j === 0 ? 0 : j === 1 ? Math.min(1, rows.length - 1) :
@@ -101,6 +116,11 @@ const play = (n, j) => {
       const text = row.text || row.t || row.say
       if (!text) continue
       tally.주간글++
+      // 작은 일은 선택 창을 열지 않고 주간 글 두 줄로도 진행된다. 결과 줄에만 사건 번호가 있다.
+      if (row.act === 'affair' && row.tale) {
+        tally.주간사건++
+        remember(row.tale, e.pastAffairChoice(s, row.tale))
+      }
       if (!open)
         assert.doesNotMatch(text, /체육 시간에|감기로 하루 결석했는데|학교에서 ‘낫다’와 ‘낳다’|과목마다 교실을 옮길 때/, stamp + ' ' + text)
       if (row.act !== 'buzz' || !row.recall) continue
@@ -119,6 +139,11 @@ const play = (n, j) => {
     else if (q.kind === 'story') story(q)
     else e.autoItem(s, q, policy)
   }
+  const chats = s.buzz || []
+  assert.equal(tally.문자 - before.문자, chats.length, where('문자 수'))
+  assert.equal(tally.재알림 - before.재알림, chats.filter((m) => m.late != null).length, where('문자 재알림 수'))
+  assert.equal(tally.답장 - before.답장, chats.filter((m) => m.back != null).length, where('답장 수'))
+  assert.equal(tally.주간사건 - before.주간사건, s.count.tale || 0, where('주간 사건 수'))
   if (echoes.size) tally.회상한집++
   tally.판++
   if (all && tally.판 % 72 === 0) console.log(tally.판 + '판 · ' + tally.장면 + '장면')
