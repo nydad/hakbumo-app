@@ -21,6 +21,8 @@ const storiesG = (() => {
     const rows = s.academic?.at(-back)?.rows || []
     return ['국어', '수학', '영어'].map((name, k) => name + ' ' + (rows[k]?.band || 3) + '등급').join(', ')
   }
+  // 화면에 적는 세 과목만 더한 것. 올랐는지 떨어졌는지는 눈에 보이는 등급으로 말한다.
+  const bandSum = (s, back = 1) => [0, 1, 2].reduce((n, k) => n + (s.academic?.at(-back)?.rows?.[k]?.band || 3), 0)
   // 학교에서 벌어지던 큰일이 안 끝났으면 전학 얘기를 꺼내지 않는다.
   const mayLeave = (s) => ['jasa', 'lang', 'art'].includes(highKind(s)) && !canLeave(s) && !affairOf(s)?.away
   return [
@@ -283,9 +285,9 @@ const storiesG = (() => {
       title: '겨울에 다시 꺼낸 전학 얘기',
       text: (s) =>
         // 여름에 적은 세 과목 등급과 똑같으면 올랐다고 하지 않는다.
-        (mid(termBands(s)) < mid(termBands(s, 2)) - 0.15 && threeBands(s) !== threeBands(s, 2)
+        (bandSum(s) < bandSum(s, 2)
           ? '여름에 전학을 미루고 한 학기를 더 다녔다. 2학기 등급은 조금 올랐는데 ' + threeBands(s) + '이라 아직 애매하다. '
-          : '여름에 전학을 미루고 한 학기를 더 다녔는데 등급은 그대로다. ' + threeBands(s) + '이다. ') +
+          : '여름에 전학을 미루고 한 학기를 더 다녔는데 등급은 ' + (bandSum(s) > bandSum(s, 2) ? '더 떨어졌다. ' : '거의 그대로다. ') + threeBands(s) + '이다. ') +
         `{짝}이/가 저녁상에서 다시 전학 얘기를 꺼냈다. 규정으로는 ${jasa(s) ? 3 : 2}학년 1학기까지 옮길 수 있다. ` +
         '{아이}은/는 밥만 먹다가 “가라고 하면 갈게” 했다.',
       pick: [

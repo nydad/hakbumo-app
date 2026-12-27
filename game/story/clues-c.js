@@ -73,7 +73,7 @@
   )
   // 묻기: 까닭을 물어 주면 끝까지 설명하는 아이
   clueBook.push(
-    { mark: '묻기', like: 1, st: [0], if: (s) => s.area !== 5, place: 'playground', who: 'guard', face: 'cheer', run: 'talk', emote: '!',
+    { mark: '묻기', like: 1, st: [0], if: (s) => !countryside(s), place: 'playground', who: 'guard', face: 'cheer', run: 'talk', emote: '!',
       t: '분리수거장에서 상자를 뒤지는 {아이}한테 경비 아저씨가 왜 그러냐고 물으셨다. {아이}은/는 길고양이 집을 지을 거라며 그림까지 그려서 보여 드리고 큰 상자를 얻어 왔다.',
       say: '상자를 왜 뒤지냐는 경비 아저씨한테 {아이}은/는 고양이 집 그림까지 그려 가며 말했다.' },
     { mark: '묻기', like: 1, st: [0], if: atSchool, place: 'classroom', who: 'teacher', face: 'home', run: 'talk', emote: '♪',
@@ -99,7 +99,7 @@
     { mark: '묻기', like: 1, st: [2, 3], place: 'grandma', who: 'grandma', face: 'quiet', run: 'talk', emote: '♥',
       t: '나는 빨리 자라고만 했는데 할머니는 왜 그렇게 늦게 자느냐고 물으셨다. {아이}은/는 밤에 더 잘 외워진다는 것부터 요즘 걱정까지 할머니께 다 말했다.',
       say: '할머니가 왜 늦게 자느냐고 물으시자 {아이}은/는 요즘 걱정까지 다 털어놨다.' },
-    { mark: '묻기', like: 1, st: [2, 3], if: (s) => s.area !== 5, place: 'elevator', who: 'upstairs', face: 'home', run: 'talk', emote: '♪',
+    { mark: '묻기', like: 1, st: [2, 3], if: (s) => !countryside(s), place: 'elevator', who: 'upstairs', face: 'home', run: 'talk', emote: '♪',
       t: '엘리베이터에서 윗집 아저씨가 {아이}한테 무슨 과에 가고 싶은지, 왜 거기인지 물으셨다. {아이}은/는 우리 층에 와서도 문을 잡고 서서 계속 대답했다.',
       say: '왜 그 과에 가고 싶냐고 윗집 아저씨가 물으시자 {아이}은/는 문을 잡고 서서 계속 대답했다.' },
   )

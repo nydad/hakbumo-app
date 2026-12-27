@@ -642,8 +642,8 @@ const yarnKeys = {
   // {친구} 저녁을 챙겨 준 집(a-snack-tab)에는 저녁을 혼자 먹는 친구 얘기를 또 하지 않는다.
   meal: (s) => pastChoice(s, 'a-snack-tab') !== 2,
   book: () => true,
-  // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 서른 명인 남해 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
-  petition: (s) => month(s) < 11 && s.area !== 5,
+  // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 적은 시골 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
+  petition: (s) => month(s) < 11 && !countryside(s),
   // 학교에서 오는 길의 얘기라 desk 처럼 10월까지만 연다. 다른 어른한테 장기를 배웠거나 벌써 이겨 본 아이(a-no-academy, a-guard, gm-janggi)에게는 안 온다.
   late20: (s) => month(s) < 11 && s.seen['gm-janggi'] == null && s.seen['a-guard'] == null && pastChoice(s, 'a-no-academy') !== 1 && ![...s.due, ...s.queue].some((d) => /^(a-guard|gm-janggi)$/.test(d.id)),
   // {짝}이 토요일에 집에 있고, 아이와 뛰러 나갈 만큼 기운과 사이가 남은 집에만 온다. 밤 배달을 막 들킨 집에도 안 온다.
@@ -1280,7 +1280,7 @@ const sceneLine = (s, act, r, more) => ({
   out: null,
   day: null,
   key: '',
-  place: (s.area === 5 && seaside[r.place]) || r.place || 'living',
+  place: placeHere(s, r.place, r.who) || 'living',
   who: r.who || 'child',
   face: r.face || '',
   run: r.run || 'walk',
@@ -1493,8 +1493,8 @@ function afterLine(s, only = null) {
         !(heavy && sunny(r)) && !amiss(s, r.t) && !classMisses(s, r) &&
         !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) &&
         !(on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t))
-    // 전학이나 이사로 끊긴 첫사랑이 이번 주에 도서관에 같이 가지는 않는다.
-    if (x.id.startsWith('w-love-') && hearts.state(s) === 'gone') continue
+    // 전학이나 이사로 끊긴 첫사랑도, 그만 만나기로 한 첫사랑도 이번 주에 집 앞까지 데려다주지는 않는다.
+    if (x.id.startsWith('w-love-') && ['gone', 'over'].includes(hearts.state(s))) continue
     // 같은 보기에 꼴이 여럿이면(forms) 앞의 판에서 안 본 것부터 나온다.
     const r = plain.forms ? lineForm(s, x.id + x.i, plain, fine) : fine(plain) && plain
     if (!r) continue

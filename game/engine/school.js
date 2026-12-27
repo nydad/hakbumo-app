@@ -141,8 +141,8 @@ function assignSchool(s, pairs) {
     level = won ? won.step : -1
   s.school = late ? pairs[0][1] : won ? won.pair[roll(s, '내지망') < 0.63 ? 0 : 1] : pickOne(s, 'last', local)
   s.schoolArea = towns.findIndex((t) => t[5].includes(s.school))
-  // 남해에서는 외고나 자사고와 읍내 일반고에 함께 낼 수 없다. 떨어지면 먼 학교만 남는다.
-  s.commute = late && s.area === 5 ? 48 : local.includes(s.school) ? (s.school === local[0] ? 12 : 28) : 48
+  // 시골에서는 외고나 자사고와 읍내 일반고에 함께 낼 수 없다. 떨어지면 먼 학교만 남는다.
+  s.commute = late && countryside(s) ? 48 : local.includes(s.school) ? (s.school === local[0] ? 12 : 28) : 48
   s.flags.lab = towns.some((town) => town[5][1] === s.school)
   s.flags.allocation = !city
     ? '우리 지역 안에서 추첨'
@@ -158,7 +158,7 @@ function assignSchool(s, pairs) {
     // 가을에 집 앞 학교를 가고 싶다던 집(stories-c.js 의 c-fork)
     nearby = on(s, 'nearSchool') || s.count['after/c-fork1']
   const wish = late
-    ? s.area === 5
+    ? countryside(s)
       ? sent + '에 원서를 낸 집은 읍내 학교에 같이 낼 수가 없다. ' + (s.high.sent[lateKey]?.gone ? '면접에 안 가기로 했으니' : '떨어지고 나니') + ' 남은 곳은 멀리 있는 {학교}뿐이었다. {아이}은/는 괜찮다고 하는데 아침마다 깨워 보낼 일이 걱정이다.'
       : sent + '에 원서를 내면 1지망 칸은 못 쓴다. 그래서 2지망에 적은 {학교}으로/로 배정됐다. 알고 쓴 원서인데도 {아이}은/는 한동안 말이 없었다.'
     : level < 0 && city && !top
@@ -176,7 +176,7 @@ function assignSchool(s, pairs) {
           ? '1지망이 됐다. {아이}은/는 처음부터 여기 가고 싶었다며 좋아했고, {짝}은/는 아쉬운지 배정 문자를 한 번 더 열어 봤다.'
           : '1지망이 됐다. {아이}이/가 배정 문자를 보고 방방 뛰었다.'
         : '2지망이 됐다. “2지망도 내가 쓴 거잖아.” {아이}이/가 나보다 먼저 말했다.'
-  const way = late && s.area === 5 ? '버스로 48분이 걸린다. 막차 시간을 적어서 냉장고에 붙여 뒀다.' : {
+  const way = late && countryside(s) ? '버스로 48분이 걸린다. 막차 시간을 적어서 냉장고에 붙여 뒀다.' : {
     12: '걸어서 12분이다. 아침에 조금이라도 더 잘 수 있어서 좋다고 한다.',
     28: '버스로 28분이다. 앉아서 가려면 7시 버스를 타야 한다.',
     48: '지하철을 갈아타고 48분이다. 3년을 다닐 생각을 하니 벌써 걱정이다.',
@@ -228,7 +228,7 @@ function courseChoice(s, id, online = false) {
 }
 function jointCourse(s, i) {
   // 기숙사 학교는 사는 동네와 상관없이 수업이 열린다.
-  return s.area === 5 && !highOf(s).dorm ? i > 1 : s.flags.lab ? [3, 4].includes(i) : [2, 5].includes(i)
+  return countryside(s) && !highOf(s).dorm ? i > 1 : s.flags.lab ? [3, 4].includes(i) : [2, 5].includes(i)
 }
 function coursePass(common, attendanceRate, achievement) {
   return attendanceRate >= 2 / 3 && (!common || achievement >= 40)
@@ -660,6 +660,7 @@ const colleges = (() => {
     jinyang: ['진양대', 9, 5],
     cheonghak: ['청학대', 9, 5],
     namgang: ['남강대', 9, 5],
+    soyang: ['소양대', 6, 14, 1],
   }
   return [
     // 학교, 학과, 전형, 진로, 군, 작년 수시로 붙은 아이들의 내신(5등급제), 작년 정시로 붙은 아이들의 국수탐 백분위,
@@ -757,6 +758,11 @@ const colleges = (() => {
     ['nakdong', '간호학', '교과', 2, '가', 1.8, 73, '둘칠', '농어촌 6년'],
     ['geumjeong', '기계공학', '교과', 1, '다', 1.9, 76, '둘칠', '농어촌 6년'],
     ['duryu', '간호학', '교과', 2, '나', 2.0, 66, '없음', '농어촌 6년'],
+    // 강원의 거점 국립대. 강원에 사는 집도 지역인재와 농어촌 자리를 쓸 곳이 있어야 한다.
+    ['soyang', '의예과', '교과', 2, '다', 1.0, 96.3, '평균의', '지역인재', '충실도'],
+    ['soyang', '간호학', '교과', 2, '가', 1.7, 74, '둘칠'],
+    ['soyang', '경영학', '교과', 0, '나', 2.3, 70.5, '없음'],
+    ['soyang', '컴퓨터공학', '종합', 1, '다', 2.4, 63, '없음', '농어촌 6년'],
   ].map(([key, major, kind, field, group, grade, pct, min, special = '', way = '', pick = false], id) => {
     const [school, tier, area, national] = campus[key],
       regular = way || (kind === '실기' ? '실기' : '수능'),
@@ -800,7 +806,7 @@ const suits = (s, c) =>
   !!s.conversations?.some((v) => v.id === c.id && v.year === year(s))
 // 이름만 봐서는 어느 정도 학교인지 알 수 없어서 옆에 붙이는 말
 // 지방 대학은 ‘지방 사립’만으로는 어디인지 모른다. 도시 이름을 앞에 붙인다
-const collegeCities = { 4: '대구', 5: '경남', 6: '부산', 9: '대전', 10: '광주' }
+const collegeCities = { 4: '대구', 5: '경남', 6: '부산', 9: '대전', 10: '광주', 14: '강원' }
 const collegeTag = (c) => {
   const tier = collegeTiers[c?.tier] || '',
     city = collegeCities[c?.area]
@@ -820,6 +826,7 @@ const juniorPlaces = (() => {
     '부산 울산 경남권': ['장산보건대', '황령과학대', '광안문화대'],
     충청권: ['보문보건대', '갑천과학대', '유등문화대'],
     호남권: ['금당보건대', '풍암과학대', '사직문화대'],
+    강원권: ['봉의보건대', '공지과학대', '의암문화대'],
     남해: ['망운대', '망운대', '망운대'],
   }
   // 한 학기 등록금(만 원). 2026년 전문대 평균에서 인문사회, 공학, 자연, 예체능 차례다.
@@ -1362,8 +1369,8 @@ function captureOffers(s, regular) {
 // either 는 추첨하기 전에 두 경우를 다 보여 줄 때 쓴다.
 function offerCosts(s, c) {
   const near = nearby(s.area, c.area),
-    // 분당이나 평촌에서 서울로는 광역버스로 다닌다.
-    local = near || (regions[s.area] === '수도권' && regions[c.area] === '수도권')
+    // 분당이나 평촌에서 서울로는, 세종에서 대전으로는 광역버스로 다닌다.
+    local = near || (['수도권', '충청권'].includes(regions[s.area]) && regions[c.area] === regions[s.area])
   const medical = c.major.includes('의예') || c.major === '약학과'
   const fee = c.fee ?? (medical ? 516 : c.national ? 212 : c.field === 3 ? 417 : 410)
   const grant = [50, 180, 220][s.family.diff],

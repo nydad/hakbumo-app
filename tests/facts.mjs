@@ -37,6 +37,20 @@ const rules = [
     },
   ],
   ['학원을 한 번도 안 다녔는데 다니는 말을 한다', (s, t, x) => !x.taught && new RegExp('학원비(를|도) (내|냈|결제)|' + x.name + '(이|이가|가)? 학원 (가방|숙제|차)').test(t) && !told.test(t)],
+  [
+    '사는 동네에 없는 것이 나온다',
+    (s, t, x) => {
+      // 놀러 간 곳, 할머니 댁, 회사와 병원의 일은 우리 동네가 아니어도 된다.
+      if (/^(w-trip|h-work|r-rise|s-parking)/.test(x.at) || told.test(t) || /할머니 댁|여행|놀러|바다 보러|회사|병원|서울|부산|제주|휴가|교실|학교/.test(t)) return false
+      const flat = /엘리베이터|베란다|관리실|층간|윗집|아랫집/, sea = /방파제|갈매기|선착장|갯벌|고깃배/
+      return (
+        (e.countryside(s) && flat.test(t)) ||
+        (e.railless(s) && /지하철(?!역 표지판)/.test(t)) ||
+        (s.area !== 5 && s.area !== 6 && s.area !== 12 && sea.test(t)) ||
+        (!e.countryside(s) && /우리 집 마당|읍내 학원|마을 회관/.test(t))
+      )
+    },
+  ],
   ['시험이 없는 때에 시험이 코앞이라고 한다', (s, t) => e.examPhase(s) == null && e.year(s) < 9 && /시험이 코앞|시험이 다음 주/.test(t) && !told.test(t)],
   ['일을 줄이고 여섯 시에 나오는 집인데 둘 다 야근이라고 한다', (s, t) => [1, 2].includes(e.pastChoice(s, 'h-work-1')) && /둘 다 야근/.test(t)],
   ['차로 데려다주는 집인데 아침에 버스를 탄다', (s, t, x, at) => at === '매주 줄 morning' && s.turn < 84 && [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus') && /버스/.test(t)],
@@ -57,6 +71,7 @@ for (let i = part - 1; i < homes; i += parts) {
     if (!t) return
     seen++
     if (fine.some(([part]) => t.includes(part))) return
+    x.at = at
     for (const [why, off] of rules)
       if (off(z, t, x, at)) {
         const key = why + ' · ' + at

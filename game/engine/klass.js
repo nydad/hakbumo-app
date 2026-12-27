@@ -56,8 +56,8 @@
     ...Object.fromEntries(Object.values(paths.tags).map((tag) => [tag, old])),
     // 전학 와서 사귄 단짝은 처음 나올 때 누구인지 말해 준다.
     친구: (s) => (palGone(s) ? '' : fresh(s) ? '새 학교에서 사귄' : '단짝'),
-    // {이웃}네는 같은 동 8층이다. 옆집인 것은 남해로 이사한 집뿐이다.
-    이웃: (s) => (s.area !== 5 ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
+    // {이웃}네는 같은 동 8층이다. 옆집인 것은 시골집으로 이사한 집뿐이다.
+    이웃: (s) => (!countryside(s) ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
     // 말문을 닫은 집의 부모는 아직 누구를 좋아하는지 모른다.
     그애: (s) => (!s.heart || !hearts.tells(s) || [affairNow(s), s.omen?.id].includes('leak') ? '' : s.heart.id === 'eraser' ? '초등학교 때 짝꿍이던' : { like: s.heart.id === 'refuse' ? '' : '{아이}이/가 좋아하는', dating: '{아이}이/가 사귀는', over: '{아이}이/가 전에 사귀던' }[hearts.state(s)] || ''),
   }

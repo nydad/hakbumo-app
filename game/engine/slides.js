@@ -424,7 +424,7 @@ const slides = {
       { t: '{아이}한테 요즘 뭐가 제일 재미있냐고 물었더니 좋아하는 노래를 하나 알려 줬다. 자기 전에 둘이 누워서 몇 번을 들었다.', place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night', emote: '♪' },
       { t: '숙제를 반만 하고 자자고 했다. {아이}이/가 진짜 그래도 되냐고 두 번이나 묻는다. 그날은 둘 다 일찍 잤다.', place: 'desk', who: 'me', face: 'home', run: 'talk', light: 'night' },
       { t: '{아이}이/가 만들다 만 모형을 다시 꺼냈다. 풀이 굳어서 못 쓴다길래 얼른 사다 줬더니 만드느라 저녁 먹으라고 불러도 안 나온다.', place: 'room', who: 'child', face: 'home', run: 'write' },
-      { t: '토요일에 {아이}을/를 안 깨우고 푹 자게 뒀다. 열한 시에 나와서 왜 안 깨웠냐고 하는데 얼굴이 훨씬 나아 보였다.', place: 'kitchen', who: 'me', face: 'sleepy', run: 'rest', light: 'day' },
+      { t: '일요일에 {아이}을/를 안 깨우고 푹 자게 뒀다. 열한 시에 나와서 왜 안 깨웠냐고 하는데 얼굴이 훨씬 나아 보였다.', place: 'kitchen', who: 'me', face: 'sleepy', run: 'rest', light: 'day' },
       { t: '{아이}이랑/랑 도서관에 가서 만화책만 보다 왔다. 이래도 되나 싶었는데 {아이}이/가 오랜만에 신나 보여서 다음 주에 또 가기로 했다.', place: 'library', who: 'me', face: 'home', run: 'rest', light: 'day', emote: '♪' },
       { t: '{아이}이/가 직접 생각해 낸 라면이라면서 우유랑 치즈랑 깻잎을 넣고 끓여 줬다. 맛은 이상했는데 신이 나 있어서 다 먹었다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk', emote: '♪' },
       { t: '저녁에 책을 안 펴고 {아이}이랑/랑 동네를 걸었다. 들어오는 길에 {아이}이/가 내일은 수학을 좀 해 볼까 한다. 그러라고만 했다.', place: 'shadows', who: 'me', face: 'home', run: 'walk', light: 'night' },

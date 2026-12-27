@@ -678,7 +678,7 @@ test('원서를 낸 날의 점수로 굳고, 시험에 안 가면 떨어지고, 
   assert(e.validRegular(s, [0]), '예비만 있으면 정시를 쓸 수 있다')
 })
 test('합격선: 등급과 백분위가 실제 입시의 폭 안에 있고, 높은 곳은 겨루는 자리도 높고, 작년 선은 표와 같은 글로 적힌다', () => {
-  assert.equal(e.colleges.length, 84)
+  assert.equal(e.colleges.length, 88)
   for (const c of e.colleges) {
     assert(c.grade >= 1 && c.grade <= 5, `${c.title} ${c.grade}등급`)
     assert(c.pct >= 0 && c.pct <= 100, `${c.title} 백분위 ${c.pct}`)
@@ -799,8 +799,8 @@ test('추가모집은 정시까지 끝나고 등록한 곳이 없을 때만', ()
   assert(e.extraResults(s, e.lastVacancies(s)[0]))
   assert.equal(e.extraResults(s, 0), null, '자리가 안 난 곳')
 })
-test('여든네 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진다', () => {
-  assert.equal(e.colleges.length, 84)
+test('여든여덟 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진다', () => {
+  assert.equal(e.colleges.length, 88)
   let checked = 0
   for (const c of e.colleges)
     for (const high of [true, false]) {
@@ -832,7 +832,7 @@ test('여든네 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진
         assert(e.eligibility(s, c) && !e.validRegular(s, [c.id]) && !e.evaluateOffers(s)[0].win, '기록이 빠지면 못 쓴다')
       }
     }
-  assert.equal(checked, 336)
+  assert.equal(checked, 352)
 })
 test('아이가 가져온 원서: 약속을 지켰는지는 붙었는지가 아니라 썼는지로 본다', () => {
   assert(e.colleges.every((c) => e.wishLines[c.major]?.length === 2), '학과마다 아이가 하는 말이 두 줄')
@@ -8824,7 +8824,7 @@ function replayed(id, work) {
   }
 }
 const everyoneHome = (id, seed, put = {}) => {
-  const s = at(everyoneDays[id], seed, { girl: seed % 2, mom: seed % 3 ? 1 : 0, area: seed % 11 })
+  const s = at(everyoneDays[id], seed, { girl: seed % 2, mom: seed % 3 ? 1 : 0, area: seed % 15 })
   Object.assign(s, { week: 1, affair: null, omen: null, queue: [] })
   delete s.seen[id]
   delete s.faced
@@ -9133,6 +9133,30 @@ test('기숙사에서 짐을 싸서 돌아온 날은 사귀는 아이가 있는 
     met++
   }
   assert(met > 0, '기숙사에 살며 사귀는 고3을 못 만들었다')
+})
+
+// 동네를 하나 더하면서 표 하나를 빠뜨리면 그 동네를 고른 집에서만 지도나 그림이 깨진다.
+test('동네마다 있는 표는 모두 동네 수만큼 있다', () => {
+  const file = (name) => readFileSync(new URL('../game/screen/' + name, import.meta.url), 'utf8'),
+    within = (name, from, to) => {
+      const text = file(name).split(from)[1]?.split(to)[0]
+      assert(text, name + ' 에서 ' + from + ' 을 찾지 못했다')
+      return text
+    },
+    cells = (text) => text.match(/(?:regions|moments)\d*[: ]\d+/g) || [],
+    n = e.towns.length
+  assert.equal(e.regions.length, n, '권역')
+  assert.equal(e.localCities.length, n, '도시')
+  assert.equal(within('start.js', 'const pins = [', '\n  ]').match(/^    \[.*\],$/gm).length, n, '지도의 자리')
+  assert.equal(new Set(cells(within('start.js', 'const albumOf =', 'function postcard'))).size, n, '지도 옆 사진')
+  assert.equal(new Set(cells(within('yearly.js', 'const townPics =', '.split('))).size, n, '이사 화면의 사진')
+  assert.equal(new Set(cells(within('art.js', 'const areaArt = words(', '`)'))).size, n, '동네 풍경')
+  const order = within('yearly.js', 'const townOrder = [', ']').split(',').map(Number)
+  assert.deepEqual([...order].sort((a, b) => a - b), [...e.towns.keys()], '동네를 세우는 차례')
+  const names = [...e.towns.keys()].map((i) => e.townShort(i))
+  assert(names.every(Boolean) && new Set(names).size === n, '짧은 이름 ' + names.join(' '))
+  const schools = e.towns.flatMap((row) => row[5])
+  assert.equal(new Set(schools).size, schools.length, '고등학교 이름이 겹친다')
 })
 
 finish()

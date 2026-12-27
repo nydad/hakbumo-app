@@ -154,8 +154,8 @@ const crises = (() => {
     if (stage(s) > 0) return confidences[['', 'middle', 'high', 'repeat'][stage(s)]]
     if (pastChoice(s, 'ho-w-reasons') === 2) return confidences.photo
     if (pastChoice(s, 'ho-w-rice') === 2) return confidences.bowls
-    // 남해 집에는 엘리베이터가 없다.
-    return s.temper.competitive && s.area !== 5 ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
+    // 시골집에는 엘리베이터가 없다.
+    return s.temper.competitive && !countryside(s) ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
   }
   function confide(s) {
     const last = pastChoice(s, 'h-secret')
@@ -719,7 +719,7 @@ const crises = (() => {
   {
     id: 'h-terminal',
     crisis: (s) =>
-      s.피로 >= 62 && has(s, 'academy') && year(s) >= 4 && s.area !== 5 && studying(s) && together(s),
+      s.피로 >= 62 && has(s, 'academy') && year(s) >= 4 && !countryside(s) && studying(s) && together(s),
     gap: 60,
     level: 2,
     topic: '학원',
@@ -2113,7 +2113,7 @@ const crises = (() => {
     tone: 'tired',
     alarm: 'talk',
     title: '숟가락을 든 채 잠든 {짝}',
-    text: (s) => '늦게 들어온 {짝}이/가 저녁을 먹다 말고 말이 없다. 가 보니 숟가락을 쥔 채로 고개를 숙이고 잔다. 국은 벌써 식었다. {아이}이/가 깨울까 하고 입 모양으로 묻는다. 지난주에는 ' + (s.area === 5 ? '버스에서 자다가 내릴 데를' : '엘리베이터에서 자다가 우리 층을') + ' 지나쳤다고 했다.',
+    text: (s) => '늦게 들어온 {짝}이/가 저녁을 먹다 말고 말이 없다. 가 보니 숟가락을 쥔 채로 고개를 숙이고 잔다. 국은 벌써 식었다. {아이}이/가 깨울까 하고 입 모양으로 묻는다. 지난주에는 ' + (countryside(s) ? '버스에서 자다가 내릴 데를' : '엘리베이터에서 자다가 우리 층을') + ' 지나쳤다고 했다.',
     pick: [
       {
         say: '방에 눕히고 남은 집안일을 다 맡는다',
@@ -2319,8 +2319,8 @@ const crises = (() => {
     id: 'h-silent-park',
     as: 'h-silent',
     crisis: () => false,
-    // 남해 집에는 지하 주차장이 없고, 회사를 그만둔 짝은 퇴근할 일이 없다.
-    if: (s) => s.area !== 5 && employed(s),
+    // 시골집에는 지하 주차장이 없고, 회사를 그만둔 짝은 퇴근할 일이 없다.
+    if: (s) => !countryside(s) && employed(s),
     gap: 28,
     level: 2,
     topic: '부부',
@@ -2907,7 +2907,7 @@ const crises = (() => {
         mark: '기다리기',
         plain: true,
         fx: '부부+7 짝체력+6 체력-5',
-        then: '죽을 머리맡에 놓고 나왔다. 아침에 보니 그릇이 비어 있고 설거지까지 해 놨다. 고맙다는 말은 없었는데, 저녁에 {짝}이/가 내가 좋아하는 귤을 한 봉지 사 왔다.',
+        then: '죽을 머리맡에 놓고 나왔다. 아침에 보니 그릇이 비어 있고 설거지까지 해 놨다. 고맙다는 말은 없었는데, 저녁에 {짝}이/가 내가 좋아하는 과일을 한 봉지 사 왔다.',
       },
       {
         say: '“약 먹고 자” 하고 방으로 들어온다',
@@ -4079,7 +4079,7 @@ const crises = (() => {
   },
   {
     id: 'h-elevator',
-    crisis: (s) => s.area !== 5 && !palSoreNow(s) && s.streak.good >= 4 && s.신뢰 >= 68 && s.친구 >= 45 && year(s) < 10,
+    crisis: (s) => !countryside(s) && !palSoreNow(s) && s.streak.good >= 4 && s.신뢰 >= 68 && s.친구 >= 45 && year(s) < 10,
     gap: 120,
     level: 1,
     photo: true,
@@ -4238,7 +4238,7 @@ const crises = (() => {
         say: '옆집에 양파 한 망을 주러 간다',
         mark: '함께', plain: true,
         fx: '부부+7 스트레스-3 체력-2',
-        then: '옆집 아주머니가 양파를 보더니 난감하게 웃으셨다. 그 집에도 시골에서 양파가 한 자루 왔다고 한다. 그냥 가기도 뭐해서 한 망을 드렸더니 그 집 것도 한 자루 주셨다. 우리 집 양파는 하나도 안 줄었다.',
+        then: '옆집 아주머니가 양파를 보더니 난감하게 웃으셨다. 그 집에도 친정에서 양파가 한 자루 왔다고 한다. 그냥 가기도 뭐해서 한 망을 드렸더니 그 집 것도 한 자루 주셨다. 우리 집 양파는 하나도 안 줄었다.',
         place: 'door',
         who: 'meOnly',
       },
@@ -4589,7 +4589,7 @@ const crises = (() => {
         no: (s) => (s.flags.small ? '더 줄일 방이 없어요.' : s.turn - s.flags.moved < 4 ? '이사한 지 얼마 안 됐어요.' : ''),
         fx: '현금+600 부부-6 피로+8 의욕-6 신뢰-3',
         flag: 'small',
-        then: (s) => '부동산에서 맨 나중에 보여 준 ' + (s.area === 5 ? '옆 골목 작은 집' : '같은 동 작은 집') + '이다. 방이 모자라서 거실에 책장을 세우고 그 뒤에 우리 부부 이불을 폈다. {아이}이/가 자기가 거실에서 자겠다고 하는 걸 말렸다. 그날 밤에는 누웠는데도 잠이 안 왔다.',
+        then: (s) => '부동산에서 맨 나중에 보여 준 ' + (countryside(s) ? '옆 골목 작은 집' : '같은 동 작은 집') + '이다. 방이 모자라서 거실에 책장을 세우고 그 뒤에 우리 부부 이불을 폈다. {아이}이/가 자기가 거실에서 자겠다고 하는 걸 말렸다. 그날 밤에는 누웠는데도 잠이 안 왔다.',
         place: 'moving',
         who: 'family',
         face: 'uneasy',
@@ -4657,7 +4657,7 @@ const crises = (() => {
         then: (s) =>
           s.flags.smallDone
             ? '집주인한테 사정을 얘기하고 보증금에서 600만 원을 뺐다. 나중에 돌려받을 돈이라 아깝지만 이번 달 카드값이 먼저다. {아이}이/가 그럼 우리 집이 더 작아지는 거냐고 물었다. 그건 아니라고 했다.'
-            : '부동산 사장님이 ' + (s.area === 5 ? '옆 골목' : '우리 동') + '에도 월세가 훨씬 싼 집이 있다고 했다. 방이 하나 적다. {아이}은/는 학교랑 {친구}네는 그대로냐는 것부터 물었다. 그대로라고 했더니 그럼 괜찮단다. 그 말이 고마웠다.',
+            : '부동산 사장님이 ' + (countryside(s) ? '옆 골목' : '우리 동') + '에도 월세가 훨씬 싼 집이 있다고 했다. 방이 하나 적다. {아이}은/는 학교랑 {친구}네는 그대로냐는 것부터 물었다. 그대로라고 했더니 그럼 괜찮단다. 그 말이 고마웠다.',
         place: 'living',
         who: 'family',
       },
@@ -4716,7 +4716,7 @@ const crises = (() => {
           '밀린 월세부터 보증금에서 뺐다. ' +
           (s.flags.smallDone
             ? '벌써 작은 집이라 더 줄일 방도 없다. 나중에 돌려받을 돈만 그만큼 줄었다. '
-            : (on(s, 'separate') ? '{아이}이랑/랑 둘이' : '셋이') + ' 부동산에 가서 ' + (s.area === 5 ? '옆 골목' : '같은 동') + ' 작은 집을 계약했다. 방이 하나 적다. ') +
+            : (on(s, 'separate') ? '{아이}이랑/랑 둘이' : '셋이') + ' 부동산에 가서 ' + (countryside(s) ? '옆 골목' : '같은 동') + ' 작은 집을 계약했다. 방이 하나 적다. ') +
           '어쩌다 여기까지 왔는지 모르겠다.',
         place: 'living',
         who: 'family',
@@ -4748,8 +4748,8 @@ const crises = (() => {
   // 돈으로 막거나, 몸으로 막거나, 사람 사이에서 풀거나. 셋 다 잃는 것이 다르다.
   {
     id: 'h-big-leak',
-    // 남해 집은 아파트가 아니라 아랫집이 없다.
-    crisis: (s) => plump(s, 1100, 6500) && s.area !== 5 && together(s),
+    // 시골집은 아파트가 아니라 아랫집이 없다.
+    crisis: (s) => plump(s, 1100, 6500) && !countryside(s) && together(s),
     gap: 120,
     level: 2,
     topic: '이웃',
@@ -4914,10 +4914,10 @@ const crises = (() => {
   },
   {
     id: 'h-big-deposit',
-    // 첫 재계약은 법으로 5퍼센트까지만 올린다. 그다음 계약은 시세대로다. 남해는 보증금이 5백이라 이런 전화가 안 온다.
+    // 첫 재계약은 법으로 5퍼센트까지만 올린다. 그다음 계약은 시세대로다. 시골집은 보증금이 적어서 이런 전화가 안 온다.
     crisis: (s) =>
       plump(s, 1900) &&
-      s.area !== 5 &&
+      !countryside(s) &&
       !s.flags.rentCut &&
       year(s) >= 5 &&
       !(s.turn - s.flags.moved < 40) &&
@@ -5796,7 +5796,7 @@ const crises = (() => {
         (pastChoice(s, 'f-threepm') === 0 || s.seen['f-apron'] != null || [0, 1].includes(pastChoice(s, 'f-library')))
       const clue = second === 0 ? '“여기 35만 원. 이때 우리 아침에만 봤지?”'
         : first === 0 ? '{아이}이/가 초등학생일 때 받은 야근 수당 18만 원에서 손가락이 멈췄다.'
-        : first === 1 ? '“복사기 옆이 제일 좋은 자리라고 내가 그랬잖아.”'
+        : first === 1 ? '“나 때문에 복사기 옆으로 옮긴 거잖아.”'
         : first === 2 ? '메신저에 ‘여섯 시까지만 있음’이라고 써 놓던 때가 생각났다.'
         : '“월급도 안 나와?”'
       return (told ? '“{나}도 회사 그만뒀어?' : '“{나}, 회사 그만둔 거야?') +

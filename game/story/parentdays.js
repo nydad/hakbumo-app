@@ -414,7 +414,7 @@ const parentDays = (() => {
       // 벌써 읽은 줄과 아직 차례를 기다리는 줄
       used = (i, read) => s.count['after/' + id + i] > 0 || (!read && (s.after || []).some((x) => x.id === id && x.i === i && now - x.at < x.keep)),
       i = nextOf(s, d, d.after, 'day:', used)
-    note(s, d.name, sayOf(s, d), scenes[d.key][0], times(s, d) === 0)
+    note(s, d.name, sayOf(s, d), placeHere(s, scenes[d.key][0]), times(s, d) === 0)
     // 새로 들려줄 줄이 없으면 수치만 움직인다. 처음 봤다는 글이 두 번 나오면 바로 들킨다.
     if (i >= 0) (s.after ||= []).push({ id, i, at: now + 2, keep: 10, from: now, title: d.name })
     return applyEffects(s, d.fx)

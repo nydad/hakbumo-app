@@ -178,7 +178,7 @@ function clueLine(s, soonOnly = false) {
     ...blankLine,
     clue: mark,
     text: tell(s, r.t),
-    place: (s.area === 5 && seaside[r.place]) || r.place || '',
+    place: placeHere(s, r.place, r.who) || '',
     who: (on(s, 'separate') && alone[r.who]) || r.who || 'child',
     face: r.face || '',
     run: r.run || 'walk',

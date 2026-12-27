@@ -882,10 +882,10 @@ const storiesA = [
     alarm: 'calendar',
     big: true,
     title: '반 대표 뽑는데 다들 눈을 피한다',
-    // 남해 집은 아파트가 아니라서 이웃을 옆자리 사람으로 소개한다.
+    // 시골 집은 아파트가 아니라서 이웃을 옆자리 사람으로 소개한다.
     text: (s) =>
       '학부모 총회에서 선생님이 반 대표 맡아 주실 분 계시냐고 묻자 다들 고개를 숙이고 가정통신문만 들여다봤다. 작년에는 뽑힐 때까지 한 시간을 넘게 앉아 있었다고 한다. ' +
-      (s.area === 5 ? '옆자리' : '우리 동 8층 사는') +
+      (countryside(s) ? '옆자리' : '우리 동 8층 사는') +
       ' {이웃} 엄마가 앞만 보면서 속삭였다. “눈 마주치면 끝이에요.”',
     pick: [
       {
@@ -1320,7 +1320,7 @@ const storiesA = [
     to: '초6-11',
     months: [9, 10, 11],
     odds: 0.2,
-    if: (s) => !has(s, 'academy') && s.area !== 5 && s.flags.moved == null,
+    if: (s) => !has(s, 'academy') && !countryside(s) && s.flags.moved == null,
     topic: '학원',
     place: 'playground',
     who: 'guard',
@@ -1364,11 +1364,11 @@ const storiesA = [
   },
   // 재계약 때는 5퍼센트까지만 올린다. 보증금과 월세가 동네마다 달라서 값도 다르다(base.js 의 towns).
   ...[
-    ['', [0, 9, 10], 100, 5],
-    ['-mid', [4, 6, 7, 8], 150, 7],
+    ['', [0, 9, 10, 13], 100, 5],
+    ['-mid', [4, 6, 7, 8, 11, 12], 150, 7],
     ['-top', [2, 3], 210, 8],
     ['-daechi', [1], 300, 11],
-    ['-sea', [5], 25, 3],
+    ['-sea', [5, 14], 25, 3],
   ].map(([tail, areas, deposit, rent]) => ({
     id: 'a-landlord' + tail,
     from: '초5-9',
@@ -2574,7 +2574,7 @@ const storiesA = [
   {
     id: 'a-guitar',
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -2748,7 +2748,7 @@ const storiesA = [
     id: 'a-guard',
     atSchool: true,
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'playground',
     who: 'child',
@@ -3321,7 +3321,7 @@ const storiesA = [
     id: 'a-ramen',
     from: '초5-10',
     to: '초6-2',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     weight: 1.3,
     topic: '이웃',
     place: 'store',
@@ -3350,7 +3350,7 @@ const storiesA = [
     id: 'a-used-sale',
     from: '초5-6',
     to: '초6-2',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     weight: 2.6,
     topic: '돈',
     place: 'living',
@@ -3498,7 +3498,7 @@ const storiesA = [
     // 3주째 연습하던 시험이다. 냉장고 쪽지를 읽자마자 다른 쪽지를 또 읽히지 않는다.
     from: '초5-4',
     to: '초6-11',
-    if: (s) => s.area !== 5 && !(s.turn - s.seen['s-spelling'] < 3),
+    if: (s) => !countryside(s) && !(s.turn - s.seen['s-spelling'] < 3),
     weight: 2.6,
     topic: '이웃',
     place: 'door',
@@ -4933,7 +4933,7 @@ const storiesA = [
         place: 'academy',
         who: 'child',
         face: 'sleepy',
-        then: '첫날 교실에 서른한 명이 앉아 있었다고 한다. 두 자리 남았다더니 {아이} 뒤로도 여섯 명이 더 왔단다. 속은 것 같지만 48만 원을 냈으니 끝까지는 보내야겠다.',
+        then: '첫날 가 보니 빈자리가 하나도 없었다고 한다. 두 자리 남았다더니 {아이} 뒤로도 여섯 명이 더 왔단다. 속은 것 같지만 48만 원을 냈으니 끝까지는 보내야겠다.',
       },
       {
         say: '“두 자리인데 전단지는 왜 뽑으세요?”',
@@ -4976,7 +4976,7 @@ const storiesA = [
         text: '밤 열 시에 밖에서 애들 소리가 났다. 내다보니 눈이 펑펑 온다. {아이}은/는 벌써 양말을 두 켤레 신었다. 나는 내일 아침 일찍 회의가 있다. {아이}은/는 목이 조금 부었다.',
         pick: [
           { then: '셋이 나가서 눈사람을 하나 만들었다. 눈을 굴리다 보니 {아이}보다 커져서 머리를 셋이 들어 올렸다. 모자가 없어서 내 회사 가방을 씌웠다. 아침에 그 가방을 가지러 나갔더니 안에 눈이 들어 있었다.' },
-          { then: '아침에 나가 보니 눈이 다 밟혀 있었다. {아이}은/는 난간에 남은 눈을 긁어서 주먹만 한 눈사람을 만들었다. 냉동실에 넣어 뒀는데 문을 열 때마다 나를 본다.' },
+          { then: '아침에 나가 보니 눈이 다 밟혀 있었다. {아이}은/는 화단에 남은 눈을 긁어서 주먹만 한 눈사람을 만들었다. 냉동실에 넣어 뒀는데 문을 열 때마다 나를 본다.' },
         ],
       },
     ],
@@ -4991,7 +4991,7 @@ const storiesA = [
         who: 'family',
         light: 'night',
         then: (s) =>
-          s.area === 5
+          countryside(s)
             ? '아무도 안 밟은 마당에 셋이 발자국을 냈다. 눈사람은 우리 셋이랑 옆집 할머니까지 넷을 만들었다. 다음 날 출근길에 보니 할머니가 자기 눈사람에 진짜 털모자를 씌워 놓으셨다.'
             : '아무도 안 밟은 주차장에 셋이 발자국을 냈다. 눈사람은 우리 셋이랑 경비 아저씨까지 넷을 만들었다. 다음 날 출근길에 보니 아저씨가 자기 눈사람에 진짜 모자를 씌워 놓으셨다.',
         risk: {
@@ -5181,8 +5181,8 @@ const storiesA = [
     from: '초5-7',
     to: '초6-10',
     odds: 0.2,
-    // 남해에는 배달 앱으로 시킬 가게가 없다.
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    // 시골 마을에는 배달 앱으로 시킬 가게가 없다.
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '가족',
     place: 'kitchen',
     who: 'me',
@@ -6203,7 +6203,7 @@ const storiesA = [
     to: '초6-10',
     months: [3, 4, 5, 6, 7, 9, 10],
     odds: 0.15,
-    if: (s) => someHomes('a-swim')(s) && s.area !== 5 && !has(s, 'hobby:3') && !on(s, 'separate'),
+    if: (s) => someHomes('a-swim')(s) && !countryside(s) && s.area !== 13 && !has(s, 'hobby:3') && !on(s, 'separate'),
     topic: '놀이',
     place: 'street',
     tag: '체육센터 앞',

@@ -55,8 +55,8 @@ const storiesC = (() => {
   const lateKey = (s) => lateOnes.find((k) => s.high?.sent[k]) || '',
     lateName = (s) => highName(s, lateKey(s) || 'jasa'),
     lateLost = (s) => (s.turn >= 82 && !s.school && lateKey(s) && !s.high.sent[lateKey(s)].gone && !resultHigh(s, lateKey(s)).in ? lateKey(s) : '')
-  // 외고나 자사고에 내면 일반고 앞쪽 칸을 못 쓴다. 남해에서는 읍내 학교와 같이 낼 수가 없다.
-  const shutWord = (s) => (s.area === 5 ? '떨어지면 읍내 일반고에는 못 간다' : '떨어지면 고를 수 있는 일반고도 줄어든다')
+  // 외고나 자사고에 내면 일반고 앞쪽 칸을 못 쓴다. 시골에서는 읍내 학교와 같이 낼 수가 없다.
+  const shutWord = (s) => (countryside(s) ? '떨어지면 읍내 일반고에는 못 간다' : '떨어지면 고를 수 있는 일반고도 줄어든다')
   // 12월에 발표가 났고 아직 입학하지 않은 집. resultHigh 는 처음 부를 때 결과를 정하므로 발표 전 달에 부르지 않는다.
   const feeDue = (s, key) => s.turn >= 82 && !s.school && !!s.high?.sent[key] && resultHigh(s, key).in,
     lateWaits = (s) => lateOnes.some((k) => s.high?.sent[k]?.in === null)
@@ -496,7 +496,7 @@ const storiesC = (() => {
           then: (s) =>
             '“진짜지? 말 바꾸기 없기.” {아이}은/는 그날 열 시도 안 돼서 잠들었다. 이튿날 면접에는 안 갔다. ' +
             (apart(s) ? '전화로 들은 {짝}은/는 여태 준비한 게 아깝다고 했다. ' : '{짝}은/는 여태 준비한 게 아깝다며 저녁 내내 말이 없었다. ') +
-            (s.area === 5 ? '원서는 낸 거라서 읍내 일반고에는 못 간다.' : '원서는 낸 거라서 고를 수 있는 일반고도 줄었다.'),
+            (countryside(s) ? '원서는 낸 거라서 읍내 일반고에는 못 간다.' : '원서는 낸 거라서 고를 수 있는 일반고도 줄었다.'),
           place: 'room',
           face: 'home',
           tone: 'smile',
@@ -526,7 +526,7 @@ const storiesC = (() => {
         `{아이}이/가 방학 내내 ${lateName(s)} 얘기를 한 번도 안 꺼낸다. 오늘은 냉장고 문만 열어 놓고 아무것도 안 꺼낸 채 서 있다. ` +
         (apart(s) ? '나는 휴대폰으로 ' : '옆에서 {짝}은/는 ') +
         `자리가 남은 다른 ${lateLost(s) === 'lang' ? '외고' : '자사고'}를 찾고 있${apart(s) ? '었' : ''}다. ` +
-        (s.area === 5 ? '읍내 일반고는 같이 낼 수가 없어서 이제 멀리 있는 학교만 남았다.' : '갈 일반고는 이달 말에 정해진다.'),
+        (countryside(s) ? '읍내 일반고는 같이 낼 수가 없어서 이제 멀리 있는 학교만 남았다.' : '갈 일반고는 이달 말에 정해진다.'),
       pick: [
         {
           say: '“나가자. 국밥 먹으러”',
@@ -1357,7 +1357,7 @@ const storiesC = (() => {
     // ── 중3에 뽑는 일
     {
       id: 'c-parking',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       from: '중3-5',
       to: '중3-10',
       months: [5, 6, 7, 9, 10],
@@ -1770,7 +1770,7 @@ const storiesC = (() => {
         ['생활복 두 벌', 9],
         ['체육복', 6],
       ],
-      text: '셔츠는 다들 세 장씩 한다고 점원이 말한다. 지원금 30만 원을 빼도 32만 원을 내야 한다. {아이}은/는 답답하다고 벌써 넥타이를 풀었다.',
+      text: '셔츠는 다들 세 장씩 한다고 점원이 말한다. 지원금 30만 원을 빼도 32만 원을 내야 한다. {아이}은/는 답답하다고 벌써 맨 윗단추를 풀었다.',
       pick: [
         {
           say: '점원 말대로 다 산다',
@@ -2935,10 +2935,10 @@ const storiesC = (() => {
       form: 'chat',
       title: '동네에 공룡이 나타났다',
       lines: (s) => {
-        const who = s.area === 5 ? '빨간 지붕 할머니' : '103동 엄마'
+        const who = countryside(s) ? '빨간 지붕 할머니' : '103동 엄마'
         return [
           [who, '어젯밤 재활용 버리는 데서 초록 공룡 보신 분 계세요?'],
-          [s.area === 5 ? '뒷집 아저씨' : '105동 아빠', '저희 애도 봤대요. 박스를 접고 있었대요'],
+          [countryside(s) ? '뒷집 아저씨' : '105동 아빠', '저희 애도 봤대요. 박스를 접고 있었대요'],
           [who, '꼬리로 페트병을 밟던데요. 무서워서 도로 들어왔어요'],
         ]
       },
@@ -3478,7 +3478,7 @@ const storiesC = (() => {
       to: '중3-11',
       months: [11],
       odds: 0.7,
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       week: 1,
       photo: true,
       topic: '이웃',
@@ -3653,7 +3653,7 @@ const storiesC = (() => {
     {
       id: 'c-kimjang',
       at: '고1-11',
-      if: (s) => lot(s, 'neighbor', 3) === 1 || (s.area === 5 && lot(s, 'neighbor', 3) === 0),
+      if: (s) => lot(s, 'neighbor', 3) === 1 || (countryside(s) && lot(s, 'neighbor', 3) === 0),
       week: 3,
       photo: true,
       topic: '할머니',
@@ -4440,7 +4440,7 @@ const storiesC = (() => {
       id: 'c-ticket',
       from: '중3-3',
       to: '고1-12',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       weight: 1.6,
       topic: '돈',
       place: 'living',
@@ -4484,7 +4484,7 @@ const storiesC = (() => {
       id: 'c-critic',
       from: '중3-3',
       to: '중3-12',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       weight: 2.5,
       topic: '놀이',
       place: 'chat',
@@ -5180,7 +5180,7 @@ const storiesC = (() => {
     {
       id: 'c-noise2',
       // 그사이 이사했으면 아랫집이 아니다.
-      if: (s) => s.area !== 5 && !(s.flags.moved >= s.seen['c-noise']),
+      if: (s) => !countryside(s) && !(s.flags.moved >= s.seen['c-noise']),
       chain: true,
       topic: '이웃',
       place: 'elevator',

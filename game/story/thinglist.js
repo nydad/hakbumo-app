@@ -70,7 +70,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'swapdiary', name: '둘이 쓰는 일기장', at: ['bed', 'desk'], from: ['b-diary:2'],
       got: '{아이} 일기장에 안 읽었다고 한 줄 써 놨더니 답이 왔다. 그 뒤로 얼굴 보고 하기 어려운 말은 여기에 적는다.',
-      later: { after: 10, place: 'room', who: 'me', face: 'home', run: 'write', emote: '♪', fx: '신뢰+1', t: '일기장에 오늘 도시락 어땠냐고 적어 놨더니 ‘콩 빼고’라고 답이 와 있다. 말로 물었으면 “몰라” 했을 거다.' },
+      later: { after: 10, place: 'room', who: 'me', face: 'home', run: 'write', emote: '♪', fx: '신뢰+1', t: '일기장에 오늘 저녁밥 어땠냐고 적어 놨더니 ‘콩 빼고’라고 답이 와 있다. 말로 물었으면 “몰라” 했을 거다.' },
     },
     {
       id: 'flowers', name: '말린 졸업 꽃다발', at: ['sill', 'shelf'], from: ['c-grad:0'],
@@ -340,7 +340,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     { kind: 'dog', with: [0, 14], alone: true, place: 'living', who: 'me', face: 'sleepy', run: 'walk', emote: '땀', fx: '체력-1', t: '새벽 네 시에 보리가 낑낑거려서 나가 보니 거실에 오줌을 싸 놨다. 아직 우리 집 화장실이 어딘지 모르나 보다. 닦고 나니 해가 떴다.' },
     { kind: 'dog', place: 'street', who: 'child', face: 'cheer', run: 'walk', emote: '♪', light: 'day', fx: '스트레스-1', t: '{아이}이/가 보리를 데리고 나가서 한 시간이 지나도 안 온다. 전화했더니 보리가 냄새 맡는 걸 기다려 주는 중이란다.' },
     { kind: 'dog', alone: true, place: 'street', who: 'couple', face: 'home', run: 'walk', light: 'dusk', if: pair, fx: '부부+2', t: '보리 산책을 {짝}과/와 둘이 나간다. 보리 얘기만 하면서 동네를 한 바퀴 돈다. 결혼하고 이렇게 자주 걷기는 처음이다.' },
-    { kind: 'dog', alone: true, place: 'elevator', who: 'moms', face: 'giggle', run: 'talk', if: (s) => pair(s) && s.area !== 5, t: '엘리베이터에서 만난 사람들이 보리 이름은 다 안다. 나는 보리 {나}, {짝}은/는 보리 {다른부모}로 통한다. {아이} 이름은 아무도 모른다.' },
+    { kind: 'dog', alone: true, place: 'elevator', who: 'moms', face: 'giggle', run: 'talk', if: (s) => pair(s) && !countryside(s), t: '엘리베이터에서 만난 사람들이 보리 이름은 다 안다. 나는 보리 {나}, {짝}은/는 보리 {다른부모}로 통한다. {아이} 이름은 아무도 모른다.' },
     { kind: 'dog', place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 공부하면 보리가 발등을 베고 잔다. 깨울까 봐 {아이}이/가 화장실도 못 가고 두 시간을 앉아 있었다.' },
     { kind: 'dog', alone: true, place: 'clinic', who: 'me', face: 'uneasy', run: 'talk', emote: '돈', fx: '현금-5', t: '보리가 초콜릿 봉지를 물고 있어서 안고 동물병원으로 뛰었다. 봉지만 씹은 거라 멀쩡했다. 5만 원을 내고 나오는데 꼬리를 흔든다.' },
     { kind: 'dog', months: [12, 1, 2], place: 'street', who: 'child', face: 'home', run: 'walk', light: 'snow', t: '눈 오는 날 산책을 나갔다가 {아이}이/가 보리를 안고 들어왔다. 발이 시려서 안 걷더란다. 9킬로그램이라 {아이} 팔이 다 풀렸다.' },

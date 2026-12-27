@@ -15,6 +15,10 @@ const regions = [
   '수도권',
   '충청권',
   '호남권',
+  '수도권',
+  '수도권',
+  '충청권',
+  '강원권',
 ]
 const localCities = [
   '서울',
@@ -28,11 +32,17 @@ const localCities = [
   '안양',
   '대전',
   '광주',
+  '수원',
+  '인천',
+  '세종',
+  '홍천',
 ]
 const cityZone = (i) => localCities[i] === '서울'
 // 읍면에 사는 집. 아파트 대신 마당 있는 집이고, 중1부터 고3까지 다니면 농어촌 전형을 쓸 수 있다.
-const ruralTown = (i) => ['남해'].includes(localCities[i])
+const ruralTown = (i) => ['남해', '홍천'].includes(localCities[i])
 const countryside = (s) => ruralTown(s.area)
+// 지하철이 없는 동네. 세종은 아파트에 살지만 버스만 다닌다.
+const railless = (s) => countryside(s) || localCities[s.area] === '세종'
 const nearby = (a, b) => localCities[a] === localCities[b]
 function recordLocation(s) {
   const t = s.turn
@@ -83,7 +93,7 @@ function openTracks(rows) {
     local: !why,
     why,
     zone: high.at(-1) || '',
-    farm: rows.every((r) => r.area === 5 && r.school === 5),
+    farm: rows.every((r) => ruralTown(r.area) && ruralTown(r.school)),
   }
 }
 function qualificationNotes(s) {
@@ -152,7 +162,7 @@ function moveConsequence(s, index) {
             '예요.'
   // 지방으로 가는 이사가 자격을 만들어 주는 건 중1 3월 전까지다. 늦은 이사에 헛된 기대를 걸지 않게 적는다.
   const country = regions[s.area] === '수도권' && regions[index] !== '수도권',
-    seats = [country && '지역 학생 전형(지역인재)', index === 5 && '농어촌 전형']
+    seats = [country && '지역 학생 전형(지역인재)', ruralTown(index) && '농어촌 전형']
       .filter(Boolean)
       .join('과 ')
   if (y < 4) return school + (seats ? ' 중1부터 고3까지 여기 살면 ' + seats + '을 쓸 수 있어요.' : '')
@@ -218,7 +228,7 @@ function afterRelocation(s, index) {
             ? 12
             : 28
           : 48
-        : index === 5
+        : ruralTown(index)
           ? 28
           : 12
   recordLocation(s)

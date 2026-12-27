@@ -735,7 +735,8 @@ const storiesS = (() => {
     // ── 중학교 ──
     small('shuttle', '중1-3', '중3-11', '학원', {
       months: term,
-      if: (s) => lessonsOf(s) > 0,
+      // 읍내 학원은 버스로 다닌다. 걸어갈 거리도 아니다.
+      if: (s) => lessonsOf(s) > 0 && !countryside(s),
       place: 'street',
       who: 'child',
       face: 'startled',
@@ -984,7 +985,7 @@ const storiesS = (() => {
     }),
     small('subway', '중1-3', '중3-2', '집', {
       // 혼자 지하철에서 전화하는 얘기라 폰을 사 준 다음에 온다.
-      if: (s) => s.area !== 5 && hasCell(s),
+      if: (s) => !countryside(s) && s.area !== 13 && hasCell(s),
       place: 'subway',
       who: 'child',
       face: 'uneasy',
@@ -2177,8 +2178,8 @@ const storiesS = (() => {
       ],
     }),
     small('stars', '고1-7', '고3-1', '놀이', {
-      // 남해는 별이 잘 보이고 아파트 옥상도 없다
-      if: (s) => s.area !== 5,
+      // 시골은 별이 잘 보이고 아파트 옥상도 없다
+      if: (s) => !countryside(s),
       months: [8],
       week: 2,
       place: 'moments4:9',
@@ -2363,8 +2364,8 @@ const storiesS = (() => {
       ],
     }),
     small('soap', '초5-4', '초6-12', '집', {
-      // 윗집에 물어보러 올라간다. 마당 있는 남해 집에는 윗집이 없다.
-      if: (s) => s.area !== 5,
+      // 윗집에 물어보러 올라간다. 마당 있는 시골 집에는 윗집이 없다.
+      if: (s) => !countryside(s),
       place: 'house:8',
       who: 'child',
       face: 'startled',
@@ -2470,7 +2471,7 @@ const storiesS = (() => {
       title: '잔액이 모자랍니다',
       text: (s) => (hasCell(s) ? '{아이}이/가 버스 정류장에서 전화했다. ' : '{아이}이/가 버스 정류장에서 전화를 빌려 걸었다. ') + '카드를 찍었는데 “잔액이 부족합니다” 소리가 났단다. 뒤에 사람이 줄줄이 있어서 그냥 내렸다고 한다. 집까지는 네 정거장이다.',
       pick: [
-        { say: '데리러 가서 카드에 만 원을 충전해 준다', mark: '나서기', plain: true, fx: '신뢰+4 스트레스-4 체력-4 현금-1', place: 'carFront', who: 'me', face: 'home', then: '{아이}은/는 정류장 의자에 앉아서 버스를 여섯 대 보냈다고 했다. 차에 타자마자 배고프다고 한다. 집 앞 편의점에서 카드에 만 원을 넣어 줬다.' },
+        { say: '데리러 가서 카드에 만 원을 충전해 준다', mark: '나서기', plain: true, fx: '신뢰+4 스트레스-4 체력-4 현금-1', place: 'carFront', who: 'me', face: 'home', then: '{아이}은/는 정류장 의자에 앉아서 버스를 두 대 보냈다고 했다. 차에 타자마자 배고프다고 한다. 집 앞 편의점에서 카드에 만 원을 넣어 줬다.' },
         {
           say: '걸어서 와 보라고 한다',
           mark: '맡기기',
@@ -2620,8 +2621,8 @@ const storiesS = (() => {
           mark: '아끼기',
           plain: true,
           fx: '현금+1 체력-3 짜증-2',
-          then: '한 화면에 세 줄이 나온다. 지하철에서 옆 사람이 내 문자를 같이 읽는다. {아이}은/는 멀리서도 내가 뭘 보는지 다 안다. 생일 선물을 찾다가 들켰다.',
-          place: 'subway',
+          then: '한 화면에 세 줄이 나온다. 퇴근길에 옆 사람이 내 문자를 같이 읽는다. {아이}은/는 멀리서도 내가 뭘 보는지 다 안다. 생일 선물을 찾다가 들켰다.',
+          place: 'busStop',
         },
         {
           say: '{아이}한테 읽어 달라고 한다',
@@ -2964,7 +2965,7 @@ const storiesS = (() => {
           mark: '쉬게',
           plain: true,
           fx: '피로-4 스트레스-2 현금-14 꾸준-3',
-          then: '여름 내내 선풍기는 베란다에 서 있었다. 여름 전기 요금이 작년보다 14만 원 더 나왔다. 관리비 고지서를 보고 나서야 선풍기를 닦았는데 벌써 9월이다.',
+          then: '여름 내내 선풍기는 베란다에 서 있었다. 여름 전기 요금이 작년보다 14만 원 더 나왔다. 고지서를 보고 나서야 선풍기를 닦았는데 벌써 9월이다.',
           place: 'living',
           who: 'family',
           face: 'home',

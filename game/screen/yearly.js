@@ -2749,9 +2749,9 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
 
   // ── 이사 ──────────────────────────────────────────────
   // 서울에서 남쪽으로 내려가는 차례
-  const townOrder = [0, 7, 2, 1, 3, 8, 9, 4, 10, 6, 5]
+  const townOrder = [0, 7, 2, 1, 3, 8, 11, 12, 14, 13, 9, 4, 10, 6, 5]
   const townPics =
-    'regions:1 regions:2 regions:3 regions:5 regions:7 regions:9 regions:8 regions:4 regions:6 moments3:8 moments3:9'.split(
+    'regions:1 regions:2 regions:3 regions:5 regions:7 regions:9 regions:8 regions:4 regions:6 moments3:8 moments3:9 regions2:1 regions2:2 regions2:3 regions2:4'.split(
       ' ',
     )
   const townPic = (i) => pic(townPics[i])

@@ -517,14 +517,14 @@ const storiesF = [
     ],
   },
   // ── {이웃}네: 다섯 개밖에 안 다녀요부터 그냥 떡까지
-  // 우리 집 12층, 그 집 8층인 이야기라 이사한 집과 단지가 없는 남해에는 오지 않는다.
+  // 우리 집 12층, 그 집 8층인 이야기라 이사한 집과 단지가 없는 시골 집에는 오지 않는다.
   {
     id: 'f-elevator',
     arc: '이웃',
     from: '초5-8',
     to: '초6-10',
     odds: 0.5,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -564,7 +564,7 @@ const storiesF = [
     id: 'f-healthy',
     arc: '이웃',
     at: '초6-12',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'door',
     who: 'moms',
@@ -615,7 +615,7 @@ const storiesF = [
     from: '중1-10',
     to: '중1-12',
     odds: 0.45,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'shadows',
     who: 'moms',
@@ -658,7 +658,7 @@ const storiesF = [
     to: '중2-12',
     odds: 0.5,
     week: 1,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'kitchenNight',
     tag: '저녁 식탁',
@@ -708,7 +708,7 @@ const storiesF = [
     from: '중3-7',
     to: '중3-2',
     odds: 0.5,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'shadows',
     who: 'moms',
@@ -752,7 +752,7 @@ const storiesF = [
     odds: 0.5,
     // 네 달만 열리는데 그 네 달이 다 붐빈다. 섞어 뽑으면 어느 집에도 안 와서, 뽑힌 집에는 꼭 온다.
     must: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'chat',
     who: 'me',
@@ -801,7 +801,7 @@ const storiesF = [
     id: 'f-railway',
     arc: '이웃',
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -1194,7 +1194,7 @@ const storiesF = [
     form: 'call',
     lines: (s) => [
       ['{단짝}', '네, 치킨집입니다.'],
-      ['{아이}', '…저기, 배달 되죠? ' + (s.area === 5 ? '방파제 앞 파란 대문이요.' : '207동이요.')],
+      ['{아이}', '…저기, 배달 되죠? ' + (s.area === 5 ? '방파제 앞 파란 대문이요.' : countryside(s) ? '마을 회관 옆 파란 대문이요.' : '207동이요.')],
       ['{단짝}', '반반에 무 많이. 맞지?'],
       ['{아이}', '…네.'],
     ],
@@ -1213,7 +1213,7 @@ const storiesF = [
         fx: '체력+2 의욕-2 친구-3 신뢰+2',
         then: (s) =>
           '벨이 울려서 나가 보니 치킨만 있고 아무도 없었다. 무는 여섯 통이나 들어 있었다. ' +
-          (s.area === 5
+          (countryside(s)
             ? '{아이}이/가 대문 밖까지 뛰어나갔는데 {단짝}은/는 자전거를 타고 벌써 저만치 가고 있었다. {아이}은/는 인사나 하고 가지, 하면서 무만 집어 먹었다.'
             : '{아이}이/가 베란다로 나가 봤더니 {단짝}은/는 자전거를 타고 벌써 저만치 가고 있었다. {아이}은/는 인사나 하고 가지, 하면서 무만 집어 먹었다.'),
         face: 'quiet',
@@ -1347,10 +1347,10 @@ const storiesF = [
         face: 'sulky',
       },
       {
-        say: '재활용장에 내려가 빈 병을 찾는다',
+        say: '재활용장에 가서 빈 병을 찾는다',
         mark: '나서기',
         fx: '짝신뢰+4 신뢰+1 체력-5',
-        then: '재활용 통을 뒤지는데 출근하던 옆집 아저씨가 뭐 잃어버렸냐고 물으셨다. 창피해서 얼른 올라왔더니 {짝}이/가 생수를 선인장 화분에 붓고 빈 병을 들려 보낸 뒤였다. 헛걸음은 했어도 {짝}이/가 챙겨 줘서 살았다. 선인장은 그 주에 죽었다.',
+        then: '재활용 통을 뒤지는데 출근하던 옆집 아저씨가 뭐 잃어버렸냐고 물으셨다. 창피해서 얼른 들어왔더니 {짝}이/가 생수를 선인장 화분에 붓고 빈 병을 들려 보낸 뒤였다. 헛걸음은 했어도 {짝}이/가 챙겨 줘서 살았다. 선인장은 그 주에 죽었다.',
         who: 'partnerOnly',
         tone: 'awkward',
       },
@@ -1695,7 +1695,7 @@ const storiesF = [
     to: '고2-4',
     months: [3, 4],
     odds: 0.55,
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '부부',
     place: 'moments4:9',
     who: 'couple',
@@ -1860,7 +1860,7 @@ const storiesF = [
         flag: 'jobless@6',
         next: 'f-apron:3',
         fx: '짝체력+9 부부+6 짜증+6',
-        then: '{짝}은/는 들어가서 열세 시간을 잤다. 몇 달째 밤마다 뒤척이던 게 이 일 때문이었나 보다. 나는 식탁에서 보험료, 관리비, 학원비를 더해 보다가 덮었다. 돈 얘기는 내일 해야겠다.',
+        then: '{짝}은/는 들어가서 열세 시간을 잤다. 몇 달째 밤마다 뒤척이던 게 이 일 때문이었나 보다. 나는 식탁에서 보험료, 월세, 학원비를 더해 보다가 덮었다. 돈 얘기는 내일 해야겠다.',
         who: 'meOnly',
         place: 'kitchenNight',
       },
@@ -2820,7 +2820,7 @@ const storiesF = [
     arc: '꿈',
     at: '중3-11',
     week: 2,
-    if: (s) => s.seen['f-mail'] && s.area !== 5,
+    if: (s) => s.seen['f-mail'] && !countryside(s),
     topic: '꿈',
     place: 'elevator',
     who: 'me',

@@ -613,8 +613,8 @@ function comesTo(s, e) {
     if (!arcs.includes(e.arc)) return !met.includes(e.id) || roll(s, 'comes/' + e.arc, 0) < 0.4
     const known = arcs.filter((arc) => met.some((id) => storyOf(id)?.arc === arc))
     const rank = (arc) =>
-      // 남해 집에는 같은 동 이웃이 없다.
-      arc === '이웃' && s.area === 5 ? -1 : roll(s, 'arc/' + arc, 0) + (known.includes(arc) ? 0 : 1)
+      // 시골집에는 같은 동 이웃이 없다.
+      arc === '이웃' && countryside(s) ? -1 : roll(s, 'arc/' + arc, 0) + (known.includes(arc) ? 0 : 1)
     const gone = [...arcs].sort((a, b) => rank(a) - rank(b)).slice(0, known.length > 2 || roll(s, 'arc/two', 0) < 0.35 ? 2 : 1)
     return !gone.includes(e.arc)
   }
@@ -978,7 +978,7 @@ function issueMonth(s) {
   if (s.holiday?.kind === 3 && s.holiday.turn === s.turn) {
     const on = (w) => s.queue.filter((q) => q.week === w).length
     for (const q of s.queue)
-      if (q.kind === 'story' && q.week < 2 && !adultsOnly.has(castOf(s, storyOf(q.id)))) q.week = on(3) < on(2) ? 3 : 2
+      if (q.kind === 'story' && q.week < 2 && (!adultsOnly.has(castOf(s, storyOf(q.id))) || String(storyOf(q.id).text).includes('{아이}'))) q.week = on(3) < on(2) ? 3 : 2
   }
   dormShift(s)
   const stops = s.queue.filter((q) => q.kind !== 'season').map((q) => q.week)
@@ -1095,7 +1095,7 @@ function paceStory(s, here) {
       const week = storyWeek(s, e)
       return week == null || week === s.week
     },
-    may = (e) => now(e) && (!away || (adultsOnly.has(castOf(s, e)) && !homeWeek.has(e.id))) && !(s.hush > 0 && sunny(e)),
+    may = (e) => now(e) && (!away || (adultsOnly.has(castOf(s, e)) && !homeWeek.has(e.id) && !(s.holiday?.kind === 3 && String(e.text).includes('{아이}')))) && !(s.hush > 0 && sunny(e)),
     put = (e, more) => {
       const item = { kind: 'story', id: e.id, week: s.week, paced: true, ...more }
       slipIn(s, null, item)
@@ -1597,6 +1597,8 @@ function openStory(s, item) {
 }
 // 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
 const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
+// 고른 뒤의 자리. 시골집에는 지하철도 아파트 엘리베이터도 없다. 이름표가 붙었거나 글에 그 말이 나오면 회사나 서울의 것이라 그대로 둔다.
+const placeThen = (s, key, who, tag, text) => (tag || /지하철|엘리베이터/.test(text) ? key : yardPlace(s, key, who))
 // 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다. 고른 뒤의 결과 글도 같다.
 const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
 let tailWaits = null
@@ -1624,7 +1626,7 @@ function highWarn(s, high) {
   if (typeof high !== 'string') return ''
   if (/(^|\s)hired/.test(high)) return '올해 수능과 대학 원서는 안 봐요'
   if (!/(^|\s)send:(lang|jasa)/.test(high)) return ''
-  return s.area === 5 ? '떨어지면 일반고는 먼 학교만 남아요' : schoolLists(s).length > 1 ? '떨어지면 일반고는 집 근처에서만 골라요' : '떨어지면 일반고 1지망은 못 써요'
+  return countryside(s) ? '떨어지면 일반고는 먼 학교만 남아요' : schoolLists(s).length > 1 ? '떨어지면 일반고는 집 근처에서만 골라요' : '떨어지면 일반고 1지망은 못 써요'
 }
 // 글에 요일이 적힌 보기는 boardDay 로 그 요일을 정해 둔다.
 const boardOps = (p) => (p.boardDay == null ? p.board : p.board + '@' + p.boardDay)
@@ -2206,7 +2208,7 @@ function choose(s, item, i, by = '') {
     s,
     view.title,
     told ? then : bareSay(say) + ' → ' + then,
-    applause ? 'moments8:9' : coast || r.place || p.place || placeNow(s, e),
+    applause ? 'moments8:9' : coast || placeThen(s, r.place || p.place || placeNow(s, e), r.who || p.who, r.tag || p.tag || (r.place || p.place ? '' : e.tag), then),
     !!e.photo,
   )
   // 치킨집이나 극장처럼 이름표로 정해지는 자리는 앨범에서도 그 자리로 보인다.
@@ -2275,7 +2277,7 @@ function choose(s, item, i, by = '') {
     face: r.face || (slipped ? '' : p.face) || e.face || '',
     tone: r.tone || q.tone || e.tone || '',
     who: his ? 'partner' : told ? (/^(friend|family)$/.test(r.who || q.who) ? r.who || q.who : 'child') : r.who || q.who || castOf(s, e),
-    place: coast || r.place || q.place || placeNow(s, e),
+    place: coast || placeThen(s, r.place || q.place || placeNow(s, e), r.who || q.who, r.tag || q.tag || (r.place || q.place ? '' : e.tag), then),
     light: r.light || (slipped && r.place ? '' : q.light) || (r.place || q.place ? '' : e.light) || '',
     // 자리를 옮기지 않았으면 처음 장면의 이름표를 그대로 쓴다.
     tag: tell(s, r.tag || (slipped && r.place ? '' : q.tag) || (r.place || q.place ? '' : e.tag) || ''),

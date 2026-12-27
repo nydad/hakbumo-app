@@ -15,7 +15,7 @@ const linesY = (() => {
     // 두 번째 수능을 보기 전. 기숙 학원에 간 아이하고는 집에서 얘기하지 않는다.
     again = (s) => !s.sat,
     againHome = (s) => !s.sat && s.repeatMode !== 3,
-    here = (s) => !grewElsewhere(s) && s.area !== 5
+    here = (s) => !grewElsewhere(s) && !countryside(s)
   const rows = [
     // 나를 키운 분은 지금도 그대로시다
     { act: 'me', place: 'living', who: 'meOnly', face: 'giggle', run: 'phone', emote: '♪',

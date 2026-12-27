@@ -149,7 +149,7 @@ function sampleState(turn, i) {
       competitive: wave(6) > 0.5,
       resilient: wave(7) > 0.5,
     },
-    area: i % 11,
+    area: i % 15,
     // 앞 회차가 있는 집. 다섯에 하나는 다음 세대, 하나는 첫 회차다.
     elder: i % 5 === 4 ? null : { kind: i % 5 === 3 ? 'next' : 'second', name: i % 3 ? '우진' : '예린', girl: i % 3 ? 0 : 1, mom: i % 2, tie: 'home', far: i % 2 === 1, college: i % 4 < 3 ? '한국대' : '', hired: i % 7 === 0, area: i % 11, style: ['기다리기', '밀기', '웃기'][i % 3], temper: {}, job: '회사원', sib: { name: '유찬', girl: +(i % 4 > 1) } },
     vows: [],
@@ -267,7 +267,7 @@ const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
 return { ${baseNames} } })()
 ${cardTable('meRoles')}${cardTable('childDirs')}
 const jasaSchool = '별마루고', recordLocation = () => {}, artOf = (s) => s.seed % 3
-const towns = Array.from({ length: 11 }, () => [0, 0, 0, 0, '', ['은평한빛고', '은평누리고']]), regions = Array(11).fill('수도권'), vacancyOf = () => '은평누리고'
+const towns = Array.from({ length: 15 }, () => [0, 0, 0, 0, '', ['은평한빛고', '은평누리고']]), regions = Array(15).fill('수도권'), countryside = (s) => [5, 14].includes(s.area), railless = (s) => [5, 13, 14].includes(s.area), vacancyOf = () => '은평누리고'
 const gradeNorm = [26, 31, 36, 42, 47, 52, 56, 60, 64, 68, 72], normOf = (s) => gradeNorm[year(s)]
 const standing = (s, sub) => { const gap = s[skills[sub]] - normOf(s), level = gap < -13 ? 0 : gap < -5 ? 1 : gap < 6 ? 2 : gap < 15 ? 3 : 4; return { level, gap, word: ['많이 처졌어요', '조금 처졌어요', '보통이에요', '꽤 잘해요', '아주 잘해요'][level] } }
 const natures = [{ key: 'people', is: (s) => s.temper.social }, { key: 'drive', is: (s) => s.temper.competitive && !s.temper.sensitive }, { key: 'detail', is: (s) => s.temper.detail }]
@@ -455,7 +455,7 @@ function checkKey(where, name, value, optional = true) {
     return
   }
   // 요청서의 그림 한 칸을 바로 부르는 자리('moments3:2')도 쓸 수 있다.
-  if (name === 'place' && /^(moments[2-9]|works|regions|house|places|outside):[1-9]$/.test(value)) return
+  if (name === 'place' && /^(moments[2-9]|works|regions2?|house|places|outside):[1-9]$/.test(value)) return
   if (!keys[name].has(value)) errors.push(`${where}: ${name} 열쇠말이 아니다 '${value}'`)
 }
 // 어느 보기에서 이어지는 이야기의 id 들

@@ -22,8 +22,9 @@ const tripPlay = (() => {
     sore = (s) => !apart(s) && s.부부 < 45,
     north = ['여주', '횡성', '평창', '강릉'],
     south = ['진영', '함안', '진주', '사천'],
-    // 가족 여행은 해운대로 가고, 해운대 집은 남해로 간다(yearly.js 의 summerPlace). 남해 집은 그 길을 거꾸로 온다.
-    stops = (s) => (s.area === 6 ? south : s.area === 5 ? [...south].reverse() : north),
+    hills = ['원주', '단양', '안동', '영천'],
+    // 가족 여행은 해운대로 가고, 해운대 집은 남해로 간다(yearly.js 의 summerPlace). 남해 집은 그 길을 거꾸로 오고, 홍천 집은 산을 넘어 내려간다.
+    stops = (s) => ({ 5: [...south].reverse(), 6: south, 14: hills })[s.area] || north,
     sea = (s) => ({ 5: '해운대', 6: '남해' })[s.area] || '바다'
   const clock = (at) => {
     const m = leave + at.t,

@@ -243,6 +243,18 @@ const {
       [6, '해운대'],
       [34, '남해'],
     ],
+    // 뒤에 더한 네 동네와, 바다도 지하철도 없는 홍천의 바깥
+    regions2: [
+      [16, '영통'],
+      [34, '송도'],
+      [34, '세종'],
+      [34, '홍천'],
+      [16, '버스 정류장'],
+      [6, '강둑길'],
+      [34, '강둑길'],
+      [31, '눈 온 마당'],
+      [16, '읍내 장날'],
+    ],
     house: [
       [0, '우리 집 거실'],
       [0, '우리 집 거실'],
@@ -460,16 +472,16 @@ const {
           ? { spring: 'house:1', fall: 'house:2', winter: 'house:3' }[cold ? 'winter' : termOf(m)]
           : ''
     if (key === 'kitchen' || key === 'kitchenNight') return light === 'dusk' ? 'house:6' : ''
-    if (key === 'busStop') return light === 'day' && o.area !== 5 ? 'places:1' : ''
+    if (key === 'busStop') return light === 'day' && !countryside(o) ? 'places:1' : ''
     if (key === 'beach') return cold ? 'moments4:5' : m > 5 && m < 10 ? 'moments4:6' : ''
     if (key === 'chat') return light === 'day' ? 'moments4:4' : ''
     // 말하는 아이가 잠들어 있거나, 부부끼리 기다리는 차에 아이가 타 있지 않도록 한다.
     if (key === 'carBack') return o.asleep && light === 'night' && (m > 9 || m < 4) ? 'moments4:1' : ''
     return ''
   }
-  // 동네 번호(0 은평 … 10 봉선)를 동네 그림의 칸으로
+  // 동네 번호(0 은평 … 14 홍천)를 동네 그림의 칸으로
   const areaArt = words(`regions:1 regions:2 regions:3 regions:5 regions:7 regions:9
-    regions:8 regions:4 regions:6 moments3:8 moments3:9`)
+    regions:8 regions:4 regions:6 moments3:8 moments3:9 regions2:1 regions2:2 regions2:3 regions2:4`)
   // 바깥 풍경인 그림에는 비와 눈이 화면 가득 내린다. 나머지는 창유리 자리(꼭짓점 x, y)에만 내린다.
   const outside = new Set([3, 6, 8, 12, 13, 16, 18, 28, 34, 35])
   const panes = {
@@ -679,7 +691,7 @@ const {
       going = old?.family && !old.end,
       opening = [
         ...words('family kids town daily momdad4 cheer rooms homefocus regions after years uneasy'),
-        ...words('home dream cards moments2 icons giggle moments3'),
+        ...words('home dream cards moments2 icons giggle moments3 regions2'),
       ]
     if (thrifty) {
       // 이름 짓는 화면의 두 장만 먼저 받아 둔다.
@@ -1417,6 +1429,38 @@ const {
         to: { fall: 'fall' },
       },
     ],
+    'regions2:1': [
+      {
+        ...greens,
+        area: ['0,0 553,0 553,240 470,200 380,196 270,186 236,176 100,40 90,190 0,190'],
+        keep: ['98,130 190,130 190,180 98,180'],
+        to: cold,
+      },
+      { ...petals, area: ['436,0 553,0 553,260 520,210 470,150 436,110', '0,190 84,190 84,256 0,256', '200,200 252,200 252,236 200,236'], to: turned },
+    ],
+    'regions2:2': [{ ...greens, area: ['0,0 230,0 230,130 553,110 553,310 0,310'], keep: ['16,204 100,204 100,310 16,310'], to: cold }],
+    'regions2:3': [
+      { ...greens, area: ['0,0 230,0 230,60 553,60 553,310 0,310'], to: cold },
+      { ...petals, area: ['0,220 100,220 100,310 0,310'], to: turned },
+    ],
+    'regions2:4': [
+      { ...greens, area: ['0,0 553,0 553,310 0,310'], to: cold },
+      { ...petals, area: ['0,110 76,110 76,210 0,210', '530,180 553,180 553,214 530,214'], to: turned },
+    ],
+    'regions2:5': [
+      {
+        ...greens,
+        area: ['0,0 553,0 553,172 400,214 250,246 130,272 0,310'],
+        keep: ['264,96 304,96 304,146 264,146', '470,128 526,128 526,188 470,188'],
+        to: cold,
+      },
+    ],
+    'regions2:6': [{ ...greens, area: ['0,110 300,110 300,0 553,0 553,310 0,310'], keep: ['436,170 526,170 526,240 436,240'], to: cold }],
+    'regions2:7': [
+      { ...greens, area: ['0,0 553,0 553,310 0,310'], to: cold },
+      { ...petals, area: ['366,110 553,110 553,310 350,310'], to: { winter: 'snow' } },
+    ],
+    'regions2:9': [{ ...greens, area: ['150,0 553,0 553,80 360,86 330,110 240,110'], to: cold }],
     'moments3:8': [
       {
         ...greens,
@@ -2065,10 +2109,13 @@ const {
     if (key === 'door' && light === 'day') [fix, glow] = [{ ...fix, noon: true }, 'd']
     // 눈 덮인 옛 정류장은 겨울에만 쓴다. 다른 철에는 새 그림을, 받는 동안에는 밤거리를 보여 준다.
     if (key === 'busStop') {
-      // 두 그림이 모두 저녁이라, 낮에는 버스가 오는 동네 길을 빌린다. 남해는 남해의 정류장이다.
-      if (light === 'day') return { ...findPlace(o.area === 5 ? 'regions:9' : 'regions:1', o), name }
+      // 두 그림이 모두 저녁이라, 낮에는 버스가 오는 동네 길을 빌린다. 시골은 그 동네 길이다.
+      if (light === 'day') return { ...findPlace(o.area === 14 ? 'regions2:5' : countryside(o) ? areaArt[o.area] : 'regions:1', o), name }
       cold ? (art = null) : (no = 3)
     }
+    // 강변 그림에는 큰 다리와 아파트가 서 있다. 홍천의 강가는 따로 그린 것을 쓴다.
+    if (/^river/.test(key) && o.area === 14)
+      return { ...findPlace(light !== 'day' ? 'regions2:6' : key === 'river' ? 'regions2:4' : 'regions2:7', o), name }
     if (key === 'river' && termOf(m) === 'fall') [art, glow] = ['outing:2', 's']
     // 봄꽃 핀 교문에는 교복 입은 아이들이 서 있다. 초등학생과 재수생에게는 쓰지 않는다.
     if (key === 'gate' && ((light !== 'day' && (m < 3 || m > 5)) || o.year < 4 || o.year > 9)) art = null
@@ -3464,7 +3511,7 @@ const {
   // 수능을 마친 겨울에는 바깥에서 까만 패딩을 입는다.
   const outdoors = new Set(words(`street wayHome busStop playground river riverBike beach shadows umbrella gate univ univSpring dorm
     stars title carsNight graduation places:1 places:2 places:8 outside:3 outside:6 moments4:9`))
-  const inPadding = (o, key) => o.year === 9 && !!o.sat && (o.month > 10 || o.month < 3) && (outdoors.has(key) || /^regions:/.test(key))
+  const inPadding = (o, key) => o.year === 9 && !!o.sat && (o.month > 10 || o.month < 3) && (outdoors.has(key) || /^regions2?:/.test(key))
   function childArt(o, { face, tone, hold, key }, uniform) {
     const row = o.girl ? 0 : 4,
       at = o.now + row,
@@ -3805,6 +3852,14 @@ const {
     'regions:8': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.5, 0.9], up: [0.66, 0.82], suit: 1 },
     'regions:9': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.4, 0.8], up: [0.5, 0.68], suit: 1 },
     'moments3:9': { tall: 0.42, wide: 0.84, y: 0.98, go: [0.26, 0.76], up: [0.42, 0.62], suit: 1 },
+    'regions2:1': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.5, 0.86], up: [0.56, 0.78], suit: 1 },
+    'regions2:2': { tall: 0.4, wide: 0.8, y: 0.98, go: [0.14, 0.4], up: [0.24, 0.36], suit: 1 },
+    'regions2:3': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.3, 0.8], up: [0.4, 0.62], suit: 1 },
+    'regions2:5': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.36, 0.8], up: [0.48, 0.68], suit: 1 },
+    'regions2:6': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.68, 0.94], up: [0.74, 0.86], suit: 1 },
+    'regions2:7': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.5, 0.74], up: [0.56, 0.68], suit: 1 },
+    'regions2:8': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.34, 0.56], up: [0.38, 0.5], suit: 1 },
+    'regions2:9': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.4, 0.74], up: [0.46, 0.66], suit: 1 },
   }
   // 정류장은 겨울에만 다른 그림이다.
   // 낮 정류장처럼 다른 곳의 그림을 빌리는 자리는 빌린 그림의 바닥을 딛는다.
@@ -4391,7 +4446,7 @@ const {
       open = outside.has(spot.no)
     // 새 그림은 하늘이 트인 곳에만 꽃잎과 낙엽, 눈을 날린다.
     if (spot.art && inHand.has(spot.art[0]))
-      return /^(gate|dorm|univSpring|regions:\d)$/.test(spot.key)
+      return /^(gate|dorm|univSpring|regions2?:\d)$/.test(spot.key)
         ? { spring: 'petal', fall: 'leaf', winter: 'snow' }[term] || ''
         : ''
     if (spot.no === 3 || spot.no === 7) return term === 'winter' ? 'snow' : 'rain'
@@ -4407,7 +4462,7 @@ const {
   }
   // 새 그림 가운데 하늘이 트인 곳. 나머지 새 그림은 방 안이라 비나 눈을 날리지 않는다.
   const openAir =
-    /^(carsNight|umbrella|shadows|busStop|gate|dawn|graduation|dorm|univSpring|regions:\d+|places:[128]|outside:5)$/
+    /^(carsNight|umbrella|shadows|busStop|gate|dawn|graduation|dorm|univSpring|regions2?:\d+|places:[128]|outside:5)$/
   function drawWeather(kind, now, spot) {
     if (!kind) return
     const t = now / 1000,
@@ -6335,11 +6390,17 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     return `--trouble:${sharedUrl('troubles')};--col:${cell % 4};--row:${Math.floor(cell / 4)};--sit:${[2, 5].includes(cell) ? 0.5 : 1}`
   }
   const bodyOf = (year, girl) => casting.bodyOf(year, girl, listed)
+  // 시골집에는 아파트 놀이터도 베란다도 학원가도 없다.
+  const yardNames = { '아파트 놀이터': '동네 놀이터', 베란다: '마당', 학원가: '읍내' }
+  // 송도에는 강이 없다. 물길이 있는 큰 공원을 걷는다.
+  const shoreNames = { '강변 산책로': '공원 산책로', '강변 자전거길': '공원 자전거길' }
   function placeName(place, s) {
     const o = facts(s),
       spot = findPlace(place, o)
     if (s && ['room', 'roomDay'].includes(spot.key)) return `${s.name} 방`
-    return spot.name
+    // 그림을 다른 동네에서 빌려 쓰더라도 이름은 사는 동네의 것을 적는다.
+    if (s && spot.key === areaArt[s.area]) return townShort(s.area)
+    return (s && (countryside(s) ? yardNames : s.area === 12 ? shoreNames : {})[spot.name]) || spot.name
   }
   // 얼굴만 네모나게 자른 조각. 동그랗게 쓰려면 그 자리에서 border-radius 를 준다.
   // 시트에 없는 얼굴(눈물, 붉어진 볼)은 무대에서 고쳐 그린 그림을 작게 떠서 쓴다.

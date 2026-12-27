@@ -1223,14 +1223,14 @@ function schoolView(item = s.queue[0]) {
     local = lists.at(-1)
   // 원서를 내서 갈 학교가 정해진 집은 적을 것이 없다.
   if (highTaken(s)) return done()
-  // 외고나 자사고에 원서를 낸 집은 앞쪽 칸을 못 쓴다. 서울은 서울 전체 두 칸, 다른 도시는 1지망, 남해는 읍내 학교가 막힌다.
-  const shut = !shutFirst(s) ? '' : cityZone(s.area) ? 'seoul' : s.area === 5 ? 'far' : 'first',
+  // 외고나 자사고에 원서를 낸 집은 앞쪽 칸을 못 쓴다. 서울은 서울 전체 두 칸, 다른 도시는 1지망, 시골은 읍내 학교가 막힌다.
+  const shut = !shutFirst(s) ? '' : cityZone(s.area) ? 'seoul' : countryside(s) ? 'far' : 'first',
     sent = shut ? highName(s, lateOnes.find((k) => s.high.sent[k])) : '',
     plans = schoolPlans(s)
   // 고르다 말고 이사하면 학교가 통째로 바뀐다. 앞 동네에서 고른 것은 버리고 처음부터 다시 고른다.
   if (item.area !== s.area || (item.shut || '') !== shut || !Number.isInteger(item.pick ?? 0))
     Object.assign(item, { area: s.area, shut, pick: null, still: false })
-  // 남해에서 낼 수 있는 곳은 먼 학교 하나뿐이라 고를 것이 없다.
+  // 시골에서 낼 수 있는 곳은 먼 학교 하나뿐이라 고를 것이 없다.
   if (shut === 'far') item.pick = 1
   const mine = plans[item.pick] || null,
     line = shut === 'first' || shut === 'far' ? '2지망' : '1지망',
@@ -1279,7 +1279,7 @@ function schoolView(item = s.queue[0]) {
       true,
     )
   }
-  const ride = { 12: '걸어서 12분', 28: '버스로 28분', 48: shut === 'far' ? '버스로 48분' : '지하철로 48분' },
+  const ride = { 12: '걸어서 12분', 28: '버스로 28분', 48: shut === 'far' || railless(s) ? '버스로 48분' : '지하철로 48분' },
     tired = { 12: '아침에 더 잘 수 있어요.', 28: '저녁에 조금 더 피곤해요.', 48: '저녁마다 많이 피곤해요. 아는 애도 거의 없어요.' },
     tenth = ['', '하나는', '둘은', '셋은', '넷은', '다섯은', '여섯은', '일곱은', '여덟은', '아홉은'],
     chanceOf = (p) => (p.odds >= 1 ? '적으면 여기로 배정돼요' : '적으면 열에 ' + tenth[Math.max(1, Math.round(p.odds * 10))] + ' 여기로 배정돼요')
@@ -1383,10 +1383,10 @@ function placementView(item = s.queue[0]) {
     return write(
       K.head(month(s) + '월, 고등학교가 정해지는 날', '문자 한 통') +
         K.screenBox(
-          s.area === 5 ? '고등학교에서 온 문자' : '교육청에서 온 문자',
+          countryside(s) ? '고등학교에서 온 문자' : '교육청에서 온 문자',
           '<h2>' +
             T(
-              s.area === 5
+              countryside(s)
                 ? '{이름} 학생, 합격을 축하해요'
                 : '{이름} 학생의 고등학교가 정해졌어요',
             ) +
@@ -1415,20 +1415,20 @@ function placementView(item = s.queue[0]) {
     shut = shutFirst(s)
   const how =
     shut && !cityZone(s.area)
-      ? s.area === 5
+      ? countryside(s)
         ? '읍내 학교에는 원서를 같이 못 내서, 자리가 남은 학교로 정해졌어요.'
         : '1지망을 못 쓰는 원서라서 2지망에 적은 학교로 정해졌어요.'
       : shut && at >= 0
         ? '집 근처에서 고른 학교예요.'
         : at === 0
-      ? s.area === 5
+      ? countryside(s)
         ? '첫째로 원서를 낸 학교에 붙었어요.'
         : '맨 처음 적은 학교예요.'
       : at < 0
         ? '우리가 안 적은 학교예요. 교육청이 가까운 곳으로 정했어요.'
         : city && at > 1
           ? '집 근처에서 고른 학교예요.'
-          : s.area === 5
+          : countryside(s)
             ? '첫째 학교는 안 됐고, 두 번째로 원서를 낸 학교에 붙었어요.'
             : '두 번째로 적은 학교예요.'
   show(

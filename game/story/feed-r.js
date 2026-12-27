@@ -249,7 +249,7 @@ const linesR = [
     t: '입시 설명회에서 옆자리 사람과 머리를 맞대고 졸았다. 끝나고 서로 필기한 걸 보여 달라고 했는데 둘 다 백지였다. 커피만 마시고 헤어졌다.' },
   { act: 'life', if: (s) => s.role === 'us', st: [0, 1, 2], place: 'street', who: 'couple', run: 'rest', emote: '♪', light: 'day',
     t: '{짝}과/와 둘이 처음 살던 동네에 가 봤다. 그 집은 없어지고 주차장이 됐다. 부엌이 있던 자리쯤에 차를 대고 김밥을 먹었다.' },
-  { act: 'life', if: (s) => s.role === 'near' && !s.sat && lessonsOf(s) > 0 && s.area !== 5, st: [1, 2], place: 'carsNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
+  { act: 'life', if: (s) => s.role === 'near' && !s.sat && lessonsOf(s) > 0 && !countryside(s), st: [1, 2], place: 'carsNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
     t: '학원 앞에서 {아이}을/를 기다리는 동안 차에서 뜨개질을 배운다. 영상을 보고 하는데 목도리가 자꾸 세모가 된다. 벌써 두 번을 풀었다.' },
   // 재수해서 붙은 집
   { act: 'grandma', st: [3], if: (s) => hasCollege(s), place: 'grandma', who: 'grandma', face: 'proud', run: 'talk', emote: '♪',

@@ -341,7 +341,7 @@ function rushView(item = {}) {
     },
   ]
   const why =
-    (s.area === 5 ? '첫차 타면 돼. ' : '') +
+    (countryside(s) ? '첫차 타면 돼. ' : '') +
     by(
       '오후는 안 돼, 약속 있어.',
       '오후에는 모의고사 풀어야 돼.',

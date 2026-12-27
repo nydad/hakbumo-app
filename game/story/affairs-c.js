@@ -903,7 +903,7 @@
       { when: 'hot', t: '{짝}이/가 빨래 바구니를 안고 소파에서 잠들었다. 요즘 집안일을 혼자 다 하니 힘들 거다. 깨우지 않고 이불을 덮어 줬다.', place: 'living', who: 'couple', face: 'sleepy', run: 'doze', emote: 'zzz', light: 'night', if: cut },
       { when: 'hot', t: '{짝}이/가 약봉지를 놓으면서 그러게 진작 좀 쉬지 그랬냐고 했다. 맞는 말인데도 아픈 사람한테 할 소린가 싶어 서운했다.', place: 'living', who: 'couple', face: 'quiet', run: 'talk', emote: '욱', if: cut },
       { when: 'hot', t: '아침에 일어나니 {아이}은/는 혼자 시리얼을 먹고 벌써 학교에 갔다. 그릇까지 씻어 놓고 간 걸 보니 대견하면서도 짠했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => cut(s) && schoolDay(s) },
-      { when: 'hot', t: '계단을 한 층 올라가고 숨이 차서 난간을 잡았다. 내려오시던 3층 할머니가 장바구니를 우리 집 앞까지 들어다 주셨다.', place: 'elevator', tag: '계단', who: 'meOnly', face: 'uneasy', run: 'walk', emote: '땀', if: cut },
+      { when: 'hot', t: '계단을 한 층 올라가고 숨이 차서 난간을 잡았다. 내려오시던 3층 할머니가 장바구니를 우리 집 앞까지 들어다 주셨다.', place: 'elevator', tag: '계단', who: 'meOnly', face: 'uneasy', run: 'walk', emote: '땀', if: (s) => cut(s) && !countryside(s) },
       { when: 'hot', t: '저녁 여덟 시에 회사에서 {아이}한테 밥 먹었냐고 전화했더니 나는 먹었냐고 되물었다. 나도 아직이라 얼른 들어간다고 했다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'night', if: (s) => cut(s) && on(s, 'sickBack') },
       { when: 'hot', t: '{아이} 체육복을 빨아야 한다고 {짝}한테 말하는 걸 깜빡했다. {짝}은/는 왜 말을 안 했냐고 하고, 나는 아픈 사람이 그것까지 챙겨야 하냐고 해서 싸웠다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'talk', if: (s) => cut(s) && schoolDay(s) },
       // 떼기 전, 견딜 만할 때
@@ -1206,7 +1206,7 @@
           mark: '나서기', plain: true,
           fx: '체력-6 신뢰+6 짝체력+4',
           heat: 7,
-          then: '김치통은 냉장고 맨 아래 칸, 다른 이불은 안방 옷장 위 칸에 있다고 하나하나 답해 줬다. 답을 하면 또 다른 걸 묻는다. 옆 침대 할머니가 회사에서 자꾸 연락이 오냐고 물으셔서 집이라고 했더니 웃으셨다.',
+          then: '김치통은 냉장고 맨 아래 칸, 다른 이불은 안방 옷장 위 칸에 있다고 하나하나 답해 줬다. 답을 하면 또 다른 걸 묻는다. 옆 침대 어르신이 회사에서 자꾸 연락이 오냐고 물으셔서 집이라고 했더니 웃으셨다.',
           by: {
             surgery: {
               heat: -2,
@@ -1491,7 +1491,7 @@
       text: (s) =>
         '{아이}이/가 요즘 저녁 여섯 시면 집에 온다. 밤까지 ' +
         (nightSchool(s) ? '학교에 남아서 하던 야간 자율학습을 뺐다고' : '있던 독서실은 그만뒀다고') +
-        ' 한다. “왜?” “또 쓰러지면 집에 누가 있어야 되잖아.” {아이}이/가 냉장고에서 반찬을 꺼내며 말했다. 내가 회사에서 쓰러진 지 세 달이 지났다.',
+        ' 한다. “왜?” “또 쓰러지면 집에 누가 있어야 되잖아.” {아이}이/가 냉장고에서 반찬을 꺼내며 말했다. 내가 회사에서 쓰러진 지 몇 달이 지났다.',
       pick: [
         {
           say: '“내 걱정은 말고 가서 공부해”',

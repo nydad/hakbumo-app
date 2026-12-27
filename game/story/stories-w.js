@@ -467,7 +467,7 @@ const storiesW = (() => {
     // ── 따라 쓰고 싶은 고등학교 ──
     love('school', '중3-10', '중3-11', ['silent', 'pal', 'library', 'eraser'], {
       // 냉장고에 붙인 학교가 따로 있거나 벌써 원서를 낸 집에는 안 온다.
-      also: (s) => !s.high?.aim && !highTaken(s) && s.area !== 5,
+      also: (s) => !s.high?.aim && !highTaken(s) && !countryside(s),
       place: 'dinner',
       who: 'child',
       face: 'shy',

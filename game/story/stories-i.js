@@ -28,8 +28,8 @@ const nextDoorBox = (() => {
   return {
     open: (s) => row(s)[0] + ' {아이}이/가 뜯은 택배는 옆집 거였다.' +
       (s.turn - s.seen['i-chicken'] <= 3 ? ' “치킨은 안 뜯고 돌려줬는데” 하며 상자를 제 등 뒤로 숨긴다.' : ''),
-    // 남해 집에는 엘리베이터가 없다.
-    taped: (s) => (s.area === 5 ? row(s)[1].replace('엘리베이터 문이 열리자', '대문 앞에서 옆집 아저씨를 만나자') : row(s)[1]),
+    // 시골 집에는 엘리베이터가 없다.
+    taped: (s) => (countryside(s) ? row(s)[1].replace('엘리베이터 문이 열리자', '대문 앞에서 옆집 아저씨를 만나자') : row(s)[1]),
   }
 })()
 const storiesI = [
@@ -170,8 +170,8 @@ const storiesI = [
     id: 'i-smell',
     atSchool: true,
     mine: true,
-    // 남해 집은 단독 주택이라 엘리베이터가 없다.
-    if: (s) => s.area !== 5,
+    // 시골 집은 단독 주택이라 엘리베이터가 없다.
+    if: (s) => !countryside(s),
     from: '초5-3',
     to: '초6-12',
     odds: 0.45,

@@ -47,7 +47,7 @@
     [6, words('kitchenNight living desk paper'), /해마다 쓴 공책|공책 (여덟|아홉) 권/],
     [9, words('door living'), /(며칠|주말) (와 있|자고 가)|현관에 .{0,12}(운동화|신발).{0,20}(낯선|처음 보는|큰)|(낯선|처음 보는) (운동화|신발|구두)/],
   ]
-  const bench = words('playground river shadows street regions:5'),
+  const bench = words('playground river shadows street regions:5 regions2:2 regions2:6'),
     pairs = words('crush friend')
 
   // ── 집 안의 다른 자리 ── 흐르는 줄은 거실과 부엌에 몰려 있다. 글에 나온 자리가 따로 있으면 거기를 보여 준다.
@@ -73,7 +73,8 @@
     if (tag) return ''
     // 뒤에 잠깐 나온 말로 자리를 옮기지 않게 앞머리만 본다.
     const head = text.trim().slice(0, 46)
-    const hit = nooks.find(([, from, cast, yes, no, sky]) => from.has(place) && (!cast || cast.test(who)) && yes.test(head) && !no.test(text) && (!sky || sky.test(light)))
+    const yard = typeof countryside === 'function' && countryside(o)
+    const hit = nooks.find(([to, from, cast, yes, no, sky]) => !(yard && /^(house:7|elevator)$/.test(to)) && from.has(place) && (!cast || cast.test(who)) && yes.test(head) && !no.test(text) && (!sky || sky.test(light)))
     return hit && dice('nook/' + o.turn + text.length) < hit[6] ? hit[0] : ''
   }
 

@@ -740,8 +740,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     kind: 'home',
     open: 'w-floor-open',
     span: [['초5-4', '고2-10']],
-    // 남해 집은 아파트가 아니라 아랫집이 없다. 아랫집 일로 이미 한 번 오간 집은 몇 달 뒤에 온다.
-    when: (s) => s.area !== 5 && !often(s, 'a-recorder', 4) && !often(s, 'c-noise', 3) && !often(s, 'c-noise2', 3) && !often(s, 'h-big-leak', 6),
+    // 시골집은 아파트가 아니라 아랫집이 없다. 아랫집 일로 이미 한 번 오간 집은 몇 달 뒤에 온다.
+    when: (s) => !countryside(s) && !often(s, 'a-recorder', 4) && !often(s, 'c-noise', 3) && !often(s, 'c-noise2', 3) && !often(s, 'h-big-leak', 6),
     truths: { ours: 3, next: 2, baby: 2 },
     heat: 50,
     creep: 2.4,

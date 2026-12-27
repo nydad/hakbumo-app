@@ -14,7 +14,7 @@ const storiesZ4 = (() => {
       keys: ['상가 열쇠 가게 앞', 'places:2'],
       bench: ['관리실 옆 정자', 'playground'],
     },
-    spotOf = (s) => spots[s.area === 5 ? 'ferry' : s.area === 6 ? 'barber' : roll(s, 'yarn/spot', 0) < 0.5 ? 'keys' : 'bench'],
+    spotOf = (s) => spots[s.area === 5 ? 'ferry' : s.area === 6 || countryside(s) ? 'barber' : roll(s, 'yarn/spot', 0) < 0.5 ? 'keys' : 'bench'],
     spotName = (s) => spotOf(s)[0],
     spotPlace = (s) => spotOf(s)[1],
     // 마지막 판이 어떻게 끝났나. 셋째 장에서 무엇을 했느냐로 갈린다.
@@ -33,7 +33,7 @@ const storiesZ4 = (() => {
             ? '“어디 들렀다 와?” “응.” “어딘데?” “그건 말 안 할래.” 숨긴다는 말은 또 꼬박꼬박 해 준다.'
             : s.temper.order
               ? '월요일은 신호등, 화요일은 신발 끈, 수요일은 개미 때문이란다. 요일마다 하나씩 정해 둔 모양이다.'
-              : s.area === 5
+              : countryside(s)
                 ? '“신호등에 걸렸어.” 학교에서 집까지 오는 길에 신호등은 하나도 없다.'
                 : '“신호등에 걸렸어.” “20분을?” “오늘은 길더라고.” 말하면서 천장을 본다.'
           return '현관문이 열리면 내 폰이 울린다. 요즘 2주째 날마다 20분씩 늦게 울린다. ' + excuse + ' 가방에서는 박하사탕이 나왔다. {아이}은/는 박하를 싫어한다.'

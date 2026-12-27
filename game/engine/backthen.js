@@ -295,14 +295,14 @@ const backThen = (() => {
   // 재수하는 아이가 그만두고 싶어 하던 5월과 7월. 12월 첫 잔(e-soju)에서 그 얘기를 하므로 그 전에 한 번씩 꼭 보인다. 기숙 학원에 있는 아이는 볼 수가 없다.
   const slumps = [
     { t: '가방을 메고 나간 {아이}이/가 십 분 만에 도로 들어왔다. 뭘 두고 갔냐고 물으니 아니라고 하고 물만 마시고 다시 나갔다.', place: 'door', who: 'child', face: 'quiet', run: 'walk', light: 'day' },
-    { t: (s) => (s.area === 5 ? '읍내에 장을 보러 갔더니 {아이}이/가 버스 터미널 의자에' : '재활용을 버리러 나갔더니 {아이}이/가 놀이터에') + ' 앉아 있었다. 공부하고 있을 시간이다. 저녁에 들어와서는 오늘 잘됐다고 했다. 나는 본 얘기를 안 했다.', place: 'playground', who: 'child', face: 'quiet', run: 'rest', emote: '...', light: 'day' },
+    { t: (s) => (countryside(s) ? '읍내에 장을 보러 갔더니 {아이}이/가 버스 터미널 의자에' : '재활용을 버리러 나갔더니 {아이}이/가 놀이터에') + ' 앉아 있었다. 공부하고 있을 시간이다. 저녁에 들어와서는 오늘 잘됐다고 했다. 나는 본 얘기를 안 했다.', place: 'playground', who: 'child', face: 'quiet', run: 'rest', emote: '...', light: 'day' },
   ]
   function slumpLine(s) {
     const i = { 122: 0, 124: 1 }[s.turn],
       key = ['slumpMay', 'slumpJuly'][i]
     if (!key || s.repeatMode === 3 || !s.week || s.flags[key] != null) return null
     s.flags[key] = s.turn
-    return sceneLine(s, 'life', slumps[i])
+    return sceneLine(s, 'life', i && countryside(s) ? { ...slumps[i], place: 'busStop' } : slumps[i])
   }
   // 첫 시험과 견준다. 학교마다 평균이 달라서 점수가 아니라 전교 평균과 벌어진 만큼을 본다.
   function exam(s, slip) {

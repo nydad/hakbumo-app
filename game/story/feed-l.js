@@ -85,7 +85,7 @@ const linesL = (() => {
     // ── 고2에 헤어지다 ──
     row(broken('dating', (s) => open(s) && !seen(s, 'l-breakup-end')), 'kitchen', 'child', 'giggle', 'talk', '{아이}이/가 {그애} 얘기를 하느라 밥 먹는 데 한 시간이 걸린다. 오늘은 {그애}이/가 모기를 맨손으로 잡은 얘기다.'),
     row(broken('dating', (s) => shut(s) && !seen(s, 'l-breakup-end')), 'shutDoor', 'meOnly', undefined, 'walk', '{아이} 방에서 소곤소곤 통화하는 소리가 난다. 내가 물을 마시러 나가면 뚝 끊긴다. 물을 세 번 마셨더니 배가 부르다.', { light: 'night' }),
-    row(broken('dating', (s) => !seen(s, 'l-breakup-end')), 'subway', 'crush', 'shy', 'ride', '지하철에서 {아이}이랑/랑 {그애}이/가 이어폰을 한 쪽씩 끼고 있는 걸 봤다. 나는 다음 칸으로 갔다. 집에는 내가 더 늦게 왔다.'),
+    row(broken('dating', (s) => !seen(s, 'l-breakup-end') && s.area !== 13), 'subway', 'crush', 'shy', 'ride', '지하철에서 {아이}이랑/랑 {그애}이/가 이어폰을 한 쪽씩 끼고 있는 걸 봤다. 나는 다음 칸으로 갔다. 집에는 내가 더 늦게 왔다.'),
     row(broken('dating', (s) => !seen(s, 'l-breakup-end')), 'desk', 'child', 'sulky', 'phone', '{아이}이랑/랑 {그애}이/가 시험 끝나고 뭘 먹을지로 싸웠단다. 떡볶이냐 돈가스냐로 이틀째 말을 안 한다고 한다.', { emote: '욱' }),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump') && seen(s, 'l-breakup-cake')), 'dinner', 'child', 'quiet', 'rest', '텔레비전에 케이크 굽는 장면이 나오자 {아이}이/가 얼른 리모컨을 찾았다. 작년에 {그애} 생일 케이크를 굽던 애다. 나도 모르는 척 뉴스로 돌렸다.'),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump')), 'chat', 'child', 'uneasy', 'phone', '{아이}이/가 {그애} 프로필 사진을 봤다가 껐다가 한다. 바뀐 건 없다는데 십 분 뒤에 또 본다.', { light: 'night' }),

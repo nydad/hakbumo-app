@@ -457,8 +457,8 @@ const storiesM = [
         again: true,
       },
       {
-        // 남해 집 근처에는 걸어서 갈 만한 대학교가 없다.
-        if: (s) => s.area !== 5,
+        // 시골 집 근처에는 걸어서 갈 만한 대학교가 없다.
+        if: (s) => !countryside(s),
         place: 'street', tag: '대학교 앞',
         title: '불 켜진 강의실을 보는 {짝}',
         text: '저녁을 먹고 둘이 걷다가 대학교 앞까지 갔다. 3층 강의실에 불이 켜져 있고 퇴근한 차림의 사람들이 앉아 있다. {짝}이/가 걸음을 멈췄다. “나 저거 다니고 싶어.” 야간 대학원이란다. 첫 학기는 입학금까지 750만 원, 그다음부터는 한 학기에 630만 원이다. 벌써 다 알아봤다.',
@@ -771,8 +771,8 @@ const storiesM = [
     from: '초6-3',
     to: '고2-12',
     money: 5200,
-    // 남해는 보증금이 5백만 원인 집이라 이런 말이 안 나온다. 이사 온 지 얼마 안 된 집도 마찬가지다.
-    if: (s) => bothIn(s) && s.area !== 5 && !!s.fund && !s.flags.rentCut && !(s.turn - s.flags.moved < 12),
+    // 시골은 보증금이 5백만 원인 집이라 이런 말이 안 나온다. 이사 온 지 얼마 안 된 집도 마찬가지다.
+    if: (s) => bothIn(s) && !countryside(s) && !!s.fund && !s.flags.rentCut && !(s.turn - s.flags.moved < 12),
     topic: '집',
     place: 'living',
     who: 'couple',
