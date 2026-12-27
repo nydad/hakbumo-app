@@ -531,6 +531,11 @@ const {
     if (worth(old) && worth(old) >= worth(read(previousKey))) put(previousKey, old)
     // 같은 아이를 다시 키울 때 지난 판의 마지막 줄이 첫 화면에 남지 않게 한다.
     if (typeof flow !== 'undefined') flow.seed = null
+    // 다 키운 집에서 켜 둔 자동, 앞 집 아이의 문자 알림, 앞 집을 비운 시간은 새 집에 따라오지 않는다.
+    // 고3 한 해, 이번 주의 집, 같은 아이 다시 키우기, 저장해 둔 때로 가기가 이 길로 들어온다.
+    if (typeof autoFresh === 'function') autoFresh(old)
+    if (typeof buzzbox !== 'undefined') buzzbox.drop()
+    if (typeof visit !== 'undefined') visit.begin()
     s = mendSave(z)
     if (typeof setup !== 'undefined')
       setup = { ...setup, ...z.family, name: z.name, area: z.area, random: false }
@@ -547,7 +552,8 @@ const {
       lost = swap ? null : lostHouse()
     const enter = (copy) => {
       copy.edition = String(freshNumber())
-      copy.rewind = fromStart ? '' : stamp(copy)
+      // 바로 전 저장은 자리만 바꾼 집이라 어디서부터 키웠는지가 그대로다.
+      copy.rewind = fromStart ? '' : swap ? copy.rewind || '' : stamp(copy)
       moveInto(copy, true)
     }
     const resume = () => {

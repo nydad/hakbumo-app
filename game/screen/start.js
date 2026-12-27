@@ -786,7 +786,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       now = null,
       covered = false,
       patience = 14,
-      round = 0
+      round = 0,
+      // 처음 온 사람이 보고만 있을 때는 그림을 더 부르지 않는다. 하던 집이 있거나 정류장을 눌렀으면 부른다.
+      wanted = !!pair
     const pairs = pair
       ? [pair]
       : [
@@ -803,7 +805,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       if (!shown && extras.title && !fresh('title') && patience-- > 0) return soon(180)
       const cover = !covered && shown % journey.length === 0 && fresh('title'),
         y = journey[i % journey.length]
-      if (!cover && !sheetsOf(y).every(fresh)) return soon(180)
+      if (!cover && !sheetsOf(y).every(fresh)) {
+        // 하던 집이 있는 기기는 그 집의 그림부터 받는다. 길에 쓰는 그림은 여기서 부르지 않으면 끝내 안 온다.
+        if (wanted) artLoad(sheetsOf(y))
+        return soon(180)
+      }
       const who = pairs[Math.floor(shown / journey.length) % pairs.length],
         next = cover ? coverLayer() : yearLayer(y, who)
       world.querySelector('.st-air').before(next)
@@ -843,7 +849,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         if (n.classList.contains('on')) return
         noise('tick')
         i = k
-        covered = true
+        covered = wanted = true
         show()
       }),
     )
@@ -858,9 +864,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 옛 저장에 빈 칸이 있어도 첫 화면은 떠야 한다.
     try {
       const at = visit.now(z)
-      sceneShot(z, at)
-        .then((c) => world.isConnected && settle(c))
-        .catch(() => {})
+      // 다 못 온 장면으로 표지를 덮지 않는다. 그림이 다 올 때까지 다시 찍는다.
+      const shoot = () => sceneShot(z, at).then((c) => world.isConnected && (c.late ? shoot() : settle(c)))
+      shoot().catch(() => {})
     } catch (error) {
       console.error(error)
     }
@@ -990,6 +996,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       preview = false
       miniRun = null
       view = 'game'
+      if (s.flags.opening && !s.flags.survey) return prologue(phone())
       render()
       fence()
     }
@@ -1105,7 +1112,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
                 `<li class="${i < n ? 'past' : ''}"${i === n ? ' aria-current="step"' : ''}>${v}</li>`,
             )
             .join('')}</ol>
-          ${btn('그냥 시작 ▶▶', () => quick(n), 'st-small', false, '나머지는 추천대로 정해요')}</div>
+          ${btn('그냥 시작 ▶▶', () => (n > 2 ? go() : quick(n)), 'st-small', false, '나머지는 추천대로 정해요')}</div>
         <h1 class="st-ask">${ask}</h1>
         <div class="st-set">${body}</div>
         <div class="st-foot">${btn(`<b>${next}</b>`, go, 'st-go st-next')}</div>
@@ -1206,7 +1213,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
   function stepName(anew, after = lastBook()) {
     // 부모와 아이, 뒤에 나올 집 사진과 동네 사진을 나오는 차례대로 미리 부른다.
-    artLoad(['family', 'kids', 'town', 'cheer', 'rooms', 'homefocus', 'daily', 'momdad4', 'regions', 'moments3', 'regions2'])
+    artLoad(['family', 'kids', 'town', 'cheer', 'rooms', 'homefocus', 'daily', 'momdad4', 'regions', 'moments3', 'regions2', 'uneasy', 'after', 'years', 'moments2'])
     if (anew) {
       plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()) }
       if (phone()) plan.area = luckyTown()
@@ -1241,12 +1248,18 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       nextText = el.querySelector('.st-next b')
     let asked = 0,
       rolls = 0
-    const draw = (box, sheet, i) =>
+    // 그림을 기다리는 사이에 또 바꿨으면 나중에 고른 것만 그린다.
+    const newest = new Map()
+    const draw = (box, sheet, i) => {
+      const job = {}
+      newest.set(box, job)
       ready([sheet], () => {
+        if (newest.get(box) !== job) return
         const g = box.querySelector('.st-bust canvas').getContext('2d')
         g.clearRect(0, 0, SPRITE, SPRITE)
         g.drawImage(sprite(sheet, i, null, box === kids ? plan.seed : null), 0, 0)
       })
+    }
     const mother = () => draw(mine, 'family', parentCell(plan.mom, false))
     // 그 얼굴이 아직 안 왔으면 웃는 얼굴로 둔다.
     const child = (mood) => {
@@ -2557,17 +2570,19 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       shot = scenery(sheet, +cell)
     // 사진은 저마다 찍은 철이 다르다. 삼월에 시작하는 집이라 봄 잎으로 바꾼 그림을 위에 덮는다.
     const tint = c.nextElementSibling
-    if (tint && shot && typeof photo === 'function')
-      tint.style.cssText = photo.css(sheet + ':' + (+cell + 1), START)
+    // 사진이 아직 없는 동네로 옮기면 앞 동네의 덮개를 걷는다.
+    if (tint) tint.style.cssText = shot && typeof photo === 'function' ? photo.css(sheet + ':' + (+cell + 1), START) : ''
     c.width = shot ? 553 : PW
     c.height = shot ? 310 : PH
     const g = c.getContext('2d')
     if (shot) return g.drawImage(shot, 0, 0)
+    // 사진이 오면 엽서를 떼고 사진을 붙인다. 그사이 다른 동네를 골랐으면 그만둔다.
+    ready([sheet], () => c.isConnected && plan.area === i && postcard(c, i))
     cardsOf[i](kit(g))
     // 간판 글씨는 글꼴이 온 뒤에 한 번 더 그린다.
     document.fonts
       .load('12px Gal', '수학')
-      .then(() => c.isConnected && cardsOf[i](kit(g)))
+      .then(() => c.isConnected && plan.area === i && c.width === PW && cardsOf[i](kit(g)))
       .catch(() => {})
   }
   // 우리 집에서 학원까지. 멀수록 길이 길고 버스가 오래 간다.
@@ -2731,6 +2746,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       return render()
     }
     resetView('prologue')
+    // 첫날을 다 보기 전에 닫았다 열면 ‘이어하기’가 첫날부터 다시 연다.
+    s.flags.opening = true
     save()
     fence()
     music('spring')
@@ -2755,6 +2772,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       line = el.querySelector('.st-tell p')
     const leave = () => {
       removeEventListener('keydown', keys, true)
+      delete s.flags.opening
       wipe(() => {
         turn++
         render()
@@ -2860,7 +2878,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         [sheet, cell, boy] = scene.art
       if (!same)
         ready([sheet, ...(scene.cast || []).map((c) => c[0])], () => {
-          if (at !== i) return
+          // 기다리는 사이에 같은 그림을 쓰는 다음 장으로 넘겼어도 그 그림은 걸어야 한다.
+          if (tale[at]?.art !== scene.art) return
           const shot = document.createElement('div')
           shot.className = 'st-shot-now'
           shot.append(dim(scenery(sheet, girl ? cell : (boy ?? cell)), scene.night))
@@ -2868,6 +2887,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           if (scene.shoe) shot.append(drawShoe())
           shots.append(shot)
           while (shots.children.length > 2) shots.firstChild.remove()
+          // 글이 먼저 다 나왔으면 이제 선 두 사람이 말한다.
+          if (tale[at].both && el.classList.contains('wait')) settle()
         })
       stage.className = 'st-stage'
       stage.innerHTML = scene.form
@@ -2963,6 +2984,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         wipe(() => {
           clearFlow()
           autoFresh(old)
+          visit.begin()
           s = make()
           preview = false
           miniRun = null

@@ -150,7 +150,7 @@ const share = (() => {
   }
 
   // ── 졸업한 집 ──
-  const drawn = (z, scene) => sceneShot(z, scene).catch(() => null)
+  const drawn = (z, scene) => sceneShot(z, scene, 20000).catch(() => null)
   const stopWord = (r) => ((r.made ?? r.id >= 0) ? '합격' : r.hired ? '취직' : '졸업')
   // 큰일 셋. 오래 끈 일을 먼저 고르고, 여덟 해에 고르게 퍼지게 한 뒤 겪은 차례대로 놓는다.
   function threeOf(list) {

@@ -341,5 +341,7 @@
     return true
   }
 
-  globalThis.yearTurn = { asks: askView, pages, page, foot, door, years: (z, r) => `<div class="ye-last">${shoes(z)}${stampRow(r)}</div>` }
+  // 2월의 마지막 종이나 현관을 보다가 껐다 켠 집. 그해 신발이 아직 안 적혀 있다. 고3만 하는 집은 현관 없이 시작한다.
+  const missed = (z) => z.turn % 12 === 0 && !z.week && year(z) >= 3 && year(z) <= 9 && z.jumped !== z.turn && flow.yearShown !== z.turn && !(z.door || []).some((d) => d.y === year(z))
+  globalThis.yearTurn = { asks: askView, pages, page, foot, door, missed, years: (z, r) => `<div class="ye-last">${shoes(z)}${stampRow(r)}</div>` }
 }

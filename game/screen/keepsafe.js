@@ -876,7 +876,7 @@ const keepsafe = (() => {
     } else if (apple) {
       open(
         '홈 화면에 붙여 둘까요?',
-        `<div class="ks-top">${appIcon}<p>앱처럼 화면을 넓게 쓰고 인터넷이 끊겨도 할 수 있어요. 사파리에서만 하면 일주일 넘게 안 열었을 때 저장이 지워질 수 있어요.</p></div>` +
+        `<div class="ks-top">${appIcon}<p>앱처럼 화면을 넓게 쓸 수 있어요. 사파리에서만 하면 일주일 넘게 안 열었을 때 저장이 지워질 수 있어요.</p></div>` +
           steps([
             ...(z ? [[pics.copy, '홈 화면에 붙인 앱에는 저장이 저절로 따라가지 않아요. 먼저 아래 단추로 저장을 복사하세요.']] : []),
             [pics.share, '사파리의 <b>공유</b> 단추를 눌러요. 안 보이면 <b>⋯</b> 단추를 먼저 누르세요.'],
@@ -888,7 +888,7 @@ const keepsafe = (() => {
     } else {
       open(
         '홈 화면에 붙여 둘까요?',
-        `<div class="ks-top">${appIcon}<p>앱처럼 화면을 넓게 쓰고 인터넷이 끊겨도 할 수 있어요. 지금 하던 데서 그대로 이어져요.</p></div>` +
+        `<div class="ks-top">${appIcon}<p>홈 화면에서 바로 열 수 있어요. 지금 하던 데서 그대로 이어져요.</p></div>` +
           (invite
             ? btn('홈 화면에 붙이기', stick, 'gold wide')
             : steps([

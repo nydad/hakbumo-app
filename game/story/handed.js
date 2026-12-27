@@ -1093,7 +1093,7 @@ const passScreens = (() => {
           extraClass(s)
           note(s, name, tell(s, `평균 ${text}.${test} ${core[0].name}${particle(core[0].name, '을/를')} 제일 잘했다.${cut}`), 'dinner')
           return short
-            ? { then: tell(s, '점수나 출석이 모자란 수업이 있어서 방학 첫 주에 학교에 나가 보충 수업을 들었다. 졸업에는 문제가 없다고 한다.'), moved: [['피로', round(s.피로 - was)]], scene: { place: 'school', who: 'child', face: 'sleepy' } }
+            ? { then: tell(s, '점수나 출석이 모자란 수업이 있어서 방학 첫 주에 학교에 나가 보충 수업을 들었다. 졸업에는 문제가 없다고 한다.'), moved: [['피로', round(s.피로 - was)]], scene: { place: 'classroom', who: 'child', face: 'sleepy' } }
             : {}
         },
       }

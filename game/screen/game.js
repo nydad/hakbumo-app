@@ -687,7 +687,7 @@ function render() {
   } catch (error) {
     return rescue(error, item)
   }
-  if (!item || s.unsaid || pass || s.papers?.some((p) => p.kind === 'vow')) return safeFlow()
+  if (!item || s.unsaid || pass || s.papers?.some((p) => p.kind === 'vow') || yearTurn.missed(s)) return safeFlow()
   const open = viewTable()[item.kind]
   if (!open) {
     // 모르는 일이 남아 있어도 게임이 멈추지는 않게 한다.

@@ -462,6 +462,11 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (preview) return { wait: true, theirs: true }
     // 다시 온 사람이 읽는 쪽지와 지난 이야기는 부모가 넘긴다. 아무도 안 넘기면 한참 뒤에 넘긴다.
     if (greeted()) return { el: all('.vs-go')[0], quiet: true, long: 20000 }
+    // 집이 지워진다고 묻는 창은 부모가 고른다. 창을 닫은 뒤에도 부모가 정한다.
+    if (ownPop && $('pop').open && view === 'start') {
+      byHand = true
+      return { wait: true }
+    }
     if ($('pop').open) return ownPop ? popPlan() : { wait: true }
     if (hands === view) return { wait: true, theirs: true }
     if (view === 'start' || view === 'prologue') return opening()
@@ -568,9 +573,9 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     const step = $('paper').querySelector('.st-make')
     // 방향을 내가 정하는 집에서도 첫날 이야기는 저절로 넘어간다. 장래 희망을 고르는 자리에서만 기다린다.
     if (auto.mode !== 'all' && (view !== 'prologue' || all('.st-picks button').length)) return { wait: true }
-    // 이름을 짓거나 동네를 고르기 시작했으면 끝까지 부모가 정한다.
+    // 이름을 짓거나 동네를 고르기 시작했으면 끝까지 부모가 정한다. 지난 집에서 켜 둔 자동도 새 집을 대신 고르지 않는다.
     if (step)
-      return byHand
+      return byHand || !auto.chosen
         ? { wait: true }
         : step.matches('.st-deal')
           ? // 고3 한 해. 뒤집힌 집 가운데 맨 앞을 고른다.

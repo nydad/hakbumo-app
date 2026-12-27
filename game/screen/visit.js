@@ -350,14 +350,18 @@ const visit = (() => {
       }
     if (shot.key !== key && typeof sceneShot === 'function') {
       shot = { key }
-      sceneShot(z, sceneOf(t.scene))
-        .then((c) => {
-          if (shot.key !== key) return
-          c.setAttribute('aria-hidden', 'true')
-          shot.canvas = c
-          put()
-        })
-        .catch(() => {})
+      const shoot = () =>
+        sceneShot(z, sceneOf(t.scene))
+          .then((c) => {
+            if (shot.key !== key) return
+            c.setAttribute('aria-hidden', 'true')
+            shot.canvas = c
+            put()
+            // 그림이 다 못 온 장면이면 다 올 때까지 다시 찍어 갈아 끼운다.
+            if (c.late) shoot()
+          })
+          .catch(() => {})
+      shoot()
     }
     requestAnimationFrame(put)
     return `<div class="vs-soon"><i></i><p>${t.text}</p></div>`
@@ -452,7 +456,11 @@ const visit = (() => {
     sceneShot(z, scene)
       .then((c) => {
         if (!box.isConnected) return
+        // 다 못 온 장면이면 다시 찍는다. 밑에 장소 사진이 깔려 있으면 그것을 덮지 않는다.
+        if (c.late) picture(z, scene)
+        if (c.late && box.querySelector('.photo')) return
         c.setAttribute('aria-hidden', 'true')
+        box.querySelector('canvas')?.remove()
         box.prepend(c)
       })
       .catch(() => {})
@@ -590,5 +598,11 @@ const visit = (() => {
     )
     sfx('page')
   }
-  return { nextUp, hanging, past, rest, coming, now, line, back, notes, noteHtml, noteAll }
+  // 새 집으로 넘어갈 때 부른다. 이때부터 다녀간 시각을 적고, 지난 집을 비운 시간은 새 집에 묻지 않는다.
+  function begin() {
+    lookBack()
+    gap = 0
+    newDay = false
+  }
+  return { nextUp, hanging, past, rest, coming, now, line, back, begin, notes, noteHtml, noteAll }
 })()

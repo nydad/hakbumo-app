@@ -731,7 +731,9 @@ function flowView() {
   flowSync()
   const item = current(s)
   // 보다 만 성적표나 명세서가 있으면 그것부터 마저 보여 준다.
-  const go = () => showUnsaid(() => showSlips(item ? () => arrive(item) : runWeek))
+  // 힘든 사람을 두고 고르던 화면(careSheet)은 줄에 서는 일이 아니라서, 껐다 켰으면 여기서 다시 묻는다.
+  const ask = () => (opened && !first && (tap || auto.mode === 'mine') && careSheet()) || runWeek()
+  const go = () => showUnsaid(() => showSlips(item ? () => arrive(item) : ask))
   if (first && tap && !item) flowPause(1500, go)
   else flowWait(first ? 1500 : s.unsaid ? 60 : 240 * pace() + 60, go)
 }
@@ -746,7 +748,7 @@ function safely(work) {
 // 받아 둔 종이를 한 장씩 보여 준다. 다 본 종이만 치운다. 읽다가 창을 닫으면 그 종이부터 다시 나온다.
 function showSlips(then) {
   const slip = s.papers?.[0]
-  if (!slip) return then()
+  if (!slip) return (typeof yearTurn !== 'undefined' && yearTurn.missed(s) && yearTurn.door(s, then)) || then()
   // 점수 다섯 칸에 한마디까지 있으면 읽을 틈을 더 준다.
   const words = String(slip.line || slip.text || '').length,
     base = { month: slip.small ? 1200 : 3000, height: 1300 }[slip.kind] || 1200 + (slip.kind === 'month' ? 0 : slip.rows?.length || 0) * 190,
@@ -2037,7 +2039,7 @@ function storyView(item) {
         word: '눌러서 이야기 보기',
         scene: portrait(affairs[heavy].who, v, /uneasy|quiet|startled|sulky|tears/.test(v.face) ? v.face : 'quiet'),
         // 이 일의 세로 그림이 있으면 사람 대신 그것이 화면을 채운다.
-        trouble: typeof troubleCss === 'undefined' ? '' : troubleCss(heavy),
+        trouble: casting.troubleOf(heavy) ? () => troubleCss(heavy) : null,
         tune: storyTune(s, v),
         noise: 'fail',
       },
@@ -2244,13 +2246,19 @@ function portrait(who, v, face) {
   return { place: who === 'child' ? 'room' : 'living', who: here ? v.who : { child: 'child', me: 'meOnly', couple: 'couple' }[who], face, tone }
 }
 const tallPhone = () => innerWidth <= 810 && innerHeight > innerWidth
-function curtain({ small, name, word, kind = '', seal = '', scene, tone = 'open', trouble = '', tune: song = '', noise }, next) {
+function curtain({ small, name, word, kind = '', seal = '', scene, tone = 'open', trouble = null, tune: song = '', noise }, next) {
   resetView('story')
   navBar()
   $('book').classList.add('curtain')
   $('book').dataset.curtain = tone
-  for (const [key, value] of trouble.split(';').map((v) => v.split(':'))) if (key) $('book').style.setProperty(key, value)
-  $('book').classList.toggle('drawn', !!trouble)
+  // 하던 집을 이어서 바로 막으로 들어오면 세로 그림이 아직 없다. 사람을 세워 두고, 막이 떠 있는 동안 오면 갈아 끼운다.
+  const dress = () => {
+    const css = trouble?.() || ''
+    for (const [key, value] of css.split(';').map((v) => v.split(':'))) if (key) $('book').style.setProperty(key, value)
+    $('book').classList.toggle('drawn', !!css)
+    if (trouble && !css) setTimeout(() => !gone && view === 'story' && $('book').classList.contains('curtain') && dress(), 200)
+  }
+  dress()
   setScene(s, { ...scene, big: true })
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   $('week').innerHTML = ''
@@ -2570,6 +2578,8 @@ function resultView(r, next = render) {
   navBar()
   $('book').dataset.mood = ''
   if (r.dare) tune(seasonTune(s))
+  // 읽다가 껐다 켜면 날짜 칸이 비어 있다. 다른 집의 저장을 열었으면 그 집의 날짜가 남아 있다.
+  $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   // 전화가 끝난 뒤에 여럿이 나오는 장면이면 수화기를 내려놓는다.
   const hung = r.tone === 'call' && !/Only/.test(r.who) && !/전화|통화|수화기|스피커폰|여보세요|끊/.test(r.then)
   setScene(s, { place: r.place, tag: r.tag, who: r.who, face: r.face, tone: hung ? '' : r.tone, light: r.light, ...(r.dare && /^(paper|chat|dinner|fridge|screen|shutDoor|peek|phone)$/.test(r.place) ? faced(r, r.dare.to === 'partner', r.face) : {}), text: r.then })

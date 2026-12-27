@@ -1,16 +1,10 @@
 'use strict'
 // 열어 둔 화면이 옛 판이면 알려 준다. 며칠씩 켜 둔 화면은 새로 고치기 전까지 옛 글과 옛 규칙으로 돈다.
-// 판 번호는 web.mjs 가 적는다. 소스로 연 판과 한 파일 판에는 없어서 아무 일도 하지 않는다.
+// 판마다 다른 표(data-live)는 site.mjs 가 적는다. 소스로 연 판, 앱, 한 파일 판에는 없어서 아무 일도 하지 않는다.
 const versionTag = document.querySelector('meta[name="game-version"]')
 const gameVersion = versionTag?.content || ''
 let freshAt = 0
 let freshSkip = ''
-const laterVersion = (a, b) => {
-  const x = a.split('.').map(Number),
-    y = b.split('.').map(Number)
-  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0)
-  return false
-}
 function sayFresh(found) {
   if (found === freshSkip || document.getElementById('fresh')) return
   const box = document.createElement('div')
@@ -31,8 +25,9 @@ async function lookFresh() {
   try {
     // 앞의 4KB만 받는다. 판 번호는 맨 앞에 있다.
     const page = await fetch('./?look=' + freshAt, { cache: 'no-store', headers: { Range: 'bytes=0-4095' } }),
-      found = /name="game-version" content="([\d.]+)"/.exec(await page.text())?.[1]
-    if (page.ok && found && laterVersion(found, gameVersion)) sayFresh(found)
+      found = /name="game-version" content="[^"]*" data-live="(\w+)"/.exec(await page.text())?.[1]
+    // 저장이 막힌 기기에서 새로 고치면 하던 집이 사라진다.
+    if (page.ok && found && found !== versionTag.dataset.live && !problem) sayFresh(found)
   } catch {
     // 인터넷이 끊겼으면 다음에 다시 본다.
   }

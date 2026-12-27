@@ -613,7 +613,7 @@ const {
     artLoad([kidMini(), 'home', 'grow', ...cast, ...(parentAge(true) === 'grown' ? ['elder'] : [])])
     // 무대 그림을 줄 맨 앞에 세운다. 순서지 옆 사진이 열릴 때 이미 와 있어야 한다.
     photo.css(setOf().place, s)
-    if (item.show) return playDay(item, day)
+    if (item.show) return item.show.home ? homeView(item, day) : playDay(item, day)
     const act = signedAct(day)
     // 9월에 신청서를 못 받은 집(고1부터 시작했거나 예전에 저장한 집)은 이날 그때로 잠깐 돌아가 고른다.
     if (!act) return formView(item, day)
@@ -780,12 +780,15 @@ const {
     const apartPals = !hush && item.show.key === 'skit' && s.affair && ['three', 'cut'].includes(s.affair.id)
     const [text, go, place, who, look] = hush || (apartPals ? soreSkit : rehearsals[item.show.key]) || []
     if (!text) return playDay(item, day)
+    // 이 장을 읽다가 껐다 켜면 여기서부터 다시 연다.
+    item.show.home = true
+    save()
     // area 는 지금 사는 동네의 길이다.
     const at = place === 'area' ? 'area:' + s.area : place
     // 따로 사는 집에서는 나와 아이만 선다.
     enter('home', { place: at, who: who === 'family' && on(s, 'separate') ? 'me' : who, face: look || 'smile', turn: s.turn - 1 }, '그동안 집에서는')
     $('caption').innerHTML = `<p>${quote(tell(s, text))}</p>${readiness(item.show)}`
-    $('under').innerHTML = btn(go, () => playDay(item, day), 'yr-go')
+    $('under').innerHTML = btn(go, () => (delete item.show.home, save(), playDay(item, day)), 'yr-go')
     squeeze()
   }
   // 세 달 동안 해 둔 것이 무대에 어떻게 닿는지 한 줄씩. 보탬이 된 것과 모자란 것을 색과 말로 가른다.
@@ -2042,7 +2045,14 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     ;[c.width, c.height] = [w, h]
     return [c, c.getContext('2d')]
   }
-  let cutSeed
+  let cutSeed,
+    lacking = false // 방금 그린 그림에 아직 안 온 시트가 있었나
+  // 멈춘 그림은 처음 몇 번 다시 그리고, 그 뒤로도 안 온 그림이 있는 동안에는 올 때까지 다시 그린다.
+  function redraw(draw, n) {
+    lacking = false
+    draw()
+    if (n || lacking) later(260, () => redraw(draw, Math.max(0, n - 1)))
+  }
   function cut(sheet, i) {
     if (cutSeed !== s.seed) {
       cutSeed = s.seed
@@ -2051,8 +2061,10 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     const key = sheet + ':' + i
     if (cuts.has(key)) return cuts.get(key)
     const from = typeof gallery === 'undefined' ? null : gallery[sheet]
-    if (!from?.naturalWidth) {
+    // 머리만 온 그림도 너비가 나온다. 다 온 다음에 오린다.
+    if (!from?.complete || !from.naturalWidth) {
       if (typeof artLoad === 'function') artLoad([sheet])
+      lacking = true
       return null
     }
     const cw = from.naturalWidth / 4,
@@ -2414,12 +2426,10 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     )
     const g = fitShot(150)
     // 그림이 늦게 오는 휴대폰을 위해 몇 번 다시 그린다.
-    const develop = (again) => {
+    redraw(() => {
       if (paints[shot.seat]) paints[shot.seat](g, shot.t, shot, { ...r, loud: r.grade, few: fallOf(day).few })
       else quietly(g, shot.t, r)
-      if (again) later(260, () => develop(again - 1))
-    }
-    develop(14)
+    }, 14)
     music('warm')
     sound(by.noise)
   }
@@ -2477,11 +2487,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       const size = Math.round(Math.min(g.canvas.clientHeight * (narrow() ? 0.92 : 0.96), g.canvas.clientWidth * 0.5))
       root.querySelector('.yr-print').insertAdjacentHTML('beforeend', `<span class="yr-foeArt">${avatar(s, 'rival', 'smile', size, true)}</span>`)
     }
-    const develop = (again) => {
-      duo(g, r, rec, foe)
-      if (again) later(260, () => develop(again - 1))
-    }
-    develop(14)
+    redraw(() => duo(g, r, rec, foe), 14)
     if (one) music('warm')
     sound(by.noise)
   }
@@ -2625,8 +2631,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
     if (!item.taken) wear(0)
     wear(at)
     g = fitShot(innerHeight < 620 ? 150 : 180)
-    const again = (n) => (tryOn(g, at), n && later(260, () => again(n - 1)))
-    again(12)
+    redraw(() => tryOn(g, at), 12)
   }
   // 교복을 입어 보는 아이와 가게 사장님
   function tryOn(g, i) {
@@ -2634,7 +2639,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       place = $('stage'),
       // 건물 2층의 치과 간판이 안 보이게 교복 가게 앞만 자른다. 무대는 화면마다 비율이 달라서 그림에서 바로 자른다.
       shops = typeof gallery === 'undefined' ? null : gallery.places,
-      wide = (shops?.naturalWidth || 0) / 3,
+      wide = (shops?.complete ? shops.naturalWidth : 0) / 3,
       high = Math.min(0.66 * 0.5625, (h / w) * 0.5),
       no = 2 + (s.family.girl ? 0 : 4),
       size = Math.min(h * 1.02, w * 0.62)

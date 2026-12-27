@@ -1508,7 +1508,7 @@ const {
         const how = slide
           ? `<em>${slide.word}</em>`
           : t.kind === 'affair'
-            ? `<small>${t.weeks}주째</small><em>${t.word}</em>`
+            ? `<small>${t.weeks}주째</small>${t.word ? `<em>${t.word}</em>` : ''}`
             : ''
         const line =
           v == null

@@ -42,7 +42,8 @@ const snapDay = (() => {
       full = key + '/' + seed + (shut ? '/shut' : '')
     if (cuts.has(full)) return cuts.get(full)
     const from = gallery[sheet]
-    if (!from?.naturalWidth) {
+    // 머리만 온 그림도 너비가 나온다. 다 온 다음에 오린다.
+    if (!from?.complete || !from.naturalWidth) {
       artLoad([sheet])
       return null
     }

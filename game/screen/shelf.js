@@ -39,7 +39,8 @@ const homeShelf = (() => {
     const key = sheet + cell + tint,
       pic = gallery[sheet]
     if (cuts[key]) return cuts[key]
-    if (!pic?.naturalWidth) return artLoad([sheet])
+    // 머리만 온 그림도 너비가 나온다. 다 오기 전에 오리면 빈칸이 남아 새로 켤 때까지 물건이 안 보인다.
+    if (!pic?.complete || !pic.naturalWidth) return artLoad([sheet])
     const c = document.createElement('canvas'),
       p = c.getContext('2d'),
       lay = () => p.drawImage(pic, (cell % cols) * CELL, Math.floor(cell / cols) * CELL, CELL, CELL, 0, 0, CELL, CELL)

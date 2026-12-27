@@ -596,7 +596,8 @@ const {
   // 배포판이 넣어 준 표에 없으면 없는 그림으로 친다.
   const listed = (name) => (packed ? !!packed[name] : assets.includes(name) || extra.includes(name))
   const inHand = new Set(),
-    asked = new Set()
+    asked = new Set(),
+    misses = {}
   let queue = [],
     loading = 0
   // 앱에는 그림이 다 들어 있다. 웹은 첫 화면만 보고 가는 사람에게 다 보내지 않는다.
@@ -619,6 +620,8 @@ const {
     pic.decoding = 'async'
     loading++
     pic.onload = async () => {
+      // 미리 띄운 표지는 여기서 부른 뒤에 브라우저가 한 번 더 부르기도 한다. 두 번 세면 나머지 그림을 끝내 안 받는다.
+      pic.onload = pic.onerror = null
       loading--
       pump()
       // 지금 장면이 기다리던 그림이면 쓸 칸부터 오려 놓고 바꿔 끼운다.
@@ -626,10 +629,16 @@ const {
       inHand.add(name)
       arrived(name)
     }
-    // 회선이 끊겨 못 받았으면, 5초 지나 그 그림이 또 나올 때 다시 부른다.
+    // 회선이 끊겨 못 받은 그림은 5초, 10초로 사이를 늘려 가며 스스로 다시 받는다.
+    // 화면은 그림을 한 번만 부르고 기다리므로, 여기서 다시 안 부르면 사람이나 배경이 끝내 빈다.
     pic.onerror = () => {
+      pic.onload = pic.onerror = null
       loading--
-      setTimeout(() => asked.delete(name), 5000)
+      const tries = (misses[name] = (misses[name] || 0) + 1)
+      setTimeout(() => {
+        asked.delete(name)
+        if (tries < 12) later([name])
+      }, Math.min(60000, tries * 5000))
       pump()
     }
     if (!pic.complete) return
@@ -703,7 +712,8 @@ const {
     later(
       going
         ? [
-            ...words('home daily kids startled'),
+            // 아이콘은 부르는 화면이 따로 없어서 여기 안 적으면 몇 분 뒤에야 갈아입는다.
+            ...words('home daily kids startled icons'),
             kidSheet(),
             ...words((old.elder?.kind === 'next' ? 'elder ' : '') + 'momdad1 momdad4 mini-parents season after'),
           ]
@@ -4329,6 +4339,8 @@ const {
     const spot = settle(findPlace(t.key, o, t.light)),
       c = sheetOf(W, H),
       g = c.getContext('2d')
+    // 다 못 받고 그린 장면이라는 표시. 붙여 두는 데(visit.js, start.js)서는 다시 찍는다.
+    c.late = names().some((name) => !inHand.has(name))
     await cutOut(cellsOf(t))
     const back = await slowly(paintBack(spot, termOf(o.month), [spot.wash, sky].filter(Boolean).join('+')), soon)
     if (back) {
@@ -5780,6 +5792,7 @@ const {
   function arrived(name) {
     if (name === 'icons') dressIcons()
     develop()
+    lateMugs()
     if (!play) return
     // 집에 놓인 물건과 동물은 shelf.js 가 그린다. 멈춘 화면이면 한 번 더 그려야 나온다.
     if (play.still && /^(things\d|pets)$/.test(name)) return draw(clock())
@@ -6327,6 +6340,8 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       layers.unshift([sharedUrl(sheet), ...cropBox(3, 3, cell, placePart(wholeOf(sheet)))])
       if (inHand.has(sheet) || !inHand.has(bgName(spot.no))) layers.length = 1
     }
+    // 처음부터 있던 그림뿐인 곳은 그 그림을 부른다. 안 부르면 철에 맞춰 칠한 사진을 떠내지 못한다.
+    else later([bgName(spot.no)])
     const no = fresh ? `${spot.art[0]}:${spot.art[1] + 1}` : spot.no,
       turns =
         // 낮으로 바꾸거나 이불을 바꾼 아이 방
@@ -6439,13 +6454,24 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       box = `display:inline-block;flex:none;width:${size}px;height:${size}px`
     if (!pick) return icon('tutor', size)
     list.slice(0, 1).forEach((v) => later(sheetsOf(v)))
+    // 그 얼굴이 아직이면 대신한 얼굴이나 꾸미지 않은 얼굴로 먼저 선다. 무엇을 기다리는지 적어 두고, 오면 갈아 끼운다(lateMugs).
+    const late = ready(list[0]) ? '' : ` data-late="${JSON.stringify([list[0], whole]).replaceAll('"', '&quot;')}"`
+    const skin = 'background-color:#e9c7a2;background-repeat:no-repeat'
+    return `<span class="mug"${late} role="img" aria-label="${name}" style="${box};${skin};${faceCss(pick, whole)}"></span>`
+  }
+  function faceCss(pick, whole) {
     const [x, y, side] = whole ? [0, 0, CELL] : headBox(pick)
     const redrawn = Object.values(pick[2] || {}).some(Boolean) && ready(pick)
-    const css =
-      (redrawn && mugCss(pick, x, y, side)) ||
-      crop(pick[0], 4, 2, pick[1], [x / CELL, y / CELL, side / CELL, side / CELL])
-    const skin = 'background-color:#e9c7a2;background-repeat:no-repeat'
-    return `<span class="mug" role="img" aria-label="${name}" style="${box};${skin};${css}"></span>`
+    return (redrawn && mugCss(pick, x, y, side)) || crop(pick[0], 4, 2, pick[1], [x / CELL, y / CELL, side / CELL, side / CELL])
+  }
+  // 기다리던 그림이 온 얼굴을 화면에 있는 채로 갈아 끼운다.
+  function lateMugs() {
+    for (const n of document.querySelectorAll('.mug[data-late]')) {
+      const [want, whole] = JSON.parse(n.dataset.late)
+      if (!ready(want)) continue
+      delete n.dataset.late
+      n.style.cssText += ';' + faceCss(want, whole)
+    }
   }
 
   // ── 대학까지 가는 길 ──────────────────────────────────
