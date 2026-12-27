@@ -267,7 +267,7 @@ const prelude = `const { ${baseNames} } = (() => { ${codeOf('base.js')}
 return { ${baseNames} } })()
 ${cardTable('meRoles')}${cardTable('childDirs')}
 const jasaSchool = '별마루고', recordLocation = () => {}, artOf = (s) => s.seed % 3
-const towns = Array.from({ length: 11 }, () => [0, 0, 0, 0, '', ['은평한빛고', '은평누리고']]), vacancyOf = () => '은평누리고'
+const towns = Array.from({ length: 11 }, () => [0, 0, 0, 0, '', ['은평한빛고', '은평누리고']]), regions = Array(11).fill('수도권'), vacancyOf = () => '은평누리고'
 const gradeNorm = [26, 31, 36, 42, 47, 52, 56, 60, 64, 68, 72], normOf = (s) => gradeNorm[year(s)]
 const standing = (s, sub) => { const gap = s[skills[sub]] - normOf(s), level = gap < -13 ? 0 : gap < -5 ? 1 : gap < 6 ? 2 : gap < 15 ? 3 : 4; return { level, gap, word: ['많이 처졌어요', '조금 처졌어요', '보통이에요', '꽤 잘해요', '아주 잘해요'][level] } }
 const natures = [{ key: 'people', is: (s) => s.temper.social }, { key: 'drive', is: (s) => s.temper.competitive && !s.temper.sensitive }, { key: 'detail', is: (s) => s.temper.detail }]

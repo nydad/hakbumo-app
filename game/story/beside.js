@@ -15,7 +15,7 @@ const beside = (() => {
         { t: '“오늘 저녁은 내가 할게.” {아이}이/가 달걀 네 개를 깼는데 두 개는 껍데기째 들어갔다. 골라내면서 먹었다. 앉아서 받아먹는 밥이 얼마 만인지 모르겠다.', place: 'dinner', who: 'me', face: 'home', run: 'talk' },
         { t: '장을 보고 오는데 {아이}이/가 길모퉁이에 나와 있다. 무거운 봉지를 뺏어 들고 앞장서서 걷는다. “{나} 요즘 오다가 두 번 쉬더라. 다 봤어.”', place: 'street', who: 'me', face: 'home', run: 'walk' },
         { t: '토요일 아침에 늦은 줄 알고 벌떡 일어났다. 알람이 꺼져 있다. 식탁에 식빵 두 장이랑 우유, {아이} 글씨로 쓴 쪽지가 있다. ‘토요일임. 다시 누우시오.’', place: 'kitchen', who: 'meOnly', run: 'rest', light: 'day' },
-        { t: '데리러 나가려고 겉옷을 입는데 현관문이 열렸다. {아이}이/가 버스를 타고 먼저 왔다. “이제 안 나와도 돼. {나}은/는 그 시간에 좀 자.”', place: 'door', who: 'me', face: 'home', run: 'talk', light: 'night', if: rides },
+        { t: '데리러 나가려고 신발을 신는데 현관문이 열렸다. {아이}이/가 버스를 타고 먼저 왔다. “이제 안 나와도 돼. {나}은/는 그 시간에 좀 자.”', place: 'door', who: 'me', face: 'home', run: 'talk', light: 'night', if: rides },
         { t: '빨래를 개려고 앉았는데 {아이}이/가 바구니를 끌어갔다. 수건은 다 세모로 접어 놨다. 왜 세모냐고 물으니 그게 더 빨리 끝난단다. 나는 옆에서 누워 있었다.', place: 'living', who: 'me', face: 'giggle', run: 'talk' },
         { t: '집에 오니 욕조에 따뜻한 물이 받아져 있다. {아이}이/가 문밖에서 말했다. “30분 동안 아무도 안 부를 거야.” 28분이 되니까 문 앞에서 발소리가 났다.', place: 'door', who: 'me', face: 'proud', run: 'talk', light: 'night' },
         { t: '저녁에 약을 먹으려고 일어나는데 {아이}이/가 물컵을 들고 서 있다. “아까부터 기침하더라.” 다 먹을 때까지 안 가고 컵을 도로 받아 갔다.', place: 'living', who: 'me', face: 'home', run: 'talk', light: 'night' },

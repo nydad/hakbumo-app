@@ -142,8 +142,8 @@ Object.assign(afterBook, {
     },
   ],
   'b-hinge': [
-    { t: '고친 방문이 너무 잘 닫혀서 밥 먹으라고 불러도 못 듣는다. 할 수 없이 휴대폰으로 문자를 보냈더니 바로 나왔다.', place: 'shutDoor', who: 'me', face: 'home', run: 'walk' },
-    { t: '안 닫히는 방문에 {아이}이/가 압정으로 담요를 걸었다. 다 보이는 게 어지간히 싫었나 보다. 밤마다 들리던 영어 단어 소리도 이제는 안 들린다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '신뢰-1' },
+    { if: (s) => !(s.flags.moved >= s.seen['b-hinge']), t: '고친 방문이 너무 잘 닫혀서 밥 먹으라고 불러도 못 듣는다. 할 수 없이 휴대폰으로 문자를 보냈더니 바로 나왔다.', place: 'shutDoor', who: 'me', face: 'home', run: 'walk' },
+    { if: (s) => !(s.flags.moved >= s.seen['b-hinge']), t: '안 닫히는 방문에 {아이}이/가 압정으로 담요를 걸었다. 다 보이는 게 어지간히 싫었나 보다. 밤마다 들리던 영어 단어 소리도 이제는 안 들린다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '신뢰-1' },
     { t: '할머니 댁 화장실 문이 삐걱거리자 {아이}이/가 드라이버를 달라고 했다. 나하고 방문을 고쳐 본 뒤로 자신이 붙었다. 할머니가 만 원을 주셨다.', place: 'grandma', who: 'grandma', face: 'proud', run: 'rest', emote: '반짝', fx: '스스로+1' },
   ],
   'b-note': [

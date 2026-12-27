@@ -111,7 +111,7 @@ const linesR = [
     t: '학원을 다 끊은 {학원친구}이/가 요즘은 도서관에 제일 늦게까지 남아 있다. {학원친구} 엄마는 궁금해도 안 묻고 먼저 주무신다고 한다.' },
   { act: 'pal', lean: '-detail', pal: 'sci', if: palIn('sci', '초5-6', '초6-2', 'before'), place: 'playground', who: 'friend', face: 'focus', run: 'rest', emote: '?',
     t: '{아이}이/가 {과학친구}과/와 놀이터에서 개미를 한 시간 동안 봤단다. {과학친구}이/가 개미 이름을 네 가지나 알려 줬다길래 무슨 개미였냐고 물으니 “까만 거” 한다.' },
-  { act: 'pal', pal: 'sci', if: palIn('sci', '초6-3', '중1-12', 'before'), place: 'chat', who: 'friend', face: 'uneasy', run: 'phone', emote: '...',
+  { act: 'pal', pal: 'sci', if: (s) => hasCell(s) && palIn('sci', '초6-3', '중1-12', 'before')(s), place: 'chat', who: 'friend', face: 'uneasy', run: 'phone', emote: '...',
     t: '{과학친구}이/가 과학관 토요일 실험반에 뽑혔다. 축하한다고 했더니 이제 토요일에 못 논다는 답이 왔다. {아이}은/는 그건 축하 취소라고 보냈다.' },
   { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-12', 'before'), place: 'wayHome', who: 'friend', face: 'focus', run: 'walk', emote: '땀', light: 'night',
     t: '과학고를 준비하는 {과학친구}이/가 걸으면서 문제를 풀다가 전봇대에 부딪혔다. {아이}이/가 이마는 괜찮냐니까 답이 나왔다고 했단다.' },

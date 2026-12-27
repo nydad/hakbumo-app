@@ -147,11 +147,11 @@ const cutMemory = (() => {
     },
     lines: [
       // 제일 힘들 때
-      { when: 'hot', if: (s) => atSchool(s) && !little(s), place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', t: '급식실에서 {친구}이/가 앉은 쪽으로 갈 수가 없어서 {아이}은/는 다른 반 애들 옆에서 먹었다고 한다. 집에 오자마자 밥부터 찾는다.' },
+      { when: 'hot', if: (s) => atSchool(s) && !little(s) && !on(s, 'cutMet'), place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', t: '급식실에서 {친구}이/가 앉은 쪽으로 갈 수가 없어서 {아이}은/는 다른 반 애들 옆에서 먹었다고 한다. 집에 오자마자 밥부터 찾는다.' },
       { when: 'hot', if: (s) => atSchool(s) && little(s), place: 'classroom', who: 'child', face: 'uneasy', run: 'walk', t: '음악실에 갈 때 늘 {친구}이랑/랑 가던 {아이}이/가 오늘은 혼자 갔다고 한다. 정신이 없어서 리코더도 놓고 가는 바람에 혼났단다.' },
       { when: 'hot', if: (s) => !on(s, 'cutMet'), place: 'living', who: 'child', face: 'sulky', run: 'walk', t: '{아이}이/가 {친구}한테 생일에 받은 인형을 베란다 상자에 넣었다. 버릴 거냐고 물으니 “몰라, 안 보이는 데 둘 거야” 했다.' },
       { when: 'hot', if: (s) => phone(s) && !on(s, 'cutMet'), place: 'chat', who: 'child', face: 'quiet', run: 'phone', t: '{아이}이/가 {친구}이랑/랑 찍은 프로필 사진을 지웠다. 내 휴대폰에서 봐도 이제 아무것도 없이 비어 있어서 괜히 내가 서운했다.' },
-      { when: 'hot', place: 'dinner', who: 'me', face: 'uneasy', run: 'rest', t: '밥을 먹다가 무심코 {친구} 얘기를 꺼냈더니 {아이}이/가 젓가락을 내려놨다. 절교한 애 이름을 밥상에서 꺼냈으니 내가 눈치가 없었다.' },
+      { when: 'hot', if: (s) => !on(s, 'cutMet'), place: 'dinner', who: 'me', face: 'uneasy', run: 'rest', t: '밥을 먹다가 무심코 {친구} 얘기를 꺼냈더니 {아이}이/가 젓가락을 내려놨다. 절교한 애 이름을 밥상에서 꺼냈으니 내가 눈치가 없었다.' },
       { when: 'hot', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', t: '밤에 {아이} 방에서 훌쩍거리는 소리가 났다. 우냐고 물으니 아니라는데 목소리가 다 잠겨 있다. 물만 한 컵 놓고 나왔다.' },
       { when: 'hot', if: (s) => atSchool(s) && !on(s, 'cutMet'), place: 'door', who: 'child', face: 'uneasy', run: 'walk', t: '{아이}이/가 요즘 십 분 일찍 나간다. 아침마다 만나서 가던 {친구}이랑/랑 마주칠까 봐 그러는 거라 보내고 나면 마음이 안 좋다.' },
       { when: 'hot', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', t: '{짝}은/는 애들은 싸우면서 크는 거라며 걱정하지 말라고 한다. 밤마다 {아이}이/가 우는 걸 못 봐서 하는 소리다.' },
@@ -160,14 +160,14 @@ const cutMemory = (() => {
       { when: 'hot', if: (s) => offSchool(s) && !on(s, 'cutMet'), place: 'street', who: 'me', face: 'uneasy', run: 'walk', t: '아이스크림을 사러 나갔는데 가게 앞에 모인 애들 사이에 {친구}이/가 있었다. {아이}이/가 보자마자 그냥 가자며 내 팔을 잡아끌었다.' },
       // 아직 안 끝난 동안
       { when: 'mid', if: atSchool, place: 'street', who: 'child', face: 'shy', run: 'walk', t: '요즘 {아이}이/가 같은 반 {상대}이랑/랑 집에 온다. 아직 할 말이 별로 없는지 둘 다 앞만 보고 걷는데, 그래도 혼자 오는 것보다는 낫다.' },
-      { when: 'mid', place: 'desk', who: 'child', face: 'uneasy', run: 'talk', t: '{아이}이/가 {친구}한테 빌린 책을 책상에 꺼내 놨다. 돌려주기는 해야 하는데 절교한 애한테 뭐라고 하면서 주냐고 묻는다. 책은 며칠째 그 자리에 있다.' },
-      { when: 'mid', place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 똑같은 볼펜을 두 개 집었다가 하나를 도로 놨다. 늘 {친구} 것까지 같이 샀는데 이제는 절교해서 줄 수가 없다. 옆에서 보는데 짠했다.' },
-      { when: 'mid', if: atSchool, place: 'hallway', who: 'friend', face: 'uneasy', run: 'walk', t: '복도에서 {친구}이랑/랑 눈이 마주쳤는데 둘 다 못 본 척했단다. {아이}은/는 걔가 먼저 고개를 돌렸다고 몇 번이나 말했다.' },
+      { when: 'mid', if: (s) => !on(s, 'cutMet'), place: 'desk', who: 'child', face: 'uneasy', run: 'talk', t: '{아이}이/가 {친구}한테 빌린 책을 책상에 꺼내 놨다. 돌려주기는 해야 하는데 절교한 애한테 뭐라고 하면서 주냐고 묻는다. 책은 며칠째 그 자리에 있다.' },
+      { when: 'mid', if: (s) => !on(s, 'cutMet'), place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 똑같은 볼펜을 두 개 집었다가 하나를 도로 놨다. 늘 {친구} 것까지 같이 샀는데 이제는 절교해서 줄 수가 없다. 옆에서 보는데 짠했다.' },
+      { when: 'mid', if: (s) => atSchool(s) && !on(s, 'cutMet'), place: 'hallway', who: 'friend', face: 'uneasy', run: 'walk', t: '복도에서 {친구}이랑/랑 눈이 마주쳤는데 둘 다 못 본 척했단다. {아이}은/는 걔가 먼저 고개를 돌렸다고 몇 번이나 말했다.' },
       { when: 'mid', if: (s) => !on(s, 'cutCall'), place: 'elevator', who: 'moms', face: 'quiet', run: 'talk', t: '{친구} 엄마를 만났는데 애들 얘기는 서로 못 꺼내고 날씨 얘기만 하다가 헤어졌다. 애들이 절교하니 어른들도 어색하다.' },
-      { when: 'mid', place: 'room', who: 'child', face: 'quiet', run: 'rest', light: 'night', t: '“걔도 나 보고 싶을까?” 불을 끄려는데 {아이}이/가 물었다. {친구} 말이냐고 하니 아니라면서 벽 쪽으로 돌아누웠다.' },
+      { when: 'mid', if: (s) => !on(s, 'cutMet'), place: 'room', who: 'child', face: 'quiet', run: 'rest', light: 'night', t: '“걔도 나 보고 싶을까?” 불을 끄려는데 {아이}이/가 물었다. {친구} 말이냐고 하니 아니라면서 벽 쪽으로 돌아누웠다.' },
       { when: 'mid', place: 'living', who: 'partner', face: 'uneasy', run: 'talk', t: '{짝}이/가 새 친구를 사귀면 된다고 했다가 {아이}한테 “그게 쉬워?” 소리를 들었다. 분위기가 싸해져서 얼른 과일을 깎아 왔다.' },
-      { when: 'mid', place: 'kitchen', who: 'me', face: 'home', run: 'talk', t: '토요일은 {아이}이/가 {친구}이랑/랑 놀던 날이라 요즘은 할 일이 없다. 심심하다길래 부침개를 같이 부쳤는데 자꾸 시계를 본다.' },
-      { when: 'mid', if: offSchool, place: 'library', who: 'child', face: 'uneasy', run: 'walk', t: '도서관에 {친구}이/가 와 있었다. {아이}이/가 그냥 가자고 소매를 잡아당겨서 책도 못 빌리고 나왔다. 방학이 길게 느껴진다.' },
+      { when: 'mid', if: (s) => !on(s, 'cutMet'), place: 'kitchen', who: 'me', face: 'home', run: 'talk', t: '토요일은 {아이}이/가 {친구}이랑/랑 놀던 날이라 요즘은 할 일이 없다. 심심하다길래 부침개를 같이 부쳤는데 자꾸 시계를 본다.' },
+      { when: 'mid', if: (s) => offSchool(s) && !on(s, 'cutMet'), place: 'library', who: 'child', face: 'uneasy', run: 'walk', t: '도서관에 {친구}이/가 와 있었다. {아이}이/가 그냥 가자고 소매를 잡아당겨서 책도 못 빌리고 나왔다. 방학이 길게 느껴진다.' },
       // 잦아들 때
       { when: 'ease', if: (s) => atSchool(s) && s.seen['w-cut-note'] != null, place: 'hallway', who: 'friend', face: 'shy', run: 'walk', t: '{아이}이/가 오늘 {친구}이랑/랑 인사를 했다고 한다. 손만 한 번 흔들었다면서도 저녁 내내 목소리가 밝다.' },
       { when: 'ease', place: 'dinner', who: 'me', face: 'home', run: 'rest', t: '밥을 먹는 내내 {아이}이/가 {상대} 얘기를 했다. {친구}이랑/랑 절교한 뒤로 다른 애 얘기를 이렇게 길게 하는 건 처음이다.' },
@@ -794,7 +794,7 @@ const cutMemory = (() => {
       text: (s) =>
         (({
           held: on(s, 'cutMet')
-            ? '놀이터에서 {친구}이랑/랑 얘기를 하고 나서 한동안 둘이 잘 지냈다. 그런데 {친구}이/가 애들 앞에서 또 {아이} 옷을 놀렸단다. “이제 진짜 안 볼 거야.” {아이}이/가 이번에는 울지도 않고 신발만 벗었다.'
+            ? '놀이터에서 {친구}이랑/랑 얘기를 하고 와서도 둘은 좀 서먹했다. 그러다 {친구}이/가 애들 앞에서 또 {아이} 옷을 놀렸단다. “이제 진짜 안 볼 거야.” {아이}이/가 이번에는 울지도 않고 신발만 벗었다.'
             : '{아이}은/는 {친구}이/가 몇 달 동안 함부로 말해서 절교한 건데 애들은 {아이}이/가 갑자기 단짝을 버린 줄 안다. {친구}은/는 {셋째}이랑/랑 다닌다. 왜 그랬는지 애들한테 말해 보라고 하니 {아이}은/는 이제 와서 누가 믿어 주겠냐고 한다.',
           tease: on(s, 'cutSent')
             ? '{친구}이/가 절교하자고 한 건 {아이}이/가 발표하는 목소리를 자꾸 흉내 냈기 때문이다. 미안하다고는 했는데 {친구}은/는 괜찮다고만 하고 {셋째}이랑/랑 다닌다. “사과하면 다시 놀 줄 알았는데.” {아이}이/가 신발을 벗다가 말했다.'

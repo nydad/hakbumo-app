@@ -3136,7 +3136,7 @@ function relocate(s, index, loan) {
   s.queue = s.queue.filter((d) => !left.includes(d))
   s.due = s.due.filter((d) => !left.includes(d))
   const told = yarnMoved(s),
-    cut = left.find((d) => d.from) || (told && { from: told })
+    cut = left.find((d) => d.from && d.id !== 'b-hinge') || (told && { from: told })
   if (cut)
     (s.papers ||= []).push({
       kind: 'note',
