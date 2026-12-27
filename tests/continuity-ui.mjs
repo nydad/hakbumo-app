@@ -329,6 +329,35 @@ try {
     assert.deepEqual(errors, [])
   }
   console.log('통과 · 휴대폰 이사 계약서와 도장 찍은 뒤의 대출·잔액·월세·다음 달 살림과 이전 집 이야기')
+
+  // 대학 배치표의 농어촌 자리는 지금 사는 곳이 아니라 중1부터 살아온 기록을 따른다.
+  {
+    const wide = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    wide.setDefaultTimeout(20000)
+    await wide.goto(site.url)
+    const seen = await wide.evaluate(() => {
+      const chart = (area, now) => {
+        s = startFamily({ name: '하린', mom: 1, girl: 1, area }, 20260302)
+        fastForward(s, 114)
+        s.area = now
+        s.정보 = 70
+        collegeChart()
+        return [...document.querySelectorAll('.fr-all i')].filter((v) => v.innerText === '농어촌' && v.closest('li')).length
+      }
+      const counts = [chart(5, 5), chart(5, 0), chart(0, 5)], schools = new Set(colleges.map((c) => c.school))
+      const shown = new Set([...document.querySelectorAll('.fr-all li b')].map((v) => v.innerText))
+      fridgeSheet()
+      const [steps, side] = ['.fr-steps', '.fr-side'].map((q) => document.querySelector(q).getBoundingClientRect())
+      return { counts, missing: [...schools].filter((v) => !shown.has(v)), beside: Math.abs(steps.top - side.top) < 4 && steps.right <= side.left }
+    })
+    assert(seen.counts[0] > 10 && seen.counts[1] === seen.counts[0], '시골에서 여섯 해를 다니고 이사한 집에 농어촌 자리가 없다: ' + seen.counts)
+    // 학과가 농어촌 자리뿐인 대학(남강대)은 못 쓰는 집에도 어디쯤인지 보이게 남는다.
+    assert.equal(seen.counts[2], 1, '고3에 시골로 온 집에 농어촌 자리가 보인다')
+    assert.deepEqual(seen.missing, [], '배치표에 없는 대학')
+    assert(seen.beside, '넓은 화면에서 배치표가 쪽지 밑으로 밀렸다')
+    await wide.close()
+    console.log('통과 · 대학 배치표에 모든 대학이 있고 농어촌 자리는 살아온 기록을 따른다')
+  }
 } finally {
   await browser.close()
   await site.close()

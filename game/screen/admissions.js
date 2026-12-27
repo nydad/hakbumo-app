@@ -3595,8 +3595,8 @@ function applicationDesk(regular) {
   // 농어촌 전형은 도시에서 자란 아이에게 하나도 해당이 없다. 못 쓰는 곳을 볼 때는 한 줄로 묶는다.
   function blocked() {
     const all = colleges.filter((c) => (!regular || c.group === groups[item.g ?? 0]) && blockedBy(c)),
-      far = all.find((c) => c.special === '농어촌 6년' && eligibility(s, c))
-    return all.filter((c) => c === far || c.special !== '농어촌 6년')
+      far = all.filter((c) => c.special === '농어촌 6년' && eligibility(s, c))
+    return all.filter((c) => c === far[0] || !far.includes(c))
   }
   function shutList() {
     modal('원서를 못 쓰는 곳', '<div class="ad-means">' + blocked().map((c) => '<p><b>' + (c.special === '농어촌 6년' && eligibility(s, c) ? '농어촌 전형 학과 모두' : c.title) + '</b><br>' + blockedBy(c) + '</p>').join('') + '</div>')
