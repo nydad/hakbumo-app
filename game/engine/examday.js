@@ -2235,15 +2235,18 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       }
     }
     // 네 장이 차르륵 넘어간다. 숫자는 저마다 굴러 올라가 멈춘다.
-    function cascade(list, then) {
-      const [k, ...rest] = list
-      if (!table.isConnected) return
-      if (k == null) return void setTimeout(() => table.isConnected && then(), calm() ? 0 : 560 * Math.min(1, pace()) * flow.warp)
+    // 넘어가는 사이에 손으로 한 장을 뒤집으면 거기서부터는 누른 대로 간다. 안 멈추면 벌써 뒤집은 마지막 장을 또 뒤집으라며 화면이 선다.
+    let deal = 0
+    function cascade(list, then, run = ++deal) {
+      const [k, ...rest] = list,
+        mine = () => table.isConnected && run === deal
+      if (!mine()) return
+      if (k == null) return void setTimeout(() => mine() && then(), calm() ? 0 : 560 * Math.min(1, pace()) * flow.warp)
       open.push(k)
       save()
       sfx('page')
       show(k)
-      setTimeout(() => cascade(rest, then), calm() ? 0 : (day.word === 'self' ? 620 : 300) * Math.min(1, pace()) * flow.warp)
+      setTimeout(() => cascade(rest, then, run), calm() ? 0 : (day.word === 'self' ? 620 : 300) * Math.min(1, pace()) * flow.warp)
     }
     function show(k, then) {
       const paper = sheetOf(k),
@@ -2264,6 +2267,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     }
     // 마지막 한 장 앞에서는 한 번 멈춘다.
     function hush(k) {
+      deal++
       const need = goal?.type === 'avg' ? goal.want - judged.total + slip.rows[k].band : goal?.want,
         aimKind = !goal ? '' : goal.type !== 'avg' ? 'last' : need < 1 ? 'lastHard' : need > 4 ? 'lastSafe' : 'lastAvg'
       if (goal) day.hush ||= fresh(s, 'aim-' + aimKind, aimSaid[aimKind], { 과목: slip.rows[k].sub, 필요: need + (goal.type === 'score' ? '점' : '등급') })
@@ -2297,6 +2301,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     }
     function flip(k) {
       if (open.includes(k)) return
+      deal++
       const r = slip.rows[k],
         vowed = bet?.sub === k,
         cleared = k === night && lineMet(s, slip)?.won ? s.eve.line.name : '',

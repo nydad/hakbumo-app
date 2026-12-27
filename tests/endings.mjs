@@ -207,6 +207,8 @@ function ordinaryGames() {
     // 백 집에 한 집꼴로 보는 결말이 있다. 앞의 표본에서 못 본 것이 있으면 그 결말이 자주 나오는 방식으로 더 키워 본다.
     // 1,800판에서 separate 는 11판, trophy 는 13판이었고 거의 이 두 방식에서 나왔다.
     for (let n = 200; n < 320 && seen.size < Object.keys(e.endings).length; n++) play(n, n % 2 ? '읽는 공부' : '다 시키기')
+    // 둘만 아는 얘기(myside)는 아이 말을 잘 들어 주는 집에서 240판에 10판이 나왔고, 공부를 앞세우는 집에서는 240판에 1판이었다.
+    for (let n = 200; n < 320 && !seen.has('myside'); n++) play(n, '경청')
     summary()
   }
   for (const [way, counts] of byWay) console.log(way, [...counts].map(([tie, n]) => e.endings[tie][0] + ' ' + n).join(' · '))
