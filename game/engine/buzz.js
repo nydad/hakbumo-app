@@ -189,10 +189,12 @@ const buzz = (() => {
       told = (s.buzzTold ||= []),
       late = rows.slice(-2)
     if (silent(s) || late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
-    const row = pickOne(s, 'buzz/line', buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && !told.includes('#' + i) && !(on(s, 'separate') && r.t.includes('{다른부모}'))))
+    const open = buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && (!r.if || r.if(s)) && !told.includes('#' + i) && !(on(s, 'separate') && r.t.includes('{다른부모}'))),
+      row = pickOne(s, 'buzz/line', unmetRows(s, 'buzz', open))
     if (!row) return null
     // 문자 이름은 이미 말한 문자, #번호는 이미 한 말
     told.push(...late.map((r) => r.id), '#' + buzzWords.lines.indexOf(row))
+    lineRead('buzz', row)
     return { place: 'dinner', who: 'me', face: 'sulky', run: 'rest', emote: '...', ...row, act: 'buzz', text: tell(s, row.t), moved: [] }
   }
   // 뒤늦은 사과는 외박 허락이나 약속으로 세지 않는다.

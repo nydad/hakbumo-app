@@ -1212,10 +1212,11 @@ function unseenRow(s, key, rows, told) {
   const [best] = rows
     .map((r, i) => ({ r, i }))
     .filter(({ r, i }) => !told.includes(i) && (!r.if || r.if(s)) && !(key.startsWith('slide/') && amiss(s, String(r.t))))
-    .map((x) => ({ ...x, score: roll(s, key + x.i, 0) + (x.r.if ? 0.3 : 0) - (staleStuff(s, stuffIn(x.r.t)) ? 1 : 0) }))
+    .map((x) => ({ ...x, score: roll(s, key + x.i, 0) + (x.r.if ? 0.3 : 0) - (staleStuff(s, stuffIn(x.r.t)) ? 1 : 0) - (lineOld(s, key, x.r) ? 3 : 0) }))
     .sort((a, b) => b.score - a.score)
   if (!best) return null
   told.push(best.i)
+  lineRead(key, best.r)
   noteStuff(s, stuffIn(best.r.t))
   return best.r
 }
@@ -1426,13 +1427,17 @@ function afterLine(s, only = null) {
     const match = afterRow(s, x)
     if (!match || (match.if && !match.if(s))) continue
     // 이웃이나 배우자가 나오는지 가릴 때도 실제로 읽힐 문장을 쓴다. 이름을 넣기 직전, 한 번만 고른다.
-    const r = typeof match.t === 'function' ? { ...match, t: match.t(s) } : match
-    if (affairMutes(s, affairIdOf(x.id)).some((m) => m.test(r.t))) continue
-    if ((heavy && sunny(r)) || amiss(s, r.t)) continue
+    const plain = typeof match.t === 'function' ? { ...match, t: match.t(s) } : match,
+      fine = (r) =>
+        !affairMutes(s, affairIdOf(x.id)).some((m) => m.test(r.t)) &&
+        !(heavy && sunny(r)) && !amiss(s, r.t) &&
+        !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) &&
+        !(on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t))
     // 전학이나 이사로 끊긴 첫사랑이 이번 주에 도서관에 같이 가지는 않는다.
     if (x.id.startsWith('w-love-') && hearts.state(s) === 'gone') continue
-    if (on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) continue
-    if (on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t)) continue
+    // 같은 보기에 꼴이 여럿이면(forms) 앞의 판에서 안 본 것부터 나온다.
+    const r = plain.forms ? lineForm(s, x.id + x.i, plain, fine) : fine(plain) && plain
+    if (!r) continue
     s.after.splice(s.after.indexOf(x), 1)
     s.count['after/' + x.id + x.i] = 1
     // 다음 아이 때 뒤로 미룰 줄은 읽은 때에 적어 둔다(parentdays.js).
@@ -1468,9 +1473,9 @@ function nextOmenSign(s, id, gone, preview = false) {
     last = s.signWeeks?.[id] || [],
     canAsk = !preview && !gone.length && affairs[id].ask
   return (affairs[id].signs || [])
-    .map((r, i) => ({ r, i, at: roll(s, 'sign/' + id + i, 0) }))
+    .map((r, i) => ({ r, i, at: roll(s, 'sign/' + id + i, 0), old: +lineOld(s, 'sign', r) }))
     .filter(({ r, i }) => !gone.includes(i) && !shown.includes(i) && (last[i] == null || canAsk) && (!r.if || r.if(s)) && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|세 식구/.test(r.t)))
-    .sort((a, b) => (last[a.i] ?? -1) - (last[b.i] ?? -1) || !!b.r.first - !!a.r.first || a.at - b.at)[0]
+    .sort((a, b) => (last[a.i] ?? -1) - (last[b.i] ?? -1) || !!b.r.first - !!a.r.first || a.old - b.old || a.at - b.at)[0]
 }
 function signLine(s) {
   // 조짐만 보이고 아무 일도 안 일어난 집. 걱정하던 것이 어떻게 됐는지는 알려 준다.
@@ -1488,6 +1493,7 @@ function signLine(s) {
   const best = nextOmenSign(s, o.id, o.used)
   if (!best) return null
   o.used.push(best.i)
+  lineRead('sign', best.r)
   ;((s.signWeeks ||= {})[o.id] ||= [])[best.i] = now
   o.line = now
   const line = sceneLine(s, 'sign', best.r, { sign: true })
@@ -1522,7 +1528,8 @@ function affairLine(s) {
     .filter(({ r, i }) => (r.when || 'mid') === phase && !(a.used || []).includes(i) && !(s.affairSaid || []).includes(feedMark({ act: a.id, t: r.t })) && (!r.if || r.if(s)))
     .filter(({ r }) => !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t)))
   if (!pool.length) return null
-  const { r, i } = pool[Math.floor(roll(s, 'affair/pick/' + s.week) * pool.length)]
+  const { r, i } = pickOne(s, 'affair/pick/' + s.week, unmetRows(s, a.id, pool, (x) => x.r))
+  lineRead(a.id, r)
   ;(a.used ||= []).push(i)
   // 같은 큰일이 몇 해 뒤에 또 와도 한 번 본 줄은 다시 안 나온다.
   ;(s.affairSaid ||= []).push(feedMark({ act: a.id, t: r.t }))

@@ -4757,7 +4757,8 @@ test('처음 만났을 때와 견준 줄은 되풀이되지 않고, 우리 둘�
     then += near.rows.filter((r) => r.kind === 'then').length
     assert(!near.rows.some((r) => r.kind === 'favor'), '안 챙겼는데 짝이 집안일을 맡았다')
     done += us.rows.filter((r) => r.kind === 'favor').length
-    helped += e.afterBook.favor.filter((r) => us.lines.some((l) => l.text === e.tell(us.s, r.t))).length
+    // 같은 일도 꼴이 여럿이라 그 가운데 하나가 흐르면 돌아온 것이다.
+    helped += e.afterBook.favor.filter((r) => [r, ...r.forms].some((f) => us.lines.some((l) => l.text === e.tell(us.s, f.t)))).length
   }
   assert(then >= 8, `네 집에서 ${then}번 견줬다`)
   assert(done >= 8, `네 집에서 짝이 ${done}번 맡았다`)
@@ -4775,12 +4776,13 @@ test('아들은 교복을 맞추기 전 겨울에 안경 맞춘 이야기가 꼭
   for (const seed of [21, 22, 23, 24, 25, 26])
     for (const girl of [0, 1]) {
       const s = e.startFamily({ name: '하람', girl, mom: 1 }, seed),
-        text = e.tell(s, e.backThen.specs.t)
+        // 안경 맞춘 날의 꼴은 집마다 다르다. 어느 꼴이든 한 번이다.
+        texts = [e.backThen.specs, ...e.backThen.specs.forms].map((r) => e.tell(s, r.t))
       let told = 0
       while (s.turn < 48 && e.current(s)?.kind !== 'uniform') {
         const item = e.current(s)
         if (item) e.autoItem(s, item, e.plainPolicy)
-        else told += e.weekTick(s).lines.filter((l) => l.text === text).length
+        else told += e.weekTick(s).lines.filter((l) => texts.includes(l.text)).length
       }
       assert.equal(told, girl ? 0 : 1, `${seed}번 집 ${girl ? '딸' : '아들'} ${told}번`)
     }
@@ -6822,8 +6824,10 @@ test('배치표 붙이는 이야기를 못 본 집에는 초5 7월에 배치표�
     const s = at(e.START + 4, 71)
     s.queue = []
     if (chart) s.flags.chart = chart
-    const said = [0, 1, 2, 3].flatMap((week) => ((s.week = week), e.otherLines(s, [], false))).filter((l) => /나눠 주던 대학 배치표/.test(l.text))
+    const said = [0, 1, 2, 3].flatMap((week) => ((s.week = week), e.otherLines(s, [], false))).filter((l) => /대학 배치표/.test(l.text))
     assert.equal(said.length, chart ? 0 : 1)
+    // 어느 꼴로 붙이든 무슨 종이인지, 이름표와 하트 자석이 무엇인지 다 말한다.
+    for (const t of e.hangSays) assert(/일곱 칸/.test(t) && /이름표/.test(t) && /하트 자석/.test(t) && /냉장고/.test(t), t)
   }
 })
 test('큰일: 할머니 검사 결과가 다른 일이나 결말에 밀리지 않는다', () => {
@@ -7102,7 +7106,8 @@ test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 �
   }
 })
 test('이어짐: 휴대폰이 없는 아이가 제 휴대폰으로 문자를 보냈다고 하지 않는다', () => {
-  for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/폰(이|도) 없/.test(r.t), r.t)
+  // 제 폰이 없다는 말이나 남의 폰을 빌렸다는 말이 줄마다 있다.
+  for (const r of e.buzzWords.lines.filter((r) => r.none)) assert(/폰(이|도) 없|남의 폰|빌린 폰|폰을? 빌려/.test(r.t), r.t)
   for (const st of [0, 1]) assert(e.buzzWords.lines.some((r) => r.none && r.st.includes(st)), '폰 없는 집에도 할 말이 있다')
 })
 test('되풀이: 배치표 자리는 고등학교 전에는 한 해에 한 번, 고등학교에서는 여섯 달에 한 번까지만 말하고, 부탁과 배치표 줄은 같은 말을 다시 하지 않는다', () => {
@@ -8153,5 +8158,79 @@ test('파견과 별거: 짝이 집에 없는 달의 급한 고비와 냉장고 �
     assert(rule(copy(s), id).text)
     assert.equal(rule(copy(away), id), null)
   }
+})
+test('따로 뽑는 줄도 앞의 판에서 본 것은 뒤로 미루고, 고른 꼴은 껐다 켜도 같다', () => {
+  // 자리마다 꼴이 넉넉하다.
+  for (const id of ['uniform', 'favor']) for (const r of e.afterBook[id]) assert(r.forms?.length >= 3, `${id} 꼴이 모자란다: ${r.t}`)
+  assert(e.backThen.specs.forms.length >= 3)
+  assert(e.buzzWords.lines.filter((r) => r.none && r.st.includes(0)).length >= 10)
+  for (const [key, r] of Object.entries(e.giftLines)) assert(r.first.length >= 6 && r.up[1].length >= 5, key)
+  const marks = [], old = globalThis.meetStory
+  globalThis.meetStory = (id) => marks.push(id)
+  try {
+    // 옛 저장에 적힌 자리 번호(i: 2)는 그 자리의 꼴 가운데 하나로 읽힌다. 네 판을 하면 네 가지가 나온다.
+    const row = e.afterBook.uniform[2],
+      seen = []
+    for (let k = 0; k <= row.forms.length; k++) {
+      const s = e.makeFamily({ area: 6 }, 900 + k)
+      Object.assign(s, { turn: 60, week: 1 })
+      s.flags.met = [...marks]
+      s.after = [{ id: 'uniform', i: 2, at: e.weekNo(s), from: e.weekNo(s) - 52, title: '중학교 교복 맞춘 날', ago: '초6 2월' }]
+      const copy = structuredClone(s),
+        text = e.afterLine(s).text
+      assert.equal(e.afterLine(copy).text, text, '껐다 켜니 다른 줄이 나왔다')
+      assert([row, ...row.forms].some((r) => e.tell(s, r.t) === text))
+      seen.push(s.flags.forms.uniform2)
+    }
+    assert.deepEqual([...seen].sort(), [...row.forms.keys(), row.forms.length], '본 꼴이 다시 나왔다')
+    // 짝이 맡는 집안일은 앞의 판에서 안 맡은 것부터다.
+    const met = e.backThen.favors.slice(1).map((f) => 'line:' + e.feedMark({ act: 'favor', t: f.name })),
+      us = e.makeFamily({ area: 6 }, 5)
+    Object.assign(us, { turn: 27, since: { turn: 24 }, 부부: 60 })
+    us.history = [24, 25, 26].map((turn) => ({ turn, role: 'us' }))
+    us.flags.met = met
+    e.backThen.open(us)
+    assert.deepEqual(us.flags.favors, [0])
+    // 내리막, 폰이 없는 아이의 말도 안 본 것이 먼저다.
+    const shelf = e.slides.couple.start,
+      s = e.makeFamily({ area: 6 }, 7)
+    s.flags.met = shelf.slice(1).map((r) => 'line:' + e.feedMark({ act: 'slide/couplestart', t: r.t }))
+    s.turn = 30
+    assert.equal(e.unseenRow(s, 'slide/couplestart', shelf, []), shelf[0])
+  } finally {
+    old === undefined ? delete globalThis.meetStory : (globalThis.meetStory = old)
+  }
+})
+test('두 번째 아이를 키울 때 흐르는 줄은 거의 다 처음 보는 줄이다', () => {
+  const old = globalThis.meetStory
+  let marks = []
+  globalThis.meetStory = (id) => marks.includes(id) || marks.push(id)
+  let again = 0,
+    all = 0
+  try {
+    for (const area of [4, 6]) {
+      marks = []
+      const read = new Set()
+      for (const round of [0, 1]) {
+        const s = e.startFamily({ name: '하람', girl: area % 4 ? 1 : 0, mom: round, area }, area * 97 + round * 31)
+        s.flags.met = [...marks]
+        const lines = []
+        while (s.turn < 72) {
+          const item = e.current(s)
+          if (item) (item.id && globalThis.meetStory(item.id), e.autoItem(s, item, e.plainPolicy))
+          else lines.push(...e.weekTick(s).lines.map((l) => l.text?.replaceAll('남편', '아내').replaceAll('아빠', '엄마')).filter(Boolean))
+        }
+        if (round) {
+          again += lines.filter((t) => read.has(t)).length
+          all += lines.length
+        }
+        lines.forEach((t) => read.add(t))
+      }
+    }
+  } finally {
+    old === undefined ? delete globalThis.meetStory : (globalThis.meetStory = old)
+  }
+  assert(all > 180, `흐르는 줄이 줄었다: ${all}`)
+  assert(again <= 14, `두 번째 판의 ${all}줄 가운데 ${again}줄이 본 줄이다`)
 })
 finish()

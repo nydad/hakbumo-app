@@ -248,7 +248,7 @@ console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여�
     fall.week = back.at % 4
     const cash = fall.현금
     const line = e.afterLine(fall, (x) => x.id === back.id)
-    assert.match(line.text, [/사진.*앨범/, /여름 특강/, /동네 지도/][i])
+    assert.match(line.text, [/사진.*앨범|초여름 여행.*사진/, /여름 특강/, /동네 지도/][i])
     assert.equal(cash - fall.현금, i ? 0 : 8)
     assert.doesNotMatch(line.text, /학원 얘기만|외식은 한 번도/)
   }

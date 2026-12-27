@@ -172,8 +172,9 @@
     const told = ((s.giftSeen ||= {}).said ||= []),
       open = list.map((r, i) => ({ r, id: tag + i })).filter(({ r, id }) => !told.includes(id) && suits(s, r))
     if (!open.length) return null
-    const got = pickOne(s, 'giftline/' + tag, open, 0)
+    const got = pickOne(s, 'giftline/' + tag, unmetRows(s, 'grew', open, (x) => x.r), 0)
     told.push(got.id)
+    lineRead('grew', got.r)
     return got.r
   }
   // 단계가 오른 주의 줄. 2단계는 멈춰서 고르므로 여기서는 1단계와 3단계만 알린다.

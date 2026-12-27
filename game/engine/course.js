@@ -1263,6 +1263,32 @@ const lineMet = (s, mark) => {
   if (!metLines.has(met)) metLines.set(met, new Set(met.filter((id) => id.startsWith('line:'))))
   return metLines.get(met).has('line:' + mark)
 }
+// 줄을 따로 뽑는 곳(그 뒤의 줄, 내리막, 단서, 힘, 문자, 냉장고 부탁, 정해진 날의 줄)도 앞의 판에서 본 줄은 뒤로 미룬다.
+//   lineOld(s, act, r)      앞의 판에서 본 줄인가
+//   lineRead(act, r)        읽었다고 적는다
+//   unmetRows(s, act, rows) 아직 못 본 줄만. 다 봤으면 받은 그대로
+//   lineForm(s, act, r, ok) 같은 때 같은 뜻으로 쓴 꼴(r.forms) 가운데 하나. 고른 꼴은 s.flags.forms 에 적어서 껐다 켜도 같다
+const lineOld = (s, act, r) => !!s.flags?.met?.length && lineMet(s, feedMark({ act, t: r.t ?? r }))
+function lineRead(act, r) {
+  if (typeof meetStory === 'function') meetStory('line:' + feedMark({ act, t: r.t ?? r }))
+}
+function unmetRows(s, act, rows, rowOf = (r) => r) {
+  const left = rows.filter((r) => !lineOld(s, act, rowOf(r)))
+  return left.length ? left : rows
+}
+// 꼴에는 바뀌는 칸만 적는다. 처음 꼴이 0이다. ok 는 지금 이 집에 맞는 꼴인지 본다.
+const formsOf = (r) => [r, ...(r.forms || []).map((f) => ({ ...r, if: null, ...f }))]
+function lineForm(s, act, r, ok = () => true) {
+  if (!r?.forms) return r
+  const all = formsOf(r).map((f, n) => ({ f, n })),
+    kept = s.flags.forms?.[act],
+    can = all.filter(({ f }) => (!f.if || f.if(s)) && ok(f))
+  if (!can.length) return null
+  const got = can.find(({ n }) => n === kept) || pickOne(s, 'form/' + act, unmetRows(s, act, can, (x) => x.f), 0)
+  ;(s.flags.forms ||= {})[act] = got.n
+  lineRead(act, got.f)
+  return got.f
+}
 // 흐르는 화면의 한 줄. 이미 본 줄은 되도록 다시 쓰지 않는다.
 function feedLine(s, act, extra = {}) {
   if (typeof feedLines === 'undefined') return null
@@ -1313,8 +1339,8 @@ function feedLine(s, act, extra = {}) {
       // 아이 성향에 맞는 줄은 조금 더 자주 뽑힌다(nature.js).
       roll(s, 'feed/' + s.week + '/' + act + i) ** (1 / leanOf(s, r.lean, leanLine)) +
       (last == null ? 2 : 0) -
-      // 앞의 아이 때 본 줄은 처음 보는 줄이 없을 때만 나온다.
-      (lineMet(s, odd.mark) ? 1.2 : 0) +
+      // 앞의 아이 때 본 줄은 처음 보는 줄이 없을 때만 나온다. 싱거운 줄보다도 뒤다.
+      (lineMet(s, odd.mark) ? 4 : 0) +
       (r.sub != null ? 0.25 : 0) +
       (r.if || r.months ? 0.35 : 0) +
       // 앞 회차에서 이어진 집에만 나오는 줄(feed-n.js)
@@ -1412,6 +1438,13 @@ function seatLine(s) {
     run: 'phone',
   }
 }
+const phoneSays = [
+  '2학년이 된 {아이}한테 스마트폰을 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 저녁 내내 폰만 만지다가 제 방에 들고 들어갔다.',
+  '2학년은 수행평가 공지가 단톡방으로만 온다고 해서 {아이}한테 스마트폰을 사 줬다. 가게에서는 덤덤하더니 집에 와서 빈 상자까지 책상에 세워 놨다.',
+  '모둠 과제 시간이 바뀐 걸 {아이}만 몰라서 빈 교실에 혼자 앉아 있었단다. 그날 저녁에 스마트폰을 사 줬다. 처음 온 문자는 통신사 광고였는데 {아이}은/는 그것도 안 지웠다.',
+  '2학년이 되니 반에서 스마트폰이 없는 애가 {아이}뿐이라고 한다. 이번 달에 하나 사 줬다. 내 사진을 찍어 준다길래 웃고 있었는데 나중에 보니 천장만 스무 장이다.',
+  '스마트폰을 사 줬더니 {아이}이/가 첫 전화를 나한테 걸었다. 제 방에서 거실로 건 거다. “여보세요, 나 이제 단톡방 들어간다.” 2학년은 공지가 다 거기로 온단다.',
+]
 // 폰을 사 준다는 약속을 끝까지 미룬 집도 중2에는 폰을 산다. 그때부터는 어느 집이나 폰이 있는 것으로 친다(hasCell).
 function phoneLine(s) {
   if (year(s) !== 5 || on(s, 'phone') || s.hush > 0 || affairHeavy(s) || awayNow(s)) return null
@@ -1427,7 +1460,7 @@ function phoneLine(s) {
         ? '수행평가 공지가 다 단톡방에 올라와서 {아이}한테 스마트폰을 사 줬다. 폴더폰에서 마지막으로 옮긴 건 내 목소리였다. “응, 방학도 중1이지.” 그걸 알림음으로 해 놨다.'
         : on(s, 'folder')
           ? '폴더폰을 쓰던 {아이}한테 스마트폰을 사 줬다. 2학년이 되니 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 폴더폰에 있던 번호부터 하나씩 옮겨 적었다.'
-          : '2학년이 된 {아이}한테 스마트폰을 사 줬다. 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 저녁 내내 폰만 만지다가 제 방에 들고 들어갔다.',
+          : lineForm(s, 'phone', { t: phoneSays[0], forms: phoneSays.slice(1).map((t) => ({ t })) }).t,
     place: 'living', who: 'child', face: 'home', run: 'phone', fx: '현금-32',
   })
 }

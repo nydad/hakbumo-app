@@ -217,6 +217,14 @@ function checkRung(s) {
   s.rung = live
   s.rungAt = { ...rungParts(s), from: was }
 }
+// 꼴마다 배치표가 무엇인지, 이름표와 하트 자석이 무엇인지를 다 말한다. 뒤의 줄이 그것을 안다고 치고 나온다.
+const hangSays = [
+  '학원 앞에서 나눠 주던 대학 배치표를 받아 와 냉장고에 붙였다. 점수별로 갈 만한 대학을 일곱 칸에 나눠 놓은 종이다. 지금대로 하면 갈 만한 칸에는 {아이} 이름표를, 내가 바라는 칸에는 하트 자석을 붙였다. 아직 초5인데 둘이 한참 들여다봤다.',
+  '서점에서 문제집을 샀더니 대학 배치표를 끼워 줬다. 점수에 따라 갈 만한 대학을 일곱 칸으로 나눈 종이다. 냉장고에 붙이고, 지금대로면 갈 칸에 {아이} 이름표를, 내가 바라는 칸에 하트 자석을 놨다. 둘 사이가 몇 칸인지는 안 셌다.',
+  '냉장고에서 피자 전단지를 떼고 대학 배치표를 붙였다. 점수별로 갈 만한 대학을 일곱 칸에 적은 종이다. 지금대로면 갈 칸에 {아이} 이름표를, 내가 바라는 칸에 하트 자석을 붙였다. {아이}은/는 없어진 전단지만 찾는다.',
+  '설명회에 다녀온 {이웃} 엄마가 대학 배치표를 한 장 더 받아다 줬다. 점수별로 대학을 일곱 칸에 나눈 종이다. 냉장고에 붙이고, 지금 {아이}한테 맞는 칸에 이름표를, 내가 바라는 칸에 하트 자석을 올렸다. 물을 마실 때마다 눈이 간다.',
+  '애를 다 키운 회사 선배가 대학 배치표를 줬다. 점수별로 갈 만한 대학을 일곱 칸에 나눠 놓은 종이다. 냉장고에 붙여서 {아이}이/가 지금대로면 갈 칸에 이름표를, 내가 바라는 칸에 하트 자석을 놨다. {아이}은/는 자석이 예쁘단다.',
+]
 // 붙이는 날(a-chart)을 못 본 집은 초5 7월에 한 줄로 붙인다. 이 줄이 없으면 배치표가 무엇인지 모른 채 이름표 얘기부터 듣는다.
 function hangLine(s) {
   if (s.flags.chart != null || s.turn !== START + 4 || s.count.hangChart || finished(s) || nextKid(s)) return null
@@ -225,7 +233,7 @@ function hangLine(s) {
   s.lampNews = null
   return {
     act: 'lamp',
-    text: tell(s, '학원 앞에서 나눠 주던 대학 배치표를 받아 와 냉장고에 붙였다. 점수별로 갈 만한 대학을 일곱 칸에 나눠 놓은 종이다. 지금대로 하면 갈 만한 칸에는 {아이} 이름표를, 내가 바라는 칸에는 하트 자석을 붙였다. 아직 초5인데 둘이 한참 들여다봤다.'),
+    text: tell(s, lineForm(s, 'hang', { t: hangSays[0], forms: hangSays.slice(1).map((t) => ({ t })) }, (r) => !amiss(s, r.t) && !(on(s, 'jobless') && r.t.includes('회사')) && !affairMutes(s).some((m) => m.test(r.t))).t),
     out: null,
     day: null,
     key: '',
@@ -263,8 +271,9 @@ function rungLine(s) {
     glad = why && !(up && s.affair?.id === 'night'),
     open = rungSays[key].map(([t, ok], i) => [t, i, ok]).filter(([t, i, ok]) => !used.includes(i) && (!ok || ok(s)) && (glad || !t.includes('{까닭}')) && !(on(s, 'separate') && t.includes('{짝}'))),
     // 그때에만 맞는 줄이 먼저고, 성적표나 모의고사가 까닭이면 그것을 적는다. 한 판에 같은 말은 한 번만 한다.
-    row = open.find(([, , ok]) => ok) || (/등급|백분위/.test(why) && open.find(([t]) => t.includes('{까닭}'))) || pickOne(s, 'rung/' + key, open)
+    row = open.find(([, , ok]) => ok) || (/등급|백분위/.test(why) && open.find(([t]) => t.includes('{까닭}'))) || pickOne(s, 'rung/' + key, unmetRows(s, 'rung', open, (x) => x[0]))
   if (!row) return null
+  lineRead('rung', row[0])
   const [from, to] = [rungs[told.at][0], rungs[s.rung][0]]
   used.push(row[1])
   s.rungTold = { ...rungParts(s), at: s.rung, from: told.at, said: s.turn }
@@ -355,12 +364,13 @@ function lampLine(s) {
     row = pickOne(
       s,
       'lamp/' + cell,
-      lampLines[way].filter(([t, , , ok], i) => !told.includes(i) && (!ok || ok(s, cell)) && !(on(s, 'separate') && t.includes('{짝}'))),
+      unmetRows(s, 'lamp', lampLines[way].filter(([t, , , ok], i) => !told.includes(i) && (!ok || ok(s, cell)) && !(on(s, 'separate') && t.includes('{짝}'))), (x) => x[0]),
     )
   s.count['lamp/' + way] = (s.count['lamp/' + way] || 0) + 1
   if (!row || lately) return null
   s.lampSaid = s.turn
   told.push(lampLines[way].indexOf(row))
+  lineRead('lamp', row[0])
   const [t, face, who] = row
   return {
     act: 'lamp',

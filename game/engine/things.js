@@ -128,11 +128,12 @@ const homeThings = (() => {
       if (r.kind !== pet.kind || told.includes(i) || (r.age && !inside(r.age, pet.age)) || (r.with && !inside(r.with, with_))) return
       if ((r.st && !r.st.includes(stage(s))) || (r.months && !r.months.includes(month(s))) || !fitting(s, r)) return
       // 형편이나 나이가 맞아야만 나오는 줄이 먼저다. 그때를 놓치면 못 본다.
-      const score = roll(s, `pet/${s.week}/${i}`) + (r.dorm || r.apart ? 1 : 0) + (r.age || r.with ? 0.5 : 0) + (r.months ? 0.4 : 0)
+      const score = roll(s, `pet/${s.week}/${i}`) + (r.dorm || r.apart ? 1 : 0) + (r.age || r.with ? 0.5 : 0) + (r.months ? 0.4 : 0) - (lineOld(s, 'pet', r) ? 2 : 0)
       if (!best || score > best.score) best = { r, i, score }
     })
     if (!best) return null
     s.pet.lines = [...told, best.i]
+    lineRead('pet', best.r)
     s.pet.at = weekNo(s)
     return say(s, 'family', best.r, { pet: pet.kind })
   }

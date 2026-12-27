@@ -169,8 +169,9 @@ function clueLine(s, soonOnly = false) {
     .map((r, i) => [r, i])
     .filter(([r, i]) => r.mark === mark && r.like === like && r.st.includes(stage(s)) && !told.includes(i) && !(heavy && sunny(r)) && !mutes.some((m) => m.test(r.t)) && !amiss(s, r.t) && (!r.if || r.if(s)))
   if (!rows.length) return null
-  const [r, i] = pickOne(s, 'clue/row', rows)
+  const [r, i] = pickOne(s, 'clue/row', unmetRows(s, 'clue', rows, (x) => x[0]))
   told.push(i)
+  lineRead('clue', r)
   s.clueAt = s.turn
   clues[mark] = { n: (clues[mark]?.n || 0) + 1, turn: s.turn, say: tell(s, r.say) }
   const line = {
