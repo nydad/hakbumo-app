@@ -7184,6 +7184,42 @@ test('이어짐: 학교 대신 배움터에 다니는 동안에는 교실에서 
   for (const t of lines) assert(e.amiss(s, t), t)
   assert(!e.amiss(s, '사회 학원 모의재판에서 {아이}이/가 판사를 맡았다.'))
 })
+test('이어짐: 집 여덟 곳을 읽고 고친 것이 그대로 있다', () => {
+  // 모임이 갈라진 동안에는 {이웃} 엄마에게 묻지 않고, 다시 말을 튼 뒤에는 묻는다.
+  const s = at(54)
+  assert.equal(e.classMom(s), '{이웃} 엄마')
+  s.affairs = { ...s.affairs, moms: 'bad' }
+  assert.equal(e.classMom(s), '반 엄마')
+  s.seen['w-moms-later'] = 53
+  assert.equal(e.classMom(s), '{이웃} 엄마')
+  // 졸업식을 마친 주에 내일 준비물을 찾지 않는다.
+  const g = at(47, 1)
+  assert(e.schoolToday(g))
+  g.seen['a-graduation'] = 47
+  assert(!e.schoolToday(g))
+  // 친구 저녁을 챙긴 집에는 저녁을 혼자 먹는 친구 얘기가 또 오지 않는다.
+  assert(e.yarnKeys.meal(at(50)))
+  const m = at(50)
+  m.seen['a-snack-tab'] = 40
+  m.storyAnswers = { ...m.storyAnswers, 'a-snack-tab': { turn: 40, i: 2 } }
+  assert(!e.yarnKeys.meal(m))
+  // 오디션을 말린 아이는 점심 방송을 하지 않는다.
+  const mic = e.storyOf('b-mic')
+  assert(mic.if(at(62)))
+  assert(!mic.if({ ...at(62), forks: { heart3: { turn: 60, i: 1 } } }))
+  // 팔에 깁스를 한 아이는 요리를 하지 않는다.
+  assert(e.affairs.cast.clash.includes('h-cook'))
+  // 달이 정해진 이야기
+  assert.equal(e.storyOf('a-snail').week, 2)
+  assert(!e.storyOf('i-socks').months.includes(8))
+  assert.equal(e.storyOf('s-holiday').week, 0)
+  // 다시 가까워진 부부에게 말없이 윷을 치우는 줄이 오지 않는다.
+  const cold = e.afterBook['only-fork-cold1']
+  assert(cold[1].if({ ...at(52), 부부: 30 }) && !cold[1].if({ ...at(52), 부부: 70 }))
+  // 처음 버스를 타 보는 날에는 여태 어떻게 다녔는지부터 말한다.
+  assert.match(e.middleBus.practice(at(48, 1)), /첫 주는 차로 데려다줬다/)
+  assert.match(e.middleBus.practice(at(49, 1)), /여태 차로 데려다줬다/)
+})
 test('이어짐: 거실 책장 뒤에서 자는 집에는 안방이 나오지 않고, 폰을 사는 줄보다 폰을 보는 줄이 먼저 오지 않는다', () => {
   const s = at(64, 7)
   s.flags.small = true

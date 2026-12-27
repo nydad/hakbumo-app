@@ -1397,7 +1397,7 @@ const schoolOut = (s) => month(s) === 2 && s.week > 1
 // 학교에 못 가는 아침(affairs-d.js)이 한창이라 학교에 거의 못 가는 때. 학교를 그만두겠다며 안 나가는 고등학생(senior.js)도, 학교 대신 배움터에 다니는 아이(affairs.js)도 그렇다.
 const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s) || awaySchool(s)
 // 방학이 아니어도 이미 졸업했거나 현장 실습을 하는 날에는 교실에서 벌어지는 일을 미룬다.
-const schoolToday = (s) => year(s) < 10 && s.seen?.['e-graduation'] == null && classWeek(s) && !absentNow(s) && !onField(s)
+const schoolToday = (s) => year(s) < 10 && s.seen?.['e-graduation'] == null && s.seen?.['a-graduation'] !== s.turn && classWeek(s) && !absentNow(s) && !onField(s)
 // 달력과 어긋나는 글을 거른다. [글에 이런 말이 있으면, 이런 때에는 안 나온다]
 const amissBook = [
   [/급식|수련회|체험학습|수학여행|조퇴하고|모둠 발표|학교에서 (와서|애들이|.+문제가 나왔)|학교에 가(서 물어|면서)|칠판 앞|체육 시간[만을에]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장|(국어|수학|영어|과학|사회|역사|음악|미술|중국어) 시간에|모의재판|점심시간마다|수행평가|짝이 바뀌|교실 뒤에|교실을 옮겨|교실이 춥다고|반 애들이 다|복도에서 뛰/, (s, t) => !schoolToday(s) && !/방학|윈터스쿨|개학|초등학교 때|중학교 때|고등학교 때|사회 학원|재수 학원/.test(t)],
@@ -1654,6 +1654,8 @@ function healWatch(s) {
 function healLine(s) {
   const h = s.flags.healed
   if (!h || s.omen || s.hush > 0 || affairLow(s) || awayNow(s) || examPhase(s) === 0) return null
+  // 쓰러져서 누워 있던 달에 장바구니를 들고 뛰어다녔다고 하지 않는다.
+  if (h.key === '체력' && s.seen['h-flu'] === s.turn) return null
   delete s.flags.healed
   if (weekNo(s) - h.at > 6) return null
   const line = feedLine(s, 'mood', { mood: h.mood })
@@ -2377,7 +2379,7 @@ function grownLine(s) {
     plain = sub === 5 || dormTerm(s) ? grewPlain.filter((t) => !t.includes('숙제')) : grewPlain
   const line = feedLine(s, 'grew', { sub, lv, again: true }) || {
     act: 'grew',
-    text: tell(s, plain[((s.count.grewPlain = (s.count.grewPlain || 0) + 1) - 1) % plain.length], { 과목: name }),
+    text: tell(s, plain[((s.count.grewPlain = (s.count.grewPlain || 0) + 1) - 1) % plain.length], { 과목: sub === 5 && name !== '실기' ? ['미술', '음악', '체육'][artOf(s)] : name }),
     out: null,
     day: null,
     key: '',

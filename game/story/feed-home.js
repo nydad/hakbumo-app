@@ -470,7 +470,7 @@ const homeLines = [
     t: '감기로 학교를 하루 쉬었는데 급식실 조리사님이 {아이} 많이 아프냐고 전화를 주셨다. 작은 학교라 이런 건 참 좋다.' },
   { act: 'town', town: 5, st: [0], months: [10, 11, 12], place: 'hall', who: 'child', face: 'proud',
     run: 'cheer', emote: '땀',
-    t: '전교생이 서른 명이라 {아이}은/는 학예회에서 용왕도 하고 문어도 했다. 조명은 할 사람이 모자라서 내가 했다.' },
+    t: '학교가 작아서 {아이}은/는 학예회에서 용왕도 하고 문어도 했다. 조명은 할 사람이 모자라서 내가 했다.' },
   { act: 'town', town: 5, st: [0], months: [9], place: 'street', who: 'child', face: 'startled',
     run: 'cheer', emote: '!', light: 'day',
     t: '태풍으로 내일 학교를 쉰다고 하니까 {아이}이/가 좋아서 뛴다. 옆집은 배가 떠내려갈까 봐 묶느라 정신이 없다. 미안해서 얼른 데리고 들어왔다.' },

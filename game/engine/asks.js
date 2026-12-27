@@ -206,6 +206,8 @@
     // 한 달에 한 번만 말한다. 줄이자고 한 바로 다음 주에 또 남은 달을 세지 않는다.
     const at = s.asks?.saidAt === s.turn ? null : moment(s)
     if (!at || (at.row.who === 'child' && dormWeek(s))) return null
+    // 번갈아 여섯 시에 들어오는 세 달(m-sitter)에는 저녁 약속을 못 지켰다고 하지 않는다.
+    if (at.row.key === 'table' && supperPlans.care(s) && pastChoice(s, 'm-sitter') === 1) return null
     ;(s.asks.said ||= []).push(at.kind)
     s.asks.saidAt = s.turn
     const by = pace(s, at.row),

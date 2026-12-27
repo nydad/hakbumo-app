@@ -955,7 +955,8 @@ function photoReply(s, page) {
   const meme = (s) => truthOf(s, 'meme'),
     wiped = (s) => photoReply(s, 'new') === 1,
     // 3월에는 반이 바뀌어서 작년 단톡방에서 나온 것만으로 새 반 준비물을 놓치지는 않는다.
-    leftOut = (s) => (month(s) === 3 ? '새 반 단톡방에도 안 들어가겠다고 해서 준비물 얘기를 {아이}만 못 듣는다.' : '')
+    leftOut = (s) => (month(s) === 3 ? '새 반 단톡방에도 안 들어가겠다고 해서 준비물 얘기를 {아이}만 못 듣는다.'
+      : classWeek(s) ? '' : '이제 반 애들 얘기를 {아이}만 못 듣는다.')
 
   affairs.meme = {
     name: '단톡방에 도는 사진',
@@ -1358,7 +1359,7 @@ function photoReply(s, page) {
           fx: '신뢰+5 친구+3 체력-3 스스로-3',
           place: 'elevator',
           who: 'moms',
-          then: '그날부터 반장 엄마가 준비물이 있는 날마다 문자를 보내 준다. 고맙기는 한데 매번 물어보려니 좀 눈치가 보인다. 주말에 어디서 모이는지도 알려 줘서 {아이}이/가 두 번 나갔다. {아이}은/는 준비물을 챙겨 주면 어디서 들었냐고 묻지도 않고 그냥 받아 넣는다.',
+          then: '그날부터 반장 엄마가 반 소식이 있을 때마다 문자를 보내 준다. 고맙기는 한데 매번 물어보려니 좀 눈치가 보인다. 주말에 어디서 모이는지도 알려 줘서 {아이}이/가 두 번 나갔다. {아이}은/는 소식을 전해 주면 어디서 들었냐고 묻지도 않고 고개만 끄덕인다.',
         },
         {
           say: '“안 들어가도 돼. 만나서 놀면 되지”',
@@ -1421,8 +1422,8 @@ function photoReply(s, page) {
     const dishes = pastChoice(s, 'z2-shoes-3') === 2
     const memory = dishes && s.seen?.['z2-shoes-4'] >= s.seen['z2-shoes-3']
       ? '“할머니 신발 살 때도 한 번에 이천 원이었는데.”'
-      : dishes ? '“그때도 한 번에 이천 원이었잖아.”' : '한 번에 이천 원씩이다.'
-    return answer + money + memory + ' 달력에 칸을 그리던 {아이}이/가 물었다. “밥그릇 하나만 씻어도 한 번이야?”'
+      : dishes ? '“그때도 한 번에 이천 원이었잖아.”' : ''
+    return answer + money + (memory && memory + ' ') + '달력에 칸을 그리던 {아이}이/가 물었다. “밥그릇 하나만 씻어도 한 번이야?”'
   }
   affairs.scam = {
     name: '돈만 보냈다',

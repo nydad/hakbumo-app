@@ -6499,7 +6499,7 @@ const feedLines = [
     t: '피구에서 {아이}이/가 마지막까지 남았다고 자랑했다. 잘 피하기는 하는데 공은 한 번도 못 잡았단다.' },
   // 밤에 준비물을 말하는 이야기(a-materials)가 기다리거나 막 지나갔으면 쉰다.
   { act: 'school', lean: '-order', st: [0], place: 'playground', who: 'partnerOnly', run: 'walk', emote: '땀', light: 'night',
-    if: (s) => !(s.turn - s.seen['a-materials'] < 4) && ![...(s.queue || []), ...(s.due || [])].some((q) => q.id === 'a-materials'),
+    if: (s) => s.seen['f-bottle'] == null && !(s.turn - s.seen['a-materials'] < 4) && ![...(s.queue || []), ...(s.due || [])].some((q) => q.id === 'a-materials'),
     t: '밤 열 시에 {아이}이/가 내일 준비물이 페트병이라고 한다. {짝}이/가 분리수거장에 가서 주워 왔다. 미리 좀 말하면 좋겠다.' },
   { act: 'school', lean: '-order', st: [0], place: 'door', face: 'uneasy', run: 'walk', emote: '...',
     t: '{아이}이/가 실내화를 한 짝만 신고 왔다. 멀리 차기를 하다가 한 짝을 학교 지붕에 올렸다고 한다. 또 사야 한다.' },
@@ -7245,7 +7245,7 @@ const feedLines = [
   { act: 'me', st: [1], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'living', who: 'me', face: 'giggle',
     run: 'cheer', emote: '땀',
     t: '{아이} 수행평가를 도와주느라 30년 만에 단소를 불었다. 소리는 안 나고 머리만 어지러웠다.' },
-  { act: 'me', if: (s) => !on(s, 'jobless') && !s.sat, place: 'office', who: 'boss', run: 'talk', emote: '♪',
+  { act: 'me', months: [6, 7, 9, 10, 11, 12], if: (s) => !on(s, 'jobless') && !s.sat && s.turn >= 54, place: 'office', who: 'boss', run: 'talk', emote: '♪',
     light: 'day',
     t: '박 부장이 주말에 산에 가자고 했다. 애 시험이라 안 된다고 했는데 이 핑계도 올해 벌써 몇 번째인지 모르겠다.' },
   { act: 'me', st: [1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat, place: 'house:7',

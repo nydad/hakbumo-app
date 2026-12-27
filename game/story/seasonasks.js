@@ -45,7 +45,8 @@ const forks = (() => {
     },
     {
       id: 'late5', at: [T(M5, 여름), T(M5, 가을), T(M5, 겨울), T(M6, 가을)],
-      if: (s) => !supperPlans.care(s) && !supperPlans.early(s) && !supperPlans.offered(s) && !on(s, 'remote'),
+      // 야근 없는 자리로 옮긴 집(h-work-1)에도 안 온다.
+      if: (s) => !supperPlans.care(s) && !supperPlans.early(s) && !supperPlans.offered(s) && !on(s, 'remote') && pastChoice(s, 'h-work-1') !== 1,
       ask: '회사에 야근 일정이 붙었다. 달력에 옮겨 적다 보니 {아이} 혼자 저녁을 먹어야 하는 날이 꽤 된다.',
       picks: [
         ['늦는 날에 학원 수업을 잡는다', '배우는 것도 늘고 마음이 놓여요', '집밥을 같이 먹는 날이 줄어요', 'study', 'work', '수학+2 현금+30 신뢰-3 꾸준+2', '+academy:0', '뒤늦게 다 같이 저녁을 먹는데 {아이}이/가 밥을 다섯 숟갈쯤 뜨고 벌떡 일어나 가방부터 찾았다. “아, 오늘은 학원 안 가는 날이지.”', '신뢰-1', 'dinner', 'quiet'],
@@ -826,7 +827,7 @@ const forks = (() => {
     left: '반 단톡방에 들어가기가 싫단다.', meme: '단톡방 사진 때문에 화면만 켜져도 움찔한다.',
     lost: '이어폰 얘기가 나온 날부터 가방을 몇 번씩 검사한다.', lend: '친구랑 간식값 때문에 있었던 일을 꺼냈다가 그만두기를 몇 번이나 했다.',
     vote: '요즘은 선거 얘기가 나오면 입을 꼭 다문다.', cut: '단짝과 틀어진 뒤로 말수가 줄었다.',
-    party: '애들끼리 놀러 간 얘기를 들은 날부터 주말에 집에만 있다.',
+    party: '애들끼리 놀러 간 얘기를 들은 날부터 주말 얘기만 나오면 말이 없다.',
     three: '늘 셋이 다녔는데 요새는 둘이서만 다닌다고 한다.', copy: '자기 걸 자꾸 따라 하는 애가 있단다.',
     newkid: '새 반에는 점심을 같이 먹을 애가 아직 없다.', scam: '돈만 보내고 물건을 못 받은 뒤로 기운이 없다.',
     night: '밤에 폰을 보느라 잠을 못 잔다.', skip: '아침마다 학교 가기가 힘들다고 한다.',
@@ -1155,7 +1156,13 @@ const forks = (() => {
     // 기숙사에서 온 전화나 사진은 기숙사에 있는 동안에만 온다. 방학과 수능을 앞두고 짐을 싸 온 달, 수능이 끝난 뒤에는 안 온다.
     return { t: text, fx, place, who: alone ? 'meOnly' : 'child', face, run: 'rest', ...(forms && { forms: forms.map((x) => ({ t: x })) }), ...(f.dorm && { if: (s) => dormTerm(s) && !s.sat }),
       // 다리 삔 걸 늦게 안 줄은 교복 바지 일로 야단이 난 달(b-pants)을 피해서 온다.
-      ...(f.id === 'door2' && i === 0 && { if: (s) => !(s.turn - s.seen['b-pants'] < 2) }) }
+      ...(f.id === 'door2' && i === 0 && { if: (s) => !(s.turn - s.seen['b-pants'] < 2) }),
+      // 그사이 달라진 집에는 봄이나 가을에 정한 대로만 적은 줄이 안 온다.
+      // 다시 가까워진 부부는 말없이 윷을 치우지 않는다. 학교에 못 가게 된 아이는 급식을 먹지 않고, 친구 일이 한창인 아이가 그 주에 셋이 모여 놀지 않는다. 축제 보충은 그 학년에만 한다.
+      ...(f.id === 'cold1' && i > 0 && { if: (s) => s.부부 < 50 }),
+      ...(f.id === 'free1' && i === 0 && { if: (s) => s.affairs?.skip !== 'bad' && !absentNow(s) }),
+      ...(f.id === 'free1' && i === 1 && { if: (s) => affairs[s.affair?.id]?.kind !== 'peer' }),
+      ...(f.id === 'stage1' && i === 0 && { if: (s) => s.turn % 12 > 5 }) }
   })
   const textOf = (f) => f.ask + f.picks.map((p) => p.slice(0, 3)).flat().join(' ')
   const priceOf = (p) => Math.max(0, -(readEffects(p[5]).find(([k]) => k === '현금')?.[1] || 0))
@@ -1166,6 +1173,10 @@ const forks = (() => {
     if (highOf(s).dorm ? !f.dorm && !atSchool.has(f.id) : f.dorm) return false
     if (csatOnly(s) && ['way2', 'six3'].includes(f.id)) return false
     if (f.id === 'cut1' && took(s, 'mate1') === 2) return false
+    // 벌써 점심 방송을 하는 아이가 오디션을 새로 보지 않고, 갈 학교를 정한 아이가 아직 모르겠다고 하지 않는다. 돈 때문에 막 갈라선 부부가 나란히 앉아 줄일 것을 적지도 않는다.
+    if (f.id === 'heart3' && s.seen['b-mic'] != null) return false
+    if (f.id === 'eye3' && s.high?.aim && s.high.aim !== 'local') return false
+    if (f.id === 'broke2' && s.turn - (s.seen['w-debt-bad'] ?? -99) < 6) return false
     if (f.id === 'lead2' && (took(s, 'mate1') === 2 || s.once?.clubhead != null)) return false
     const text = textOf(f)
     // 따로 사는 집에 짝이나 셋이 나오는 고민을, 회사를 쉬는 집에 회사 얘기를 내밀지 않는다.

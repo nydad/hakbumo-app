@@ -423,6 +423,7 @@ const storiesI = [
     id: 'i-socks', keepAnswer: true,
     from: '초5-3',
     to: '초6-12',
+    months: [3, 4, 5, 6, 9, 10, 11, 12],
     weight: 1.8,
     topic: '집',
     place: 'house:7',

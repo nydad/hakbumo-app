@@ -909,7 +909,7 @@ const cutMemory = (() => {
       { when: 'hot', if: atSchool, place: 'classroom', who: 'child', face: 'uneasy', run: 'rest', t: '애들이 쉬는 시간마다 놀이공원 얘기를 해서 {아이}은/는 그때마다 화장실에 간다고 한다. 안 간 사람이 옆에 있는데 너무한다.' },
       { when: 'hot', place: 'living', who: 'child', face: 'quiet', run: 'phone', t: '{아이}이/가 놀이공원 사진을 또 찾아본다. 누가 누구 옆에 섰는지까지 다 안다. 그만 보라고 했더니 방에 가서 본다.' },
       { when: 'hot', place: 'room', who: 'me', face: 'quiet', run: 'rest', light: 'night', t: '“나 재미없는 애야?” 자려고 누운 {아이}이/가 물었다. 아니라고 했는데도 불을 끄고 나오는데 한숨 소리가 들렸다.' },
-      { when: 'mid', if: (s) => !on(s, 'partyTold'), place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 애들이 놀이공원에서 산 거랑 비슷한 열쇠고리를 만지작거렸다. 사 줄까 하니 따라 샀다고 할 거라며 내려놨다.' },
+      { when: 'mid', if: (s) => s.seen['w-party-monday'] != null && !on(s, 'partyTold'), place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 애들이 놀이공원에서 산 거랑 비슷한 열쇠고리를 만지작거렸다. 사 줄까 하니 따라 샀다고 할 거라며 내려놨다.' },
       { when: 'mid', if: atSchool, place: 'hallway', who: 'child', face: 'uneasy', run: 'talk', t: '{상대}이/가 주말 얘기를 하다가 {아이}을/를 보고 얼른 딴말을 했단다. 놀이공원 일로 서로 불편하기는 한가 보다.' },
       { when: 'mid', place: 'living', who: 'partner', face: 'quiet', run: 'talk', t: '{짝}이/가 놀이공원이면 우리끼리 가면 된다며 표를 알아봤다. {아이}은/는 애들이랑 가고 싶었던 거라며 됐다고 했다.' },
       { when: 'mid', place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk', t: '금요일 저녁부터 {아이}이/가 주말에 뭐 하냐고 자꾸 묻는다. 이번에도 부르는 애가 없을까 봐 그러는 것 같아서 토요일에 둘이 장을 보기로 했다.' },
@@ -934,7 +934,7 @@ const cutMemory = (() => {
         { t: '{아이}이/가 이번에는 먼저 애들한테 토요일에 놀자고 했단다. 저만 놀이공원에 못 갔을 때는 누가 불러 주기만 기다리던 애다.', place: 'dinner', who: 'child', face: 'home', run: 'talk' },
       ],
       bad: [
-        { t: '텔레비전에 놀이공원이 나오면 {아이}이/가 채널을 돌린다. 애들이 저만 빼고 다녀온 게 벌써 몇 주 전인데 아직도 보기 싫은가 보다.', place: 'living', who: 'child', face: 'quiet', run: 'rest' },
+        { t: '텔레비전에 놀이공원이 나오면 {아이}이/가 채널을 돌린다. 애들이 저만 빼고 다녀온 지가 한참인데 아직도 보기 싫은가 보다.', place: 'living', who: 'child', face: 'quiet', run: 'rest' },
         { t: '토요일에 나가자고 하니 {아이}이/가 애들 마주치면 싫다고 한다. 저만 빼고 다니는 걸 또 보게 될까 봐 그런다. 결국 옆 동네까지 갔다.', place: 'street', who: 'me', face: 'uneasy', run: 'walk' },
       ],
     },
@@ -1037,7 +1037,7 @@ const cutMemory = (() => {
       tone: 'awkward',
       alarm: 'talk',
       title: '{아이}한테만 없는 열쇠고리',
-      text: '놀이공원에 갔던 애들 넷이 거기서 산 열쇠고리를 똑같이 달고 왔다고 한다. 종일 그날 얘기만 해서 {아이}은/는 끼지도 못했단다. {상대} 주려던 생일 선물은 도로 가져왔다. 이제 와서 줘야 하는지 말아야 하는지 모르겠다고 한다.',
+      text: '놀이공원에 갔던 애들 넷이 거기서 산 열쇠고리를 똑같이 달고 다닌다고 한다. 학교에서도 그날 얘기만 해서 {아이}은/는 끼지도 못한단다. {상대} 주려던 생일 선물은 도로 가져왔다. 이제 와서 줘야 하는지 말아야 하는지 모르겠다고 한다.',
       pick: [
         {
           say: '“선물 주면서 섭섭했다고 말해 봐”',
@@ -1226,16 +1226,21 @@ const cutMemory = (() => {
       tone: 'awkward',
       alarm: 'talk',
       title: '토요일마다 집에 있는 {아이}',
-      text: (s) =>
-        ({
-          left: '{상대}이/가 저랑 더 친한 애들만 부르려고 {아이}을/를 일부러 뺀 거였다. 그 뒤로도 약속이 생기면 {아이}한테는 아무도 말을 안 해 줬다. {아이}은/는 이제 주말에 뭐 하냐고 애들한테 안 물어보고 토요일이면 집에 있다.',
-          said: '전에 {아이}이/가 토요일은 안 된다고 두 번 거절해서 애들이 안 물어본 거였다. ' + (on(s, 'partyTold') || pastAffairChoice(s, 'w-party-next') === 0
+      text: (s) => {
+        // 영재원에 다니는 아이는 토요일에 거기만 다녀온다.
+        const gifted = on(s, 'gifted') && [3, 4].includes(year(s)) ? '영재원만 갔다 와서 ' : ''
+        return ({
+          left: '{상대}이/가 저랑 더 친한 애들만 부르려고 {아이}을/를 일부러 뺀 거였다. 그 뒤로도 약속이 생기면 {아이}한테는 아무도 말을 안 해 줬다. {아이}은/는 이제 주말에 뭐 하냐고 애들한테 안 물어보고 토요일이면 ' + gifted + '집에 있다.',
+          said: '전에 {아이}이/가 토요일은 안 된다고 두 번 거절해서 애들이 안 물어본 거였다. ' + (on(s, 'partyTold') || [0, 2].includes(pastAffairChoice(s, 'w-party-next'))
             ? '{아이}도 같이 놀고 싶다고 말은 했는데, 넷이 다니는 데 익숙해진 애들은 약속을 다 잡고 나서야 {아이}을/를 떠올린다. '
-            : '{아이}은/는 저만 미워하는 줄 알고 먼저 말을 안 걸었고, 그새 애들은 넷이 다니는 데 익숙해졌다. ') + '이번 토요일에도 {아이}은/는 집에 있다.',
-          seats: '차에 넷밖에 못 타서 {상대} 엄마가 인원을 정한 거였다. ' + (on(s, 'partyTold') || pastAffairChoice(s, 'w-party-next') === 0
+            : '{아이}은/는 저만 미워하는 줄 알고 먼저 말을 안 걸었고, 그새 애들은 넷이 다니는 데 익숙해졌다. ') + '이번 토요일에도 {아이}은/는 ' + gifted + '집에 있다.',
+          seats: '차에 넷밖에 못 타서 {상대} 엄마가 인원을 정한 거였다. ' + (on(s, 'partyTold') || [0, 2].includes(pastAffairChoice(s, 'w-party-next'))
             ? '같이 가자는 말은 들었는데, 그 뒤로도 어디 갈 때마다 차에 탈 넷이 먼저 정해졌다. '
-            : '{상대}은/는 미안해서 {아이}을/를 피하고, {아이}은/는 저를 싫어해서 피하는 줄 알았다. 그러는 사이에 ') + '애들은 넷이서만 다니고 {아이}은/는 토요일마다 집에 있다.',
-        })[whyLeft(s)],
+            : pastAffairChoice(s, 'w-party-monday') === 1 || pastAffairChoice(s, 'w-party-open') === 1
+              ? '일부러 뺀 게 아니라는 말은 들었는데도 둘이 서로 먼저 말을 못 걸었다. 그러는 사이에 '
+            : '{상대}은/는 미안해서 {아이}을/를 피하고, {아이}은/는 저를 싫어해서 피하는 줄 알았다. 그러는 사이에 ') + '애들은 넷이서만 다니고 {아이}은/는 토요일마다 ' + gifted + '집에 있다.',
+        })[whyLeft(s)]
+      },
       pick: [
         {
           say: '토요일마다 둘이 갈 데를 하나씩 정한다',

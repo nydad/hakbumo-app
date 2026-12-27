@@ -103,7 +103,7 @@ const slides = {
     deep: [
       { t: '{짝}이/가 텔레비전을 보다가 소파에서 그대로 잤다. 깨워서 들어오라고 할까 하다가 불만 끄고 들어왔다. 아침에 둘 다 그 얘기는 안 했다.', place: 'living', who: 'partnerOnly', face: 'quiet', run: 'sleep', light: 'night', emote: '...', if: (s) => !slideRooms(s) },
       { t: '국이 짜다는 말로 시작해서 둘 다 목소리가 커졌다. {아이}이/가 밥을 들고 방으로 들어가 버렸다. 애 앞에서 또 싸웠다.', place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '욱', if: slideHome },
-      { t: '{아이}이/가 이번 달에만 세 번이나 {친구}네서 잔다. “우리 집은 밥 먹을 때 아무도 말 안 하잖아.” {짝}과/와 나는 서로 얼굴만 봤다.', place: 'kitchen', who: 'family', face: 'quiet', run: 'talk', emote: '...', if: (s) => slideHome(s) && !palSoreNow(s) },
+      { t: '{아이}이/가 한 달 사이에 세 번이나 {친구}네서 잤다. “우리 집은 밥 먹을 때 아무도 말 안 하잖아.” {짝}과/와 나는 서로 얼굴만 봤다.', place: 'kitchen', who: 'family', face: 'quiet', run: 'talk', emote: '...', if: (s) => slideHome(s) && !palSoreNow(s) },
       { t: '{짝}이/가 여행 가방을 꺼내 현관에 세워 뒀다. 먼지를 털려고 꺼냈다는데 3일째 그대로다. 볼 때마다 가슴이 철렁한다.', place: 'door', who: 'partnerOnly', face: 'quiet', run: 'rest', emote: '...' },
       { t: '{짝}한테 주말에 어디 가냐고 물었더니 그냥 나갔다 온다고만 한다. 저녁이 다 되도록 전화도 없어서 몇 번이나 현관 쪽을 쳐다봤다.', place: 'door', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...' },
       // 단짝과 틀어져 있는 동안에는 {친구}네서 자고 오지 않는다.

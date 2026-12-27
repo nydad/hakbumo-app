@@ -61,7 +61,7 @@ const snackBill = (() => {
     lines: [
       { when: 'hot', if: atSchool, place: 'cafeteria', who: 'child', face: 'uneasy', run: 'rest', t: '급식 줄에서 누가 {아이}한테 “너한테 빚지면 큰일 난다며?” 했단다. {아이}은/는 웃어넘겼다는데 밥은 다 남겼다고 한다.' },
       { when: 'hot', if: atSchool, place: 'street', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 오늘은 혼자 왔다. {상대}이랑/랑 편의점에 안 가려고 일부러 늦게 나왔다고 한다.' },
-      { when: 'hot', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', t: '삼만 원 얘기를 꺼냈더니 {아이}이/가 숟가락을 내려놨다. “학교에서도 맨날 그 얘긴데 집에서도 해야 돼?”' },
+      { when: 'hot', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', t: '삼만 원 얘기를 꺼냈더니 {아이}이/가 숟가락을 내려놨다. “애들도 맨날 그 얘긴데 집에서도 해야 돼?”' },
       { when: 'mid', if: atSchool, place: 'classroom', who: 'child', face: 'shy', run: 'talk', t: '{아이}이/가 {상대}한테 말을 걸려다 옆에 애들이 있어서 그냥 왔단다. “목소리 조금만 커져도 다 쳐다봐.”' },
       { when: 'mid', place: 'store', who: 'child', face: 'quiet', run: 'walk', t: '{아이}이/가 편의점 앞에서 지갑을 열어 보더니 그냥 가자고 했다. 용돈이 천 원 남았는데 아직 목요일이다.' },
       { when: 'mid', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', t: '“간식값이 문제가 아니었나 봐.” {짝}이/가 식탁 위에 있던 과자 봉지를 찬장에 넣었다. 두 봉지씩 사 놓던 걸 오늘은 하나만 샀다.' },

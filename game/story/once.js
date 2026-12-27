@@ -1927,7 +1927,7 @@ Object.assign(afterBook, {
   ],
   'h-shoes-dinner': [
     { t: '집안일을 혼자 다 맡았더니 이번에는 내가 저녁상 앞에서 졸았다. {짝}이/가 내 숟가락을 빼 주면서 이제 반씩 하자고 했다. 오늘 설거지는 {짝}이/가 하는 중이다.', place: 'kitchenNight', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
-    { t: '반찬을 사 먹기로 한 한 달이 끝났다. 오늘은 {짝}이/가 콩나물을 무쳤는데 {아이}이/가 반찬 가게는 이제 안 가냐고 물었다. {짝}은/는 못 들은 척했다.', w: 5, place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '돈' },
+    { t: '반찬을 사 먹던 한 달은 벌써 지났다. 오늘은 {짝}이/가 콩나물을 무쳤는데 {아이}이/가 반찬 가게는 이제 안 가냐고 물었다. {짝}은/는 못 들은 척했다.', w: 5, place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '돈' },
     { t: '{짝}이/가 저녁은 먹고 왔다면서 바로 방에 들어간다. 이번 주만 세 번째다. 주머니에서 삼각김밥 껍질이 나왔다. 뭐라고 하려다가 국만 냉장고에 넣었다.', place: 'kitchenNight', who: 'partnerOnly', face: 'quiet', run: 'walk', emote: '...', light: 'night', fx: '부부-1' },
   ],
   'h-silent-note': [

@@ -102,7 +102,7 @@
         t: '밤 열한 시에 {아이} 방에서 “내가 언제 그렇게 말했어!” 하는 소리가 났다. 들어가 볼까 하다가 전화가 끝날 때까지 기다렸다.' },
       { when: 'hot', if: little, place: 'room', who: 'me', face: 'uneasy', run: 'talk', light: 'night',
         t: '자려고 불을 껐는데 {아이}이/가 물었다. “이미 한 말은 취소 안 돼?” 안 된다고 대답하고 나니 너무 매정했나 싶어서 옆에 같이 누웠다.' },
-      { when: 'hot', place: 'living', who: 'couple', face: 'uneasy', run: 'talk', light: 'night',
+      { when: 'hot', if: (s) => atSchool(s) && weekNo(s) - s.affair.from < 4, place: 'living', who: 'couple', face: 'uneasy', run: 'talk', light: 'night',
         t: '{짝}이/가 당장 담임 선생님께 연락하겠다는 걸 내가 말렸다. 누가 먼저 누구 흉을 봤는지 우리도 아직 다 모른다. 주말까지만 기다려 보기로 했다.' },
       { when: 'hot', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone',
         t: '{상대} 엄마가 올린 가족사진에 평소처럼 하트를 누르려다가 말았다. 애들이 싸우니까 이런 것까지 신경이 쓰여서 피곤하다.' },
@@ -1235,7 +1235,7 @@ const pencilCase = (() => {
     scar: ['따라쟁이라는 말', '{아이}이/가 새 물건을 사고도 잘 안 꺼내요. ‘좋아하는 걸 밀어준다’나 ‘돈을 아낀다’를 고르면 나아져요.'],
     wake: {
       good: [
-        { t: '{아이}이/가 {친구}한테 주려고 제 것과 똑같은 머리 끈을 하나 더 샀다. 똑같은 필통 때문에 싸운 게 얼마 전인데 이번에는 같이 하려고 일부러 맞춰 샀단다.', place: 'store', who: 'friend', face: 'home', run: 'walk' },
+        { t: '{아이}이/가 {친구}한테 주려고 제 것과 똑같은 머리 끈을 하나 더 샀다. 똑같은 필통 때문에 싸우던 애가 이번에는 같이 하려고 일부러 맞춰 샀단다.', place: 'store', who: 'friend', face: 'home', run: 'walk' },
       ],
       bad: [
         { t: '{아이}이/가 새 공책 표지를 흰 종이로 싸 놨다. 누가 또 똑같은 거라고 할까 봐 그런단다. 예쁜 걸 골라 놓고 가리고 다니니 속상하다.', place: 'desk', who: 'child', face: 'quiet', run: 'write' },

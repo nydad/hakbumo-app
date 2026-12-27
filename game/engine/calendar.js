@@ -2058,6 +2058,14 @@ function choose(s, item, i, by = '') {
       return !x || fits(s, x)
     })
   }
+  // 짝이 병원에 누워 있는 주(h-shingles)에 잡아 둔 짝 이야기는 다음 주로 미룬다. 넷째 주면 그대로 둔다.
+  if (e.id === 'h-shingles' && slipped && s.week < 3) {
+    for (const q of s.queue) {
+      const x = q !== item && q.kind === 'story' && !q.crisis && !q.affair && (q.week ?? 0) <= s.week && storyOf(q.id)
+      if (x && /\{(짝|다른부모)\}/.test([x.text, x.lines, ...(x.pick || []).flatMap((p) => [p.say, p.then])].map(String).join(' '))) q.week = s.week + 1
+    }
+    s.queue.sort((a, b) => (a.week ?? 0) - (b.week ?? 0))
+  }
   if (p.transfer) leaveHigh(s)
   if (high) mendQueue(s, item)
   // 집주인에게 더 맡긴 보증금은 이사할 때 돌아온다.

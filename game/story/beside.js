@@ -51,7 +51,7 @@ const beside = (() => {
   const close = (s) => (s.streak?.close || 0) >= weeks && s.신뢰 >= trustLevels.help
   function line(s) {
     const did = s.flags.beside || {}
-    if (!close(s) || did.year === year(s) || finished(s) || s.omen || s.hush > 0 || affairHeavy(s) || awayNow(s) || dormTerm(s) || on(s, 'closed') || examPhase(s) === 0) return null
+    if (!close(s) || did.year === year(s) || finished(s) || s.omen || s.affair?.id === 'cast' || s.hush > 0 || affairHeavy(s) || awayNow(s) || dormTerm(s) || on(s, 'closed') || examPhase(s) === 0) return null
     const day = days.find((d) => d.is(s))
     if (!day) return null
     const said = did.said || [],

@@ -471,7 +471,7 @@
       aid: '‘아이 옆에 있어 준다’나 ‘쉬엄쉬엄 간다’를 고르면 잦아들어요.',
       why: '팔을 못 쓰는 {아이}은/는 매주 피곤해지고 하나하나 챙겨 주는 나도 지친다. 옆에 있어 주거나 쉬엄쉬엄 가게 하면 잦아든다.',
       hint: '점심시간마다 뛰어다녔다',
-      clash: ['b-bike', 'b-cast', 'c-tasks', 'c-noise', 'a-swim', 'a-group', 'v-track', 'v-track-race', 's-longrun'],
+      clash: ['b-bike', 'b-cast', 'h-cook', 'c-tasks', 'c-noise', 'a-swim', 'a-group', 'v-track', 'v-track-race', 's-longrun'],
       // 자전거에서 넘어져 또 깁스를 하는 이야기는 깁스를 해 본 집에 오지 않는다.
       skips: ['b-bike', 'b-cast'],
       // 오른팔을 못 쓰는 동안에는 뛰고 치고 쓰고 그리는 줄이 나오면 안 된다.

@@ -154,7 +154,8 @@ const neighborName = (s) => {
 // 이웃 아이는 옛 학교에 그대로 있고 우리 아이만 전학한 집(affairs-a.js 의 leftMoved). 이사하면서 전학한 집은 이웃도 새로 만난다.
 const neighborApart = (s) => s.flags?.newSchool != null && s.flags.newSchool !== s.flags.moved
 // 반 단톡방이나 반 모임에서 말하는 엄마. 전학한 집의 새 반에는 {이웃} 엄마가 없다.
-const classMom = (s) => (neighborApart(s) ? '반 엄마' : '{이웃} 엄마')
+// 학부모 모임이 갈라진 뒤에도 다시 말을 틀 때(w-moms-later)까지는 {이웃} 엄마에게 묻지 않는다.
+const classMom = (s) => (neighborApart(s) || (s.affairs?.moms === 'bad' && s.seen?.['w-moms-later'] == null) ? '반 엄마' : '{이웃} 엄마')
 function subjectBy(s, best) {
   const core = [0, 1, 2, 3, 4].map((i) => [s[skills[i]] ?? 0, i])
   core.sort((a, b) => (best ? b[0] - a[0] : a[0] - b[0]))

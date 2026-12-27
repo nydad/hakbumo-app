@@ -121,7 +121,7 @@ const linesR = [
   { act: 'pal', pal: 'sci', if: palIn('sci', '고1-9', '고3-6', 'b'), place: 'classroom', who: 'friend', face: 'giggle', run: 'talk', emote: '♪',
     t: '일반고로 옮긴 {과학친구}이/가 반에서 제일 시끄러운 애가 됐다. 요즘은 {아이}한테 슬픈 소설을 빌려주고 “울었어? 울었지?” 하고 날마다 묻는다.' },
   // 친구: 집안이 다른 셋
-  { act: 'pal', pal: 'dad', if: palIn('dad', '초5-6', '초6-2', 'before'), place: 'chat', who: 'friend', face: 'uneasy', run: 'phone', emote: '땀',
+  { act: 'pal', pal: 'dad', if: (s) => schoolToday(s) && palIn('dad', '초5-6', '초5-2', 'before')(s), place: 'chat', who: 'friend', face: 'uneasy', run: 'phone', emote: '땀',
     t: '{도시락친구}이/가 준비물을 두 번이나 안 가져왔다. 아빠가 세탁소 일로 늦으셔서 못 챙긴단다. {아이}이/가 전날 밤에 전화로 준비물을 불러 준다.' },
   { act: 'pal', pal: 'dad', if: palIn('dad', '초6-3', '중2-3', 'before'), place: 'street', who: 'friend', face: 'home', run: 'talk', emote: '돈',
     t: '{아이}이/가 {도시락친구}네 세탁소에서 논다. 옷걸이로 활을 만들었다가 혼이 났단다. 그래도 저녁은 짜장면을 얻어먹고 왔다.' },
