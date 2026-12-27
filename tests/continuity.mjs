@@ -3280,3 +3280,73 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
 }
 console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약속, 늦게 온 새 주인과 네 가지 대회 결과')
+
+// 부산에 가려고 떼어 놓은 차비는 한 번만 든다. 공책을 보여 준 날, 만나기로 한 집에만 방학 사진이 온다.
+{
+  for (const goodbye of [0, 1, 2, null]) for (const answer of [0, 1, 2]) {
+    const s = family(801)
+    s.현금 = 300
+    s.yarn = { id: 'desk', step: 3, how: [2, goodbye] }
+    if (goodbye != null) {
+      const promise = scene(s, 31, 'z2-desk-3', goodbye)
+      assert.match(promise.text, [/집에서는 말해도/, /허락받았어/, /이번엔 진짜 말하지 마/][goodbye])
+    }
+    s.yarn.step = 4
+    const pay = s.현금
+    const last = scene(s, 32, 'z2-desk-4', answer)
+    if (answer === 0) {
+      assert.match(last.result.then, /부산.*차비.*돼지국밥/)
+      assert.equal(pay - s.현금, 15)
+    }
+    s.yarn = null
+    s.log = []
+    s.album = []
+    const jan = resume(s)
+    Object.assign(jan, { turn: 33, week: 1, hush: 0 })
+    assert.equal(e.looseEnds.line(jan), null)
+    jan.turn = 34
+    const feb = resume(jan), next = resume(jan)
+    const memory = e.looseEnds.line(jan)
+    if (answer === 0) {
+      assert.match(memory.text, /부산.*짝꿍.*돼지국밥/)
+      assert.match(memory.text, [/단무지/, /샤프/, /걔가 울었어/, /계산할 때/][goodbye ?? 3])
+      assert.equal(jan.현금, pay - 15)
+      assert.equal(e.looseEnds.line(resume(jan)), null)
+      feb.hush = 1
+      assert.equal(e.looseEnds.line(feb), null)
+      feb.turn = 35
+      feb.hush = 0
+      assert.match(e.looseEnds.line(feb).text, /부산/)
+      next.turn = 46
+      assert.equal(e.looseEnds.line(next), null)
+    } else assert.equal(memory, null)
+    // 선택을 잃은 옛 저장에서 만났다고 지어내지 않는다.
+    delete next.storyAnswers
+    next.turn = 34
+    assert.equal(e.looseEnds.line(next), null)
+  }
+  console.log('통과 · 전학 전날 세 가지 약속과 부산에 간 겨울, 가지 않은 겨울, 기억이 일부 없는 저장')
+}
+
+// 처음 탄 버스와 혼자 탄 지하철 사이. 계란빵 먹던 날과 거꾸로 탄 두 아이가 직접 돌아온 날.
+{
+  const saw = new Set()
+  for (let seed = 1; seed <= 40; seed++) {
+    for (const face of [0, 1, 2]) for (const i of [0, 1]) {
+      const s = family(seed)
+      s.faced = { 'a-bus': face }
+      scene(s, 46, 'a-assign', 0)
+      const first = scene(s, 48, 'a-bus', i)
+      const sub = scene(resume(s), 57, 's-subway').text
+      const food = first.result.then.includes('계란빵')
+      const walk = face === 1 && i === 1
+      assert.equal(sub.includes('계란빵'), food, first.result.then + sub)
+      assert.equal(sub.includes('길 건너서'), walk)
+      assert.equal(sub.includes('여덟 정거장'), true)
+      if (face === 1) saw.add(food ? '먹음' : walk ? '건넘' : '엇갈림')
+    }
+    if (saw.size === 3) break
+  }
+  assert.equal(saw.size, 3)
+  console.log('통과 · 거꾸로 탄 버스에서 직접 돌아왔거나 부모가 왔거나 만나지 못한 집과 박물관에 가던 날')
+}
