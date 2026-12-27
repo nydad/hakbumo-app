@@ -7172,7 +7172,35 @@ test('이어짐: 방학과 봄방학 아침에는 학교에 가느라 뛰는 줄
   s.own = { ...s.own, phone: undefined, folder: undefined }
   delete s.own.phone
   delete s.own.folder
-  assert(!last.if(s) && last.if({ ...s, turn: 61 }))
+  assert(!last.if(s) && last.if({ ...s, turn: 62 }))
+})
+test('이어짐: 거실 책장 뒤에서 자는 집에는 안방이 나오지 않고, 폰을 사는 줄보다 폰을 보는 줄이 먼저 오지 않는다', () => {
+  const s = at(64, 7)
+  s.flags.small = true
+  for (const t of [
+    '새벽 두 시에 {아이}이/가 베개를 안고 안방 문 앞에 서 있다.',
+    '자려고 누웠는데 {아이}이/가 안방에 와서 묻는다.',
+    '안방 문을 퉁퉁 치면서 지나간다.',
+    '셋 다 안방으로 도망쳐서 문틈을 막고 잤다.',
+    '안방이 조용하다. 안방은 왜. 안방을 치웠다. 안방 서랍에 넣었다.',
+  ]) {
+    const told = e.tell(s, t)
+    assert(!told.includes('안방') && !/뒤으로|뒤이|뒤을|뒤은/.test(told), told)
+    assert(e.tell({ ...s, flags: { ...s.flags, small: undefined } }, t).includes('안방'))
+  }
+  assert(e.tell(s, '장마에 할머니 댁 안방 천장이 내려앉았다.').includes('안방'))
+  // 폰이 없던 집은 중2 첫 두 달 안에 사고, 그 줄이 나오기 전에는 폰이 없는 것으로 친다.
+  let bought = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    const z = e.startFamily({}, seed * 53)
+    e.fastForward(z, 60)
+    if (e.on(z, 'phone') || e.on(z, 'folder')) continue
+    assert(!e.hasSmart(z) && !e.hasCell(z), '사기 전에 폰이 있다')
+    e.fastForward(z, 62)
+    assert(e.hasSmart(z))
+    if (e.on(z, 'phone')) bought++
+  }
+  assert(bought > 0, '폰을 사는 줄이 안 나왔다')
 })
 test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 번만 적고, 웃는 글과 우는 글이 나란히 남지 않는다', () => {
   for (let seed = 1; seed <= 8; seed++) {

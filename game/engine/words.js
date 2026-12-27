@@ -280,9 +280,38 @@ const yardWords = [
 ]
 const flatWord = /베란다|아파트|경비 아저씨|엘리베이터|1층|우리 층|지금 역 앞|역 앞까지 같이|역에서 받은/
 const yardTold = (text) => (flatWord.test(text) ? yardWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
+// 방 하나를 줄여 옮긴 집(h-broke)의 부부는 거실 책장 뒤에서 잔다. 이 집에는 안방이 없다. 긴 말부터 바꾼다.
+const nookWords = [
+  ['안방을 내드리고 나는 거실에서', '책장 뒤 자리를 내드리고 나는 소파에서'],
+  ['안방을 내드리고 나는 거실에', '책장 뒤 자리를 내드리고 나는 소파 밑에'],
+  ['안방을 내드리고 우리가 거실에서', '책장 뒤 자리를 내드리고 우리가 소파 밑에서'],
+  ['안방까지 내주고 우리는 거실에서', '책장 뒤 자리까지 내주고 우리는 소파 밑에서'],
+  ['안방 문을 열어 준다', '서랍장을 보여 준다'],
+  ['안방 문을 열었다', '거실 책장을 두드렸다'],
+  ['안방 문을 열고', '책장 옆으로 와서'],
+  ['안방 문을 닫고', '책장 뒤에서'],
+  ['안방 문', '거실 책장'],
+  ['안방 스위치', '거실 스위치'],
+  ['안방 구석', '거실 구석'],
+  ['안방 침대', '우리 이불'],
+  ['안방 서랍', '거실 서랍'],
+  ['안방 옷장', '옷장'],
+  ['안방 장롱', '장롱'],
+  ['안방 화장실', '화장실'],
+  ['안방으로', '책장 뒤로'],
+  ['안방이', '책장 뒤가'],
+  ['안방은', '책장 뒤는'],
+  ['안방을', '책장 뒤를'],
+  ['안방과', '책장 뒤와'],
+  ['안방', '책장 뒤'],
+]
+// 할머니 댁이나 아랫집의 안방, 시험 상으로 안방을 걸던 이야기는 그대로 둔다.
+const otherRoom = /할머니 댁 안방|아기|안방 준다|안방을 내준다|안방은 됐|안방도 별거|안방을 받|안방 변기/
+const nookTold = (text) => (text.includes('안방') && !otherRoom.test(text) ? nookWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
 function tell(s, text, extra = null) {
   const raw = String((typeof text === 'function' ? text(s) : text) ?? ''),
-    body = s?.area === 5 ? yardTold(raw) : raw
+    home = s?.flags?.small ? nookTold(raw) : raw,
+    body = s?.area === 5 ? yardTold(home) : home
   return body.replace(tagPattern, (whole, tag, pair, stem) => {
     const word = extra?.[tag] ?? nameTags[tag]?.(s)
     if (word == null) return whole
@@ -339,10 +368,10 @@ function pastChoice(s, id) {
   })
 }
 
-// 제 폰이 있는 아이인가. 폴더폰도 된다. 중2부터는 어느 집이나 있는 것으로 친다(buzz.js 와 course.js 의 phoneLine).
-const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || s.turn >= 60
+// 제 폰이 있는 아이인가. 폴더폰도 된다. 폰이 없던 집은 중2 봄에 산다(course.js 의 phoneLine). 사는 줄이 나오기 전에는 없는 것으로 치고, 5월부터는 어느 집이나 있는 것으로 친다.
+const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || s.turn >= 62
 // 카톡이 되는 휴대폰이 있나
-const hasSmart = (s) => on(s, 'phone') || s.turn >= 60
+const hasSmart = (s) => on(s, 'phone') || s.turn >= 62
 // 이번 학년에 겪은 이야기인가
 const thisGrade = (s, id) => s.seen?.[id] != null && Math.floor(s.seen[id] / 12) === Math.floor(s.turn / 12)
 // 반 단톡방에 글을 쓰는 아이인가. 사진 놀림을 못 막은 집(affairs-l.js 의 w-meme-bad)의 아이는 단톡방에서 나와 그 학년에는 다시 안 들어간다.

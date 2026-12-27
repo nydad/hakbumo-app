@@ -733,7 +733,7 @@ const storiesB = [
     at: '중1-10',
     week: 'after',
     big: true,
-    if: (s) => s.수학 >= 57,
+    if: (s) => s.수학 >= 57 && !on(s, 'small'),
     topic: '학교',
     place: 'paper',
     who: 'me',

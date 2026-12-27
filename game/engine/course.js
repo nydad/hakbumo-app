@@ -1484,7 +1484,8 @@ function pickOnce(s, words) {
 }
 function weekLines(s, nights) {
   const lines = linesNow(s, nights),
-    seat = lines.length < 2 && !lines.some((l) => l.why) && (((!lines.length || s.turn > 60) && phoneLine(s)) || seatLine(s))
+    // 폰을 사는 줄은 폰이 나오는 다른 줄보다 먼저 와야 한다. 중2 첫 주에는 다른 글이 한 줄 있어도 붙인다.
+    seat = lines.length < 2 && ((s.turn === 60 && !s.week) || !lines.some((l) => l.why)) && (phoneLine(s) || seatLine(s))
   if (seat) lines.push(seat)
   // 본 시험은 다른 글에 밀려도 다음 주에는 꼭 나온다.
   if (s.examNews && lines.length < 2) {

@@ -4659,7 +4659,7 @@ const storiesA = [
     from: '초5-8',
     to: '초6-8',
     months: [8],
-    week: 3,
+    week: 2,
     weight: 2,
     topic: '학교',
     place: 'desk',

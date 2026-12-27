@@ -132,9 +132,9 @@
     scar: ['혼자 지낸 기억', '{아이}이/가 아직 모둠 짜는 날을 싫어해요. ‘좋아하는 걸 밀어준다’나 ‘골고루 한다’를 고르면 나아져요.'],
     wake: {
       good: [
-        { t: '{셋째}이/가 감기로 결석해서 {아이}이/가 급식을 혼자 먹었다고 한다. 전에는 날마다 그랬는데 오늘은 하루라서 괜찮았단다.', place: 'cafeteria', who: 'child', face: 'home', run: 'rest', if: atSchool },
+        { t: '{셋째}이/가 감기로 결석해서 {아이}이/가 급식을 혼자 먹었다고 한다. 전에는 날마다 그랬는데 오늘은 하루라서 괜찮았단다.', place: 'cafeteria', who: 'child', face: 'home', run: 'rest', if: (s) => atSchool(s) && sameClass(s) },
         { t: '{셋째} 생일 선물을 고른다고 {아이}이/가 문구점을 몇 바퀴나 돌았다. 결국 자기 것까지 똑같은 볼펜을 두 자루 샀다.', place: 'store', who: 'child', face: 'home', run: 'walk' },
-        { t: '자리를 바꿔서 {셋째}이랑/랑 멀어졌다고 {아이}이/가 투덜댔다. 그래도 새 짝하고도 벌써 말을 했다니 예전만큼 걱정되지는 않는다.', place: 'dinner', who: 'me', face: 'home', run: 'talk', if: atSchool },
+        { t: '자리를 바꿔서 {셋째}이랑/랑 멀어졌다고 {아이}이/가 투덜댔다. 그래도 새 짝하고도 벌써 말을 했다니 예전만큼 걱정되지는 않는다.', place: 'dinner', who: 'me', face: 'home', run: 'talk', if: (s) => atSchool(s) && sameClass(s) },
       ],
       bad: [
         { t: '모둠 과제를 누구랑 하냐고 물었더니 {아이}이/가 “선생님이 넣어 주는 데” 했다. 새 반에서는 아직도 같이 하자는 애가 없다.', place: 'desk', who: 'child', face: 'quiet', run: 'write', if: (s) => atSchool(s) && sameClass(s) },
