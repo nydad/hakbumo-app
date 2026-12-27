@@ -203,7 +203,7 @@ Object.assign(afterBook, {
   'p-name': [
     { t: '냉장고에 붙인 고등학교 이름 밑에 {아이}이/가 제 이름도 적어 놨다. 할머니가 보시고 벌써 거기 다니냐고 물으셨다.', place: 'fridge', who: 'child', face: 'proud', run: 'write' },
     { t: '내가 냉장고에 붙인 고등학교 이름 위에 {아이}이/가 급식표를 붙여 놨다. 학교 이름이 반만 보인다. 일부러 그랬냐고 물으니 자리가 없었단다.', place: 'fridge', who: 'me', face: 'home', run: 'talk', emote: '...' },
-    { t: '중3 때 얘기하기로 해 놓고 나 혼자 고등학교를 찾아보고 있었다. {아이}이/가 뒤에서 화면을 보더니 “아직 2년 남았다며?” 한다.', place: 'screen', who: 'me', face: 'giggle', run: 'phone', emote: '땀' },
+    { t: '중3 때 얘기하기로 해 놓고 나 혼자 고등학교를 찾아보고 있었다. {아이}이/가 뒤에서 화면을 보더니 “중3 때 얘기하자며?” 한다.', place: 'screen', who: 'me', face: 'giggle', run: 'phone', emote: '땀' },
   ],
   'p-sci-camp': [
     { t: '한 달 200만 원짜리 대비반에 다니는 {아이}이/가 차에서 저녁을 먹다가 잠들었다. 젓가락을 쥐고 잔다. 남은 김밥은 내가 먹었다.', place: 'carsNight', who: 'me', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night' },

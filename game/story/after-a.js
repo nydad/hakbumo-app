@@ -33,12 +33,20 @@ Object.assign(afterBook, {
   'a-chart': [
     {
       t: (s) => s.magnet != null && s.magnet !== 6
-        ? '“우리 하트 맨 위에 있었잖아. 지금은 ‘' + rungs[s.magnet][0] + '’ 칸이네?” {아이}이/가 물었다. “그 학교 밥은 어때?” 또 셋이 식단표를 찾아봤다.'
+        ? '“우리 하트 맨 위에 있었잖아. 지금은 ‘' + rungs[s.magnet][0] + '’ 칸이네?” {아이}이/가 물었다. “거기 가면 점심엔 뭐 먹어?” 셋이 식단표를 찾아봤다.'
         : '냉장고에 붙인 대학 배치표를 보던 {아이}이/가 맨 위 칸에 간 사람은 초5 때 뭘 했냐고 물었다. {짝}도 나도 몰라서 셋이 밤늦게까지 영상을 찾아봤다.',
       place: 'kitchenNight', who: 'family', face: 'focus', run: 'phone', light: 'night',
     },
     {
-      t: (s) => s.magnet != null && s.magnet !== 4
+      t: (s) => s.faced?.['a-chart'] === 1
+        ? (s.magnet != null && s.magnet !== 4
+          ? '하트를 ‘' + rungs[s.magnet][0] + '’ 칸으로 옮겼더니 {아이}이/가 묻는다. “{이웃}네 또 물어보면 그땐 대답해 줄 거야?”'
+          : '“{이웃}네한테 왜 안 붙였다고 했어?” {아이}이/가 하트를 손바닥으로 가렸다가 제자리에 놨다. “우리끼리만 아는 거야?” 그랬으면 좋겠다고 했다.')
+        : s.faced?.['a-chart'] === 2
+        ? (s.magnet != null && s.magnet !== 4
+          ? '하트를 ‘' + rungs[s.magnet][0] + '’ 칸으로 옮겼다. ‘서울’에 그려진 동그라미를 지우려는데 {아이}이/가 말렸다. “그건 책장 주인 거잖아.”'
+          : '책장 주인이 그려 둔 동그라미에 {아이}이/가 하트를 맞추고 있다. 냉장고를 열 때마다 밀려서 제자리에 두는 게 하루에도 다섯 번이란다.')
+        : s.magnet != null && s.magnet !== 4
         ? '하트를 ‘' + rungs[s.magnet][0] + '’ 칸으로 옮긴 걸 보더니 {아이}이/가 그날 밤 자석을 옮긴 건 자기였다고 털어놨다. “{나}도 잠 안 와서 만진 거야?”'
         : '{아이}이/가 냉장고 하트를 한 칸 올렸다가 제자리에 갖다 놓는다. “그날 밤에도 너였어?” 설마 했더니 고개를 끄덕인다. “위에는 쇠가 없나 봐. 자꾸 흘러내려.”',
       place: 'fridge', who: 'me', face: 'shy', run: 'rest', emote: '!',
@@ -65,7 +73,7 @@ Object.assign(afterBook, {
     { t: '할머니 카드로 게임을 산 뒤로 {아이}이/가 할머니 전화만 오면 화장실로 피한다. 돈은 내가 몰래 메웠지만, 그때 솔직하게 말하게 할 걸 그랬다.', place: 'hallway', who: 'child', face: 'uneasy', run: 'walk', emote: '땀', fx: '스트레스+1' },
   ],
   'a-tv': [
-    { t: '텔레비전을 팔았더니 {짝}이/가 야구를 보러 국밥집에 간다. 밥값이 더 들어서 작은 걸로 다시 샀다. 책 보자고 들인 책장에는 {짝} 셔츠만 걸려 있다.', place: 'living', who: 'partnerOnly', run: 'walk', light: 'night', fx: '부부-1' },
+    { t: '텔레비전을 팔았더니 {짝}이/가 야구 보러 국밥집에 다닌다. 한 달 만에 작은 걸 얻어 왔다. {아이}이/가 책장을 가로막았다. “여긴 안 돼. 나 이거 다 읽을 거야.”', place: 'living', who: 'child', run: 'talk', light: 'night', fx: '부부-1', w: 6 },
     { t: '텔레비전을 안방으로 옮겼더니 {아이}도 {짝}도 거기서 보다가 잠든다. 내 자리가 없어서 며칠째 {아이} 침대에서 자는데 허리가 아프다.', place: 'room', who: 'meOnly', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night' },
     { t: '평일에는 안 보기로 하고 텔레비전에 덮어 둔 식탁보가 아침마다 비뚤어져 있다. 둘 다 걷은 적이 없다는데 소파에 과자 부스러기가 있다.', place: 'living', who: 'partner', face: 'startled', run: 'rest', emote: '!' },
   ],
@@ -104,7 +112,7 @@ Object.assign(afterBook, {
   ],
   'a-cat': [
     null,
-    { t: '세 달 동안 방을 치우면 고양이를 키우자고 했는데 {아이}이/가 못 채웠다. 이번에는 손이 덜 가는 거북이를 키우자길래 방 청소부터 다시 하라고 했다.', place: 'living', who: 'me', face: 'home', run: 'talk' },
+    { t: '고양이를 키워도 될지 정하기로 한 세 달이 지났다. {아이}이/가 책상 밑 양말을 주워 들었다. “얘부터 좀 길러 보고.” 양말 두 짝에 수염을 그려 놨다.', place: 'room', who: 'me', face: 'home', run: 'talk', w: 12 },
     { t: '텔레비전을 보다가 내가 웃으면 {아이}이/가 “웃었다” 하고 꼭 말한다. 그 말을 들을 때마다 내가 얼마나 안 웃고 살았나 싶다.', place: 'dinner', who: 'family', face: 'giggle', run: 'write' },
   ],
   'a-level-test': [
@@ -240,7 +248,7 @@ Object.assign(afterBook, {
     {
       t: (s) => middleBus.moved(s) || buddyAt(s, s.seen['a-bus']) !== buddyName(s)
         ? '아침에 버스가 안 와서 {아이}이/가 한 정거장을 걸어갔다. 길을 잃으면 어쩌나 했더니 학교 앞 분식집에서 전화가 왔다. 벌써 다 왔단다.'
-        : '아침에 버스가 안 와서 {아이}과/와 {친구}이/가 중학교까지 네 정거장을 걸어갔다. 전에 둘이 다녀와 본 길이라 지각은 안 했다.',
+        : '버스 연습 나갔던 날 늦으면 전화하랬더니 오늘 {아이}한테서 전화가 왔다. “나 1분 늦어.” 끊자마자 현관문이 열렸다.',
       place: 'street', who: 'friend', face: 'school', run: 'walk', w: 3,
     },
   ],

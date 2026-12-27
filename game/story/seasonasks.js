@@ -865,7 +865,7 @@ const forks = (() => {
     if (id === 'far1' && s.seen['a-assign'] != null && !(s.flags.newSchool > s.seen['a-assign'])) {
       const plan = on(s, 'assignEarly') ? '방학에 일찍 일어나는 연습까지 했는데 매일 아침이 빠듯하다.'
         : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 탔을 땐 이 정도는 아니었잖아.” 아침 버스에 빈자리가 없다.'
-          : pastChoice(s, 'a-assign') === 1 ? '교육청에 전화하던 날, {아이}은/는 그냥 다니면 안 되냐고 했다. 네 정거장이 이렇게 멀 줄은 둘 다 몰랐다.'
+          : pastChoice(s, 'a-assign') === 1 ? '배정받은 날엔 교육청에 전화까지 해 보고도 별수 없었다. 아침마다 다니려니 네 정거장이 멀긴 멀다.'
             : ''
       if (plan) return plan + ' {아이}이/가 저녁만 먹으면 곯아떨어진다.'
     }
