@@ -873,7 +873,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     family: '263,33 264,30 259,19 258,16 266,17 254,26 249,16 278,14',
     years: '274,33 272,27 264,16 275,16 263,14 262,16 252,6 257,6',
   }
-  const ready = (names, fn) => (names.every(fresh) ? fn() : later(160, () => ready(names, fn)))
+  // 아직 안 온 그림은 여기서 부르고 기다린다. 하던 집이 있는 기기는 그 집의 그림부터 받아서, 부르지 않으면 끝내 안 온다.
+  // 받다가 끊긴 그림도 기다리는 동안 다시 부른다.
+  const ready = (names, fn) => {
+    const missing = names.filter((name) => !fresh(name))
+    if (!missing.length) return fn()
+    artLoad(missing)
+    later(160, () => ready(names, fn))
+  }
   function face(c, sheet, i, seed) {
     ready([sheet], () => {
       const [cx, top] = heads[sheet].split(' ')[i].split(',').map(Number)
@@ -1198,8 +1205,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
   function stepName(anew, after = lastBook()) {
-    // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
-    ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3', 'regions2'].forEach(grab)
+    // 부모와 아이, 뒤에 나올 집 사진과 동네 사진을 나오는 차례대로 미리 부른다.
+    artLoad(['family', 'kids', 'town', 'cheer', 'rooms', 'homefocus', 'daily', 'momdad4', 'regions', 'moments3', 'regions2'])
     if (anew) {
       plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()) }
       if (phone()) plan.area = luckyTown()
