@@ -1,5 +1,5 @@
 'use strict';
-const packedArt={"kids":"assets/kids-6c2a5af27775.webp","quiet":"assets/quiet-6610ba5224cb.webp","cheer":"assets/cheer-3a89b9593259.webp","phone":"assets/phone-914201c3ed15.webp","focus":"assets/focus-805a0e071d08.webp","family":"assets/family-34ce93ca7eb3.webp","years":"assets/years-cea221209de3.webp","town":"assets/town-154518140464.webp","after":"assets/after-8180ae358e82.webp","dream":"assets/dream-fe45d6ca8c60.webp","season":"assets/season-1844766ff086.webp","daily":"assets/daily-567037ca7199.webp","mini-girl1":"assets/mini-girl1-f3c4bd6e42f0.webp","mini-boy1":"assets/mini-boy1-1a4ef0095e13.webp","mini-girl2":"assets/mini-girl2-e0e7e27160e6.webp","mini-boy2":"assets/mini-boy2-30e08d262c40.webp","mini-girl3":"assets/mini-girl3-cc6a383d457b.webp","mini-boy3":"assets/mini-boy3-c7ec142b8a1c.webp","home":"assets/home-1afbe3548868.webp","moments":"assets/moments-78206bab8743.webp","momdad2":"assets/momdad2-446cf22bfed3.webp","momdad1":"assets/momdad1-f1311838de03.webp","title":"assets/title-2a3689451461.webp","rooms":"assets/rooms-00da70097cc5.webp","cards":"assets/cards-0ea4fb343a72.webp","regions":"assets/regions-e16c356ed4ec.webp","icons":"assets/icons-766f640486da.webp","mini-parents":"assets/mini-parents-ff25977587bf.webp","giggle":"assets/giggle-fc55b1ec0fdf.webp","buddy":"assets/buddy-5b007b9768fe.webp","proud":"assets/proud-411bc7861ca4.webp","people1":"assets/people1-b2f8004543a9.webp","uneasy":"assets/uneasy-767f6172037d.webp","homefocus":"assets/homefocus-039bb299a6ab.webp","outing":"assets/outing-b338e3091cf0.webp","moments2":"assets/moments2-fa820c87a91d.webp","startled":"assets/startled-767ebb6f3881.webp","sleepy":"assets/sleepy-eaa3e027a75d.webp","campus":"assets/campus-ff23b40be19f.webp","sulky":"assets/sulky-ffd2a6b632d5.webp","momdad3":"assets/momdad3-4a6ceecbed79.webp","moments3":"assets/moments3-8041a5d45f9b.webp","momdad4":"assets/momdad4-cb8a2e8390a4.webp","people2":"assets/people2-72afb74fcb20.webp","buddy2":"assets/buddy2-d1fa887ed58d.webp","grown":"assets/grown-8ac180a4274a.webp","works":"assets/works-3300973b9c97.webp","teachers":"assets/teachers-305b890cb91b.webp","house":"assets/house-99f2ac6ceb63.webp","places":"assets/places-7261f466a0d5.webp","mini-girl4":"assets/mini-girl4-9e445e42cdce.webp","mini-boy4":"assets/mini-boy4-8761a7d333e6.webp","moments4":"assets/moments4-3c5f61c26d05.webp","mini-parents2":"assets/mini-parents2-01752945f48f.webp","momdad5":"assets/momdad5-2f7b9f44f870.webp","crush":"assets/crush-468f979e701a.webp","buddy3":"assets/buddy3-c13a490ef0ee.webp","people3":"assets/people3-32a6090795d4.webp","worried":"assets/worried-8a83e7d7a62c.webp","meals":"assets/meals-90b22759d275.webp","house2":"assets/house2-8882ed0f54aa.webp","pals-girl":"assets/pals-girl-b33f0047c9bb.webp","pals-boy":"assets/pals-boy-7c5be962452e.webp","troubles":"assets/troubles-b18c8a718559.webp","winter":"assets/winter-09460a80162a.webp","examcrowd":"assets/examcrowd-71c2cea0664d.webp","bowed":"assets/bowed-6a5713a5b3a4.webp","uniform":"assets/uniform-bdcb16c62d5a.webp","elder":"assets/elder-00b441ef8b47.webp","second":"assets/second-e3d729e42722.webp","outside":"assets/outside-bda691d5f8f8.webp","cards2":"assets/cards2-b4d8a30f3364.webp","crush2":"assets/crush2-188e6822fd93.webp","moments5":"assets/moments5-dabffe700d09.webp","grow":"assets/grow-243fcf55d491.webp","things1":"assets/things1-bde9706fdf8d.webp","things2":"assets/things2-f25ae8ce863c.webp","pets":"assets/pets-18506b6d114a.webp","noodles":"assets/noodles-03338e83d909.webp","teachers2":"assets/teachers2-2ba23de04447.webp","moments6":"assets/moments6-ab843a840707.webp","moments7":"assets/moments7-e116dd240b97.webp","moments8":"assets/moments8-611fcded9dfa.webp","moments9":"assets/moments9-692eb966c4a4.webp","moments10":"assets/moments10-006615254be1.webp","moments11":"assets/moments11-b0257610097e.webp","moments12":"assets/moments12-0bd836f24e70.webp","moments13":"assets/moments13-5d7ea4a57768.webp"}
+const packedArt={"kids":"assets/kids-6c2a5af27775.webp","quiet":"assets/quiet-6610ba5224cb.webp","cheer":"assets/cheer-3a89b9593259.webp","phone":"assets/phone-914201c3ed15.webp","focus":"assets/focus-805a0e071d08.webp","family":"assets/family-34ce93ca7eb3.webp","years":"assets/years-cea221209de3.webp","town":"assets/town-154518140464.webp","after":"assets/after-8180ae358e82.webp","dream":"assets/dream-fe45d6ca8c60.webp","season":"assets/season-1844766ff086.webp","daily":"assets/daily-567037ca7199.webp","mini-girl1":"assets/mini-girl1-f3c4bd6e42f0.webp","mini-boy1":"assets/mini-boy1-1a4ef0095e13.webp","mini-girl2":"assets/mini-girl2-e0e7e27160e6.webp","mini-boy2":"assets/mini-boy2-30e08d262c40.webp","mini-girl3":"assets/mini-girl3-cc6a383d457b.webp","mini-boy3":"assets/mini-boy3-c7ec142b8a1c.webp","home":"assets/home-1afbe3548868.webp","moments":"assets/moments-78206bab8743.webp","momdad2":"assets/momdad2-446cf22bfed3.webp","momdad1":"assets/momdad1-f1311838de03.webp","title":"assets/title-2a3689451461.webp","rooms":"assets/rooms-00da70097cc5.webp","cards":"assets/cards-0ea4fb343a72.webp","regions":"assets/regions-e16c356ed4ec.webp","icons":"assets/icons-766f640486da.webp","mini-parents":"assets/mini-parents-ff25977587bf.webp","giggle":"assets/giggle-fc55b1ec0fdf.webp","buddy":"assets/buddy-5b007b9768fe.webp","proud":"assets/proud-411bc7861ca4.webp","people1":"assets/people1-b2f8004543a9.webp","uneasy":"assets/uneasy-767f6172037d.webp","homefocus":"assets/homefocus-039bb299a6ab.webp","outing":"assets/outing-b338e3091cf0.webp","moments2":"assets/moments2-fa820c87a91d.webp","startled":"assets/startled-767ebb6f3881.webp","sleepy":"assets/sleepy-eaa3e027a75d.webp","campus":"assets/campus-ff23b40be19f.webp","sulky":"assets/sulky-ffd2a6b632d5.webp","momdad3":"assets/momdad3-4a6ceecbed79.webp","moments3":"assets/moments3-8041a5d45f9b.webp","momdad4":"assets/momdad4-cb8a2e8390a4.webp","people2":"assets/people2-72afb74fcb20.webp","buddy2":"assets/buddy2-d1fa887ed58d.webp","grown":"assets/grown-8ac180a4274a.webp","works":"assets/works-3300973b9c97.webp","teachers":"assets/teachers-305b890cb91b.webp","house":"assets/house-99f2ac6ceb63.webp","places":"assets/places-7261f466a0d5.webp","mini-girl4":"assets/mini-girl4-9e445e42cdce.webp","mini-boy4":"assets/mini-boy4-8761a7d333e6.webp","moments4":"assets/moments4-3c5f61c26d05.webp","mini-parents2":"assets/mini-parents2-01752945f48f.webp","momdad5":"assets/momdad5-2f7b9f44f870.webp","crush":"assets/crush-468f979e701a.webp","buddy3":"assets/buddy3-c13a490ef0ee.webp","people3":"assets/people3-32a6090795d4.webp","worried":"assets/worried-8a83e7d7a62c.webp","meals":"assets/meals-90b22759d275.webp","house2":"assets/house2-8882ed0f54aa.webp","pals-girl":"assets/pals-girl-b33f0047c9bb.webp","pals-boy":"assets/pals-boy-7c5be962452e.webp","troubles":"assets/troubles-b18c8a718559.webp","winter":"assets/winter-09460a80162a.webp","examcrowd":"assets/examcrowd-71c2cea0664d.webp","bowed":"assets/bowed-6a5713a5b3a4.webp","uniform":"assets/uniform-bdcb16c62d5a.webp","elder":"assets/elder-00b441ef8b47.webp","second":"assets/second-e3d729e42722.webp","outside":"assets/outside-bda691d5f8f8.webp","cards2":"assets/cards2-b4d8a30f3364.webp","crush2":"assets/crush2-188e6822fd93.webp","moments5":"assets/moments5-dabffe700d09.webp","grow":"assets/grow-243fcf55d491.webp","things1":"assets/things1-bde9706fdf8d.webp","things2":"assets/things2-f25ae8ce863c.webp","pets":"assets/pets-18506b6d114a.webp","noodles":"assets/noodles-03338e83d909.webp","teachers2":"assets/teachers2-2ba23de04447.webp","moments6":"assets/moments6-ab843a840707.webp","moments7":"assets/moments7-e116dd240b97.webp","moments8":"assets/moments8-611fcded9dfa.webp","moments9":"assets/moments9-692eb966c4a4.webp","moments10":"assets/moments10-006615254be1.webp","moments11":"assets/moments11-b0257610097e.webp","moments12":"assets/moments12-0bd836f24e70.webp","moments13":"assets/moments13-5d7ea4a57768.webp","regions2":"assets/regions2-f1661432bb70.webp"}
 ;
 // 오래된 아이폰(iOS 15, 16)에 없는 기능을 채운다. 있는 브라우저에서는 아무것도 바꾸지 않는다. 맨 먼저 불러야 한다.
 'use strict'
@@ -546,6 +546,46 @@ const towns = [
     '단지 안에 작은 수학 교습소가 줄지어 있다. 한 다리 건너면 다 아는 사이다.',
     0.55,
   ],
+  [
+    '영통',
+    2800,
+    128,
+    12,
+    '수원',
+    ['영통세움고', '망포누리고'],
+    '아침에는 통근 버스가, 저녁에는 학원 버스가 같은 길에 줄을 선다.',
+    0.7,
+  ],
+  [
+    '송도',
+    3200,
+    135,
+    18,
+    '인천',
+    ['송도가람고', '해돋이누리고'],
+    '바다를 메워 만든 새 동네다. 공원이 넓고 겨울에는 바람이 세다.',
+    0.6,
+  ],
+  [
+    '세종',
+    2300,
+    112,
+    20,
+    '세종',
+    ['새롬가온고', '도담한빛고'],
+    '정부 청사를 따라 생긴 새 동네다. 옆집도 이사 온 지 얼마 안 됐다.',
+    0.5,
+  ],
+  [
+    '홍천',
+    500,
+    55,
+    60,
+    '홍천',
+    ['홍천너른고', '화촌솔빛고'],
+    '집 앞은 강이고 뒤는 산이다. 겨울이 길고 읍내에서 오는 막차는 일찍 끊긴다.',
+    0,
+  ],
 ]
 // 이름, 한 달 값(만 원), 아이가 조르는 말
 const hobbies = [
@@ -849,7 +889,7 @@ function makeFamily(options, seed) {
     recommendations: [],
     schoolArea: null,
     school: '',
-    commute: area === 5 ? 28 : 12,
+    commute: ruralTown(area) ? 28 : 12,
     subjects: [],
     joints: [],
     crossTerms: [],
@@ -1142,8 +1182,8 @@ const nameTags = {
   나: (s) => (s.family.mom ? '엄마' : '아빠'),
   다른부모: (s) => (s.family.mom ? '아빠' : '엄마'),
   짝: (s) => (s.family.mom ? '남편' : '아내'),
-  // 남해는 군이라 구청이 없다.
-  구청: (s) => (s.area === 5 ? '군청' : '구청'),
+  // 남해와 홍천은 군이라 구청이 없다. 세종은 시청 밑에 구가 없다.
+  구청: (s) => (countryside(s) ? '군청' : s.area === 13 ? '시청' : '구청'),
   딸: (s) => (s.family.girl ? '딸' : '아들'),
   친구: (s) => calledName(buddyName(s)),
   // 한 반이어야 말이 되는 이야기에 나오는 친구. 단짝과 반이 갈린 해에는 옆자리 아이가 대신 나온다(klass.js).
@@ -1192,18 +1232,28 @@ const nameTags = {
   시댁: (s) => (s.family.mom ? '시댁' : '처가'),
 }
 const townShort = (i) =>
-  ['은평구', '대치동', '목동', '분당', '수성구', '남해', '해운대', '중계동', '평촌', '둔산동', '봉선동'][i]
+  ['은평구', '대치동', '목동', '분당', '수성구', '남해', '해운대', '중계동', '평촌', '둔산동', '봉선동', '영통', '송도', '세종', '홍천'][i]
 // 짝을 적지 않은 '{짝}이었다'도 받침을 보고 '아내였다'로 바로잡는다.
 const tagPattern =
   /\{([가-힣]+)\}(?:(이에요\/예요|이랑\/랑|으로\/로|이네\/네|이야\/야|이라\/라|이다\/다|이\/가|은\/는|을\/를|과\/와|아\/야)|(이었|이에요|이예요|이고|이지|이면|이든|이나|이니|이잖|이야(?!기)|이네|이라|이랑|이다)(?!\/))?/g
 const openEnd = { 이었: '였', 이에요: '예요', 이예요: '예요' }
 // extra 는 그 자리에서만 쓰는 이름표다. 예: tell(s, '{과목} 학원', { 과목: '수학' })
-// 남해 집은 방파제 앞 마당 있는 집이다. 베란다도 엘리베이터도 경비실도 없어서, 아파트를 두고 쓴 글은 그 집에서 이렇게 읽는다.
+// 기차역도 지하철역도 없는 동네에서는 터미널이나 정류장에서 만난다. 시골집과 세종이 같이 쓴다.
+const stopWords = [
+  ['지금 역 앞이에요', '지금 터미널 앞이에요'],
+  ['그럼 역 앞에서 봐', '그럼 터미널 앞에서 봐'],
+  ['역 앞까지 같이', '터미널 앞까지 같이'],
+  ['역 앞 벤치에 앉았다가', '터미널 앞 벤치에 앉았다가'],
+  ['역에서 받은 5만 원', '터미널에서 받은 5만 원'],
+  ['갈아타는 역에서', '갈아타는 정류장에서'],
+  ['역까지 차로 데리러', '정류장까지 차로 데리러'],
+  ['역 앞에서 기다린다', '정류장에서 기다린다'],
+  ['역 앞에서 {아이}을/를 기다리다가', '정류장에서 {아이}을/를 기다리다가'],
+]
+// 남해 집은 방파제 앞, 홍천 집은 산 밑의 마당 있는 집이다. 베란다도 엘리베이터도 경비실도 없어서, 아파트를 두고 쓴 글은 그 집에서 이렇게 읽는다.
 // 할머니 댁, 회사, 병원, 학교의 엘리베이터는 그대로 둔다. 통째로 아파트 얘기인 글은 여기서 바꾸지 않고 그 집에 안 보낸다.
 const yardWords = [
-  ['지금 역 앞이에요', '지금 터미널 앞이에요'],
-  ['역 앞까지 같이', '터미널 앞까지 같이'],
-  ['역에서 받은 5만 원', '터미널에서 받은 5만 원'],
+  ...stopWords,
   ['베란다를 두 번 닦았다', '마당을 두 번 쓸었다'],
   ['베란다 상자', '창고 상자'],
   ['베란다에서 나온 내 옛날', '창고에서 나온 내 옛날'],
@@ -1215,6 +1265,31 @@ const yardWords = [
   ['베란다와', '마당과'],
   ['베란다', '마당'],
   ['아파트 모임에', '마을 모임에'],
+  ['안 오는 아파트 뒤쪽에서만', '안 오는 마을 회관 뒤쪽에서만'],
+  ['둘이 아파트 입구까지', '둘이 마을 입구까지'],
+  ['아파트 뒤 내리막', '마을 회관 뒤 내리막'],
+  ['아파트만 두 바퀴', '동네만 두 바퀴'],
+  ['옆 동 놀이터까지', '동네 놀이터까지'],
+  ['옆 건물 계단에서', '마을 회관 계단에서'],
+  ['계단에 대고 물었더니 공원이라는 소리만 올라왔다', '등에 대고 물었더니 공원이라는 소리만 들렸다'],
+  ['데리고 내려왔다가 둘이 바퀴에 바람만 넣고 올라왔다', '데리고 나왔다가 둘이 바퀴에 바람만 넣고 들어왔다'],
+  ['같이 내려가서 자전거에', '같이 나가서 자전거에'],
+  ['관리비 고지서', '전기 요금 고지서'],
+  ['관리비가 더는 안 줄어서', '전기 요금이 더는 안 줄어서'],
+  ['월세와 관리비', '월세와 공과금'],
+  ['월세, 관리비, ', '월세, 전기 요금, '],
+  ['관리비, 보험료', '전기 요금, 보험료'],
+  ['관리비 낼 돈이 빠듯하다', '월세 낼 돈이 빠듯하다'],
+  ['관리비', '수도세'],
+  ['엘리베이터에서 만난 같은 반 엄마가', '버스에서 만난 같은 반 엄마가'],
+  ['어제 엘리베이터에서 방귀', '어제 버스에서 방귀'],
+  ['나도 엘리베이터를 기다리는 동안', '나도 버스를 기다리는 동안'],
+  ['열지 말고 밑에서 손 한번', '열지 말고 대문 앞에서 손 한번'],
+  ['나도 창문을 올려다보는 버릇이', '나도 창문부터 보는 버릇이'],
+  ['위층이 쿵쿵거려서', '옆집 개가 자꾸 짖어서'],
+  ['셋이 분리수거장까지 몇 번을 날랐다', '셋이 마을 재활용 모으는 데까지 몇 번을 날랐다'],
+  ['분리수거장', '재활용장'],
+  ['첫 주에는 지하철을 타고', '첫 주에는 시외버스를 타고'],
   ['경비 아저씨 옆에', '가게 아저씨 옆에'],
   ['경비 아저씨가 나서서', '가게 아저씨가 나서서'],
   ['우리 아파트 계단을 오르내린다. 간 김에 내 택배도 들고 올라왔다', '우리 집 앞 방파제를 오르내린다. 온 김에 내 택배도 들고 왔다'],
@@ -1235,8 +1310,47 @@ const yardWords = [
   ['웃는 소리가 1층까지', '웃는 소리가 골목 끝까지'],
   ['{그애}이/가 1층에서 손을', '{그애}이/가 대문 앞에서 손을'],
 ]
-const flatWord = /베란다|아파트|경비 아저씨|엘리베이터|1층|우리 층|지금 역 앞|역 앞까지 같이|역에서 받은/
-const yardTold = (text) => (flatWord.test(text) ? yardWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
+const flatWord = /베란다|아파트|경비 아저씨|엘리베이터|1층|우리 층|역 앞|역에서|역까지 차로|옆 동 놀이터|옆 건물 계단|계단에 대고|바퀴에 바람만|같이 내려가서 자전거|관리비|밑에서 손 한번|위층이 쿵쿵|분리수거장|첫 주에는 지하철/
+// 홍천에는 바다가 없다. 방파제가 나오는 두 줄만 먼저 바꾸고 나머지는 같은 표를 쓴다.
+const hillWords = [
+  ['우리 아파트 계단을 오르내린다. 간 김에 내 택배도 들고 올라왔다', '우리 집 뒤 산길을 오르내린다. 온 김에 내 택배도 들고 왔다'],
+  ['아파트를 한 바퀴 도니', '둑길을 끝까지 갔다 오니'],
+  ...yardWords,
+]
+// 세종에는 지하철이 없다. 아파트는 그대로 두고 타는 것만 버스로 읽는다. ‘지하철역 표지판’ 같은 일 이름은 안 바꾼다.
+const railTails = { 을: '를', 이: '가', 은: '는', 에서: '에서', 로: '로' }
+const railTold = (text) =>
+  /지하철|역 앞|역에서|역까지 차로/.test(text)
+    ? stopWords.reduce((t, [from, to]) => t.replaceAll(from, to), text).replace(/지하철(을|이|은|에서|로)(?![가-힣])/g, (_, tail) => '버스' + railTails[tail])
+    : text
+// 송도는 바다를 메운 평지라 산도 언덕도 강도 없다. 그런 데를 오가는 글은 그 집에서 공원과 바람으로 읽는다.
+const shoreWords = [
+  ['둘이 뒷산에 갔다. 내려오는 길에', '둘이 공원에 갔다. 돌아오는 길에'],
+  ['둘이 뒷산에 올라간다', '둘이 공원을 끝까지 걷는다'],
+  ['뒷산에 간 첫 주에는', '공원에 간 첫 주에는'],
+  ['뒷산에 올라가 소원을', '해돋이공원에 가서 소원을'],
+  ['둘이 강가에 다녀왔다', '둘이 공원에 다녀왔다'],
+  ['강가에 돗자리를', '공원에 돗자리를'],
+  ['강가에서 {짝}', '공원에서 {짝}'],
+  ['언덕에서 미끄러졌다', '모퉁이에서 미끄러졌다'],
+  ['오르막에서는 둘 다 내려서 끌고 올라갔다', '맞바람이 셀 때는 둘 다 내려서 끌고 갔다'],
+  ['자전거로 내리막을 내려오는', '자전거로 지하 주차장 길을 내려오는'],
+  ['아파트 뒤 내리막이라는', '지하 주차장 내리막이라는'],
+  ['학교 앞 내리막에서', '학교 앞 횡단보도에서'],
+  ['개천에 거품이', '공원 물길에 거품이'],
+  ['언덕 없는 데', '바람 안 부는 데'],
+  ['“언덕이 왜?”', '“바람이 왜?”'],
+  ['학교가 언덕 위잖아. 여름마다 등이 다 젖어.” 여름 교복을 두 벌 더', '학교는 가는 길에 바람이 너무 세. 겨울마다 귀가 얼어.” 귀마개를 두 개나'],
+  ['마트 갈 때도 언덕 피해서', '마트 갈 때도 바람 피해서'],
+  ['“평지로 가면', '“안 춥게 가면'],
+  ['이번에도 오르막길부터', '이번에도 바람부터'],
+  ['언덕 없는 학교가', '바람 덜 부는 학교가'],
+  ['언덕 있는 학교는', '바람 센 학교는'],
+  ['언덕이 있는지만', '바람이 센지만'],
+]
+const shoreTold = (text) => (/뒷산|강가|언덕|오르막|내리막|개천|평지로/.test(text) ? shoreWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
+const yardTold = (s, text) =>
+  flatWord.test(text) ? (s.area === 5 ? yardWords : hillWords).reduce((t, [from, to]) => t.replaceAll(from, to), text) : text
 // 방 하나를 줄여 옮긴 집(h-broke)의 부부는 거실 책장 뒤에서 잔다. 이 집에는 안방이 없다. 긴 말부터 바꾼다.
 const nookWords = [
   ['안방을 내드리고 나는 거실에서', '책장 뒤 자리를 내드리고 나는 소파에서'],
@@ -1279,7 +1393,7 @@ const leadTold = (s, text) =>
 function tell(s, text, extra = null) {
   const raw = leadTold(s, String((typeof text === 'function' ? text(s) : text) ?? '')),
     home = s?.flags?.small ? nookTold(raw) : raw,
-    body = s?.area === 5 ? yardTold(home) : home
+    body = !s ? home : s.area === 12 ? shoreTold(home) : !railless(s) ? home : countryside(s) ? yardTold(s, home) : railTold(home)
   return body.replace(tagPattern, (whole, tag, pair, stem) => {
     const word = extra?.[tag] ?? nameTags[tag]?.(s)
     if (word == null) return whole
@@ -1349,8 +1463,8 @@ const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))
 // 학교 시험은 버리고 수능만 보기로 한 집. 고2 때(d-bet)나 고3 봄(u-nosusi)에 정하고, 여름에 풀거나 9월 원서 앞에서 마음을 바꾼다(senior.js 의 turned).
 const csatOnly = (s) => on(s, 'jeongsi') && year(s) < 10 && s.turn < 115
-// 남해에서 옛 동네 엄마가 옆집으로 이사 온 뒤(z-moved-neighbor)로는 우리를 모르는 이웃이 앞집뿐이다.
-const sideDoor = (s) => (s.area === 5 && neighborFollowed(s) ? '앞집' : '옆집')
+// 시골집에서 옛 동네 엄마가 옆집으로 이사 온 뒤(z-moved-neighbor)로는 우리를 모르는 이웃이 앞집뿐이다.
+const sideDoor = (s) => (countryside(s) && neighborFollowed(s) ? '앞집' : '옆집')
 // 수시 원서를 한 칸만 쓰겠다던(u-nosusi) 아이가 아무 말 없이 여섯 칸을 채워 온 집인가. 6월에 셋이 원서 얘기를 한 집(u-june)은 벌써 안다.
 const boxFilled = (s) => on(s, 'oneBox') && s.seen['u-june'] == null
 // 아이 생일은 10월이다. 생일 이야기는 한 해에 하나만 온다. 11월까지 오는 것이 있어서 지난달도 본다.
@@ -1433,6 +1547,10 @@ const regions = [
   '수도권',
   '충청권',
   '호남권',
+  '수도권',
+  '수도권',
+  '충청권',
+  '강원권',
 ]
 const localCities = [
   '서울',
@@ -1446,8 +1564,17 @@ const localCities = [
   '안양',
   '대전',
   '광주',
+  '수원',
+  '인천',
+  '세종',
+  '홍천',
 ]
 const cityZone = (i) => localCities[i] === '서울'
+// 읍면에 사는 집. 아파트 대신 마당 있는 집이고, 중1부터 고3까지 다니면 농어촌 전형을 쓸 수 있다.
+const ruralTown = (i) => ['남해', '홍천'].includes(localCities[i])
+const countryside = (s) => ruralTown(s.area)
+// 지하철이 없는 동네. 세종은 아파트에 살지만 버스만 다닌다.
+const railless = (s) => countryside(s) || localCities[s.area] === '세종'
 const nearby = (a, b) => localCities[a] === localCities[b]
 function recordLocation(s) {
   const t = s.turn
@@ -1467,7 +1594,7 @@ function eligibility(s, c) {
   for (let t = 48; t <= Math.min(s.turn, 119); t++) if (!present.has(t)) return '그동안 산 곳이 다 적혀 있지 않아요'
   if (c.special === '농어촌 6년') {
     // 한 집에 함께 사는 부모와 아이. 학생만 전입하는 경우는 지원하지 않는다.
-    if (!a.every((row) => row.area === 5 && row.school === 5)) return '중1부터 남해에 살아야 쓸 수 있어요'
+    if (!a.every((row) => ruralTown(row.area) && ruralTown(row.school))) return '중1부터 시골에 살아야 쓸 수 있어요'
     return ''
   }
   const middle = a.filter((row) => row.turn < 84),
@@ -1498,11 +1625,19 @@ function openTracks(rows) {
     local: !why,
     why,
     zone: high.at(-1) || '',
-    farm: rows.every((r) => r.area === 5 && r.school === 5),
+    farm: rows.every((r) => ruralTown(r.area) && ruralTown(r.school)),
   }
 }
 function qualificationNotes(s) {
   const y = year(s)
+  if (y < 4 && !movingOpen)
+    return [
+      '지방 의대와 약대에는 그 지역에서 자란 학생만 뽑는 자리가 따로 있어요(지역인재). ' +
+        (regions[s.area] === '수도권' ? '우리 집은 수도권이라 못 써요.' : '중학교와 고등학교를 여기서 다니면 쓸 수 있어요.'),
+      '시골에서 중학교와 고등학교를 다닌 학생만 뽑는 자리도 있어요(농어촌). ' +
+        (countryside(s) ? '여기서 계속 다니면 쓸 수 있어요. 서울에 있는 대학에도 그 자리가 있어요.' : '우리 동네는 해당이 없어요.'),
+      '중1 3월부터 고3 졸업까지 산 곳만 봐요.',
+    ]
   if (y < 4)
     return [
       '지방 의대와 약대에는 그 지역에서 자란 학생만 뽑는 자리가 따로 있어요(지역인재).',
@@ -1520,9 +1655,9 @@ function qualificationNotes(s) {
     '<b>농어촌 전형</b> ' +
       (farm
         ? y < 10
-          ? '아직 쓸 수 있어요. 고3 졸업까지 남해에 살아야 해요.'
-          : '쓸 수 있어요. 중1부터 고3까지 남해에서 살고 다녔어요.'
-        : '못 써요. 중1부터 고3까지 남해에서 살고 다녀야 해요.'),
+          ? '아직 쓸 수 있어요. 고3 졸업까지 시골에 살아야 해요.'
+          : '쓸 수 있어요. 중1부터 고3까지 시골에서 살고 다녔어요.'
+        : '못 써요. 중1부터 고3까지 시골에서 살고 다녀야 해요.'),
     y >= 10
       ? '졸업한 날까지 산 곳만 봐요.' + (movingOpen ? ' 재수하는 동안에는 이사해도 괜찮아요.' : '')
       : local || farm
@@ -1559,7 +1694,7 @@ function moveConsequence(s, index) {
             '예요.'
   // 지방으로 가는 이사가 자격을 만들어 주는 건 중1 3월 전까지다. 늦은 이사에 헛된 기대를 걸지 않게 적는다.
   const country = regions[s.area] === '수도권' && regions[index] !== '수도권',
-    seats = [country && '지역 학생 전형(지역인재)', index === 5 && '농어촌 전형']
+    seats = [country && '지역 학생 전형(지역인재)', ruralTown(index) && '농어촌 전형']
       .filter(Boolean)
       .join('과 ')
   if (y < 4) return school + (seats ? ' 중1부터 고3까지 여기 살면 ' + seats + '을 쓸 수 있어요.' : '')
@@ -1625,7 +1760,7 @@ function afterRelocation(s, index) {
             ? 12
             : 28
           : 48
-        : index === 5
+        : ruralTown(index)
           ? 28
           : 12
   recordLocation(s)
@@ -2397,8 +2532,8 @@ function assignSchool(s, pairs) {
     level = won ? won.step : -1
   s.school = late ? pairs[0][1] : won ? won.pair[roll(s, '내지망') < 0.63 ? 0 : 1] : pickOne(s, 'last', local)
   s.schoolArea = towns.findIndex((t) => t[5].includes(s.school))
-  // 남해에서는 외고나 자사고와 읍내 일반고에 함께 낼 수 없다. 떨어지면 먼 학교만 남는다.
-  s.commute = late && s.area === 5 ? 48 : local.includes(s.school) ? (s.school === local[0] ? 12 : 28) : 48
+  // 시골에서는 외고나 자사고와 읍내 일반고에 함께 낼 수 없다. 떨어지면 먼 학교만 남는다.
+  s.commute = late && countryside(s) ? 48 : local.includes(s.school) ? (s.school === local[0] ? 12 : 28) : 48
   s.flags.lab = towns.some((town) => town[5][1] === s.school)
   s.flags.allocation = !city
     ? '우리 지역 안에서 추첨'
@@ -2414,7 +2549,7 @@ function assignSchool(s, pairs) {
     // 가을에 집 앞 학교를 가고 싶다던 집(stories-c.js 의 c-fork)
     nearby = on(s, 'nearSchool') || s.count['after/c-fork1']
   const wish = late
-    ? s.area === 5
+    ? countryside(s)
       ? sent + '에 원서를 낸 집은 읍내 학교에 같이 낼 수가 없다. ' + (s.high.sent[lateKey]?.gone ? '면접에 안 가기로 했으니' : '떨어지고 나니') + ' 남은 곳은 멀리 있는 {학교}뿐이었다. {아이}은/는 괜찮다고 하는데 아침마다 깨워 보낼 일이 걱정이다.'
       : sent + '에 원서를 내면 1지망 칸은 못 쓴다. 그래서 2지망에 적은 {학교}으로/로 배정됐다. 알고 쓴 원서인데도 {아이}은/는 한동안 말이 없었다.'
     : level < 0 && city && !top
@@ -2432,7 +2567,7 @@ function assignSchool(s, pairs) {
           ? '1지망이 됐다. {아이}은/는 처음부터 여기 가고 싶었다며 좋아했고, {짝}은/는 아쉬운지 배정 문자를 한 번 더 열어 봤다.'
           : '1지망이 됐다. {아이}이/가 배정 문자를 보고 방방 뛰었다.'
         : '2지망이 됐다. “2지망도 내가 쓴 거잖아.” {아이}이/가 나보다 먼저 말했다.'
-  const way = late && s.area === 5 ? '버스로 48분이 걸린다. 막차 시간을 적어서 냉장고에 붙여 뒀다.' : {
+  const way = late && countryside(s) ? '버스로 48분이 걸린다. 막차 시간을 적어서 냉장고에 붙여 뒀다.' : {
     12: '걸어서 12분이다. 아침에 조금이라도 더 잘 수 있어서 좋다고 한다.',
     28: '버스로 28분이다. 앉아서 가려면 7시 버스를 타야 한다.',
     48: '지하철을 갈아타고 48분이다. 3년을 다닐 생각을 하니 벌써 걱정이다.',
@@ -2484,7 +2619,7 @@ function courseChoice(s, id, online = false) {
 }
 function jointCourse(s, i) {
   // 기숙사 학교는 사는 동네와 상관없이 수업이 열린다.
-  return s.area === 5 && !highOf(s).dorm ? i > 1 : s.flags.lab ? [3, 4].includes(i) : [2, 5].includes(i)
+  return countryside(s) && !highOf(s).dorm ? i > 1 : s.flags.lab ? [3, 4].includes(i) : [2, 5].includes(i)
 }
 function coursePass(common, attendanceRate, achievement) {
   return attendanceRate >= 2 / 3 && (!common || achievement >= 40)
@@ -2916,6 +3051,7 @@ const colleges = (() => {
     jinyang: ['진양대', 9, 5],
     cheonghak: ['청학대', 9, 5],
     namgang: ['남강대', 9, 5],
+    soyang: ['소양대', 6, 14, 1],
   }
   return [
     // 학교, 학과, 전형, 진로, 군, 작년 수시로 붙은 아이들의 내신(5등급제), 작년 정시로 붙은 아이들의 국수탐 백분위,
@@ -2996,6 +3132,28 @@ const colleges = (() => {
     ['surak', '국어국문', '교과', 0, '다', 2.0, 73.6, '없음'],
     ['surak', '체육교육', '실기', 3, '다', 2.9, 57.1, '없음'],
     ['surak', '시각디자인', '실기', 3, '가', 2.7, 62.1, '없음'],
+    // 농어촌 전형. 서울에 있는 대학도 시골에서 여섯 해를 다닌 아이를 따로 뽑는다.
+    // 학교마다 공개한 결과를 다 찾지는 못해서 어림한 값이다. 2025학년도 정시 결과가 공개된 서울의 한 대학에서 일반 84.5, 농어촌 76.4로
+    // 백분위가 8쯤 낮은 것을 잣대로, 급이 비슷한 대학의 일반 전형에서 내려 잡았다. 합격선이 아주 높은 곳은 차이를 덜 뒀다.
+    ['hanguk', '경영학', '종합', 0, '나', 1.4, 90.5, '없음', '농어촌 6년'],
+    ['gwanghwa', '컴퓨터공학', '종합', 1, '가', 1.4, 90, '없음', '농어촌 6년'],
+    ['inwang', '기계공학', '종합', 1, '가', 1.5, 88.5, '없음', '농어촌 6년'],
+    ['cheonggye', '경영학', '종합', 0, '나', 1.6, 84, '없음', '농어촌 6년'],
+    ['hangang', '소프트웨어', '종합', 1, '다', 1.6, 84.5, '없음', '농어촌 6년'],
+    ['namsan', '심리학', '종합', 0, '다', 1.7, 83.5, '없음', '농어촌 6년'],
+    ['deoksu', '환경공학', '종합', 1, '나', 1.7, 82.5, '없음', '농어촌 6년'],
+    ['bukak', '간호학', '교과', 2, '가', 1.8, 76.5, '둘칠', '농어촌 6년'],
+    ['yongma', '언론영상', '종합', 0, '나', 2.1, 75.5, '없음', '농어촌 6년'],
+    ['nodeul', '경영학', '교과', 0, '가', 1.9, 75, '없음', '농어촌 6년'],
+    ['surak', '심리학', '종합', 0, '다', 2.6, 66, '없음', '농어촌 6년'],
+    ['nakdong', '간호학', '교과', 2, '가', 1.8, 73, '둘칠', '농어촌 6년'],
+    ['geumjeong', '기계공학', '교과', 1, '다', 1.9, 76, '둘칠', '농어촌 6년'],
+    ['duryu', '간호학', '교과', 2, '나', 2.0, 66, '없음', '농어촌 6년'],
+    // 강원의 거점 국립대. 강원에 사는 집도 지역인재와 농어촌 자리를 쓸 곳이 있어야 한다.
+    ['soyang', '의예과', '교과', 2, '다', 1.0, 96.3, '평균의', '지역인재', '충실도'],
+    ['soyang', '간호학', '교과', 2, '가', 1.7, 74, '둘칠'],
+    ['soyang', '경영학', '교과', 0, '나', 2.3, 70.5, '없음'],
+    ['soyang', '컴퓨터공학', '종합', 1, '다', 2.4, 63, '없음', '농어촌 6년'],
   ].map(([key, major, kind, field, group, grade, pct, min, special = '', way = '', pick = false], id) => {
     const [school, tier, area, national] = campus[key],
       regular = way || (kind === '실기' ? '실기' : '수능'),
@@ -3039,7 +3197,7 @@ const suits = (s, c) =>
   !!s.conversations?.some((v) => v.id === c.id && v.year === year(s))
 // 이름만 봐서는 어느 정도 학교인지 알 수 없어서 옆에 붙이는 말
 // 지방 대학은 ‘지방 사립’만으로는 어디인지 모른다. 도시 이름을 앞에 붙인다
-const collegeCities = { 4: '대구', 5: '경남', 6: '부산', 9: '대전', 10: '광주' }
+const collegeCities = { 4: '대구', 5: '경남', 6: '부산', 9: '대전', 10: '광주', 14: '강원' }
 const collegeTag = (c) => {
   const tier = collegeTiers[c?.tier] || '',
     city = collegeCities[c?.area]
@@ -3059,6 +3217,7 @@ const juniorPlaces = (() => {
     '부산 울산 경남권': ['장산보건대', '황령과학대', '광안문화대'],
     충청권: ['보문보건대', '갑천과학대', '유등문화대'],
     호남권: ['금당보건대', '풍암과학대', '사직문화대'],
+    강원권: ['봉의보건대', '공지과학대', '의암문화대'],
     남해: ['망운대', '망운대', '망운대'],
   }
   // 한 학기 등록금(만 원). 2026년 전문대 평균에서 인문사회, 공학, 자연, 예체능 차례다.
@@ -3601,8 +3760,8 @@ function captureOffers(s, regular) {
 // either 는 추첨하기 전에 두 경우를 다 보여 줄 때 쓴다.
 function offerCosts(s, c) {
   const near = nearby(s.area, c.area),
-    // 분당이나 평촌에서 서울로는 광역버스로 다닌다.
-    local = near || (regions[s.area] === '수도권' && regions[c.area] === '수도권')
+    // 분당이나 평촌에서 서울로는, 세종에서 대전으로는 광역버스로 다닌다.
+    local = near || (['수도권', '충청권'].includes(regions[s.area]) && regions[c.area] === regions[s.area])
   const medical = c.major.includes('의예') || c.major === '약학과'
   const fee = c.fee ?? (medical ? 516 : c.national ? 212 : c.field === 3 ? 417 : 410)
   const grant = [50, 180, 220][s.family.diff],
@@ -4721,7 +4880,7 @@ const wishLines = {
     '나 달리기는 별로인데 애들 가르쳐 주는 건 재밌어. 저번에 {친구}도 나한테 배우고 기록 좋아졌어.',
   ],
   환경공학: [
-    '비 온 다음 날 개천에 거품이 떠. 구청에 전화했더니 왜 그런지 아직 모른대. 그래서 내가 물을 떠다가 조사해 보려고.',
+    '비 온 다음 날 개천에 거품이 떠. {구청}에 전화했더니 왜 그런지 아직 모른대. 그래서 내가 물을 떠다가 조사해 보려고.',
     '우리 분리수거 열심히 하잖아. 근데 그게 다 재활용되는 게 아니래. 그거 보고 좀 충격받아서 계속 찾아봤어.',
   ],
   자율전공: [
@@ -7656,8 +7815,8 @@ const {
             [m.self >= 72, '걔는 {나}이랑/랑 통화할 때 목소리가 달라요. 아기 같아요. 말하지 마세요.'],
           ],
     )
-    // {이웃}네는 같은 동 8층이다. 이사했거나 남해에 살면 이제 마주칠 일이 없다.
-    const sameDoor = s.area !== 5 && s.flags.moved == null
+    // {이웃}네는 같은 동 8층이다. 이사했거나 시골집에 살면 이제 마주칠 일이 없다.
+    const sameDoor = !countryside(s) && s.flags.moved == null
     const neighbor = speak(s, 'neighbor', [
       [
         home.apart,
@@ -8582,7 +8741,7 @@ const {
     ],
     [
       '(받지 마)’',
-      '내 휴대폰에 {나} 이름 뒤에 ‘받지 마’라고 써 놨던 거, 이제 지웠어. 그때는 학원 빠질 때마다 전화 와서 그랬어. 미안.',
+      '내 휴대폰에 {나} 이름 뒤에 ‘받지 마’라고 써 놨던 거, 이제 지웠어. 그때는 받을 때마다 어디냐고만 물어서 그랬어. 미안.',
       '',
     ],
     [
@@ -9015,7 +9174,7 @@ const {
       ],
       [
         kept.filter((r) => r.wished),
-        (r) => `냉장고에 ${pinned(r)}이 아직 있어. 그날은 좋았는데. 그날처럼 하면 되는데 왜 안 될까.`,
+        (r) => `냉장고에 ${pinned(r)}이 아직 있어. 그거 고를 때는 우리 둘이 마음이 맞았는데. 요즘은 왜 그게 안 될까.`,
         (r) =>
           `냉장고에 ${pinned(r)} 있잖아. ` +
           pickOne(s, 'letter/matched', [
@@ -9335,7 +9494,7 @@ const {
       once(s, 'jasa') && ['자기소개서 첫 줄', '‘급식이 맛있다고 들었습니다’'],
       ...(s.short ? [] : highCredits(s)),
       seen('사랑') && ['첫사랑', '{그애이름} (본인 부탁으로 통편집)'],
-      [s.seen?.['f-railway'] != null ? '기차 정비' : '전교 1등', '{이웃이름}'],
+      [s.seen?.['f-railway'] != null ? '기차 정비' : s.seen?.['v-top'] != null ? '이웃집 아이' : '전교 1등', '{이웃이름}'],
       ['소문 배달', '{이웃} 엄마'],
       s.costs.학비 >= 600 && ['학원비 결제', '최 실장'],
       ['퇴근 방해', '박 부장'],
@@ -9855,7 +10014,7 @@ const {
       return homeLater.choose(s, 'ending/pair', [
         '산책하면서 하는 얘기의 절반은 아직 {아이} 얘기다.',
         '화요일 산책은 비가 와도 한다. ' +
-          (s.area === 5 ? '비 오는 날은 둘 다 장화를 신는다.' : '비 오는 날은 지하 주차장이라도 돈다.'),
+          (countryside(s) ? '비 오는 날은 둘 다 장화를 신는다.' : '비 오는 날은 지하 주차장이라도 돈다.'),
       ])
     if (m.bond > 74)
       return homeLater.choose(s, 'ending/pair', [
@@ -9891,13 +10050,13 @@ const {
     ])
   }
 
-  // 남해에는 지하철도 엘리베이터도 없고 버스는 한 시간에 한 대다. 결말에서 그 말과 자리만 바꾼다.
+  // 남해와 홍천에는 지하철도 엘리베이터도 없고 버스는 한 시간에 한 대다. 결말에서 그 말과 자리만 바꾼다.
   const seaside = {
     separate: ['엘리베이터 문이 닫힐 때까지', '버스가 모퉁이를 돌 때까지', 'door'],
     trophy: ['지하철에서', '밤에 부엌에 서서', 'chat'],
     quiet: ['버스를 두 대 보냈다.', '버스를 그냥 보냈다. 다음 버스는 한 시간 뒤다.', 'busStop'],
   }
-  // 결말 글. 자리만 바꾸는 남해와, 성적 얘기로 멀어진 집이 아닌데 전화가 짧아진 집은 말을 바꾼다.
+  // 결말 글. 자리만 바꾸는 시골집과, 성적 얘기로 멀어진 집이 아닌데 전화가 짧아진 집은 말을 바꾼다.
   function sceneOf(s, tie, sea) {
     const text = endings[tie][1],
       home = livedAs(s)
@@ -9935,7 +10094,7 @@ const {
           .replace(/\{짝\}이랑\/랑 /, '')
           .replace('{짝}이/가 얼른 소리부터 키운다', '얼른 소리부터 키운다')
           .replace('{짝}이/가 저것도 우리 애가 고친 거 아니냐고 한다', '저것도 우리 애가 고친 건가 싶어서 올려다본다')
-    const sea = s.area === 5 && seaside[tie]
+    const sea = countryside(s) && seaside[tie]
     const t = s.temper,
       [day, dayWords, daySpot] = dayOf(s, metrics, tie, c),
       letter = letterOf(s, metrics, tie)
@@ -10067,7 +10226,7 @@ const {
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.
       before: later.before,
       since: later.since,
-      homePlace: later.place || endings[tie][3],
+      homePlace: later.place || yardPlace(s, endings[tie][3]),
       // 졸업하고 10년. 내가 무엇을 하고 사는지, 아이와 어떤지, 초5 때 넷이 어디 있는지(paths.js)
       ten: typeof paths !== 'undefined' ? {
         ...paths.tenYears(s, metrics, tie, hearsay), ...(s.short && { pals: [] }),
@@ -11737,7 +11896,7 @@ const homeLater = (() => {
               ? '{아이}이/가 많이 지쳐 있던 때가 있었다. 그때 못 한 얘기가 쌓여서 졸업할 때까지 서로 서먹했다.'
               : since + '잠깐만, 이따가 하자고 넘긴 얘기가 쌓였다. 나중에는 {아이}도 두 번은 안 물어봤다.',
       quiet: () =>
-        home.burnt || home.sick || s.seen['w-skip-belly'] != null
+        home.burnt || home.sick || s.seen['w-skip-belly'] != null || ['report', 'quit', 'empty'].some((id) => s.cruxes?.[id])
           ? '{아이}이/가 크게 힘들어한 때가 있었다. 조금 나아지고 나니 다 지나간 줄 알았다. 그 뒤로는 요즘 어떠냐고 다시 물어본 적이 별로 없다.'
           : '{아이}이/가 뭐든 알아서 잘하길래 괜찮은 줄 알았다. 힘든 건 없냐고 자세히 물어본 적이 별로 없다.',
       trophy: () => since + (hated && sore && !pushy ? sore : pushy ? push : way()) + ' 붙고 나면 다 풀릴 줄 알았다.',
@@ -11921,7 +12080,7 @@ const homeLater = (() => {
     [(s) => share(s, 'us') >= 0.3, '몇 해 전에 정년을 했다. 금요일마다 {짝}과/와 시골 버스를 타고 아무 데나 내린다. 지난주에는 장날이라 도넛만 열 개 사 왔다.'],
     [(s) => share(s, 'near') >= 0.35, '몇 해 전에 정년을 했다. 아침마다 초등학교 앞에서 노란 깃발을 들고 길 건너는 아이들을 봐 준다. 가방이 몸보다 큰 애들이 먼저 인사한다.'],
     [(s) => share(s, 'work') >= 0.3, '정년까지 다 채우고 나왔다. 집에 있으니 하루가 너무 길어서 동네 주민센터에서 컴퓨터를 배운다. 옆자리를 보니 같은 회사에 다니던 박 부장이었다.'],
-    [() => true, '몇 해 전에 정년을 했다. 아파트 뒤 텃밭 한 줄을 빌렸는데 고추가 너무 열려서 두 아이한테 한 봉지씩 부친다.'],
+    [() => true, '몇 해 전에 정년을 했다. 동네 텃밭 한 줄을 빌렸는데 고추가 너무 열려서 두 아이한테 한 봉지씩 부친다.'],
     [() => true, '몇 해 전에 정년을 했다. 깨울 아이도 없는데 아침 여섯 시면 눈이 떠진다. 도서관이 문을 여는 아홉 시까지 동네를 세 바퀴 돈다.'],
   ]
   // 첫째를 키운 집에서 paths.works 를 다 본 다음에 오는 글. 어느 집에서나 맞는다.
@@ -13448,8 +13607,10 @@ const middleBus = (() => {
     comic: '“{친구}도 거기래.” {아이}이/가 공책에 버스를 그렸다. 맨 뒤에 둘이 앉아 있다. “그 앞에서 졸고 있는 사람은 누구야?” “{나}.”',
     rich: '“{친구}도 같은 학교야!” {아이}이/가 내 손을 잡고 두 번 뛰었다. 그러고는 목소리를 낮췄다. “근데 차비는 용돈에서 빼?”',
   }
+  // 소문 일이 아직 안 끝났어도 둘이 벌써 화해한 집. {친구}이/가 정말로 말을 옮긴 집은 사과를 받고도 한동안 서먹하다.
+  const madeUp = (s) => s.affair?.id === 'leak' && on(s, 'leakMade') && truthOf(s, 'leak') !== 'told'
   // {친구}과/와 얽힌 큰일이 아직 안 끝난 집
-  const stiff = (s) => !!s.affair && affairFaces[s.affair.id]?.with === '단짝'
+  const stiff = (s) => !!s.affair && affairFaces[s.affair.id]?.with === '단짝' && !madeUp(s)
   const photos = {
     coach: '“{친구}도 여기래!” 어린이날 둘이 찍은 네 컷 사진을 가져왔다. “교복 입고도 이렇게 뛸 수 있을까?” {아이}이/가 그 자리에서 팔짝 뛰었다.',
     shop: '“{친구}도 여기래!” 어린이날 찍은 네 컷 사진 옆에 자를 댄다. “학교 앞에 문구점 있지? 이만한 액자도 팔까?”',
@@ -13478,7 +13639,7 @@ const middleBus = (() => {
     // 다른 일로 둘이 말을 안 하고 지내는 중이면 반가워 소리를 지르지 않는다.
     if (stiff(s)) return '“{친구}도 거기래.” {아이}이/가 그 말만 하고 방에 들어갔다. 요즘 둘이 서먹해서 좋다는 건지 싫다는 건지 모르겠다.'
     // 그 일이 나쁘게 끝나고 두어 달이 안 됐으면 배정된 날 다시 말을 튼다. 절교하고 새로 사귄 단짝과는 서먹한 적이 없다.
-    if (weekNo(s) < (s.palSore ?? -1) && !(s.turn - s.flags.parted < 4)) return '{아이} 말로는 {친구}도 거기란다. 한동안 서먹하던 둘인데 {친구}이/가 먼저 와서 “너도 거기지?” 했다고 한다. 버스는 같이 타기로 했단다.'
+    if (madeUp(s) || (weekNo(s) < (s.palSore ?? -1) && !(s.turn - s.flags.parted < 4))) return '{아이} 말로는 {친구}도 거기란다. 한동안 서먹하던 둘인데 {친구}이/가 먼저 와서 “너도 거기지?” 했다고 한다. 버스는 같이 타기로 했단다.'
     return ''
   }
   function assigned(s) {
@@ -13525,7 +13686,7 @@ const middleBus = (() => {
       ? '{아이}이/가 정거장 이름을 종이에 적었다. 일요일에 {친구}이랑/랑 둘이서 버스를 타 본단다.'
       : '일요일 아침, {아이}이랑/랑 {친구}이/가 둘이서 중학교까지 버스를 타 본단다.'
     // 학교는 벌써 시작했다. 연습하는 날까지 어떻게 다녔는지부터 적는다. 자전거를 타겠다던 집(b-bike)도 있다.
-    const till = s.seen['b-bike'] != null ? '입학하고는 자전거로 다녔다. ' : s.forks?.far1?.i === 0 ? '매일 차로 데려다주기로 했다. ' : s.turn > 48 ? '입학하고 여태 차로 데려다줬다. ' : '입학하고 첫 주는 차로 데려다줬다. '
+    const till = s.seen['b-bike'] != null ? '입학하고는 자전거로 다녔다. ' : s.forks?.far1?.i === 0 ? '매일 차로 데려다주기로 했다. ' : s.forks?.far1?.i === 2 ? '일어나는 건 혼자 해도 아침마다 차로 데려다줬다. ' : s.turn > 48 ? '입학하고 여태 차로 데려다줬다. ' : '입학하고 첫 주는 차로 데려다줬다. '
     return intro(s) + till + plan + ' “따라오지 마. 연습이잖아.” 알았다고 했는데 현관문이 닫히자마자 차 열쇠를 찾았다.'
   }
   // 이번 봄에 매일 태워 주기로 했다면, 버스를 타 보겠다는 날도 그 약속을 지우지 않는다.
@@ -13540,7 +13701,7 @@ const middleBus = (() => {
   // 버스 이야기의 다른 꼴이 시작하는 말. 배정받은 날 부모가 한 일, 그사이 이사한 일, 여태 차로 데려다준 일을 적는다.
   const start = (s) =>
     intro(s) +
-    (s.seen['b-bike'] != null ? '입학하고는 자전거로 다니다가 ' : s.forks?.far1?.i === 0 ? '매일 차로 데려다주기로 했는데 ' : s.turn > 48 ? '입학하고 여태 차로 데려다주다가 ' : '입학하고 첫 주는 차로 데려다주다가 ')
+    (s.seen['b-bike'] != null ? '입학하고는 자전거로 다니다가 ' : s.forks?.far1?.i === 0 ? '매일 차로 데려다주기로 했는데 ' : s.forks?.far1?.i === 2 ? '일어나는 건 혼자 해도 아침마다 차로 데려다주다가 ' : s.turn > 48 ? '입학하고 여태 차로 데려다주다가 ' : '입학하고 첫 주는 차로 데려다주다가 ')
   return { assigned, apart, away, mate, far, withPal, ride, practice, intro, start, moved, way, recall, photoed, stiff, same, firstRide, waited }
 })()
 
@@ -13645,10 +13806,10 @@ const storiesA = [
     alarm: 'calendar',
     big: true,
     title: '반 대표 뽑는데 다들 눈을 피한다',
-    // 남해 집은 아파트가 아니라서 이웃을 옆자리 사람으로 소개한다.
+    // 시골 집은 아파트가 아니라서 이웃을 옆자리 사람으로 소개한다.
     text: (s) =>
       '학부모 총회에서 선생님이 반 대표 맡아 주실 분 계시냐고 묻자 다들 고개를 숙이고 가정통신문만 들여다봤다. 작년에는 뽑힐 때까지 한 시간을 넘게 앉아 있었다고 한다. ' +
-      (s.area === 5 ? '옆자리' : '우리 동 8층 사는') +
+      (countryside(s) ? '옆자리' : '우리 동 8층 사는') +
       ' {이웃} 엄마가 앞만 보면서 속삭였다. “눈 마주치면 끝이에요.”',
     pick: [
       {
@@ -14011,7 +14172,7 @@ const storiesA = [
   },
   {
     id: 'a-level-test',
-    // 다음 시험이 2월이라고 적혀 있다. 11월에만 온다.
+    // 대비반에 다니면 세 달쯤 뒤 겨울 끝에 다시 본다(a-level-again). 11월에만 온다. 바쁜 달에는 밀리므로 다음 시험이 몇 월인지는 못 박지 않는다.
     from: '초5-11',
     to: '초6-11',
     months: [11],
@@ -14029,13 +14190,13 @@ const storiesA = [
     lines: [
       '{이름} 학생 레벨 테스트 결과',
       '지금은 들어갈 수 있는 반이 없습니다.',
-      '다음 시험은 2월입니다.',
+      '다음 시험 날짜는 따로 알려 드립니다.',
       '대비반은 상담실로 문의해 주세요.',
     ],
     text: '소문난 수학 학원이라 토요일 아침부터 한 시간 줄을 서서 시험을 봤는데 떨어졌다. 어깨너머로 결과를 읽던 {아이}은/는 자리가 모자란 줄 아는지 자기는 서서 들어도 된다고 한다.',
     pick: [
       {
-        say: '2월 시험 대비반에 등록한다',
+        say: '다음 시험 대비반에 등록한다',
         mark: '밀기',
         fx: '현금-48 수학+3 의욕+2 피로+6',
         next: 'a-level-again:3',
@@ -14083,7 +14244,7 @@ const storiesA = [
     to: '초6-11',
     months: [9, 10, 11],
     odds: 0.2,
-    if: (s) => !has(s, 'academy') && s.area !== 5 && s.flags.moved == null,
+    if: (s) => !has(s, 'academy') && !countryside(s) && s.flags.moved == null,
     topic: '학원',
     place: 'playground',
     who: 'guard',
@@ -14127,11 +14288,11 @@ const storiesA = [
   },
   // 재계약 때는 5퍼센트까지만 올린다. 보증금과 월세가 동네마다 달라서 값도 다르다(base.js 의 towns).
   ...[
-    ['', [0, 9, 10], 100, 5],
-    ['-mid', [4, 6, 7, 8], 150, 7],
+    ['', [0, 9, 10, 13], 100, 5],
+    ['-mid', [4, 6, 7, 8, 11, 12], 150, 7],
     ['-top', [2, 3], 210, 8],
     ['-daechi', [1], 300, 11],
-    ['-sea', [5], 25, 3],
+    ['-sea', [5, 14], 25, 3],
   ].map(([tail, areas, deposit, rent]) => ({
     id: 'a-landlord' + tail,
     from: '초5-9',
@@ -14148,12 +14309,12 @@ const storiesA = [
     text: `집주인이 전화해서 계약을 다시 쓰려면 돈을 더 달라고 했다. 보증금이면 ${deposit}만 원, 월세면 다달이 ${rent}만 원이다. 금요일까지 하나를 골라야 한다. 통화를 들은 {아이}은/는 보증금이 뭐냐고 묻는다.`,
     pick: [
       {
-        say: '적금을 깨서 보증금을 올려 준다',
+        say: deposit < 50 ? '보증금을 올려 준다' : '적금을 깨서 보증금을 올려 준다',
         mark: '돈', plain: true,
         need: '현금>=' + (deposit + 90),
         fx: `현금-${deposit} 짜증-3 신뢰+3 의욕-3`,
         deposit,
-        then: '이사 갈 때 돌려받는 돈이라고 설명해 줬더니 {아이}이/가 그럼 우리가 집주인한테 돈을 빌려준 거냐며 좋아했다. 적금 통장은 이제 비었다. 당분간 외식은 못 한다. 그날 저녁은 계란밥이었다.',
+        then: '이사 갈 때 돌려받는 돈이라고 설명해 줬더니 {아이}이/가 그럼 우리가 집주인한테 돈을 빌려준 거냐며 좋아했다. ' + (deposit < 50 ? '이번 달 외식할 돈이 그리로 갔다.' : '적금 통장은 이제 비었다. 당분간 외식은 못 한다.') + ' 그날 저녁은 계란밥이었다.',
         face: 'cheer',
         tone: 'smile',
         who: 'family',
@@ -15337,7 +15498,7 @@ const storiesA = [
   {
     id: 'a-guitar',
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -15511,7 +15672,7 @@ const storiesA = [
     id: 'a-guard',
     atSchool: true,
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'playground',
     who: 'child',
@@ -16084,7 +16245,7 @@ const storiesA = [
     id: 'a-ramen',
     from: '초5-10',
     to: '초6-2',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     weight: 1.3,
     topic: '이웃',
     place: 'store',
@@ -16113,7 +16274,7 @@ const storiesA = [
     id: 'a-used-sale',
     from: '초5-6',
     to: '초6-2',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     weight: 2.6,
     topic: '돈',
     place: 'living',
@@ -16261,7 +16422,7 @@ const storiesA = [
     // 3주째 연습하던 시험이다. 냉장고 쪽지를 읽자마자 다른 쪽지를 또 읽히지 않는다.
     from: '초5-4',
     to: '초6-11',
-    if: (s) => s.area !== 5 && !(s.turn - s.seen['s-spelling'] < 3),
+    if: (s) => !countryside(s) && !(s.turn - s.seen['s-spelling'] < 3),
     weight: 2.6,
     topic: '이웃',
     place: 'door',
@@ -17696,7 +17857,7 @@ const storiesA = [
         place: 'academy',
         who: 'child',
         face: 'sleepy',
-        then: '첫날 교실에 서른한 명이 앉아 있었다고 한다. 두 자리 남았다더니 {아이} 뒤로도 여섯 명이 더 왔단다. 속은 것 같지만 48만 원을 냈으니 끝까지는 보내야겠다.',
+        then: '첫날 가 보니 빈자리가 하나도 없었다고 한다. 두 자리 남았다더니 {아이} 뒤로도 여섯 명이 더 왔단다. 속은 것 같지만 48만 원을 냈으니 끝까지는 보내야겠다.',
       },
       {
         say: '“두 자리인데 전단지는 왜 뽑으세요?”',
@@ -17739,7 +17900,7 @@ const storiesA = [
         text: '밤 열 시에 밖에서 애들 소리가 났다. 내다보니 눈이 펑펑 온다. {아이}은/는 벌써 양말을 두 켤레 신었다. 나는 내일 아침 일찍 회의가 있다. {아이}은/는 목이 조금 부었다.',
         pick: [
           { then: '셋이 나가서 눈사람을 하나 만들었다. 눈을 굴리다 보니 {아이}보다 커져서 머리를 셋이 들어 올렸다. 모자가 없어서 내 회사 가방을 씌웠다. 아침에 그 가방을 가지러 나갔더니 안에 눈이 들어 있었다.' },
-          { then: '아침에 나가 보니 눈이 다 밟혀 있었다. {아이}은/는 난간에 남은 눈을 긁어서 주먹만 한 눈사람을 만들었다. 냉동실에 넣어 뒀는데 문을 열 때마다 나를 본다.' },
+          { then: '아침에 나가 보니 눈이 다 밟혀 있었다. {아이}은/는 화단에 남은 눈을 긁어서 주먹만 한 눈사람을 만들었다. 냉동실에 넣어 뒀는데 문을 열 때마다 나를 본다.' },
         ],
       },
     ],
@@ -17754,7 +17915,7 @@ const storiesA = [
         who: 'family',
         light: 'night',
         then: (s) =>
-          s.area === 5
+          countryside(s)
             ? '아무도 안 밟은 마당에 셋이 발자국을 냈다. 눈사람은 우리 셋이랑 옆집 할머니까지 넷을 만들었다. 다음 날 출근길에 보니 할머니가 자기 눈사람에 진짜 털모자를 씌워 놓으셨다.'
             : '아무도 안 밟은 주차장에 셋이 발자국을 냈다. 눈사람은 우리 셋이랑 경비 아저씨까지 넷을 만들었다. 다음 날 출근길에 보니 아저씨가 자기 눈사람에 진짜 모자를 씌워 놓으셨다.',
         risk: {
@@ -17944,8 +18105,8 @@ const storiesA = [
     from: '초5-7',
     to: '초6-10',
     odds: 0.2,
-    // 남해에는 배달 앱으로 시킬 가게가 없다.
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    // 시골 마을에는 배달 앱으로 시킬 가게가 없다.
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '가족',
     place: 'kitchen',
     who: 'me',
@@ -18966,7 +19127,7 @@ const storiesA = [
     to: '초6-10',
     months: [3, 4, 5, 6, 7, 9, 10],
     odds: 0.15,
-    if: (s) => someHomes('a-swim')(s) && s.area !== 5 && !has(s, 'hobby:3') && !on(s, 'separate'),
+    if: (s) => someHomes('a-swim')(s) && !countryside(s) && s.area !== 13 && !has(s, 'hobby:3') && !on(s, 'separate'),
     topic: '놀이',
     place: 'street',
     tag: '체육센터 앞',
@@ -19146,7 +19307,7 @@ const storiesA = [
         leave: (s) => {
           s.queue = s.queue.filter((q) => q.id !== 'i-remote')
         },
-        then: '텔레비전은 30만 원에 팔고 책장은 18만 원에 샀다. 첫 주에 {아이}은/는 책을 네 권 읽었다. 일요일 밤, 차에서 라디오로 야구를 듣는 {짝}을/를 봤다. 창문을 두드렸다. “한 달만 해 보자.”',
+        then: '텔레비전은 30만 원에 팔고 책장은 18만 원에 샀다. 첫 주에 {아이}은/는 책을 네 권 읽었다. 일요일 밤, 차에서 라디오로 야구를 듣는 {짝}을/를 봤다. 창문을 두드렸다. “한 달만 해 보고 힘들면 도로 사자.”',
         place: 'carFront',
         who: 'partner',
         light: 'night',
@@ -19683,7 +19844,7 @@ const storiesB = [
         place: 'street',
         tag: '휴대폰 대리점',
         face: 'giggle',
-        then: '{아이}은/는 첫날 밤에 새 폰을 머리맡에 두고 잤다. 쓰던 폴더폰은 할머니가 전에 쓰시던 거랑 똑같아서 편하다며 가져가셨다. 폰이 생긴 뒤로 {아이}은/는 불러도 대답이 늦다.',
+        then: '{아이}은/는 첫날 밤에 새 폰을 머리맡에 두고 잤다. 쓰던 폴더폰은 할머니가 전에 쓰시던 거랑 똑같다며 전화할 때만 쓰시겠다고 가져가셨다. 폰이 생긴 뒤로 {아이}은/는 불러도 대답이 늦다.',
       },
       {
         say: '“중간고사 끝나면 꼭 사 준다”',
@@ -19727,7 +19888,7 @@ const storiesB = [
     ],
     text: (s) =>
       (hasCell(s) ? '' : (s.affairs?.three === 'bad' ? '새 친구' : '{친구}') + ' 폰을 {아이}이/가 받았다. ') +
-      (s.area === 5
+      (countryside(s)
         ? '읍내 학원 앞에 비상등 켠 트럭이 세 대, 승용차가 두 대다. 이 동네에서는 이게 교통 체증이다. 뒤 트럭이 빵 하고 울렸다.'
         : '학원 앞에 비상등 켠 차가 스무 대쯤 서 있다. 뒤차가 빵 하고 울렸고, 저 앞에서는 주차 단속 차가 온다.'),
     pick: [
@@ -19736,7 +19897,7 @@ const storiesB = [
         mark: '기다리기',
         fx: '체력-6 친구+4 신뢰+3',
         then: (s) =>
-          (s.area === 5 ? '읍내는 한 바퀴가 3분이면 끝나서 몇 바퀴를 돌며 기다렸다. ' : '길이 막혀서 한 바퀴 도는 데 25분이나 걸렸다. ') +
+          (countryside(s) ? '읍내는 한 바퀴가 3분이면 끝나서 몇 바퀴를 돌며 기다렸다. ' : '길이 막혀서 한 바퀴 도는 데 25분이나 걸렸다. ') +
           '차에 탄 {아이}이/가 내 것도 샀다면서 핫바를 내밀었다. 한 입 베어 먹은 자국이 있었지만, 마침 배가 고파서 맛있게 먹었다.',
         place: 'wayHome',
         who: 'me',
@@ -20110,7 +20271,7 @@ const storiesB = [
     face: 'uneasy',
     alarm: 'letter',
     title: '첫 성적표를 어디에 붙일까',
-    text: '{짝}이/가 {아이} 첫 성적표를 들고 냉장고 앞에 섰다. 등수는 없고 A, B 같은 글자만 있다. 그런데 문에 붙일 자리가 없다. 급식표, 관리비 고지서, 치킨 쿠폰은 떼면 안 되고, 뗄 수 있는 건 {아이}이/가 여섯 살 때 그린 ‘우리 가족’ 그림 하나다.',
+    text: '{짝}이/가 {아이} 첫 성적표를 들고 냉장고 앞에 섰다. 등수는 없고 A, B 같은 글자만 있다. 그런데 문에 붙일 자리가 없다. 급식표, 가스비 고지서, 치킨 쿠폰은 떼면 안 되고, 뗄 수 있는 건 {아이}이/가 여섯 살 때 그린 ‘우리 가족’ 그림 하나다.',
     pick: [
       {
         say: '그림을 떼고 성적표를 붙인다',
@@ -20509,7 +20670,7 @@ const storiesB = [
     face: 'uneasy',
     tone: 'awkward',
     title: '쾅 닫은 방문이 고장 났다',
-    text: '지난달에 싸우고 쾅 닫은 뒤로 {아이} 방문이 안 닫힌다. 경첩이 휘어서 주먹 하나만큼 벌어져 있다. 휴대폰을 하는지 문제집을 푸는지 거실에서 다 보이니 {아이}은/는 빨리 고쳐 달라고 성화다.',
+    text: '지난달에 싸우고 쾅 닫은 뒤로 {아이} 방문이 삐걱거리더니 이제는 아예 안 닫힌다. 경첩이 휘어서 주먹 하나만큼 벌어져 있다. 휴대폰을 하는지 문제집을 푸는지 거실에서 다 보이니 {아이}은/는 빨리 고쳐 달라고 성화다.',
     pick: [
       {
         say: '사람을 불러서 고친다',
@@ -20783,7 +20944,7 @@ const storiesB = [
         say: '아무것도 안 묻고 한 통을 다 준다',
         mark: '기다리기',
         fx: '신뢰+5 짜증+4',
-        then: '문 앞에 두고 왔더니 조금 있다가 고맙다고 ‘ㄱㅅ’ 두 글자가 왔다. 저녁 먹을 때는 국도 더 달라고 했다. 요즘 통 말이 없던 애라 그것만으로도 반가웠다.',
+        then: '문 앞에 두고 왔더니 조금 있다가 고맙다고 ‘ㄱㅅ’ 두 글자가 왔다. 저녁 먹을 때는 국도 더 달라고 했다. 카톡에는 3일이나 답이 없던 애라 그것만으로도 반가웠다.',
         place: 'kitchenNight',
         who: 'me',
         face: 'home',
@@ -21012,7 +21173,7 @@ const storiesB = [
     from: '중1-9',
     to: '중2-2',
     weight: 2,
-    if: (s) => !on(s, 'separate') && on(s, 'phone') && !on(s, 'phoneHeld') && s.area !== 5 && !on(s, 'grandHere'),
+    if: (s) => !on(s, 'separate') && on(s, 'phone') && !on(s, 'phoneHeld') && !countryside(s) && !on(s, 'grandHere'),
     topic: '집',
     place: 'door',
     who: 'meOnly',
@@ -21081,7 +21242,7 @@ const storiesB = [
       },
       {
         say: '{이웃} 엄마한테 봐 달라고 부탁한다',
-        no: (s) => (s.flags.moved != null || s.area === 5 ? '현관 비밀번호를 알려 줄 만한 이웃이 가까이에 없어요.' : ''),
+        no: (s) => (s.flags.moved != null || countryside(s) ? '현관 비밀번호를 알려 줄 만한 이웃이 가까이에 없어요.' : ''),
         mark: '맡기기', plain: true,
         fx: '신뢰+2 꾸준+2 짜증+5',
         then: '현관 비밀번호를 알려 줬더니 다 꺼져 있다고 연락이 왔다. 고맙기는 한데 ‘집이 참 사람 사는 집 같네요~’라는 말이 걸렸다. 가 보니 거실에 {짝} 바지가 널브러져 있었다. 그날 밤 셋이 대청소를 했다.',
@@ -21186,7 +21347,7 @@ const storiesB = [
     ],
     text: (s) =>
       '방송반에 들어간 {아이}이/가 방송실 전화로 걸었다. 20분 뒤면 ' +
-      (s.area === 5 ? '전교생 백이십 명이' : '7백 명이') +
+      (countryside(s) ? '전교생 백이십 명이' : '7백 명이') +
       ' 밥을 먹으면서 듣는다고 목소리가 떨린다. 나는 회사라 가져다줄 수도 없다.',
     pick: [
       {
@@ -21310,7 +21471,7 @@ const storiesB = [
     to: '중2-11',
     weight: 2.4,
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
-    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && has(s, 'academy') && s.area !== 5,
+    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && has(s, 'academy') && !countryside(s),
     topic: '학원',
     photo: true,
     place: 'dinner',
@@ -21413,7 +21574,7 @@ const storiesB = [
         mark: '나서기', plain: true,
         fx: '신뢰+2 국어+1 체력-6',
         then: (s) =>
-          (s.area === 5 ? '읍내 두 군데를' : '네 군데를') +
+          (countryside(s) ? '읍내 두 군데를' : '네 군데를') +
           ' 돌고 마지막으로 도서관에 가 보니 {아이}이/가 지하 매점에 있었다. 문제집 옆에 빈 짜장라면 그릇이 있었다. 여긴 왜 왔냐고 묻는데, 찾아다녔다는 말은 못 하고 책 빌리러 왔다고 했다.',
         place: 'library',
         who: 'me',
@@ -21708,7 +21869,7 @@ const storiesB = [
         say: '그냥 내가 들고 나간다',
         mark: '아끼기', plain: true,
         fx: '짜증-3 체력-5 스스로-3',
-        then: (s) => (s.area === 5 ? '쓰레기를 내놓다가' : '분리수거장에서') + ' {이웃} 아빠를 만났는데, 그 집도 애가 안 하겠다고 해서 자기가 나왔단다. 서서 용돈 얘기를 하다 보니 한 번에 천 원이면 우리 집이 제일 적었다. 좀 올려 줘야 하나 싶다.',
+        then: (s) => (countryside(s) ? '쓰레기를 내놓다가' : '분리수거장에서') + ' {이웃} 아빠를 만났는데, 그 집도 애가 안 하겠다고 해서 자기가 나왔단다. 서서 용돈 얘기를 하다 보니 한 번에 천 원이면 우리 집이 제일 적었다. 좀 올려 줘야 하나 싶다.',
         place: 'playground',
         tag: '분리수거장',
         who: 'neighborDad',
@@ -22229,7 +22390,8 @@ const storiesB = [
     from: '중1-10',
     to: '중2-11',
     weight: 1.4,
-    if: (s) => on(s, 'phone') && !on(s, 'phoneHeld') && !on(s, 'nightTook') && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !(s.turn - s.seen['h-big-care'] < 3),
+    // 숙제하러 간다던 데에 없던 날(h-lie)과 같은 일이다. 그 일을 겪고 나서 처음인 것처럼 또 오지 않는다.
+    if: (s) => s.seen['h-lie'] == null && on(s, 'phone') && !on(s, 'phoneHeld') && !on(s, 'nightTook') && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !(s.turn - s.seen['h-big-care'] < 3),
     topic: '사춘기',
     place: 'shutDoor',
     who: 'meOnly',
@@ -23047,7 +23209,7 @@ const storiesB = [
     from: '중1-3',
     to: '중2-2',
     weight: 1.8,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'guard',
@@ -23152,7 +23314,7 @@ const storiesB = [
     from: '중1-6',
     to: '중2-2',
     weight: 2,
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '부부',
     photo: true,
     place: 'elevator',
@@ -23897,7 +24059,7 @@ const storiesB = [
           word: '엉뚱한 방에 보내면',
           p: 0.35,
           fx: '짜증+4 신뢰+2 체력-2',
-          then: '{아이} 흉을 써서 보내고 보니 가족 단톡방이었다. 할머니가 먼저 읽고 ‘너는 더했다’라고 쓰셨다. {아이}이/가 신나서 웃는 얼굴을 열 개나 붙였다. 창피해서 저녁에 방은 같이 치워 줬다.',
+          then: '{아이} 흉을 써서 보내고 보니 가족 단톡방이었다. 할머니가 먼저 읽고 {짝}은/는 더했다고 쓰셨다. {아이}이/가 신나서 웃는 얼굴을 열 개나 붙였다. 창피해서 저녁에 방은 같이 치워 줬다.',
           place: 'chat',
           who: 'grandma',
           face: 'giggle',
@@ -24155,7 +24317,7 @@ const storiesB = [
     from: '중1-5',
     to: '중2-12',
     weight: 2.2,
-    if: (s) => s.area !== 5,
+    if: (s) => !countryside(s),
     topic: '집',
     place: 'room',
     who: 'me',
@@ -24868,7 +25030,7 @@ const storiesC = (() => {
   function putOff(s) {
     if (pastChoice(s, 'p-check-mine') === 2) {
       return s.count?.['after/p-check-mine2']
-        ? '달력에 {아이}이/가 동그라미를 쳐 둔 10월이다. 이번엔 자기 말부터 듣기로 했다. '
+        ? '{아이}이/가 동그라미를 쳐 둔 ‘가을에 다시 정하기’ 쪽지가 아직 냉장고에 붙어 있다. 이번엔 {아이} 말부터 듣기로 했다. '
         : '봄에 냉장고에서 학교 이름을 떼면서 가을엔 {아이} 말부터 듣겠다고 약속했다. '
     }
     if (pastChoice(s, 'c-ask') === 0) return '고등학교 네 군데를 걸어 본 {아이}이/가 이번에도 오르막길부터 살핀다. '
@@ -24885,8 +25047,8 @@ const storiesC = (() => {
   const lateKey = (s) => lateOnes.find((k) => s.high?.sent[k]) || '',
     lateName = (s) => highName(s, lateKey(s) || 'jasa'),
     lateLost = (s) => (s.turn >= 82 && !s.school && lateKey(s) && !s.high.sent[lateKey(s)].gone && !resultHigh(s, lateKey(s)).in ? lateKey(s) : '')
-  // 외고나 자사고에 내면 일반고 앞쪽 칸을 못 쓴다. 남해에서는 읍내 학교와 같이 낼 수가 없다.
-  const shutWord = (s) => (s.area === 5 ? '떨어지면 읍내 일반고에는 못 간다' : '떨어지면 고를 수 있는 일반고도 줄어든다')
+  // 외고나 자사고에 내면 일반고 앞쪽 칸을 못 쓴다. 시골에서는 읍내 학교와 같이 낼 수가 없다.
+  const shutWord = (s) => (countryside(s) ? '떨어지면 읍내 일반고에는 못 간다' : '떨어지면 고를 수 있는 일반고도 줄어든다')
   // 12월에 발표가 났고 아직 입학하지 않은 집. resultHigh 는 처음 부를 때 결과를 정하므로 발표 전 달에 부르지 않는다.
   const feeDue = (s, key) => s.turn >= 82 && !s.school && !!s.high?.sent[key] && resultHigh(s, key).in,
     lateWaits = (s) => lateOnes.some((k) => s.high?.sent[k]?.in === null)
@@ -25326,7 +25488,7 @@ const storiesC = (() => {
           then: (s) =>
             '“진짜지? 말 바꾸기 없기.” {아이}은/는 그날 열 시도 안 돼서 잠들었다. 이튿날 면접에는 안 갔다. ' +
             (apart(s) ? '전화로 들은 {짝}은/는 여태 준비한 게 아깝다고 했다. ' : '{짝}은/는 여태 준비한 게 아깝다며 저녁 내내 말이 없었다. ') +
-            (s.area === 5 ? '원서는 낸 거라서 읍내 일반고에는 못 간다.' : '원서는 낸 거라서 고를 수 있는 일반고도 줄었다.'),
+            (countryside(s) ? '원서는 낸 거라서 읍내 일반고에는 못 간다.' : '원서는 낸 거라서 고를 수 있는 일반고도 줄었다.'),
           place: 'room',
           face: 'home',
           tone: 'smile',
@@ -25356,7 +25518,7 @@ const storiesC = (() => {
         `{아이}이/가 방학 내내 ${lateName(s)} 얘기를 한 번도 안 꺼낸다. 오늘은 냉장고 문만 열어 놓고 아무것도 안 꺼낸 채 서 있다. ` +
         (apart(s) ? '나는 휴대폰으로 ' : '옆에서 {짝}은/는 ') +
         `자리가 남은 다른 ${lateLost(s) === 'lang' ? '외고' : '자사고'}를 찾고 있${apart(s) ? '었' : ''}다. ` +
-        (s.area === 5 ? '읍내 일반고는 같이 낼 수가 없어서 이제 멀리 있는 학교만 남았다.' : '갈 일반고는 이달 말에 정해진다.'),
+        (countryside(s) ? '읍내 일반고는 같이 낼 수가 없어서 이제 멀리 있는 학교만 남았다.' : '갈 일반고는 이달 말에 정해진다.'),
       pick: [
         {
           say: '“나가자. 국밥 먹으러”',
@@ -25739,7 +25901,12 @@ const storiesC = (() => {
           mark: '정보',
           fx: '스트레스-5 꾸준+3 의욕-3 신뢰-2',
           goal: 'near',
-          then: '옆에 ‘{가까운목표}’ 한 장을 더 붙였다. {아이}이/가 그러라고는 했는데 목소리에 힘이 빠졌다. 그래도 그쪽 점수는 할 만한지, 그날 밤에 하루치 할 일을 적어서 밑에 붙여 놨다.',
+          // 제일 낮은 데를 붙인 집은 옆에 붙일 더 낮은 데가 없다.
+          then: (s) =>
+            (nearGoal(s) === goalOf(s)
+              ? '찾아보니 지금 성적으로 갈 만한 데가 벌써 붙어 있는 그곳이었다. “여기도 겨우 되는 거네.” {아이} 목소리에 힘이 빠졌다. 그래도'
+              : '옆에 ‘{가까운목표}’ 한 장을 더 붙였다. {아이}이/가 그러라고는 했는데 목소리에 힘이 빠졌다. 그래도 그쪽 점수는') +
+            ' 할 만한지, 그날 밤에 하루치 할 일을 적어서 밑에 붙여 놨다.',
           face: 'quiet',
         },
         {
@@ -26182,7 +26349,7 @@ const storiesC = (() => {
     // ── 중3에 뽑는 일
     {
       id: 'c-parking',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       from: '중3-5',
       to: '중3-10',
       months: [5, 6, 7, 9, 10],
@@ -26595,7 +26762,7 @@ const storiesC = (() => {
         ['생활복 두 벌', 9],
         ['체육복', 6],
       ],
-      text: '셔츠는 다들 세 장씩 한다고 점원이 말한다. 지원금 30만 원을 빼도 32만 원을 내야 한다. {아이}은/는 답답하다고 벌써 넥타이를 풀었다.',
+      text: '셔츠는 다들 세 장씩 한다고 점원이 말한다. 지원금 30만 원을 빼도 32만 원을 내야 한다. {아이}은/는 답답하다고 벌써 맨 윗단추를 풀었다.',
       pick: [
         {
           say: '점원 말대로 다 산다',
@@ -27126,7 +27293,7 @@ const storiesC = (() => {
       tone: 'awkward',
       alarm: 'letter',
       title: '생활기록부에 쓴 진로 희망',
-      text: '{아이}이/가 생활기록부 진로 희망 칸에 해양생물학자라고 써서 냈다. 물에 얼굴도 못 담그는 애가 왜 하필 그거냐고 물었더니 칸은 꼭 채워야 된다는데 이건 아무도 안 물어볼 것 같아서 썼단다.',
+      text: '{아이}이/가 생활기록부 진로 희망 칸에 해양생물학자라고 써서 냈다. 그런 얘기는 한 번도 안 하던 애가 왜 하필 그거냐고 물었더니 칸은 꼭 채워야 된다는데 이건 아무도 안 물어볼 것 같아서 썼단다.',
       pick: [
         {
           say: '“뭐라도 쓴 게 어디야” 하고 둔다',
@@ -27760,10 +27927,10 @@ const storiesC = (() => {
       form: 'chat',
       title: '동네에 공룡이 나타났다',
       lines: (s) => {
-        const who = s.area === 5 ? '빨간 지붕 할머니' : '103동 엄마'
+        const who = countryside(s) ? '빨간 지붕 할머니' : '103동 엄마'
         return [
           [who, '어젯밤 재활용 버리는 데서 초록 공룡 보신 분 계세요?'],
-          [s.area === 5 ? '뒷집 아저씨' : '105동 아빠', '저희 애도 봤대요. 박스를 접고 있었대요'],
+          [countryside(s) ? '뒷집 아저씨' : '105동 아빠', '저희 애도 봤대요. 박스를 접고 있었대요'],
           [who, '꼬리로 페트병을 밟던데요. 무서워서 도로 들어왔어요'],
         ]
       },
@@ -28303,7 +28470,7 @@ const storiesC = (() => {
       to: '중3-11',
       months: [11],
       odds: 0.7,
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       week: 1,
       photo: true,
       topic: '이웃',
@@ -28478,7 +28645,7 @@ const storiesC = (() => {
     {
       id: 'c-kimjang',
       at: '고1-11',
-      if: (s) => lot(s, 'neighbor', 3) === 1 || (s.area === 5 && lot(s, 'neighbor', 3) === 0),
+      if: (s) => lot(s, 'neighbor', 3) === 1 || (countryside(s) && lot(s, 'neighbor', 3) === 0),
       week: 3,
       photo: true,
       topic: '할머니',
@@ -29265,7 +29432,7 @@ const storiesC = (() => {
       id: 'c-ticket',
       from: '중3-3',
       to: '고1-12',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       weight: 1.6,
       topic: '돈',
       place: 'living',
@@ -29309,7 +29476,7 @@ const storiesC = (() => {
       id: 'c-critic',
       from: '중3-3',
       to: '중3-12',
-      if: (s) => s.area !== 5,
+      if: (s) => !countryside(s),
       weight: 2.5,
       topic: '놀이',
       place: 'chat',
@@ -30005,7 +30172,7 @@ const storiesC = (() => {
     {
       id: 'c-noise2',
       // 그사이 이사했으면 아랫집이 아니다.
-      if: (s) => s.area !== 5 && !(s.flags.moved >= s.seen['c-noise']),
+      if: (s) => !countryside(s) && !(s.flags.moved >= s.seen['c-noise']),
       chain: true,
       topic: '이웃',
       place: 'elevator',
@@ -30273,7 +30440,7 @@ const storiesD = (() => {
     '9월': [
       // 원서 쓸 데와 이유를 밥상에서 벌써 다 들은 집(affairs-u.js 의 susi)이 세탁기에서 처음 보지는 않는다.
       ['d-laundry', 3, (s) => together(s) && s.seen?.['w-susi-own'] == null && s.seen?.['w-susi-good'] == null],
-      ['d-wonseo-moms', 2, (s) => s.area !== 5],
+      ['d-wonseo-moms', 2, (s) => !countryside(s)],
       ['d-search', 1],
     ],
     '10월': [
@@ -30590,7 +30757,7 @@ const storiesD = (() => {
           face: 'startled',
           // 봄에 대회 봉투를 같이 뜯은 집(v-contest-end)은 아이가 뭘 좋아하는지 안다.
           then: (s) => (s.seen['v-contest-end'] == null
-            ? '“그게 뭔데?” 하고 할머니가 물으시는데 실은 나도 몰랐다. {아이}이/가 아직 생각 중이라고 해서 겨우 넘어갔다.'
+            ? '“그게 뭔데?” 하고 할머니가 물으시는데 막상 내가 말하려니 입이 안 떨어졌다. {아이}이/가 아직 생각 중이라고 해서 겨우 넘어갔다.'
             : '“그게 뭔데?” 하고 할머니가 물으셔서 봄에 대회에서 7등 한 얘기를 했다. ' +
               (s.flags.contestKind === 2 ? '심폐소생술 대회라고 했더니 그럼 의대가 맞지 않냐고 하셔서 나도 할 말이 없었다.' : '그걸로 밥은 먹고사냐고 하시는데 나도 대답을 못 했다.')) + ' 돌아오는 차에서 {아이}은/는 기분이 좋아 보였는데, {짝}은/는 왜 어른 말씀을 자르냐고 한마디 했다.',
         },
@@ -30666,8 +30833,8 @@ const storiesD = (() => {
       id: 'd-winter',
       at: '고2-10',
       odds: 0.6,
-      // 큰 학원이 여는 겨울 특강이라 남해 집에는 오지 않는다.
-      if: (s) => together(s) && s.area !== 5,
+      // 큰 학원이 여는 겨울 특강이라 시골 집에는 오지 않는다.
+      if: (s) => together(s) && !countryside(s),
       topic: '학원',
       big: true,
       place: 'living',
@@ -31045,10 +31212,10 @@ const storiesD = (() => {
       alarm: 'talk',
       photo: true,
       title: '고3 되기 전 마지막 여행',
-      // 바닷가 동네(남해, 해운대)에 살면 바다 보러 가자는 말에 한마디가 붙는다
+      // 바닷가 동네(남해, 해운대, 송도)에 살면 바다 보러 가자는 말에 한마디가 붙는다
       text: (s) =>
         '{짝}이/가 강릉 숙소를 보여 주면서 이번에 안 가면 수능이 끝날 때까지 못 간다고 했다. 1박 2일에 58만 원이다. ' +
-        ([5, 6].includes(s.area) ? '바다는 집 앞에도 있는데 거기 바다는 다르다고 한다. ' : '') +
+        ([5, 6, 12].includes(s.area) ? '바다는 집 앞에도 있는데 거기 바다는 다르다고 한다. ' : '') +
         '{아이}은/는 가고 싶은 눈치다. 남들은 윈터스쿨이다 뭐다 바쁜 때라 나도 선뜻 대답이 안 나왔다.',
       pick: [
         {
@@ -31067,7 +31234,7 @@ const storiesD = (() => {
           place: 'beach',
           face: 'cheer',
           tone: 'smile',
-          then: '차에는 온종일 있었고 바다에는 40분 있었다. {아이}은/는 모래밭에 서 있다가 파도에 신발이 다 젖었다. 셋이 찍은 사진은 바람 때문에 얼굴이 하나도 안 보인다. 그래도 고3 되기 전에 다녀오길 잘했다.',
+          then: '길이 막혀서 차에는 온종일 있었고 바다에는 40분 있었다. {아이}은/는 모래밭에 서 있다가 파도에 신발이 다 젖었다. 셋이 찍은 사진은 바람 때문에 얼굴이 하나도 안 보인다. 그래도 고3 되기 전에 다녀오길 잘했다.',
         },
         {
           say: '“수능 끝나고 제대로 가자”',
@@ -33188,7 +33355,7 @@ const storiesD = (() => {
       from: '고2-4',
       to: '고3-4',
       weight: 1.3,
-      if: (s) => s.flags.moved == null && s.area !== 5,
+      if: (s) => s.flags.moved == null && !countryside(s),
       months: [4, 7, 10, 12],
       week: 'exam',
       topic: '이웃',
@@ -33675,7 +33842,7 @@ const storiesD = (() => {
       from: '고2-4',
       to: '고3-8',
       weight: 1.6,
-      if: (s) => (has(s, 'academy') || has(s, 'live')) && s.area !== 5,
+      if: (s) => (has(s, 'academy') || has(s, 'live')) && !countryside(s),
       topic: '학원',
       place: 'living',
       who: 'me',
@@ -33884,7 +34051,7 @@ const storiesD = (() => {
       from: '고2-3',
       to: '고3-9',
       weight: 15,
-      if: (s) => has(s, 'live') && s.area !== 5,
+      if: (s) => has(s, 'live') && !countryside(s),
       topic: '학원',
       place: 'street',
       who: 'meOnly',
@@ -33892,7 +34059,7 @@ const storiesD = (() => {
       alarm: 'academy',
       photo: true,
       title: '새벽 여섯 시, 강의실 줄서기',
-      text: '일요일 현장 강의는 열 시에 시작하는데 줄은 새벽부터 선다. 부모가 서 있다가 애가 오면 바꿔 준다. 앞자리는 여섯 시면 다 찬다길래 여섯 시 십 분에 왔더니 벌써 열한 명이다. 맨 앞 아저씨는 캠핑 의자에서 코를 곤다.',
+      text: '주말 현장 강의는 열 시에 시작하는데 줄은 새벽부터 선다. 부모가 서 있다가 애가 오면 바꿔 준다. 앞자리는 여섯 시면 다 찬다. 오늘은 여섯 시 십 분에 왔더니 벌써 열한 명이다. 맨 앞 아저씨는 캠핑 의자에서 코를 곤다.',
       pick: [
         {
           say: '나도 신문지를 깔고 버틴다',
@@ -33911,7 +34078,7 @@ const storiesD = (() => {
           place: 'liveClass',
           who: 'child',
           face: 'sleepy',
-          then: '다음 일요일에 {아이}은/는 다섯 시 반에 혼자 나갔다. 여덟 시에 ‘나 셋째!!’ 하고 문자가 와서 기특했는데, 열 시 반에는 맨 앞인데 졸려서 하나도 안 들린다고 했다. 새벽부터 줄 서느라 힘을 다 써 버렸다.',
+          then: '그다음 주에 {아이}은/는 다섯 시 반에 혼자 나갔다. 여덟 시에 ‘나 셋째!!’ 하고 문자가 와서 기특했는데, 열 시 반에는 맨 앞인데 졸려서 하나도 안 들린다고 했다. 새벽부터 줄 서느라 힘을 다 써 버렸다.',
           risk: {
             word: '늦잠을 자면',
             p: 0.35,
@@ -33936,7 +34103,7 @@ const storiesD = (() => {
       from: '고2-1',
       to: '고3-10',
       months: [1, 2, 3, 6, 9, 10],
-      if: (s) => together(s) && s.area !== 5 && !s.cruxMute,
+      if: (s) => together(s) && !countryside(s) && !s.cruxMute,
       weight: 2.2,
       topic: '놀이',
       place: 'living',
@@ -34075,7 +34242,7 @@ const storiesD = (() => {
       tone: 'awkward',
       alarm: 'talk',
       title: '내가 스무 살에 떨어진 대학',
-      text: '대학 안내 책자를 펴 놓고 30분째 설명하는데 {아이}이/가 거기는 {나}이/가 떨어진 데 아니냐고 했다. 나는 그 얘기를 한 적이 없는데 할머니가 말씀하신 모양이다. 다시 보니 내가 얻어 온 책자 세 권이 다 그 학교 거다.',
+      text: '대학 안내 책자를 펴 놓고 30분째 설명하는데 {아이}이/가 거기는 {나}이/가 떨어진 데 아니냐고 했다. 나는 그 얘기를 한 적이 없는데 {동네어른}이/가 말씀하신 모양이다. 다시 보니 내가 얻어 온 책자 세 권이 다 그 학교 거다.',
       pick: [
         {
           say: '“맞아. 그날 진짜 많이 울었어”',
@@ -34083,7 +34250,7 @@ const storiesD = (() => {
           fx: '신뢰+7 의욕+2 스트레스+4',
           face: 'home',
           tone: 'listen',
-          then: '“떨어진 날 저녁에는 뭐 먹었어?” 할머니가 짜장면을 시켜 주셨는데 맛있어서 더 분했다고 말해 줬다. {아이}이/가 웃더니 얼마나 좋은 데길래 울었나 보겠다며 책자 한 권을 가져갔다. 말하고 나니 속이 시원했다.',
+          then: '“떨어진 날 저녁에는 뭐 먹었어?” {동네어른}이/가 짜장면을 시켜 주셨는데 맛있어서 더 분했다고 말해 줬다. {아이}이/가 웃더니 얼마나 좋은 데길래 울었나 보겠다며 책자 한 권을 가져갔다. 말하고 나니 속이 시원했다.',
         },
         {
           say: '“다 너 잘되라고 그러는 거지”',
@@ -34098,7 +34265,7 @@ const storiesD = (() => {
           fx: '스스로+5 스트레스-4 정보-5',
           place: 'roomDay',
           face: 'home',
-          then: '이튿날 아침에 아까워서 다시 내려가 봤더니 두 권밖에 없었다. 나머지 한 권은 {아이} 책상 밑에 있었다. {나}이/가 떨어진 데라서가 아니라 과가 괜찮아서 보는 거라고 한다. 좋아서 입이 근질근질한 걸 겨우 참았다.',
+          then: '이튿날 아침에 아까워서 다시 가 봤더니 두 권밖에 없었다. 나머지 한 권은 {아이} 책상 밑에 있었다. {나}이/가 떨어진 데라서가 아니라 과가 괜찮아서 보는 거라고 한다. 좋아서 입이 근질근질한 걸 겨우 참았다.',
         },
       ],
     },
@@ -34398,8 +34565,8 @@ const storiesE = (() => {
   const lived = (s, words) => (s.log || []).some((r) => r.body?.includes(words))
   // 밥하는 쪽으로 간 친구. 중학교 때 제육볶음을 배워 갔거나 요리 학교에 다닌 집이다.
   const cooks = (s) => s.seen['f-culinary'] != null || s.seen['f-apprentice'] != null
-  // 1층 현관을 {이웃}네와 같이 쓰는 집. 이사한 집과 남해 집은 아니다.
-  const sameDoor = (s) => s.area !== 5 && s.flags.moved == null
+  // 1층 현관을 {이웃}네와 같이 쓰는 집. 이사한 집과 마당 있는 시골 집은 아니다.
+  const sameDoor = (s) => !countryside(s) && s.flags.moved == null
   // 11월은 시험과 면접으로 꽉 찬다. 전날 밤 말고는 집마다 하나만 온다.
   // 앞에서 미뤄 둔 약속이 있으면 그것이 먼저고, 없으면 열 집에 여섯 집은 떡, 나머지는 늦잠이다.
   const november = (s) => {
@@ -34460,7 +34627,7 @@ const storiesE = (() => {
           mark: '아끼기', plain: true,
           fx: '스트레스-5 짜증-2 체력-4',
           then: (s) =>
-            (s.area === 5 ? '골목을 몇 번이나 오갔다.' : '엘리베이터를 몇 번이나 탔다.') +
+            (countryside(s) ? '골목을 몇 번이나 오갔다.' : '엘리베이터를 몇 번이나 탔다.') +
             ' 그런데 두 집은 자기네도 떡이 너무 많다며 오히려 우리한테 한 상자씩 줬다. 거절을 못 해서 두 상자를 또 들고 왔다. 그래도 세 상자는 줄어서 냉동실 문이 이제 닫힌다.',
           risk: {
             word: '받은 떡을 그 집에 도로 주면',
@@ -34470,7 +34637,7 @@ const storiesE = (() => {
               '떡을 돌린 날 저녁에 ' +
               (sameDoor(s) ? '{이웃} 엄마' : '옆집') +
               '한테서 카톡이 왔다. ‘카드는 빼고 주시지 그랬어요^^’ 지난주에 그 집이 응원 카드까지 넣어서 보내 준 상자를 내가 도로 갖다 드린 거였다. 미안하다고 답장을 쓰는데 얼굴이 화끈거렸다. ' +
-              (s.area === 5 ? '대문 앞에서 만날까 봐 며칠은 뒷골목으로 다녔다.' : '엘리베이터에서 만날까 봐 며칠은 계단으로 다녔다.'),
+              (countryside(s) ? '대문 앞에서 만날까 봐 며칠은 뒷골목으로 다녔다.' : '엘리베이터에서 만날까 봐 며칠은 계단으로 다녔다.'),
             tone: 'upset',
           },
         },
@@ -34572,16 +34739,16 @@ const storiesE = (() => {
           text: (s) =>
             '밤 열한 시에 {아이}이/가 수험표가 없다며 방을 다 뒤집어 놨다. 낮에 받아서 분명히 가방에 넣었단다. 서랍 네 개가 바닥에 나와 있다. ' +
             (elderKid(s) && !s.elder.hired ? '{첫째} 때는 수험표가 냉장고에 붙어 있어서 이런 일이 없었다. ' : '') +
-            '{짝}은/는 혹시 모른다며 차 안을 보러 내려갔고, {아이}은/는 침대에 앉아 손을 떤다.',
+            '{짝}은/는 혹시 모른다며 차 안을 보러 나갔고, {아이}은/는 침대에 앉아 손을 떤다.',
           pick: [
             { say: '방바닥에 앉아 가방부터 같이 다시 싼다', then: '{짝}까지 셋이 물건 이름을 하나씩 부르면서 넣었다. 수험표는 국어 문제집 사이에 있었다. 마지막으로 본다고 낮에 거기 꽂았단다. 셋 다 바닥에 누워서 웃었다. {아이}은/는 금방 잠들었고 나는 새벽까지 가방을 세 번 더 열어 봤다.', place: 'room' },
             { say: '“찾을 수 있어” 하고 문밖에서 기다린다', then: '이십 분 동안 서랍 여닫는 소리만 났다. 그러다 찾았다는 소리가 났다. 국어 문제집 사이에 있었단다. {아이}이/가 문을 열고 내일 깨워 달라고 했다. {짝}은/는 그때까지 차 안을 뒤지고 있었다. 나는 알람을 하나 더 맞췄다.', tag: '{아이} 방문 앞', who: 'meOnly' },
-            { say: '원서 쓰고 남은 사진을 꺼내 준다', then: '사진이랑 신분증만 있으면 내일 아침에 시험장에서 다시 만들어 준다. {아이}은/는 그제야 숨을 쉬었다. 책상을 치우다 보니 수험표는 국어 문제집 사이에 있었다. {짝}은/는 그 말을 왜 이제 하냐고 했다. 주차장을 세 번 돌았단다.', place: 'room' },
+            { say: '원서 쓰고 남은 사진을 꺼내 준다', then: '사진이랑 신분증만 있으면 내일 아침에 시험장에서 다시 만들어 준다. {아이}은/는 그제야 숨을 쉬었다. 책상을 치우다 보니 수험표는 국어 문제집 사이에 있었다. {짝}은/는 그 말을 왜 이제 하냐고 했다. 차 안을 세 번이나 뒤졌단다.', place: 'room' },
           ],
           after: [
             { t: '{아이}이/가 국어 문제집을 못 버린다. 수능 전날 밤에 수험표가 나온 책이다. 셋이 방바닥에 누워서 웃은 얘기를 아직도 한다.', place: 'desk', who: 'child', face: 'home', run: 'rest' },
             undefined,
-            { t: '원서 쓰고 남은 {아이} 사진을 {짝}이/가 지갑에 넣고 다닌다. {아이}은/는 제일 못 나온 거라며 빼라고 한다. {짝}은/는 그 사진 찾느라 주차장을 세 번 돌았다고 우긴다.', place: 'kitchen', who: 'family', face: 'giggle', run: 'talk', emote: '!' },
+            { t: '원서 쓰고 남은 {아이} 사진을 {짝}이/가 지갑에 넣고 다닌다. {아이}은/는 제일 못 나온 거라며 빼라고 한다. {짝}은/는 그날 밤에 차를 세 번이나 뒤진 값이라고 우긴다.', place: 'kitchen', who: 'family', face: 'giggle', run: 'talk', emote: '!' },
           ],
           again: {
             say: '국어 문제집 사이부터 펴 보라고 한다',
@@ -35947,10 +36114,10 @@ const storiesE = (() => {
       alarm: 'academy',
       photo: true,
       title: '재수 학원에서 온 결석 문자',
-      // 남해와 해운대는 바다가 집 앞이라, 일부러 먼 바다까지 간 아이가 된다.
+      // 남해와 해운대, 송도는 바다가 집 앞이라, 일부러 먼 바다까지 간 아이가 된다.
       text: (s) =>
         '‘{이름} 학생이 오늘 등원하지 않았습니다.’ 아침 아홉 시에 온 문자를 회의 때문에 오후 두 시에 봤다. 분명히 가방을 메고 나갔는데, 전화를 거니 바람 소리부터 들린다. ' +
-        ([5, 6].includes(s.area) ? '“…나 울진이야. 바다 보러 왔어. 화났어?” 바다는 집 앞에도 있는데 거기까지 갔다.' : '“…나 지금 바다야. 화났어?”'),
+        ([5, 6, 12].includes(s.area) ? '“…나 ' + (s.area === 12 ? '강릉' : '울진') + '이야. 바다 보러 왔어. 화났어?” 바다는 집 앞에도 있는데 거기까지 갔다.' : '“…나 지금 바다야. 화났어?”'),
       pick: [
         {
           say: '“해 지기 전에는 와” 하고 끊는다',
@@ -36688,7 +36855,7 @@ const storiesE = (() => {
           fx: '스트레스-7 부부+4 체력-3',
           then: (s) =>
             '{짝}이/가 말이 씨가 된다며 얼른 내 입을 막았다. {아이}이/가 웃다가 주저앉았다. ' +
-            (s.area === 5
+            (countryside(s)
               ? '재활용품을 내놓으러 나온 뒷집 할머니가 뭐가 그리 재밌냐고 하시는데 설명할 수가 없었다.'
               : '엘리베이터에서도 웃느라 1층을 지나쳐서 지하 2층까지 내려갔다. 거기서 ' +
                 (sameDoor(s) ? '앞집 할머니가 타려다가 그냥 다음 걸 타겠다고 하셨다.' : '모르는 아주머니가 타려다가 그냥 다음 걸 타겠다고 했다.')),
@@ -36951,7 +37118,7 @@ const storiesE = (() => {
       from: '재수-3',
       to: '재수-6',
       weight: 1.8,
-      if: (s) => s.repeatMode < 2 && s.area !== 5 && !askedCollege(s),
+      if: (s) => s.repeatMode < 2 && !countryside(s) && !askedCollege(s),
       topic: '이웃',
       place: 'elevator',
       who: 'me',
@@ -36990,7 +37157,7 @@ const storiesE = (() => {
     {
       id: 'e-liegrows',
       chain: true,
-      if: (s) => !on(s, 'separate') && s.area !== 5,
+      if: (s) => !on(s, 'separate') && !countryside(s),
       topic: '이웃',
       place: 'living',
       tag: '아파트 반상회',
@@ -39028,14 +39195,14 @@ const storiesF = [
     ],
   },
   // ── {이웃}네: 다섯 개밖에 안 다녀요부터 그냥 떡까지
-  // 우리 집 12층, 그 집 8층인 이야기라 이사한 집과 단지가 없는 남해에는 오지 않는다.
+  // 우리 집 12층, 그 집 8층인 이야기라 이사한 집과 단지가 없는 시골 집에는 오지 않는다.
   {
     id: 'f-elevator',
     arc: '이웃',
     from: '초5-8',
     to: '초6-10',
     odds: 0.5,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -39075,7 +39242,7 @@ const storiesF = [
     id: 'f-healthy',
     arc: '이웃',
     at: '초6-12',
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'door',
     who: 'moms',
@@ -39126,7 +39293,7 @@ const storiesF = [
     from: '중1-10',
     to: '중1-12',
     odds: 0.45,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'shadows',
     who: 'moms',
@@ -39169,7 +39336,7 @@ const storiesF = [
     to: '중2-12',
     odds: 0.5,
     week: 1,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'kitchenNight',
     tag: '저녁 식탁',
@@ -39219,7 +39386,7 @@ const storiesF = [
     from: '중3-7',
     to: '중3-2',
     odds: 0.5,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'shadows',
     who: 'moms',
@@ -39263,7 +39430,7 @@ const storiesF = [
     odds: 0.5,
     // 네 달만 열리는데 그 네 달이 다 붐빈다. 섞어 뽑으면 어느 집에도 안 와서, 뽑힌 집에는 꼭 온다.
     must: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'chat',
     who: 'me',
@@ -39312,7 +39479,7 @@ const storiesF = [
     id: 'f-railway',
     arc: '이웃',
     chain: true,
-    if: (s) => s.area !== 5 && s.flags.moved == null,
+    if: (s) => !countryside(s) && s.flags.moved == null,
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -39705,7 +39872,7 @@ const storiesF = [
     form: 'call',
     lines: (s) => [
       ['{단짝}', '네, 치킨집입니다.'],
-      ['{아이}', '…저기, 배달 되죠? ' + (s.area === 5 ? '방파제 앞 파란 대문이요.' : '207동이요.')],
+      ['{아이}', '…저기, 배달 되죠? ' + (s.area === 5 ? '방파제 앞 파란 대문이요.' : countryside(s) ? '마을 회관 옆 파란 대문이요.' : '207동이요.')],
       ['{단짝}', '반반에 무 많이. 맞지?'],
       ['{아이}', '…네.'],
     ],
@@ -39724,7 +39891,7 @@ const storiesF = [
         fx: '체력+2 의욕-2 친구-3 신뢰+2',
         then: (s) =>
           '벨이 울려서 나가 보니 치킨만 있고 아무도 없었다. 무는 여섯 통이나 들어 있었다. ' +
-          (s.area === 5
+          (countryside(s)
             ? '{아이}이/가 대문 밖까지 뛰어나갔는데 {단짝}은/는 자전거를 타고 벌써 저만치 가고 있었다. {아이}은/는 인사나 하고 가지, 하면서 무만 집어 먹었다.'
             : '{아이}이/가 베란다로 나가 봤더니 {단짝}은/는 자전거를 타고 벌써 저만치 가고 있었다. {아이}은/는 인사나 하고 가지, 하면서 무만 집어 먹었다.'),
         face: 'quiet',
@@ -39858,10 +40025,10 @@ const storiesF = [
         face: 'sulky',
       },
       {
-        say: '재활용장에 내려가 빈 병을 찾는다',
+        say: '재활용장에 가서 빈 병을 찾는다',
         mark: '나서기',
         fx: '짝신뢰+4 신뢰+1 체력-5',
-        then: '재활용 통을 뒤지는데 출근하던 옆집 아저씨가 뭐 잃어버렸냐고 물으셨다. 창피해서 얼른 올라왔더니 {짝}이/가 생수를 선인장 화분에 붓고 빈 병을 들려 보낸 뒤였다. 헛걸음은 했어도 {짝}이/가 챙겨 줘서 살았다. 선인장은 그 주에 죽었다.',
+        then: '재활용 통을 뒤지는데 출근하던 옆집 아저씨가 뭐 잃어버렸냐고 물으셨다. 창피해서 얼른 들어왔더니 {짝}이/가 생수를 선인장 화분에 붓고 빈 병을 들려 보낸 뒤였다. 헛걸음은 했어도 {짝}이/가 챙겨 줘서 살았다. 선인장은 그 주에 죽었다.',
         who: 'partnerOnly',
         tone: 'awkward',
       },
@@ -40206,7 +40373,7 @@ const storiesF = [
     to: '고2-4',
     months: [3, 4],
     odds: 0.55,
-    if: (s) => !on(s, 'separate') && s.area !== 5,
+    if: (s) => !on(s, 'separate') && !countryside(s),
     topic: '부부',
     place: 'moments4:9',
     who: 'couple',
@@ -40371,7 +40538,7 @@ const storiesF = [
         flag: 'jobless@6',
         next: 'f-apron:3',
         fx: '짝체력+9 부부+6 짜증+6',
-        then: '{짝}은/는 들어가서 열세 시간을 잤다. 몇 달째 밤마다 뒤척이던 게 이 일 때문이었나 보다. 나는 식탁에서 보험료, 관리비, 학원비를 더해 보다가 덮었다. 돈 얘기는 내일 해야겠다.',
+        then: '{짝}은/는 들어가서 열세 시간을 잤다. 몇 달째 밤마다 뒤척이던 게 이 일 때문이었나 보다. 나는 식탁에서 보험료, 월세, 학원비를 더해 보다가 덮었다. 돈 얘기는 내일 해야겠다.',
         who: 'meOnly',
         place: 'kitchenNight',
       },
@@ -40499,7 +40666,7 @@ const storiesF = [
         : '{짝}이/가 새 회사에서 첫 월급을 받았다. ' +
           (library === 0 ? '“오늘은 셔츠 단추 풀어도 되지?” {아이}이/가 먼저 손을 뻗었다.'
             : library === 1 ? '“회사에서는 안 졸지?” “너 도서관 얘기 평생 할 거지?”'
-            : pastChoice(s, 'f-threepm') === 0 ? '그날 운동화 안 사도 된다던 {아이}이/가 슬쩍 묻는다. “밥 먹으러 갈 때 신발 가게도 들러?”'
+            : pastChoice(s, 'f-threepm') === 0 && s.seen['z2-red-fee'] == null && s.seen['z2-red-mart'] == null ? '그날 운동화 안 사도 된다던 {아이}이/가 슬쩍 묻는다. “밥 먹으러 갈 때 신발 가게도 들러?”'
             : '{아이}은/는 오늘 저녁은 맛있는 거 먹는 거냐고 묻는다.')
       return payday + (on(s, 'pension-cut') ? ' 세 달만 쉬자던 연금은 여태 밀렸고' : ' 그동안 연금도 못 넣었고') + ' {짝} 구두는 뒤축이 다 닳았다.'
     },
@@ -41331,7 +41498,7 @@ const storiesF = [
     arc: '꿈',
     at: '중3-11',
     week: 2,
-    if: (s) => s.seen['f-mail'] && s.area !== 5,
+    if: (s) => s.seen['f-mail'] && !countryside(s),
     topic: '꿈',
     place: 'elevator',
     who: 'me',
@@ -44238,7 +44405,7 @@ const storiesZ = [
         fx: '친구+5 신뢰-3 체력-4',
         next: 'z-moved-neighbor:3',
         then: (s) =>
-          `${s.area === 5 ? '마을 회관' : '엘리베이터'}에서 얼굴을 익힌 애들한테 저녁 먹으러 오라고 했다. 둘이 왔는데 {아이}은/는 창피하다고 밥만 먹고 방에 들어가 버렸다. 그래도 갈 때 보니 번호는 주고받았다. “다음부턴 말하고 불러.” 손님이 가고 나서 한 소리 들었다.`,
+          `${countryside(s) ? '마을 회관' : '엘리베이터'}에서 얼굴을 익힌 애들한테 저녁 먹으러 오라고 했다. 둘이 왔는데 {아이}은/는 창피하다고 밥만 먹고 방에 들어가 버렸다. 그래도 갈 때 보니 번호는 주고받았다. “다음부턴 말하고 불러.” 손님이 가고 나서 한 소리 들었다.`,
         place: 'kitchenNight',
         tag: '저녁 식탁',
         who: 'meOnly',
@@ -44320,7 +44487,7 @@ const storiesZ = [
     lines: (s) => [
       ['최 실장', `${s.family.mom ? '어머님' : '아버님'}, 이사하셨다면서요. 서운해서 어떡해요.`],
       ['나', '그러게요. 이제 학원은 이 동네에서 보내려고요.'],
-      ['최 실장', `저 다음 주부터 그 동네 지점으로 가요. 자리도 봐 놨어요. ${s.area === 5 ? '대문' : '창문'} 한번 열어 보세요. 보일 거예요.`],
+      ['최 실장', `저 다음 주부터 그 동네 지점으로 가요. 자리도 봐 놨어요. ${countryside(s) ? '대문' : '창문'} 한번 열어 보세요. 보일 거예요.`],
     ],
     text: '전에 살던 동네 학원의 최 실장이다. 이사한 걸 어떻게 알았나 싶었다. 안부를 물으려고 전화한 줄 알았는데, 역시나.',
     pick: [
@@ -44330,7 +44497,7 @@ const storiesZ = [
         fx: '체력+3 의욕-3',
         board: '+academy',
         then: (s) =>
-          `${s.area === 5 ? '대문 앞에' : '길 건너 3층 새 간판 밑에'} 정말 최 실장이 있었다. “{아이} 잘하는 거, 못하는 거 제가 다 알잖아요.” 틀린 말은 아니라서 그 자리에서 등록했다. 들어와서 보니 전보다 한 과목이 늘어 있었다.`,
+          `${countryside(s) ? '대문 앞에' : '길 건너 3층 새 간판 밑에'} 정말 최 실장이 있었다. “{아이} 잘하는 거, 못하는 거 제가 다 알잖아요.” 틀린 말은 아니라서 그 자리에서 등록했다. 들어와서 보니 전보다 한 과목이 늘어 있었다.`,
         place: 'academyDesk',
         who: 'choi',
         tone: 'smile',
@@ -44359,7 +44526,7 @@ const storiesZ = [
     title: '옛 동네 엄마도 이사를 왔다',
     // 고1 여름에 {이웃} 소문이 돈 뒤라면 이사 온 까닭이 다르다.
     text: (s) =>
-      `“어머, 여기 사세요? 저희도 오늘 이사 왔어요.” ${s.area === 5 ? '옆집' : '우리 동'} 앞에 이삿짐 차가 서 있고 전에 살던 동네의 ${oldNeighbor(s)} 엄마가 손을 흔든다. ` +
+      `“어머, 여기 사세요? 저희도 오늘 이사 왔어요.” ${countryside(s) ? '옆집' : '우리 동'} 앞에 이삿짐 차가 서 있고 전에 살던 동네의 ${oldNeighbor(s)} 엄마가 손을 흔든다. ` +
       (s.seen['f-rumor'] != null
         ? '“여기는 저희 애 얘기를 아는 사람이 없잖아요.” 나는 다 아는데 모르는 척해야 하나 싶다.'
         : '“한번 구경 왔다가 동네가 조용해서 그날 바로 계약했어요.” 이사 온 동네에서 그 집하고 또 이웃이 될 줄은 몰랐다.'),
@@ -44573,7 +44740,7 @@ const storiesZ = [
         need: '신뢰>=55',
         fx: '신뢰+5 현금-6 짜증+3',
         then: (s) =>
-          `“애들이 다 거기가 좋대.” 그게 다가 아닌 것 같아서 자꾸 물으니까 {아이}이/가 작게 말했다. “…좋아하는 가수 회사가 거기서 버스 한 번이야.” 이사 대신 ${[4, 5, 6, 9, 10].includes(s.area) ? '서울 가는 표를 끊어' : '교통카드를 꽉 채워'} 줬다.`,
+          `“애들이 다 거기가 좋대.” 그게 다가 아닌 것 같아서 자꾸 물으니까 {아이}이/가 작게 말했다. “…좋아하는 가수 회사가 거기서 버스 한 번이야.” 이사 대신 ${regions[s.area] !== '수도권' ? '서울 가는 표를 끊어' : '교통카드를 꽉 채워'} 줬다.`,
         who: 'me',
         face: 'shy',
       },
@@ -44720,6 +44887,8 @@ const storiesG = (() => {
     const rows = s.academic?.at(-back)?.rows || []
     return ['국어', '수학', '영어'].map((name, k) => name + ' ' + (rows[k]?.band || 3) + '등급').join(', ')
   }
+  // 화면에 적는 세 과목만 더한 것. 올랐는지 떨어졌는지는 눈에 보이는 등급으로 말한다.
+  const bandSum = (s, back = 1) => [0, 1, 2].reduce((n, k) => n + (s.academic?.at(-back)?.rows?.[k]?.band || 3), 0)
   // 학교에서 벌어지던 큰일이 안 끝났으면 전학 얘기를 꺼내지 않는다.
   const mayLeave = (s) => ['jasa', 'lang', 'art'].includes(highKind(s)) && !canLeave(s) && !affairOf(s)?.away
   return [
@@ -44982,9 +45151,9 @@ const storiesG = (() => {
       title: '겨울에 다시 꺼낸 전학 얘기',
       text: (s) =>
         // 여름에 적은 세 과목 등급과 똑같으면 올랐다고 하지 않는다.
-        (mid(termBands(s)) < mid(termBands(s, 2)) - 0.15 && threeBands(s) !== threeBands(s, 2)
+        (bandSum(s) < bandSum(s, 2)
           ? '여름에 전학을 미루고 한 학기를 더 다녔다. 2학기 등급은 조금 올랐는데 ' + threeBands(s) + '이라 아직 애매하다. '
-          : '여름에 전학을 미루고 한 학기를 더 다녔는데 등급은 그대로다. ' + threeBands(s) + '이다. ') +
+          : '여름에 전학을 미루고 한 학기를 더 다녔는데 등급은 ' + (bandSum(s) > bandSum(s, 2) ? '더 떨어졌다. ' : '거의 그대로다. ') + threeBands(s) + '이다. ') +
         `{짝}이/가 저녁상에서 다시 전학 얘기를 꺼냈다. 규정으로는 ${jasa(s) ? 3 : 2}학년 1학기까지 옮길 수 있다. ` +
         '{아이}은/는 밥만 먹다가 “가라고 하면 갈게” 했다.',
       pick: [
@@ -45969,6 +46138,8 @@ const storiesP = (() => {
         '과학고에 갈 애들이 다닌다는 학원에 {아이}이랑/랑 상담을 갔다. ' +
         (s.area === 5
           ? '차로 한 시간 반 걸리는 진주에 있고, 주말에 아침부터 밤까지 한다. '
+          : s.area === 14
+          ? '차로 40분 걸리는 춘천에 있고, 주말에 아침부터 밤까지 한다. '
           : '월요일부터 토요일까지 밤 열 시에 끝난다. ') +
         '한 달에 200만 원인데 원장님은 지금 시작해도 늦었다고 하신다. 시간표를 보던 {아이}이/가 작게 말했다. ' +
         (mine(s) ? '“{나}은/는 내가 여기 다녔으면 좋겠어?”' : '“나 할 수 있을 것 같은데.”'),
@@ -48123,9 +48294,9 @@ const storiesM = [
     from: '초5-9',
     to: '중1-12',
     money: 300,
-    // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
+    // 일을 넘기거나 시간을 못 박고 여섯 시에 나오는 집(h-work-1)에는 둘 다 야근이라는 말이 오지 않는다.
     // 할머니가 우리 집에 와 계시는 동안에도 안 온다.
-    if: (s) => s.family.diff === 1 && bothIn(s) && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !on(s, 'jobless') && !on(s, 'remote') && pastChoice(s, 'h-far-office') !== 2 && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    if: (s) => s.family.diff === 1 && bothIn(s) && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !on(s, 'jobless') && !on(s, 'remote') && pastChoice(s, 'h-far-office') !== 2 && ![1, 2].includes(pastChoice(s, 'h-work-1')) && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
     keepAnswer: true,
     topic: '집',
     place: 'dinner',
@@ -48215,7 +48386,7 @@ const storiesM = [
         say: '세 달로 나눠 내고 외식을 끊는다',
         mark: '아끼기',
         fx: '현금-150 스트레스+4 신뢰-3 짜증+3',
-        then: '회사에 말해서 2월부터 4월까지 나눠 내기로 했다. 외식과 배달을 끊어서 90만 원은 아꼈다. {아이}이/가 치킨 먹고 싶다는 걸 몇 번 안 된다고 했더니 이제는 말도 안 꺼낸다.',
+        then: '회사에 말해서 2월부터 4월까지 나눠 내기로 했다. 외식을 끊어서 90만 원은 아꼈다. {아이}이/가 고깃집에 가자는 걸 몇 번 안 된다고 했더니 이제는 말도 안 꺼낸다.',
         place: 'dinner',
         who: 'family',
         face: 'sulky',
@@ -48272,7 +48443,7 @@ const storiesM = [
         pick: [
           { say: '“저희가 낼게요. 수술하세요” 한다', then: '415만 원을 냈다. {짝아버지}은/는 수술실에 들어가시면서 {짝} 손에 꼬깃꼬깃한 5만 원을 쥐여 주셨다. “애 맛있는 거 사 줘.” {짝}은/는 그 돈을 못 쓰고 지갑 맨 뒤에 넣었다. 수술은 잘됐다. {아이} 다음 방학 특강은 못 보낸다.', place: 'hospital', who: 'couple' },
           { say: '세 집이 똑같이 내자고 전화를 돌린다', then: '세 집이 277만 원씩 냈다. 막내네는 카드로 여섯 달을 나눴단다. 수술은 잘됐는데 병실에 다 모이니 아무도 의자에 안 앉는다. {짝아버지}이/가 누가 다퉜냐고 물으셨다. {짝}은/는 집에 오는 내내 창밖만 봤다.', place: 'hospital', who: 'couple' },
-          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 제 방 책상을 혼자 창가로 옮겨 놓은 것도 며칠 뒤에 알았다.' },
+          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 제 방 책상을 혼자 옮겨 놓은 것도 며칠 뒤에 알았다.' },
         ],
       },
     ],
@@ -48385,8 +48556,8 @@ const storiesM = [
         again: true,
       },
       {
-        // 남해 집 근처에는 걸어서 갈 만한 대학교가 없다.
-        if: (s) => s.area !== 5,
+        // 시골 집 근처에는 걸어서 갈 만한 대학교가 없다.
+        if: (s) => !countryside(s),
         place: 'street', tag: '대학교 앞',
         title: '불 켜진 강의실을 보는 {짝}',
         text: '저녁을 먹고 둘이 걷다가 대학교 앞까지 갔다. 3층 강의실에 불이 켜져 있고 퇴근한 차림의 사람들이 앉아 있다. {짝}이/가 걸음을 멈췄다. “나 저거 다니고 싶어.” 야간 대학원이란다. 첫 학기는 입학금까지 750만 원, 그다음부터는 한 학기에 630만 원이다. 벌써 다 알아봤다.',
@@ -48699,8 +48870,8 @@ const storiesM = [
     from: '초6-3',
     to: '고2-12',
     money: 5200,
-    // 남해는 보증금이 5백만 원인 집이라 이런 말이 안 나온다. 이사 온 지 얼마 안 된 집도 마찬가지다.
-    if: (s) => bothIn(s) && s.area !== 5 && !!s.fund && !s.flags.rentCut && !(s.turn - s.flags.moved < 12),
+    // 시골은 보증금이 5백만 원인 집이라 이런 말이 안 나온다. 이사 온 지 얼마 안 된 집도 마찬가지다.
+    if: (s) => bothIn(s) && !countryside(s) && !!s.fund && !s.flags.rentCut && !(s.turn - s.flags.moved < 12),
     topic: '집',
     place: 'living',
     who: 'couple',
@@ -48765,6 +48936,9 @@ function moneyStory(s, taken = []) {
       fits(s, e),
   )
   if (!ready.length) return ''
+  // 앞에 키운 아이와 겪은 것뿐인 달에는 그냥 넘긴다. 못 본 돈 이야기가 아직 올 수 있으면 그것을 기다린다.
+  const known = (e) => !!s.flags.met?.includes(e.id) && !faceIsNew(s, e)
+  if (ready.every(known) && mine.some((e) => !known(e) && s.seen[e.id] == null && s.현금 >= e.money && s.turn < turnOf(e.to))) return ''
   // 통장 크기에 맞는 일을 고른다. 오천만 원이 있는 집에 이백만 원은 걱정이 아니다. 앞에 키운 아이와 겪은 일은 미룬다.
   const weight = (e) => (s.flags.met?.includes(e.id) ? 0.15 : 1) * (e.months ? 3 : 1) * (e.money > 0 ? 0.3 + Math.min(1, e.money / Math.max(600, s.현금)) * 1.7 : 0.6)
   let at = roll(s, 'money/pick') * sum(ready.map(weight))
@@ -51858,7 +52032,7 @@ const storiesR = (() => {
       face: 'uneasy',
       tone: 'listen',
       title: '연습생을 그만둔 {춤친구}',
-      text: (s) => '연습생이던 {춤친구}이/가 데뷔조에 못 들어 기획사를 나왔다. ' + seenInPhoto(s, 'dance', '중학교 때 뽑혔다고 얼마나 좋아했는데.') + ' {아이}이/가 휴대폰을 나한테 내밀었다. “이럴 땐 뭐라고 보내야 돼?”',
+      text: (s) => '연습생이던 {춤친구}이/가 데뷔조에 못 들어 기획사를 나왔다. ' + seenInPhoto(s, 'dance', '초5 때 {아이}이랑/랑 같은 반이었는데 그때도 쉬는 시간마다 춤을 췄다.') + ' {아이}이/가 휴대폰을 나한테 내밀었다. “이럴 땐 뭐라고 보내야 돼?”',
       pick: [
         {
           say: '“떡볶이 먹자고만 해”',
@@ -52079,7 +52253,7 @@ const storiesR = (() => {
       tone: 'listen',
       alarm: 'bell',
       title: '3일만 재워 달라는 {도시락친구}',
-      text: (s) => '저녁에 {도시락친구}이/가 가방을 메고 왔다. 세탁소를 하는 아빠가 허리를 다쳐서 입원하셨는데 집에 혼자 있기 싫단다. {아이}은/는 벌써 자기 방에 이불을 두 개 깔아 놨다. ' + (examNear(s) ? '다음 주가 둘 다 시험이다.' : '둘 다 숙제가 잔뜩 밀려 있다.'),
+      text: (s) => '저녁에 {도시락친구}이/가 가방을 메고 왔다. 세탁소를 하는 아빠가 허리를 다쳐서 입원하셨는데 집에 혼자 있기 싫단다. {아이}은/는 벌써 자기 방에 이불을 두 개 깔아 놨다. ' + (examNear(s) ? '둘 다 시험이 얼마 안 남았다.' : '둘 다 숙제가 잔뜩 밀려 있다.'),
       pick: [
         {
           say: '3일 있으라고 하고 아침도 챙긴다',
@@ -52556,7 +52730,8 @@ const storiesR = (() => {
       odds: 0.4,
       must: true,
       mine: true,
-      if: (s) => !on(s, 'separate') && !['sick'].includes(s.affair?.id),
+      // 주말마다 {아이}이랑/랑 뛰기로 한 집(계절 물음 diet2)에는 한 해가 지나야 온다.
+      if: (s) => !on(s, 'separate') && !['sick'].includes(s.affair?.id) && !(s.forks?.diet2?.i === 1 && s.turn - s.forks.diet2.turn < 12),
       topic: '몸',
       place: 'wayHome',
       who: 'me',
@@ -52612,7 +52787,7 @@ const storiesR = (() => {
       who: 'meOnly',
       tone: 'awkward',
       title: '10km 대회와 겹친 설명회',
-      text: '육교 하나도 못 올라가 주저앉던 내가 10km 달리기 대회에 신청했다. 세 달을 연습했다. 그런데 같은 날 아침에 {아이} 대학 입시 설명회가 잡혔다. {짝}은/는 그날 출근이다. {아이}은/는 아무 데나 가라고 한다.',
+      text: '육교 하나도 못 올라가 주저앉던 내가 10km 달리기 대회에 신청했다. 세 달을 연습했다. 그런데 같은 날 아침에 {아이} 대학 입시 설명회가 잡혔다. {짝}은/는 그날 다른 약속이 있다. {아이}은/는 아무 데나 가라고 한다.',
       pick: [
         {
           say: '대회에 나간다',
@@ -52635,7 +52810,7 @@ const storiesR = (() => {
           mark: '밀기', plain: true,
           fx: '정보+9 짜증-6 체력-9 현금-1',
           flag: 'r-race',
-          then: '다섯 시에 강변으로 나가 혼자 뛰었다. 메달은 없고 휴대폰에 10.02km라고 찍혔다. 설명회 맨 앞줄에서 졸다가 강사와 눈이 마주쳤다. 적어 온 종이에는 글씨 대신 줄이 그어져 있다.',
+          then: '새벽 다섯 시에 나가 혼자 뛰었다. 메달은 없고 휴대폰에 10.02km라고 찍혔다. 설명회 맨 앞줄에서 졸다가 강사와 눈이 마주쳤다. 적어 온 종이에는 글씨 대신 줄이 그어져 있다.',
           place: 'hall',
           tone: 'tired',
         },
@@ -52776,9 +52951,9 @@ const storiesR = (() => {
           // 자고 오는 집의 뒷글(feed-r.js, paths.js)이 안 오게 표시를 하나 더 한다.
           flag: 'r-branch r-branch-day',
           leave: (s) => (s.salary[0] += 15),
-          // 남해에는 기차역이 없다.
+          // 남해와 홍천에는 기차역이 없다.
           then: (s) =>
-            (s.area === 5 ? '새벽 첫 버스로 가서 막차로 온다.' : '새벽 첫 기차로 내려가서 막차로 온다.') +
+            (s.area === 5 ? '새벽 첫 버스로 가서 막차로 온다.' : countryside(s) ? '새벽 첫 버스로 나가 기차로 갈아타고 막차로 온다.' : '새벽 첫 기차로 내려가서 막차로 온다.') +
             ' 월급은 반만 올려 준다고 한다. 집에 오면 열한 시인데 {아이}이/가 안 자고 기다린다. 두 달 만에 ' +
             (s.area === 5 ? '휴게소에서 파는 우동 종류를' : '기차에서 파는 도시락 종류를') +
             ' 다 외웠다.',
@@ -52848,8 +53023,8 @@ const storiesR = (() => {
       text: (s) =>
         '{짝아버지}이/가 계단에서 넘어지셨다. ' +
         (grannyIll(s)
-          ? '할머니만 두고 병원에 갈 수가 없어서 4일을 참으셨단다. 엘리베이터 없는 4층이고 ' + (pastChoice(s, 'r-licence') === 2 ? '장치까지 달아 드린 차는 그새 파셨단다. ' : '이제 차도 없으시다. ')
-          : '다친 데는 없는데, 엘리베이터 없는 4층이라 두 분이 일주일째 밖에 안 나오셨다고 한다. ' + (pastChoice(s, 'r-licence') === 2 ? '장치까지 달아 드린 차는 그새 파셨단다. ' : '이제 차도 없으시다. ')) +
+          ? '할머니만 두고 병원에 갈 수가 없어서 4일을 참으셨단다. 집을 줄여 가신 데가 엘리베이터 없는 4층이고 ' + (pastChoice(s, 'r-licence') === 2 ? '장치까지 달아 드린 차는 그새 파셨단다. ' : '이제 차도 없으시다. ')
+          : '다친 데는 없는데, 집을 줄여 가신 데가 엘리베이터 없는 4층이라 두 분이 일주일째 밖에 안 나오셨다고 한다. ' + (pastChoice(s, 'r-licence') === 2 ? '장치까지 달아 드린 차는 그새 파셨단다. ' : '이제 차도 없으시다. ')) +
         '{짝}이/가 말은 안 하고 휴대폰으로 우리 동네 전세를 찾아보고 있다.',
       pick: [
         {
@@ -53064,14 +53239,14 @@ const storiesR = (() => {
           : '박 부장은 올해는 점수가 더 좋다고 한다. 저녁을 먹다가 {아이}이/가 물었다. “{나}도 재수하는 거야?”'),
       pick: [
         {
-          say: (s) => (on(s, 'easyDesk') ? '발표 때까지 주말마다 집에서 준비한다' : '이번에는 발표 때까지 매일 늦게까지 한다'),
+          say: (s) => (on(s, 'easyDesk') || s.seen['w-sick-bad'] != null ? '발표 때까지 주말마다 집에서 준비한다' : '이번에는 발표 때까지 매일 늦게까지 한다'),
           mark: '밀기', plain: true,
           fx: '체력-10 신뢰-4 부부-3',
           owe: riseSays(0.75),
           leave: riseTry(0.75, true),
           then: (s) =>
             '발표 자료를 여섯 번 고쳤다. ' +
-            (on(s, 'easyDesk')
+            (on(s, 'easyDesk') || s.seen['w-sick-bad'] != null
               ? '일요일 밤에도 식탁에 앉아 있으니 {아이}이/가 보리차를 끓여 줬다. 커피는 안 된단다. 열 시가 되자 와서 노트북을 덮었다.'
               : '밤 열 시에 들어오니 {아이}이/가 컵라면에 물을 부어 줬다. 자기 시험 때 내가 그렇게 해 줬단다. 둘이 마주 앉아 한 젓가락씩 먹었다.'),
           place: 'kitchenNight',
@@ -53980,7 +54155,8 @@ const storiesS = (() => {
     // ── 중학교 ──
     small('shuttle', '중1-3', '중3-11', '학원', {
       months: term,
-      if: (s) => lessonsOf(s) > 0,
+      // 읍내 학원은 버스로 다닌다. 걸어갈 거리도 아니다.
+      if: (s) => lessonsOf(s) > 0 && !countryside(s),
       place: 'street',
       who: 'child',
       face: 'startled',
@@ -54229,7 +54405,7 @@ const storiesS = (() => {
     }),
     small('subway', '중1-3', '중3-2', '집', {
       // 혼자 지하철에서 전화하는 얘기라 폰을 사 준 다음에 온다.
-      if: (s) => s.area !== 5 && hasCell(s),
+      if: (s) => !countryside(s) && s.area !== 13 && hasCell(s),
       place: 'subway',
       who: 'child',
       face: 'uneasy',
@@ -54421,7 +54597,7 @@ const storiesS = (() => {
       // 100미터를 반에서 제일 빨리 뛴 집(v-track)이나 달리기가 힘이 된 집(gifts.js)에는 못 뛰는 애라고 적지 않는다.
       text: (s) =>
         '체육대회 오래달리기에 나갈 사람이 없어서 반에서 가위바위보를 했는데 {아이}이/가 졌다. 1,500미터다. ' +
-        (s.seen['v-track'] != null || s.gifts?.run || pastChoice(s, 's-shuttle') === 1 ? '{아이}은/는 짧은 건 빨라도 긴 건 싫어하는 애다.' : '{아이}은/는 버스 정류장까지 뛰어도 숨이 차는 애다.') +
+        (s.seen['v-track'] != null || (typeof gifts !== 'undefined' && gifts.level(s, 'run')) || pastChoice(s, 's-shuttle') === 1 ? '{아이}은/는 짧은 건 빨라도 긴 건 싫어하는 애다.' : '{아이}은/는 버스 정류장까지 뛰어도 숨이 차는 애다.') +
         ' 대회는 2주 뒤다.',
       pick: [
         {
@@ -55324,6 +55500,8 @@ const storiesS = (() => {
       ],
     }),
     small('walkhome', '고1-3', '고3-9', '입시', {
+      // 걸어서 12분인 학교와 기숙사에서는 한 시간 반을 걸어올 일이 없다.
+      if: (s) => s.commute > 12,
       months: [3, 6, 9],
       place: 'street',
       who: 'child',
@@ -55420,9 +55598,10 @@ const storiesS = (() => {
       ],
     }),
     small('stars', '고1-7', '고3-1', '놀이', {
-      // 남해는 별이 잘 보이고 아파트 옥상도 없다
-      if: (s) => s.area !== 5,
-      months: [7, 8],
+      // 시골은 별이 잘 보이고 아파트 옥상도 없다
+      if: (s) => !countryside(s),
+      months: [8],
+      week: 2,
       place: 'moments4:9',
       who: 'child',
       face: 'focus',
@@ -55605,8 +55784,8 @@ const storiesS = (() => {
       ],
     }),
     small('soap', '초5-4', '초6-12', '집', {
-      // 윗집에 물어보러 올라간다. 마당 있는 남해 집에는 윗집이 없다.
-      if: (s) => s.area !== 5,
+      // 윗집에 물어보러 올라간다. 마당 있는 시골 집에는 윗집이 없다.
+      if: (s) => !countryside(s),
       place: 'house:8',
       who: 'child',
       face: 'startled',
@@ -55712,7 +55891,7 @@ const storiesS = (() => {
       title: '잔액이 모자랍니다',
       text: (s) => (hasCell(s) ? '{아이}이/가 버스 정류장에서 전화했다. ' : '{아이}이/가 버스 정류장에서 전화를 빌려 걸었다. ') + '카드를 찍었는데 “잔액이 부족합니다” 소리가 났단다. 뒤에 사람이 줄줄이 있어서 그냥 내렸다고 한다. 집까지는 네 정거장이다.',
       pick: [
-        { say: '데리러 가서 카드에 만 원을 충전해 준다', mark: '나서기', plain: true, fx: '신뢰+4 스트레스-4 체력-4 현금-1', place: 'carFront', who: 'me', face: 'home', then: '{아이}은/는 정류장 의자에 앉아서 버스를 여섯 대 보냈다고 했다. 차에 타자마자 배고프다고 한다. 집 앞 편의점에서 카드에 만 원을 넣어 줬다.' },
+        { say: '데리러 가서 카드에 만 원을 충전해 준다', mark: '나서기', plain: true, fx: '신뢰+4 스트레스-4 체력-4 현금-1', place: 'carFront', who: 'me', face: 'home', then: '{아이}은/는 정류장 의자에 앉아서 버스를 두 대 보냈다고 했다. 차에 타자마자 배고프다고 한다. 집 앞 편의점에서 카드에 만 원을 넣어 줬다.' },
         {
           say: '걸어서 와 보라고 한다',
           mark: '맡기기',
@@ -55862,8 +56041,8 @@ const storiesS = (() => {
           mark: '아끼기',
           plain: true,
           fx: '현금+1 체력-3 짜증-2',
-          then: '한 화면에 세 줄이 나온다. 지하철에서 옆 사람이 내 문자를 같이 읽는다. {아이}은/는 멀리서도 내가 뭘 보는지 다 안다. 생일 선물을 찾다가 들켰다.',
-          place: 'subway',
+          then: '한 화면에 세 줄이 나온다. 퇴근길에 옆 사람이 내 문자를 같이 읽는다. {아이}은/는 멀리서도 내가 뭘 보는지 다 안다. 생일 선물을 찾다가 들켰다.',
+          place: 'busStop',
         },
         {
           say: '{아이}한테 읽어 달라고 한다',
@@ -56206,7 +56385,7 @@ const storiesS = (() => {
           mark: '쉬게',
           plain: true,
           fx: '피로-4 스트레스-2 현금-14 꾸준-3',
-          then: '여름 내내 선풍기는 베란다에 서 있었다. 여름 전기 요금이 작년보다 14만 원 더 나왔다. 관리비 고지서를 보고 나서야 선풍기를 닦았는데 벌써 9월이다.',
+          then: '여름 내내 선풍기는 베란다에 서 있었다. 여름 전기 요금이 작년보다 14만 원 더 나왔다. 고지서를 보고 나서야 선풍기를 닦았는데 벌써 9월이다.',
           place: 'living',
           who: 'family',
           face: 'home',
@@ -56998,7 +57177,7 @@ const storiesL = (() => {
       text: (s) =>
         hearts.note(s) === 'blur'
           ? '{아이}이/가 고백에 싫다는 말을 못 해서 {그애}은/는 둘이 사귀는 줄 안다. 오늘은 {그애}이/가 ' + (s.turn - s.seen['l-refuse-letter'] > 3 ? '100일을 못 챙겼다면서' : '곧 100일이라면서') + ' 곰 인형을 줬단다. {아이}은/는 인형을 신발장 위에 올려놓고 “나 어떡해” 했다.'
-          : '고백을 거절한 뒤로 {그애}이/가 {아이}한테 인사를 안 한다. 같은 모둠인데 할 말이 있으면 다른 애를 시켜서 전한다고 한다. {아이}은/는 자기가 나쁜 애가 된 것 같다면서 신발도 안 벗고 서 있다.',
+          : '고백을 거절한 뒤로 {그애}이/가 아직도 {아이}한테 인사를 안 한다. 같은 모둠인데 할 말이 있으면 다른 애를 시켜서 전한다고 한다. {아이}은/는 자기가 나쁜 애가 된 것 같다면서 신발도 안 벗고 서 있다.',
       pick: [
         {
           say: '“한 번 만나서 네 입으로 말해”',
@@ -58207,7 +58386,7 @@ const storiesL = (() => {
       title: '사귀는 사람이 생긴 {그애}',
       text: says(
         '“{그애} 사귀는 사람 생겼대.” {아이}이/가 라면 물을 올리면서 말했다. 5년을 좋아했는데 말을 안 했으니 화낼 데도 없단다. 라면은 끓는데 봉지를 안 뜯고 서 있다.',
-        '밤 열두 시에 부엌에서 소리가 나서 나가 보니 {아이}이/가 빈 냄비에 물만 끓이고 있다. {그애}한테 사귀는 사람이 생겼다고 한다. 5년 동안 좋아한 줄은 알았는데 그 말을 직접 들은 건 처음이다.',
+        '밤 열두 시에 부엌에서 소리가 나서 나가 보니 {아이}이/가 빈 냄비에 물만 끓이고 있다. {그애}한테 사귀는 사람이 생겼다고 한다. 5년 동안 좋아했는데 좋아한다는 말은 한 번도 못 했단다.',
       ),
       pick: [
         {
@@ -58367,7 +58546,9 @@ const jasaDay = (s) => s.school === jasaSchool && !s.sat,
   leftDay = (s) => s.school !== jasaSchool && s.flags.leftJasa != null && s.turn - s.flags.leftJasa < 14 && !s.sat,
   localDay = (s) => !!s.school && highKind(s) === 'local' && !s.sat,
   // 걸어서 12분인 고등학교에 다니는 아이는 아침에 버스를 안 탄다.
-  onFoot = (s) => stage(s) === 2 && localDay(s) && s.commute === 12
+  onFoot = (s) => stage(s) === 2 && localDay(s) && s.commute === 12,
+  // 버스로 처음 가 보는 날(a-bus)을 기다리는 집은 그때까지 차로 데려다준다. 아침에 버스를 탔다는 줄은 그 뒤에 나온다.
+  beforeBus = (s) => [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus')
 // 고등학교 입시 줄에 쓰는 물음. 줄은 feed-home.js 맨 끝에 있고 네 묶음이다.
 //   aim       중학생. 냉장고에 목표를 붙여 둔 동안과 원서를 낸 앞뒤
 //   high      고등학생. 다니는 학교의 하루, 회사에 뽑힌 고3의 실습, 일반고로 옮긴 뒤
@@ -58396,7 +58577,7 @@ const feedLines = [
     t: '“선생님이 내 풀이를 칠판에 쓰셨어!” {아이}이/가 학원 계단에서부터 소리를 지르며 내려왔다.' },
   { act: 'academy', out: 2, st: [0], sub: 1, place: 'academy', face: 'proud', run: 'cheer', emote: '♪',
     t: '지난주만 해도 분수 나눗셈은 왜 뒤집어서 곱하냐고 짜증을 내더니 {아이}이/가 오늘은 스무 문제를 다 맞혀 왔다.' },
-  { act: 'academy', lean: 'competitive', out: 2, st: [0], sub: 2, if: (s) => s.area !== 5, place: 'street', face: 'cheer', run: 'walk', emote: '!',
+  { act: 'academy', lean: 'competitive', out: 2, st: [0], sub: 2, if: (s) => !countryside(s), place: 'street', face: 'cheer', run: 'walk', emote: '!',
     t: '영어 재시험에 안 걸린 애가 자기뿐이라고 {아이}이/가 셔틀에서 내리자마자 자랑했다.' },
   { act: 'academy', out: 2, st: [0], sub: 0, place: 'academy', face: 'proud', run: 'write', emote: '반짝',
     t: '논술 숙제를 {아이}이/가 세 문단이나 채워 갔다고 선생님이 사진을 보내 주셨다.' },
@@ -58525,7 +58706,7 @@ const feedLines = [
     t: '학원에서 레몬으로 꼬마전구를 켜 봤다며 {아이}이/가 집에서도 하자고 한다. 레몬이 여러 개 있어야 된다는데 요즘 레몬 값이 비싸다.' },
   { act: 'academy', out: 2, st: [0], sub: 3, place: 'academy', face: 'cheer', run: 'cheer', emote: '♪',
     t: '학원 역사 퀴즈에서 초콜릿을 받은 {아이}이/가 안 먹고 가져왔다. 저녁 먹고 셋이 나눠 먹었다.' },
-  { act: 'academy', out: 2, st: [0], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'academy',
+  { act: 'academy', out: 2, st: [0], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'academy',
     face: 'focus', run: 'cheer', emote: '♪',
     t: '숙제를 잘해 간 날은 {아이}이/가 {과목} 학원 얘기를 셔틀 내리면서부터 한다.' },
   { act: 'academy', lean: 'competitive', out: 2, st: [1, 2], place: 'door', who: 'me', face: 'proud', run: 'talk', emote: '반짝',
@@ -58533,7 +58714,7 @@ const feedLines = [
   { act: 'academy', out: 2, st: [1, 2], sub: 4, place: 'academy', face: 'shy', run: 'talk', emote: '♥',
     fx: '의욕+1',
     t: '과학 선생님이 커서 뭐가 되고 싶냐고 물으셨다고 {아이}이/가 그런다. 나는 요즘 통 안 물어봤다.' },
-  { act: 'academy', lean: 'order', out: 2, st: [1, 2], sub: 0, if: (s) => s.area !== 5, place: 'desk', face: 'proud', run: 'write', emote: '반짝',
+  { act: 'academy', lean: 'order', out: 2, st: [1, 2], sub: 0, if: (s) => !countryside(s), place: 'desk', face: 'proud', run: 'write', emote: '반짝',
     fx: '표현+1',
     t: '글쓰기 숙제를 {아이}이/가 수요일에 벌써 끝냈다. 늘 셔틀 오기 10분 전에 쓰던 애라 내가 다 편하다.' },
   { act: 'academy', lean: 'love3', out: 2, st: [1, 2], sub: 3, place: 'academy', face: 'proud', run: 'cheer', emote: '♪',
@@ -58545,14 +58726,14 @@ const feedLines = [
   { act: 'academy', lean: 'love1', out: 2, st: [1, 2], sub: 1, place: 'kitchenNight', who: 'family', face: 'proud',
     run: 'talk', emote: '♪',
     t: '도형 문제에 선을 하나 그어서 풀었더니 선생님이 칭찬하셨다며 {아이}이/가 밥상에서 그 문제를 또 그린다.' },
-  { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5') && s.area !== 5 && !(s.turn - s.seen['d-quitall'] < 4), place: 'academy',
+  { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5') && !countryside(s) && !(s.turn - s.seen['d-quitall'] < 4), place: 'academy',
     face: 'proud', run: 'talk', emote: '!', fx: '의욕+1',
     t: '레벨 테스트로 {아이} {과목} 반이 하나 올라갔다. 요일까지 바뀐다니 셔틀 시간부터 다시 맞춰 봐야 한다.' },
   { act: 'academy', lean: 'social love2', out: 2, st: [1, 2], sub: 2, place: 'street', face: 'proud', run: 'walk', emote: '♪',
     t: '길 묻는 외국인한테 영어로 버스 번호를 알려 줬다고 {아이}이/가 신이 나서 뛰어왔다.' },
   { act: 'academy', out: 2, st: [0, 1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '♥', fx: '신뢰+1',
     t: '하원 문자 밑에 오늘 잘했다고 한 줄이 더 붙어 있었다. 보통은 시간만 찍혀 오는 문자라 두 번 읽었다.' },
-  { act: 'academy', out: 2, st: [1, 2], if: (s) => s.area !== 5, place: 'door', face: 'cheer', run: 'walk',
+  { act: 'academy', out: 2, st: [1, 2], if: (s) => !countryside(s), place: 'door', face: 'cheer', run: 'walk',
     emote: '♪',
     t: '오늘 푼 문제를 잊어버리기 전에 보여 줘야 한다고 {아이}이/가 계단을 뛰어 올라와서 물부터 한 잔 먹였다.' },
   { act: 'academy', lean: 'reason', out: 2, st: [2, 3], if: (s) => !s.board.includes('academy:5'), place: 'street', who: 'meOnly',
@@ -58714,7 +58895,7 @@ const feedLines = [
   { act: 'academy', lean: 'order', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'kitchen', who: 'me',
     face: 'home', run: 'write', emote: '...',
     t: '{아이}이/가 3주 동안 {과목} 숙제를 한 번도 안 밀렸다. 잔소리할 게 없으니 저녁에 할 말도 없어서 텔레비전을 켰다.' },
-  { act: 'academy', out: 2, st: [0], if: (s) => s.area !== 5, place: 'street', face: 'cheer', run: 'cheer', emote: '♪',
+  { act: 'academy', out: 2, st: [0], if: (s) => !countryside(s), place: 'street', face: 'cheer', run: 'cheer', emote: '♪',
     t: '셔틀이 10분이나 늦게 왔다. 국이 다 식었는데 {아이}은/는 시험을 잘 봐서 기분이 좋다.' },
   { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'academyDesk',
     who: 'choi', face: 'proud', run: 'cheer', emote: '♪',
@@ -58829,7 +59010,7 @@ const feedLines = [
   { act: 'academy', lean: 'resilient', out: 2, st: [2], if: (s) => !s.board.includes('academy:5'), place: 'academyDesk',
     face: 'cheer', run: 'talk', emote: '반짝', fx: '의욕+1',
     t: '“나 오늘은 선생님 눈 안 피했어.” {과목} 시간마다 고개 숙이고 있던 {아이}이/가 칠판 앞에도 나갔다.' },
-  { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5') && !s.seen['f-culinary'] && s.area !== 5,
+  { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5') && !s.seen['f-culinary'] && !countryside(s),
     place: 'academy', who: 'friend', face: 'giggle', run: 'ride', emote: '♪', light: 'night',
     t: '학원 {과목} 쪽지 시험을 둘 다 잘 봤다길래 {아이}과/와 {친구}한테 떡볶이를 사 줬다. {친구} 셔틀이 20분 뒤라 급하게들 먹었다.' },
   { act: 'academy', out: 2, st: [1, 2], sub: 1, place: 'desk', face: 'proud', run: 'write', emote: '♪',
@@ -58888,7 +59069,7 @@ const feedLines = [
   { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.seen['f-rumor'] && !s.board.includes('academy:5'),
     place: 'hallway', face: 'shy', run: 'talk', emote: '반짝',
     t: '공부 잘하는 {이웃}이/가 {아이}한테 {과목} 문제를 물어봤단다. 뿌듯한데 {이웃} 엄마 앞에서는 티를 안 내야겠다.' },
-  { act: 'academy', lean: 'resilient', out: 2, st: [2], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'academy',
+  { act: 'academy', lean: 'resilient', out: 2, st: [2], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'academy',
     who: 'me', face: 'focus', run: 'talk', emote: '♪', light: 'night', fx: '집중+1',
     t: '학원 셔틀이 떠난 뒤에 {아이}한테서 전화가 왔다. {과목} 문제를 마저 풀다가 놓쳤다고 해서 잠옷에 점퍼만 걸치고 데리러 갔다.' },
   { act: 'academy', out: 2, st: [0, 1, 2], if: (s) => !s.board.includes('academy:5'), place: 'door',
@@ -58917,13 +59098,13 @@ const feedLines = [
   { act: 'academy', lean: 'social', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'street',
     who: 'friend', face: 'home', run: 'walk', emote: '♪', light: 'dusk',
     t: '“오늘은 데리러 안 와도 돼. 애들이랑 갈게.” {과목} 학원 앞에서 {아이}이/가 말했다.' },
-  { act: 'academy', out: 2, st: [1, 2], if: (s) => s.area !== 5 && !s.board.includes('academy:5'),
+  { act: 'academy', out: 2, st: [1, 2], if: (s) => !countryside(s) && s.area !== 13 && !s.board.includes('academy:5'),
     place: 'subway', who: 'me', face: 'proud', run: 'ride', emote: '반짝', light: 'night',
     t: '지하철이 붐벼서 {아이} 손에 든 {과목} 시험지가 다 구겨졌다. 가방에 넣으라니까 {짝}한테 먼저 보여 준단다.' },
   { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'wayHome',
     who: 'meOnly', face: 'cheer', run: 'rest', emote: '♪', light: 'night',
     t: '학원 끝나는 열 시에 맞춰 나왔는데 창가에서 {아이}이/가 먼저 손을 흔든다. {과목}이/가 잘된 날은 늘 저런다.' },
-  { act: 'academy', out: 2, st: [0, 1, 2], if: (s) => s.area !== 5 && !s.board.includes('academy:5'),
+  { act: 'academy', out: 2, st: [0, 1, 2], if: (s) => !countryside(s) && !s.board.includes('academy:5'),
     place: 'elevator', who: 'me', face: 'focus', run: 'talk', emote: '♪',
     t: '엘리베이터에서 {아이}이/가 {과목} 얘기를 신나게 하는 바람에 둘 다 내릴 층을 지나쳤다.' },
   { act: 'academy', out: 2, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'kitchen',
@@ -58987,7 +59168,7 @@ const feedLines = [
   { act: 'academy', out: 2, st: [0], sub: 5, place: 'gym', face: 'cheer', run: 'cheer', emote: '♪',
     fx: '표현+1',
     t: '수영 학원에서 {아이}이/가 25미터를 한 번에 갔다.' },
-  { act: 'academy', lean: 'order', out: 2, st: [0], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'street',
+  { act: 'academy', lean: 'order', out: 2, st: [0], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'street',
     face: 'proud', run: 'walk', emote: '♪', light: 'dusk',
     t: '{과목} 시험지가 구겨질까 봐 {아이}이/가 가방에 안 넣고 셔틀에서 손에 들고 내렸다. 저녁 먹기 전까지 세 번을 봐 줬다.' },
   { act: 'academy', lean: 'social order', out: 2, st: [0], if: (s) => !s.board.includes('academy:5'), place: 'kitchenNight',
@@ -59025,7 +59206,7 @@ const feedLines = [
   { act: 'academy', out: 2, st: [2], if: (s) => !s.board.includes('academy:5') && !s.seen['f-culinary'],
     place: 'academyDesk', who: 'friend', face: 'giggle', run: 'rest', emote: '♪',
     t: '{친구}이/가 {과목} 시험 때 쓰겠다고 {아이} 샤프를 빌려 갔다. 공부 잘하는 애 샤프를 쓰면 잘 볼 것 같단다.' },
-  { act: 'academy', lean: 'social', out: 2, st: [2], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'busStop',
+  { act: 'academy', lean: 'social', out: 2, st: [2], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'busStop',
     face: 'proud', run: 'talk', emote: '♪', light: 'night',
     t: '학원 버스에서 옆자리 애한테 {과목}을/를 가르쳐 줬다고 {아이}이/가 집에 오자마자 그 얘기부터 한다.' },
   { act: 'academy', out: 2, st: [2], if: (s) => !s.board.includes('academy:5'), place: 'chat', who: 'family',
@@ -59096,7 +59277,7 @@ const feedLines = [
   { act: 'academy', lean: 'love5', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 0, place: 'academy', who: 'teacher',
     face: 'proud', run: 'write', emote: '♪', light: 'night',
     t: '실기 선생님이 그림 많이 그린 손이라고 칭찬하신 뒤로 {아이}이/가 손에 묻은 물감을 안 씻고 온다.' },
-  { act: 'academy', lean: 'competitive', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && s.area !== 5, place: 'living',
+  { act: 'academy', lean: 'competitive', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && !countryside(s), place: 'living',
     who: 'family', face: 'cheer', run: 'cheer', emote: '♪', light: 'night', fx: '표현+1',
     t: '멀리뛰기가 2센티 늘었다고 {아이}이/가 거실에서 또 뛰었다. 아랫집에서 전화가 왔다. 죄송하다고 하고 매트를 주문했다.' },
   { act: 'academy', out: 2, st: [2], if: (s) => !s.board.includes('academy:5'), place: 'door', who: 'partner',
@@ -59241,7 +59422,7 @@ const feedLines = [
     t: '{아이} 기록 재는 걸 도와준다고 {짝}이/가 같이 뛰었다가 이틀째 다리를 전다. {아이}은/는 기록이 올랐다고 신이 났다.' },
   { act: 'academy', lean: '-competitive', out: 1, st: [0], sub: 2, place: 'academy', face: 'giggle', run: 'write', emote: '땀',
     t: '단어 시험 50개 중에 38개를 맞혔다. 38개부터 통과라 겨우 붙은 거다. {아이}은/는 붙었으니 됐다는데 나는 영 찜찜하다.' },
-  { act: 'academy', lean: '-order', out: 1, st: [0, 1], sub: 1, if: (s) => s.area !== 5, place: 'wayHome', face: 'focus', run: 'ride', emote: '땀',
+  { act: 'academy', lean: '-order', out: 1, st: [0, 1], sub: 1, if: (s) => !countryside(s), place: 'wayHome', face: 'focus', run: 'ride', emote: '땀',
     t: '셔틀에서 수학 숙제를 끝냈다고 {아이}이/가 공책을 내미는데 글씨가 다 흔들려 있다. 집에서 하고 가라고 몇 번을 말하는지.' },
   { act: 'academy', out: 1, st: [0], sub: 5, place: 'academy', face: 'uneasy', run: 'write', emote: '♪',
     t: '피아노를 열 번 쳤다고 {아이}이/가 연습 횟수 칸을 다 칠해 놨다. 내가 듣기에는 일곱 번쯤이었는데 저녁 하느라 그냥 넘어갔다.' },
@@ -59258,7 +59439,7 @@ const feedLines = [
     t: '과학 학원에서 화산 모형으로 실험을 했다더니 {아이} 소매가 온통 빨갛게 물들었다.' },
   { act: 'academy', lean: '-detail', out: 1, st: [0], sub: 0, place: 'desk', face: 'focus', run: 'write', emote: '...',
     t: '독서 학원 숙제가 편지 쓰기인데 {아이}은/는 세 줄 쓰고 다 했다고 한다. 열 줄은 써야 한다고 도로 앉혔다.' },
-  { act: 'academy', lean: '-order', out: 1, st: [0, 1], if: (s) => s.area !== 5, place: 'door', who: 'me', face: 'startled', run: 'down', emote: '♪',
+  { act: 'academy', lean: '-order', out: 1, st: [0, 1], if: (s) => !countryside(s), place: 'door', who: 'me', face: 'startled', run: 'down', emote: '♪',
     t: '셔틀이 1층에 와 있다는데 {아이}은/는 아직 양말을 찾고 있다. 기사님께 매번 죄송해서 음료수라도 하나 드려야겠다.' },
   { act: 'academy', lean: '-order', out: 1, st: [1], place: 'chat', who: 'meOnly', run: 'rest', emote: '땀',
     t: '학원에 도착했다는 문자가 수업 2분 전에야 왔다. 늦는 줄 알았다. 내일은 저녁을 10분 일찍 차려야겠다.' },
@@ -59319,7 +59500,7 @@ const feedLines = [
     t: '저녁을 삼각김밥으로 때우면서 단어를 외웠다길래 {아이}한테 밥 사 먹으라고 카드를 줬다. 그래도 내일 또 삼각김밥을 먹을 것 같다.' },
   { act: 'academy', out: 1, st: [2, 3], sub: 0, place: 'door', who: 'me', face: 'sleepy', run: 'down', emote: '!',
     t: '국어 수업이 밤 10시에 끝나니 {아이}이/가 졸려서 못 듣겠다고 한다. 앞 시간 반으로 옮기려고 물어봤더니 자리가 없다.' },
-  { act: 'academy', out: 1, st: [2], if: (s) => s.area !== 5, place: 'academy', face: 'sleepy', run: 'rest', emote: '땀',
+  { act: 'academy', out: 1, st: [2], if: (s) => !countryside(s), place: 'academy', face: 'sleepy', run: 'rest', emote: '땀',
     t: '학원 엘리베이터가 꽉 차서 {아이}이/가 7층까지 걸어 올라갔다.' },
   { act: 'academy', out: 1, st: [2, 3], sub: 4, place: 'academy', face: 'giggle', run: 'write', emote: '♪',
     t: '선생님이 찍지 말고 풀라고 하셨다는데도 {아이}은/는 오늘 과학 문제 두 개를 찍어서 맞혔다고 좋아한다. 시험 때도 그럴까 봐 걱정이다.' },
@@ -59359,7 +59540,7 @@ const feedLines = [
   { act: 'academy', lean: 'social', out: 1, st: [3], place: 'wayHome', who: 'me', face: 'home', run: 'talk', emote: '♪',
     light: 'night',
     t: '재수 학원에서는 자기가 애들을 제일 많이 웃긴다고 {아이}이/가 말한다. 집에서는 통 말이 없어서 몰랐다.' },
-  { act: 'academy', lean: '-order', out: 1, st: [0], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'street',
+  { act: 'academy', lean: '-order', out: 1, st: [0], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'street',
     face: 'startled', run: 'walk', emote: '땀',
     t: '셔틀을 보내고 들어와 보니 {아이} 학원 가방이 현관에 그대로 있어서, 그걸 들고 학원까지 걸어갔다 왔다.' },
   { act: 'academy', out: 1, st: [0], sub: 5, place: 'dinner', face: 'home', run: 'rest', emote: '♪',
@@ -59373,7 +59554,7 @@ const feedLines = [
   { act: 'academy', lean: 'order', out: 1, st: [0, 1], months: [1, 2, 3, 11, 12], if: (s) => !s.board.includes('academy:5'), place: 'snack',
     face: 'cheer', run: 'rest', emote: '♪',
     t: '{과목} 학원 가는 날에는 {아이}이/가 꼭 500원을 챙긴다. 자판기 코코아 때문인데 동전 바꿔 놓는 게 내 일이 됐다.' },
-  { act: 'academy', lean: 'order', out: 1, st: [0, 1], if: (s) => s.area !== 5, place: 'wayHome', face: 'home', run: 'ride', emote: '♪',
+  { act: 'academy', lean: 'order', out: 1, st: [0, 1], if: (s) => !countryside(s), place: 'wayHome', face: 'home', run: 'ride', emote: '♪',
     t: '셔틀에서 늘 앉던 자리에 다른 애가 앉은 날은 {아이}이/가 집에 와서까지 투덜거린다.' },
   { act: 'academy', out: 1, st: [0], sub: 1, place: 'desk', who: 'me', face: 'focus', run: 'write',
     emote: '?',
@@ -59411,13 +59592,13 @@ const feedLines = [
   { act: 'academy', out: 1, st: [2], sub: 2, place: 'kitchen', who: 'meOnly', run: 'phone',
     emote: '♪',
     t: '영어 듣기 파일을 받으려는데 학원 홈페이지 비밀번호를 또 잊어버렸다. 전화해서 물어보는 게 벌써 세 번째다.' },
-  { act: 'academy', out: 1, st: [2], sub: 3, if: (s) => s.area !== 5, place: 'kitchen', who: 'me', face: 'home', run: 'talk',
+  { act: 'academy', out: 1, st: [2], sub: 3, if: (s) => !countryside(s), place: 'kitchen', who: 'me', face: 'home', run: 'talk',
     emote: '♪',
     t: '세계 지리 시험이 다음 주인데 {아이}은/는 베트남을 외우다가 쌀국수가 먹고 싶다고 한다. 배달이 한 시간 걸린다고 해서 라면을 끓였다.' },
   { act: 'academy', out: 1, st: [2], sub: 4, place: 'living', who: 'partner', face: 'home', run: 'talk',
     emote: '...',
     t: '태양이 앞으로 50억 년은 더 간다고 {아이}이/가 밥 먹다가 알려 준다.' },
-  { act: 'academy', out: 1, st: [2], if: (s) => s.area !== 5, place: 'door', face: 'sleepy', run: 'walk',
+  { act: 'academy', out: 1, st: [2], if: (s) => !countryside(s), place: 'door', face: 'sleepy', run: 'walk',
     emote: '땀', light: 'night',
     t: '밤 열한 시에 들어온 {아이} 가방을 받아 들었는데 너무 무거워서 깜짝 놀랐다. 매일 이걸 메고 다녔구나.' },
   { act: 'academy', out: 1, st: [2], sub: 5, if: (s) => s.seed % 3 === 0, place: 'living', face: 'sleepy',
@@ -59448,7 +59629,7 @@ const feedLines = [
   { act: 'academy', lean: '-social', out: 1, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'academy',
     face: 'home', run: 'rest', emote: '♪',
     t: '{과목} 선생님이 질문 있냐고 하실 때마다 {아이}은/는 눈을 내리깐다고 한다. 나도 회의 때 그러니 할 말은 없다.' },
-  { act: 'academy', out: 1, st: [2], sub: 3, if: (s) => s.area !== 5, place: 'kitchenNight', who: 'me', face: 'giggle', run: 'talk',
+  { act: 'academy', out: 1, st: [2], sub: 3, if: (s) => !countryside(s), place: 'kitchenNight', who: 'me', face: 'giggle', run: 'talk',
     emote: '♪',
     t: '{아이}이/가 들어오니 밤 열 시 반이다. 밥을 새로 하기도 그래서 치킨을 시켰는데 배달비만 4천 원이다.' },
   { act: 'academy', out: 1, st: [2], months: [6, 7, 11, 12], sub: 1, place: 'academy', face: 'home', run: 'rest', emote: '♪',
@@ -59464,7 +59645,7 @@ const feedLines = [
   { act: 'academy', out: 1, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'academy',
     face: 'giggle', run: 'write', emote: '♪',
     t: '{과목} 선생님 사정으로 수업이 10분 일찍 끝났다고 한다. 10분이면 얼마인지 머릿속으로 계산하다가 말았다.' },
-  { act: 'academy', lean: 'social', out: 1, st: [3], if: (s) => s.area !== 5, place: 'elevator', face: 'shy', run: 'rest', emote: '땀',
+  { act: 'academy', lean: 'social', out: 1, st: [3], if: (s) => !countryside(s), place: 'elevator', face: 'shy', run: 'rest', emote: '땀',
     t: '재수 학원 엘리베이터는 다들 입을 꾹 다물고 타서 숨이 막힌다며 {아이}은/는 계단으로 다닌다.' },
   { act: 'academy', out: 1, st: [0, 1], place: 'academy', who: 'friend', face: 'giggle', run: 'rest',
     emote: '♪',
@@ -59474,7 +59655,7 @@ const feedLines = [
     t: '저녁을 다섯 시에 먹여 보냈더니 {과목} 시간 내내 배가 고팠다고 한다. {아이}은/는 집에 와서 밥을 두 그릇 먹고 잤다.' },
   { act: 'academy', out: 1, st: [2, 3], place: 'academyDesk', who: 'choi', run: 'talk', emote: '♪',
     t: '학원비를 내러 들렀다가 최 실장한테 붙잡혀 20분을 앉아 있었다. 저녁거리를 들고 있어서 마음이 급했다.' },
-  { act: 'academy', out: 1, st: [1, 2], if: (s) => s.area !== 5, place: 'street', face: 'home', run: 'walk', emote: '♪',
+  { act: 'academy', out: 1, st: [1, 2], if: (s) => !countryside(s), place: 'street', face: 'home', run: 'walk', emote: '♪',
     t: '학원 엘리베이터가 고장이라 {아이}이/가 5층까지 걸어 다닌 지 2주째다. 가방이 무거워서 책을 반만 넣어 보냈다.' },
   { act: 'academy', out: 1, st: [0], if: (s) => !s.board.includes('academy:5'), place: 'paper', who: 'me',
     face: 'uneasy', run: 'write', emote: '♪',
@@ -59500,7 +59681,7 @@ const feedLines = [
   { act: 'academy', out: 1, st: [0], if: (s) => !s.board.includes('academy:5'), place: 'academy',
     face: 'home', run: 'rest', emote: '♪',
     t: '{과목} 시간에 {아이}이/가 질문을 두 번 했다. 하나는 화장실 가도 되냐는 거였고 하나는 언제 끝나냐는 거였다.' },
-  { act: 'academy', out: 1, st: [0], sub: 5, if: (s) => s.area !== 5, place: 'street', who: 'me', face: 'startled', run: 'down', emote: '♪',
+  { act: 'academy', out: 1, st: [0], sub: 5, if: (s) => !countryside(s), place: 'street', who: 'me', face: 'startled', run: 'down', emote: '♪',
     t: '미술 학원 준비물에 4절 도화지가 있는 걸 셔틀 오기 10분 전에 봤다. {아이}과/와 문구점까지 뛰어갔다 왔다.' },
   { act: 'academy', out: 1, st: [0], sub: 5, place: 'field', face: 'cheer', run: 'cheer', emote: '땀',
     light: 'dusk', fx: '친구+1',
@@ -59523,7 +59704,7 @@ const feedLines = [
   { act: 'academy', out: 1, st: [2], sub: 5, if: (s) => s.seed % 3 === 1, place: 'street', face: 'sleepy',
     run: 'walk', emote: '...', light: 'rain',
     t: '연습실에 창문이 없어서 {아이}은/는 비가 쏟아지는 줄도 몰랐다. 우산을 들고 데리러 갔다.' },
-  { act: 'academy', out: 1, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && s.area !== 5, place: 'door',
+  { act: 'academy', out: 1, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && !countryside(s), place: 'door',
     face: 'sleepy', run: 'rest', emote: '땀', light: 'night', fx: '피로+1',
     t: '체육 학원에서 온 {아이}이/가 다리가 아파 계단을 못 내려가길래 파스를 붙여 주고 일찍 재웠다.' },
   { act: 'academy', lean: 'sensitive', out: 0, st: [0, 1], sub: 1, place: 'academy', face: 'sulky', run: 'write', emote: '땀',
@@ -59566,7 +59747,7 @@ const feedLines = [
     t: '힘을 화살표로 그리는 과학 숙제를 {아이}이/가 한 시간째 붙들고 있다.' },
   { act: 'academy', out: 0, st: [1, 2], if: hasSmart, place: 'academy', face: 'sleepy', run: 'rest', emote: '...',
     t: '{아이}이/가 요즘 멍하니 있다고 학원에서 전화가 왔다. 어젯밤에 불 꺼진 게 한 시가 넘었다. 오늘은 폰부터 걷어야겠다.' },
-  { act: 'academy', out: 0, st: [1, 2], sub: 2, if: (s) => s.area !== 5, place: 'street', face: 'sleepy', run: 'walk', emote: '...',
+  { act: 'academy', out: 0, st: [1, 2], sub: 2, if: (s) => !countryside(s), place: 'street', face: 'sleepy', run: 'walk', emote: '...',
     light: 'night', fx: '피로+1',
     t: '영어 재시험에 걸린 날은 밤 열 시에 끝나서 셔틀이 없다. 학원 앞에 나처럼 데리러 나온 부모가 넷이나 서 있었다.' },
   { act: 'academy', lean: '-resilient', out: 0, st: [1, 2], sub: 1, place: 'academy', face: 'uneasy', run: 'write', emote: '?',
@@ -59713,13 +59894,13 @@ const feedLines = [
   { act: 'academy', out: 0, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'academy',
     face: 'sulky', run: 'down', emote: '욱',
     t: '{과목} 선생님한테 기본도 모른다는 말을 듣고 {아이}이/가 상처를 받은 것 같다. 틀린 말은 아닌데 꼭 그렇게 말씀하셔야 하나.' },
-  { act: 'academy', lean: 'resilient', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && !s.board.includes('academy:' + s.affinity) && s.area !== 5, place: 'dinner', who: 'me',
+  { act: 'academy', lean: 'resilient', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && !s.board.includes('academy:' + s.affinity) && !countryside(s), place: 'dinner', who: 'me',
     face: 'home', run: 'rest', emote: '♪',
     t: '“나 {과목} 체질이 아닌 것 같아.” {아이}이/가 셔틀에서 내리면서 말했다. 걱정했는데 저녁밥은 두 그릇이나 먹었다.' },
   { act: 'academy', lean: '-detail', out: 0, st: [1, 2], sub: 1, place: 'academyDesk', who: 'teacher', face: 'uneasy',
     run: 'write', emote: '?',
     t: '수학 선생님이 이게 3이냐 8이냐 물어보실 만큼 {아이} 글씨가 엉망이다.' },
-  { act: 'academy', lean: '-order', out: 0, st: [1, 2], sub: 1, if: (s) => s.area !== 5, place: 'wayHome', who: 'me', face: 'sulky', run: 'talk',
+  { act: 'academy', lean: '-order', out: 0, st: [1, 2], sub: 1, if: (s) => !countryside(s), place: 'wayHome', who: 'me', face: 'sulky', run: 'talk',
     emote: '?', light: 'night',
     t: '방정식 숙제 서른 문제 중에 {아이}이/가 여덟 문제를 풀고 벌써 지쳤다. 나머지는 셔틀 안에서 한다더니 하나도 안 하고 왔다.' },
   { act: 'academy', out: 0, st: [2], sub: 1, place: 'academyDesk', face: 'sulky', run: 'down', emote: '...',
@@ -59746,7 +59927,7 @@ const feedLines = [
   { act: 'academy', out: 0, st: [0, 1, 2], sub: 0, place: 'desk', who: 'me', face: 'home', run: 'write',
     emote: '?',
     t: '국어 숙제에서 {아이}이/가 ‘며칠’을 ‘몇일’로 써서 틀렸다. 나한테 배운 거라 할 말이 없다.' },
-  { act: 'academy', out: 0, st: [1, 2], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'elevator',
+  { act: 'academy', out: 0, st: [1, 2], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'elevator',
     face: 'quiet', run: 'rest', emote: '...', light: 'night',
     t: '들어가기 싫은지 {아이}이/가 {과목} 학원 엘리베이터에서 안 내리고 한 층을 더 올라갔다 왔다.' },
   { act: 'academy', lean: '-social', out: 0, st: [1, 2], if: (s) => !s.board.includes('academy:5'), place: 'kitchen',
@@ -59794,7 +59975,7 @@ const feedLines = [
   { act: 'academy', out: 0, st: [2, 3], if: (s) => !s.board.includes('academy:5'), place: 'academyDesk',
     who: 'teacher', face: 'quiet', run: 'talk', emote: '...', light: 'night',
     t: '어디가 어렵냐는 {과목} 선생님 말씀에 {아이}은/는 어디를 모르는지도 모르겠다고 했다.' },
-  { act: 'academy', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'street', who: 'me',
+  { act: 'academy', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'street', who: 'me',
     face: 'quiet', run: 'ride', emote: '...',
     t: '{과목} 시험을 망쳤는지 {아이}이/가 셔틀에서 제일 늦게 내렸다. 저녁에 뭐 먹고 싶냐고 물어도 대답이 없어서 내가 알아서 시켰다.' },
   { act: 'academy', out: 0, st: [2], if: (s) => !s.board.includes('academy:5'), place: 'carBack', who: 'me',
@@ -59812,13 +59993,13 @@ const feedLines = [
     t: '과학 단원평가를 {아이}이/가 반 넘게 틀려 왔다. 실험하는 날은 재밌다고 하더니 시험은 또 다른가 보다.' },
   { act: 'academy', out: 0, st: [0], sub: 5, place: 'gym', face: 'sulky', run: 'down', emote: '땀',
     t: '수영 학원에서 {아이}만 물에 안 떴다.' },
-  { act: 'academy', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'academyDesk',
+  { act: 'academy', out: 0, st: [0, 1], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'academyDesk',
     face: 'sleepy', run: 'rest', emote: '...',
     t: '{과목} 시간이 너무 길었다고 {아이}이/가 셔틀에서 내리면서부터 투덜댄다.' },
   { act: 'academy', out: 0, st: [0], if: (s) => !s.board.includes('academy:5'), place: 'door', face: 'uneasy',
     run: 'walk', emote: '땀',
     t: '{과목} 시험지를 안 보여 주려고 해서 결국 {아이} 가방에서 꺼내 봤다. 35점이다. 뭐부터 다시 시켜야 하나.' },
-  { act: 'academy', out: 0, st: [0], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'street',
+  { act: 'academy', out: 0, st: [0], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'street',
     face: 'quiet', run: 'walk', emote: '...', light: 'dusk',
     t: '가방 바닥이 하얗게 닳았다. {과목} 시험을 못 본 날마다 {아이}이/가 셔틀에서 내려 집까지 질질 끌고 와서 그렇다.' },
   { act: 'academy', out: 0, st: [0, 1], place: 'kitchen', who: 'me', face: 'quiet', run: 'talk', emote: '...',
@@ -59860,9 +60041,9 @@ const feedLines = [
   { act: 'academy', lean: 'competitive', out: 0, st: [2], sub: 5, if: (s) => s.seed % 3 === 2, place: 'gym', face: 'sulky',
     run: 'down', emote: '...', light: 'night', fx: '피로+1',
     t: '체육 학원 기록이 3주째 그대로다. {아이}이/가 신발 탓을 해서 12만 원짜리를 사 줬는데 이번 주도 똑같다.' },
-  { act: 'academy', lean: '-order', out: -1, st: [0], if: (s) => s.area !== 5, place: 'door', who: 'me', face: 'startled', run: 'down', emote: '땀',
+  { act: 'academy', lean: '-order', out: -1, st: [0], if: (s) => !countryside(s), place: 'door', who: 'me', face: 'startled', run: 'down', emote: '땀',
     t: '양말 한 짝을 찾다가 셔틀을 놓쳤다. 내가 {아이}을/를 태우고 갔는데 차가 막혀서 도착하니 애들이 나오고 있었다.' },
-  { act: 'academy', out: -1, st: [0, 1], if: (s) => !s.board.includes('academy:5') && s.area !== 5, place: 'snack', who: 'me',
+  { act: 'academy', out: -1, st: [0, 1], if: (s) => !s.board.includes('academy:5') && !countryside(s), place: 'snack', who: 'me',
     face: 'uneasy', run: 'cheer', emote: '땀',
     t: '{과목} 학원 차를 놓친 {아이}이/가 분식집에서 어묵을 먹고 있었다. 이제 가도 끝날 시간이라 나도 하나 먹고 데려왔다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone',
@@ -59880,7 +60061,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [3], place: 'room', who: 'me', face: 'quiet', run: 'rest', emote: '...',
     fx: '신뢰+1 피로-1',
     t: '재수 학원에 안 간 {아이}한테 이유는 안 물었다. 죽을 끓여서 방에 넣어 줬다. 반은 먹었다.' },
-  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => s.area !== 5, place: 'street', face: 'cheer', run: 'cheer', emote: '♪',
+  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => !countryside(s), place: 'street', face: 'cheer', run: 'cheer', emote: '♪',
     light: 'rain',
     t: '비가 너무 와서 셔틀이 못 온다는 연락에 {아이}이/가 만세를 불렀다.' },
   { act: 'academy', if: hasCell, out: -1, st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '땀',
@@ -59896,7 +60077,7 @@ const feedLines = [
   { act: 'academy', lean: '-order', out: -1, st: [1, 2], place: 'room', who: 'choi', face: 'startled', run: 'sleep',
     emote: '?',
     t: '최 실장 전화를 받고 방에 가 보니 {아이}이/가 자고 있다. 요일이 바뀌었다고 미리 말해 줬는데 까먹은 거다.' },
-  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.area !== 5, place: 'elevator', who: 'me', face: 'cheer',
+  { act: 'academy', out: -1, st: [1, 2], if: (s) => !countryside(s), place: 'elevator', who: 'me', face: 'cheer',
     run: 'talk', emote: '♪',
     t: '“오늘 학원 안 가면 안 돼?” {아이}이/가 엘리베이터에서도 계속 졸랐다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'outside:2', who: 'partner', face: 'startled', run: 'talk',
@@ -59918,7 +60099,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'room', who: 'me', face: 'sleepy', run: 'sleep', emote: '...',
     light: 'night', fx: '피로-1',
     t: '이불 속에서 {아이}이/가 오늘 하루만 봐 달라고 한다. {짝}한테 뭐라고 할지 생각하면서 학원에 전화를 걸었다.' },
-  { act: 'academy', out: -1, st: [3], if: (s) => s.area !== 5, place: 'street', face: 'quiet', run: 'phone', emote: '...',
+  { act: 'academy', out: -1, st: [3], if: (s) => !countryside(s), place: 'street', face: 'quiet', run: 'phone', emote: '...',
     light: 'day', fx: '신뢰+1',
     t: '{아이}이/가 재수 학원 버스를 몇 대나 그냥 보냈다. 오늘은 집에 오고 싶다고 전화가 왔는데 목소리가 다 갈라져 있었다.' },
   { act: 'academy', out: -1, st: [0, 1], place: 'shutDoor', who: 'me', face: 'uneasy', run: 'rest',
@@ -59937,10 +60118,10 @@ const feedLines = [
     t: '현관에 드러누운 {아이}한테 소리를 지르고 말았다. 학원은 학원대로 못 가고 저녁 내내 둘 다 입을 닫았다.' },
   { act: 'academy', out: -1, st: [2, 3], place: 'chat', who: 'meOnly', run: 'phone', emote: '...',
     t: '최 실장한테서 {아이}이/가 아직 안 왔다고 문자가 왔다. 전화도 안 받아서 일단 신발부터 신었다.' },
-  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.스트레스 >= 64 && s.area !== 5 && hasCell(s), place: 'river', who: 'me',
+  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.스트레스 >= 64 && ![5, 11, 12].includes(s.area) && hasCell(s), place: 'river', who: 'me',
     face: 'quiet', run: 'rest', emote: '...', light: 'night',
     t: '학원에 있을 시간에 {아이}이/가 강변에 있다고 전화했다. 혼내려고 갔는데 얼굴을 보니 말이 안 나와서 옆에 같이 앉아 있었다.' },
-  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.area !== 5, place: 'store', face: 'startled', run: 'rest', emote: '땀',
+  { act: 'academy', out: -1, st: [1, 2], if: (s) => !countryside(s), place: 'store', face: 'startled', run: 'rest', emote: '땀',
     light: 'dusk',
     t: '편의점에서 라면을 먹다가 학원 버스를 놓쳤다고 한다. 저녁을 안 먹여 보낸 날이라 {아이}만 혼낼 수도 없었다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'living', face: 'sleepy', run: 'rest', emote: '...',
@@ -59965,7 +60146,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'living', who: 'meOnly', run: 'rest', emote: '돈',
     light: 'night',
     t: '하필 학원비 낸 날 {아이}이/가 학원을 빠지고 낮잠을 잤다.' },
-  { act: 'academy', out: -1, st: [0, 1], if: (s) => s.area !== 5, place: 'wayHome', face: 'shy', run: 'ride', emote: '♪',
+  { act: 'academy', out: -1, st: [0, 1], if: (s) => !countryside(s), place: 'wayHome', face: 'shy', run: 'ride', emote: '♪',
     t: '학원 앞에서 {아이}이/가 안 내려서 셔틀 기사님이 도로 태워 오셨다. 죄송하다고 하고 들어와서 한참을 혼냈다.' },
   { act: 'academy', out: -1, st: [1, 2, 3], place: 'street', who: 'me', face: 'shy', run: 'walk', emote: '땀',
     light: 'dusk',
@@ -59976,7 +60157,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], if: (s) => lessonsOf(s) >= 5, place: 'chat', who: 'meOnly',
     run: 'phone', emote: '땀', light: 'dusk',
     t: '{아이}이/가 안 왔다는 문자가 이번 주에만 세 통째 왔다. {아이}은/는 거실에 누워 못 들은 척한다.' },
-  { act: 'academy', out: -1, st: [0, 1], if: (s) => s.area !== 5, place: 'playground', face: 'cheer', run: 'walk', emote: '♪',
+  { act: 'academy', out: -1, st: [0, 1], if: (s) => !countryside(s), place: 'playground', face: 'cheer', run: 'walk', emote: '♪',
     t: '멀미가 난다던 {아이}이/가 셔틀에서 내리자마자 놀이터로 뛰어갔다.' },
   { act: 'academy', if: hasCell, out: -1, st: [1, 2], place: 'door', who: 'me', face: 'quiet', run: 'phone', emote: '...',
     light: 'dusk', fx: '신뢰+1',
@@ -59987,7 +60168,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2, 3], place: 'office', who: 'meOnly', run: 'phone', emote: '땀',
     light: 'dusk',
     t: '최 실장이 “{아이} 오늘 결석이에요.” 하는데 나는 처음 듣는 얘기였다. 알고 있던 척하고 얼른 끊었다.' },
-  { act: 'academy', out: -1, st: [2, 3], if: (s) => s.area !== 5, place: 'subway', face: 'quiet', run: 'ride',
+  { act: 'academy', out: -1, st: [2, 3], if: (s) => !countryside(s) && s.area !== 13, place: 'subway', face: 'quiet', run: 'ride',
     emote: '...', light: 'dusk',
     t: '졸다가 학원 역을 지나쳤다고 {아이}이/가 전화했다. 돌아가면 수업이 끝날 시간이라 그냥 들어오라고 했다.' },
   { act: 'academy', out: -1, st: [1, 2, 3], place: 'roomDay', face: 'startled', run: 'sleep', emote: '!',
@@ -60028,7 +60209,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'door', who: 'me', face: 'startled', run: 'talk', emote: '땀',
     light: 'dusk',
     t: '학원에 지갑을 두고 왔다는데 그 지갑이 식탁에 있다. {아이}이/가 오늘 학원에 안 가 놓고 둘러댄 거다.' },
-  { act: 'academy', lean: '-order love4', out: -1, st: [0], months: [4, 5, 6, 9], if: (s) => s.area !== 5, place: 'playground', face: 'startled',
+  { act: 'academy', lean: '-order love4', out: -1, st: [0], months: [4, 5, 6, 9], if: (s) => !countryside(s), place: 'playground', face: 'startled',
     run: 'down', emote: '!', light: 'day',
     t: '셔틀 타러 나간 애가 연락이 없길래 내려가 봤더니 {아이}이/가 쪼그려 앉아 개미를 보고 있다. 셔틀은 진작 갔다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'street', face: 'quiet', run: 'rest', emote: '...',
@@ -60046,12 +60227,12 @@ const feedLines = [
   { act: 'academy', out: -1, st: [0, 1, 2], place: 'door', who: 'partner', face: 'giggle', run: 'walk',
     emote: '♪', light: 'night', fx: '짝신뢰+1',
     t: '길이 막혀서 학원에 못 갔다는 {짝}과/와 {아이} 입가에 떡볶이 국물이 묻어 있다. 둘이 놀다 온 거다. 나만 속이 탄다.' },
-  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => s.area !== 5, place: 'door', who: 'guard',
+  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => !countryside(s), place: 'door', who: 'guard',
     face: 'focus', run: 'rest', emote: '♪', light: 'dusk',
     t: '셔틀을 탄 줄 알았던 {아이}이/가 경비실 앞에 앉아 있다. 언제부터 있었냐니까 아저씨가 한 시간은 됐다고 하신다.' },
   { act: 'academy', out: -1, place: 'chat', who: 'meOnly', run: 'phone', emote: '욱', light: 'dusk',
     t: '결석 문자에 습관처럼 ‘네 감사합니다’라고 답했다. 보내고 나서야 {아이}이/가 학원에 안 갔다는 말인 걸 알았다.' },
-  { act: 'academy', out: -1, st: [0, 1], if: (s) => s.area !== 5, place: 'door', who: 'me', face: 'giggle', run: 'talk', emote: '?',
+  { act: 'academy', out: -1, st: [0, 1], if: (s) => !countryside(s), place: 'door', who: 'me', face: 'giggle', run: 'talk', emote: '?',
     light: 'dusk',
     t: '가네 안 가네 {아이}과/와 현관에서 싸우는 사이에 셔틀이 가 버렸다.' },
   { act: 'academy', if: hasCell, out: -1, st: [1, 2], place: 'snack', who: 'me', face: 'startled', run: 'phone',
@@ -60078,7 +60259,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'office', who: 'meOnly', face: 'uneasy', run: 'phone',
     emote: '땀', light: 'dusk',
     t: '결석한다고 최 실장한테 전화하는 게 이제 민망하다. 회사 복도에서 {아이} 핑계를 대신 대고 있으니 한숨이 난다.' },
-  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => s.area !== 5, place: 'living', who: 'me', face: 'giggle', run: 'talk',
+  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => !countryside(s), place: 'living', who: 'me', face: 'giggle', run: 'talk',
     emote: '?', light: 'dusk',
     t: '배고프다, 졸리다, {아이}이/가 시간을 끄는 사이에 학원 셔틀이 갔다. 데려다주기도 싫어서 나도 소파에 앉아 버렸다.' },
   { act: 'academy', if: hasCell, out: -1, st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '땀',
@@ -60117,7 +60298,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '땀',
     light: 'night',
     t: '지각, 결석, 연락 바람. 학원 문자 세 개를 퇴근길에 한꺼번에 봤다. 뛰어 들어가 보니 {아이}은/는 텔레비전을 보고 있었다.' },
-  { act: 'academy', out: -1, st: [0], if: (s) => s.area !== 5, place: 'door', who: 'me', face: 'giggle', run: 'down', emote: '땀',
+  { act: 'academy', out: -1, st: [0], if: (s) => !countryside(s), place: 'door', who: 'me', face: 'giggle', run: 'down', emote: '땀',
     light: 'day',
     t: '셔틀 올 시간인데 {아이}이/가 학원에 가기 싫어서 안 주던 화분 물까지 주며 꾸물거린다.' },
   { act: 'academy', out: -1, st: [2, 3], place: 'door', who: 'choi', face: 'sulky', run: 'talk', emote: '땀',
@@ -60144,7 +60325,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'hallway', who: 'friend', face: 'giggle', run: 'talk',
     emote: '?', light: 'dusk',
     t: '학원 교실에 물이 새서 애들이 복도에 서 있다가 그냥 집에 왔단다. {아이}은/는 신났다. 보강은 토요일에 한다.' },
-  { act: 'academy', out: -1, st: [0], if: (s) => s.area !== 5, place: 'wayHome', face: 'proud', run: 'ride', emote: '♪', light: 'dusk',
+  { act: 'academy', out: -1, st: [0], if: (s) => !countryside(s), place: 'wayHome', face: 'proud', run: 'ride', emote: '♪', light: 'dusk',
     t: '배가 아프다고 해서 셔틀 기사님이 {아이}을/를 도로 태워다 주셨다. 집에 오더니 과자를 뜯는다.' },
   { act: 'academy', out: -1, st: [1, 2], if: (s) => !on(s, 'cat'), place: 'door', who: 'me', face: 'startled',
     run: 'talk', emote: '땀', light: 'dusk',
@@ -60167,7 +60348,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [1, 2], place: 'street', face: 'sulky', run: 'cheer', emote: '♪', light: 'dusk',
     fx: '스트레스-1',
     t: '학원을 빠지고 뭐 했냐니까 {아이}이/가 그냥 걸어 다녔다고 한다. 추궁해 봐야 더 안 나올 것 같아서 관뒀다.' },
-  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => s.area !== 5, place: 'wayHome', who: 'me', face: 'startled', run: 'rest',
+  { act: 'academy', out: -1, st: [0, 1, 2], if: (s) => !countryside(s), place: 'wayHome', who: 'me', face: 'startled', run: 'rest',
     emote: '돈', light: 'dusk',
     t: '셔틀을 놓친 {아이}을/를 택시로 데려갔는데 학원이 휴강이었다. 어제 온 문자를 내가 못 봤다. 왕복 2만 원이다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'playground', who: 'me', face: 'quiet', run: 'rest',
@@ -60232,7 +60413,7 @@ const feedLines = [
   { act: 'academy', out: -1, st: [2], if: (s) => s.스트레스 >= 64, place: 'shutDoor', who: 'me', face: 'uneasy',
     run: 'rest', emote: '...', light: 'night', fx: '신뢰+1',
     t: '방에서 {아이}이/가 훌쩍거린다. 드라마를 본다는데 휴대폰은 거실에 있었다. 학원 얘기는 안 하고 휴지만 놓고 왔다.' },
-  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.area !== 5, place: 'living', who: 'partner', face: 'giggle', run: 'phone',
+  { act: 'academy', out: -1, st: [1, 2], if: (s) => !countryside(s), place: 'living', who: 'partner', face: 'giggle', run: 'phone',
     emote: '♪', fx: '짝신뢰+1',
     t: '{아이}이/가 학원 차를 놓쳤다고 {짝}한테 전화했다. 데려다주는 줄 알았는데 둘이 떡볶이를 먹고 들어왔다. 학원은 결국 못 갔다.' },
   { act: 'academy', out: -1, st: [1, 2], months: [8], place: 'living', who: 'meOnly', face: 'home', run: 'phone',
@@ -60240,7 +60421,7 @@ const feedLines = [
     t: '할머니 생신에 자고 오느라 학원을 이틀 빠졌다. {아이} 보강 날짜를 잡는데 최 실장 목소리가 좀 차갑다.' },
   { act: 'academy', out: -1, st: [1, 2], place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '♪',
     if: (s) => s.week === 0, t: '다음 달부터는 잘 다니겠다고 {아이}이/가 약속했다. 그런데 오늘이 이달 첫 주라 이번 달 학원비는 어쩌란 말인지.' },
-  { act: 'academy', out: -1, st: [1, 2], if: (s) => s.area !== 5, place: 'playground', face: 'giggle',
+  { act: 'academy', out: -1, st: [1, 2], if: (s) => !countryside(s), place: 'playground', face: 'giggle',
     run: 'walk', emote: '♪', light: 'dusk',
     t: '학원은 안 가고 {아이}이/가 아파트 단지를 몇 바퀴째 돌고 있다.' },
   { act: 'academy', out: -1, st: [2], place: 'chat', who: 'choi', face: 'giggle', run: 'phone', emote: '♪',
@@ -60327,7 +60508,7 @@ const feedLines = [
   { act: 'tutor', out: 2, st: [1, 2], if: (s) => !s.board.includes('tutor:5'), place: 'shutDoor',
     who: 'meOnly', face: 'cheer', run: 'cheer', emote: '♥',
     t: '{과목} 과외 하는 방에서 웃음소리가 난다. 부엌에서 설거지를 하다가 물을 잠그고 들어 봤다.' },
-  { act: 'tutor', out: 2, st: [0], sub: 5, if: (s) => s.area !== 5, place: 'room', who: 'tutor',
+  { act: 'tutor', out: 2, st: [0], sub: 5, if: (s) => !countryside(s), place: 'room', who: 'tutor',
     face: 'proud', run: 'cheer', emote: '♪', fx: '예술+1',
     t: '{아이}이/가 바이올린으로 ‘작은 별’을 끝까지 켰다. 처음에는 귀를 막고 싶었는데 이제 들어 줄 만하다. 악기 빌리는 값 3만 원이 덜 아깝다.' },
   { act: 'tutor', out: 2, st: [3], place: 'room', who: 'tutor', face: 'shy', run: 'talk', emote: '♥',
@@ -60438,7 +60619,7 @@ const feedLines = [
   { act: 'tutor', lean: 'competitive resilient', out: 2, st: [2, 3], place: 'roomDay', who: 'tutor', face: 'focus', run: 'write',
     emote: '반짝', light: 'night',
     t: '{아이}이/가 과외 문제를 힌트도 안 듣고 버티다가 끝내 혼자 풀었다. 20분 늦게 끝나서 선생님이 다음 집에 늦으실까 봐 내가 더 급했다.' },
-  { act: 'tutor', lean: 'social', out: 2, st: [0], if: (s) => s.area !== 5 && !s.board.includes('tutor:5'), place: 'elevator',
+  { act: 'tutor', lean: 'social', out: 2, st: [0], if: (s) => !countryside(s) && !s.board.includes('tutor:5'), place: 'elevator',
     who: 'tutor', face: 'cheer', run: 'talk', emote: '♪',
     t: '과외가 끝나면 {아이}이/가 선생님을 1층까지 모셔다드린다.' },
   { act: 'tutor', lean: 'love4', out: 2, st: [0], sub: 4, place: 'fridge', who: 'tutor', face: 'giggle', run: 'rest',
@@ -60576,7 +60757,7 @@ const feedLines = [
     t: '과외 시간에 {과목}보다 선생님 대학 얘기를 더 들은 것 같다. 그 덕에 {아이}이/가 대학에 가고 싶어진다면 과외비가 안 아깝겠다.' },
   { act: 'tutor', out: 1, st: [0, 1], place: 'kitchen', who: 'tutor', face: 'giggle', run: 'talk', emote: '땀',
     t: '과외만 시작하면 {아이}이/가 선생님 물 떠 드린다고 부엌을 들락날락한다.' },
-  { act: 'tutor', out: 1, st: [2, 3], if: (s) => s.area !== 5, place: 'room', who: 'child', face: 'sleepy',
+  { act: 'tutor', out: 1, st: [2, 3], if: (s) => !countryside(s) && s.area !== 13, place: 'room', who: 'child', face: 'sleepy',
     run: 'sleep', emote: 'zzz', light: 'night', fx: '피로-1',
     t: '과외 선생님이 지하철 때문에 늦으신다길래 그사이에 숙제를 하라고 했다. 들어가 보니 {아이}은/는 자고 있다.' },
   { act: 'tutor', lean: '-social', out: 1, st: [1, 2], sub: 2, place: 'shutDoor', who: 'tutor', face: 'quiet', run: 'talk',
@@ -60690,7 +60871,7 @@ const feedLines = [
   { act: 'tutor', out: 0, st: [1, 2], if: (s) => !s.board.includes('tutor:5'), place: 'shutDoor',
     who: 'tutor', face: 'quiet', run: 'down', emote: '...', light: 'night',
     t: '{과목} 과외 하는 방에서 저번에 배운 것도 기억이 안 난다는 {아이} 목소리가 들려서 한숨이 나왔다.' },
-  { act: 'tutor', lean: '-order', out: 0, st: [1, 2], sub: 2, if: (s) => s.area !== 5, place: 'room', who: 'child',
+  { act: 'tutor', lean: '-order', out: 0, st: [1, 2], sub: 2, if: (s) => !countryside(s), place: 'room', who: 'child',
     face: 'startled', run: 'write', emote: '땀',
     t: '과외 선생님이 엘리베이터를 타셨을 시간인데 {아이}이/가 이제 숙제를 펴고 있어서 속이 터진다.' },
   { act: 'tutor', out: 0, st: [3], place: 'room', who: 'tutor', face: 'quiet', run: 'talk', emote: '...',
@@ -60902,13 +61083,13 @@ const feedLines = [
   { act: 'tutor', out: -1, st: [1, 2], place: 'riverBike', who: 'tutor', face: 'startled', run: 'ride',
     emote: '땀', light: 'dusk',
     t: '과외 시간에 {아이}이/가 자전거를 타고 나가 버렸다. 이번 달 두 번째라 선생님께 드릴 말씀도 이제 없다.' },
-  { act: 'tutor', out: -1, st: [2, 3], if: (s) => s.area !== 5, place: 'kitchen', who: 'teacherMe',
+  { act: 'tutor', out: -1, st: [2, 3], if: (s) => !countryside(s), place: 'kitchen', who: 'teacherMe',
     run: 'rest', emote: '...', light: 'dusk',
     t: '과외 선생님이 1층까지 오셨는데 {아이}이/가 못 하겠다고 한다. 뛰어 내려가서 죄송하다고 하고 차비를 드렸다.' },
   { act: 'tutor', out: -1, st: [1, 2], months: [4, 5, 6, 7, 8, 9, 10], place: 'room', who: 'tutor',
     face: 'cheer', run: 'cheer', emote: '♪', light: 'night', fx: '스트레스-1',
     t: '과외하는 방에서 야구 중계 소리가 난다. 둘 다 좋아하는 팀 경기라서 같이 본다는데 과외비는 내가 낸다.' },
-  { act: 'tutor', out: -1, st: [0, 1], if: (s) => s.area !== 5, place: 'door', who: 'tutor', face: 'giggle', run: 'talk', emote: '!',
+  { act: 'tutor', out: -1, st: [0, 1], if: (s) => !countryside(s), place: 'door', who: 'tutor', face: 'giggle', run: 'talk', emote: '!',
     light: 'dusk',
     t: '{아이}이/가 과외 선생님한테 문을 안 열어 드렸다. 퇴근하던 내가 1층에서 선생님을 만나서 죄송하다고 몇 번을 말했다.' },
   { act: 'tutor', out: -1, st: [1, 2], place: 'door', who: 'teacherMe', run: 'rest', emote: '땀',
@@ -60996,7 +61177,7 @@ const feedLines = [
   { act: 'tutor', out: -1, st: [2], if: (s) => s.피로 >= 66, place: 'desk', who: 'tutor', face: 'sleepy',
     run: 'sleep', emote: 'zzz', light: 'night',
     t: '과외 선생님도 {아이}도 피곤했는지 오늘은 하려던 것의 절반도 못 했다고 한다. 다음 달에는 요일을 옮겨야겠다.' },
-  { act: 'tutor', out: -1, st: [2], if: (s) => s.스트레스 >= 64 && s.area !== 5, place: 'street', who: 'tutor',
+  { act: 'tutor', out: -1, st: [2], if: (s) => s.스트레스 >= 64 && !countryside(s), place: 'street', who: 'tutor',
     face: 'home', run: 'walk', emote: '♪', light: 'night', fx: '스트레스-1',
     t: '{아이}이/가 1층까지 내려가서 과외 선생님께 오늘은 걷기만 하자고 했다. 한 시간을 걷고 와서는 좀 나아 보였다.' },
   { act: 'tutor', if: hasCell, out: -1, st: [1, 2], sub: 0, place: 'desk', who: 'tutor', face: 'shy', run: 'write',
@@ -61068,7 +61249,7 @@ const feedLines = [
   { act: 'live', out: -1, st: [2, 3], if: (s) => s.스트레스 >= 64, place: 'store', face: 'quiet', run: 'rest',
     emote: '...',
     t: '현강을 듣고 있어야 할 {아이}이/가 학원 앞 편의점에 있었다. 오늘은 못 들어가겠다고 해서 어묵만 먹이고 데려왔다.' },
-  { act: 'live', out: -1, st: [2, 3], if: (s) => s.area !== 5, place: 'subway', face: 'startled',
+  { act: 'live', out: -1, st: [2, 3], if: (s) => !countryside(s) && s.area !== 13, place: 'subway', face: 'startled',
     run: 'phone', emote: '땀',
     t: '{아이}이/가 지하철을 반대로 타서 현강을 놓쳤다. 뒤늦게 들어가지도 못한다고 해서 헛걸음하고 왔다.' },
   // 친구와 스터디
@@ -61309,7 +61490,7 @@ const feedLines = [
   { act: 'online', lean: 'detail', out: 2, st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'screen',
     face: 'proud', run: 'talk', emote: '!',
     t: '인강 선생님이 숫자를 잘못 쓴 걸 {아이}이/가 먼저 알아봤다.' },
-  { act: 'online', out: 2, st: [2, 3], if: (s) => (s.repeatMode !== 3 || s.sat) && s.area !== 5, place: 'subway', face: 'focus',
+  { act: 'online', out: 2, st: [2, 3], if: (s) => (s.repeatMode !== 3 || s.sat) && !countryside(s) && s.area !== 13, place: 'subway', face: 'focus',
     run: 'ride', emote: '♪', light: 'night', fx: '집중+1',
     t: '인강을 듣다가 내릴 역을 지나쳤다고 {아이}이/가 전화했다. 저녁 하던 불을 끄고 차로 데리러 갔다.' },
   { act: 'online', lean: 'order', out: 2, st: [1, 2], place: 'screen', who: 'me', face: 'proud', run: 'talk', emote: '♪',
@@ -61369,7 +61550,7 @@ const feedLines = [
   { act: 'online', out: 2, st: [2, 3], if: onlineLastYear, place: 'desk', face: 'proud',
     run: 'write', emote: '반짝', light: 'night', fx: '꾸준+1',
     t: '작년 인강 공책은 3강에서 끝났다. {아이}이/가 올해 공책을 그 옆에 펼쳐 보였다. 벌써 16강이다.' },
-  { act: 'online', out: 2, st: [2, 3], if: (s) => s.area !== 5 && (s.repeatMode !== 3 || s.sat),
+  { act: 'online', out: 2, st: [2, 3], if: (s) => !countryside(s) && s.area !== 13 && (s.repeatMode !== 3 || s.sat),
     place: 'subway', who: 'friend', face: 'shy', run: 'phone', emote: '♪', light: 'night',
     t: '지하철 옆자리 사람도 자기랑 같은 인강을 듣고 있었다고 {아이}이/가 그런다. 잘 고른 것 같아서 좀 마음이 놓였다.' },
   { act: 'online', out: 2, st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'desk',
@@ -61493,7 +61674,7 @@ const feedLines = [
   { act: 'online', lean: 'detail', out: 2, st: [2, 3], sub: 3, if: (s) => s.repeatMode !== 3 || s.sat, place: 'kitchen',
     who: 'me', face: 'proud', run: 'talk', emote: '돈', fx: '현금+1',
     t: '경제 인강을 듣는 {아이}이/가 휴대폰 요금에서 안 쓰는 부가 서비스를 찾아냈다. 한 달에 3300원씩 2년이나 나가고 있었다.' },
-  { act: 'online', out: 2, st: [1, 2], sub: 4, if: (s) => s.area !== 5, place: 'living', who: 'me',
+  { act: 'online', out: 2, st: [1, 2], sub: 4, if: (s) => !countryside(s), place: 'living', who: 'me',
     face: 'focus', run: 'talk', emote: '♪', light: 'night',
     t: '과학 인강을 듣던 {아이}이/가 지금 달이 잘 보인다고 나를 불렀다. 둘이 베란다에서 달을 봤다.' },
   { act: 'online', lean: 'love0', out: 2, st: [2, 3], sub: 0, if: (s) => s.repeatMode !== 3 || s.sat, place: 'desk',
@@ -61514,7 +61695,7 @@ const feedLines = [
   { act: 'online', lean: 'social', out: 2, st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'living', who: 'me',
     face: 'giggle', run: 'rest', emote: '♥', light: 'night', fx: '신뢰+1',
     t: '“이 인강 선생님 진짜 웃겨.” {아이}이/가 이어폰 한쪽을 내 귀에 꽂아 줘서 10분을 같이 들었다.' },
-  { act: 'online', out: 2, st: [1, 2], if: (s) => s.area !== 5, place: 'elevator', who: 'family',
+  { act: 'online', out: 2, st: [1, 2], if: (s) => !countryside(s), place: 'elevator', who: 'family',
     face: 'home', run: 'talk', emote: '♪',
     t: '아침에 엘리베이터에서 윗집을 만났는데 밤늦게까지 인강 소리가 난다고 한다. 미안하다고 하고 {아이}한테 이어폰을 사 줬다.' },
   { act: 'online', out: 2, st: [2, 3], if: onlineLastYear, place: 'desk',
@@ -61586,7 +61767,7 @@ const feedLines = [
     t: '기숙 학원 컴퓨터는 한 사람이 50분만 쓸 수 있다. {아이}은/는 그 안에 {과목} 인강을 두 개 들으려고 2배속으로 튼다고 한다.' },
   { act: 'online', lean: 'social', out: 2, st: [0], place: 'roomDay', who: 'me', face: 'giggle', run: 'cheer', emote: '♪',
     t: '방에서 대답하는 소리가 나길래 들여다봤더니 {아이}이/가 인강 선생님한테 대답하고 있다. 혼자 두고 출근해도 되겠다.' },
-  { act: 'online', lean: 'love4', out: 2, st: [0], sub: 4, if: (s) => s.area !== 5, place: 'house:7', face: 'focus',
+  { act: 'online', lean: 'love4', out: 2, st: [0], sub: 4, if: (s) => !countryside(s), place: 'house:7', face: 'focus',
     run: 'rest', emote: '...',
     t: '과학 인강에서 배웠다고 {아이}이/가 베란다에 빗물 받는 통을 놨다. 창문을 열어 둬야 해서 빨래는 당분간 거실에 넌다.' },
   { act: 'online', lean: 'social', out: 2, st: [0], sub: 1, place: 'living', face: 'proud', run: 'phone', emote: '♪',
@@ -61759,7 +61940,7 @@ const feedLines = [
   { act: 'online', out: 2, st: [1, 2], if: (s) => s.현금 < 0, place: 'desk', face: 'proud', run: 'write',
     emote: '♪',
     t: '새 교재를 사라고 했는데 {아이}은/는 작년 교재에 바뀐 문제만 고쳐 쓴다. 괜찮다고 하니까 더 신경이 쓰인다.' },
-  { act: 'online', out: 2, st: [2], if: (s) => s.area !== 5, place: 'subway', face: 'focus', run: 'rest',
+  { act: 'online', out: 2, st: [2], if: (s) => !countryside(s) && s.area !== 13, place: 'subway', face: 'focus', run: 'rest',
     emote: '♪', light: 'night',
     t: '{아이}이/가 지하철을 탈 때마다 인강을 하나씩 듣는다. 앉아서 보면 좋을 텐데 자리가 난 적이 별로 없단다.' },
   { act: 'online', out: 2, st: [2], place: 'desk', face: 'sleepy', run: 'sleep', emote: '♪', light: 'night',
@@ -62000,7 +62181,7 @@ const feedLines = [
   { act: 'online', out: 0, st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'screen',
     face: 'sulky', run: 'phone', emote: '욱', light: 'night',
     t: '인강 게시판에 질문을 올렸더니 3강을 다시 들으라는 답이 왔다. “3강 듣고 물어본 건데.” {아이}이/가 태블릿을 덮어 버렸다.' },
-  { act: 'online', out: 0, st: [0, 1, 2], if: (s) => s.area !== 5, place: 'desk', face: 'sulky', run: 'write',
+  { act: 'online', out: 0, st: [0, 1, 2], if: (s) => !countryside(s), place: 'desk', face: 'sulky', run: 'write',
     emote: '땀', light: 'dusk',
     t: '윗집은 피아노를 치고 옆집은 공사를 한다. {아이}이/가 인강이 안 들린다고 짜증을 냈다.' },
   { act: 'online', out: 0, st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'desk',
@@ -62151,7 +62332,7 @@ const feedLines = [
   { act: 'self', out: 2, st: [1, 2], if: (s) => !s.board.includes('self:5'), place: 'outside:2', who: 'me',
     face: 'home', run: 'walk', emote: '반짝', fx: '스스로+1',
     t: '{과목} 공책을 다 쓴 {아이}과/와 문구점에 갔는데, 공책은 금방 고르고 볼펜 앞에서 한참을 서 있었다.' },
-  { act: 'self', lean: 'competitive', out: 2, st: [0], sub: 1, if: (s) => s.area !== 5 && s.flags.moved == null, place: 'elevator',
+  { act: 'self', lean: 'competitive', out: 2, st: [0], sub: 1, if: (s) => !countryside(s) && s.flags.moved == null, place: 'elevator',
     face: 'proud', run: 'talk', emote: '♪',
     t: '{아이}이/가 요즘 14단을 외운다. 반 애들은 19단까지 한다는데 나는 구구단도 가끔 헷갈린다.' },
   { act: 'self', out: 2, st: [0], sub: 3, place: 'room', face: 'proud', run: 'write', emote: '♪',
@@ -62652,11 +62833,11 @@ const feedLines = [
   { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 0, place: 'dinner', who: 'family',
     face: 'focus', run: 'write', emote: '♪', light: 'dusk',
     t: '{아이}이/가 저녁 반찬인 고등어구이를 그리고 나서 먹자고 해서 다 식었다. 다음부터는 과일을 그리라고 했다.' },
-  { act: 'self', lean: 'love5', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 0 && s.area !== 5, place: 'subway',
+  { act: 'self', lean: 'love5', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 0 && !countryside(s) && s.area !== 13, place: 'subway',
     face: 'focus', run: 'write', emote: '땀', light: 'day', fx: '예술+1',
     t: '지하철에서 {아이}이/가 조는 사람들을 공책에 그린다. 손은 빨라졌다는데 누가 보고 뭐라고 할까 봐 걱정이다.' },
   { act: 'self', out: 2, st: [2, 3], sub: 5,
-    if: (s) => s.seed % 3 === 0 && (s.repeatMode !== 3 || s.sat) && s.area !== 5, place: 'living',
+    if: (s) => s.seed % 3 === 0 && (s.repeatMode !== 3 || s.sat) && !countryside(s), place: 'living',
     who: 'family', face: 'proud', run: 'talk', emote: '♪', light: 'night',
     t: '{아이}이/가 그림을 세워 놓고 멀리서 봐 달라고 했다. 베란다까지 물러나서 보니까 가까이서 볼 때보다 훨씬 나았다.' },
   { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 0 && !on(s, 'jobless'), place: 'desk',
@@ -62666,7 +62847,7 @@ const feedLines = [
     run: 'rest', emote: '땀', light: 'night',
     t: '밤 아홉 시가 넘으면 {아이}은/는 소리가 안 나게 손가락만 움직여 피아노 연습을 한다. 방음 되는 연습실을 알아봐야겠다.' },
   { act: 'self', out: 2, st: [2, 3], sub: 5,
-    if: (s) => s.seed % 3 === 1 && s.area !== 5 && (s.repeatMode !== 3 || s.sat), place: 'living',
+    if: (s) => s.seed % 3 === 1 && !countryside(s) && (s.repeatMode !== 3 || s.sat), place: 'living',
     who: 'family', face: 'proud', run: 'cheer', emote: '♥', light: 'dusk', fx: '예술+1',
     t: '위층 분이 {아이} 피아노 소리를 잘 듣고 있다고 하셨다. 그동안 시끄러웠을 것 같아 떡을 갖다드렸다.' },
   { act: 'self', lean: 'love5', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 1, place: 'screen', face: 'giggle',
@@ -62675,13 +62856,13 @@ const feedLines = [
   { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 1, place: 'kitchen', who: 'me',
     face: 'home', run: 'cheer', emote: '♪', light: 'dusk',
     t: '{아이} 연습 소리를 들으면서 설거지를 했다. 처음에는 자꾸 끊겼는데 이제 한 곡이 안 끊기고 끝까지 간다.' },
-  { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && s.area !== 5, place: 'riverBike',
+  { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && ![5, 11, 12].includes(s.area), place: 'riverBike',
     who: 'partner', face: 'focus', run: 'walk', emote: '땀', light: 'night', fx: '표현+1',
     t: '{짝}이/가 강변을 뛰는 {아이}을/를 자전거로 따라갔다가 땀범벅이 돼서 들어왔다. 자전거를 탄 사람이 더 힘들어한다.' },
   { act: 'self', out: 2, st: [2, 3], sub: 5, if: (s) => s.seed % 3 === 2 && (s.repeatMode !== 3 || s.sat),
     place: 'living', who: 'family', face: 'cheer', run: 'down', emote: '땀', light: 'night', fx: '표현+1',
     t: '{아이}이/가 등에 쌀 포대를 올리고 팔 굽혀 펴기를 스무 개나 했다. 허리 다칠까 봐 옆에서 조마조마했다.' },
-  { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && s.area !== 5, place: 'elevator',
+  { act: 'self', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2 && !countryside(s), place: 'elevator',
     who: 'me', face: 'proud', run: 'talk', emote: '♪', light: 'night', fx: '표현+1',
     t: '나는 엘리베이터를 타고 {아이}은/는 계단으로 올라왔는데 {아이}이/가 먼저 와 있었다. 체력은 정말 좋아졌다.' },
   { act: 'self', lean: 'detail', out: 2, st: [2], sub: 5, if: (s) => s.seed % 3 === 2, place: 'screen', face: 'focus',
@@ -62739,7 +62920,7 @@ const feedLines = [
   { act: 'self', lean: '-order', out: 1, st: [1, 2], place: 'room', face: 'sleepy', run: 'rest', emote: '땀',
     t: '가방에서 {아이}이/가 책을 다섯 권이나 꺼냈는데 본 건 한 권이다. 저 무거운 걸 날마다 다 들고 다닌다.' },
   { act: 'self', lean: '-social', out: 1, st: [2, 3],
-    if: (s) => (s.repeatMode !== 3 || s.sat) && !s.board.includes('self:5') && s.area !== 5, place: 'house:7',
+    if: (s) => (s.repeatMode !== 3 || s.sat) && !s.board.includes('self:5') && !countryside(s), place: 'house:7',
     face: 'home', run: 'write', emote: '♪',
     t: '{아이}이/가 조용해서 좋다고 베란다에서 {과목}을/를 한다. 추울까 봐 무릎 담요를 갖다 줬다.' },
   { act: 'self', lean: 'order', out: 1, st: [2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'desk', who: 'me',
@@ -63180,7 +63361,7 @@ const feedLines = [
     t: '{아이}이/가 숨 참기 연습을 한다고 세숫대야에 얼굴을 담근다. 물이 거실까지 튀는데 닦는 건 늘 내 차지다.' },
   { act: 'hobby', st: [1, 2], hob: 3, place: 'living', who: 'me', face: 'proud', run: 'talk', emote: '!',
     t: '{아이}이/가 농구하고 와서 나랑 키를 쟀다. 이제 거의 비슷하다. 작년 바지가 다 짧아졌다.' },
-  { act: 'hobby', st: [1], hob: 3, if: (s) => s.area !== 5, place: 'playground', who: 'friend',
+  { act: 'hobby', st: [1], hob: 3, if: (s) => !countryside(s), place: 'playground', who: 'friend',
     face: 'giggle', run: 'cheer', emote: '땀',
     t: '{아이}이/가 배드민턴을 치다가 셔틀콕을 또 경비실 지붕에 올렸다. 내가 경비 아저씨께 음료수를 드리고 내려 달라고 부탁했다.' },
   { act: 'hobby', st: [1, 2], hob: 3, place: 'fridge', who: 'me', face: 'cheer', run: 'rest', emote: '땀',
@@ -63204,7 +63385,7 @@ const feedLines = [
   { act: 'hobby', st: [3], hob: 3, if: (s) => !s.sat && s.repeatMode !== 3, place: 'playground', face: 'home',
     run: 'rest', emote: '땀', light: 'dusk', fx: '피로-1',
     t: '{아이}이/가 종일 앉아 있어서 놀이터로 끌고 나왔다. 철봉에 매달렸다가 금방 떨어졌지만 바람을 쐬니 얼굴이 좀 나아졌다.' },
-  { act: 'hobby', st: [3], hob: 3, if: (s) => s.area !== 5 && (s.repeatMode !== 3 || s.sat),
+  { act: 'hobby', st: [3], hob: 3, if: (s) => !countryside(s) && (s.repeatMode !== 3 || s.sat),
     place: 'elevator', face: 'home', run: 'rest', emote: '♪', fx: '집중+1',
     t: '{아이}이/가 요즘 운동 삼아 계단으로 다닌다. 나도 따라 해 봤는데 우리 집까지 올라오니 숨이 차서 죽는 줄 알았다.' },
   { act: 'hobby', st: [0, 1, 2], hob: 3, place: 'playground', who: 'family', face: 'cheer', run: 'cheer',
@@ -63324,7 +63505,7 @@ const feedLines = [
   { act: 'hobby', lean: 'competitive', st: [1, 2], hob: 3, place: 'playground', who: 'partner', face: 'proud', run: 'cheer',
     emote: '땀',
     t: '{아이}이/가 턱걸이를 한 개 했다고 자랑한다. {짝}은/는 반 개라고 해서 저녁 먹을 때까지 말다툼을 했다.' },
-  { act: 'hobby', lean: 'competitive', st: [3], hob: 3, if: (s) => s.area !== 5 && (s.repeatMode !== 3 || s.sat), place: 'river',
+  { act: 'hobby', lean: 'competitive', st: [3], hob: 3, if: (s) => ![5, 11, 12].includes(s.area) && (s.repeatMode !== 3 || s.sat), place: 'river',
     face: 'home', run: 'walk', emote: '♪', light: 'dusk', fx: '체력-1 스트레스-1',
     t: '{아이}이/가 강변을 뛰고 왔는데 앞에 가던 할아버지를 끝내 못 따라잡았단다. 분한지 내일 또 나가겠다고 한다.' },
   { act: 'hobby', lean: 'love4 detail', st: [2, 3], hob: 2, if: (s) => s.repeatMode !== 3 || s.sat, place: 'kitchen', face: 'focus',
@@ -63391,7 +63572,7 @@ const feedLines = [
   { act: 'hobby', lean: 'love5', st: [2], hob: 1, place: 'street', who: 'friend', face: 'giggle', run: 'walk', emote: '♪',
     light: 'dusk',
     t: '{친구}이/가 알려 준 노래를 {아이}이/가 종일 흥얼거린다. 저녁에는 {짝}이/가 설거지를 하면서 그 노래를 불렀다.' },
-  { act: 'hobby', lean: 'social', st: [2], hob: 1, months: [3, 4, 5, 6, 9, 10, 11], if: (s) => s.area !== 5, place: 'riverBike', who: 'friend', face: 'cheer',
+  { act: 'hobby', lean: 'social', st: [2], hob: 1, months: [3, 4, 5, 6, 9, 10, 11], if: (s) => ![5, 11, 12].includes(s.area), place: 'riverBike', who: 'friend', face: 'cheer',
     run: 'ride', emote: '땀', light: 'dusk',
     t: '{친구}과/와 강까지 자전거로 갔다가 올 때는 힘들어서 끌고 왔단다. {아이}은/는 씻지도 않고 잠들었다.' },
   { act: 'hobby', lean: 'love4', st: [2], hob: 2, place: 'living', who: 'family', face: 'focus', run: 'rest', emote: '♪',
@@ -63445,7 +63626,7 @@ const feedLines = [
   { act: 'family', st: [1, 2], place: 'living', who: 'partner', face: 'giggle', run: 'phone', emote: '♪',
     fx: '짝신뢰+1',
     t: '{짝}이/가 {아이}한테 배운 요즘 말을 할머니께 전화로 써먹었다. 할머니가 못 알아들으셔서 내가 다시 설명했다.' },
-  { act: 'family', st: [1], if: (s) => s.area !== 5, place: 'elevator', who: 'me', face: 'uneasy',
+  { act: 'family', st: [1], if: (s) => !countryside(s), place: 'elevator', who: 'me', face: 'uneasy',
     run: 'talk', emote: '...',
     t: '엘리베이터에서 이웃이 {아이}한테 몇 학년이냐고 물었는데 대답은 내가 했다. 내리자마자 {아이}이/가 따졌다. “나한테 물어봤는데 왜 {나}이/가 대답해?”' },
   { act: 'family', st: [1, 2], if: hasSmart, place: 'chat', who: 'couple', run: 'phone', emote: '♥', light: 'day',
@@ -63633,7 +63814,7 @@ const feedLines = [
   { act: 'family', st: [2], if: (s) => s.현금 < 400, place: 'kitchenNight', who: 'family', face: 'quiet',
     run: 'rest', emote: '...',
     t: '“우리 집에 돈은 있어?” {아이}이/가 밥을 먹다 말고 물었다. 걱정 말라며 고기를 더 얹어 줬는데, 사실 그 고기도 카드로 산 거다.' },
-  { act: 'family', lean: 'sensitive', st: [0, 1], if: (s) => s.area !== 5, place: 'living', who: 'family', face: 'giggle',
+  { act: 'family', lean: 'sensitive', st: [0, 1], if: (s) => !countryside(s), place: 'living', who: 'family', face: 'giggle',
     run: 'cheer', emote: '♪', light: 'night',
     t: '{아이}이/가 베란다 불을 끄러 혼자 가기는 무섭다고 해서 셋이 줄을 지어 갔다. 맨 앞은 {짝}, 맨 뒤는 나, {아이}은/는 가운데다.' },
   { act: 'family', st: [0], place: 'kitchenNight', who: 'family', face: 'giggle', run: 'talk', emote: '♪',
@@ -63676,7 +63857,7 @@ const feedLines = [
   { act: 'rest', st: [2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'living', face: 'home',
     run: 'rest', emote: '♪', fx: '스트레스-1',
     t: '오랜만에 {아이}이/가 드라마를 빨리 돌리지 않고 봤다. 늘 2배로 빠르게만 봐서 배우들 말이 느리게 들린다고 한다.' },
-  { act: 'rest', st: [1, 2, 3], if: (s) => (s.repeatMode !== 3 || s.sat) && s.area !== 5, place: 'kitchen', face: 'home',
+  { act: 'rest', st: [1, 2, 3], if: (s) => (s.repeatMode !== 3 || s.sat) && !countryside(s), place: 'kitchen', face: 'home',
     run: 'phone', emote: '...',
     t: '배달비 3천 원이 아깝다면서 {아이}이/가 30분이나 들여다보던 배달 앱을 껐다. 그러고는 김에 밥을 싸서 먹는다.' },
   { act: 'rest', st: [1, 2], months: [5, 7, 10, 12], if: (s) => (year(s) !== 4 || month(s) > 8) && (month(s) === 5 || s.week > 1) && !idleNights(s), place: 'room', face: 'home', run: 'rest', emote: '♪',
@@ -63811,7 +63992,7 @@ const feedLines = [
     face: 'cheer', run: 'cheer', emote: '♪', fx: '짝신뢰+1',
     t: '{아이}이/가 {짝}한테 장기를 배워서 드디어 한 판을 이겼다. {짝}이/가 한 판만 더 하자고 붙잡는다.' },
   { act: 'rest', lean: 'love4', st: [1, 2, 3],
-    if: (s) => (s.repeatMode !== 3 || s.sat) && s.flags.moved == null && s.area !== 5, place: 'living',
+    if: (s) => (s.repeatMode !== 3 || s.sat) && s.flags.moved == null && !countryside(s), place: 'living',
     face: 'home', run: 'rest', emote: '♥', light: 'night', fx: '스트레스-1',
     t: '우리 집 베란다에서 달이 보인다는 걸 {아이}이/가 오늘 알았다. 빨래를 걷던 {짝}까지 불러서 셋이 목을 빼고 봤다.' },
   { act: 'rest', st: [1, 2], place: 'room', face: 'sleepy', run: 'sleep', emote: '♥', fx: '피로-1',
@@ -64100,7 +64281,7 @@ const feedLines = [
   { act: 'rest', lean: 'reason', st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'living', who: 'me',
     face: 'giggle', run: 'talk', emote: '♪',
     t: '저녁 먹는데 {아이}이/가 자기 이름을 왜 이렇게 지었냐고 물었다. 다른 후보들도 알려 줬더니 지금 이름이 낫다고 한다.' },
-  { act: 'rest', st: [1, 2], if: (s) => s.area !== 5, place: 'living', face: 'quiet', run: 'rest', emote: '♪',
+  { act: 'rest', st: [1, 2], if: (s) => !countryside(s), place: 'living', face: 'quiet', run: 'rest', emote: '♪',
     t: '{아이}이/가 카레 냄새를 맡고 옆집 저녁인가 보다고 부러워했다. 우리 저녁이라고 하니까 좋아서 숟가락부터 놓는다.' },
   { act: 'rest', st: [3], if: (s) => s.repeatMode === 3 && !s.sat, place: 'living', who: 'couple',
     run: 'phone', emote: '?',
@@ -64158,7 +64339,7 @@ const feedLines = [
   { act: 'rest', st: [2], if: (s) => !s.sat && has(s, 'academy'), place: 'living', who: 'me', face: 'sleepy', run: 'talk',
     emote: '♪', light: 'night',
     t: '{아이}이/가 소파에 누워서 다른 애들은 지금 학원에 있을 거라고 좋아한다. 하루쯤은 괜찮겠지 싶다.' },
-  { act: 'rest', lean: 'social', st: [2], if: (s) => s.area !== 5, place: 'playground', who: 'me', face: 'giggle',
+  { act: 'rest', lean: 'social', st: [2], if: (s) => !countryside(s), place: 'playground', who: 'me', face: 'giggle',
     run: 'walk', emote: '♪', light: 'night',
     t: '쓰레기를 버리러 가는데 {아이}이/가 슬리퍼를 끌고 따라왔다. 나간 김에 놀이터를 돌면서 40분이나 얘기했다.' },
   { act: 'rest', st: [2], if: (s) => !idleNights(s), place: 'kitchenNight', who: 'family', face: 'home', run: 'rest', emote: '♪',
@@ -64224,7 +64405,7 @@ const feedLines = [
     emote: '♪', light: 'dusk', fx: '피로-1',
     t: '저녁에 셋이 동네를 걸었다. 돈도 안 들고 얘기도 많이 해서 내일도 나오기로 했다.' },
   { act: 'rest', st: [1, 2],
-    if: (s) => s.현금 < 0 && lessonsOf(s) <= 1 && s.seen['f-culinary'] == null && !s.sat && s.area !== 5, place: 'street',
+    if: (s) => s.현금 < 0 && lessonsOf(s) <= 1 && s.seen['f-culinary'] == null && !s.sat && !countryside(s), place: 'street',
     who: 'friend', face: 'home', run: 'rest', emote: '♪', light: 'dusk',
     t: '{친구}이/가 탄 학원 버스가 지나가니까 {아이}이/가 창문에서 손을 흔들었다. 우리는 돈이 없어서 못 보내니 보고 있기가 힘들었다.' },
   { act: 'rest', st: [1, 2],
@@ -64346,7 +64527,7 @@ const feedLines = [
     t: '{아이} 서랍을 정리하다가 중학교 때 명찰이 나왔다. 버린다는 걸 달라고 해서 내 서랍에 넣어 놨다.' },
   { act: 'rest', st: [2], place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '?',
     t: '{아이}이/가 나한테 고3 때 저녁에 뭐 했냐고 물어서 드라마를 봤다고 했다. 그랬더니 자기도 보겠다고 소파에서 안 일어난다. 괜히 말했다.' },
-  { act: 'rest', st: [2], if: (s) => s.area !== 5, place: 'living', face: 'home', run: 'rest', emote: '♪',
+  { act: 'rest', st: [2], if: (s) => !countryside(s), place: 'living', face: 'home', run: 'rest', emote: '♪',
     light: 'night',
     t: '건너편 독서실에 아직 불이 켜져 있다고 {아이}이/가 베란다에서 부른다. 이 밤에 다들 대단하다면서 둘이 아이스크림을 먹었다.' },
   { act: 'rest', lean: 'social', st: [2], place: 'living', who: 'partner', face: 'giggle', run: 'talk', emote: '♪',
@@ -64560,7 +64741,7 @@ const feedLines = [
     t: '수제비 반죽을 떼 줬는데 {아이}이/가 공룡을 만들어 왔다. 자기가 만든 거라고 두 그릇을 먹었다.' },
   { act: 'rest', lean: 'love3', st: [0], place: 'living', face: 'giggle', run: 'phone', emote: '♪',
     t: '{아이}이/가 기자 흉내를 내면서 숟가락을 마이크처럼 내밀고 저녁 메뉴를 묻는다. 바쁜데 자꾸 물어봐서 카레라고 얼른 대답했다.' },
-  { act: 'rest', lean: 'social', st: [0], if: (s) => s.area !== 5, place: 'living', who: 'friend', face: 'cheer', run: 'rest',
+  { act: 'rest', lean: 'social', st: [0], if: (s) => !countryside(s), place: 'living', who: 'friend', face: 'cheer', run: 'rest',
     emote: '♪', light: 'dusk', fx: '친구+1',
     t: '베란다에서 {아이}이/가 손전등을 깜박이면 {친구}네 창문에서도 깜박인다. 잘 시간이 지났는데 안 들어온다.' },
   { act: 'rest', st: [0, 1], place: 'living', who: 'partner', face: 'giggle', run: 'rest', emote: '♪',
@@ -64574,11 +64755,11 @@ const feedLines = [
     light: 'night',
     t: '서른 살의 자기한테 편지를 쓰는 숙제다. {아이}은/는 첫 줄에 돈 많이 벌었냐고 쓰고, 둘째 줄에 아직도 {나}이랑/랑 같이 사냐고 썼다.' },
   { act: 'rest', st: [1, 2],
-    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && s.area !== 5, place: 'door',
+    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && !countryside(s), place: 'door',
     who: 'me', face: 'home', run: 'talk', emote: '♪',
     t: '우리 집 문에 학원 전단지가 또 붙었다. 안 다니는 걸 어떻게 아는지 매주 온다. 볼 때마다 마음이 흔들린다.' },
   { act: 'rest', st: [1, 2],
-    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && s.area !== 5,
+    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && !countryside(s),
     place: 'living', who: 'partner', face: 'sleepy', run: 'rest', emote: '♪',
     t: '밤 열 시면 옆 동 애들이 학원에서 돌아온다. {아이}은/는 벌써 하품을 하는데 나는 우리만 이렇게 놀아도 되나 싶어 잠이 안 왔다.' },
   { act: 'rest', st: [1],
@@ -64654,7 +64835,7 @@ const feedLines = [
     place: 'kitchenNight', who: 'partner', face: 'giggle', run: 'talk', emote: '땀',
     t: '{짝}이/가 성적표를 보고 학원 안 간 것치고는 괜찮다고 했다. 위로라고 한 말인데 {아이}은/는 숟가락을 놓고 들어갔다.' },
   { act: 'rest', lean: 'love4', st: [1, 2], months: [6, 7, 8],
-    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && s.area !== 5,
+    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && !countryside(s),
     place: 'house:7', face: 'home', run: 'rest', emote: '♪',
     t: '베란다 방울토마토가 네 알 열렸다. {아이}이/가 저녁마다 들여다본다. 다 익으면 하나씩 먹기로 했다.' },
   { act: 'rest', st: [1, 2],
@@ -64686,7 +64867,7 @@ const feedLines = [
     who: 'me', face: 'home', run: 'phone', emote: '?',
     t: '{아이}이/가 애들이 말하는 커리가 뭐냐고 물었다. 카레인 줄 알았는데 커리큘럼 얘기였다. 나도 몰라서 찾아봤다.' },
   { act: 'rest', st: [2],
-    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && s.area !== 5,
+    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && !countryside(s) && s.area !== 12 && s.area !== 11,
     place: 'river', who: 'me', face: 'home', run: 'walk', emote: '♪', light: 'dusk', fx: '피로-1',
     t: '저녁을 먹고 {아이}과/와 강변을 걸었다. 학교 얘기를 듣다 보니 너무 멀리 가서 올 때는 버스를 탔다.' },
   { act: 'rest', lean: 'order', st: [2], months: [3, 4, 5, 6, 7, 8],
@@ -65001,7 +65182,7 @@ const feedLines = [
   { act: 'ride-me', lean: 'social', st: [0], place: 'street', who: 'me', face: 'cheer', run: 'walk', emote: '♥',
     light: 'dusk', fx: '신뢰+1',
     t: '학원 앞에서 {아이}이/가 나를 보고 뛰어오다 가방을 쏟았다. 문제집보다 딱지가 더 많이 나왔다.' },
-  { act: 'ride-me', st: [0], if: (s) => s.area !== 5, place: 'wayHome', who: 'me', face: 'home', run: 'ride',
+  { act: 'ride-me', st: [0], if: (s) => !countryside(s), place: 'wayHome', who: 'me', face: 'home', run: 'ride',
     emote: '♪', light: 'dusk',
     t: '돌아오는 차에서 {아이}이/가 간판을 하나하나 읽는다. 치킨집만 나오면 사 달라고 해서 못 들은 척했다.' },
   { act: 'ride-me', lean: 'order', st: [0], place: 'street', who: 'me', face: 'home', run: 'walk', emote: '♪', light: 'dusk',
@@ -65121,7 +65302,7 @@ const feedLines = [
   { act: 'ride-partner', st: [1], place: 'street', who: 'partner', face: 'sulky', run: 'walk', emote: '땀',
     light: 'night',
     t: '{짝}이/가 학원 앞에서 {친구}한테 큰 소리로 인사한 모양이다. {아이}이/가 창피하다고 저녁 먹을 때까지 입이 나와 있다.' },
-  { act: 'ride-partner', st: [1, 2], if: (s) => s.area !== 5, place: 'wayHome', who: 'partner', face: 'home',
+  { act: 'ride-partner', st: [1, 2], if: (s) => !countryside(s), place: 'wayHome', who: 'partner', face: 'home',
     run: 'ride', emote: '♥', light: 'night', fx: '짝신뢰+1',
     t: '{짝}과/와 {아이}이/가 주차장에 들어온 지 20분이 지나도 안 올라온다. 차에서 노래를 듣고 있었단다. 국이 다 식었다.' },
   { act: 'ride-partner', st: [1, 2], place: 'living', who: 'couple', face: 'quiet', run: 'talk', emote: '...',
@@ -65138,7 +65319,7 @@ const feedLines = [
     t: '{짝}이/가 운전하면서 {아이}한테 인생 얘기를 길게 한 모양이다. {아이}이/가 다음부터는 버스 타고 오겠다고 한다.' },
   { act: 'ride-partner', st: [2], place: 'carBack', who: 'partner', face: 'sleepy', run: 'sleep',
     emote: 'zzz', light: 'night', fx: '피로-1',
-    t: '{짝} 차가 들어왔는데 둘 다 안 올라온다. 내려가 보니 {아이}이/가 자고 있어서 {짝}이/가 깨우지를 못하고 앉아 있었다.' },
+    t: '{짝} 차는 왔는데 둘 다 안 들어온다. 나가 보니 {아이}이/가 자고 있어서 {짝}이/가 깨우지를 못하고 앉아 있었다.' },
   { act: 'ride-partner', st: [3], place: 'carFront', who: 'partnerOnly', run: 'rest', emote: '...',
     light: 'night',
     t: '{짝}은/는 재수 학원으로 {아이}을/를 데리러 갈 때 늘 30분 먼저 가 있는다. 집에 있어도 신경이 쓰인다는데 나도 그 마음을 안다.' },
@@ -65179,7 +65360,7 @@ const feedLines = [
     t: '버스에서 어린이 카드를 찍으면 소리가 다르게 나서 창피하다고 {아이}이/가 안 쓰겠단다. 요금이 반값인데 그냥 쓰라고 했다.' },
   { act: 'ride-bus', lean: '-order', st: [0], place: 'busStop', face: 'uneasy', run: 'walk', emote: '땀', light: 'rain',
     t: '{아이}이/가 우산을 또 버스에 두고 내렸다. 벌써 몇 개째인지 모르겠다. 이제 제일 싼 걸로 산다.' },
-  { act: 'ride-bus', lean: 'social', st: [0, 1], if: (s) => s.area !== 5, place: 'street', who: 'friend', face: 'home', run: 'walk', emote: '♪',
+  { act: 'ride-bus', lean: 'social', st: [0, 1], if: (s) => !countryside(s), place: 'street', who: 'friend', face: 'home', run: 'walk', emote: '♪',
     t: '{아이}이/가 {친구}과/와 셔틀을 안 타고 걸어서 왔다. 해가 다 져서 들어와서 걱정했다고 한마디 했다.' },
   { act: 'ride-bus', lean: 'order', st: [1], if: hasSmart, place: 'chat', who: 'meOnly', run: 'phone', emote: '...', light: 'night',
     t: '{아이}이/가 버스 탔다고 카톡을 하고 내렸다고 또 한다. 그사이 20분 동안은 나도 휴대폰만 본다.' },
@@ -65192,7 +65373,7 @@ const feedLines = [
     t: '{친구}과/와 버스에서 자다가 한 정거장을 더 갔다고 전화가 왔다. {아이} 혼자가 아니라 그나마 다행이다.' },
   { act: 'ride-bus', st: [1, 2], place: 'door', face: 'home', run: 'walk', emote: '♥', fx: '의욕+1',
     t: '버스에서 {아이}이/가 자리를 양보하고 사탕을 받았다. 두 개 받았다고 하나는 나를 줬다.' },
-  { act: 'ride-bus', st: [1, 2], if: (s) => s.area !== 5 && hasSmart(s), place: 'chat', who: 'meOnly', run: 'phone',
+  { act: 'ride-bus', st: [1, 2], if: (s) => !countryside(s) && hasSmart(s), place: 'chat', who: 'meOnly', run: 'phone',
     emote: '...', light: 'night',
     t: '{아이}이/가 버스에서 내렸다고 카톡한 지 35분이 지났다. 5분이면 오는 거리다. 또 편의점에 들른 것 같다.' },
   { act: 'ride-bus', st: [2], place: 'busStop', face: 'sleepy', run: 'walk', emote: '♪', light: 'night',
@@ -65207,9 +65388,9 @@ const feedLines = [
     t: '{아이}이/가 교복 입은 애들이 타는 버스가 싫다고 20분 일찍 나간다. 재수하는 게 티가 날까 봐 그런 것 같아 마음이 아팠다.' },
   { act: 'ride-bus', st: [3], place: 'subway', face: 'home', run: 'ride', emote: '♪', light: 'night',
     t: '막차에 회사원들이 많아서 자기도 퇴근하는 것 같다고 {아이}이/가 그랬다. 웃으면서 말하는데 많이 지쳐 보였다.' },
-  { act: 'ride-bus', st: [1, 2], if: (s) => s.area === 5, place: 'busStop', face: 'home', run: 'walk',
+  { act: 'ride-bus', st: [1, 2], if: (s) => countryside(s), place: 'busStop', face: 'home', run: 'walk',
     emote: '땀', light: 'night',
-    t: '남해는 막차가 여덟 시라 {아이}은/는 수업이 끝나기도 전에 가방을 싼다. 놓치면 내가 태우러 가야 한다.' },
+    t: '{동네}은/는 막차가 여덟 시라 {아이}은/는 수업이 끝나기도 전에 가방을 싼다. 놓치면 내가 태우러 가야 한다.' },
   { act: 'ride-bus', lean: 'order', st: [0, 1, 2], if: (s) => s.area === 0, place: 'busStop', face: 'sleepy', run: 'walk',
     emote: '땀', light: 'night',
     t: '{아이}은/는 큰 학원까지 버스를 두 번 탄다. 첫 버스에서 숙제하고 두 번째 버스에서 잔다는데 이게 맞나 싶다.' },
@@ -65239,7 +65420,7 @@ const feedLines = [
     t: '{짝}이/가 무슨 말을 꺼내려다가 {아이}이/가 들어오니까 말을 돌렸다. 밤에 물어봐도 별일 아니라고만 한다.' },
   { act: 'partner', place: 'living', who: 'partnerOnly', run: 'phone', emote: '땀',
     t: '{짝}이/가 빨래를 하다가 바지 주머니에 든 자기 휴대폰까지 빨아 버렸다. 새로 사려면 돈이 얼마냐.' },
-  { act: 'partner', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'playground', who: 'partnerOnly',
+  { act: 'partner', st: [0, 1, 2], if: (s) => !countryside(s), place: 'playground', who: 'partnerOnly',
     run: 'walk', emote: '♪', light: 'dusk',
     t: '{짝}이/가 분리수거를 하러 나가서 한 시간 만에 왔다. 경비 아저씨와 야구 얘기를 했단다. 기다리다가 먼저 먹었다.' },
   { act: 'partner', st: [0, 1, 2], months: [3, 4, 5], place: 'living', who: 'partner', face: 'startled',
@@ -65323,7 +65504,7 @@ const feedLines = [
   { act: 'partner', lean: 'social', st: [0, 1, 2], if: (s) => s.partner.mode === 'talk', place: 'living', who: 'partner',
     face: 'shy', run: 'talk', emote: '♥', fx: '짝신뢰+1',
     t: '{아이}이/가 {짝}한테만 하는 말이라며 귓속말을 한다. 옆에서 빨래를 개는데 나한테까지 다 들렸다.' },
-  { act: 'partner', st: [0, 1, 2], if: (s) => s.partner.mode === 'talk' && s.area !== 5, place: 'river',
+  { act: 'partner', st: [0, 1, 2], if: (s) => s.partner.mode === 'talk' && ![5, 11, 12].includes(s.area), place: 'river',
     who: 'partner', face: 'home', run: 'walk', emote: '♪', light: 'dusk', fx: '짝신뢰+1',
     t: '{짝}과/와 {아이}이/가 강변을 두 시간이나 걷고 왔다. 별말은 안 했다는데 {아이} 얼굴이 좀 편해졌다.' },
   { act: 'partner', lean: 'social', st: [0, 1, 2], if: (s) => s.partner.mode === 'talk', place: 'room', who: 'partner',
@@ -65393,7 +65574,7 @@ const feedLines = [
     t: '{짝}이/가 왜 그러냐고 묻길래 아무것도 아니라고 했더니, 정말 아무것도 아닌 줄 알고 그냥 갔다. 더 서운했다.' },
   { act: 'partner', st: [1, 2], place: 'kitchenNight', who: 'partner', face: 'sulky', run: 'talk', emote: '♪',
     t: '{짝}이/가 {아이}한테 “나 때는” 하고 시작했다. {아이}이/가 밥그릇을 들고 일어났다. 저러니 애가 피한다.' },
-  { act: 'partner', if: (s) => s.area !== 5, place: 'kitchen', who: 'couple', run: 'rest', emote: '♪', light: 'night',
+  { act: 'partner', if: (s) => !countryside(s), place: 'kitchen', who: 'couple', run: 'rest', emote: '♪', light: 'night',
     t: '{짝}도 나도 늦게 들어와서 저녁밥이 없었다. 서로 네가 한 줄 알았다고 하다가 배달을 시켰다.' },
   { act: 'partner', place: 'street', who: 'partnerOnly', run: 'walk', emote: '♪', light: 'day',
     t: '{짝}이/가 길에서 누구랑 반갑게 인사하고는 누군지 기억이 안 난단다. 내년에는 더할 것 같다.' },
@@ -65502,14 +65683,14 @@ const feedLines = [
   { act: 'me', st: [3], months: [5, 9, 10], if: (s) => !s.sat && s.repeatMode !== 3, place: 'living', who: 'meOnly', run: 'rest',
     emote: '...', light: 'night',
     t: '텔레비전에 대학 축제가 나왔다. 재수하는 {아이}이/가 볼까 봐 얼른 채널을 돌렸는데 뒤에서 봐도 된다고 한다. 민망해서 그냥 껐다.' },
-  { act: 'me', if: (s) => s.체력 <= 42 && s.area !== 5, place: 'subway', who: 'meOnly', run: 'sleep',
+  { act: 'me', if: (s) => s.체력 <= 42 && !countryside(s) && s.area !== 13, place: 'subway', who: 'meOnly', run: 'sleep',
     emote: 'zzz', light: 'dusk', fx: '체력-1',
     t: '퇴근길 지하철에서 내가 코 고는 소리에 내가 깼다. 창피해서 다음 역에 내려 옆 칸으로 옮겨 탔다.' },
   { act: 'me', if: (s) => s.체력 <= 42, place: 'kitchen', who: 'meOnly', run: 'rest', emote: '?',
     t: '영양제를 먹었는지 안 먹었는지 기억이 안 나서 또 먹었다. 이제 달력에 표시해야겠다.' },
   { act: 'me', if: (s) => s.체력 <= 42, place: 'pharmacy', who: 'meOnly', run: 'rest', emote: '땀', fx: '현금-2',
     t: '파스를 사러 갔다. 어깨도 아프고 허리도 아프고 무릎도 아파서 그냥 큰 걸로 두 통 샀다.' },
-  { act: 'me', st: [0, 1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => s.예민 >= 50 && !s.sat,
+  { act: 'me', st: [0, 1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => s.예민 >= 50 && !s.sat && schoolToday(s),
     place: 'living', who: 'meOnly', run: 'talk', emote: '욱', fx: '짜증+1',
     atSchool: true, t: '문이 쾅 닫혀서 {아이} 이름을 크게 불렀는데 바람이었다. 애는 지금 학교에 있다. 요즘 내가 많이 예민하다.' },
   { act: 'me', st: [0, 1, 2], if: (s) => s.예민 >= 50, place: 'shutDoor', who: 'me', face: 'sulky', run: 'rest',
@@ -65694,7 +65875,7 @@ const feedLines = [
   { act: 'money', st: [1, 2], if: (s) => !s.sat, place: 'moments4:3', who: 'meOnly', run: 'write',
     emote: '돈', light: 'night',
     t: '카드 명세서를 보니 거의 다 {아이}한테 들어간 돈이다. 이번 달에 내 건 양말 한 묶음 샀다.' },
-  { act: 'money', if: (s) => s.area !== 5, place: 'street', who: 'meOnly', run: 'walk', emote: '돈',
+  { act: 'money', if: (s) => !countryside(s), place: 'street', who: 'meOnly', run: 'walk', emote: '돈',
     t: '배달비 4천 원이 아까워서 분식집까지 걸어갔다. 간 김에 튀김을 만 원어치 더 사 왔다.' },
   { act: 'money', st: [0, 1, 2], months: [12, 1, 2, 3, 4], if: (s) => s.현금 < 400, place: 'outside:1', who: 'me',
     face: 'home', run: 'walk', emote: '♥', fx: '신뢰+1',
@@ -65731,7 +65912,7 @@ const feedLines = [
   { act: 'money', st: [3], if: (s) => s.repeatMode === 3 && !s.sat, place: 'kitchenNight', who: 'couple',
     run: 'write', emote: '돈',
     t: '기숙 학원비를 하루로 치면 11만 원이다. {짝}이/가 그럼 반찬은 잘 나오겠다고 한다. 나는 그 돈을 어디서 메우나 싶다.' },
-  { act: 'money', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && s.area !== 5, place: 'store', who: 'meOnly',
+  { act: 'money', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && !countryside(s), place: 'store', who: 'meOnly',
     run: 'walk', emote: '돈', light: 'day',
     t: '{아이}이/가 기숙 학원에 가면 배달 음식값이 남을 줄 알았는데 간식을 부치느라 돈이 더 든다.' },
   { act: 'money', if: (s) => s.현금 < 0, place: 'bank', who: 'couple', run: 'phone', emote: '돈', light: 'day',
@@ -65757,14 +65938,14 @@ const feedLines = [
   { act: 'money', st: [0, 1, 2], if: (s) => s.현금 < 0, place: 'bank', who: 'me', face: 'home', run: 'rest',
     emote: '돈', light: 'day',
     t: '통장에 돈이 없어서 현금 인출기에서 만 원만 뽑았다. 옆에 있던 {아이}한테는 잔돈이 필요해서 그런다고 둘러댔다.' },
-  { act: 'money', if: (s) => s.현금 < 0 && s.area !== 5, place: 'kitchenNight', who: 'couple', run: 'talk', emote: '땀',
+  { act: 'money', if: (s) => s.현금 < 0 && !countryside(s), place: 'kitchenNight', who: 'couple', run: 'talk', emote: '땀',
     light: 'night',
     t: '이번 달은 외식을 안 하기로 했다. “배달은 외식 아니지?” {짝}이/가 물어서 그것도 외식이라고 했다.' },
   // 친구
   { act: 'friend', st: [0, 1, 2], if: (s) => s.seen['f-fridge'] != null, place: 'fridge', who: 'friend',
     face: 'cheer', run: 'rest', emote: '♪',
     t: '{친구}은/는 우리 집 냉장고를 자기 집처럼 연다. 요구르트가 떨어졌다고 나한테 알려 준다.' },
-  { act: 'friend', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'kitchenNight', who: 'friend', face: 'home', run: 'rest', emote: '♪',
+  { act: 'friend', st: [0, 1, 2], if: (s) => !countryside(s), place: 'kitchenNight', who: 'friend', face: 'home', run: 'rest', emote: '♪',
     fx: '친구+1',
     t: '{친구}이/가 저녁을 먹으면서 자기 집보다 맛있다고 한다. 사실 어제 배달시킨 반찬인데 말은 못 했다.' },
   { act: 'friend', lean: 'social', st: [0, 1, 2], place: 'room', face: 'giggle', run: 'phone', emote: '♪', light: 'night',
@@ -66092,7 +66273,7 @@ const feedLines = [
   { act: 'morning', st: [0, 1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat,
     place: 'house:8', who: 'partnerOnly', run: 'rest', emote: '땀',
     t: '체육복이 안 말라서 아침부터 {짝}이/가 드라이어로 말리고 있다. 전날 저녁에 좀 말해 주면 좋겠다.' },
-  { act: 'morning', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'door', who: 'family', face: 'startled',
+  { act: 'morning', st: [0, 1, 2], if: (s) => !countryside(s), place: 'door', who: 'family', face: 'startled',
     run: 'walk', emote: '땀', light: 'day',
     t: '셋이 한꺼번에 나가느라 현관이 난리다. {짝}이/가 신발을 짝짝이로 신고 내려갔다가 다시 올라왔다.' },
   { act: 'morning', st: [0, 1, 2], months: [12, 1, 2], place: 'door', face: 'sulky', run: 'walk', emote: '!',
@@ -66118,7 +66299,7 @@ const feedLines = [
   { act: 'morning', st: [1, 2], if: (s) => s.family.mom || !s.family.girl, place: 'room', who: 'me', face: 'sleepy', run: 'rest', emote: '♪',
     light: 'day',
     t: '아침에 {아이} 머리를 말려 주려는데 손이 안 닿아서 의자에 앉으라고 했다. 언제 이렇게 컸나 싶다.' },
-  { act: 'morning', st: [1, 2], if: (s) => s.area !== 5 && s.flags.moved == null, place: 'elevator',
+  { act: 'morning', st: [1, 2], if: (s) => !countryside(s) && s.flags.moved == null, place: 'elevator',
     face: 'shy', run: 'rest', emote: '땀',
     t: '{아이}이/가 엘리베이터 거울만 보면 앞머리를 만진다. 사람이 타면 안 그런 척한다.' },
   { act: 'morning', st: [1, 2], if: (s) => !s.sat, place: 'kitchen', who: 'me', face: 'startled', run: 'talk',
@@ -66127,11 +66308,11 @@ const feedLines = [
   { act: 'morning', lean: '-order', st: [1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat, place: 'door',
     face: 'startled', run: 'walk', emote: '욱', light: 'day',
     t: '{아이}이/가 왜 안 깨웠냐고 소리를 지르며 뛰어나갔다. 네 번이나 깨웠다. 아침마다 이러니 나도 지친다.' },
-  { act: 'morning', lean: '-order', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'street', run: 'walk', emote: '!', light: 'day',
+  { act: 'morning', lean: '-order', st: [0, 1, 2], if: (s) => !countryside(s), place: 'street', run: 'walk', emote: '!', light: 'day',
     t: '{아이}이/가 깜박이는 초록불에 뛰어가는 게 베란다에서 다 보인다. 저녁에 들어오면 한 소리 해야겠다.' },
   { act: 'morning', st: [2], months: [11, 12, 2], if: (s) => !s.sat, place: 'kitchen', who: 'family',
     face: 'sleepy', run: 'rest', emote: '...', light: 'dusk',
-    t: '아직 깜깜한 여섯 시 반에 셋이 부엌에서 시리얼을 먹는다. 다들 졸려서 말이 없다.' },
+    t: '아직 깜깜한데 셋이 부엌에서 시리얼을 먹는다. 다들 졸려서 말이 없다.' },
   { act: 'morning', st: [0, 1, 2], place: 'door', who: 'partner', face: 'giggle', run: 'talk', emote: '땀',
     light: 'rain',
     t: '비 오는 아침인데 멀쩡한 우산이 하나뿐이다. {아이}한테 주고 {짝}은/는 그냥 뛰어나갔다. 우산 좀 사 놔야겠다.' },
@@ -66153,7 +66334,7 @@ const feedLines = [
   { act: 'morning', st: [2, 3], months: [11, 12, 1, 2], if: (s) => !s.sat && s.repeatMode !== 3, place: 'door',
     face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night',
     t: '겨울 아침 일곱 시는 아직 깜깜하다. 잔 것 같지도 않다면서 {아이}이/가 신발을 신는다. 보기가 안쓰럽다.' },
-  { act: 'morning', lean: '-detail', st: [1, 2], if: (s) => !onFoot(s), place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
+  { act: 'morning', lean: '-detail', st: [1, 2], if: (s) => !onFoot(s) && !beforeBus(s), place: 'street', face: 'startled', run: 'walk', emote: '땀', light: 'day',
     t: '{아이}이/가 뛰어가는데 버스가 기다려 줬단다. 타고 보니 다른 버스여서 한 정거장 만에 내렸다고 한다.' },
   { act: 'morning', lean: '-order', st: [1], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'chat', who: 'me',
     face: 'uneasy', run: 'phone', emote: '땀', light: 'day',
@@ -66169,7 +66350,7 @@ const feedLines = [
   { act: 'morning', lean: '-order', st: [1], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'door', face: 'home',
     run: 'rest', emote: '땀', light: 'day',
     t: '여덟 시에 {아이}이/가 지금 나가면 딱 맞는다고 했다. 십 분이 지나도 안 나가고 있다가 결국 뛰어갔다.' },
-  { act: 'morning', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'elevator', face: 'home', run: 'rest',
+  { act: 'morning', st: [0, 1, 2], if: (s) => !countryside(s), place: 'elevator', face: 'home', run: 'rest',
     emote: '♪', light: 'rain',
     t: '{아이}한테 우산을 가져가라고 했는데 그냥 나갔다. 1층에서 비 온다고 인터폰이 와서 내가 우산을 들고 내려갔다.' },
   { act: 'morning', st: [3], if: (s) => [1, 2].includes(s.repeatMode) && !s.sat, place: 'door', who: 'me',
@@ -66243,7 +66424,7 @@ const feedLines = [
   { act: 'morning', st: [3], if: (s) => s.repeatMode === 2 && !s.sat, place: 'academy', who: 'teacher',
     face: 'startled', run: 'talk', emote: '땀',
     t: '재수종합반은 아침 여덟 시에 문을 잠근다. {아이}이/가 오늘 1분 남기고 들어갔다고 해서 내일부터 10분 일찍 깨우기로 했다.' },
-  { act: 'morning', st: [3], if: (s) => s.repeatMode === 2 && !s.sat && s.area !== 5, place: 'street', who: 'me',
+  { act: 'morning', st: [3], if: (s) => s.repeatMode === 2 && !s.sat && !countryside(s), place: 'street', who: 'me',
     face: 'quiet', run: 'walk', emote: '?', light: 'day',
     t: '재수종합반 애들은 점심을 먹으면 다 같이 학원 건물을 돈단다. {아이}도 매일 같이 돈다. 운동은 그게 다다.' },
   { act: 'morning', st: [1, 2], if: (s) => s.현금 < 0, place: 'door', who: 'partner', face: 'home', run: 'talk',
@@ -66328,7 +66509,7 @@ const feedLines = [
   { act: 'weekend', st: [0, 1, 2], if: (s) => s.area === 10, place: 'street', who: 'family', face: 'home',
     run: 'walk', emote: '♪', light: 'day', fx: '스트레스-1',
     t: '무등산에 오르는 내내 {아이}이/가 투덜댔다. 내려와서 보리밥을 먹고는 또 오자고 한다.' },
-  { act: 'weekend', if: (s) => s.area !== 5 && (s.repeatMode !== 3 || !!s.sat), place: 'room', who: 'family', face: 'sleepy', run: 'rest',
+  { act: 'weekend', if: (s) => !countryside(s) && (s.repeatMode !== 3 || !!s.sat), place: 'room', who: 'family', face: 'sleepy', run: 'rest',
     emote: '욱', light: 'day',
     t: '토요일 아침부터 윗집에서 못을 박는 바람에 늦잠 자려던 셋이 다 깼다. 올라갈까 하다가 참았다.' },
   { act: 'weekend', st: [0, 1, 2], place: 'street', who: 'family', face: 'home', run: 'walk', emote: '♪',
@@ -66446,7 +66627,7 @@ const feedLines = [
   { act: 'weekend', st: [3], if: (s) => !s.sat && s.repeatMode !== 3, place: 'riverBike', who: 'partner',
     face: 'giggle', run: 'walk', emote: '♪', light: 'day',
     t: '일요일 새벽에 {아이}이/가 {짝}과/와 뒷산에 올라가 소원을 빌고 왔단다. 뭘 빌었는지는 안 물어봐도 안다.' },
-  { act: 'weekend', st: [0, 1, 2], if: (s) => s.현금 < 0 && s.area !== 5, place: 'outside:1', who: 'family', face: 'cheer',
+  { act: 'weekend', st: [0, 1, 2], if: (s) => s.현금 < 0 && !countryside(s), place: 'outside:1', who: 'family', face: 'cheer',
     run: 'walk', emote: '♪', light: 'day',
     t: '돈 안 쓰는 주말이라 셋이 대형 마트를 구경했다. 안마 의자에도 앉아 보고 구경만 하다가 두부 한 모 사서 왔다.' },
   { act: 'weekend', st: [0, 1, 2], if: (s) => s.현금 < 0, place: 'library', who: 'family', face: 'home',
@@ -66462,7 +66643,7 @@ const feedLines = [
     t: '첫 시험 날 아침에 {짝}이/가 하필 미역국을 끓였다. {아이}이/가 먹으면 시험에 미끄러진다고 안 먹어서 얼른 달걀을 부쳤다.' },
   { act: 'exam', exam: roughExam, lean: 'resilient', st: [1, 2], when: [0], place: 'door', who: 'me', face: 'home', run: 'talk', emote: '♪',
     t: '{아이}이/가 시험 첫날 망했단다. 그래도 애들도 다 망했다면서 별로 걱정을 안 한다.' },
-  { act: 'exam', st: [1, 2], when: [-1, 0], if: (s) => s.area !== 5, place: 'house:7', who: 'partnerOnly',
+  { act: 'exam', st: [1, 2], when: [-1, 0], if: (s) => !countryside(s), place: 'house:7', who: 'partnerOnly',
     run: 'rest', emote: '...', light: 'night',
     t: '{아이} 시험 기간에는 온 집이 조용하다. {짝}은/는 기침도 베란다에 나가서 한다.' },
   { act: 'exam', exam: (rows) => rows.some((r) => r.score <= 96), lean: 'competitive', st: [1], when: [0, 1], place: 'classroom', face: 'sulky', run: 'write', emote: '욱',
@@ -66639,7 +66820,7 @@ const feedLines = [
     t: '아침저녁으로 선선해져서 {아이}과/와 저녁마다 걷는다. 며칠 전까지 땀을 흘리던 길인데 오늘은 겉옷을 챙겨 나갔다.' },
   { act: 'weather', lean: '-detail', st: [0, 1, 2], months: [10], place: 'door', face: 'uneasy', run: 'walk', emote: '땀',
     t: '{아이}이/가 은행 열매를 밟고 들어와서 온 집에 냄새가 난다. 신발을 베란다에 내놨다.' },
-  { act: 'weather', months: [10], if: (s) => s.area !== 5, place: 'playground', who: 'couple', run: 'walk',
+  { act: 'weather', months: [10], if: (s) => !countryside(s), place: 'playground', who: 'couple', run: 'walk',
     emote: '♪', light: 'dusk',
     t: '{짝}과/와 단풍 구경을 가려다가 길이 막혀서 그냥 아파트를 한 바퀴 돌았다. 우리 동 앞 단풍도 괜찮았다.' },
   { act: 'weather', st: [0, 1, 2], months: [11], if: (s) => year(s) < 9 && !on(s, 'jobless') && s.week === 2,
@@ -66697,10 +66878,10 @@ const feedLines = [
     t: '새해 첫날 새벽 다섯 시에 셋이 해돋이를 보러 갔는데 구름만 봤다. 추워서 해장국만 먹고 왔다.' },
   { act: 'weather', st: [0, 1, 2], months: [7, 8], place: 'living', face: 'sleepy', run: 'rest', emote: '땀',
     t: '밤에도 28도라 {아이}이/가 거실 바닥을 굴러다닌다. 전기세가 무섭지만 에어컨을 틀었다.' },
-  { act: 'weather', st: [1, 2], months: [8, 9], if: (s) => s.area !== 5, place: 'room', who: 'family',
+  { act: 'weather', st: [1, 2], months: [8, 9], if: (s) => !countryside(s), place: 'room', who: 'family',
     face: 'home', run: 'talk', emote: '♪', light: 'rain',
     t: '태풍이 온다고 해서 베란다 화분을 {아이} 방에 다 들여놨다. {아이}이/가 발 디딜 데가 없다고 투덜댄다.' },
-  { act: 'weather', st: [0, 1, 2], months: [3, 5], if: (s) => s.area !== 5, place: 'elevator', who: 'partner',
+  { act: 'weather', st: [0, 1, 2], months: [3, 5], if: (s) => !countryside(s), place: 'elevator', who: 'partner',
     face: 'giggle', run: 'talk', emote: '땀',
     t: '황사 때문에 셋 다 마스크를 쓰고 나갔다. 저녁에 {아이}이/가 목이 따갑다고 해서 물을 많이 먹였다.' },
   { act: 'weather', st: [0, 1, 2], months: [12], if: (s) => s.week === 3, place: 'living', who: 'family',
@@ -66829,7 +67010,7 @@ const feedLines = [
   { act: 'neighbor', st: [0, 1, 2], if: (s) => !s.sat && !s.seen['f-rumor'], place: 'moms', who: 'moms',
     run: 'talk', emote: '...',
     t: '{이웃} 엄마가 우리 애는 공부를 안 해서 걱정이라고 한다. 1등 했다는 걸 다 아는데 뭐라고 해야 할지 모르겠다.' },
-  { act: 'neighbor', st: [0, 1, 2], if: (s) => s.area !== 5 && s.flags.moved == null, place: 'elevator',
+  { act: 'neighbor', st: [0, 1, 2], if: (s) => !countryside(s) && s.flags.moved == null, place: 'elevator',
     who: 'moms', run: 'talk', emote: '땀',
     t: '엘리베이터에서 {이웃} 엄마가 {아이} 학원은 어디 다니냐고 물었다. 말하기 싫어서 대충 둘러댔는데 거짓말한 것 같아 찜찜했다.' },
   { act: 'neighbor', lean: 'competitive', st: [1, 2], if: (s) => s.temper.competitive && !s.seen['f-rumor'], place: 'dinner',
@@ -66842,31 +67023,31 @@ const feedLines = [
   { act: 'neighbor', st: [2], if: (s) => !s.seen['f-rumor'], place: 'moms', who: 'moms', run: 'talk',
     emote: '...',
     t: '{이웃} 엄마가 늘 하던 {이웃} 등급 얘기를 안 하고 날씨 얘기만 한다. 시험을 못 봤나 궁금했지만 나도 안 물어봤다.' },
-  { act: 'neighbor', st: [1, 2], if: (s) => s.area !== 5 && s.flags.moved == null, place: 'street',
+  { act: 'neighbor', st: [1, 2], if: (s) => !countryside(s) && s.flags.moved == null, place: 'street',
     who: 'meOnly', run: 'walk', emote: '?', light: 'dusk',
     t: '{이웃}네가 버리려고 내놓은 문제집을 봤다. 절반이 새것이다. 우리만 그런 게 아니구나 하고 마음이 좀 편해졌다.' },
   { act: 'neighbor', st: [3], place: 'outside:1', who: 'moms', run: 'talk', emote: '...',
     t: '마트에서 {이웃} 엄마를 만났다. 서로 애 얘기는 안 꺼내고 무가 비싸다는 얘기만 하다가 헤어졌다.' },
   { act: 'neighbor', st: [1, 2],
-    if: (s) => !s.sat && s.area !== 5 && s.flags.moved == null && !s.seen['f-rumor'], place: 'elevator',
+    if: (s) => !s.sat && !countryside(s) && s.flags.moved == null && !s.seen['f-rumor'], place: 'elevator',
     face: 'quiet', run: 'rest', emote: '...',
     t: '엘리베이터에서 {아이}이/가 {이웃}을/를 만났는데 많이 지쳐 보였다고 한다. 요즘 애들이 다 고생이다.' },
-  { act: 'neighbor', st: [0, 1, 2], months: [3, 4, 5, 6, 7, 8, 9, 10], if: (s) => s.area !== 5 && year(s) < 9, place: 'living', who: 'family', run: 'rest',
+  { act: 'neighbor', st: [0, 1, 2], months: [3, 4, 5, 6, 7, 8, 9, 10], if: (s) => !countryside(s) && year(s) < 9, place: 'living', who: 'family', run: 'rest',
     emote: '땀',
     t: '윗집에서 새벽에 의자 끄는 소리가 났다. 올라가려다가 고3이 있는 집이라 참았다.' },
-  { act: 'neighbor', lean: 'social', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'elevator', who: 'me', face: 'shy',
+  { act: 'neighbor', lean: 'social', st: [0, 1, 2], if: (s) => !countryside(s), place: 'elevator', who: 'me', face: 'shy',
     run: 'talk', emote: '♪',
     t: '{아이}이/가 엘리베이터에서 인사를 잘한다고 윗집 할머니가 떡을 주셨다. 집에서도 좀 그랬으면 좋겠다.' },
   { act: 'neighbor', st: [1], place: 'moms', who: 'moms', run: 'talk', emote: '!',
     t: '{친구} 엄마가 요즘 {친구}이/가 집에서 말을 안 한다고 한다. 우리 애도 그렇다고 했더니 얘기가 길어져서 저녁이 늦었다.' },
-  { act: 'neighbor', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'chat', who: 'meOnly', run: 'phone',
+  { act: 'neighbor', st: [0, 1, 2], if: (s) => !countryside(s), place: 'chat', who: 'meOnly', run: 'phone',
     emote: '♪', light: 'day',
     t: '아파트 단톡방에 공 사진이 올라왔는데 {아이} 이름이 적혀 있다. 얼른 가지러 갔다. 잃어버린 줄도 모르고 있었다.' },
-  // 남해에서 옆집이 바뀐 뒤의 앞집은 우리를 잘 모른다(words.js 의 sideDoor).
-  { act: 'neighbor', st: [2], if: (s) => !(s.area === 5 && neighborFollowed(s)), place: 'door', who: 'meOnly',
+  // 시골집에서 옆집이 바뀐 뒤의 앞집은 우리를 잘 모른다(words.js 의 sideDoor).
+  { act: 'neighbor', st: [2], if: (s) => !(countryside(s) && neighborFollowed(s)), place: 'door', who: 'meOnly',
     run: 'talk', emote: '♪', light: 'night',
     t: '앞집 할머니가 밤에 과일을 들고 오셨다. 할 말이 있으신가 했더니 너무 많이 사서 나눠 주러 오신 거였다. 그래 놓고 현관에 서서 손주 얘기를 30분 하셨다.' },
-  { act: 'neighbor', if: (s) => s.area !== 5 && !s.sat, place: 'elevator', who: 'neighborDad', run: 'talk', emote: '♪',
+  { act: 'neighbor', if: (s) => !countryside(s) && !s.sat, place: 'elevator', who: 'neighborDad', run: 'talk', emote: '♪',
     light: 'night',
     t: '밤 열 시 반에 엘리베이터에서 이웃집 아빠를 만났다. 학원에서 애를 데려오는 길이란다. 서로 수고하라고 했다.' },
   { act: 'neighbor', st: [0], place: 'playground', who: 'friend', face: 'giggle', run: 'talk', emote: '♪',
@@ -66879,13 +67060,13 @@ const feedLines = [
     emote: '?',
     t: '{이웃} 엄마가 요즘 {이웃}이/가 잠도 못 자고 공부한다고 한다. 걱정인지 자랑인지 모르겠다. 집에 와서 {아이}한테 괜히 잔소리를 했다.' },
   { act: 'neighbor', st: [2],
-    if: (s) => s.area !== 5 && s.flags.moved == null && !s.seen['f-rumor'] && !s.sat, place: 'door',
+    if: (s) => !countryside(s) && s.flags.moved == null && !s.seen['f-rumor'] && !s.sat, place: 'door',
     face: 'sleepy', run: 'walk', emote: '...', light: 'night',
     t: '경비 아저씨가 우리 단지에서 {아이}이랑/랑 {이웃}이/가 제일 늦게 들어온다고 하신다. 다들 고생이다.' },
-  { act: 'neighbor', st: [1, 2], if: (s) => !s.sat && s.area !== 5, place: 'elevator', who: 'meOnly',
+  { act: 'neighbor', st: [1, 2], if: (s) => !s.sat && !countryside(s), place: 'elevator', who: 'meOnly',
     run: 'rest', emote: '!',
     t: '엘리베이터에 과외 전단지가 붙었다. 다들 전화번호를 뜯어 가서 하나 남아 있었다. 나도 뜯어 왔다.' },
-  { act: 'neighbor', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'living', who: 'family', run: 'phone',
+  { act: 'neighbor', st: [0, 1, 2], if: (s) => !countryside(s), place: 'living', who: 'family', run: 'phone',
     emote: '땀',
     t: '아랫집에서 쿵쿵거린다고 전화가 왔다. 우리는 셋 다 소파에 앉아 있었다. 아니라고 해도 안 믿는 것 같아 억울했다.' },
   { act: 'neighbor', st: [1, 2], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '?',
@@ -66895,21 +67076,21 @@ const feedLines = [
   { act: 'neighbor', st: [1, 2], place: 'chat', who: 'moms', run: 'phone', emote: '...', light: 'night',
     t: '단톡방에 누가 우리 애는 평범하다고 썼다. 그 집 애가 전교 2등인 걸 다 안다. 좀 얄밉다.' },
   { act: 'neighbor', st: [1, 2],
-    if: (s) => !s.sat && s.area !== 5 && s.flags.moved == null && !s.seen['f-rumor'], place: 'door',
+    if: (s) => !s.sat && !countryside(s) && s.flags.moved == null && !s.seen['f-rumor'], place: 'door',
     who: 'meOnly', run: 'rest', emote: '땀',
     t: '{이웃}네 택배가 우리 집으로 잘못 왔다. 문제집이 열두 권이나 된다. 갖다주고 오는데 우리 애만 뒤처지나 싶어 마음이 급해졌다.' },
   { act: 'neighbor', st: [0], place: 'playground', who: 'friend', face: 'proud', run: 'talk', emote: '♪',
     t: '동네 꼬마한테 숙제를 친절하게 다 가르쳐 주는 {아이}을/를 봤다. 자기 숙제도 저렇게 하면 좋겠다.' },
-  { act: 'neighbor', st: [2], if: (s) => s.area !== 5, place: 'playground',
+  { act: 'neighbor', st: [2], if: (s) => !countryside(s), place: 'playground',
     who: 'neighborDad', run: 'talk', emote: '♪', light: 'night',
     t: '밤 열한 시에 분리수거장에서 이웃집 아빠를 만났다. 둘 다 잠옷 바람이라 대충 인사만 하고 들어왔다.' },
   { act: 'neighbor', lean: 'social', st: [1, 2], if: (s) => !s.sat && !s.seen['f-rumor'], place: 'store', who: 'friend',
     face: 'home', run: 'talk', emote: '♪', fx: '친구+1',
-    t: '{아이}이/가 {이웃}한테 줄넘기를 가르쳐 주고 왔단다. {이웃}은/는 학원 때문에 저녁에 놀아 본 적이 별로 없다고 한다.' },
-  { act: 'neighbor', st: [2], if: (s) => s.area !== 5 && !hasCollege(s), place: 'elevator', who: 'couple', run: 'talk',
+    t: '{아이}이/가 {이웃}한테 배드민턴 치는 법을 가르쳐 주고 왔단다. {이웃}은/는 학원 때문에 저녁에 놀아 본 적이 별로 없다고 한다.' },
+  { act: 'neighbor', st: [2], if: (s) => !countryside(s) && !hasCollege(s), place: 'elevator', who: 'couple', run: 'talk',
     emote: '...', light: 'night',
     t: '윗집 애가 대학에 붙었다고 떡을 돌렸다. 맛있게 먹으면서도 우리도 돌릴 수 있을까 걱정이 됐다.', months: [3, 12] },
-  { act: 'neighbor', st: [1, 2], if: (s) => !s.sat && s.area !== 5 && s.flags.moved == null,
+  { act: 'neighbor', st: [1, 2], if: (s) => !s.sat && !countryside(s) && s.flags.moved == null,
     place: 'elevator', who: 'moms', run: 'talk', emote: '♪',
     t: '{이웃} 엄마가 {아이} 요즘 얼굴이 좋아졌다고 한다. 공부를 안 한다는 말 같아서 집에 와서도 신경이 쓰인다.' },
   { act: 'neighbor', st: [0, 1, 2], place: 'chat', who: 'neighborDad', run: 'phone', emote: '?',
@@ -66917,39 +67098,39 @@ const feedLines = [
   { act: 'neighbor', lean: '-order', st: [1, 2], when: [-1], place: 'chat', who: 'leader',
     run: 'phone', emote: '?', light: 'night', fx: '정보+1',
     t: '반장 엄마가 학부모 단톡방에 시험 범위표를 올려 줬다. {아이}은/는 받은 적이 없다는데 가방 밑에서 구겨진 게 나왔다.' },
-  { act: 'neighbor', st: [1, 2], when: [0], if: (s) => s.area !== 5 && s.flags.moved == null,
+  { act: 'neighbor', st: [1, 2], when: [0], if: (s) => !countryside(s) && s.flags.moved == null,
     place: 'elevator', who: 'moms', run: 'talk', emote: '땀',
     t: '시험 주에 {이웃} 엄마와 엘리베이터에 같이 탔다. 서로 시험 얘기는 안 하고 인사만 했다.' },
   { act: 'neighbor', st: [3],
     if: (s) => s.repeatMode === 3 && !s.sat, place: 'street',
     who: 'laundry', run: 'talk', emote: '...', light: 'day',
     t: '세탁소 사장님이 {아이}이/가 요즘 안 보인다고 하신다. 기숙 학원에 갔다는 말이 안 나와서 할머니 댁에 있다고 했다.' },
-  { act: 'neighbor', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && s.area !== 5, place: 'door',
+  { act: 'neighbor', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && !countryside(s), place: 'door',
     who: 'couple', run: 'talk', emote: '...',
     t: '{아이}이/가 기숙 학원에 간 뒤로 아랫집에서 조용해서 좋다고 한다. 그 말이 좀 서운했다.' },
-  { act: 'neighbor', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && s.area !== 5, place: 'gate',
+  { act: 'neighbor', st: [3], if: (s) => s.repeatMode === 3 && !s.sat && !countryside(s), place: 'gate',
     who: 'meOnly', run: 'talk', emote: '♪', light: 'night',
     t: '경비 아저씨가 {아이}은/는 잘 있냐고 물으셨다. 기숙 학원에 갔다고 했더니 고생이 많겠다고 하신다.' },
   { act: 'neighbor', st: [3], months: [3, 4, 5], if: (s) => (s.repeatMode !== 3 || s.sat) && !askedCollege(s), place: 'street', who: 'meOnly',
     run: 'talk', emote: '...', light: 'day',
     t: '세탁소 사장님이 {아이} 교복은 왜 안 맡기냐고 했다. 졸업했다고 하니 어느 대학에 갔냐고 묻는다. 재수한다는 말은 못 하고 얼른 나왔다.' },
-  { act: 'neighbor', st: [3], months: [3], if: (s) => s.area !== 5 && (s.repeatMode !== 3 || s.sat),
+  { act: 'neighbor', st: [3], months: [3], if: (s) => !countryside(s) && (s.repeatMode !== 3 || s.sat),
     place: 'elevator', who: 'child', face: 'home', run: 'talk', emote: '♪', light: 'day',
     t: '누가 대학에 붙었다고 엘리베이터에 떡을 놔뒀다. 재수하는 {아이}이/가 맛있겠다며 하나 집는데 정말 괜찮은 건지 모르겠다.' },
-  { act: 'neighbor', lean: '-social', st: [3], if: (s) => s.area !== 5 && (s.repeatMode !== 3 || s.sat) && !hasCollege(s) && !askedCollege(s), place: 'elevator',
+  { act: 'neighbor', lean: '-social', st: [3], if: (s) => !countryside(s) && (s.repeatMode !== 3 || s.sat) && !hasCollege(s) && !askedCollege(s), place: 'elevator',
     who: 'child', face: 'shy', run: 'talk', emote: '♪',
     t: '위층 할아버지는 {아이}을/를 볼 때마다 대학생이라고 부르신다. {아이}은/는 재수한다고 설명하기 싫어서 그냥 네, 한다.' },
   { act: 'neighbor', st: [3], if: (s) => !hasCollege(s), place: 'chat', who: 'meOnly', run: 'phone', emote: '...',
     t: '초등학교 때 같은 반 엄마한테서 오랜만에 잘 지내냐고 연락이 왔다. 재수하는 얘기를 할까 말까 몇 번을 고쳐 쓰다가 네 하고만 보냈다.' },
   { act: 'neighbor', st: [1, 2],
-    if: (s) => s.현금 < 0 && lessonsOf(s) === 0 && s.area !== 5 && s.flags.moved == null && !s.sat,
+    if: (s) => s.현금 < 0 && lessonsOf(s) === 0 && !countryside(s) && s.flags.moved == null && !s.sat,
     place: 'elevator', who: 'moms', face: 'quiet', run: 'talk', emote: '땀',
     t: '{이웃} 엄마가 요즘 {아이}은/는 어느 학원 다니냐고 물었다. 집에서 한다고 했더니 잠깐 말이 없다. 기분이 안 좋았다.' },
-  { act: 'neighbor', st: [0, 1, 2], if: (s) => s.현금 < 0 && s.area !== 5 && s.flags.moved == null,
+  { act: 'neighbor', st: [0, 1, 2], if: (s) => s.현금 < 0 && !countryside(s) && s.flags.moved == null,
     place: 'door', who: 'moms', face: 'home', run: 'talk', emote: '♪',
     t: '{이웃}이/가 작아져서 못 입는 바람막이를 {이웃} 엄마가 갖다줬다. {아이}한테 딱 맞아서 고마운데, 새 옷을 못 사 주는 게 좀 속상했다.' },
   { act: 'neighbor', st: [0, 1, 2],
-    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && s.area !== 5 && s.flags.moved == null,
+    if: (s) => !s.sat && !s.board.some((v) => /^(academy|tutor|live)/.test(v)) && s.현금 >= 0 && !countryside(s) && s.flags.moved == null,
     place: 'elevator', who: 'moms', run: 'talk', emote: '땀',
     t: '이웃이 {아이}은/는 학원 어디 다니냐고 물어서 안 다닌다고 했다. 놀라는 얼굴을 보니 나도 불안해졌다.' },
   { act: 'neighbor', st: [0, 1, 2],
@@ -66978,7 +67159,7 @@ const feedLines = [
     t: '방과 후 수업 신청이 저녁 여덟 시에 열렸는데 금방 다 찼다. {아이}은/는 듣고 싶은 걸 못 넣었다고 방에 들어가 버렸다.' },
   { act: 'high', lean: 'competitive', st: [2], if: (s) => jasaDay(s), place: 'desk', face: 'focus', run: 'write', light: 'night',
     t: '영어 발표 때문에 {아이}이/가 며칠째 늦게 잔다. 같은 조에 미국에서 살다 온 애가 있어서 더 신경이 쓰이는 모양이다.' },
-  { act: 'high', lean: '-order', st: [2], if: (s) => jasaDay(s) && s.area !== 5, place: 'subway', face: 'sleepy', run: 'ride', emote: 'zzz', light: 'night',
+  { act: 'high', lean: '-order', st: [2], if: (s) => jasaDay(s) && !countryside(s) && s.area !== 13, place: 'subway', face: 'sleepy', run: 'ride', emote: 'zzz', light: 'night',
     t: '{아이}이/가 집에 오는 지하철에서 자다가 가방을 놓고 내렸다. 유실물 센터에 가서 찾아오느라 열두 시가 다 돼서 들어왔다.' },
   { act: 'high', st: [2], if: (s) => jasaDay(s), place: 'busStop', face: 'uneasy', run: 'walk', emote: '땀', light: 'day',
     t: '갈아타는 데서 사람이 너무 많아 {아이}이/가 버스를 두 대나 못 타고 그냥 보냈단다. 한 시간 넘게 걸려서 겨우 지각은 안 했다고 한다.' },
@@ -67089,7 +67270,7 @@ const homeLines = [
     t: '은평구에도 신사동이 있다. 택시를 타고 신사동이라고만 했다가 강남으로 갈 뻔했다.' },
   { act: 'town', town: 0, st: [2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'subway', face: 'sleepy',
     run: 'doze', emote: 'zzz',
-    t: '연신내 부동산 유리창에 3호선으로 대치동까지 한 번에 간다고 쓰여 있다. 맞긴 한데 편도 50분이라 {아이}은/는 가기 전부터 피곤해한다.' },
+    t: '연신내 부동산 유리창에 3호선으로 대치동까지 한 번에 간다고 쓰여 있다. 맞긴 한데 편도 50분이라 {아이}은/는 듣기만 해도 피곤하단다.' },
   { act: 'town', town: 0, st: [2], months: [9, 10, 11], if: (s) => year(s) === 9 && !s.sat, place: 'street',
     who: 'meOnly', run: 'rest', emote: '...', light: 'day',
     t: '수능을 앞두고 반차를 내서 진관사에 갔다. 회사 가다 말고 온 것 같은 사람이 여럿 있었다. {아이} 이름을 적고 절을 했다.' },
@@ -67496,50 +67677,50 @@ const homeLines = [
     place: 'riverBike', who: 'meOnly', run: 'walk', emote: '...', light: 'dusk',
     t: '한밭수목원은 새벽 다섯 시에 문을 연다. 잠이 안 오면 가는데 거기서 자주 보는 분도 고3 엄마라고 한다.' },
 
-  // 경남 남해. 집은 방파제 앞 파란 대문이다
+  // 경남 남해. 집은 방파제 앞 파란 대문이다. countryside 로 적은 줄은 홍천 집에도 온다
   { act: 'town', town: 5, st: [0], place: 'street', who: 'child', face: 'uneasy', run: 'walk', emote: '땀',
     light: 'day',
     t: '{아이}이/가 방파제에서 넘어졌는데 집에 오기도 전에 옆집 할머니가 약을 들고 오셨다. 동네가 좁아서 소문이 금방 난다.' },
-  { act: 'town', town: 5, st: [0], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'chat', who: 'meOnly',
+  { act: 'town', if: (s) => countryside(s), st: [0], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'chat', who: 'meOnly',
     run: 'phone', emote: '!', light: 'day',
     t: '감기로 학교를 하루 쉬었는데 급식실 조리사님이 {아이} 많이 아프냐고 전화를 주셨다. 작은 학교라 이런 건 참 좋다.' },
-  { act: 'town', town: 5, st: [0], months: [10, 11, 12], place: 'hall', who: 'child', face: 'proud',
+  { act: 'town', if: (s) => countryside(s), st: [0], months: [10, 11, 12], place: 'hall', who: 'child', face: 'proud',
     run: 'cheer', emote: '땀',
     t: '학교가 작아서 {아이}은/는 학예회에서 용왕도 하고 문어도 했다. 조명은 할 사람이 모자라서 내가 했다.' },
   { act: 'town', town: 5, st: [0], months: [9], place: 'street', who: 'child', face: 'startled',
     run: 'cheer', emote: '!', light: 'day',
     t: '태풍으로 내일 학교를 쉰다고 하니까 {아이}이/가 좋아서 뛴다. 옆집은 배가 떠내려갈까 봐 묶느라 정신이 없다. 미안해서 얼른 데리고 들어왔다.' },
-  { act: 'town', town: 5, st: [0], months: [11, 12], place: 'classroom', who: 'meOnly', run: 'talk',
+  { act: 'town', if: (s) => countryside(s), st: [0], months: [11, 12], place: 'classroom', who: 'meOnly', run: 'talk',
     emote: '땀', light: 'day',
-    t: '우리 학교 내년 신입생이 한 명이다. 학교가 없어질까 봐 다들 걱정이다. 학부모 회의에서 두 시간 얘기했는데 방법이 없다.' },
+    t: '옆 마을 학교는 내년 신입생이 한 명이다. 우리 학교도 없어질까 봐 다들 걱정이다. 학부모 회의에서 두 시간 얘기했는데 방법이 없다.' },
   { act: 'town', town: 5, st: [0, 1], months: [5, 6], place: 'classroom', who: 'meOnly', run: 'rest',
     emote: '땀', light: 'day',
     t: '학부모 모임에 갔는데 선생님과 나밖에 없었다. 다들 마늘밭에 있다고 한다. 결국 선생님이랑 같이 마늘을 뽑으러 갔다.' },
-  { act: 'town', town: 5, st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11], place: 'street', who: 'child',
+  { act: 'town', if: (s) => countryside(s), st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11], place: 'street', who: 'child',
     face: 'giggle', run: 'walk', emote: '♪', light: 'day', fx: '스트레스-1',
     t: '{아이}이/가 버스를 놓쳐서 동네 할머니랑 같이 걸어왔다. 가방은 할머니 전동 스쿠터에 실었단다. 할머니께 귤을 좀 갖다드렸다.' },
   { act: 'town', town: 5, st: [0, 1], place: 'roomDay', who: 'child', face: 'home', run: 'talk', emote: '!',
     light: 'day',
     t: '주말이면 낚시꾼들이 우리 집 대문을 두드린다. 화장실 좀 쓰자는 거다. 일요일 아침에는 좀 자고 싶다.' },
-  { act: 'town', town: 5, st: [1], months: [5, 6, 7], place: 'street', who: 'me', face: 'home',
+  { act: 'town', if: (s) => countryside(s), st: [1], months: [5, 6, 7], place: 'street', who: 'me', face: 'home',
     run: 'talk', emote: '...', light: 'day',
     t: '{아이}이/가 동아리에서 제비 집을 세러 온 마을을 돌았다. 빈집이 너무 많더라고 한다. 우리 골목도 두 집이 비었다.' },
   { act: 'town', town: 5, st: [1], months: [4, 5, 6, 7, 8, 9, 10], if: (s) => year(s) === 6,
     place: 'street', who: 'me', face: 'quiet', run: 'walk', emote: '...', light: 'day',
     t: '{아이}이/가 중3이 되니 만나는 사람마다 고등학교는 섬 밖으로 보낼 거냐고 묻는다. 이번 주말에는 {아이}한테 한번 물어봐야겠다.' },
-  { act: 'town', town: 5, st: [1, 2], months: [6, 7, 8, 9], place: 'chat', who: 'meOnly', run: 'phone',
+  { act: 'town', if: (s) => countryside(s), st: [1, 2], months: [6, 7, 8, 9], place: 'chat', who: 'meOnly', run: 'phone',
     emote: '!',
     t: '{아이}이/가 읍내에서 웬 애랑 빙수를 먹는다고 세 집에서나 전화가 왔다. 누구냐고 물어보고 싶은데 {아이}이/가 싫어할 것 같다.' },
-  { act: 'town', town: 5, st: [1, 2], if: (s) => !s.sat, place: 'snack', who: 'meOnly', run: 'rest',
+  { act: 'town', st: [1, 2], if: (s) => countryside(s) && !s.sat, place: 'snack', who: 'meOnly', run: 'rest',
     emote: '땀', light: 'day',
     t: '읍내 학원 두 곳에서 따로 상담을 받았는데 장날에 보니 두 원장님이 같이 국밥을 드신다. 민망해서 인사만 하고 얼른 나왔다.' },
-  { act: 'town', town: 5, st: [1, 2], months: [7, 8], place: 'grandma', who: 'grandma', face: 'focus',
+  { act: 'town', if: (s) => countryside(s), st: [1, 2], months: [7, 8], place: 'grandma', who: 'grandma', face: 'focus',
     run: 'write', emote: '♪', light: 'day', fx: '의욕+1',
     t: '마을회관이 제일 시원해서 {아이}은/는 거기서 인강을 본다. 할머니들이 텔레비전까지 꺼 주셨다고 해서 수박을 한 통 사 들고 갔다.' },
   { act: 'town', town: 5, st: [1, 2], if: (s) => !s.sat, place: 'room', who: 'child', face: 'sleepy',
     run: 'sleep', emote: 'zzz', light: 'night',
     t: '{아이}이/가 창밖 등대가 깜빡일 때마다 영어 단어를 하나씩 외우겠다고 했다. 열한 시도 안 돼서 잠들었다.' },
-  { act: 'town', town: 5, st: [1, 2], place: 'door', who: 'partner', face: 'startled', run: 'walk',
+  { act: 'town', if: (s) => countryside(s), st: [1, 2], place: 'door', who: 'partner', face: 'startled', run: 'walk',
     emote: '!', light: 'night',
     t: '밤에 {아이}이/가 배고프다고 해서 배달 앱을 켰는데 되는 가게가 한 곳도 없다. 라면을 끓여서 셋이 나눠 먹었다.' },
   { act: 'town', town: 5, st: [0, 1, 2], months: [11, 12, 1, 2], place: 'door', who: 'meOnly',
@@ -67554,10 +67735,10 @@ const homeLines = [
   { act: 'town', town: 5, st: [2], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat,
     place: 'door', who: 'child', face: 'sleepy', run: 'walk', emote: '♥', light: 'night',
     t: '야자가 끝나면 버스가 없어서 남해 고등학생은 100원만 내고 택시로 온다. 기사님이 {아이}이/가 들어갈 때까지 봐 주셔서 고맙다.' },
-  { act: 'town', town: 5, st: [2], months: [1, 2, 3], if: (s) => !s.sat, place: 'street', who: 'me',
+  { act: 'town', st: [2], months: [1, 2, 3], if: (s) => countryside(s) && !s.sat, place: 'street', who: 'me',
     face: 'shy', run: 'walk', emote: '땀', light: 'day',
     t: '이장님이 합격 축하 현수막을 떼면서 다음은 {아이} 차례라고 하셨다. {아이}은/는 부담스러운지 그 뒤로 이장님 댁 앞을 피해서 다닌다.' },
-  { act: 'town', town: 5, st: [2], months: [10, 11], if: (s) => year(s) === 9 && !s.sat, place: 'street',
+  { act: 'town', st: [2], months: [10, 11], if: (s) => countryside(s) && year(s) === 9 && !s.sat, place: 'street',
     who: 'me', face: 'shy', run: 'rest', emote: '땀', light: 'day',
     t: '이장님이 수능 날 아침에는 길에 경운기를 세우지 말라고 마을 방송을 하셨다. 고3이라고는 {아이} 하나라 미안하고 고마웠다.' },
   // 우리 부부 사이가 서먹하다
@@ -67660,7 +67841,7 @@ const homeLines = [
   { act: 'mood', mood: '체력-', st: [1, 2], months: [3], place: 'hall', who: 'moms', run: 'doze', emote: '?',
     light: 'day',
     t: '학부모 총회에서 졸았다. 박수 소리에 깨서 같이 박수를 쳤는데 내가 시험 감독을 맡게 됐다고 한다.' },
-  { act: 'mood', mood: '체력-', st: [0, 1, 2], months: [3, 4, 9, 10], if: (s) => s.area !== 5,
+  { act: 'mood', mood: '체력-', st: [0, 1, 2], months: [3, 4, 9, 10], if: (s) => !countryside(s),
     place: 'classroom', who: 'meOnly', run: 'rest', emote: '땀', light: 'day',
     t: '상담하러 4층 교실까지 걸어 올라갔는데 숨이 차서 말이 안 나왔다. 선생님이 물부터 떠다 주셨다. 운동을 좀 해야겠다.' },
   { act: 'mood', lean: 'order', mood: '체력-', st: [1, 2], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat,
@@ -67670,10 +67851,10 @@ const homeLines = [
     t: '버스 손잡이를 잡고 졸다가 넘어질 뻔했다. 앞에 앉은 학생이 자리를 내줬다. 부끄러웠지만 얼른 앉았다.' },
   { act: 'mood', mood: '체력-', place: 'clinic', who: 'meOnly', run: 'rest', emote: '?', light: 'day',
     t: '몸살이 나서 병원에 갔는데 접수대에 내 이름 대신 {아이} 이름을 썼다. 내 이름으로 병원에 온 게 얼마 만인지 모르겠다.' },
-  { act: 'mood', mood: '체력-', st: [0, 1, 2], if: (s) => s.area !== 5, place: 'door', who: 'me', face: 'home',
+  { act: 'mood', mood: '체력-', st: [0, 1, 2], if: (s) => !countryside(s), place: 'door', who: 'me', face: 'home',
     run: 'walk', emote: '?', light: 'night',
     t: '현관 비밀번호를 자꾸 틀려서 {아이}이/가 안에서 열어 줬다. 회사 문 번호를 누르고 있었다.' },
-  { act: 'mood', mood: '체력-', st: [1, 2], if: (s) => s.area !== 5, place: 'playground', who: 'me',
+  { act: 'mood', mood: '체력-', st: [1, 2], if: (s) => !countryside(s), place: 'playground', who: 'me',
     face: 'home', run: 'walk', emote: '땀', light: 'dusk',
     t: '장을 보고 오다가 힘들어서 놀이터 벤치에 앉아 있었다. {아이}이/가 먼저 올라갔다가 도로 내려와서 장바구니를 들어 줬다.' },
   { act: 'mood', mood: '체력-', place: 'living', who: 'meOnly', run: 'phone', emote: '땀', light: 'night',
@@ -67938,7 +68119,7 @@ const homeLines = [
   { act: 'mood', lean: 'love4', mood: '의욕+', st: [2], if: (s) => !s.sat, place: 'screen', face: 'giggle', run: 'phone',
     emote: '!', fx: '의욕+1',
     t: '{아이}이/가 우주 끝에는 뭐가 있냐고 선생님께 메일을 보냈다. 바쁘실 텐데 답장을 세 쪽이나 써 주셨다.' },
-  { act: 'mood', lean: 'love0 social', mood: '의욕+', st: [2], if: (s) => !s.sat, place: 'library', face: 'cheer', run: 'talk', emote: '♪', fx: '표현+1',
+  { act: 'mood', lean: 'love0 social', mood: '의욕+', st: [2], if: (s) => s.turn < 114, place: 'library', face: 'cheer', run: 'talk', emote: '♪', fx: '표현+1',
     t: '{아이}은/는 봉사 시간을 다 채우고도 토요일마다 도서관에 꼬마들 책을 읽어 주러 간다. 집에서는 말도 별로 없는데 신기하다.' },
   // 피곤-: 아이가 지쳐 간다
   { act: 'mood', mood: '피곤-', st: [0], place: 'carBack', face: 'sleepy', run: 'sleep', emote: 'zzz',
@@ -67990,7 +68171,7 @@ const homeLines = [
   { act: 'mood', mood: '피곤--', st: [0], place: 'wayHome', who: 'me', face: 'sleepy', run: 'down',
     emote: '...', light: 'night', fx: '신뢰+1',
     t: '집 앞에서 {아이}이/가 주저앉아서 업고 들어왔다. 싫다는 말도 안 한다. 등에 닿은 이마가 뜨거워서 바로 열부터 쟀다.' },
-  { act: 'mood', mood: '피곤--', st: [0, 1], if: (s) => s.board.some((k) => /^academy/.test(k)) && s.area !== 5,
+  { act: 'mood', mood: '피곤--', st: [0, 1], if: (s) => s.board.some((k) => /^academy/.test(k)) && !countryside(s),
     place: 'wayHome', who: 'me', face: 'sleepy', run: 'doze', emote: '...', light: 'night',
     t: '셔틀에서 {아이}이/가 못 일어나서 기사님이 깨워 내려 주셨다. 요즘 날마다 그런다고 하신다. 나만 모르고 있었다.' },
   { act: 'mood', mood: '피곤--', st: [0, 1], if: (s) => s.board.some((k) => /^academy/.test(k)),
@@ -68183,7 +68364,7 @@ const homeLines = [
     light: 'day',
     t: '{짝}이/가 짠 여름휴가 계획이 도서관, 마트, 할머니 댁이다. 올해는 어쩔 수 없다. 계곡이라도 하루 데려가고 싶다.' },
   // {이웃}네가 같은 단지에 살 때만
-  { act: 'mood', mood: '통장-', st: [0, 1], if: (s) => s.area !== 5 && s.flags.moved == null, place: 'desk',
+  { act: 'mood', mood: '통장-', st: [0, 1], if: (s) => !countryside(s) && s.flags.moved == null, place: 'desk',
     who: 'child', face: 'startled', run: 'rest', emote: '!', light: 'night',
     t: '재활용장에서 멀쩡한 스탠드를 주워 왔다. {아이}이/가 {이웃}네가 내놓은 거라며 안 쓴다고 한다. 할 수 없이 도로 갖다 놨다.' },
   { act: 'mood', mood: '통장-', st: [0, 1, 2], place: 'moms', who: 'leader', run: 'talk', emote: '땀',
@@ -68195,7 +68376,7 @@ const homeLines = [
   { act: 'mood', mood: '통장-', st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], place: 'desk', who: 'child',
     face: 'home', run: 'write',
     t: '{아이}이/가 필통에 든 볼펜이 다 내 회사 볼펜이라고 창피하단다. 문구점에 가면 하나에 2천 원이다. 그냥 쓰라고 했다.' },
-  { act: 'mood', mood: '통장-', st: [0, 1], months: [4, 5, 6, 9, 10], if: (s) => s.area !== 5, place: 'house:7',
+  { act: 'mood', mood: '통장-', st: [0, 1], months: [4, 5, 6, 9, 10], if: (s) => !countryside(s), place: 'house:7',
     who: 'family', face: 'giggle', run: 'rest', emote: '♪', light: 'dusk',
     t: '외식은 비싸서 베란다에 상을 펴고 고기를 구웠다. 연기가 안 빠져서 셋 다 눈물을 흘렸다. {아이}은/는 그래도 좋단다.' },
 
@@ -68222,7 +68403,7 @@ const homeLines = [
     face: 'home', run: 'rest', light: 'night',
     t: '고등학교 내신이 어떻게 바뀌는지 열심히 설명했는데 {아이}은/는 내일 체육복이 필요하단다. 밤 열한 시에 빨래를 돌렸다.' },
   // 중학교나 고등학교에 올라가기 전 해에만
-  { act: 'mood', mood: '정보+', st: [0, 1], if: (s) => [3, 6].includes(year(s)) && s.area !== 5,
+  { act: 'mood', mood: '정보+', st: [0, 1], if: (s) => [3, 6].includes(year(s)) && !countryside(s),
     place: 'living', who: 'meOnly', emote: '...',
     t: '같은 반 아빠가 학교 배정이 어떻게 되냐고 전화했다. 30분을 알려 줬는데 “제가 알던 게 맞네요.” 한다.' },
   { act: 'mood', mood: '정보+', st: [0, 1, 2], place: 'living', who: 'meOnly', emote: '!',
@@ -68354,7 +68535,7 @@ const homeLines = [
   { act: 'spell', spell: 'friend', phase: 0, st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11, 12],
     place: 'dinner', who: 'me', face: 'giggle', run: 'talk', emote: '땀',
     t: '체육 시간에 짝이 없어서 {아이}은/는 선생님과 배드민턴을 쳤단다. 선생님이 정말 못 치더라며 {아이}은/는 웃는데 나는 웃음이 안 나왔다.' },
-  { act: 'spell', spell: 'friend', phase: 0, st: [0, 1], if: (s) => s.area !== 5, place: 'roomDay',
+  { act: 'spell', spell: 'friend', phase: 0, st: [0, 1], if: (s) => !countryside(s), place: 'roomDay',
     face: 'quiet', run: 'rest', emote: '...', light: 'dusk',
     t: '{아이}이/가 놀이터는 이제 시시하다며 안 나간다. 놀이터 쪽 커튼도 며칠째 쳐 놨다. 같이 놀 애가 없는 것 같다.' },
   { act: 'spell', spell: 'friend', phase: 0, st: [0, 1], place: 'street', who: 'me', face: 'home',
@@ -68427,7 +68608,7 @@ const homeLines = [
   { act: 'spell', spell: 'tired', phase: 1, if: (s) => s.repeatMode !== 3 || s.sat, place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk',
     emote: '...',
     t: '며칠째 {짝}과/와 냉장고 메모로만 얘기했다. {아이}이/가 그 밑에 ‘둘이 싸웠어?’ 하고 써 놨다. 바빠서 그런 거라고 말해 줬다.' },
-  { act: 'spell', spell: 'tired', phase: 1, if: (s) => s.area !== 5, place: 'living', who: 'couple', run: 'rest', emote: '...',
+  { act: 'spell', spell: 'tired', phase: 1, if: (s) => !countryside(s), place: 'living', who: 'couple', run: 'rest', emote: '...',
     light: 'dusk',
     t: '토요일 아침부터 {짝}과/와 어디 갈지 얘기만 하다가 둘 다 소파에서 못 일어났다. 저녁은 배달시켰다.' },
   { act: 'spell', spell: 'tired', phase: 2, place: 'living', who: 'couple', run: 'rest', emote: '♥',
@@ -68482,7 +68663,7 @@ const homeLines = [
     face: 'uneasy', run: 'rest', emote: '...', light: 'day',
     t: '요즘 {아이} 아침밥은 반 그릇만 푼다. 그것도 반을 남긴다. {아이}이/가 학교에 가고 나면 남은 밥은 내가 서서 먹는다.' },
   { act: 'spell', spell: 'body', phase: 0, st: [2], months: [3, 4, 5, 6, 7, 9, 10],
-    if: (s) => !s.sat && s.area !== 5, place: 'busStop', face: 'uneasy', run: 'walk', emote: '땀',
+    if: (s) => !s.sat && !countryside(s), place: 'busStop', face: 'uneasy', run: 'walk', emote: '땀',
     light: 'day',
     t: '배가 아파서 학교 가다가 화장실부터 찾는 날이 많아 {아이}은/는 요즘 20분씩 일찍 나간다. 가는 길 어디에 화장실이 있는지도 다 외웠다.' },
   { act: 'spell', spell: 'body', phase: 0, st: [2], if: (s) => !s.sat, place: 'kitchen', who: 'me',
@@ -68603,7 +68784,7 @@ const homeLines = [
     t: '{아이}이/가 수입 과자 봉지에 적힌 영어를 떠듬떠듬 읽는다. 땅콩이 들었다고 한다. 번역기를 돌려 보니 맞았다.' },
   { act: 'grew', lean: 'social', st: [0], sub: 2, lv: 2, place: 'street', who: 'me', face: 'proud', run: 'talk', emote: '땀',
     light: 'day',
-    t: '길에서 외국인이 지하철역을 물었다. {아이}이/가 “고 스트레이트” 하면서 팔을 쭉 폈다. 집에 와서 할머니한테까지 전화로 자랑했다.' },
+    t: '길에서 외국인이 버스 정류장을 물었다. {아이}이/가 “고 스트레이트” 하면서 팔을 쭉 폈다. 집에 와서 할머니한테까지 전화로 자랑했다.' },
   { act: 'grew', st: [1], sub: 2, lv: 2, if: (s) => has(s, 'academy'), place: 'room', face: 'startled', run: 'rest', emote: '♪',
     t: '영어 단어 시험에서 {아이}이/가 처음으로 재시험에 안 걸렸다. 학원에서 일찍 와서 저녁도 여섯 시 반에 먹었다. 이렇게만 했으면 좋겠다.' },
   { act: 'grew', st: [2, 3], sub: 2, lv: 2, if: (s) => s.repeatMode !== 3 || s.sat, place: 'desk',
@@ -68771,16 +68952,16 @@ const homeLines = [
     light: 'night',
     t: '시험이 끝나자마자 {아이}이/가 문제집을 버린다고 내놨다가 저녁에 도로 들고 왔다. 뒤표지에 친구가 그려 준 제 얼굴이 있단다.' },
   // 남해
-  { act: 'school', st: [2], if: (s) => s.area === 5 && !s.sat, place: 'classroom', who: 'teacher',
+  { act: 'school', st: [2], if: (s) => countryside(s) && !s.sat, place: 'classroom', who: 'teacher',
     face: 'startled', run: 'write', emote: '땀', light: 'day',
     t: '물리 듣는 학생이 둘뿐인데 한 명이 결석해서 {아이} 혼자 수업을 들었단다. 한 시간 내내 졸지도 못했다고 한다.' },
-  { act: 'vacation', st: [0, 1, 2], months: [7, 8], if: (s) => s.area === 5, place: 'living', who: 'family',
+  { act: 'vacation', st: [0, 1, 2], months: [7, 8], if: (s) => countryside(s), place: 'living', who: 'family',
     face: 'sulky', run: 'write', emote: '욱',
     t: '여름만 되면 친구들이 놀러 오겠다고 연락이 온다. 주말마다 손님이라 {아이}이/가 숙제할 데가 없다고 투덜댄다.' },
   { act: 'friend', st: [1, 2], if: (s) => s.area === 5 && s.seen['f-culinary'] == null, place: 'beach',
     who: 'friend', face: 'cheer', run: 'cheer', emote: '♪', light: 'dusk', fx: '스트레스-1',
     t: '{아이}과/와 {친구}이/가 방파제에서 바다에 대고 소리를 지르는 게 집까지 들렸다. 낚시하는 분들께 죄송했다.' },
-  { act: 'partner', st: [0, 1, 2], if: (s) => s.area === 5, place: 'door', who: 'partnerOnly', run: 'walk',
+  { act: 'partner', st: [0, 1, 2], if: (s) => countryside(s), place: 'door', who: 'partnerOnly', run: 'walk',
     emote: '땀', light: 'dusk',
     t: '{짝}이/가 저녁 반찬을 잡아 오겠다고 낚시하러 나갔다. 두 시간 뒤에 마트에서 고등어를 사 들고 왔다.' },
   { act: 'me', if: (s) => s.area === 5 && !s.seen['z-nam-boss'], place: 'office', who: 'meOnly', run: 'rest',
@@ -68789,7 +68970,7 @@ const homeLines = [
   { act: 'sleep', st: [1, 2], if: (s) => s.area === 5 && (stage(s) > 1 || on(s, 'phone')), place: 'room',
     face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night',
     t: '밤에 창문을 열면 파도 소리가 들린다. {아이}은/는 시끄러워서 못 자겠다고 창문을 닫는다. 나는 이제 그 소리가 없으면 허전하다.' },
-  { act: 'ride-me', st: [1, 2], if: (s) => s.area === 5, place: 'carFront', who: 'me', face: 'cheer',
+  { act: 'ride-me', st: [1, 2], if: (s) => countryside(s), place: 'carFront', who: 'me', face: 'cheer',
     run: 'ride', emote: '♪', light: 'night', fx: '스트레스-1',
     t: '읍내에서 집까지 오는 길에 차가 한 대도 없었다. {아이}이/가 창문을 열고 고래고래 노래를 불러서 나도 같이 불렀다.' },
   // 해운대
@@ -69016,7 +69197,7 @@ const homeLines = [
     t: '{친구}이/가 문고리에 빵 봉지를 걸어 놓고 갔다. ‘{아이} 요즘 급식 안 먹어요. 이건 먹을 거예요.’ 하고 쪽지가 붙어 있었다.' },
   { act: 'mood', mood: '부부--', place: 'kitchen', who: 'meOnly', run: 'rest', emote: '...',
     t: '{짝}이/가 기침을 해서 약을 사다 놨는데, 그건 뜯지도 않고 따로 사 와서 먹는다. 약봉지를 보는데 화가 났다.' },
-  { act: 'mood', mood: '부부--', if: (s) => s.area !== 5, place: 'places:7', who: 'meOnly', run: 'rest',
+  { act: 'mood', mood: '부부--', if: (s) => !countryside(s), place: 'places:7', who: 'meOnly', run: 'rest',
     emote: '...',
     t: '{짝}이/가 밤에 싸우고 나가서 안 들어왔다. 아침에 내려가 보니 차에서 자고 있었다. 깨우지도 못하고 올라왔다.' },
   { act: 'mood', mood: '부부--', st: [1, 2], place: 'dinner', who: 'family', face: 'uneasy', run: 'rest',
@@ -69053,13 +69234,13 @@ const homeLines = [
   { act: 'mood', mood: '처짐', st: [1, 2], months: [5, 7, 10, 12], if: (s) => !s.sat && year(s) >= 5,
     place: 'field', face: 'home', run: 'rest', emote: '...', light: 'day',
     t: '{아이}이/가 {약한과목} 시험을 보다가 일찍 엎드렸단다. 아는 게 없었다고 한다. 웃으면서 말하는데 나는 속이 탔다.' },
-  { act: 'me', st: [0, 1, 2], months: [12, 1, 2], if: (s) => s.board.some((k) => /^academy/.test(k)) && s.area !== 5,
+  { act: 'me', st: [0, 1, 2], months: [12, 1, 2], if: (s) => s.board.some((k) => /^academy/.test(k)) && !countryside(s),
     place: 'moments4:2', who: 'meOnly', run: 'rest', emote: '...', light: 'night',
     t: '학원 앞에서 추울까 봐 히터를 잔뜩 틀어 놓고 기다렸다. {아이}은/는 타자마자 덥다고 창문을 연다.' },
-  { act: 'me', st: [1, 2], months: [12, 1, 2], if: (s) => s.board.some((k) => /^academy/.test(k)) && s.area !== 5,
+  { act: 'me', st: [1, 2], months: [12, 1, 2], if: (s) => s.board.some((k) => /^academy/.test(k)) && !countryside(s),
     place: 'moments4:2', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
     t: '학원이 끝나자 다들 똑같은 검은 패딩을 입고 나온다. {아이}인 줄 알고 손을 흔들었는데 모르는 애였다.' },
-  { act: 'partner', st: [0, 1, 2], months: [12, 1, 2], if: (s) => has(s, 'academy') && s.area !== 5 && hasCell(s) && ['work', 'us'].includes(s.role),
+  { act: 'partner', st: [0, 1, 2], months: [12, 1, 2], if: (s) => has(s, 'academy') && !countryside(s) && hasCell(s) && ['work', 'us'].includes(s.role),
     place: 'moments4:2', who: 'partnerOnly', run: 'phone', emote: '...', light: 'night',
     t: '학원 앞에 도착한 {짝}이/가 서두르지 말라더니 5분 만에 또 전화했단다. “뛰어! 단속 나왔어!” {아이}이/가 집에 와서 그대로 흉내 낸다.' },
   // 강가 벤치에 겨울옷을 입고 앉은 뒷모습(moments5:7). 강 건너로 남산이 보이는 서울 동네에서만 나온다.
@@ -69078,7 +69259,7 @@ const homeLines = [
   { act: 'friend', st: [1, 2], months: [3, 4, 5, 9, 10, 11], if: (s) => !s.sat && s.친구 < 45, place: 'moments4:8', who: 'friend',
     run: 'write', emote: '...', light: 'day', fx: '친구+2',
     t: '{아이}이/가 {친구}과/와 싸우고 일주일 동안 말을 안 했다. 오늘 {친구}이/가 쪽지로 미안하다고 해서 다시 말을 한단다. 나도 한시름 놨다.' },
-  { act: 'partner', months: [3, 4], if: (s) => s.area !== 5, place: 'moments4:9', who: 'couple', run: 'rest', emote: '♥',
+  { act: 'partner', months: [3, 4], if: (s) => !countryside(s), place: 'moments4:9', who: 'couple', run: 'rest', emote: '♥',
     light: 'dusk', fx: '부부+1',
     t: '옥상 문이 열려 있어서 {짝}과/와 올라가 해 지는 걸 봤다. 이런 게 얼마 만인지 모르겠다. 추워질 때까지 있다가 내려왔다.' },
   { act: 'spell', spell: 'left', phase: 0, st: [3], if: (s) => !s.sat && s.repeatMode === 3, place: 'moments4:7', who: 'family',
@@ -69130,26 +69311,26 @@ const homeLines = [
     t: '{짝}이/가 새벽에 산에 갔다 오면 나는 장을 보러 나간다. 한집에 있기 싫어서 서로 피하는 거다.' },
   { act: 'mood', mood: '부부--', place: 'kitchenNight', who: 'meOnly', run: 'rest', emote: '...', light: 'night',
     t: '{짝}과/와 말 안 한 지 5일째다. 싱크대 전구가 나갔는데 서로 갈아 달라는 말도 안 해서 어두운 데서 설거지를 한다.' },
-  // 남해 집이 학원과 과외에 다니는 저녁. 셔틀과 큰 건물이 나오는 줄 대신 나온다. 저장이 번호를 기억하니 새 줄은 늘 맨 뒤에 붙인다.
-  { act: 'academy', town: 5, out: 2, st: [0, 1], place: 'busStop', who: 'me', face: 'cheer', run: 'cheer', emote: '♪', light: 'dusk',
+  // 시골 집이 학원에 다니는 저녁과 남해 집의 과외. 셔틀과 큰 건물이 나오는 줄 대신 나온다. 저장이 번호를 기억하니 새 줄은 늘 맨 뒤에 붙인다.
+  { act: 'academy', if: (s) => countryside(s), out: 2, st: [0, 1], place: 'busStop', who: 'me', face: 'cheer', run: 'cheer', emote: '♪', light: 'dusk',
     t: '읍내 학원에서 {과목} 시험을 잘 봤다고 {아이}이/가 버스에서 내리자마자 뛰어왔다. 같이 내린 할머니들까지 잘했다고 하셨다.' },
-  { act: 'academy', town: 5, out: 2, st: [1, 2], place: 'wayHome', who: 'me', face: 'giggle', run: 'ride', light: 'night',
+  { act: 'academy', if: (s) => countryside(s), out: 2, st: [1, 2], place: 'wayHome', who: 'me', face: 'giggle', run: 'ride', light: 'night',
     t: '{과목} 학원이 늦게 끝나서 읍내까지 데리러 갔다. 시험을 잘 봤다며 {아이}이/가 시장 통닭을 사 달라고 해서 한 마리 샀다.' },
-  { act: 'academy', town: 5, out: 1, st: [0, 1, 2], place: 'academy', who: 'friend', face: 'home', run: 'talk',
+  { act: 'academy', if: (s) => countryside(s), out: 1, st: [0, 1, 2], place: 'academy', who: 'friend', face: 'home', run: 'talk',
     t: '읍내 학원 {과목} 반은 {아이}까지 다섯 명이다. 다 아는 애들이라 편하다고 한다. 너무 편하게 놀다 오는 건 아닌지 모르겠다.' },
-  { act: 'academy', lean: 'social', town: 5, out: 1, st: [0, 1], place: 'busStop', face: 'home', run: 'walk', light: 'dusk',
+  { act: 'academy', lean: 'social', if: (s) => countryside(s), out: 1, st: [0, 1], place: 'busStop', face: 'home', run: 'walk', light: 'dusk',
     t: '읍내에서 오는 버스에서 {아이}이/가 동네 할머니 짐을 들어 드렸단다. 오늘 {과목} 시험은 그저 그랬다고 한다.' },
-  { act: 'academy', town: 5, out: 0, st: [0, 1, 2], place: 'busStop', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'dusk',
+  { act: 'academy', if: (s) => countryside(s), out: 0, st: [0, 1, 2], place: 'busStop', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'dusk',
     t: '{아이}이/가 {과목} 학원에서 오는 버스에서 잠들었다. 기사님이 우리 마을을 아셔서 깨워 주셨다. 피곤해서 수업도 못 들었단다.' },
-  { act: 'academy', town: 5, out: 0, st: [1, 2], place: 'dinner', who: 'me', face: 'uneasy', run: 'talk',
+  { act: 'academy', if: (s) => countryside(s), out: 0, st: [1, 2], place: 'dinner', who: 'me', face: 'uneasy', run: 'talk',
     t: '{아이}이/가 {과목} 수업이 너무 어렵다고 한다. 읍내에는 다른 반이 없어서 쉬운 반으로 바꿔 달라고 할 수도 없다.' },
-  { act: 'academy', town: 5, out: -1, st: [0, 1, 2], place: 'busStop', face: 'quiet', run: 'rest', light: 'dusk',
+  { act: 'academy', if: (s) => countryside(s), out: -1, st: [0, 1, 2], place: 'busStop', face: 'quiet', run: 'rest', light: 'dusk',
     t: '{아이}이/가 읍내 나가는 버스를 놓쳤다. 다음 버스를 타면 학원이 거의 끝날 시간이라 그냥 집에 오라고 했다.' },
-  { act: 'academy', lean: '-order', town: 5, out: -1, st: [0, 1], place: 'snack', who: 'friend', face: 'uneasy', run: 'rest', emote: '땀',
+  { act: 'academy', lean: '-order', if: (s) => countryside(s), out: -1, st: [0, 1], place: 'snack', who: 'friend', face: 'uneasy', run: 'rest', emote: '땀',
     t: '장날이라 {아이}이/가 시장 구경을 하다가 {과목} 학원에 못 갔다. 핫도그 먹는 걸 본 사람이 많아서 내 귀에도 금방 들어왔다.' },
   { act: 'academy', town: 5, out: -1, st: [1, 2], place: 'river', face: 'quiet', run: 'rest', emote: '...', light: 'dusk',
     t: '이장님이 {아이}이/가 방파제에 앉아 있다고 전화를 하셨다. 학원에 간 줄 알았는데 안 간 거였다. 가서 말없이 태워 왔다.' },
-  { act: 'academy', town: 5, out: -1, st: [0, 1, 2], months: [8, 9], place: 'door', who: 'me', face: 'giggle', run: 'walk',
+  { act: 'academy', if: (s) => countryside(s), out: -1, st: [0, 1, 2], months: [8, 9], place: 'door', who: 'me', face: 'giggle', run: 'walk',
     t: '태풍이 온다고 버스가 일찍 끊겨서 학원도 쉰다. {아이}이/가 마당 화분을 안으로 들이는 걸 도와줬다. 학원을 안 가니 힘이 남나 보다.' },
   { act: 'tutor', town: 5, out: -1, st: [0, 1, 2], place: 'living', who: 'me', face: 'giggle', run: 'rest',
     t: '과외 선생님이 진주에서 오시는데 비가 너무 와서 오늘은 못 오신다고 한다. {아이}은/는 좋아하고 나는 진도가 걱정이다.' },
@@ -69194,7 +69375,7 @@ const homeLines = [
     t: '자막을 끄고 외국 영화를 보겠다던 {아이}이/가 10분 만에 자막을 켰다. 그래도 인사말은 다 알아들었다고 우긴다.' },
   { act: 'aim', st: [1], if: (s) => aimAt(s, 'lang'), place: 'bank', who: 'meOnly', run: 'phone', emote: '돈', light: 'night',
     t: '외고 등록금을 찾아봤다. 한 달에 70만 원꼴이다. 붙을지 안 붙을지도 모르는데 그날부터 장바구니에 담았던 내 옷을 다 뺐다.' },
-  { act: 'aim', lean: 'love2', st: [1], if: (s) => aimAt(s, 'lang') && s.area !== 5, place: 'subway', face: 'shy', run: 'talk', emote: '땀', fx: '표현+1',
+  { act: 'aim', lean: 'love2', st: [1], if: (s) => aimAt(s, 'lang') && !countryside(s) && s.area !== 13, place: 'subway', face: 'shy', run: 'talk', emote: '땀', fx: '표현+1',
     t: '지하철에서 외국인이 길을 묻길래 {아이}이/가 영어로 대답했다. 내리고 나서야 반대 방향으로 알려 준 것 같다고 걱정한다.' },
   { act: 'aim', st: [1], if: (s) => aimAt(s, 'lang') && year(s) === 6, place: 'room', who: 'me', face: 'startled', run: 'talk', emote: '!',
     t: '외고 면접은 영어로 보는 줄 알고 {아이}이/가 영어로 자기소개를 외우고 있었다. 우리말로 본다고 알려 줬더니 좋아하면서도 아까워한다.' },
@@ -69203,7 +69384,7 @@ const homeLines = [
     t: '자사고는 다섯 과목을 다 본다고 해서 {아이} 성적표를 펴 놨다. {약한과목}이/가 제일 걸린다. 거기를 손으로 짚었더니 {아이}이/가 성적표를 접었다.' },
   { act: 'aim', lean: '-order', st: [1], if: (s) => aimKeen(s, 'jasa'), place: 'room', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night',
     t: '별마루고에 다니는 선배가 하루에 다섯 시간만 잔다고 했단다. {아이}이/가 오늘부터 따라 하겠다더니 열한 시에 우리 집에서 제일 먼저 잤다.' },
-  { act: 'aim', st: [1], if: (s) => aimAt(s, 'jasa') && s.area !== 5, place: 'carFront', who: 'partnerOnly', run: 'ride', emote: '땀', light: 'day',
+  { act: 'aim', st: [1], if: (s) => aimAt(s, 'jasa') && !countryside(s), place: 'carFront', who: 'partnerOnly', run: 'ride', emote: '땀', light: 'day',
     t: '{짝}이/가 출근길에 별마루고 앞까지 가 봤다고 한다. 길이 막혀서 회사에 늦었단다. 그 길을 {아이}이/가 날마다 다닐 수 있겠냐고 묻는다.' },
   { act: 'aim', st: [1], if: (s) => aimAt(s, 'jasa'), place: 'office', who: 'leader', run: 'talk', emote: '?',
     t: '회사 사람 딸이 별마루고에 다닌다. 중학교에서 늘 1등이던 애가 거기서는 중간쯤 한다고 했다. 부럽던 마음이 반으로 줄었다.' },
@@ -69358,7 +69539,7 @@ const homeLines = [
     t: '비어 있는 {아이} 방에 빨래를 널기 시작했다. 애가 보면 서운해한다고 {짝}이/가 금요일 낮이면 꼭 걷어 놓는다.' },
   { act: 'dorm', st: [2], months: [5, 6, 7, 8, 9], if: (s) => year(s) === 9, place: 'dorm', who: 'friend', face: 'quiet', run: 'phone', emote: '...', light: 'night',
     t: '기숙사 고3들은 모이면 원서 얘기만 한단다. {아이}이/가 전화로 다른 애들 쓸 대학은 줄줄 말하면서 자기 얘기는 안 한다.' },
-  { act: 'dorm', st: [2], if: (s) => !(s.area === 5 && neighborFollowed(s)), place: 'door', who: 'meOnly', run: 'talk', emote: '...',
+  { act: 'dorm', st: [2], if: (s) => !(countryside(s) && neighborFollowed(s)), place: 'door', who: 'meOnly', run: 'talk', emote: '...',
     t: '애를 기숙사에 보내면 편하지 않냐고 앞집 할머니가 물으셨다. 몸은 편하다고 했다. 저녁마다 집이 너무 조용하다는 말은 안 했다.' },
   // 둘째 주와 넷째 주. 금요일에 집에 온 아이와 주말
   { act: 'dormhome', st: [2], place: 'dinner', who: 'family', face: 'home', run: 'rest', emote: '♪', light: 'night',
@@ -69445,7 +69626,7 @@ const homeLines = [
   // 외고의 하루. 중국어과다(stories-q.js 의 g-lang-class).
   { act: 'high', st: [2], if: (s) => dayAt(s, 'lang'), place: 'classroom', face: 'giggle', run: 'talk', emote: '돈',
     t: '중국어 시간에 우리말을 하면 100원씩 낸다. 이번 달에만 {아이}이/가 2천 원을 냈다. 모아서 양꼬치를 먹는다니 아주 버리는 돈은 아니다.' },
-  { act: 'high', lean: '-sensitive', st: [2], if: (s) => dayAt(s, 'lang') && s.area !== 5, place: 'subway', face: 'shy', run: 'ride', emote: '땀', light: 'day',
+  { act: 'high', lean: '-sensitive', st: [2], if: (s) => dayAt(s, 'lang') && !countryside(s) && s.area !== 13, place: 'subway', face: 'shy', run: 'ride', emote: '땀', light: 'day',
     t: '지하철에서 {아이}이/가 중국어를 소리 내서 외웠더니 옆자리 할머니가 중국에서 왔냐고 물으셨단다. {아이}은/는 그걸 칭찬으로 듣고 저녁 내내 기분이 좋다.' },
   { act: 'high', st: [2], if: (s) => dayAt(s, 'lang') && !s.family.girl, place: 'field', who: 'friend', face: 'sulky', run: 'rest', emote: '...',
     t: '외고 {아이}네 반에는 남자애가 여섯 명뿐이란다. 점심시간에 축구를 하려면 옆 반, 그 옆 반까지 돌아야 한다고 투덜댄다.' },
@@ -69592,7 +69773,7 @@ const homeLines = [
   { act: 'morning', lean: 'reason', st: [3], months: [3, 4, 5], if: (s) => on(s, 'medlater') && year(s) === 10, place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk', emote: '?',
     t: '의대는 재수할 때 다시 생각하자고 했었다. 아침을 먹다가 그 얘기를 꺼냈더니 {아이}이/가 6월 모의고사를 보고 정하겠다고 한다.' },
   // 내가 기운을 차렸다 (체력 58 이상, 짜증 20 이하)
-  { act: 'mood', mood: '체력+', if: (s) => s.area !== 5, place: 'wayHome', who: 'meOnly', run: 'walk', emote: '♪', light: 'dusk', fx: '짜증-1',
+  { act: 'mood', mood: '체력+', if: (s) => !countryside(s), place: 'wayHome', who: 'meOnly', run: 'walk', emote: '♪', light: 'dusk', fx: '짜증-1',
     t: '장바구니를 양손에 들고 집까지 한 번도 안 쉬고 왔다. 전에는 놀이터 벤치에 꼭 한 번 앉았다가 왔다. 올라와서도 숨이 안 찼다.' },
   { act: 'mood', mood: '체력+', st: [0, 1, 2], place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'day',
     t: '토요일인데 알람 없이 여덟 시까지 잤다. 어깨가 덜 뻐근하다. {아이}은/는 아직 자고 있어서 커피를 끝까지 따뜻하게 마셨다.' },
@@ -69627,7 +69808,7 @@ const homeLines = [
 
   // 아이가 기운을 차렸다 (피곤함 34 이하, 스트레스 30 이하)
   // 새벽 폰으로 낮밤이 바뀐 채 끝난 집은 늦잠으로 버스를 놓친 날(w-night-bus)이 지나야 일찍 일어난다.
-  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
+  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat && schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
     t: '깨우러 들어갔더니 {아이}이/가 벌써 일어나 가방을 싸고 있다. 어제 일찍 잤다고 한다. 아침도 두 그릇을 먹고 나갔다.' },
   { act: 'mood', mood: '피곤+', st: [1, 2], place: 'dinner', who: 'family', face: 'home', run: 'talk', emote: '♪', light: 'night', fx: '신뢰+1',
     t: '{아이}이/가 밥을 다 먹고도 안 일어난다. 식탁에 앉아서 반 애들 얘기를 30분 하고 들어갔다. 저녁마다 눈이 반쯤 감겨 있던 애다.' },
@@ -69731,7 +69912,7 @@ const linesN = (() => {
     { act: 'grandma', st: [1, 2], if: far, place: 'grandma', who: 'grandmaMe', run: 'talk', emote: '...', t: '할머니가 {첫째}은/는 왜 안 왔냐고 물으셨다. 바쁘다고 했더니 어제 통화했는데 안 바쁘다더라 하신다.' },
     { act: 'grandma', if: army, place: 'grandma', who: 'grandmaMe', run: 'talk', emote: '♥', t: '할머니가 {첫째} 부대에 떡을 보내겠다고 하신다. 안 받는다고 했더니 그럼 {아이}이나 먹이라며 한 상자를 주셨다.' },
     { act: 'grandma', lean: 'reason', st: [0, 1], months: [1, 2, 9], if: near, place: 'grandma', who: 'firstKid', face: 'sulky', run: 'talk', emote: '돈', t: '용돈을 {첫째}은/는 5만 원, {아이}은/는 만 원을 받았다. {아이}이/가 너무하다고 따지니 {첫째}이/가 자기 봉투에서 만 원을 꺼내 줬다.' },
-    { act: 'neighbor', if: (s) => home(s) && s.flags.moved == null && s.area !== 5, place: 'elevator', who: 'moms', run: 'talk', emote: '땀', t: '엘리베이터에서 {이웃} 엄마가 {첫째}은/는 요즘 뭐 하냐고 물었다. 대답하고 나니 그럼 {아이}은/는 몇 등이냐고 묻는다. 마침 문이 열렸다.' },
+    { act: 'neighbor', if: (s) => home(s) && s.flags.moved == null && !countryside(s), place: 'elevator', who: 'moms', run: 'talk', emote: '땀', t: '엘리베이터에서 {이웃} 엄마가 {첫째}은/는 요즘 뭐 하냐고 물었다. 대답하고 나니 그럼 {아이}은/는 몇 등이냐고 묻는다. 마침 문이 열렸다.' },
     { act: 'neighbor', st: [0, 1], if: home, place: 'moms', who: 'moms', run: 'talk', emote: '♪', t: '첫애를 키우는 엄마들이 {첫째}은/는 어떻게 했냐고 자꾸 묻는다. 아는 척하다가 집에 와서 옛날 공책을 찾아봤다.' },
     { act: 'neighbor', st: [1, 2], if: (s) => home(s) && !!big(s).college, place: 'moms', who: 'moms', run: 'talk', emote: '...', t: '모임에서 {첫째} 대학 보낸 얘기를 해 달라고 한다. 잘한 것보다 후회한 걸 말했더니 다들 휴대폰을 내려놓고 듣는다.' },
     { act: 'friend', st: [0, 1], if: near, place: 'pcRoom', who: 'friend', face: 'cheer', run: 'cheer', emote: '♪', fx: '친구+1', t: '{첫째}이/가 {아이}이랑/랑 {친구}한테 떡볶이를 사 줬다. {친구}은/는 {형}이/가 하나 더 있었으면 좋겠다고 한다.' },
@@ -69792,7 +69973,7 @@ const linesY = (() => {
     // 두 번째 수능을 보기 전. 기숙 학원에 간 아이하고는 집에서 얘기하지 않는다.
     again = (s) => !s.sat,
     againHome = (s) => !s.sat && s.repeatMode !== 3,
-    here = (s) => !grewElsewhere(s) && s.area !== 5
+    here = (s) => !grewElsewhere(s) && !countryside(s)
   const rows = [
     // 나를 키운 분은 지금도 그대로시다
     { act: 'me', place: 'living', who: 'meOnly', face: 'giggle', run: 'phone', emote: '♪',
@@ -70023,7 +70204,7 @@ const linesR = [
   // 할머니 (⑦)
   // 다음 세대의 나는 초등학교를 나왔다.
   { act: 'grandma', st: [0], if: (s) => !nextKid(s), place: 'grandma', who: 'me', face: 'giggle', run: 'talk', emote: '!',
-    t: '{아이}이/가 할머니 댁 서랍에서 내 국민학교 성적표를 찾았다. 산수가 ‘양’이다. 그날부터 수학 문제집을 풀라고 하면 그 종이를 꺼내 온다.' },
+    t: '{아이}이/가 할머니 댁 서랍에서 {짝} 국민학교 성적표를 찾았다. 산수가 ‘양’이다. 그날부터 수학 문제집을 풀라고 하면 그 종이를 꺼내 온다.' },
   { act: 'grandma', st: [0, 1], months: [9], place: 'grandma', who: 'grandma', face: 'giggle', run: 'rest', emote: '♪',
     t: '{아이}이/가 빚은 송편은 찌다가 다 터졌다. 할머니가 제일 먼저 집어 드시더니 속이 보여서 골라 먹기 좋다고 하신다.' },
   { act: 'grandma', st: [0, 1], place: 'kitchen', face: 'home', run: 'rest', emote: '♥',
@@ -70218,7 +70399,7 @@ const linesR = [
   { act: 'life', if: (s) => on(s, 'r-run'), st: [0, 1, 2], place: 'river', who: 'meOnly', run: 'walk', emote: '땀', light: 'dusk', fx: '체력+1',
     t: '저녁에 운동을 나갔다가 {아이} 친구 엄마를 세 명 만났다. 셋 다 이 시간에 여기서 걷고 있었다. 인사하느라 별로 못 걸었다.' },
   { act: 'life', if: (s) => on(s, 'r-run') && s.turn - s.seen['r-run'] >= 6, st: [1, 2], place: 'hospital', who: 'meOnly', run: 'talk', emote: '♪', light: 'day', fx: '체력+1',
-    t: '검진에서 내 혈압이 내려갔다고 한다. 의사 선생님이 뭘 했냐고 묻길래 저녁마다 걷고 뛰었다고 했다. 나와서 빵집에 들렀다.' },
+    t: '병원에서 혈압을 재 보니 전보다 내려갔다고 한다. 의사 선생님이 뭘 했냐고 묻길래 저녁마다 걷고 뛰었다고 했다. 나와서 빵집에 들렀다.' },
   { act: 'life', if: (s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 0 && s.turn - s.seen['r-race'] >= 1, st: [2], place: 'living', who: 'me', face: 'giggle', run: 'rest', emote: '♪',
     t: '10km 대회에서 받은 메달을 거실에 걸었다. {아이}이/가 뒤집어 보더니 다 뛰기만 하면 누구나 주는 거냐고 물었다. 그렇다고 했다.' },
   { act: 'life', if: (s) => on(s, 'r-trip'), st: [1, 2], place: 'chat', who: 'meOnly', run: 'phone', emote: '♪',
@@ -70265,7 +70446,7 @@ const linesR = [
     t: '입시 설명회에서 옆자리 사람과 머리를 맞대고 졸았다. 끝나고 서로 필기한 걸 보여 달라고 했는데 둘 다 백지였다. 커피만 마시고 헤어졌다.' },
   { act: 'life', if: (s) => s.role === 'us', st: [0, 1, 2], place: 'street', who: 'couple', run: 'rest', emote: '♪', light: 'day',
     t: '{짝}과/와 둘이 처음 살던 동네에 가 봤다. 그 집은 없어지고 주차장이 됐다. 부엌이 있던 자리쯤에 차를 대고 김밥을 먹었다.' },
-  { act: 'life', if: (s) => s.role === 'near' && !s.sat && lessonsOf(s) > 0 && s.area !== 5, st: [1, 2], place: 'carsNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
+  { act: 'life', if: (s) => s.role === 'near' && !s.sat && lessonsOf(s) > 0 && !countryside(s), st: [1, 2], place: 'carsNight', who: 'meOnly', run: 'rest', emote: '♪', light: 'night',
     t: '학원 앞에서 {아이}을/를 기다리는 동안 차에서 뜨개질을 배운다. 영상을 보고 하는데 목도리가 자꾸 세모가 된다. 벌써 두 번을 풀었다.' },
   // 재수해서 붙은 집
   { act: 'grandma', st: [3], if: (s) => hasCollege(s), place: 'grandma', who: 'grandma', face: 'proud', run: 'talk', emote: '♪',
@@ -70361,7 +70542,7 @@ const linesL = (() => {
     // ── 고2에 헤어지다 ──
     row(broken('dating', (s) => open(s) && !seen(s, 'l-breakup-end')), 'kitchen', 'child', 'giggle', 'talk', '{아이}이/가 {그애} 얘기를 하느라 밥 먹는 데 한 시간이 걸린다. 오늘은 {그애}이/가 모기를 맨손으로 잡은 얘기다.'),
     row(broken('dating', (s) => shut(s) && !seen(s, 'l-breakup-end')), 'shutDoor', 'meOnly', undefined, 'walk', '{아이} 방에서 소곤소곤 통화하는 소리가 난다. 내가 물을 마시러 나가면 뚝 끊긴다. 물을 세 번 마셨더니 배가 부르다.', { light: 'night' }),
-    row(broken('dating', (s) => !seen(s, 'l-breakup-end')), 'subway', 'crush', 'shy', 'ride', '지하철에서 {아이}이랑/랑 {그애}이/가 이어폰을 한 쪽씩 끼고 있는 걸 봤다. 나는 다음 칸으로 갔다. 집에는 내가 더 늦게 왔다.'),
+    row(broken('dating', (s) => !seen(s, 'l-breakup-end') && s.area !== 13), 'subway', 'crush', 'shy', 'ride', '지하철에서 {아이}이랑/랑 {그애}이/가 이어폰을 한 쪽씩 끼고 있는 걸 봤다. 나는 다음 칸으로 갔다. 집에는 내가 더 늦게 왔다.'),
     row(broken('dating', (s) => !seen(s, 'l-breakup-end')), 'desk', 'child', 'sulky', 'phone', '{아이}이랑/랑 {그애}이/가 시험 끝나고 뭘 먹을지로 싸웠단다. 떡볶이냐 돈가스냐로 이틀째 말을 안 한다고 한다.', { emote: '욱' }),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump') && seen(s, 'l-breakup-cake')), 'dinner', 'child', 'quiet', 'rest', '텔레비전에 케이크 굽는 장면이 나오자 {아이}이/가 얼른 리모컨을 찾았다. 작년에 {그애} 생일 케이크를 굽던 애다. 나도 모르는 척 뉴스로 돌렸다.'),
     row(broken('over', (s) => !seen(s, 'l-breakup-slump')), 'chat', 'child', 'uneasy', 'phone', '{아이}이/가 {그애} 프로필 사진을 봤다가 껐다가 한다. 바뀐 건 없다는데 십 분 뒤에 또 본다.', { light: 'night' }),
@@ -70563,7 +70744,7 @@ const linesKid2 = (() => {
       { act: 'family', st: [0, 1], place: 'living', who: 'partner', face: 'cheer', run: 'talk', emote: '♪', t: '가위바위보에서 내리 세 번 지고 {아이}이/가 이제 안 한단다. {짝}이/가 한 박자 늦게 내서 져 줬다. 바로 열 판을 더 하자고 한다.' },
       { act: 'school', st: [1], place: 'room', who: 'me', face: 'sulky', run: 'talk', emote: '땀', t: '수업 시간에 책을 읽다가 목소리가 뒤집혔다고 {아이}이/가 전학을 가겠단다. 어느 학교로 가고 싶냐고 물었다. 급식은 지금 학교가 낫다며 그냥 다니겠다고 한다.' },
       { act: 'weekend', st: [1], place: 'dinner', who: 'family', face: 'giggle', run: 'talk', emote: '♥', fx: '스트레스-1', t: '머리를 너무 짧게 잘랐다고 {아이}이/가 집에서도 모자를 쓰고 있다. {짝}이/가 등산 모자를 쓰고 밥상에 앉았다. 나도 하나 찾아 썼다.' },
-      { act: 'morning', st: [1, 2], if: (s) => !onFoot(s), place: 'door', who: 'me', face: 'sulky', run: 'talk', emote: '땀', light: 'day', t: '눈앞에서 버스를 놓쳤다고 {아이}이/가 집으로 도로 들어왔다. 오늘은 다 끝났단다. 아침 일곱 시 반이다. 차 키를 들고 나갔다.' },
+      { act: 'morning', st: [1, 2], if: (s) => !onFoot(s) && !beforeBus(s), place: 'door', who: 'me', face: 'sulky', run: 'talk', emote: '땀', light: 'day', t: '눈앞에서 버스를 놓쳤다고 {아이}이/가 집으로 도로 들어왔다. 오늘은 다 끝났단다. 아침 일곱 시 반이다. 차 키를 들고 나갔다.' },
       { act: 'friend', st: [2], place: 'room', who: 'child', face: 'giggle', run: 'phone', emote: '♪', light: 'night', t: '{친구}한테 보낸 농담에 답이 없다고 {아이}이/가 저녁도 안 먹었다. 밤 열 시에 ‘자다 일어남ㅋㅋㅋ’ 하고 답이 왔다. 바로 밥을 찾는다.' },
       { act: 'rest', st: [2], place: 'snack', who: 'me', face: 'home', run: 'talk', emote: '♥', light: 'night', fx: '신뢰+1', t: '문제 하나가 안 풀린다고 {아이}이/가 책을 다 치워 버렸다. 데리고 나가서 어묵을 먹었다. 국물을 두 컵 마시더니 그 문제만 빼고 하겠단다.' },
     ]),
@@ -70582,7 +70763,7 @@ const linesKid2 = (() => {
     ...like('love1', [
       { act: 'family', st: [0], place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '반짝', t: '과자 한 봉지를 똑같이 나누겠다고 {아이}이/가 다 셌다. 서른일곱 개다. 셋이 열두 개씩 먹고 하나가 남았다. 그 하나를 놓고 가위바위보를 했다.' },
       { act: 'ride-me', st: [0], place: 'carBack', who: 'me', face: 'cheer', run: 'ride', emote: '♪', t: '차만 타면 {아이}이/가 앞차 번호판 숫자를 더한다. 합이 20이 되면 좋은 날이란다. 오늘은 19가 나왔다며 다른 차 뒤로 가자고 한다.' },
-      { act: 'rest', st: [0, 1], place: 'elevator', who: 'partner', face: 'giggle', run: 'talk', emote: '?', t: '1층에서 우리 집까지 계단이 몇 개인지 {아이}이/가 {짝}한테 문제를 냈다. {짝}이/가 틀려서 셋이 내려가 처음부터 세면서 올라왔다. 다리가 아프다.' },
+      { act: 'rest', st: [0, 1], if: (s) => !countryside(s), place: 'elevator', who: 'partner', face: 'giggle', run: 'talk', emote: '?', t: '1층에서 우리 집까지 계단이 몇 개인지 {아이}이/가 {짝}한테 문제를 냈다. {짝}이/가 틀려서 셋이 내려가 처음부터 세면서 올라왔다. 다리가 아프다.' },
       { act: 'weekend', st: [1], place: 'living', who: 'family', face: 'giggle', run: 'talk', emote: '!', t: '보드게임을 하면 점수는 {아이}이/가 제일 먼저 더한다. {짝}이/가 슬쩍 2점을 더 불렀다가 말이 끝나기도 전에 걸렸다.' },
       { act: 'school', st: [1], place: 'classroom', who: 'teacher', face: 'proud', run: 'write', emote: '반짝', t: '{아이}이/가 선생님 풀이보다 두 줄 짧은 풀이를 찾았단다. 선생님이 사진을 찍어 가셨다고 한다. 나는 봐도 모르겠지만 짧은 건 알겠다.' },
       { act: 'money', st: [1, 2], place: 'paper', who: 'me', face: 'focus', run: 'write', emote: '♥', fx: '신뢰+1', t: '가계부가 천 원 안 맞는다고 하니까 {아이}이/가 옆에 앉았다. 둘이 영수증을 다 펴 놓고 찾았다. 지난주에 둘이 사 먹은 호떡 값이었다.' },
@@ -70608,7 +70789,7 @@ const linesKid2 = (() => {
       { act: 'grandma', st: [1], place: 'grandma', who: 'grandma', face: 'focus', run: 'talk', emote: '♥', t: '할머니 옛날 사진을 보던 {아이}이/가 뒤에 있는 버스를 가리키며 이건 언제냐고 물었다. 할머니가 그날 누구랑 어디 갔는지 한 시간을 얘기하셨다.' },
       { act: 'rest', st: [1], place: 'living', who: 'me', face: 'focus', run: 'talk', emote: '?', light: 'night', fx: '신뢰+1', t: '뉴스만 나오면 {아이}이/가 저 사람들은 왜 싸우냐고 묻는다. 대답을 못 해서 요즘은 내가 점심시간에 미리 찾아보고 온다.' },
       { act: 'school', st: [1, 2], place: 'cafeteria', who: 'friend', face: 'proud', run: 'talk', emote: '♪', t: '세종대왕도 고기가 없으면 밥을 잘 못 드셨다고 {아이}이/가 급식 건의함에 써냈단다. 다음 주에 불고기가 나왔다. 자기 덕이라고 한다.' },
-      { act: 'neighbor', st: [2], place: 'busStop', face: 'cheer', run: 'talk', emote: '!', t: '정류장에서 만난 할아버지하고 얘기하느라 {아이}이/가 버스를 두 대 보냈다. 우리 동네가 옛날에는 다 밭이었다고 저녁 내내 알려 준다.' },
+      { act: 'neighbor', st: [2], place: 'busStop', face: 'cheer', run: 'talk', emote: '!', t: '정류장에서 만난 할아버지하고 얘기하느라 {아이}이/가 버스를 두 대 보냈다. 우리 동네가 옛날에는 어땠는지 저녁 내내 알려 준다.' },
       { act: 'me', st: [2], place: 'desk', who: 'me', face: 'focus', run: 'write', emote: '♥', fx: '신뢰+1', t: '{아이}이/가 내가 태어난 해부터 해마다 무슨 일이 있었는지 뉴스를 찾아 적었다. {아이}이/가 태어난 해에는 다른 뉴스 없이 자기 이름만 크게 써 놨다.' },
     ]),
     // ── 왜 그런지 뜯어보는 아이
@@ -70733,6 +70914,157 @@ feedLines.push(
     t: '11월 11일 저녁, {아이} 가방에서 부러진 막대 과자가 한 줌 나왔다. 체육 시간에 가방을 깔고 앉았단다. 둘이 부스러기까지 털어 먹었다.' },
   { act: 'pal', pal: 'dance', if: palIn('dance', '초5-6', '초6-2', 'before'), place: 'playground', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪', light: 'dusk',
     t: '{춤친구}이/가 놀이터 모래에 발자국으로 춤 순서를 찍어 놨다. {아이}이/가 따라 밟다가 다섯 번째에서 발이 꼬였다. 저녁 먹으라고 부르러 나간 나한테도 밟아 보란다.' },
+)
+// 새 동네 넷(영통, 송도, 세종, 홍천)의 줄. 저장이 줄 번호를 적으므로 역시 맨 끝에 붙인다.
+feedLines.push(
+  // 수원 영통 (11)
+  { act: 'town', town: 11, st: [0], months: [3, 4, 5, 6, 9, 10, 11, 12], place: 'street', who: 'me',
+    face: 'startled', run: 'rest', emote: '땀', light: 'day',
+    t: '아침마다 영통 큰길에 통근 버스가 줄을 선다. {아이}이/가 몇 대인지 세다가 스물세 대에서 지각할 뻔했다. 내일은 끝까지 셀 거란다.' },
+  { act: 'town', town: 11, st: [0], place: 'playground', who: 'neighborDad', face: 'giggle', run: 'talk',
+    emote: '!', light: 'day',
+    t: '놀이터에서 만난 {아이} 친구 아빠가 쉬는 날인데 목에 사원증을 걸고 있다. 말해 줬더니 그러고 벌써 마트까지 다녀왔다고 한다.' },
+  { act: 'town', town: 11, st: [0], months: [4, 5, 6, 9, 10], place: 'dinner', who: 'me', face: 'sulky',
+    run: 'talk', emote: '...',
+    t: '{아이}네 학교는 체험학습을 또 수원화성으로 갔다. 네 번째라 해설사 선생님이 묻기도 전에 애들이 대답한단다. 다음에는 좀 먼 데로 가면 좋겠다.' },
+  { act: 'town', town: 11, st: [0], place: 'street', who: 'guard', face: 'home', run: 'talk', emote: '?',
+    light: 'day',
+    t: '영통은 단지 이름이 다 옛날 마을 이름이다. {아이}이/가 우리 단지 이름은 무슨 뜻이냐고 묻는데 나도 경비 아저씨도 몰랐다. 여태 물어본 애가 없었단다.' },
+  { act: 'town', town: 11, st: [0, 1], months: [1], if: (s) => s.week > 1, place: 'snack', who: 'me',
+    face: 'home', run: 'rest', emote: '돈',
+    t: '1월 말이면 영통 고깃집에 빈자리가 없다. 큰 회사에서 보너스가 나오는 때란다. 우리 집은 상관이 없어서 {아이}과/와 김치찌개를 먹고 왔다.' },
+  { act: 'town', town: 11, st: [1], if: (s) => lessonsOf(s) > 0, place: 'carFront', who: 'meOnly',
+    run: 'rest', emote: '땀', light: 'night',
+    t: '학원이 끝날 때면 망포역 앞은 차가 꼼짝을 안 한다. {아이}이/가 창문을 두드리더니 걸어가는 게 빠르겠다며 갔다. 집에 오니 정말 먼저 와 있다.' },
+  { act: 'town', town: 11, st: [1], months: [3, 4, 5, 6, 9, 10, 11, 12], place: 'cafeteria', who: 'friend',
+    face: 'giggle', run: 'talk', emote: '♪',
+    t: '영통에는 부모 회사를 따라 외국에 살다 온 애가 많다. {아이}네 반에는 베트남에서 온 애가 있는데 급식 쌀국수를 먹더니 이건 쌀국수가 아니라고 했단다.' },
+  { act: 'town', town: 11, st: [1], months: [6], place: 'playground', face: 'shy', run: 'rest', emote: '땀',
+    light: 'day',
+    t: '6월이면 영통에서 단오 축제를 한다. {아이}은/는 창피해서 안 간다더니 반 애들과 그네 타는 줄에 서 있다. 나는 못 본 척하고 떡만 사 왔다.' },
+  { act: 'town', town: 11, st: [2], months: [3, 4, 5, 6, 9, 10, 11, 12], if: (s) => !s.sat && schoolToday(s),
+    place: 'street', who: 'meOnly', run: 'rest', emote: 'zzz', light: 'day',
+    t: '아침 일찍 {아이}을/를 깨우고 쓰레기를 버리러 나가니 통근 버스 줄이 벌써 길다. 거기 선 사람들도 {아이}처럼 눈이 반쯤 감겨 있다.' },
+  { act: 'town', town: 11, st: [2], if: (s) => !s.sat, place: 'academyDesk', who: 'me', face: 'uneasy',
+    run: 'rest', emote: '땀', light: 'day',
+    t: '망포역 앞 학원 세 곳에서 상담을 받았는데 다 {약한과목}이/가 급하다고 한다. 세 번째 학원에서는 {아이}이/가 선생님보다 먼저 그 말을 했다.' },
+  { act: 'town', town: 11, st: [2], months: [4, 6, 11], if: (s) => !s.sat, place: 'wayHome', who: 'me',
+    face: 'sleepy', run: 'ride', emote: '?', light: 'night',
+    t: '영통은 밤 열한 시에도 회사 건물에 불이 환하다. 독서실에서 태워 오는데 {아이}이/가 저 사람들도 시험 기간이냐고 묻는다. 아마 그럴 거라고 했다.' },
+  { act: 'town', town: 11, st: [2], months: [4, 5, 6, 9, 10], if: (s) => !s.sat, place: 'river', who: 'me',
+    face: 'quiet', run: 'walk', emote: '...', light: 'dusk', fx: '스트레스-1',
+    t: '광교호수공원을 30분만 걷기로 했다. 반 바퀴쯤에서 {아이}이/가 그만 돌아가자고 한다. 앞으로 가나 뒤로 가나 똑같아서 한 시간을 다 걸었다.' },
+
+  // 인천 송도 (12)
+  { act: 'town', town: 12, st: [0], place: 'living', who: 'child', face: 'giggle', run: 'phone', emote: '?',
+    t: '송도에서는 동네를 1공구, 8공구라고 부른다. {아이}이/가 전화로 8공구에 산다고 했더니 할머니가 공사장 옆인 줄 아시고 마스크를 보내셨다.' },
+  { act: 'town', town: 12, st: [0], place: 'door', who: 'me', face: 'startled', run: 'rest', emote: '!',
+    light: 'day',
+    t: '송도 아파트는 쓰레기를 넣으면 땅속 관으로 빨려 간다. {아이}이/가 실내화 한 짝을 같이 넣었다. 관리실에 전화했더니 벌써 갔을 거라고 한다.' },
+  { act: 'town', town: 12, st: [0], months: [4, 5, 6, 9, 10], place: 'street', who: 'me', face: 'giggle',
+    run: 'rest', emote: '♪', light: 'day',
+    t: '송도 공원에는 사슴이 산다. {아이}이/가 주겠다고 당근을 썰어 갔는데 먹이를 주지 말라고 쓰여 있다. 그 앞에 서서 둘이 당근을 다 먹고 왔다.' },
+  { act: 'town', town: 12, st: [0], place: 'playground', who: 'me', face: 'cheer', run: 'talk', emote: '?',
+    light: 'day',
+    t: '{아이}이/가 놀이터에서 국제학교 애들과 놀다 왔다. 다 영어로 하던데 알아들었냐고 물으니, 술래잡기는 쫓아오면 도망가면 된다고 한다.' },
+  { act: 'town', town: 12, st: [0, 1], months: [3, 4, 5], place: 'living', who: 'me', face: 'uneasy',
+    run: 'talk', emote: '?',
+    t: '사회 시간에 송도가 바다를 메운 땅이라고 배워 왔다. {아이}이/가 우리 집은 안 가라앉냐고 묻는다. 관리실에 물어보니 봄마다 그 전화가 온단다.' },
+  { act: 'town', town: 12, st: [1], months: [5, 7, 10], if: (s) => year(s) > 4 && (month(s) === 5 ? s.week < 2 : s.week === 2),
+    place: 'river', who: 'friend', face: 'giggle', run: 'talk', emote: '♪', light: 'day',
+    t: '시험이 끝난 날 {아이}이/가 반 애들과 송도 공원 물길에서 배를 탔다. 넷이 다 딴 쪽으로 저어서 30분 내내 같은 다리 밑만 돌았단다.' },
+  { act: 'town', town: 12, st: [1], place: 'subway', face: 'sleepy', run: 'doze', emote: 'zzz',
+    t: '부평에서 놀다 오던 {아이}이/가 지하철에서 잠들었다. 인천 1호선은 송도가 종점이라 자고 있어도 집에는 온다. 역무원 아저씨가 깨워 주셨다.' },
+  { act: 'town', town: 12, st: [1], months: [3, 4, 5, 6, 9, 10, 11, 12], if: (s) => schoolToday(s), place: 'street',
+    who: 'partner', face: 'home', run: 'walk', emote: '♪', light: 'day', fx: '짝신뢰+1',
+    t: '{짝}은/는 서울 가는 광역 버스에 앉아 가려고 출근길에 두 정거장을 거꾸로 걸어간다. 학교 가는 길이라 아침마다 {아이}과/와 같이 나간다.' },
+  { act: 'town', town: 12, st: [1, 2], months: [12, 1, 2], if: (s) => lessonsOf(s) > 0 && !s.sat,
+    place: 'shadows', who: 'me', face: 'giggle', run: 'walk', emote: '♪', light: 'night', fx: '신뢰+1',
+    t: '송도는 건물 사이로 바람이 세다. 학원에서 오는 길에 {아이}이/가 뒤로 걷는다. 그러면 얼굴이 덜 시리단다. 나도 해 보니 정말 그렇다.' },
+  { act: 'town', town: 12, st: [2], if: (s) => !s.sat, place: 'store', who: 'me', face: 'uneasy', run: 'talk',
+    emote: '?', light: 'night',
+    t: '송도에는 대학 캠퍼스가 있다. 편의점에서 밤새우는 대학생들을 본 {아이}이/가 대학에 가도 잠을 못 자냐고 묻는다. 바로 아니라고는 못 했다.' },
+  { act: 'town', town: 12, st: [2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'carFront', who: 'meOnly',
+    run: 'doze', emote: 'zzz', light: 'day',
+    t: '토요일마다 {아이}을/를 목동 학원까지 태워다 준다. 집에 갔다 오면 시간이 다 가서 차에서 세 시간을 잔다. 옆 차 아빠도 송도에서 왔단다.' },
+  { act: 'town', town: 12, st: [2], months: [11, 12, 1, 2], if: (s) => !s.sat, place: 'room', who: 'me',
+    face: 'focus', run: 'write', emote: '...', light: 'night',
+    t: '송도 겨울은 바람 소리가 커서 {아이}이/가 귀마개를 하고 문제집을 푼다. 밥 먹으라고 세 번을 불러도 모른다. 문을 열고 숟가락을 흔드니까 나온다.' },
+
+  // 세종 (13)
+  { act: 'town', town: 13, st: [0], place: 'living', who: 'grandma', face: 'giggle', run: 'talk', emote: '♪',
+    t: '세종에는 새롬동, 보람동, 다정동이 있다. {아이}이/가 보람동에 놀러 간다고 하니까 할머니가 보람이네 갈 때 빈손으로 가지 말라고 하신다.' },
+  { act: 'town', town: 13, st: [0], months: [3, 4, 5, 6, 9, 10], place: 'living', who: 'me', face: 'proud',
+    run: 'talk', emote: '!',
+    t: '세종은 전학생이 많다. {아이}네 반에는 새로 온 애한테 학교를 구경시켜 주는 당번이 있다. 다음이 {아이} 차례라 화장실부터 보여 줄 거란다.' },
+  { act: 'town', town: 13, st: [0], place: 'door', who: 'neighborDad', face: 'proud', run: 'talk', emote: '♥',
+    light: 'day',
+    t: '옆집 아저씨는 금요일마다 서울 가는 버스를 타고 가족한테 간다. 주말에 화분에 물을 주는 건 {아이} 일이다. 월요일이면 빵을 받아 온다.' },
+  { act: 'town', town: 13, st: [0], months: [4, 5, 6, 9, 10], place: 'riverBike', who: 'me', face: 'cheer',
+    run: 'cheer', emote: '♪', light: 'dusk',
+    t: '여섯 시가 되면 정부 청사에서 자전거가 줄지어 나온다. {아이}이/가 넥타이 맨 아저씨가 일등이라고 손뼉을 친다. 어린이집에 늦은 모양이다.' },
+  { act: 'town', town: 13, st: [0, 1], months: [10], place: 'dinner', who: 'friend', face: 'home', run: 'rest',
+    emote: '♥', light: 'night',
+    t: '국정 감사 때면 정부 청사에 다니는 부모들은 밤늦게야 온다. {아이}이/가 혼자 저녁 먹는다는 애를 데려왔다. 밥을 두 공기나 먹고 갔다.' },
+  { act: 'town', town: 13, st: [1], months: [3, 4, 5, 6, 9, 10, 11, 12], place: 'moms', who: 'moms', run: 'talk',
+    emote: '?', light: 'day',
+    t: '{아이} 학교는 새로 지어서 졸업한 선배가 얼마 없다. 고등학교 얘기를 들으려고 반 모임에 갔는데 다들 나한테 물어본다. 아는 사람이 하나도 없다.' },
+  { act: 'town', town: 13, st: [1], months: [4, 5, 6, 9, 10], place: 'river', who: 'me', face: 'quiet',
+    run: 'talk', emote: '...', light: 'dusk', fx: '신뢰+1',
+    t: '금강에 있는 동그란 다리를 {아이}과/와 걸었다. 숙제 얘기를 하면서 한 바퀴를 도니 처음 자리다. {아이}이/가 우리 얘기도 맨날 이렇다고 한다.' },
+  { act: 'town', town: 13, st: [1, 2], months: [3, 4, 5, 6, 9, 10, 11, 12], if: (s) => !s.sat,
+    place: 'classroom', who: 'friend', face: 'home', run: 'talk', emote: '...',
+    t: '세종에는 부모가 공무원인 집이 많다. {아이}이/가 반 애들한테 공무원이 되고 싶냐고 물었더니 한 명도 없었단다. 다들 부모님이 몇 시에 오는지 안다.' },
+  { act: 'town', town: 13, st: [1, 2], if: (s) => !s.sat, place: 'dinner', who: 'me', face: 'uneasy',
+    run: 'talk', emote: '?', light: 'night',
+    t: '세종에서 대전 둔산동 학원에 다니는 애가 {아이} 반에 넷이란다. 버스로 한 시간이라면서 내 얼굴을 본다. 보내 달라는 건지 싫다는 건지 모르겠다.' },
+  { act: 'town', town: 13, st: [2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'busStop', face: 'startled',
+    run: 'rest', emote: '!',
+    t: '세종 버스는 전용 길로 다녀서 학원까지 딱 20분이다. {아이}은/는 그걸 믿고 21분 전에 나간다. 오늘은 신호등에 걸려서 버스를 눈앞에서 놓쳤단다.' },
+  { act: 'town', town: 13, st: [2], if: (s) => !s.sat, place: 'busStop', who: 'me', face: 'sleepy', run: 'rest',
+    emote: 'zzz', light: 'night',
+    t: '토요일 아침 입시 설명회 때문에 금요일 밤에 서울 가는 버스를 탔다. 세종에서 일하고 집에 가는 사람들로 꽉 차서 {아이}과/와 떨어져 앉았다.' },
+  { act: 'town', town: 13, st: [2], months: [4, 5, 6, 9, 10], if: (s) => !s.sat, place: 'store', who: 'me',
+    face: 'home', run: 'rest', emote: '♪', light: 'day', fx: '신뢰+1',
+    t: '일요일에는 정부 청사 앞 식당이 거의 문을 닫는다. 독서실에 있던 {아이}과/와 문 연 데를 찾다가 편의점 앞에서 컵라면을 먹었다. 소풍 같았다.' },
+
+  // 강원 홍천 (14). 마당 있는 집이고 바다는 없다
+  { act: 'town', town: 14, st: [0, 1], months: [12, 1, 2], place: 'regions2:8', who: 'me', face: 'cheer', run: 'rest',
+    emote: '땀', light: 'day',
+    t: '밤새 눈이 무릎까지 왔다. 대문까지 길을 내는 데 한 시간이 걸렸는데 돌아보니 또 하얗다. {아이}은/는 도와준다더니 눈사람만 네 개 세웠다.' },
+  { act: 'town', town: 14, st: [0], months: [7, 8], place: 'kitchen', who: 'me', face: 'sulky', run: 'rest',
+    emote: '땀', light: 'day',
+    t: '홍천은 여름이면 집집마다 옥수수를 나눠 준다. 이번 주에만 네 집에서 한 자루씩 받았다. {아이}이/가 제발 사촌네에 보내자며 상자를 들고 왔다.' },
+  { act: 'town', town: 14, st: [0], months: [3, 4, 5, 6, 9, 10], place: 'field', who: 'child', face: 'giggle',
+    run: 'cheer', emote: '♪', light: 'day',
+    t: '작은 학교라 피구를 하면 선생님들도 같이 뛴다. 오늘은 교장 선생님이 제일 먼저 맞아서 나가셨다며 {아이}이/가 웃느라 말을 못 한다.' },
+  { act: 'town', town: 14, st: [0], place: 'room', who: 'me', face: 'startled', run: 'rest', emote: '!',
+    light: 'night',
+    t: '밤에 산에서 비명 소리가 나서 {아이}이/가 맨발로 뛰어왔다. 불을 다 켜 놓고 잤다. 아침에 이장님이 고라니 우는 소리라고 알려 주셨다.' },
+  { act: 'town', town: 14, st: [0], place: 'regions2:9', who: 'me', face: 'proud', run: 'rest', emote: '♪',
+    light: 'day',
+    t: '장날에 {아이}과/와 읍내에 갔다. 메밀전 부치는 할머니가 {아이}한테 그새 컸다고 하신다. 지난 장에도 봤으니 5일 만인데 {아이}은/는 믿는 눈치다.' },
+  { act: 'town', town: 14, st: [1], months: [3, 4, 5, 6, 9, 10, 11, 12], place: 'busStop', who: 'child',
+    face: 'startled', run: 'walk', emote: '!', light: 'night',
+    t: '읍내에서 들어오는 막차는 일찍 끊긴다. {아이}이/가 친구 얘기를 듣다가 중간에 뛰어왔다고 한다. 누가 누구를 좋아하는지는 내일 듣는단다.' },
+  { act: 'town', town: 14, st: [1], months: [7, 8], place: 'river', who: 'me', face: 'proud', run: 'walk',
+    emote: '♪', light: 'day',
+    t: '여름이면 홍천강에 서울에서 온 텐트가 가득하다. {아이}이/가 처음 보는 애들한테 어디가 깊은지 알려 주고 왔다. 고맙다고 소시지를 줬단다.' },
+  { act: 'town', town: 14, st: [1, 2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'door', who: 'child',
+    face: 'sleepy', run: 'walk', emote: '땀', light: 'night',
+    t: '읍내 학원은 막차 시간에 맞춰서 끝난다. 시험 때는 더 늦게 끝나서 선생님이 집집마다 태워다 주신다. 우리 집이 맨 끝이라 늘 죄송하다.' },
+  { act: 'town', town: 14, st: [1, 2], months: [12, 1, 2], place: 'kitchen', who: 'me', face: 'sulky',
+    run: 'rest', emote: '땀', light: 'day',
+    t: '아침에 수도가 얼어서 물이 안 나온다. {아이}이/가 생수를 데워서 앞머리만 감고 나갔다. 오늘 밤에는 물을 조금 틀어 놓고 자야겠다.' },
+  { act: 'town', town: 14, st: [2], months: [4, 5, 6, 9, 10, 11, 12], if: (s) => localDay(s), place: 'classroom',
+    who: 'child', face: 'uneasy', run: 'write', emote: '...', light: 'day',
+    t: '{아이} 학교는 한 과목을 열네 명이 듣는다. 1등급이 한 명뿐이라 누가 그 한 명인지 다 안다. 시험 날에는 다들 그 애 얼굴부터 본다고 한다.' },
+  { act: 'town', town: 14, st: [2], months: [6, 7, 8, 9], if: (s) => !s.sat, place: 'shadows', who: 'me',
+    face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '스트레스-1',
+    t: '공부하다 머리가 아프다며 마당에 나간 {아이}이/가 안 들어온다. 나가 보니 평상에 누워 별을 본다. 나도 옆에 누웠다가 모기에 세 군데 물렸다.' },
+  { act: 'town', town: 14, st: [2], months: [11, 12, 3], if: (s) => localDay(s), place: 'wayHome', who: 'meOnly',
+    run: 'ride', emote: '땀', light: 'night',
+    t: '야자가 끝나면 막차는 벌써 끊겼다. 세 집이 요일을 나눠서 애들을 태워 온다. 내 차례인 날은 낮부터 눈이 오나 하늘만 본다.' },
 )
 
 ;
@@ -70892,8 +71224,8 @@ const crises = (() => {
     if (stage(s) > 0) return confidences[['', 'middle', 'high', 'repeat'][stage(s)]]
     if (pastChoice(s, 'ho-w-reasons') === 2) return confidences.photo
     if (pastChoice(s, 'ho-w-rice') === 2) return confidences.bowls
-    // 남해 집에는 엘리베이터가 없다.
-    return s.temper.competitive && s.area !== 5 ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
+    // 시골집에는 엘리베이터가 없다.
+    return s.temper.competitive && !countryside(s) ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
   }
   function confide(s) {
     const last = pastChoice(s, 'h-secret')
@@ -71067,7 +71399,7 @@ const crises = (() => {
   // 두 달 전 일이 아직 안 풀린 채로 나가는 것이라, 나가기 전에 무슨 일이 있었는지 한 문장으로 짚어 준다.
   const whyLeft = (s) => {
     const last = forks.filter((id) => again(s, id)).sort((a, b) => s.seen[b] - s.seen[a])[0]
-    if (on(s, 'letgo') && last === 'h-rooms') return '따로 자는 게 편하다고 내가 말한 뒤로 {아이} 일은 같이 해도 우리 둘 얘기는 서로 안 꺼냈다. '
+    if (on(s, 'letgo') && last === 'h-rooms') return '따로 자는 게 편하다고 내가 말한 지 몇 달이 됐는데 {짝} 이불은 아직 거실에 있다. '
     if (on(s, 'letgo') && last === 'h-counsel') return '상담을 받아 보자던 {짝} 카톡에 나는 끝내 답을 안 했다. {아이} 일은 같이 해도 우리 둘 얘기만 나오면 서로 딴 데를 봤다. '
     return '사이가 이렇게 나쁜 걸 알면서 둘 다 먼저 풀지 않고 몇 달을 보냈다. '
   }
@@ -71457,7 +71789,7 @@ const crises = (() => {
   {
     id: 'h-terminal',
     crisis: (s) =>
-      s.피로 >= 62 && has(s, 'academy') && year(s) >= 4 && s.area !== 5 && studying(s) && together(s),
+      s.피로 >= 62 && has(s, 'academy') && year(s) >= 4 && !countryside(s) && studying(s) && together(s),
     gap: 60,
     level: 2,
     topic: '학원',
@@ -71960,7 +72292,7 @@ const crises = (() => {
         say: '“나 왜 ‘받지 마’야?”',
         mark: '묻기',
         fx: '신뢰+6 짜증+4 스트레스+2',
-        then: '“전화하면 맨날 ‘어디야, 뭐 해, 빨리 와’ 셋 중에 하나잖아.” 듣고 보니 정말 그랬다. 이튿날은 일부러 “점심 맛있었어?” 하고 전화했다. {아이}이/가 놀라서 “…누구세요?” 한다. 그래도 끊지는 않길래 급식 얘기를 좀 들었다.',
+        then: '“전화하면 맨날 ‘어디야, 뭐 해, 빨리 와’ 셋 중에 하나잖아.” 듣고 보니 정말 그랬다. 이튿날은 일부러 “점심 맛있었어?” 하고 전화했다. {아이}이/가 놀라서 “…누구세요?” 한다. 그래도 끊지는 않길래 뭘 먹었는지 좀 들었다.',
         face: 'giggle',
       },
       {
@@ -72505,7 +72837,7 @@ const crises = (() => {
     tone: 'tired',
     light: 'day',
     alarm: 'talk',
-    title: '이번엔 내가 앓아누웠다',
+    title: '내가 앓아누웠다',
     text: (s) =>
       again(s, 'h-flu')
         ? (sameAgain(s, 'h-flu', 'h-flu-back', 'h-flu-spin')
@@ -72809,7 +73141,7 @@ const crises = (() => {
     light: 'night',
     alarm: 'knock',
     title: '{짝}이/가 욕실에서 안 나온다',
-    text: '{짝}이/가 씻으러 들어간 지 사십 분이 넘었다. 물소리는 진작 끊겼다. 문을 두드려도 대답이 없어서 열어 보니 머리에 거품을 묻힌 채 욕조에 걸터앉아 졸고 있다. 깨웠더니 다 씻은 줄 알았단다. 이번 달에만 열한 시 넘어 들어온 날이 아홉 번이다.',
+    text: '{짝}이/가 씻으러 들어간 지 사십 분이 넘었다. 물소리는 진작 끊겼다. 문을 두드려도 대답이 없어서 열어 보니 머리에 거품을 묻힌 채 욕조에 걸터앉아 졸고 있다. 깨웠더니 다 씻은 줄 알았단다. 한 달 사이에 열한 시 넘어 들어온 날이 아홉 번이다.',
     pick: [
       {
         say: '머리를 헹궈 주고 집안일을 다 맡는다',
@@ -72851,7 +73183,7 @@ const crises = (() => {
     tone: 'tired',
     alarm: 'talk',
     title: '숟가락을 든 채 잠든 {짝}',
-    text: (s) => '늦게 들어온 {짝}이/가 저녁을 먹다 말고 말이 없다. 가 보니 숟가락을 쥔 채로 고개를 숙이고 잔다. 국은 벌써 식었다. {아이}이/가 깨울까 하고 입 모양으로 묻는다. 지난주에는 ' + (s.area === 5 ? '버스에서 자다가 내릴 데를' : '엘리베이터에서 자다가 우리 층을') + ' 지나쳤다고 했다.',
+    text: (s) => '늦게 들어온 {짝}이/가 저녁을 먹다 말고 말이 없다. 가 보니 숟가락을 쥔 채로 고개를 숙이고 잔다. 국은 벌써 식었다. {아이}이/가 깨울까 하고 입 모양으로 묻는다. 지난주에는 ' + (countryside(s) ? '버스에서 자다가 내릴 데를' : '엘리베이터에서 자다가 우리 층을') + ' 지나쳤다고 했다.',
     pick: [
       {
         say: '방에 눕히고 남은 집안일을 다 맡는다',
@@ -73057,8 +73389,8 @@ const crises = (() => {
     id: 'h-silent-park',
     as: 'h-silent',
     crisis: () => false,
-    // 남해 집에는 지하 주차장이 없고, 회사를 그만둔 짝은 퇴근할 일이 없다.
-    if: (s) => s.area !== 5 && employed(s),
+    // 시골집에는 지하 주차장이 없고, 회사를 그만둔 짝은 퇴근할 일이 없다.
+    if: (s) => !countryside(s) && employed(s),
     gap: 28,
     level: 2,
     topic: '부부',
@@ -73645,7 +73977,7 @@ const crises = (() => {
         mark: '기다리기',
         plain: true,
         fx: '부부+7 짝체력+6 체력-5',
-        then: '죽을 머리맡에 놓고 나왔다. 아침에 보니 그릇이 비어 있고 설거지까지 해 놨다. 고맙다는 말은 없었는데, 저녁에 {짝}이/가 내가 좋아하는 귤을 한 봉지 사 왔다.',
+        then: '죽을 머리맡에 놓고 나왔다. 아침에 보니 그릇이 비어 있고 설거지까지 해 놨다. 고맙다는 말은 없었는데, 저녁에 {짝}이/가 내가 좋아하는 과일을 한 봉지 사 왔다.',
       },
       {
         say: '“약 먹고 자” 하고 방으로 들어온다',
@@ -73940,7 +74272,7 @@ const crises = (() => {
       again(s, 'h-minus')
         ? // red 는 마이너스로 지낸 주 수다. 그동안 한 번도 못 메운 집에는 ‘또 붙었다’고 하지 않는다.
           s.streak.red < 40
-          ? `통장 잔액 앞에 빼기 표시가 또 붙었다. 겨우 메운 지 몇 달도 안 됐는데 ${lessonsOf(s) ? '학원비가' : '월세가'} 나가고 나니 도로 이렇게 됐다. {짝}은/는 저번에 다 메운 줄 안다.`
+          ? `통장 잔액 앞에 빼기 표시가 또 붙어 있다. 한 번 겨우 메웠는데 ${lessonsOf(s) ? '학원비가' : '월세가'} 나가고 나니 도로 이렇게 됐다. {짝}은/는 저번에 다 메운 줄 안다.`
           : `통장 잔액 앞에 붙은 빼기 표시가 ${s.streak.red < 48 ? '한 해가 다 되도록' : s.streak.red < 96 ? '한 해가 넘도록' : '몇 해째'} 그대로다. 월급날 조금 줄었다가 보름이면 도로 늘어난다. {짝}은/는 이제 얼마냐고 묻지도 않고, 나도 말을 안 했다.`
         : `통장 잔액 앞에 붙은 빼기 표시가 몇 달째 안 없어진다. 메웠나 싶으면 또 ${lessonsOf(s) ? '학원비가' : '월세가'} 나간다. ` +
           // 월급날 통장을 같이 봤거나(h-broke) 밤 배달이 드러난 집에서는 {짝}도 모자란 걸 안다.
@@ -74460,7 +74792,8 @@ const crises = (() => {
   },
   {
     id: 'h-grandma',
-    crisis: (s) => s.streak.red >= 7 && !again(s, 'h-grandma') && together(s),
+    // 밭 판 돈을 할머니께 드린 집(m-land)에는 안 온다. 그 돈을 받으신 분이 임플란트 값을 내미시면 말이 안 맞는다.
+    crisis: (s) => s.streak.red >= 7 && !again(s, 'h-grandma') && together(s) && pastChoice(s, 'm-land') !== 2,
     gap: 120,
     level: 2,
     topic: '할머니',
@@ -74816,7 +75149,7 @@ const crises = (() => {
   },
   {
     id: 'h-elevator',
-    crisis: (s) => s.area !== 5 && !palSoreNow(s) && s.streak.good >= 4 && s.신뢰 >= 68 && s.친구 >= 45 && year(s) < 10,
+    crisis: (s) => !countryside(s) && !palSoreNow(s) && s.streak.good >= 4 && s.신뢰 >= 68 && s.친구 >= 45 && year(s) < 10,
     gap: 120,
     level: 1,
     photo: true,
@@ -74975,7 +75308,7 @@ const crises = (() => {
         say: '옆집에 양파 한 망을 주러 간다',
         mark: '함께', plain: true,
         fx: '부부+7 스트레스-3 체력-2',
-        then: '옆집 아주머니가 양파를 보더니 난감하게 웃으셨다. 그 집에도 시골에서 양파가 한 자루 왔다고 한다. 그냥 가기도 뭐해서 한 망을 드렸더니 그 집 것도 한 자루 주셨다. 우리 집 양파는 하나도 안 줄었다.',
+        then: '옆집 아주머니가 양파를 보더니 난감하게 웃으셨다. 그 집에도 친정에서 양파가 한 자루 왔다고 한다. 그냥 가기도 뭐해서 한 망을 드렸더니 그 집 것도 한 자루 주셨다. 우리 집 양파는 하나도 안 줄었다.',
         place: 'door',
         who: 'meOnly',
       },
@@ -75326,7 +75659,7 @@ const crises = (() => {
         no: (s) => (s.flags.small ? '더 줄일 방이 없어요.' : s.turn - s.flags.moved < 4 ? '이사한 지 얼마 안 됐어요.' : ''),
         fx: '현금+600 부부-6 피로+8 의욕-6 신뢰-3',
         flag: 'small',
-        then: (s) => '부동산에서 맨 나중에 보여 준 ' + (s.area === 5 ? '옆 골목 작은 집' : '같은 동 작은 집') + '이다. 방이 모자라서 거실에 책장을 세우고 그 뒤에 우리 부부 이불을 폈다. {아이}이/가 자기가 거실에서 자겠다고 하는 걸 말렸다. 그날 밤에는 누웠는데도 잠이 안 왔다.',
+        then: (s) => '부동산에서 맨 나중에 보여 준 ' + (countryside(s) ? '옆 골목 작은 집' : '같은 동 작은 집') + '이다. 방이 모자라서 거실에 책장을 세우고 그 뒤에 우리 부부 이불을 폈다. {아이}이/가 자기가 거실에서 자겠다고 하는 걸 말렸다. 그날 밤에는 누웠는데도 잠이 안 왔다.',
         place: 'moving',
         who: 'family',
         face: 'uneasy',
@@ -75394,7 +75727,7 @@ const crises = (() => {
         then: (s) =>
           s.flags.smallDone
             ? '집주인한테 사정을 얘기하고 보증금에서 600만 원을 뺐다. 나중에 돌려받을 돈이라 아깝지만 이번 달 카드값이 먼저다. {아이}이/가 그럼 우리 집이 더 작아지는 거냐고 물었다. 그건 아니라고 했다.'
-            : '부동산 사장님이 이 동네에도 월세가 훨씬 싼 집이 있다고 했다. 방이 하나 적다. {아이}은/는 학교랑 {친구}네는 그대로냐는 것부터 물었다. 그대로라고 했더니 그럼 괜찮단다. 그 말이 고마웠다.',
+            : '부동산 사장님이 ' + (countryside(s) ? '옆 골목' : '우리 동') + '에도 월세가 훨씬 싼 집이 있다고 했다. 방이 하나 적다. {아이}은/는 학교랑 {친구}네는 그대로냐는 것부터 물었다. 그대로라고 했더니 그럼 괜찮단다. 그 말이 고마웠다.',
         place: 'living',
         who: 'family',
       },
@@ -75453,7 +75786,7 @@ const crises = (() => {
           '밀린 월세부터 보증금에서 뺐다. ' +
           (s.flags.smallDone
             ? '벌써 작은 집이라 더 줄일 방도 없다. 나중에 돌려받을 돈만 그만큼 줄었다. '
-            : (on(s, 'separate') ? '{아이}이랑/랑 둘이' : '셋이') + ' 부동산에 가서 ' + (s.area === 5 ? '옆 골목' : '같은 동네') + ' 작은 집을 계약했다. 방이 하나 적다. ') +
+            : (on(s, 'separate') ? '{아이}이랑/랑 둘이' : '셋이') + ' 부동산에 가서 ' + (countryside(s) ? '옆 골목' : '같은 동') + ' 작은 집을 계약했다. 방이 하나 적다. ') +
           '어쩌다 여기까지 왔는지 모르겠다.',
         place: 'living',
         who: 'family',
@@ -75485,8 +75818,8 @@ const crises = (() => {
   // 돈으로 막거나, 몸으로 막거나, 사람 사이에서 풀거나. 셋 다 잃는 것이 다르다.
   {
     id: 'h-big-leak',
-    // 남해 집은 아파트가 아니라 아랫집이 없다.
-    crisis: (s) => plump(s, 1100, 6500) && s.area !== 5 && together(s),
+    // 시골집은 아파트가 아니라 아랫집이 없다.
+    crisis: (s) => plump(s, 1100, 6500) && !countryside(s) && together(s),
     gap: 120,
     level: 2,
     topic: '이웃',
@@ -75651,10 +75984,10 @@ const crises = (() => {
   },
   {
     id: 'h-big-deposit',
-    // 첫 재계약은 법으로 5퍼센트까지만 올린다. 그다음 계약은 시세대로다. 남해는 보증금이 5백이라 이런 전화가 안 온다.
+    // 첫 재계약은 법으로 5퍼센트까지만 올린다. 그다음 계약은 시세대로다. 시골집은 보증금이 적어서 이런 전화가 안 온다.
     crisis: (s) =>
       plump(s, 1900) &&
-      s.area !== 5 &&
+      !countryside(s) &&
       !s.flags.rentCut &&
       year(s) >= 5 &&
       !(s.turn - s.flags.moved < 40) &&
@@ -76463,7 +76796,7 @@ const crises = (() => {
       '옆자리 후배가 박 부장한테 자기도 여섯 시에 가면 안 되냐고 묻는다. 어린이집에 가면 자기 애만 남아 있단다. 박 부장은 둘 다는 곤란하다면서 나를 본다. ' +
       (pastChoice(s, 'h-work-1') === 1 ? '복사기 옆으로 옮길 때 넘긴 일도 저 후배가 맡았다. '
         : pastChoice(s, 'h-work-1') === 2 ? '내 메신저에 ‘여섯 시까지만 있음’이라고 적던 날부터 남은 일은 저 후배 몫이었다. '
-        : pastChoice(s, 'h-work-1') === 0 ? '야근까지 해 가며 내 일을 도로 맡은 적도 있었다. 요즘은 저 후배가 남는다. '
+        : pastChoice(s, 'h-work-1') === 0 ? '야근까지 해 가며 내 일을 도로 맡은 적도 있었다. ' + (on(s, 'raise') ? '요즘 회의 없는 날은 저 후배가 남는다. ' : '요즘은 저 후배가 남는다. ')
         // 옆 팀 팀장이 되고 퇴근이 늦어졌던 집(f-junior)
         : (pastChoice(s, 'f-junior') === 2 ? '팀장이 되고 한동안은 늦었는데, 요즘은 회의만 없으면 내가 ' : on(s, 'raise') ? '회의만 없으면 내가 ' : '나 혼자 ') + '여섯 시에 나가고 저 후배가 남았다. ') +
       '{아이}은/는 이제 나 없이도 밥을 차려 먹는다.',
@@ -76533,7 +76866,7 @@ const crises = (() => {
         (pastChoice(s, 'f-threepm') === 0 || s.seen['f-apron'] != null || [0, 1].includes(pastChoice(s, 'f-library')))
       const clue = second === 0 ? '“여기 35만 원. 이때 우리 아침에만 봤지?”'
         : first === 0 ? '{아이}이/가 초등학생일 때 받은 야근 수당 18만 원에서 손가락이 멈췄다.'
-        : first === 1 ? '“복사기 옆이 제일 좋은 자리라고 내가 그랬잖아.”'
+        : first === 1 ? '“나 때문에 복사기 옆으로 옮긴 거잖아.”'
         : first === 2 ? '메신저에 ‘여섯 시까지만 있음’이라고 써 놓던 때가 생각났다.'
         : '“월급도 안 나와?”'
       return (told ? '“{나}도 회사 그만뒀어?' : '“{나}, 회사 그만둔 거야?') +
@@ -78172,7 +78505,7 @@ const stageDays = [
   },
   {
     year: 7,
-    name: '동아리 발표회',
+    name: '학교 발표회',
     place: 'lab',
     text: '고등학교에 와서 처음 하는 발표다. {아이}이/가 올 거면 뒤에 앉으라고 했다. 학부모도 오라고 해서 왔는데 우리까지 여섯 명뿐이다. {짝}이/가 맨 앞에 앉으려고 해서 뒤로 데려왔다.',
     acts: [
@@ -78911,7 +79244,7 @@ const homeRules = [
     keep: '부부+1 현금-6',
     months: 12,
     line: '한 달에 한 번은 {짝}이랑/랑 둘이 밥을 먹는다. 이번 달은 칼국수였다. 애 얘기는 안 하기로 했는데 결국 {아이} 얘기만 하다가 왔다.',
-    fade: '한 달에 한 번 {짝}이랑/랑 둘이 밥 먹기로 한 날에 둘 다 야근을 했다. 다음 주로 미뤘는데 그 뒤로도 자꾸 미루게 된다.',
+    fade: '한 달에 한 번 {짝}이랑/랑 둘이 밥 먹기로 한 날에 내가 늦게 들어왔다. 다음 주로 미뤘는데 그 뒤로도 자꾸 미루게 된다.',
     place: 'dinner',
     who: 'couple',
   },
@@ -79178,7 +79511,7 @@ const slides = {
       { t: '주말에 영화 보러 가자고 했더니 {아이}이/가 누구랑 가냐고 묻는다. 나랑 가자니까 그날은 바쁘다고 한다. 좀 서운했다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...' },
       { t: '{아이}한테 전화했더니 “왜” 하고 받는다. 밥 먹었냐고 물으니 “어” 하고는, 다른 말을 꺼내기도 전에 끊었다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '...', if: hasCell },
       { t: '{아이}이/가 잠깐 나갔다 온다면서 신발을 신는다. 누구랑 가는지, 언제 오는지 물어봐도 대답을 안 해서 늦지만 말라고 했다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '{아이} 사진을 찍으려고 했더니 찍지 말라고 짜증을 낸다. 얼마 전까지만 해도 자기가 먼저 찍어 달라던 애다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀' },
+      { t: '{아이} 사진을 찍으려고 했더니 찍지 말라고 짜증을 낸다. 얼마 전까지만 해도 자기가 먼저 찍어 달라던 애다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀', if: (s) => s.seen['w-meme-open'] == null },
       { t: '{아이}이/가 요즘은 뭘 물어봐도 “몰라” 아니면 “아니”다. 나도 피곤해서 그냥 두다 보니 하루에 몇 마디 안 하는 날이 많다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
       { t: '학원 앞에 차를 대고 기다렸는데 {아이}이/가 다음부터는 버스 타고 오겠다고 한다. 편하게 해 주려던 건데 섭섭했다.', place: 'carBack', who: 'me', face: 'quiet', run: 'ride', light: 'night', emote: '...', if: (s) => has(s, 'academy') },
       { t: '방학이라 하루 종일 한집에 있는데 {아이} 얼굴은 밥 먹을 때나 본다. 나머지 시간에는 방문 닫히는 소리만 듣는다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'day', emote: '...', if: (s) => isVacation(s) && slideHome(s) },
@@ -79375,7 +79708,7 @@ const slides = {
       { t: '{아이}한테 요즘 뭐가 제일 재미있냐고 물었더니 좋아하는 노래를 하나 알려 줬다. 자기 전에 둘이 누워서 몇 번을 들었다.', place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night', emote: '♪' },
       { t: '숙제를 반만 하고 자자고 했다. {아이}이/가 진짜 그래도 되냐고 두 번이나 묻는다. 그날은 둘 다 일찍 잤다.', place: 'desk', who: 'me', face: 'home', run: 'talk', light: 'night' },
       { t: '{아이}이/가 만들다 만 모형을 다시 꺼냈다. 풀이 굳어서 못 쓴다길래 얼른 사다 줬더니 만드느라 저녁 먹으라고 불러도 안 나온다.', place: 'room', who: 'child', face: 'home', run: 'write' },
-      { t: '토요일에 {아이}을/를 안 깨우고 푹 자게 뒀다. 열한 시에 나와서 왜 안 깨웠냐고 하는데 얼굴이 훨씬 나아 보였다.', place: 'kitchen', who: 'me', face: 'sleepy', run: 'rest', light: 'day' },
+      { t: '일요일에 {아이}을/를 안 깨우고 푹 자게 뒀다. 열한 시에 나와서 왜 안 깨웠냐고 하는데 얼굴이 훨씬 나아 보였다.', place: 'kitchen', who: 'me', face: 'sleepy', run: 'rest', light: 'day' },
       { t: '{아이}이랑/랑 도서관에 가서 만화책만 보다 왔다. 이래도 되나 싶었는데 {아이}이/가 오랜만에 신나 보여서 다음 주에 또 가기로 했다.', place: 'library', who: 'me', face: 'home', run: 'rest', light: 'day', emote: '♪' },
       { t: '{아이}이/가 직접 생각해 낸 라면이라면서 우유랑 치즈랑 깻잎을 넣고 끓여 줬다. 맛은 이상했는데 신이 나 있어서 다 먹었다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk', emote: '♪' },
       { t: '저녁에 책을 안 펴고 {아이}이랑/랑 동네를 걸었다. 들어오는 길에 {아이}이/가 내일은 수학을 좀 해 볼까 한다. 그러라고만 했다.', place: 'shadows', who: 'me', face: 'home', run: 'walk', light: 'night' },
@@ -79548,7 +79881,7 @@ const awaySchool = (s) => awayTerm(s) && !isVacation(s) && !schoolOut(s)
 // 학교에 못 가는 아침이 한창인가. 교실에 거의 못 들어가는 아이가 오늘 체육을 했다거나 내일 모둠 숙제를 한다고 하면 어긋난다.
 const skipsNow = (s) => s.affair?.id === 'skip' && s.affair.heat >= 46 && !isVacation(s) && !schoolOut(s)
 // 교실에 있어야 벌어지는 이야기인가. 첫머리의 글만 본다.
-const classWords = /급식|교생|수련회|체험학습|수학여행|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사/
+const classWords = /급식|교생|수련회|체험학습|수학여행|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사|합창 대회 연습/
 const ofClass = (e) => (e.classTold ??= classWords.test([e.title, e.text, e.lines].map(String).join(' ')))
 // 교실에 안 가는 아이의 집에서는 그런 이야기를 돌아갈 때까지 미룬다. 그 일 자체의 이야기, 달력에 적힌 날, 한 번뿐인 입시와 졸업은 그대로 온다.
 function classWaits(s, e) {
@@ -80114,8 +80447,8 @@ const yarnKeys = {
   // {친구} 저녁을 챙겨 준 집(a-snack-tab)에는 저녁을 혼자 먹는 친구 얘기를 또 하지 않는다.
   meal: (s) => pastChoice(s, 'a-snack-tab') !== 2,
   book: () => true,
-  // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 서른 명인 남해 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
-  petition: (s) => month(s) < 11 && s.area !== 5,
+  // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 적은 시골 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
+  petition: (s) => month(s) < 11 && !countryside(s),
   // 학교에서 오는 길의 얘기라 desk 처럼 10월까지만 연다. 다른 어른한테 장기를 배웠거나 벌써 이겨 본 아이(a-no-academy, a-guard, gm-janggi)에게는 안 온다.
   late20: (s) => month(s) < 11 && s.seen['gm-janggi'] == null && s.seen['a-guard'] == null && pastChoice(s, 'a-no-academy') !== 1 && ![...s.due, ...s.queue].some((d) => /^(a-guard|gm-janggi)$/.test(d.id)),
   // {짝}이 토요일에 집에 있고, 아이와 뛰러 나갈 만큼 기운과 사이가 남은 집에만 온다. 밤 배달을 막 들킨 집에도 안 온다.
@@ -80265,7 +80598,8 @@ function affairWeek(s) {
     // 이달에 벌써 세 번 고르는 집에서는 다음 이야기가 한두 주 기다린다.
     // 날짜를 잡아 둔 일(soon)은 다른 일이 있어도 그 주에 온다.
     busy = !e.beats?.[a.step]?.soon && ((!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q)))
-  if ((busy && !late) || examWeek(s) === s.week) return
+  // 가족 여행을 간 주에는 집에서 벌어지는 일이 한 주 기다린다.
+  if ((busy && !late) || examWeek(s) === s.week || s.queue.some((q) => q.week === s.week && String(q.id).startsWith('w-trip-'))) return
   // 이야기가 올 수 있는 주에만 날을 센다. 시험이나 다른 일로 못 고른 주까지 세면 손도 못 써 보고 늦는다.
   if (a.form === 'clock' && now > a.from) {
     // 학교에서만 벌어지는 장면이 남았으면 여름방학에는 날을 멈추고 개학을 기다린다.
@@ -80330,21 +80664,29 @@ function affairWeek(s) {
     return
   }
   while (e.beats?.[a.step] && !told) {
+    // 골라 둔 장면을 기다리는 사이에 방학이 되어 그 장면이 못 오면, 건너뛴 장면까지 잃지 않게 거기서부터 다시 고른다.
+    if (a.leapt != null && !canBeat(s, a, e.beats[a.step])) a.step = a.leapt
+    const from = a.step
     if (a.shape) nextBeat(s, a, e)
     const beat = e.beats[a.step]
     if (!beat) return
-    if (now - a.last < beat.after) return
+    if (now - a.last < beat.after) {
+      if (a.step > from) a.leapt ??= from
+      return
+    }
     if (a.shape === 'again' && !a.back && napAffair(s, beat.id)) return
     const story = storyOf(beat.id) || {},
       open = (z) => (!beat.if || beat.if(z, a)) && fits(z, story)
     // 방학이라 못 오는 학교 이야기는 버리지 않고 개학할 때까지 기다린다.
     if (!open(s) && (isVacation(s) || schoolOut(s)) && open({ ...s, turn: s.turn + { 7: 2, 8: 1, 1: 2, 2: 1 }[month(s)], week: 1 })) return
     a.step++
+    a.leapt = null
     if (open(s) && call(beat.id, a.shape !== 'pass')) return void (a.count = (a.count || 0) + 1)
   }
 }
 // 내가 앞에서 고른 일 때문에 벌어지는 이야기인가. 깃발이 서 있어야 오는 이야기가 그렇다. 이런 이야기는 먼저 온다.
 const mineNext = (b) => /(^|[^!])on\(s, '/.test(String(b.if || ''))
+const canBeat = (s, a, b) => s.seen[b.id] == null && (!b.if || b.if(s, a)) && fits(s, storyOf(b.id) || {})
 // 앞뒤가 이어지지 않는 일은 적힌 차례만 따르지 않는다. 지금 올 수 있는 것 가운데 요 앞에 온 이야기들과 덜 닮은 것까지 건너뛴다.
 // 뒤에 남는 이야기가 모자라지 않을 만큼만 건너뛴다.
 function nextBeat(s, a, e) {
@@ -80352,7 +80694,7 @@ function nextBeat(s, a, e) {
   if (face?.row) return
   const rows = e.beats
       .map((b, i) => ({ b, i, story: storyOf(b.id) }))
-      .filter(({ b, i, story }) => i >= a.step && story && s.seen[b.id] == null && (!b.if || b.if(s, a)) && fits(s, story)),
+      .filter(({ b, i, story }) => i >= a.step && story && canBeat(s, a, b)),
     // 다시 온 일은 다시 온 날의 이야기부터 겪는다. 그 전에는 그 이야기를 꺼내지 않는다.
     late = (x) => a.shape === 'again' && face.back.at.includes(x.b.id),
     back = rows.filter(late),
@@ -80535,7 +80877,7 @@ function closeAffair(s, how) {
   // {친구}과/와 얽힌 일이 끝나고 두어 달은 까닭 없이 또 싸웠다는 줄이 나오지 않는다(course.js 의 feedLine).
   if (affairFaces[id]?.with === '단짝') s.palSore = weekNo(s) + 11
   if (how === 'bad') s.scar = { id, from: s.turn, until: s.turn + (e.short ? 4 : 12) }
-  if (e.wake?.[how]?.length) s.wake = { id, how, at: weekNo(s) + 2, used: 0 }
+  if (e.wake?.[how]?.length) s.wake = { id, how, from: weekNo(s), at: weekNo(s) + 2, used: 0 }
   const [next, months] = e.later?.[how] || []
   if (next && storyOf(next)) s.due.push({ turn: s.turn + months, id: next, from: { title: e.name, say: '', turn: s.turn } })
 }
@@ -80751,7 +81093,7 @@ const sceneLine = (s, act, r, more) => ({
   out: null,
   day: null,
   key: '',
-  place: (s.area === 5 && seaside[r.place]) || r.place || 'living',
+  place: placeHere(s, r.place, r.who) || 'living',
   who: r.who || 'child',
   face: r.face || '',
   run: r.run || 'walk',
@@ -80964,8 +81306,8 @@ function afterLine(s, only = null) {
         !(heavy && sunny(r)) && !amiss(s, r.t) && !classMisses(s, r) &&
         !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) &&
         !(on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t))
-    // 전학이나 이사로 끊긴 첫사랑이 이번 주에 도서관에 같이 가지는 않는다.
-    if (x.id.startsWith('w-love-') && hearts.state(s) === 'gone') continue
+    // 전학이나 이사로 끊긴 첫사랑도, 그만 만나기로 한 첫사랑도 이번 주에 집 앞까지 데려다주지는 않는다.
+    if (x.id.startsWith('w-love-') && ['gone', 'over'].includes(hearts.state(s))) continue
     // 같은 보기에 꼴이 여럿이면(forms) 앞의 판에서 안 본 것부터 나온다.
     const r = plain.forms ? lineForm(s, x.id + x.i, plain, fine) : fine(plain) && plain
     if (!r) continue
@@ -81088,6 +81430,8 @@ function wakeLine(s) {
       w.at = now + 1
       return null
     }
+    // 세 달이 지난 줄은 버린다. 그때까지 밀리면 다 나은 팔에 아직 힘이 없다고 하고, 벌써 같이 노는 둘이 아직 서먹하다고 한다.
+    if (!r.wait && now - (w.from ?? s.affairEnd) > 12) continue
     if ((r.if && !r.if(s)) || (on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t))) continue
     w.at = now + 3 + Math.floor(roll(s, 'wake/' + w.used) * 2)
     return besides(w.id, () => sceneLine(s, 'wake', r, { affair: true }))
@@ -81684,7 +82028,7 @@ const crux = (() => {
     if (!row || s.turn < row.from || s.turn > row.to || weekNo(s) - (s.affairEnd ?? -99) < (s.turn < row.to ? 8 : 3) || weekTaken(s)) return false
     const { id } = row,
       page = storyOf(`hx-${id}-1`)
-    if (!page || !fits(s, page) || (book()[id].when && !book()[id].when(s)) || (book()[id].ready && !book()[id].ready(s))) return false
+    if (!page || !fits(s, page) || (id === 'empty' && s.cruxMute) || (book()[id].when && !book()[id].when(s)) || (book()[id].ready && !book()[id].ready(s))) return false
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
@@ -81714,14 +82058,16 @@ const crux = (() => {
   const helpDirs = (id) => book()[id]?.dirs || ['easy']
   // 아이의 속마음은 둘 가운데 하나다. 0 이면 갈림길의 첫째 보기, 1 이면 둘째 보기가 맞는다.
   const side = (s, id) => (s.crux?.id === id ? s.crux.side : null) ?? +(roll(s, 'crux/side/' + id, 0) < 0.5)
-  // 교복을 안 입은 월요일부터 끝 장면까지 학교에 안 나가는 때
+  // 교복을 안 입은 수요일부터 끝 장면까지 학교에 안 나가는 때
   const away = (s) => s.crux?.id === 'quit' && s.crux.step > 3
   // 단짝과 인사만 하는 사이로 끝난 고3(hx-pair-scar). 수시 발표가 난 뒤에 푸는 줄(looseends.js 의 pal)이 나올 때까지 단짝이 집에 놀러 오지 않는다.
   const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
   // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
   // 말을 걸지 않는 석 달(cruxMute)에는 아이가 먼저 수다를 떠는 이야기도 미룬다.
   const muteMiss = ['d-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook'],
-    clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id))
+    clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)) ||
+      // 쓰러져서 책을 치운 두 달에도 그대로 미룬다.
+      (s.turn - s.seen?.['hx-empty-lost'] < 2 && !!book().empty?.clash?.includes(id))
   const fits5 = (s, id, i) => i === side(s, id)
   // stories-hx.js 의 보기가 고를 때마다 부른다. step 은 1~5 이거나 끝의 이름이다.
   function chose(s, id, step, i, n, title, say) {
@@ -83263,6 +83609,8 @@ affairStories.push(
       '{아이}이/가 사실은 걔랑 같은 반이라고 털어놨다. ' +
       leftGrade(s) +
       ' 때 {아이}을/를 놀리던 단톡방을 만든 애 얘기다. ' +
+      // 조사 중이라는 말을 끝으로 이 일이 지나간 집은 어떻게 끝났는지 여기서 안다.
+      (on(s, 'leftReport') && !on(s, 'leftSign') ? '그때 신고한 일은 그 애가 주의를 받고 끝났다. ' : '') +
       (leftLast(s) ? '중학교에 들어가고' : '새 학년이 되고') +
       ' 여태 말을 안 한 거다. 왜 이제 말하냐고 했더니 “말하면 {나}이/가 또 울 것 같은 얼굴 할까 봐”라고 했다. 이번 주부터는 모둠까지 같다.',
     pick: [
@@ -83304,7 +83652,7 @@ afterBook['w-left-good'] = [
 ]
 afterBook['w-left-bad'] = [
   { t: '{아이}이/가 그린 고양이 그림에 새 학교 애가 ‘잘 그린다’라고 써 줬다며 보여 줬다. 그래도 버스에서는 예전 학교 애들을 만날까 봐 모자를 눌러쓴다.', w: 3, place: 'paper', who: 'child', face: 'home', run: 'rest', if: leftThere },
-  { t: '사서 선생님이 점심마다 {아이} 먹으라고 귤을 챙겨 주신다고 한다. 교실은 아직 불편한지 종이 치고 나서야 들어간다.', w: 3, place: 'library', who: 'child', face: 'quiet', run: 'rest', if: leftOnDays },
+  { t: '사서 선생님이 점심마다 {아이} 먹으라고 귤을 챙겨 주신다고 한다. 점심시간에는 아직 교실보다 도서관이 편하단다.', w: 3, place: 'library', who: 'child', face: 'quiet', run: 'rest', if: leftOnDays },
   { t: '{아이}이/가 상담실에서 하는 보드게임을 처음 이겼다고 자랑했다. 학교 얘기를 하면서 웃는 걸 오랜만에 봤다.', w: 3, place: 'counsel', who: 'child', face: 'home', run: 'rest', if: leftOnDays },
 ]
 afterBook['w-left-hall'] = [
@@ -83371,7 +83719,7 @@ affairs.night = {
     { when: 'hot', t: '할머니가 {아이} 눈 밑을 보고 왜 이러냐고 물으셨다. {아이}이/가 “공부해서요” 하길래 폰 때문이라고는 말 못 하고 사과만 깎았다.', place: 'grandma', who: 'grandmaMe', face: 'uneasy', run: 'talk' },
     { when: 'hot', t: '새벽 두 시에 {아이} 방 앞에 가 보니 안에서 게임 소리가 났다. 내 발소리가 들렸는지 바로 끊겼다. 매일 밤 이러고 있으니 나도 지친다.', place: 'shutDoor', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', light: 'night' },
     { when: 'hot', t: '{아이}한테 우유를 사 오라고 했는데 휴지를 들고 왔다. 잠을 못 자니까 무슨 말을 해도 반은 흘려듣는다.', place: 'door', who: 'me', face: 'sleepy', run: 'walk', emote: '...' },
-    { when: 'hot', t: '{아이}이/가 학원 버스에서 잠들어 차고지까지 갔다고 기사님이 전화를 하셨다. 데리러 가면서 화도 나고 걱정도 됐다.', place: 'busStop', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night', if: (s) => lessonsOf(s) > 0 && s.area !== 5 },
+    { when: 'hot', t: '{아이}이/가 학원 버스에서 잠들어 차고지까지 갔다고 기사님이 전화를 하셨다. 데리러 가면서 화도 나고 걱정도 됐다.', place: 'busStop', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night', if: (s) => lessonsOf(s) > 0 && !countryside(s) },
     { when: 'hot', t: '나갈 시간이 다 됐는데 {아이}이/가 양말을 신다 말고 현관 벽에 기대 잠들어 있었다. 깨우다가 아침부터 둘 다 짜증만 냈다.', place: 'door', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', if: classWeek },
     { when: 'hot', t: '{아이} 방 휴지통에서 에너지 음료 캔이 네 개나 나왔다. 안 보이게 과자 상자로 덮어 놓은 걸 보고 더 화가 났다.', place: 'room', who: 'meOnly', face: 'startled', run: 'rest', emote: '땀' },
     { when: 'hot', t: '{아이}이/가 체육 시간에 주저앉았다고 보건실에서 전화가 왔다. 놀라서 받았더니 자는 거라고, 그냥 재우겠다고 하셨다.', place: 'nurse', who: 'nurse', face: 'sleepy', run: 'sleep', if: classWeek },
@@ -83809,7 +84157,7 @@ affairStories.push(
       if (month(s) === 3 || month(s) === 4)
         return '새 담임 선생님이 ' + (s.turn < 84 ? '작년' : '중3 때') + ' 기록을 뽑아서 보여 주셨다. 2학기에만 ' + count + '이다. {아이}은/는 요즘도 새벽 다섯 시에 자고, 학교에서는 깨워도 고개를 안 든다. ' + ask
       return classWeek(s)
-        ? (ride ? '“오늘도 1교시부터 보건실에 갔어요.”' : '“오늘도 3교시 끝나고 왔어요.”') + ' 담임 선생님이 출석부를 펴서 보여 주셨다. ' + count + '이다. {아이}은/는 새벽 다섯 시에 자고, 학교에서는 깨워도 고개를 안 든다. ' + ask
+        ? (ride ? '“오늘도 1교시부터 보건실에 갔어요.”' : '“오늘도 3교시 끝나고 왔어요.”') + ' 담임 선생님이 출석부를 펴서 보여 주셨다. ' + count + '이다. {아이}은/는 ' + (phoneKept(s) ? '폰을 맡아 뒀는데도 ' : '') + '새벽 다섯 시에 자고, 학교에서는 깨워도 고개를 안 든다. ' + ask
         : '방학인데 담임 선생님이 보자고 하셔서 학교에 갔다. “' + count + '이에요.” 오후 두 시인데 {아이}은/는 집에서 아직 잔다. 오늘도 새벽 다섯 시에 불을 껐다. ' + ask
     },
     pick: [
@@ -85496,7 +85844,7 @@ afterBook['w-accused-song'] = [
       { when: 'hot', t: '{짝}이/가 빨래 바구니를 안고 소파에서 잠들었다. 요즘 집안일을 혼자 다 하니 힘들 거다. 깨우지 않고 이불을 덮어 줬다.', place: 'living', who: 'couple', face: 'sleepy', run: 'doze', emote: 'zzz', light: 'night', if: cut },
       { when: 'hot', t: '{짝}이/가 약봉지를 놓으면서 그러게 진작 좀 쉬지 그랬냐고 했다. 맞는 말인데도 아픈 사람한테 할 소린가 싶어 서운했다.', place: 'living', who: 'couple', face: 'quiet', run: 'talk', emote: '욱', if: cut },
       { when: 'hot', t: '아침에 일어나니 {아이}은/는 혼자 시리얼을 먹고 벌써 학교에 갔다. 그릇까지 씻어 놓고 간 걸 보니 대견하면서도 짠했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => cut(s) && schoolDay(s) },
-      { when: 'hot', t: '계단을 한 층 올라가고 숨이 차서 난간을 잡았다. 내려오시던 3층 할머니가 장바구니를 우리 집 앞까지 들어다 주셨다.', place: 'elevator', tag: '계단', who: 'meOnly', face: 'uneasy', run: 'walk', emote: '땀', if: cut },
+      { when: 'hot', t: '계단을 한 층 올라가고 숨이 차서 난간을 잡았다. 내려오시던 3층 할머니가 장바구니를 우리 집 앞까지 들어다 주셨다.', place: 'elevator', tag: '계단', who: 'meOnly', face: 'uneasy', run: 'walk', emote: '땀', if: (s) => cut(s) && !countryside(s) },
       { when: 'hot', t: '저녁 여덟 시에 회사에서 {아이}한테 밥 먹었냐고 전화했더니 나는 먹었냐고 되물었다. 나도 아직이라 얼른 들어간다고 했다.', place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', light: 'night', if: (s) => cut(s) && on(s, 'sickBack') },
       { when: 'hot', t: '{아이} 체육복을 빨아야 한다고 {짝}한테 말하는 걸 깜빡했다. {짝}은/는 왜 말을 안 했냐고 하고, 나는 아픈 사람이 그것까지 챙겨야 하냐고 해서 싸웠다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'talk', if: (s) => cut(s) && schoolDay(s) },
       // 떼기 전, 견딜 만할 때
@@ -85552,7 +85900,7 @@ afterBook['w-accused-song'] = [
     max: 18,
     later: { good: ['w-sick-offer', 3], bad: ['w-sick-early', 3] },
     // 내가 멀쩡하다가 갑자기 앓아눕는 얘기, 놀러 가는 얘기, 다른 병 검사 얘기는 이 일과 어긋난다.
-    clash: ['h-flu', 'c-trip', 'd-checkup', 'b-recheck', 'b-recheck-late', 'b-gym', 'b-dayoff', 'c-menopause', 'c-sleep', 'c-kimjang'],
+    clash: ['h-flu', 'c-trip', 'd-checkup', 'b-recheck', 'b-recheck-late', 'b-gym', 'b-dayoff', 'b-only', 'c-menopause', 'c-sleep', 'c-kimjang'],
     // 한 번 크게 놀란 사람이 또 검진을 미루지는 않는다. 속이 아픈 동안에는 맵고 쓴 것도 안 먹는다.
     skips: ['b-recheck', 'd-first-me'],
     mute: /검진|커피|매운|맥주|소주|라면을 끓|얼굴이 좋아졌는데|숨이 안 찼|잠을 좀 잤더니|배드민턴을 한 시간/,
@@ -85799,7 +86147,7 @@ afterBook['w-accused-song'] = [
           mark: '나서기', plain: true,
           fx: '체력-6 신뢰+6 짝체력+4',
           heat: 7,
-          then: '김치통은 냉장고 맨 아래 칸, 다른 이불은 안방 옷장 위 칸에 있다고 하나하나 답해 줬다. 답을 하면 또 다른 걸 묻는다. 옆 침대 할머니가 회사에서 자꾸 연락이 오냐고 물으셔서 집이라고 했더니 웃으셨다.',
+          then: '김치통은 냉장고 맨 아래 칸, 다른 이불은 안방 옷장 위 칸에 있다고 하나하나 답해 줬다. 답을 하면 또 다른 걸 묻는다. 옆 침대 어르신이 회사에서 자꾸 연락이 오냐고 물으셔서 집이라고 했더니 웃으셨다.',
           by: {
             surgery: {
               heat: -2,
@@ -86084,7 +86432,7 @@ afterBook['w-accused-song'] = [
       text: (s) =>
         '{아이}이/가 요즘 저녁 여섯 시면 집에 온다. 밤까지 ' +
         (nightSchool(s) ? '학교에 남아서 하던 야간 자율학습을 뺐다고' : '있던 독서실은 그만뒀다고') +
-        ' 한다. “왜?” “또 쓰러지면 집에 누가 있어야 되잖아.” {아이}이/가 냉장고에서 반찬을 꺼내며 말했다. 내가 회사에서 쓰러진 지 세 달이 지났다.',
+        ' 한다. “왜?” “또 쓰러지면 집에 누가 있어야 되잖아.” {아이}이/가 냉장고에서 반찬을 꺼내며 말했다. 내가 회사에서 쓰러진 지 몇 달이 지났다.',
       pick: [
         {
           say: '“내 걱정은 말고 가서 공부해”',
@@ -88193,7 +88541,7 @@ const cutMemory = (() => {
       shop: '{아이}이/가 둘이 나눠 먹던 아이스크림을 장바구니 맨 밑으로 밀어 넣었다.',
       rain: '“저기 아이스크림 판다.” {아이}이/가 창문에 코를 댔다. “반 나눠 먹을 사람?”',
       good: '나중에 보니 둘이 아이스크림 하나를 반으로 갈라 한쪽씩 입에 물고 있었다.',
-      bad: '편의점에서 {아이}이/가 아이스크림 하나를 사더니 반을 갈라서 나한테 건넸다. “녹기 전에 먹어.”',
+      bad: '{아이}이/가 냉동실에서 아이스크림 하나를 꺼내더니 반을 갈라서 나한테 건넸다. “녹기 전에 먹어.”',
     },
   }
   const key = (s) => s.temper.detail ? 'band' : s.temper.competitive ? 'sign' : hasSmart(s) ? 'phone' : 'half'
@@ -88230,7 +88578,7 @@ const cutMemory = (() => {
   function beforeLetter(s) {
     if (on(s, 'cutCall')) {
       return [
-        `“{나}도 그날 ${s.area === 5 ? '정류장' : '엘리베이터'}에서 미안하다고 먼저 했지?” `,
+        `“{나}도 그날 ${countryside(s) ? '정류장' : '엘리베이터'}에서 미안하다고 먼저 했지?” `,
         '“걔 엄마가 나랑 말하지 말랬잖아. 글은 괜찮을까?” ',
         '“이번엔 전화하지 말고 이것만 읽어 봐.” ',
       ][affairAnswer(s, 'w-cut-mom')] || ''
@@ -88553,14 +88901,14 @@ const cutMemory = (() => {
       id: 'w-cut-mom',
       chain: true,
       topic: '이웃',
-      // 남해 집은 마당 있는 집이라 버스 정류장에서 만난다.
-      place: (s) => (s.area === 5 ? 'busStop' : 'elevator'),
+      // 시골집은 마당 있는 집이라 버스 정류장에서 만난다.
+      place: (s) => (countryside(s) ? 'busStop' : 'elevator'),
       who: 'moms',
       face: 'uneasy',
       tone: 'awkward',
       alarm: 'talk',
-      title: (s) => (s.area === 5 ? '버스 정류장에서' : '엘리베이터에서') + ' 만난 {친구} 엄마',
-      text: (s) => '애들이 절교한 날 내가 전화한 뒤로 {친구} 엄마는 길에서 봐도 고개만 까딱한다. ' + (s.area === 5 ? '오늘은 버스 정류장에 둘만 서 있는데' : '오늘은 엘리베이터에 둘만 탔는데') + ' 그 엄마가 먼저 말을 꺼냈다. “애들 일은 애들끼리 풀게 두면 좋겠어요. {친구}이/가 요즘 잠을 잘 못 자요.” 미안하기도 하고 서운하기도 하다.',
+      title: (s) => (countryside(s) ? '버스 정류장에서' : '엘리베이터에서') + ' 만난 {친구} 엄마',
+      text: (s) => '애들이 절교한 날 내가 전화한 뒤로 {친구} 엄마는 길에서 봐도 고개만 까딱한다. ' + (countryside(s) ? '오늘은 버스 정류장에 둘만 서 있는데' : '오늘은 엘리베이터에 둘만 탔는데') + ' 그 엄마가 먼저 말을 꺼냈다. “애들 일은 애들끼리 풀게 두면 좋겠어요. {친구}이/가 요즘 잠을 잘 못 자요.” 미안하기도 하고 서운하기도 하다.',
       pick: [
         {
           say: '“전화드려서 놀라셨죠” 하고 사과한다',
@@ -88584,7 +88932,7 @@ const cutMemory = (() => {
           mark: '나서기', only: -1,
           fx: '짜증-5 친구-5 체력-2',
           heat: 9,
-          then: (s) => '쏘아붙이고 나니 속은 시원했다. {친구} 엄마는 ' + (s.area === 5 ? '버스가 오자마자 인사도 없이 탔다.' : '엘리베이터 문이 열리자마자 인사도 없이 내렸다.') + ' 그런데 다음 날 {아이}이/가 울상으로 왔다. 그 엄마가 {친구}한테 {아이}이랑/랑 말도 하지 말라고 했단다. 내가 따진 게 애들한테 그대로 돌아갔다.',
+          then: (s) => '쏘아붙이고 나니 속은 시원했다. {친구} 엄마는 ' + (countryside(s) ? '버스가 오자마자 인사도 없이 탔다.' : '엘리베이터 문이 열리자마자 인사도 없이 내렸다.') + ' 그런데 다음 날 {아이}이/가 울상으로 왔다. 그 엄마가 {친구}한테 {아이}이랑/랑 말도 하지 말라고 했단다. 내가 따진 게 애들한테 그대로 돌아갔다.',
         },
         {
           say: '그러자고만 하고 와서 {아이} 생각을 묻는다',
@@ -88828,7 +89176,7 @@ const cutMemory = (() => {
             tease: {
               heat: 5,
               clue: '{친구}은/는 {아이}한테 사과를 못 받아서 아직 화가 나 있다.',
-              then: '{아이}은/는 {친구}을/를 안 마주치니 편하다고 한다. 그런데 {친구}이/가 애들한테 {아이}이/가 사과도 안 하고 가 버렸다고 말했단다. 그 얘기를 하면서 {아이}이/가 나랑 눈을 못 맞췄다. 뭘 사과해야 하는 거냐고 물으니 별거 아니라고만 한다.',
+              then: '{아이}은/는 {친구}을/를 안 마주치니 편하다고 한다. 그런데 {친구}이/가 애들한테 {아이}이/가 사과도 안 하고 가 버렸다고 말했단다. 그 얘기를 하면서 {아이}이/가 나랑 눈을 못 맞췄다. 제대로 사과한 적은 있냐고 물으니 별거 아니었다고만 한다.',
             },
             relay: {
               heat: 5,
@@ -90846,7 +91194,8 @@ const cutMemory = (() => {
             sorry + '이제 놀리는 애도 없다. {그애}은/는 어떠냐고 물으니 “걔 이제 별로야” 한다.',
           seen: (met
             ? '방문 앞에서 서로 미안하다고 한 뒤로 {아이}이랑/랑 {친구}은/는 다시 붙어 다닌다. '
-            : '소문은 애들이 {아이} 공책 뒷장을 봐서 난 거였다. {아이}이/가 {친구}한테 의심해서 미안하다고 했다. ') +
+            : // 공책을 돌려 본 애들이 벌써 와서 사과한 집(w-leak-board)은 소문이 왜 났는지 안다.
+              (pastAffairChoice(s, 'w-leak-board') === 0 ? '' : '소문은 애들이 {아이} 공책 뒷장을 봐서 난 거였다. ') + '{아이}이/가 {친구}한테 의심해서 미안하다고 했다. ') +
             sorry + '{그애} 이름을 쓴 공책은 버렸단다. 아직 좋아하냐고 물으니 “언제 적 얘기야” 한다.',
         })[how(s)]
       },
@@ -91045,7 +91394,7 @@ const cutMemory = (() => {
       { when: 'mid', place: 'desk', who: 'child', face: 'quiet', run: 'rest',
         t: '{상대}, {셋째}이랑/랑 셋이 똑같이 맞춘 열쇠고리가 {아이} 책상 서랍에 들어 있었다. 버리지는 않은 걸 보니 아직 미련이 있는 것 같다.' },
       { when: 'mid', place: 'street', who: 'moms', face: 'uneasy', run: 'talk',
-        t: '{셋째} 엄마가 길에서 나를 붙잡고 애들한테 무슨 일이 있냐고 물었다. {셋째}이/가 집에서는 아무 말도 안 한단다. 나도 아직 잘 모른다고 했다.' },
+        t: '{셋째} 엄마가 길에서 나를 붙잡고 애들한테 무슨 일이 있냐고 물었다. {셋째}이/가 집에서는 아무 말도 안 한단다. 애들끼리 좀 다퉜다고만 했다.' },
       { when: 'mid', place: 'wayHome', who: 'me', face: 'home', run: 'walk', light: 'dusk',
         t: '친구랑 싸우면 어떻게 했냐고 {아이}이/가 물었다. 스무 살 때 싸우고 여태 연락을 안 하는 친구가 있는데, 그 얘기는 차마 못 했다.' },
       { when: 'mid', if: atSchool, place: 'kitchen', who: 'me', face: 'home', run: 'talk',
@@ -93588,7 +93937,7 @@ const pencilCase = (() => {
               flag: 'teamOnTime',
               then: (s) =>
                 byAcademy(s)
-                  ? '애들이랑 여덟 시에 게임을 할 수 있게 {아이} 학원을 한 시간 빠른 반으로 옮겼다. 셔틀이 없는 시간이라 가끔은 내가 데려다줘야 한다. 그날 저녁 여덟 시에 {아이}이/가 애들한테 지금 들어가도 되냐고 물었다. 조금 있으니 방에서 떠드는 소리가 났다.'
+                  ? '애들이랑 여덟 시에 게임을 할 수 있게 {아이} 학원을 한 시간 빠른 반으로 옮겼다. 버스가 없는 시간이라 가끔은 내가 데려다줘야 한다. 그날 저녁 여덟 시에 {아이}이/가 애들한테 지금 들어가도 되냐고 물었다. 조금 있으니 방에서 떠드는 소리가 났다.'
                   : '여덟 시부터 한 시간만 게임을 하고 그다음에 숙제를 하기로 했다. 잘 시간이 늦어질까 봐 걱정은 된다. 그날 저녁 여덟 시에 {아이}이/가 애들한테 지금 들어가도 되냐고 물었다. 조금 있으니 방에서 떠드는 소리가 났다.',
             },
             mouth: {
@@ -93700,7 +94049,7 @@ const pencilCase = (() => {
   )
 
   afterBook['w-team-ask'] = [
-    { t: '저번에 게임 팀 일을 도와준 뒤로 {아이}이/가 게임 얘기를 먼저 꺼낸다. 무슨 말인지 반은 모르겠지만 말을 걸어 주니 좋다.', w: 3, place: 'dinner', who: 'child', face: 'home', run: 'talk' },
+    { t: '저번에 게임 팀 일을 도와준 뒤로 {아이}이/가 게임 얘기를 먼저 꺼낸다. 무슨 말인지 반은 모르겠지만 말을 걸어 주니 좋다.', if: (s) => s.affairs?.team !== 'bad', w: 3, place: 'dinner', who: 'child', face: 'home', run: 'talk' },
     { t: '“게임 팀 얘기, 이제 신경 안 써도 돼.” {아이}이/가 양말을 벗으면서 말했다. 부탁을 미뤘더니 그사이에 마음을 접은 것 같다.', w: 3, place: 'living', who: 'child', face: 'quiet', run: 'rest' },
     { t: '토요일 농구 모임에 같이 다니는 애가 {아이}을/를 데리러 왔다. 얼마 전까지 이름도 모르던 애인데 현관에서 빨리 나오라고 소리를 질렀다.', w: 3, place: 'door', who: 'friend', face: 'cheer', run: 'walk' },
   ]
@@ -94957,8 +95306,8 @@ const pencilCase = (() => {
       title: '몇 년 모은 게 다 없어졌다',
       text: (s) =>
         ({
-          taken: (promised(s) ? '{상대}은/는 게임 계정을 돌려준다고 말만 하고 계속 미뤘다. 겨우 돌려받고 보니 아이템이 하나도 없었다.' : '비밀번호를 바꾼 건 {상대}이었다. 돌려준다고 말만 하고 계속 미루더니, 겨우 돌려받은 게임 계정에는 아이템이 하나도 없었다.') + ' 둘은 이제 말도 안 한다. {아이}은/는 게임을 지우고 저녁마다 침대에 누워만 있다.',
-          passed: '{상대}이/가 게임 계정을 아는 형한테 다시 빌려줬는데, 그 형이 비밀번호를 바꾸고 연락을 끊었다. 남한테 알려 준 거라 게임 회사도 못 도와준단다. {아이}은/는 게임을 지우고 저녁마다 침대에 누워만 있다.',
+          taken: (promised(s) ? '{상대}은/는 게임 계정을 돌려준다고 말만 하고 계속 미뤘다. 겨우 돌려받고 보니 아이템이 하나도 없었다.' : '비밀번호를 바꾼 건 {상대}이었다. 돌려준다고 말만 하고 계속 미루더니, 겨우 돌려받은 게임 계정에는 아이템이 하나도 없었다.') + ' 둘은 이제 말도 안 한다. {아이}은/는 ' + (pastAffairChoice(s, 'w-account-buy') === 1 ? '나랑 새로 시작한 게임까지' : '게임을') + ' 지우고 저녁마다 침대에 누워만 있다.',
+          passed: '{상대}이/가 게임 계정을 아는 형한테 다시 빌려줬는데, 그 형이 비밀번호를 바꾸고 연락을 끊었다. 남한테 알려 준 거라 게임 회사도 못 도와준단다. {아이}은/는 ' + (pastAffairChoice(s, 'w-account-buy') === 1 ? '나랑 새로 시작한 게임까지' : '게임을') + ' 지우고 저녁마다 침대에 누워만 있다.',
           sold: '빌려준 게 아니라 {아이}이/가 삼만 원을 받고 {상대}한테 넘긴 게임 계정이었다. ' + (pastAffairChoice(s, 'w-account-buy') === 2 ? '돈은 돌려줬는데 그사이에' : '도로 달라고 싸우다가') + ' 사고판 게 걸려서 계정이 아예 막혔다. 이제 둘 다 못 쓴다. {아이}은/는 누구 탓도 못 하고 저녁마다 누워만 있다.',
         })[why(s)],
       pick: [
@@ -94971,11 +95320,12 @@ const pencilCase = (() => {
           then: '뭐가 제일 아깝냐고 물으니 {아이}이/가 벽을 본 채로 하나씩 말했다. 듣다 보니 열한 시가 넘었다. 게임을 더 하게 해 달라는 말은 한마디도 안 했다. 다 말하고 나서는 이불을 걷고 일어나 앉았다.',
         },
         {
-          say: '새 계정을 만들고 게임 시간을 다시 정한다',
+          // 새로 시작하자며 나도 계정을 만든 집(w-account-buy)은 새 계정을 처음 꺼내는 것처럼 말하지 않는다.
+          say: (s) => (pastAffairChoice(s, 'w-account-buy') === 1 ? '나랑 만든 새 계정으로 시간을 정해 두고 하게 한다' : '새 계정을 만들고 게임 시간을 다시 정한다'),
           mark: '규칙',
           fx: '의욕+4 스스로+3 집중-3',
           place: 'screen',
-          then: '게임은 하루 한 시간으로 정하고 새 계정으로 처음부터 다시 시작했다. 같이 하던 애들보다 너무 뒤처져서 재미없다더니 며칠 지나니 또 떠든다. 비밀번호는 저만 알기로 했다. 또 빌려 달라는 애가 있으면 뭐라고 할지도 같이 정해 뒀다.',
+          then: (s) => '게임은 하루 한 시간으로 정하고 ' + (pastAffairChoice(s, 'w-account-buy') === 1 ? '나랑 만든 새 계정으로 다시 해 보기로 했다. ' : '새 계정으로 처음부터 다시 시작했다. ') + '같이 하던 애들보다 너무 뒤처져서 재미없다더니 며칠 지나니 또 떠든다. 비밀번호는 저만 알기로 했다. 또 빌려 달라는 애가 있으면 뭐라고 할지도 같이 정해 뒀다.',
         },
       ],
     },
@@ -95127,7 +95477,7 @@ const pencilCase = (() => {
           { t: '지갑을 식탁에 두고 씻으러 가다가 도로 들고 들어갔다. {아이}이/가 그걸 보고 있었다. {아이} 빚 얘기가 터진 뒤로 생긴 버릇이다.', place: 'living', who: 'me', face: 'quiet', run: 'walk' },
           { t: '{아이}이/가 친구 생일 선물을 산다며 만 원을 달라고 했다. 선물 사진까지 보여 주는데도 나는 정말이냐고 한 번 더 물었다.', place: 'chat', who: 'me', face: 'uneasy', run: 'talk' },
           { t: '돈을 빌려 달라고 할까 봐 애들이 {아이}을/를 피한다고 한다. 매점에도 혼자 갔다 온단다. 듣고 나니 점심 먹은 게 얹힌 것 같았다.', place: 'cafeteria', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
-          { t: '{짝}이/가 {아이}한테 빚 갚느라 판 이어폰을 다시 사 주자고 했다. 나는 또 팔면 어떡하냐고 했다. 말해 놓고 보니 {아이}이/가 문 앞에 서 있었다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk' },
+          { t: '{짝}이/가 {아이}한테 이어폰을 하나 사 주자고 했다. 나는 그걸 팔아서 또 돈을 걸면 어떡하냐고 했다. 말해 놓고 보니 {아이}이/가 문 앞에 서 있었다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk' },
           { t: '밤에 {아이} 방에서 말소리가 났다. 또 돈 거는 게임 때문인가 싶어 문을 벌컥 열었더니 드라마를 틀어 놓고 영어 대사를 따라 하고 있었다. 서로 민망했다.', place: 'peek', who: 'child', face: 'startled', run: 'phone', light: 'night' },
           // 몇 달 뒤 어떻게 됐는지로 맺는다.
           { t: '지갑을 식탁에 둔 채 씻고 나와서 아차 했다. 지갑은 그대로 있고 그 옆에 {아이}이/가 제 휴대폰을 잠금까지 풀어서 올려놨다. 이제 봐도 된단다. 나는 안 보고 돌려줬다.', place: 'kitchenNight', who: 'me', face: 'home', run: 'rest', light: 'night' },
@@ -97615,7 +97965,9 @@ function photoReply(s, page) {
         : rest === 0
           ? '화 안 내겠다는 약속은 지켰다. 그래도 '
           : rest === 1 ? '같이 경찰서까지 다녀왔는데도 ' : ''
-    return '내 통장에서 나간 오만 원은 끝내 못 찾았다. ' + before + '나는 집에서까지 휴대폰을 주머니에 넣고 다녔다. 오늘은 {아이}이/가 바닥에 떨어진 내 휴대폰을 주워 주더니 두 손을 펴 보였다. “봐. 아무것도 안 눌렀어.” 그 말이 오만 원보다 더 마음에 걸린다.'
+    // 다그치기만 하고 더 묻지 못한 집은 누구 통장에서 나간 돈인지 이날 처음 읽는다.
+    const late = first === 1 && rest < 0
+    return (late ? '알고 보니 {아이}이/가 보낸 오만 원은 내 휴대폰으로 내 통장에서 나간 돈이었다. 그날 내가 먼저 다그쳐서 그 말을 못 들었다. 돈은 끝내 못 찾았고, ' : '내 통장에서 나간 오만 원은 끝내 못 찾았다. ' + before) + '나는 집에서까지 휴대폰을 주머니에 넣고 다녔다. 오늘은 {아이}이/가 바닥에 떨어진 내 휴대폰을 주워 주더니 두 손을 펴 보였다. “봐. 아무것도 안 눌렀어.” 그 말이 오만 원보다 더 마음에 걸린다.'
   }
   // 통장 단위에 맞추기 전 보기는 그때 보낸 액수 그대로 읽는다.
   function extraLoss(s) {
@@ -98183,7 +98535,7 @@ function photoReply(s, page) {
       'b-gift', 'b-shorts', 'b-borrow', 'b-fight', 'c-examover', 'c-burger', 'c-peer', 'c-festival', 'f-leftover', 'h-buddy', 'h-lie',
     ],
     // 반에서 제일 말이 많다거나, 친구 넷이 몰려다니거나, 반장으로 뽑히는 이야기는 같은 학년에는 오지 않는다. 학년이 바뀌면 올 수 있다.
-    skips: ['a-counsel', 'a-velcro', 'a-no-trip', 'b-demerit', 'b-photos340', 'c-burger', 'c-classlist'],
+    skips: ['a-counsel', 'a-velcro', 'a-no-trip', 'b-demerit', 'b-gift', 'b-photos340', 'c-burger', 'c-classlist'],
     skipsIf: (s) => Math.floor((s.seen['w-newkid-open'] ?? s.turn) / 12) === Math.floor(s.turn / 12),
     letter: {
       good: (s) => gradeAt(s) + ' 때 새 반에 친구 없다고 바로 말 안 한 건 {나}이/가 걱정할까 봐 그런 거야. 그해에 딱 한 명 사귀었는데, 걔랑은 지금도 연락해.',
@@ -98313,7 +98665,7 @@ function photoReply(s, page) {
             who: 'me',
             tone: 'awkward',
             face: 'sulky',
-            then: '“나도 알아.” {아이}은/는 그 말만 했다. 그날부터 저녁마다 오늘은 누구한테 말을 걸었냐고 물었더니, 대답이 점점 짧아지다가 요즘은 “몰라” 한마디다. 그러면 안 되는 줄 알면서도 궁금해서 또 묻게 된다.',
+            then: '“나도 알아.” {아이}은/는 그 말만 했다. 그날부터 저녁마다 오늘은 누구한테 말을 걸었냐고 물었더니, 대답이 점점 짧아진다. 그러면 안 되는 줄 알면서도 궁금해서 또 묻게 된다.',
           },
         },
       ],
@@ -99220,7 +99572,7 @@ function photoReply(s, page) {
       title: '회장은 못 됐어도 괜찮단다',
       text: byWhy({
         friend: '{반친구}은/는 회장 선거 때 {상대}을/를 찍었다. {상대}이/가 먼저 부탁해서 그러겠다고 해 놓고, {아이}한테도 찍어 준다고 해 버린 거다. {아이}은/는 “그럼 미리 말하지” 하고 말았다. 전처럼 같이 다니기는 하는데 중요한 부탁은 이제 {반친구}한테 안 할 거란다.',
-        script: '회장 선거 때 애들이 웃은 건 내가 고쳐 준 연설문이 {아이} 말투가 아니어서였다. {아이}은/는 다음에 나가면 자기가 쓴 걸 읽겠다고 한다. 나는 손을 안 대기로 약속했다. 그 연설문 말로 놀리던 애들도 이제 없단다.',
+        script: '회장 선거에서 읽은 연설문은 내가 거의 새로 써 준 거였다. {아이} 말투가 아니라서 그날 애들이 웃었단다. {아이}은/는 다음에 나가면 자기가 쓴 걸 읽겠다고 한다. 나는 손을 안 대기로 약속했다. 그 연설문 말로 놀리던 애들도 이제 없단다.',
         push: '{아이}은/는 회장이 되고 싶었던 게 아니라 내가 나가 보라고 해서 나간 거였다. 이제는 그 얘기를 웃으면서 한다. “나 떨어진 날 {나}이/가 더 슬퍼했잖아.” 맞는 말이다. 나는 그날 잠도 설쳤다.',
       }),
       pick: [
@@ -99252,7 +99604,7 @@ function photoReply(s, page) {
       title: '“이제 그런 거 안 해”',
       text: (s) => ({
         friend: '회장 선거는 벌써 끝났는데 {아이}은/는 {반친구}이랑/랑 아직 서먹하다. 찍어 준다던 {반친구}이/가 {상대}을/를 찍었기 때문이다. {상대}이/가 먼저 부탁해서 그랬다는 건 알아도 서운한 건 안 풀린단다. 반에서 뭘 뽑는다고 하면 “이제 그런 거 안 해” 한다.',
-        script: '회장 선거에서 내가 고쳐 준 연설문을 읽다가 웃음거리가 된 뒤로 {아이}은/는 손을 안 든다. ' + (pastAffairChoice(s, 'w-vote-role') === 1 || s.seen['w-vote-own'] != null ? '반 회의에서 공 얘기를 꺼낸 게 마지막이었다. ' : '') + '발표도, 반에서 뭘 뽑는 것도 “이제 그런 거 안 해” 한다. 내가 욕심을 부려서 고친 말 때문이라 달랠 말도 없다.',
+        script: '회장 선거 연설문이 짧다고 내가 거의 새로 써 줬다. 선거 날 {아이}이/가 그걸 읽는데 애들이 웃었다고 한다. 그 뒤로는 손을 안 든다. ' + (pastAffairChoice(s, 'w-vote-role') === 1 || s.seen['w-vote-own'] != null ? '반 회의에서 공 얘기를 꺼낸 게 마지막이었다. ' : '') + '발표도, 반에서 뭘 뽑는 것도 “이제 그런 거 안 해” 한다. 내가 욕심을 부려서 생긴 일이라 달랠 말도 없다.',
         push: '되고 싶지도 않은 회장 선거에 내가 나가 보라고 해서 나갔다가 떨어진 뒤로, {아이}은/는 뭘 하자고 해도 “이제 그런 거 안 해” 한다. 그럼 뭐가 하고 싶냐고 물으니 그것도 모르겠단다.',
       })[why(s)],
       pick: [
@@ -100996,7 +101348,7 @@ function photoReply(s, page) {
         (settled(s) || inCourt(s) ? '' : '학교에서 끝낼 수도 있었는데 {상대} 집이 동의를 안 했다. ') +
         (settled(s)
           ? {
-              first: '욕 문자 일을 학교에서 끝낸 뒤로 별일 없이 지나갔다. {아이}이/가 먼저 욕을 해서 벌어진 일이라 사과도 하고 말 걸지 않기로 한 약속도 지켰다. 며칠 전에는 {상대}이/가 먼저 고개를 까딱했다고 한다. “처분도 기록도 없대. 이제 끝났어.”',
+              first: '욕 문자 일을 학교에서 끝낸 뒤로 별일 없이 지나갔다. {아이}이/가 먼저 욕을 해서 벌어진 일이라 사과도 ' + (pastChoice(s, 'w-insult-promise') === 2 ? '했다. 문자로 한 번 어긴 뒤로는 말 걸지 않기로 한 약속도 지켰다.' : '하고 말 걸지 않기로 한 약속도 지켰다.') + ' 며칠 전에는 {상대}이/가 먼저 고개를 까딱했다고 한다. “처분도 기록도 없대. 이제 끝났어.”',
               both: '욕 문자 일을 학교에서 끝낸 뒤로 별일 없이 지나갔다. 둘 다 욕을 한 일이라 서로 사과했다. 다시 친해지지는 않았지만 이제 마주쳐도 아무렇지 않다고 한다. “처분도 기록도 없대. 이제 끝났어.”',
               laugh: '욕 문자 일을 학교에서 끝낸 뒤로 별일 없이 지나갔다. {셋째}이/가 욕하는데 {아이}이/가 따라 웃어서 벌어진 일이었다. 오늘 {셋째}이/가 또 누구 흉을 보길래 “난 빼 줘” 하고 일어났단다. 처분도 기록도 안 남았고 애는 좀 컸다.',
             }
@@ -101042,9 +101394,9 @@ function photoReply(s, page) {
         (settled(s) || inCourt(s) ? '' : '학교에서 끝낼 수도 있었는데 {상대} 집이 동의를 안 했다. ') +
         (settled(s)
           ? {
-              first: '학교에서 끝났던 욕 문자 일이 또 터졌다. 반에서 ‘학폭’이라고 놀림을 받은 {아이}이/가 {상대} 탓이라며 욕을 또 보냈다고 한다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 갔고, 2호 접촉 금지와 3호 학교봉사가 나왔다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
-              both: '학교에서 끝났던 욕 문자 일이 또 터졌다. 서로 사과까지 해 놓고 누가 먼저 그랬냐를 두고 또 욕이 오가서 {아이}이/가 다시 신고됐다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 갔고, 2호 접촉 금지와 3호 학교봉사가 나왔다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
-              laugh: '학교에서 끝났던 욕 문자 일이 또 터졌다. 새 단톡방에서 애들이 {상대} 흉을 볼 때 {아이}이/가 또 따라 웃은 게 캡처됐다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 갔고, 2호 접촉 금지와 3호 학교봉사가 나왔다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
+              first: '학교에서 끝났던 욕 문자 일이 또 터졌다. 반에서 ‘학폭’이라고 놀림을 받은 {아이}이/가 {상대} 탓이라며 욕을 또 보냈다고 한다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 간다. 2호 접촉 금지와 3호 학교봉사쯤 나올 것 같단다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
+              both: '학교에서 끝났던 욕 문자 일이 또 터졌다. 서로 사과까지 해 놓고 누가 먼저 그랬냐를 두고 또 욕이 오가서 {아이}이/가 다시 신고됐다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 간다. 2호 접촉 금지와 3호 학교봉사쯤 나올 것 같단다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
+              laugh: '학교에서 끝났던 욕 문자 일이 또 터졌다. 새 단톡방에서 애들이 {상대} 흉을 볼 때 {아이}이/가 또 따라 웃은 게 캡처됐다. 이번에는 {상대} 집에서 동의를 안 해서 학폭위까지 간다. 2호 접촉 금지와 3호 학교봉사쯤 나올 것 같단다. 정해진 날까지 다 하면 생기부에는 안 적힌다고 한다.',
             }
           : {
               first: '학폭위 결과가 왔다. 2호 접촉 금지와 3호 학교봉사다. {아이}이/가 먼저 욕을 했고 사과도 늦었다고 적혀 있다. 정해진 날까지 다 하면 생기부에는 안 적히는데, 넘기면 적힌다고 한다. {아이}은/는 3호면 대학에 못 가냐고 하루에도 몇 번씩 묻는다.',
@@ -101059,7 +101411,7 @@ function photoReply(s, page) {
           place: 'desk',
           then: (s) =>
             settled(s)
-              ? '봉사하는 날이랑 마치는 날을 달력에 적었다. {아이}은/는 이번에는 제가 뭐라고 보냈는지 처음부터 다 말했다. 듣기 힘들었지만 끝까지 들었다. 하루라도 빠지면 안 돼서 봉사 날에는 나도 알람을 맞춰 놓기로 했다.'
+              ? '한 달 뒤에 결과가 나와서 봉사하는 날이랑 마치는 날을 달력에 적었다. {아이}은/는 이번에는 제가 뭐라고 보냈는지 처음부터 다 말했다. 듣기 힘들었지만 끝까지 들었다. 하루라도 빠지면 안 돼서 봉사 날에는 나도 알람을 맞춰 놓기로 했다.'
               : '봉사하는 날이랑 마치는 날을 달력에 빨간 펜으로 적었다. 대학마다 보는 게 다르다고 해서 그건 담임 선생님께 같이 여쭤보기로 했다. {아이}이/가 달력을 보더니 “하루도 안 빠질게” 했다.',
         },
         {
@@ -101123,7 +101475,7 @@ function photoReply(s, page) {
 ;
 'use strict'
 // 부모한테 벌어지는 일 셋. 갈라진 학부모 모임(moms, 큰일), 문 닫은 학원(hakwon)과 우는 목소리로 온 전화(voice, 작은 일).
-// 규격은 affairs.js 맨 위에 있다. 나는 엄마일 수도 아빠일 수도 있고, 남해 집은 아파트가 아니라서 승강기 얘기를 쓰지 않는다.
+// 규격은 affairs.js 맨 위에 있다. 나는 엄마일 수도 아빠일 수도 있고, 시골집은 아파트가 아니라서 승강기 얘기를 쓰지 않는다.
 //
 // moms 의 속사정. 처음에는 셋 다 “{이웃} 엄마가 방을 나갔는데 까닭을 모르겠다”로 보인다.
 //   mine   {셋째} 엄마한테만 쓴 말이 앞부분이 잘린 채 다른 방에 돌았다. 내가 한 말이 맞다
@@ -101286,7 +101638,7 @@ function photoReply(s, page) {
         { t: '{약한과목} 학원을 알아보는데 물어볼 사람이 없다. 예전에는 모임 방에 한 줄만 쓰면 됐는데 이제는 하나하나 전화를 돌린다.', place: 'academyDesk', who: 'meOnly', face: 'uneasy', run: 'phone' },
         { t: '{아이}이/가 {이웃}이랑/랑 놀다 와도 되냐고 내 눈치를 보면서 물었다. 그럼 되지 왜 안 되냐고 했더니 얼른 신발을 신었다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => !on(s, 'momsPlay') && s.seen['w-moms-later'] == null },
         { t: '학교 행사에 갔더니 모임 엄마들이 한 줄로 앉아 있었다. 빈자리가 있었지만 나는 뒤에 서서 보고 끝나자마자 나왔다.', place: 'hall', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => atSchool(s) && s.seen['w-moms-later'] == null },
-        { t: '모임에 나가던 저녁이 비어서 {짝}이랑/랑 동네를 한 바퀴 돌았다. 별 얘기는 안 했어도 집에서 휴대폰만 보는 것보다는 나았다.', place: 'shadows', who: 'couple', face: 'home', run: 'walk', light: 'night' },
+        { t: '모임에 나가던 저녁이 비어서 {짝}이랑/랑 동네를 한 바퀴 돌았다. 별 얘기는 안 했어도 집에서 휴대폰만 보는 것보다는 나았다.', place: 'shadows', who: 'couple', face: 'home', run: 'walk', light: 'night', if: (s) => s.seen['w-moms-later'] == null },
       ],
     },
     letter: {
@@ -101503,7 +101855,7 @@ function photoReply(s, page) {
       title: '계산대 앞줄에 선 {이웃} 엄마',
       text: (s) =>
         '장을 보고 계산대에 섰는데 바로 앞이 {이웃} 엄마였다. ' +
-        (on(s, 'momsTalked') ? '마주 앉아 얘기까지 했는데도 아직 서먹하다. ' : s.seen['w-moms-hurt-one'] != null ? (s.area === 5 ? '버스에서 어색하게 헤어진 뒤로 처음이다. ' : '엘리베이터에서 어색하게 헤어진 뒤로 처음이다. ') : '모임 방에서 나간 뒤로 이렇게 가까이 선 건 처음이다. ') +
+        (on(s, 'momsTalked') ? '마주 앉아 얘기까지 했는데도 아직 서먹하다. ' : s.seen['w-moms-hurt-one'] != null ? (countryside(s) ? '버스에서 어색하게 헤어진 뒤로 처음이다. ' : '엘리베이터에서 어색하게 헤어진 뒤로 처음이다. ') : '모임 방에서 나간 뒤로 이렇게 가까이 선 건 처음이다. ') +
         '모른 척하고 다른 줄로 가기에는 늦었다. {이웃} 엄마도 나를 보고는 앞만 보고 서 있다.',
       pick: [
         {
@@ -101850,8 +102202,8 @@ function photoReply(s, page) {
     kind: 'home',
     open: 'w-hakwon-open',
     span: [['초6-4', '고2-9']],
-    // 남해의 작은 학원은 세 달 치를 미리 받지 않는다. 비슷한 고비(h-gone)를 벌써 겪은 집에도 오지 않는다.
-    when: (s) => has(s, 'academy') && s.area !== 5 && s.seen['h-gone'] == null,
+    // 읍내의 작은 학원은 세 달 치를 미리 받지 않는다. 비슷한 고비(h-gone)를 벌써 겪은 집에도 오지 않는다.
+    when: (s) => has(s, 'academy') && !countryside(s) && s.seen['h-gone'] == null,
     truths: { fled: 2, broke: 3, merged: 2 },
     heat: 47,
     creep: 2.2,
@@ -102721,7 +103073,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'hot', if: there, t: '할머니가 새벽 다섯 시에 전화하셔서 오늘이 무슨 요일이냐고 물으셨다. 일요일이라고 말씀드리고 나니 잠이 다 깼다.', place: 'living', who: 'meOnly', face: 'sleepy', run: 'phone', light: 'night' },
       { when: 'hot', if: there, t: '{아이} 저녁이 3일째 배달이다. 퇴근하고 할머니 댁에 들렀다 오면 여덟 시가 넘는다. {아이}은/는 괜찮다는데 혼자 먹었을 걸 생각하니 속상했다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
       { when: 'hot', if: there, t: '할머니가 지갑이 없어졌다고 전화하셔서 저녁을 먹다 말고 갔다. 지갑은 김치냉장고 위에 있었다. 집에 오니 열 시가 넘었다.', place: 'wayHome', who: 'meOnly', face: 'sleepy', run: 'walk', light: 'night' },
-      { when: 'hot', if: (s) => tested(s) && kinKnow(s), t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
+      { when: 'hot', if: (s) => tested(s) && kinKnow(s) && pastChoice(s, 'w-granny-result') !== 1, t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
       { when: 'hot', t: '주말에 할머니 댁에 누가 갈지를 두고 {짝}이랑/랑 말다툼을 했다. 둘 다 회사 일이 밀려 있었다. 결국 내가 간다고 하고 먼저 누웠다.', place: 'living', who: 'couple', face: 'sulky', run: 'talk', emote: '욱', light: 'night', if: (s) => there(s) && !on(s, 'jobless') },
       { when: 'hot', if: ill, t: '할머니 약통을 열어 보니 3일 치가 그대로 있었다. 여쭤보면 드셨다고만 하신다. 요일마다 칸이 나뉜 약통을 새로 샀다.', place: 'pharmacy', who: 'grandmaMe', face: 'uneasy', run: 'down', fx: '현금-1' },
       { when: 'hot', if: (s) => told(s) && kinKnow(s), t: '할머니 검사비랑 약값이 15만 원 나와서 세 집이 5만 원씩 나눠 냈다. 영수증은 내가 형제 단톡방에 올렸다. 숫자만 덜렁 올린 게 치사해 보일까 봐 할머니 사진도 한 장 붙였다.', place: 'paper', who: 'meOnly', face: 'quiet', run: 'write', emote: '돈', fx: '현금-5' },
@@ -103372,8 +103724,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     kind: 'home',
     open: 'w-floor-open',
     span: [['초5-4', '고2-10']],
-    // 남해 집은 아파트가 아니라 아랫집이 없다. 아랫집 일로 이미 한 번 오간 집은 몇 달 뒤에 온다.
-    when: (s) => s.area !== 5 && !often(s, 'a-recorder', 4) && !often(s, 'c-noise', 3) && !often(s, 'c-noise2', 3) && !often(s, 'h-big-leak', 6),
+    // 시골집은 아파트가 아니라 아랫집이 없다. 아랫집 일로 이미 한 번 오간 집은 몇 달 뒤에 온다.
+    when: (s) => !countryside(s) && !often(s, 'a-recorder', 4) && !often(s, 'c-noise', 3) && !often(s, 'c-noise2', 3) && !often(s, 'h-big-leak', 6),
     truths: { ours: 3, next: 2, baby: 2 },
     heat: 50,
     creep: 2.4,
@@ -104627,7 +104979,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       aid: '‘정보를 모은다’나 ‘좋아하는 걸 밀어준다’를 고르면 잦아들어요.',
       why: '학교에서 자기만 혼난다고 생각해서 {아이}이/가 매주 의욕을 잃고 스트레스가 쌓인다. 정보를 모으거나 좋아하는 걸 밀어주면 잦아든다.',
       hint: '담임 얘기만 나오면 입을 닫았다',
-      clash: ['a-counsel', 'b-demerit'],
+      // 제비뽑기로 맨 앞에 앉은 이야기(s-seat)가 끼면 선생님이 앞자리로 옮기신 일(w-scold-seat)이 말이 안 된다.
+      clash: ['a-counsel', 'b-demerit', 's-seat'],
       mute: /담임 선생님|먼저 손 들었거든/,
       signs: [
         { first: true, if: atSchool, place: 'dinner', who: 'child', face: 'quiet', run: 'rest', t: '학교 재미있었냐고 물었더니 {아이}이/가 “담임 선생님 빼고 다” 했다. 혼났냐고 물으니 “그런 거 아니야” 하고 말을 돌렸다.' },
@@ -105037,8 +105390,8 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       span: [['고1-5', '고2-9']],
       within: 'school',
       // 고1 겨울에 동의서를 받아 온 집(c-parttime)은 그 일이 지나고 몇 달 뒤에만 온다.
-      // 토요일마다 실험실에 나가는 아이가 같은 토요일에 알바를 할 수는 없다.
-      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3 && s.seen['g-lab'] == null && s.seen['g-lab-sci'] == null,
+      // 토요일마다 실험실이나 도서관에 나가는 아이가 같은 토요일에 알바를 할 수는 없다.
+      when: (s) => s.turn - (s.seen['c-parttime'] ?? -9) > 3 && s.seen['g-lab'] == null && s.seen['g-lab-sci'] == null && s.heart?.id !== 'library',
       truths: { want: 3, home: 2, friend: 2 },
       heat: 57,
       creep: 1.9,
@@ -105978,16 +106331,16 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       pick: [
         { say: '{상대}이/가 들은 말부터 끝까지 듣는다', mark: '묻기', fx: '친구+5 체력-7 신뢰-4 짜증-3', then: '{상대}이/가 들었다는 말은 내가 알던 것보다 심했다. 미안하다고 했더니 {상대} 엄마도 목소리가 풀렸다. {아이}은/는 내가 왜 사과하냐며 입이 나왔다.' },
         { say: '두 집이 애들을 데리고 같이 만난다', mark: '함께', fx: '친구+6 체력-15 현금-3 짜증-3', place: 'snack', then: '분식집에 넷이 앉았다. 애들은 떡볶이만 뒤적였고 말은 어른 둘이 다 했다. 그래도 나올 때 {상대}이/가 {아이}한테 휴지를 건네줬다. 집에 오니 어깨가 딱딱하게 뭉쳐 있었다.' },
-        { say: '“저희 애도 힘들어요” 하고 끊는다', mark: '나서기', fx: '짜증-7 신뢰+3 친구-11', then: '끊고 나니 속은 시원했다. 그런데 다음 날 다른 엄마한테서 {상대} 엄마가 많이 울었다는 얘기를 들었다. 학교에서는 {상대}이랑/랑 친한 애들이 {아이}한테 말을 안 건다.' },
+        { say: '“저희 애도 힘들어요” 하고 끊는다', mark: '나서기', fx: '짜증-7 신뢰+3 친구-11', then: '끊고 나니 속은 시원했다. 그런데 다음 날 다른 엄마한테서 {상대} 엄마가 많이 울었다는 얘기를 들었다. {상대}이랑/랑 친한 애들은 이제 {아이}한테 말을 안 건다.' },
       ],
     }),
     page('w-moms-hurt-one', {
-      topic: '이웃', place: (s) => (s.area === 5 ? 'busStop' : 'elevator'), who: 'moms', tone: 'awkward', alarm: 'talk',
+      topic: '이웃', place: (s) => (countryside(s) ? 'busStop' : 'elevator'), who: 'moms', tone: 'awkward', alarm: 'talk',
       title: '{이웃} 엄마가 한마디 했다',
       text: (s) => {
         const called = pastAffairChoice(s, 'w-moms-open') === 1
         const crossed = s.seen['w-moms-mart'] != null
-        return (s.area === 5 ? '정류장에서 버스를 기다리는데' : '엘리베이터 문이 닫히는데') + ' {이웃} 엄마가 앞만 보고 말했다. ' +
+        return (countryside(s) ? '정류장에서 버스를 기다리는데' : '엘리베이터 문이 닫히는데') + ' {이웃} 엄마가 앞만 보고 말했다. ' +
           (pastAffairChoice(s, 'w-moms-post') === 0 ? '“단톡방에 쓰신 글, 세 번 읽었어요. 저도 할 말이 있어요.”'
             : on(s, 'momsDenied') ? '“같이 앉아서 맞춰 보자고 하셨잖아요, 마트에서. 저는 연락 기다렸는데.”'
             : crossed ? '“마트에서 하신 말씀, 그게 다예요? 전 할 말이 더 있었는데.”'
@@ -105996,13 +106349,13 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
             : '“저한테는 궁금한 거 없으세요?”')
       },
       pick: [
-        { say: (s) => (s.area === 5 ? '버스를 한 대 보내고 그 집 얘기를 듣는다' : '같이 내려서 그 집 얘기를 듣는다'), mark: '묻기', flag: 'momsTalked', fx: '짜증-7 체력-8 스트레스+2', then: (s) => (s.area === 5 ? '정류장 의자에 앉아 버스 두 대를 더 보냈다. ' : '놀이터 의자에 앉아 한 시간을 들었다. ') +
+        { say: (s) => (countryside(s) ? '버스를 한 대 보내고 그 집 얘기를 듣는다' : '같이 내려서 그 집 얘기를 듣는다'), mark: '묻기', flag: 'momsTalked', fx: '짜증-7 체력-8 스트레스+2', then: (s) => (countryside(s) ? '정류장 의자에 앉아 버스 두 대를 더 보냈다. ' : '놀이터 의자에 앉아 한 시간을 들었다. ') +
           (pastAffairChoice(s, 'w-moms-open') === 1 ? '“실은 그날 전화도 받지 말까 했어요. 목소리 들으면 울 것 같아서요.” 그 말은 처음 들었다.' : '“눈만 마주치면 피하시니까 저도 모르게 오기가 나더라고요.” 나도 그랬다고 했다.') +
           // 애들이 먼저 틀어진 집에서 아직 그걸 모르면 여기서 한마디를 듣는다.
           (truthOf(s, 'moms') === 'kids' && pastAffairChoice(s, 'w-moms-child') !== 0 && !on(s, 'momsHeard') && !on(s, 'momsMet') ? ' 헤어질 때 애들 얘기는 {아이}한테 물어보라고 했다.' : '') +
           ' 집에 오니 {아이}이/가 배고프다며 시계를 가리켰다.' },
         { say: '{친구} 엄마까지 불러 셋이 커피를 마신다', mark: '함께', flag: 'momsTalked', fx: '짜증-10 체력-15 현금-2', place: 'moms', then: '셋이 앉으니 처음에는 커피 얘기만 했다. {친구} 엄마가 먼저 자기가 말을 옮겼다고 했다. 다들 집에 갈 시간이 지나서야 일어났다. 저녁은 시켜 먹었다.' },
-        { say: (s) => (s.area === 5 ? '“바빠서요” 하고 먼저 일어난다' : '“바빠서요” 하고 먼저 내린다'), mark: '기다리기', fx: '체력+6 짜증+7', then: (s) => s.area === 5 ? '집까지 두 정거장을 걸었다. 생각하니 내가 타야 할 버스였다. 그 뒤로 {이웃} 엄마는 내가 서 있으면 정류장 뒤쪽에 가서 선다.' : '내려서 생각하니 우리 층도 아니었다. 계단으로 두 층을 걸어 올라갔다. 그 뒤로 {이웃} 엄마는 내가 타 있으면 다음 엘리베이터를 기다린다.' },
+        { say: (s) => (countryside(s) ? '“바빠서요” 하고 먼저 일어난다' : '“바빠서요” 하고 먼저 내린다'), mark: '기다리기', fx: '체력+6 짜증+7', then: (s) => countryside(s) ? '집까지 두 정거장을 걸었다. 생각하니 내가 타야 할 버스였다. 그 뒤로 {이웃} 엄마는 내가 서 있으면 정류장 뒤쪽에 가서 선다.' : '내려서 생각하니 우리 층도 아니었다. 계단으로 두 층을 걸어 올라갔다. 그 뒤로 {이웃} 엄마는 내가 타 있으면 다음 엘리베이터를 기다린다.' },
       ],
     }),
     page('w-moms-hurt-two', {
@@ -106046,7 +106399,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         (on(s, 'grannyHome') && pastChoice(s, 'w-granny-room') !== 1
           ? '할머니를 우리 집으로 모셔 왔다는 말을 아직 못 했다.'
           : ['open', 'result', 'room'].some((id) => pastChoice(s, 'w-granny-' + id) === 1) || s.seen['w-granny-hurt-her'] != null || s.seen['w-granny-kin'] != null
-          ? '지난번에는 바로 알렸는데, 그 뒤에 있었던 일은 할머니 말씀대로 하느라 아직 말을 못 했다.'
+          ? '지난번에는 바로 알렸는데, 그 뒤에 있었던 일은 미루다가 아직 말을 못 했다.'
           : '길을 잃으신 뒤로 할머니 말씀대로만 하느라 큰집에는 말을 못 했다.'),
       pick: [
         { say: '있었던 일을 처음부터 다 말해 준다', mark: '맡기기', fx: '부부+6 체력-6 짜증+4', then: '한 시간 가까이 통화했다. 큰집은 다음 병원 날에는 자기네가 모시고 가겠다고 했다. 할머니께 말씀드리니 걔네 차는 멀미가 난다며 싫어하셨다.' },
@@ -107393,7 +107746,7 @@ function clueLine(s, soonOnly = false) {
     ...blankLine,
     clue: mark,
     text: tell(s, r.t),
-    place: (s.area === 5 && seaside[r.place]) || r.place || '',
+    place: placeHere(s, r.place, r.who) || '',
     who: (on(s, 'separate') && alone[r.who]) || r.who || 'child',
     face: r.face || '',
     run: r.run || 'walk',
@@ -108101,7 +108454,7 @@ const affairLeans = {
   )
   // 묻기: 까닭을 물어 주면 끝까지 설명하는 아이
   clueBook.push(
-    { mark: '묻기', like: 1, st: [0], if: (s) => s.area !== 5, place: 'playground', who: 'guard', face: 'cheer', run: 'talk', emote: '!',
+    { mark: '묻기', like: 1, st: [0], if: (s) => !countryside(s), place: 'playground', who: 'guard', face: 'cheer', run: 'talk', emote: '!',
       t: '분리수거장에서 상자를 뒤지는 {아이}한테 경비 아저씨가 왜 그러냐고 물으셨다. {아이}은/는 길고양이 집을 지을 거라며 그림까지 그려서 보여 드리고 큰 상자를 얻어 왔다.',
       say: '상자를 왜 뒤지냐는 경비 아저씨한테 {아이}은/는 고양이 집 그림까지 그려 가며 말했다.' },
     { mark: '묻기', like: 1, st: [0], if: atSchool, place: 'classroom', who: 'teacher', face: 'home', run: 'talk', emote: '♪',
@@ -108127,7 +108480,7 @@ const affairLeans = {
     { mark: '묻기', like: 1, st: [2, 3], place: 'grandma', who: 'grandma', face: 'quiet', run: 'talk', emote: '♥',
       t: '나는 빨리 자라고만 했는데 할머니는 왜 그렇게 늦게 자느냐고 물으셨다. {아이}은/는 밤에 더 잘 외워진다는 것부터 요즘 걱정까지 할머니께 다 말했다.',
       say: '할머니가 왜 늦게 자느냐고 물으시자 {아이}은/는 요즘 걱정까지 다 털어놨다.' },
-    { mark: '묻기', like: 1, st: [2, 3], if: (s) => s.area !== 5, place: 'elevator', who: 'upstairs', face: 'home', run: 'talk', emote: '♪',
+    { mark: '묻기', like: 1, st: [2, 3], if: (s) => !countryside(s), place: 'elevator', who: 'upstairs', face: 'home', run: 'talk', emote: '♪',
       t: '엘리베이터에서 윗집 아저씨가 {아이}한테 무슨 과에 가고 싶은지, 왜 거기인지 물으셨다. {아이}은/는 우리 층에 와서도 문을 잡고 서서 계속 대답했다.',
       say: '왜 그 과에 가고 싶냐고 윗집 아저씨가 물으시자 {아이}은/는 문을 잡고 서서 계속 대답했다.' },
   )
@@ -108536,7 +108889,7 @@ const affairLeans = {
       say: '{아이}이/가 할머니 댁 흑백 사진 속 사람들이 어떻게 살았는지 묻고 다 받아 적었다.' },
     { mark: '좋아하는것', like: 3, st: [0], place: 'playground', who: 'guard', face: 'home', run: 'rest', emote: '!',
       t: '놀이터에 간 {아이}이/가 그네는 안 타고 경비 아저씨 옆에 앉아 있다. 아저씨가 젊을 때 배를 타고 먼 나라에 다녀온 얘기를 듣느라 저녁때가 지나서 내가 데리러 갔다.',
-      say: '놀이터에 간 {아이}은/는 경비 아저씨 젊을 때 얘기를 듣느라 그네도 안 탔다.' },
+      say: '놀이터에 간 {아이}은/는 옆에 앉은 아저씨 젊을 때 얘기를 듣느라 그네도 안 탔다.' },
     { mark: '좋아하는것', like: 3, st: [0], place: 'living', who: 'me', face: 'home', run: 'talk', emote: '?',
       t: '뉴스에 처음 듣는 나라가 나오면 {아이}은/는 지도부터 편다. 거기 애들은 점심에 뭘 먹냐고 묻는데 내가 그걸 어떻게 아나.',
       say: '뉴스에 모르는 나라가 나오면 {아이}은/는 지도를 펴고 거기 애들은 어떻게 사냐고 묻는다.' },
@@ -108786,8 +109139,8 @@ const natureThanks = {
       t: '새 문제집을 사 주면 {아이}은/는 며칠 동안 쓰던 것만 편다. 헌 문제집을 다 풀고 나서야 새 문제집 비닐을 뜯는다.',
       say: '새 문제집을 사 줘도 {아이}은/는 쓰던 것을 다 풀고서야 폈다.' },
     { mark: '낯선것', like: -1, st: [2, 3], place: 'carBack', who: 'me', face: 'quiet', run: 'talk',
-      t: '시험 보러 갈 곳에 {아이}이/가 미리 한번 가 보자고 했다. 교문 앞까지 갔다 오더니 이제 됐다면서 차에서 잠들었다.',
-      say: '시험 보러 갈 곳에 미리 다녀온 {아이}은/는 그제야 마음을 놓았다.' },
+      t: '처음 가는 독서실에 {아이}이/가 미리 한번 가 보자고 했다. 문 앞까지 갔다 오더니 이제 됐다면서 차에서 잠들었다.',
+      say: '처음 가는 독서실에 미리 다녀온 {아이}은/는 그제야 마음을 놓았다.' },
 
     // ── 속마음. 바로 말하는 아이 ──
     { mark: '속마음', like: 1, st: [0], place: 'dinner', who: 'me', face: 'home', run: 'talk', emote: '!',
@@ -109060,7 +109413,7 @@ Object.assign(afterBook, {
     { t: '학원 대비반에서 사귄 애가 {아이}한테 전화로 문제를 물었다. 둘 다 몰라서 게임 얘기만 하다가 끊었다. 한 달에 16만 원인데 친구라도 사귀었으니 됐다 싶다.', place: 'room', who: 'child', face: 'giggle', run: 'phone', light: 'night' },
     { t: '학원 시험에 떨어진 걸 모르는 척하던 {아이}이/가 저녁을 먹다가 “그 학원 떨어진…” 하고 말이 헛나왔다. 둘 다 못 들은 척했다. 이제 얘기를 해야겠다.', place: 'dinner', who: 'family', face: 'startled', run: 'rest', emote: '땀' },
     {
-      t: '레벨 테스트에 나온 중2 문제를 {짝}이/가 저녁 내내 붙들고 있다가 결국 못 풀었다. 이런 걸 초등학생한테 왜 내냐고 화를 내는데, 나는 2월 시험이 더 걱정이다.',
+      t: '레벨 테스트에 나온 중2 문제를 {짝}이/가 저녁 내내 붙들고 있다가 결국 못 풀었다. 이런 걸 초등학생한테 왜 내냐고 화를 내는데, 나는 다음 시험이 더 걱정이다.',
       place: 'hallway', who: 'partner', face: 'giggle', run: 'talk',
       slip: { t: '분식집에서 떡볶이를 먹던 {아이}이/가 지난번 학원 시험에서 못 푼 문제 얘기를 또 꺼냈다. 답까지 찾아본 모양이다. 말은 안 해도 떨어진 게 속상했던 것 같다.', place: 'snack', who: 'me', face: 'focus', run: 'rest', emote: '?' },
     },
@@ -109759,7 +110112,7 @@ Object.assign(afterBook, {
     { t: '내가 졸다가 차를 박은 뒤로 운전은 {짝}이/가 다 한다. 피곤했는지 저녁을 먹다가 졸길래, 미안해서 설거지는 내가 하고 {짝}을/를 먼저 눕혔다.', place: 'kitchenNight', who: 'family', face: 'sleepy', run: 'doze', emote: 'zzz', light: 'night', fx: '짝체력-1' },
   ],
   'h-shingles': [
-    { t: '대상포진으로 쉬던 {짝}이/가 등이 아직 따끔거린다면서 가방을 앞으로 메고 출근했다. 하루만 더 쉬라고 해도 안 듣는다. 저녁에는 집안일에 손도 못 대게 했다.', place: 'door', who: 'couple', face: 'home', run: 'walk', emote: '땀' },
+    { t: '대상포진 병가를 마친 {짝}이/가 등이 아직 따끔거린다면서 가방을 앞으로 메고 출근한다. 하루쯤 더 쉬라고 해도 안 듣는다. 저녁에는 집안일에 손도 못 대게 했다.', place: 'door', who: 'couple', face: 'home', run: 'walk', emote: '땀' },
     {
       t: '{짝}이/가 대상포진인데도 출근해서 더 받아 온 30만 원을 식탁에 내놓았다. 등이 아파 의자에 기대지도 못하는 걸 보니 그 돈을 쓰기가 미안하다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1',
       slip: { t: '대상포진으로 입원했던 {짝}이/가 월요일부터 출근하겠다고 해서 {아이}까지 나서서 말렸다. 처음부터 쉬게 했으면 이렇게까지 심해지지는 않았다.', place: 'living', who: 'couple', face: 'quiet', run: 'sleep', emote: '...', light: 'night' },
@@ -109792,7 +110145,7 @@ Object.assign(afterBook, {
     // 이번에 옮긴 집과 전부터 작은 집이라 보증금만 뺀 집에 같이 오는 줄
     { t: '작은 집이라 풀어 놓을 데가 없는 상자가 한쪽에 쌓여 있다. {아이}이/가 체육복을 찾느라 상자를 세 개나 뜯었다. 저는 괜찮다는데 보는 내가 미안했다.', place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...' },
     { t: '할머니가 다리가 아프다며 경로당 여행에 안 가셨다. 우리 밀린 월세 내라고 통장을 다 주셔서 그런 것 같다. {아이}도 눈치챘는지 자주 전화를 건다.', place: 'grandma', who: 'grandma', face: 'quiet', run: 'rest', emote: '...' },
-    { t: '{아이}이/가 가스비를 아낀다고 찬물로 머리를 감았다. 월세 밀린 얘기를 들었나 보다. 집주인하고 약속한 두 달이 얼마 안 남았다.', place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...', fx: '스트레스+1' },
+    { t: '{아이}이/가 가스비를 아낀다고 찬물로 머리를 감았다. 불은 꺼도 머리는 따뜻한 물로 감으라고 했다. 집주인하고 약속한 날이 하루하루 다가온다.', place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...', fx: '스트레스+1' },
   ],
   'h-teeth': [
     { t: '이를 심은 할머니가 죽만 드신다고 전화하셨다. 그래도 {아이}한테 갈비를 사 주신다고 세 달 뒤 토요일로 벌써 예약까지 해 놓으셨다.', place: 'living', who: 'meOnly', face: 'home', run: 'phone' },
@@ -110082,7 +110435,7 @@ Object.assign(afterBook, {
       t: (s) =>
         crisisReplies(s, 'h-minus', 0) === 2
           ? '통장을 같이 본 뒤로 일요일 밤마다 {짝}과/와 잔액을 확인한다. 이번 주에는 4천 원이 늘었다. 얼마 안 되지만 오랜만에 둘이 기분이 좋았다.'
-          : '{짝}이/가 팔려고 내놓은 골프채에 반값에 안 되냐는 문자가 왔다. {짝}이/가 답을 못 쓰고 자꾸 지우기에 내가 대신 썼다. 그 돈으로 이번 달 관리비를 냈다.',
+          : '{짝}이/가 팔려고 내놓은 골프채에 반값에 안 되냐는 문자가 왔다. {짝}이/가 답을 못 쓰고 자꾸 지우기에 내가 대신 썼다. 그 돈은 이번 달 월세에 보탰다.',
       place: 'living', who: 'couple', face: 'quiet', run: 'phone', emote: '돈', light: 'night',
     },
     {
@@ -110157,7 +110510,7 @@ Object.assign(afterBook, {
   'h-shoes': [
     { t: '집안일을 혼자 다 맡았더니 이번에는 내가 지쳐서 현관에 주저앉았다. {짝}이/가 보더니 이제 반씩 하자고 했다. 오늘 설거지는 {짝}이/가 하는 중이다.', place: 'door', who: 'couple', face: 'sleepy', run: 'rest', emote: 'zzz', light: 'night', fx: '체력-1 부부+1' },
     { t: '집안일 도와주는 분을 한 달만 부르고 나니 싱크대에 또 그릇이 쌓인다. {짝}이/가 한 달만 더 부를까 하는데 한 번에 6만 5천 원이라 우리가 하기로 했다.', w: 5, place: 'kitchen', who: 'couple', face: 'uneasy', run: 'rest', emote: '돈' },
-    { t: '{짝}이/가 집에 와서도 차에서 안 내린다. 창밖을 보니 삼십 분째 실내등만 켜 놓고 앉아 있다. 내려가 보려다가 혼자 있고 싶은가 싶어 그냥 뒀다.', place: 'carsNight', who: 'partnerOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1' },
+    { t: '{짝}이/가 집에 와서도 차에서 안 내린다. 창밖을 보니 삼십 분째 실내등만 켜 놓고 앉아 있다. 나가 보려다가 혼자 있고 싶은가 싶어 그냥 뒀다.', place: 'carsNight', who: 'partnerOnly', face: 'quiet', run: 'rest', emote: '...', light: 'night', fx: '부부-1' },
   ],
   'h-us-3': [
     { t: '아침에 {짝}이/가 뭐라고 하는데 “응” 하고 나가려다 돌아가서 다시 물었다. 두부 사 오라는 말이었다. 전에는 {짝}이/가 손 수술을 한다는 말도 그렇게 흘려들었다.', place: 'door', who: 'couple', face: 'startled', run: 'talk', fx: '부부+1' },
@@ -110250,7 +110603,7 @@ Object.assign(afterBook, {
   ],
   'f-songpyeon': [
     { t: '할머니가 전화로 {아이}한테 요즘도 급식 줄에서 일등 하냐고 물으셨다. 오늘은 세 번째였다고 했더니 내일은 더 빨리 뛰라고 하신다. {아이}이/가 웃으면서 전화기를 나한테 넘겼다.', place: 'living', who: 'child', face: 'giggle', run: 'phone' },
-    { t: '앞집 할머니가 {아이}을/를 보더니 네가 그 전교 일등이냐고 하셨다. 급식 줄을 일등으로 선다는 말을 할머니가 공부로 알고 자랑하신 거다. 인사만 하고 얼른 왔다.', place: 'grandma', who: 'grandma', face: 'shy', run: 'talk', emote: '땀' },
+    { t: '앞집 할머니가 {아이}을/를 보더니 네가 그 전교 일등이냐고 하셨다. 우리 할머니가 추석 전에 벌써 자랑해 놓으셨다. 그게 급식 줄 얘기였다는 말은 아직 안 하셨나 보다. 인사만 하고 얼른 왔다.', place: 'grandma', who: 'grandma', face: 'shy', run: 'talk', emote: '땀' },
     { t: '추석에 영어로 노래하던 사촌이 요즘 {아이}한테 자주 전화한다. 별것도 아닌 얘기로 30분씩 떠든다. 어른들이 비교만 할 줄 알았는데 둘이 친해져서 다행이다.', place: 'room', who: 'child', face: 'giggle', run: 'phone', fx: '스트레스-1' },
   ],
   // 그러고도 결국 이사한 집이 있다.
@@ -110346,7 +110699,7 @@ Object.assign(afterBook, {
   ],
   'c-fork': [
     { t: '{아이}이/가 자사고에 낼 지원 이유를 네 번이나 고쳤다. 도서관 얘기를 쓰더니 결국 도로 급식 얘기다. {짝}은/는 이제 띄어쓰기만 봐준다.', place: 'editRoom', who: 'family', face: 'focus', run: 'write' },
-    { t: '{아이}이/가 가고 싶다던 집 앞 고등학교 교문까지 걸어 보고 6분 걸린다고 좋아했다. 배정은 1월에나 나온다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
+    { t: '{아이}이/가 가고 싶다던 집 앞 고등학교 교문까지 걸어 보고 12분 걸린다고 좋아했다. 배정은 1월에나 나온다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
     { t: '전에 만났던 자사고 학생이 {아이}한테 이번에도 내신을 망쳤다고 문자를 보냈다. {아이}은/는 뭐라고 위로할지 고민하더니 오늘 급식은 뭐였냐고 물었다.', place: 'kitchen', who: 'child', face: 'home', run: 'phone' },
   ],
   'c-fork-lang': [
@@ -110386,7 +110739,7 @@ Object.assign(afterBook, {
   ],
   'c-goal': [
     { t: '{아이}이/가 ‘{목표}’ 포스트잇 밑에 달력을 붙였다. 수능까지 하루에 한 칸씩 지우기로 했는데 아직 2년이나 남았다.', place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '의욕+1' },
-    { t: '내가 붙이자고 한 ‘{가까운목표}’ 포스트잇이 {아이} 책상 밑에 떨어져 있었다. 뒤집어 보니 볼펜이 나오나 그어 본 자국이 가득하다.', place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
+    { if: (s) => nearGoal(s) !== goalOf(s), t: '내가 붙이자고 한 ‘{가까운목표}’ 포스트잇이 {아이} 책상 밑에 떨어져 있었다. 뒤집어 보니 볼펜이 나오나 그어 본 자국이 가득하다.', place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
     { t: (s) => (elderKid(s) ? '{첫째}이/가 다녀간' : '할머니가 다녀가신') + ' 날 {아이} 책상 앞에 있던 대학 포스트잇이 서랍 안에 들어가 있었다. 다음 날 보니 제자리에 도로 붙어 있다. 비밀을 못 지킨 건 우리라서 뭐라고 할 수가 없다.', place: 'roomDay', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', fx: '신뢰-1' },
   ],
   'c-grade3': [
@@ -110414,7 +110767,7 @@ Object.assign(afterBook, {
   ],
   'c-dropout': [
     { t: '자퇴를 할지 말지 정하기로 한 날에 {아이}이/가 냉장고 달력에 빨간 동그라미를 쳐 놨다. 물을 꺼낼 때마다 그게 보여서 가슴이 답답하다.', place: 'fridge', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
-    { t: '{아이} 성적표를 보니 지각도 결석도 없다. 학교는 다니라는 말대로 했다. 그런데 담임 선생님이 말수가 부쩍 줄었다고 써 주셔서 걱정이다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '스트레스+2' },
+    { t: '{아이} 성적표를 보니 결석이 하루도 없다. 학교는 다니라는 말대로 했다. 그런데 담임 선생님이 말수가 부쩍 줄었다고 써 주셔서 걱정이다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '스트레스+2' },
     { t: '담임 선생님이 방학 동안 {아이}한테 도서관 정리를 맡기셨다. 같이 하는 애가 있어서 점심도 둘이 먹는다. 저녁에 그 애 얘기를 하는데 정말 반가웠다.', w: 2, place: 'library', who: 'mate', face: 'shy', run: 'rest', fx: '스트레스-2' },
   ],
   'c-dropout2': [
@@ -110452,7 +110805,7 @@ Object.assign(afterBook, {
     { t: '지갑을 두고 장을 보러 가서 {아이}한테 돈을 빌렸다. 수학여행비를 아껴서 남긴 그 돈이다. 언제 갚을 거냐고 날마다 물어본다.', place: 'store', who: 'me', face: 'proud', run: 'talk', emote: '돈' },
   ],
   'd-chuseok': [
-    { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, 나도 아직 못 들었다고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
+    { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, {아이}한테 직접 들으시라고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
     { t: (s) => (s.family.mom ? '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는' : '{아이} 삼촌이 사촌이 보던 문제집을 한 상자 보냈다. 추석에 내가 부러워한 걸 기억한 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화할 때는') + ' 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
     { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 반에서 싸운 애들 얘기를 20분이나 하길래 식혜를 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
   ],
@@ -110483,7 +110836,7 @@ Object.assign(afterBook, {
   // ── 고3 ──
   'd-record': [
     { t: '남의 발표가 잘못 적혔던 생기부가 고쳐졌다. {아이}이/가 자기 발표가 적힌 칸을 찍어서 할머니한테 보냈다. 글씨가 작아서 안 보인다고 하셔서 내가 전화로 읽어 드렸다.', place: 'living', who: 'child', face: 'proud', run: 'phone', fx: '의욕+1' },
-    { t: '남의 발표가 적혔던 생기부를 고친 뒤로 {아이}이/가 {짝}하고 나를 앉혀 놓고 면접 연습을 한다. 진짜로 자기가 한 발표라 제법 술술 말한다.', place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '땀' },
+    { if: (s) => !s.cruxMute, t: '남의 발표가 적혔던 생기부를 고친 뒤로 {아이}이/가 {짝}하고 나를 앉혀 놓고 면접 연습을 한다. 진짜로 자기가 한 발표라 제법 술술 말한다.', place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '땀' },
     { t: '생기부에 잘못 적힌 남의 발표를 {아이}이/가 한 줄 알고 자랑했더니 반장 엄마가 좀 보여 달란다. 사실대로는 못 말하고 찾아본다고만 했다.', place: 'street', who: 'leader', face: 'uneasy', run: 'talk', emote: '땀', fx: '짜증+1' },
   ],
   'd-chonghoe': [
@@ -110813,7 +111166,7 @@ Object.assign(afterBook, {
   'p-check-mine': [
     { t: '선생님께 들은 말을 {아이}한테 숨긴 게 계속 걸린다. 냉장고에 붙은 학교 이름을 보던 {아이}이/가 “나 열심히 해야겠네” 한다. 웃지도 않았다.', place: 'fridge', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
     { t: '냉장고에 붙은 학교를 바꾼 뒤로 {아이}이/가 묻지 않아도 학교 얘기를 한다. 오늘은 거기 간 선배 얘기만 30분을 했다. 국이 다 식었다.', place: 'dinner', who: 'me', face: 'cheer', run: 'talk', fx: '의욕+1' },
-    { t: '학교 이름을 떼고 나니 {아이}이/가 냉장고를 더 자주 연다. 가을에 다시 얘기하자고 한 걸 잊었나 했더니 달력 10월에 동그라미를 쳐 놨다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk' },
+    { t: '학교 이름을 떼고 나니 {아이}이/가 냉장고를 더 자주 연다. 가을에 다시 얘기하자고 한 걸 잊었나 했더니 그 자리에 ‘가을에 다시 정하기’라고 써 붙이고 동그라미까지 쳐 놨다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk' },
   ],
   'p-sci-form': [
     { t: '영재학교에 원서를 낸 {아이}이/가 물컵에 얼음을 띄워 놓고 다 녹으면 넘치냐고 묻는다. 나는 넘친다고 했다가 졌다. 설거지는 내가 했다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'talk' },
@@ -111154,7 +111507,7 @@ const yearDays = (() => {
   const together = (s) => highKind(s) === 'local' && !railway(s)
   // {이웃}은 고1 가을에 학교를 쉬다가 기차 고치는 학교로 옮긴다(stories-f.js 의 f-rumor). 그 소문을 들은 집에서만
   // 쉬는 동안 무대에 안 나오고, 고2에는 다른 학교 아이다. 못 들은 집에서는 졸업할 때까지 같은 학교에 다닌다.
-  const nextDoor = (s) => s.area !== 5 && s.flags.moved == null
+  const nextDoor = (s) => !countryside(s) && s.flags.moved == null
   const resting = (s) => nextDoor(s) && year(s) === 7 && s.seen['f-rumor'] != null
   const railway = (s) => nextDoor(s) && year(s) === 8 && s.seen['f-rumor'] != null
   function rivalRow(s, v, rank) {
@@ -111227,7 +111580,7 @@ const yearDays = (() => {
         ? '{이웃}네 학교도 다음 달에 축제를 한다고 한다.'
         : year(s) === 6
           ? '{이웃}은/는 {것}이다. 그 반은 벌써 아침마다 연습한다고 한다.'
-          : `${last ? '' : s.area === 5 ? '한 반인 ' : '같은 동에 사는 '}{이웃}도 나온다. ‘{것}’을/를 한다고 한다.`
+          : `${last ? '' : countryside(s) ? '한 반인 ' : '같은 동에 사는 '}{이웃}도 나온다. ‘{것}’을/를 한다고 한다.`
     const then = !last
       ? ''
       : last.rival.rank < last.rank
@@ -111532,7 +111885,7 @@ const backThen = (() => {
     ] },
     { t: '금요일 밤에 {짝}이/가 {아이}을/를 데리러 갔다. 둘이 컵라면을 먹고 와서는 나한테 삼각김밥 하나를 내밀었다.', place: 'door', who: 'family', face: 'giggle', run: 'rest', light: 'night', forms: [
       { t: '금요일 밤에 {아이}을/를 데리러 간 {짝}이/가 40분이 지나서야 왔다. 길이 막혔다는데 둘 다 입가에 떡볶이 국물이 묻어 있었다.' },
-      { t: '금요일 밤에 둘이 들어오면서 아직도 웃고 있다. 차에서 {짝}이/가 부른 노래가 웃겼단다. 나한테는 안 불러 주고 씻으러 들어갔다.' },
+      { t: '금요일 밤에 {짝}과/와 {아이}이/가 들어오면서 아직도 웃고 있다. 차에서 {짝}이/가 부른 노래가 웃겼단다. 나한테는 안 불러 주고 씻으러 들어갔다.' },
       { t: '금요일에 {짝}이/가 학원 앞에서 다른 애를 태울 뻔했단다. 뒷모습이 똑같았다고 한다. {아이}은/는 그 얘기를 듣고 며칠째 삐쳐 있다.' },
       { t: '금요일은 {짝}이/가 데리러 가는 날이라 나는 저녁을 먹고 바로 씻었다. 잠옷을 입고 문을 열어 주니까 둘이 부럽다고 했다.' },
     ] },
@@ -111795,14 +112148,14 @@ const backThen = (() => {
   // 재수하는 아이가 그만두고 싶어 하던 5월과 7월. 12월 첫 잔(e-soju)에서 그 얘기를 하므로 그 전에 한 번씩 꼭 보인다. 기숙 학원에 있는 아이는 볼 수가 없다.
   const slumps = [
     { t: '가방을 메고 나간 {아이}이/가 십 분 만에 도로 들어왔다. 뭘 두고 갔냐고 물으니 아니라고 하고 물만 마시고 다시 나갔다.', place: 'door', who: 'child', face: 'quiet', run: 'walk', light: 'day' },
-    { t: (s) => (s.area === 5 ? '읍내에 장을 보러 갔더니 {아이}이/가 버스 터미널 의자에' : '재활용을 버리러 나갔더니 {아이}이/가 놀이터에') + ' 앉아 있었다. 공부하고 있을 시간이다. 저녁에 들어와서는 오늘 잘됐다고 했다. 나는 본 얘기를 안 했다.', place: 'playground', who: 'child', face: 'quiet', run: 'rest', emote: '...', light: 'day' },
+    { t: (s) => (countryside(s) ? '읍내에 장을 보러 갔더니 {아이}이/가 버스 터미널 의자에' : '재활용을 버리러 나갔더니 {아이}이/가 놀이터에') + ' 앉아 있었다. 공부하고 있을 시간이다. 저녁에 들어와서는 오늘 잘됐다고 했다. 나는 본 얘기를 안 했다.', place: 'playground', who: 'child', face: 'quiet', run: 'rest', emote: '...', light: 'day' },
   ]
   function slumpLine(s) {
     const i = { 122: 0, 124: 1 }[s.turn],
       key = ['slumpMay', 'slumpJuly'][i]
     if (!key || s.repeatMode === 3 || !s.week || s.flags[key] != null) return null
     s.flags[key] = s.turn
-    return sceneLine(s, 'life', slumps[i])
+    return sceneLine(s, 'life', i && countryside(s) ? { ...slumps[i], place: 'busStop' } : slumps[i])
   }
   // 첫 시험과 견준다. 학교마다 평균이 달라서 점수가 아니라 전교 평균과 벌어진 만큼을 본다.
   function exam(s, slip) {
@@ -112943,7 +113296,8 @@ const homeThings = (() => {
         const key = what === 'high' && highRow(s, n === 'won')
         return !!key && s.turn - s.high.sent[key].open < 4
       })
-    if (roll(s, 'thing/' + t.id, 0) >= t.come.odds) return false
+    // 앞의 아이 때 똑같은 줄로 받은 물건은 덜 온다. 못 본 줄이 그 자리에 온다.
+    if (roll(s, 'thing/' + t.id, 0) >= t.come.odds * (!t.come.forms && lineOld(s, 'thing:' + t.id, t.come) ? 0.4 : 1)) return false
     const from = turnAt(t.come.from),
       to = turnAt(t.come.to)
     if (s.turn < from || s.turn > to || (t.come.months && !t.come.months.includes(month(s)))) return false
@@ -112984,6 +113338,7 @@ const homeThings = (() => {
     if (come) {
       s.thingAt = now
       const got = keep(s, come)
+      if (!come.come.forms) lineRead('thing:' + come.id, come.come)
       return say(s, 'family', lineForm(s, 'thing:' + come.id, come.come), { thing: got })
     }
     if (since < (early(s) ? 5 : 7)) return null
@@ -113316,7 +113671,7 @@ const buzz = (() => {
     if (phoneOf(s) && late.some((r) => r.from && r.from !== s.name)) return null
     const open = buzzWords.lines.filter((r, i) =>
         r.st.includes(st) && !!r.none === !phoneOf(s) && (!r.if || r.if(s)) && !told.includes('#' + i) &&
-        (!r.read || late.every((m) => m.seen)) && (!r.lent || late.every((m) => / 폰$/.test(m.from) && m.from !== '할머니 폰')) && !(on(s, 'separate') && r.t.includes('{다른부모}'))
+        (!r.read || late.every((m) => m.seen)) && (!r.lent || late.every((m) => / 폰$/.test(m.from) && m.from !== '할머니 폰')) && !(on(s, 'separate') && r.t.includes('{다른부모}')) && !(on(s, 'voiceWord') && r.t.includes('‘감자’'))
       ),
       row = pickOne(s, 'buzz/line', unmetRows(s, 'buzz', open))
     if (!row) return null
@@ -113385,9 +113740,9 @@ const paths = (() => {
       b = turnAt(to)
     return (s) => s.turn >= a && s.turn <= b && four(s).includes(kind) && (!also || !!also(s))
   }
-  // 남해에 사는 집에는 ‘이쪽 대학’이 없어서 강릉으로 간 친구는 거기 남는다.
+  // 시골에 사는 집에는 ‘이쪽 대학’이 없어서 강릉으로 간 친구는 거기 남는다.
   const way = (s, kind) =>
-    kind === 'move' && s.area === 5 ? 'b' : on(s, `pal-${kind}-a`) ? 'a' : on(s, `pal-${kind}-b`) ? 'b' : randomAt(s.seed, 'way/' + kind) < 0.5 ? 'a' : 'b'
+    kind === 'move' && countryside(s) ? 'b' : on(s, `pal-${kind}-a`) ? 'a' : on(s, `pal-${kind}-b`) ? 'b' : randomAt(s.seed, 'way/' + kind) < 0.5 ? 'a' : 'b'
   // 그 친구의 갈림길을 이미 봤나. 뒤의 줄은 이걸 보고서야 나온다.
   const after = (s, kind, months = 2) => s.seen?.[storyFor(kind)] != null && s.turn - s.seen[storyFor(kind)] >= months
   // 초등이나 중학교 때 전학을 갔거나 먼 도시로 이사한 집은 넷을 길에서 마주칠 수 없다. 이런 집에는 흐르는 줄이 쉰다.
@@ -113410,10 +113765,12 @@ const paths = (() => {
       .map((kind) => [kind, Math.max(lastOf(s, (r) => r.pal === kind), s.seen?.[storyFor(kind)] ?? -99)])
       .sort((a, b) => a[1] - b[1])
     if (s.seen?.['r-class'] != null && s.turn - Math.max(...pals.map(([, t]) => t)) >= 4)
-      for (const [kind] of pals) {
-        const r = feedLine(s, 'pal', { only: (r) => r.pal === kind && (!only || only(r)) })
-        if (r) return r
-      }
+      // 다시 키우는 집에서는 앞의 아이 때 못 본 줄이 있는 친구를 먼저 다 돌아본다.
+      for (const fresh of s.flags.met?.length ? [true, false] : [false])
+        for (const [kind] of pals) {
+          const r = feedLine(s, 'pal', { fresh, only: (r) => r.pal === kind && (!only || only(r)) })
+          if (r) return r
+        }
     if (s.turn - Math.max(START, lastOf(s, (r) => r.act === 'life')) >= 5) return feedLine(s, 'life', only ? { only } : {})
     return null
   }
@@ -113512,11 +113869,11 @@ const paths = (() => {
     move: [
       '나 그쪽으로 대학 가! 이번에는 일주일 말고 4년이야',
       '난 강릉. 해양경찰 시험 볼 거야. 또 혼자 버스 타고 와',
-      '난 강릉. 해양경찰 시험 볼 거야. 다음엔 2박 3일 말고 오래 있다 가',
+      '난 강릉. 해양경찰 시험 볼 거야. 다음엔 2박 3일 말고 오래 있다 갈래',
     ],
   }
   const chosen = (s, kind) => [1, 2, 3].find((n) => on(s, `pal-${kind}-${n}`))
-  // 남해에 사는 집처럼 고른 쪽으로 못 간 친구는 간 곳만 적는다.
+  // 시골에 사는 집처럼 고른 쪽으로 못 간 친구는 간 곳만 적는다.
   const told = (s, kind) => {
     const n = chosen(s, kind)
     return n && on(s, `pal-${kind}-${way(s, kind)}`) ? said[kind][n - 1] : ends[kind][way(s, kind)][0]
@@ -113546,14 +113903,14 @@ const paths = (() => {
     [(s) => share(s, 'work') >= 0.34, '남들이 안 하는 야근을 도맡은 덕에 회사에 오래 남았다. 정년까지 1년이다. 퇴근이 빨라진 뒤로는 저녁에 뭘 해야 할지 몰라서 집 앞 마트를 돈다.'],
     [(s) => share(s, 'us') >= 0.3 && homeLater.walkTogether(s), '금요일에는 {짝}과/와 시외버스를 타고 아무 데나 내린다. 지난달에는 옥천에서 묵밥을 먹고 왔다. 월요일이면 나는 다시 출근한다.'],
     // 희망퇴직 뒤에 새 회사에 다닌 집(f-newcard)
-    [(s) => picked(s, 'f-newcard') && !on(s, 'jobless') && !on(s, 'separate'), '{짝}은/는 희망퇴직을 하고 옮긴 회사에서 먼저 정년을 했다. 나는 아직 1년 남았다. {짝}은/는 요즘 그때 숨어 있던 도서관에서 책 정리하는 일을 한다. 점심은 지금도 지하 돈가스란다.'],
+    [(s) => picked(s, 'f-newcard') && !on(s, 'jobless') && !on(s, 'separate'), '{짝}은/는 희망퇴직을 하고 옮긴 회사에서 먼저 정년을 했다. 나는 아직 1년 남았다. {짝}은/는 요즘 도서관에서 책 정리하는 일을 한다. 점심은 늘 지하 식당 돈가스란다.'],
     [(s) => on(s, 'jobless') || picked(s, 'f-threepm'), '{짝}이/가 희망퇴직을 한 뒤로 나 혼자 회사에 남아 끝까지 버텼다. 이제 정년이 1년 남았다. {짝}은/는 도서관에서 책 정리하는 일을 한다.'],
     [(s) => share(s, 'near') >= 0.45, '학원 앞에서 {아이}을/를 기다리던 저녁이 통째로 비었다. 요즘은 퇴근하고 동네 도서관에서 문을 닫을 때까지 잡지를 본다.'],
     [() => true, '아직 같은 회사에 다닌다. 정년이 2년 남았다. 박 부장이 나간 자리에 앉아 보니 왜 그렇게 한숨을 쉬었는지 알겠다.'],
   ]
   // 셋째 칸은 아이를 잘 못 보고 사는 집에서 쓰는 글이다.
   const bodies = [
-    [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 2, '가끔 새벽에 혼자 강변을 뛴다. 휴대폰을 바꿔도 그날 혼자 뛴 10.02km 기록은 꼭 옮겨 놓는다.'],
+    [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 2, '가끔 새벽에 혼자 나가 뛴다. 휴대폰을 바꿔도 그날 혼자 뛴 10.02km 기록은 꼭 옮겨 놓는다.'],
     [(s) => on(s, 'r-race') && pastChoice(s, 'r-race') === 0, '10km 대회에는 해마다 나간다. 기록은 늦어지는데 {아이}이/가 결승선에서 찍어 준 사진은 늘었다.', '10km 대회에는 해마다 나간다. 기록은 늦어지는데 끝까지 뛰기는 한다. 받은 메달은 신발장 위에 그냥 쌓아 둔다.'],
     [(s) => on(s, 'r-race'), '지금도 가끔 10km를 뛴다. 돌아오면 {아이}이/가 기록부터 묻는다. 몇 분이 걸리든 일단 잘했다고 해 준다.', '가끔 10km를 뛴다. 전보다 오래 걸리지만 중간에 쉬지는 않는다.'],
     [(s) => on(s, 'r-run'), '저녁에 운동하러 나가는 버릇이 아직 있다. 예전에 중간에 주저앉았던 육교도 이제는 한 번에 올라간다.'],
@@ -114784,8 +115141,8 @@ const looseEnds = (() => {
     ...Object.fromEntries(Object.values(paths.tags).map((tag) => [tag, old])),
     // 전학 와서 사귄 단짝은 처음 나올 때 누구인지 말해 준다.
     친구: (s) => (palGone(s) ? '' : fresh(s) ? '새 학교에서 사귄' : '단짝'),
-    // {이웃}네는 같은 동 8층이다. 옆집인 것은 남해로 이사한 집뿐이다.
-    이웃: (s) => (s.area !== 5 ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
+    // {이웃}네는 같은 동 8층이다. 옆집인 것은 시골집으로 이사한 집뿐이다.
+    이웃: (s) => (!countryside(s) ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
     // 말문을 닫은 집의 부모는 아직 누구를 좋아하는지 모른다.
     그애: (s) => (!s.heart || !hearts.tells(s) || [affairNow(s), s.omen?.id].includes('leak') ? '' : s.heart.id === 'eraser' ? '초등학교 때 짝꿍이던' : { like: s.heart.id === 'refuse' ? '' : '{아이}이/가 좋아하는', dating: '{아이}이/가 사귀는', over: '{아이}이/가 전에 사귀던' }[hearts.state(s)] || ''),
   }
@@ -115303,7 +115660,7 @@ const giftLines = {
       { t: '{아이}이/가 버스에서 졸았는데 얼굴만 아는 옆 반 애가 깨워 줘서 제때 내렸다고 한다. {아이}은/는 그 애 이름을 모르는데 그 애는 {아이} 이름을 불렀다.', place: 'busStop', run: 'walk', face: 'startled', light: 'dusk' },
       { t: '싸운 애 둘이 {아이}한테 따로따로 전화를 했다. {아이}은/는 저녁을 먹다가 전화를 두 번 받더니 내일 셋이 떡볶이를 먹기로 했다고 한다.', place: 'dinner', run: 'phone', face: 'home', home: 1 },
       { t: '반 대항 경기에 나갈 사람을 {아이}이/가 제일 먼저 다 적었다. 반에서 누가 뭘 잘하는지 안 물어봐도 안다.', place: 'classroom', run: 'write', face: 'proud', light: 'day' },
-      { t: '{아이}과/와 시장에 갔는데 인사하는 사람이 넷이었다. 하나는 옆 학교 선배고 하나는 떡집 딸이란다. 나는 뒤에서 장바구니만 들고 서 있었다.', place: 'street', who: 'me', run: 'walk', face: 'cheer', light: 'day', home: 1 },
+      { t: '{아이}과/와 시장에 갔는데 인사하는 사람이 넷이었다. 하나는 옆 학교 애고 하나는 떡집 딸이란다. 나는 뒤에서 장바구니만 들고 서 있었다.', place: 'street', who: 'me', run: 'walk', face: 'cheer', light: 'day', home: 1 },
       { t: '비가 쏟아졌는데 {아이}이/가 우산도 없이 안 젖고 왔다. 세 명이 번갈아 씌워 줬단다. 마지막 애는 집이 반대쪽이라고 한다.', place: 'door', run: 'walk', face: 'home', light: 'rain', home: 1 },
     ],
     last: [
@@ -116509,8 +116866,8 @@ const soonLines = (() => {
     ],
     // ── 중학교 ──
     'b-hinge': [
-      ['그날부터 {아이} 방문이 끝까지 안 닫힌다. 살살 밀어 봐도 도로 열린다.', 'peek|child|sulky'],
-      ['{아이} 방문이 주먹만큼 벌어져 있다. 닫아 주려고 했더니 {아이}이/가 방 안에서 “건드리지 마” 했다.', 'peek|child|sulky'],
+      ['그날부터 {아이} 방문이 뻑뻑하다. 살살 밀면 도로 열려서 힘껏 밀어야 닫힌다.', 'peek|child|sulky'],
+      ['{아이} 방문이 덜 닫혀서 조금 벌어져 있다. 닫아 주려고 했더니 {아이}이/가 방 안에서 “건드리지 마” 했다.', 'peek|child|sulky'],
     ],
     'b-note': [
       ['설거지를 하고 보니 {아이}이/가 젖은 수건을 빨래 바구니에 넣어 놨다. 할 말이 있는 얼굴로 서 있다가 그냥 들어갔다.', 'kitchenNight|child|uneasy|night'],
@@ -116840,7 +117197,7 @@ const soonLines = (() => {
     ],
     // ── 첫사랑 ──
     'f-eraser': [
-      ['{아이}이/가 그날부터 학교 갈 때 거울을 두 번씩 본다. 엘리베이터까지 갔다가 앞머리 때문에 도로 들어온 날도 있다.', 'door|child|shy'],
+      ['{아이}이/가 그날부터 학교 갈 때 거울을 두 번씩 본다. 집 앞까지 나갔다가 앞머리 때문에 도로 들어온 날도 있다.', 'door|child|shy'],
       ['{아이}이/가 지우개를 또 사 달라고 했다. 전에 산 건 어디 갔냐고 물으니 “있기는 있어” 하고 만다.', 'desk|child|shy'],
     ],
     'f-question': [
@@ -117352,7 +117709,7 @@ const storiesU = (() => {
   }
   // 고2 겨울에 책이 한 글자도 안 들어오던 아이(stories-hx.js 의 empty)가 다시 공부하게 된 집. 이런 집에는 고3 봄과 여름의 큰일이 따로 안 온다.
   const rested = (s) => s.cruxes?.empty != null && s.turn > s.cruxes.empty.turn && !on(s, 'hired') && !inDorm(s),
-    yard = (s) => (s.area === 5 ? '버스 정류장 의자' : '놀이터 벤치')
+    yard = (s) => (countryside(s) ? '버스 정류장 의자' : '놀이터 벤치')
   // 토요일을 통째로 비운 집에서만 쉬던 시간을 줄인다. 옛 저장에는 마지막 대답이 없다.
   function saturday(s) {
     const { end, reply } = s.cruxes?.empty || {}
@@ -118677,8 +119034,8 @@ const storiesU = (() => {
 
     // ── 초5 겨울 ──
     tale('errand', '초5-12', '초5-2', '이웃', {
-      // 남해 집은 마당 있는 집이라 엘리베이터가 없다.
-      if: (s) => s.area !== 5,
+      // 시골 집은 마당 있는 집이라 엘리베이터가 없다.
+      if: (s) => !countryside(s),
       place: 'elevator',
       who: 'child',
       face: 'proud',
@@ -118995,7 +119352,7 @@ const storiesU = (() => {
       alarm: 'phone',
       light: 'day',
       title: '다른 집은 다 허락했다는 워터파크',
-      text: '{아이}이/가 친구 다섯이서 워터파크에 가겠다고 한다. 어른은 없다. 지하철로 한 시간 반이고 표가 4만 5천 원이다. 다른 집은 다 허락했단다. {친구} 엄마한테 물어보니 그 집도 똑같은 말을 들었다고 한다.',
+      text: '{아이}이/가 친구 다섯이서 워터파크에 가겠다고 한다. 어른은 없다. 가는 데만 한 시간 반이고 표가 4만 5천 원이다. 다른 집은 다 허락했단다. {친구} 엄마한테 물어보니 그 집도 똑같은 말을 들었다고 한다.',
       pick: [
         {
           say: (s) => (hasCell(s) ? '' : '{친구} 폰으로 ') + '두 시간마다 문자하기로 하고 보낸다',
@@ -119023,7 +119380,7 @@ const storiesU = (() => {
           face: 'uneasy',
         },
         {
-          say: '구민 수영장으로 바꾸자고 한다',
+          say: '동네 수영장으로 바꾸자고 한다',
           mark: '아끼기',
           plain: true,
           fx: '체력+5 피로-6 스스로+4 친구-5 의욕-3 현금-1',
@@ -119564,7 +119921,7 @@ Object.assign(afterBook, {
       miss: { t: '워터파크에서 찍은 사진이 왔다. 물에 들어간 애들 넷과 수건을 뒤집어쓰고 휴대폰을 보는 {아이}. 내게 보낸 그 문자 한 통을 쓰던 때란다.', face: 'shy', who: 'child', place: 'chat', run: 'phone' },
     },
     { t: '{친구}이/가 집에 와서 무릎 딱지를 보여 줬다. 그날 매점 앞에 내가 있어서 다행이었단다. {아이}은/는 못 들은 척했다.', place: 'living', who: 'friend', face: 'home', run: 'talk' },
-    { t: '{아이}이/가 구민 수영장 열 번 표를 사 달라고 한다. 다섯이 또 가기로 했단다. 미끄럼틀 기록은 스물네 번이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'talk' },
+    { t: '{아이}이/가 동네 수영장 열 번 표를 사 달라고 한다. 다섯이 또 가기로 했단다. 미끄럼틀 기록은 스물네 번이 됐다.', place: 'living', who: 'child', face: 'cheer', run: 'talk' },
   ],
   'u-wall': [
     {
@@ -120335,12 +120692,12 @@ const storiesV = (() => {
           say: '새벽에 둘이 해 뜨는 걸 보러 간다',
           mark: '함께',
           fx: '신뢰+9 의욕+5 체력-8 피로+5',
-          then: (s) => '새벽 네 시에 일어나 ' + ([5, 6].includes(s.area) ? '방파제' : '강가') + '까지 걸었다. 구름이 끼어 해는 안 보였다. “그럼 빈칸이야?” 했더니 {아이}이/가 펜을 달란다. ‘해 안 보임.’ 둘 다 저녁 일곱 시에 잠들었다.',
+          then: (s) => '새벽 네 시에 일어나 ' + ([5, 6].includes(s.area) ? '방파제' : s.area === 12 ? '해돋이공원' : s.area === 11 ? '호수공원' : '강가') + '까지 걸었다. 구름이 끼어 해는 안 보였다. “그럼 빈칸이야?” 했더니 {아이}이/가 펜을 달란다. ‘해 안 보임.’ 둘 다 저녁 일곱 시에 잠들었다.',
           place: 'river',
           face: 'giggle',
           miss: {
             fx: '꾸준+3 신뢰-3 체력-8 피로+7',
-            then: (s) => '{아이}은/는 ' + ([5, 6].includes(s.area) ? '방파제' : '강가') + '까지 걷는 내내 한마디도 안 했다. 구름이 껴서 해도 안 보였다. “그냥 자게 두지.” 마지막 칸에는 ‘{나} 따라감’이라고 적혀 있다.',
+            then: (s) => '{아이}은/는 ' + ([5, 6].includes(s.area) ? '방파제' : s.area === 12 ? '해돋이공원' : s.area === 11 ? '호수공원' : '강가') + '까지 걷는 내내 한마디도 안 했다. 구름이 껴서 해도 안 보였다. “그냥 자게 두지.” 마지막 칸에는 ‘{나} 따라감’이라고 적혀 있다.',
             place: 'river',
             face: 'sleepy',
           },
@@ -120366,8 +120723,8 @@ const storiesV = (() => {
     }),
     tale('parrot', '중1-7', '중1-8', '이웃', {
       odds: 0.7,
-      // 다른 동까지 있는 아파트 얘기라 남해 집에는 안 온다.
-      if: (s) => s.area !== 5 && !s.pet && !on(s, 'cat'),
+      // 다른 동까지 있는 아파트 얘기라 시골 집에는 안 온다.
+      if: (s) => !countryside(s) && !s.pet && !on(s, 'cat'),
       place: 'living',
       who: 'child',
       face: 'startled',
@@ -120999,7 +121356,7 @@ const storiesV = (() => {
       alarm: 'talk',
       light: 'dusk',
       title: '데리러 가는 데 왕복 세 시간',
-      text: '{아이}은/는 두 주에 한 번 금요일에 집에 온다. 내가 차로 데리러 가는데 왕복 세 시간이 걸린다. 교문 앞에서 우리 아파트에 사는 다른 1학년 애 엄마를 만났다. 한 번은 그 집이, 한 번은 우리가 두 아이를 같이 태우자고 한다.',
+      text: '{아이}은/는 두 주에 한 번 금요일에 집에 온다. 내가 차로 데리러 가는데 왕복 세 시간이 걸린다. 교문 앞에서 우리 동네에 사는 다른 1학년 애 엄마를 만났다. 한 번은 그 집이, 한 번은 우리가 두 아이를 같이 태우자고 한다.',
       pick: [
         {
           say: '번갈아 태우기로 한다',
@@ -121061,7 +121418,7 @@ const storiesV = (() => {
       light: 'night',
       title: '같이 탄 애가 해 준 말',
       text: (s) =>
-        (on(s, 'poolShared') ? '두 아이를 내가 태우는 금요일이다. ' : on(s, 'poolBus') ? '비가 많이 와서 이번 금요일은 버스 대신 내가 가서, 우리 아파트 사는 애도 같이 태웠다. ' : '우리 아파트 사는 애 엄마가 야근이라 이번 금요일은 그 애도 같이 태웠다. ') +
+        (on(s, 'poolShared') ? '두 아이를 내가 태우는 금요일이다. ' : on(s, 'poolBus') ? '비가 많이 와서 이번 금요일은 버스 대신 내가 가서, 우리 동네 사는 애도 같이 태웠다. ' : '우리 동네 사는 애 엄마가 야근이라 이번 금요일은 그 애도 같이 태웠다. ') +
         '{아이}은/는 타자마자 잠들었다. 그 애가 작은 소리로 말했다. “{아이}, 요즘 점심을 안 먹어요. 급식 줄 설 시간에 교실에서 문제를 풀어요.” 나한테는 전화로 밥을 잘 먹는다고 했다.',
       pick: [
         {
@@ -121568,7 +121925,7 @@ const storiesV = (() => {
     'v-cake-visit': [
       { w: 4, t: '6학년 때 담임 선생님이 케이크 먹던 날 사진을 {아이}한테 보내 주셨다. {아이}이/가 여섯 명한테 다 보내느라 저녁 내내 바빴다.', place: 'chat', who: 'child', face: 'home', run: 'phone' },
       {
-        w: 4, t: '{아이}이/가 버스로 들고 간 케이크 상자를 아직 안 버렸다. 한쪽이 찌그러진 채로 책상 위에 있다. 안에는 버스표가 들어 있다.', place: 'desk', who: 'child', face: 'home', run: 'write',
+        w: 4, t: '{아이}이/가 버스로 들고 간 케이크 상자를 아직 안 버렸다. 한쪽이 찌그러진 채로 책상 위에 있다. 안에는 내가 버스 번호를 적어 준 종이가 들어 있다.', place: 'desk', who: 'child', face: 'home', run: 'write',
         miss: { t: '버스 종점에서 먹은 케이크 상자에 노선도가 붙어 있다. {아이}이/가 빨간 펜으로 정류장에 동그라미를 쳐 놨다. “다음엔 이 길 건너서 타야 돼.”', face: 'home' },
       },
       { w: 4, t: '{아이}이/가 6학년 때 담임 선생님 학교까지 가는 길을 찾아 놨다. 내년에는 배달시키지 말고 직접 가겠단다.', place: 'desk', who: 'child', face: 'focus', run: 'phone' },
@@ -121666,7 +122023,7 @@ const storiesV = (() => {
         w: 8, t: '{아이}이/가 작년 수능 점수를 적어 넣은 서랍에 테이프를 붙였다. 열어 봤냐고 물었더니 안 열었단다. 수능이 끝나는 날에 연다고 한다.', place: 'desk', who: 'child', face: 'focus', run: 'write',
         miss: { t: '{아이} 책상 위에 못 푼 수학 문제 여섯 개만 따로 적은 종이가 있다. 네 개에 동그라미가 쳐져 있다. 나머지 두 개는 언제 풀 거냐고 물으려다 그만뒀다.', face: 'focus' },
       },
-      { w: 8, t: '{아이}이/가 국어 문제집 한 장을 뜯어서 나한테 줬다. 이번에도 자기보다 11점 낮으면 설거지란다. 나는 그날 설거지를 했다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' },
+      { w: 8, if: (s) => !s.cruxMute, t: '{아이}이/가 국어 문제집 한 장을 뜯어서 나한테 줬다. 이번에도 자기보다 11점 낮으면 설거지란다. 나는 그날 설거지를 했다.', place: 'desk', who: 'child', face: 'giggle', run: 'write' },
       { w: 8, t: '책상 밑에 넣어 둔 수능 문제지를 {아이}이/가 다 풀었다. 두 달 동안 하루에 다섯 문제씩 풀었단다. 나는 한 번도 못 봤다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
     ],
     'v-sigh': [null, null, { w: 7, t: '{아이} 책상에 붙은 종이에 줄이 열두 개로 늘었다. 내가 한숨을 참고 나가는 걸 보더니 {아이}이/가 줄 하나를 지워 줬다.', place: 'desk', who: 'child', face: 'home', run: 'write' }],
@@ -121693,7 +122050,7 @@ const storiesV = (() => {
     ],
     // 기숙사 집. 아이가 집에 온 주에만 나온다. 날마다 집에 있는 것처럼 읽히는 말(course.js 의 weekdayTalk)이 들면 버려진다.
     'v-carpool-ear': [
-      { w: 5, t: '{아이}이/가 우리 아파트 사는 애랑 다시 말을 한다. 차에 태웠더니 뒷자리에서 핫바 하나를 둘이 나눠 먹었다. 나한테는 안 줬다.', place: 'carsNight', who: 'friend', face: 'cheer', run: 'ride' },
+      { w: 5, t: '{아이}이/가 우리 동네 사는 애랑 다시 말을 한다. 차에 태웠더니 뒷자리에서 핫바 하나를 둘이 나눠 먹었다. 나한테는 안 줬다.', place: 'carsNight', who: 'friend', face: 'cheer', run: 'ride' },
       {
         w: 5, t: '{아이}이/가 두유를 방 친구들한테도 하나씩 줬단다. 다음에는 두 상자를 넣어 달라고 한다. 급식도 먹냐고 물었더니 먹는다고는 한다.', place: 'kitchen', who: 'child', face: 'home', run: 'talk',
         miss: { t: '뜯지도 않고 돌아온 두유를 아침마다 하나씩 마셨다. 오늘은 {아이}도 하나 꺼내 들었다. “다음엔 딱 하나만 넣어 줘. 가방 옆에.”', face: 'home' },
@@ -122033,7 +122390,9 @@ const storiesW = (() => {
     }),
     // ── 같이 공부하겠다는 약속 ──
     love('study', '중3-4', '고1-11', ['breakup', 'secret', 'pal', 'silent'], {
-      also: (s) => plotIs(s, 'silent') || dates(s),
+      // 시험을 치는 주에 시험 때까지 공부하겠다고 하지 않는다.
+      week: 0,
+      also: (s) => (typeof examWeek === 'undefined' || examWeek(s) !== 0) && (plotIs(s, 'silent') || dates(s)),
       months: [4, 5, 6, 9, 10, 11],
       place: 'desk',
       who: 'child',
@@ -122102,7 +122461,7 @@ const storiesW = (() => {
         (plotIs(s, 'eraser')
           ? '{그애}은/는 {아이}이/가 초6 때부터 좋아하는 짝꿍인데 지금은 다른 학교에 다닌다. “{아이}도 많이 컸죠? 우리 애는 요즘 저랑 말도 안 해요.”'
           : plotIs(s, 'refuse')
-            ? (year(s) > 5 ? '중2 때' : s.turn - s.seen['l-refuse-letter'] < 2 ? '얼마 전에' : '몇 달 전에') + ' {아이}한테 고백 편지를 준 그 {그애}이다. “' + (hearts.note(s) === 'blur' ? '그때 우리 애는 둘이 사귀는 줄 알았대요. ' : '그때 우리 애가 답을 기다리느라 잠을 못 잤어요. ') + '{아이}은/는 어떤 애예요?”'
+            ? (year(s) > 5 ? '중2 때' : s.turn - s.seen['l-refuse-letter'] < 2 ? '얼마 전에' : '몇 달 전에') + ' {아이}한테 고백 편지를 준 그 {그애}이다. “' + (hearts.note(s) === 'blur' ? (s.seen['l-refuse-after'] == null && s.turn <= 76 ? '우리 애는 둘이 사귀는 줄 알던데요. ' : '그때 우리 애는 둘이 사귀는 줄 알았대요. ') : '그때 우리 애가 답을 기다리느라 잠을 못 잤어요. ') + '{아이}은/는 어떤 애예요?”'
             : plotIs(s, 'silent')
               ? '{아이}이/가 중1 때부터 {그애}을/를 좋아하는 걸 이 엄마는 모른다. “우리 애랑 같이 합창한 {아이} 맞죠? 집에서는 어때요?”'
               : dates(s)
@@ -122253,7 +122612,7 @@ const storiesW = (() => {
     // ── 따라 쓰고 싶은 고등학교 ──
     love('school', '중3-10', '중3-11', ['silent', 'pal', 'library', 'eraser'], {
       // 냉장고에 붙인 학교가 따로 있거나 벌써 원서를 낸 집에는 안 온다.
-      also: (s) => !s.high?.aim && !highTaken(s) && s.area !== 5,
+      also: (s) => !s.high?.aim && !highTaken(s) && !countryside(s),
       place: 'dinner',
       who: 'child',
       face: 'shy',
@@ -122353,7 +122712,7 @@ const storiesW = (() => {
       tone: 'awkward',
       title: '받아도 되는 선물인지 묻는다',
       // 아이 생일은 10월이다.
-      text: (s) => (month(s) === 10 ? '{아이} 생일에 {그애}이/가 ' : '{그애}이/가 {아이}한테 ') + '과자 상자를 주고 갔다. 중2 때 {아이}한테 고백했던 애다. {아이}은/는 그때 ' + (hearts.note(s) === 'blur' ? '싫다는 말도 못 하고 피해 다녔다' : '사귀기는 싫다고 했다') + '. 상자에는 직접 구운 과자가 열두 개 들어 있다. “이거 먹으면 좋아한다는 뜻이 돼?”',
+      text: (s) => (month(s) === 10 ? '{아이} 생일에 ' : '') + (pastChoice(s, 'l-refuse-after') > 0 && hearts.note(s) !== 'blur' ? '인사도 안 하던 ' : '') + '{그애}이/가 ' + (month(s) === 10 ? '' : '{아이}한테 ') + '과자 상자를 주고 갔다. 중2 때 {아이}한테 고백했던 애다. {아이}은/는 그때 ' + (hearts.note(s) === 'blur' ? '싫다는 말도 못 하고 피해 다녔다' : '사귀기는 싫다고 했다') + '. 상자에는 직접 구운 과자가 열두 개 들어 있다. “이거 먹으면 좋아한다는 뜻이 돼?”',
       pick: [
         {
           say: '“고맙다고 하고 맛있게 먹어”',
@@ -123147,7 +123506,9 @@ const storiesQ2 = (() => {
       return intro + `“{친구}이랑/랑 같이 쓰자던 ${title} 있잖아.” ` +
         (reason || (fall ? '9월에 원서를 정하면서 뺀 곳이다.' : '여름 내내 둘이 고민한 곳인데 끝내 원서는 내지 않았다.')) + next
     }
-    const no = { gone: '학교 추천을 {친구}이/가 받아서 못 넣었다.', rec: '학교 추천을 못 받아서 못 넣었다.' }[why]
+    const cause = { gone: '학교 추천을 {친구}이/가 받아서', rec: '학교 추천을 못 받아서' }[why],
+      // 여름에 정시로 노리자고 한 집(u-dream-way)은 정시 얘기까지 맺는다.
+      no = cause && cause + (!on(s, 'dreamWinter') ? ' 못 넣었다.' : s.regular?.length && seniorYear.gap(s)?.short > 0 ? ' 수시에 못 넣었고 정시에는 수능 점수가 모자랐다.' : ' 수시에 못 넣었고 정시에도 끝내 못 넣었다.')
     // 고2 때 진로 칸을 두고 싸우면서 가고 싶은 과가 바뀐 집(hx-paper-). 과가 아니라 대학 얘기만 한다. 같은 대학의 다른 과를 쓴 집은 빼고.
     const major = s.cruxes?.paper && typeof cruxText !== 'undefined' ? s.cruxes.paper.major || cruxText.majors(s)[0] : '',
       { school } = dream(s),
@@ -123451,7 +123812,7 @@ const storiesZ2 = (() => {
       if (saw(s, 'z2-red-mart')) {
         if (martPlace(s) === 1) return [
           '“이제 분식집 가도 돼? 이번에는 신발 안 벗어도 되지?”',
-          s.flags.moved >= s.seen['z2-red-mart'] ? '“이제 분식집 가도 돼?” 떡볶이값은 진작 갚았는데 {아이}은/는 이사 오는 날까지 그 집 앞을 돌아서 다녔단다.' : '“이제 그 분식집 가도 돼?” 떡볶이값은 진작 갚았는데 {아이}은/는 여태 그 앞을 돌아서 다녔단다.',
+          saw(s, 'z-child-no') ? '“그때 카드 안 됐던 분식집, 이제 가도 돼?”' : s.flags.moved >= s.seen['z2-red-mart'] ? '“이제 분식집 가도 돼?” 떡볶이값은 진작 갚았는데 {아이}은/는 이사 오는 날까지 그 집 앞을 돌아서 다녔단다.' : '“이제 그 분식집 가도 돼?” 떡볶이값은 진작 갚았는데 {아이}은/는 여태 그 앞을 돌아서 다녔단다.',
           '“이자 받으러 왔는데요.” {아이}이/가 접은 종이를 내민다. 3만 원은 그날 돌려줬는데 맨 밑에 한 줄이 남았다. ‘순대 1인분.’',
         ][martChoice(s)] || '“그때 카드 안 됐던 분식집, 이제 가도 돼?”'
         if (martPlace(s) === 2) return [
@@ -124042,7 +124403,7 @@ const storiesZ4 = (() => {
       keys: ['상가 열쇠 가게 앞', 'places:2'],
       bench: ['관리실 옆 정자', 'playground'],
     },
-    spotOf = (s) => spots[s.area === 5 ? 'ferry' : s.area === 6 ? 'barber' : roll(s, 'yarn/spot', 0) < 0.5 ? 'keys' : 'bench'],
+    spotOf = (s) => spots[s.area === 5 ? 'ferry' : s.area === 6 || countryside(s) ? 'barber' : roll(s, 'yarn/spot', 0) < 0.5 ? 'keys' : 'bench'],
     spotName = (s) => spotOf(s)[0],
     spotPlace = (s) => spotOf(s)[1],
     // 마지막 판이 어떻게 끝났나. 셋째 장에서 무엇을 했느냐로 갈린다.
@@ -124061,7 +124422,7 @@ const storiesZ4 = (() => {
             ? '“어디 들렀다 와?” “응.” “어딘데?” “그건 말 안 할래.” 숨긴다는 말은 또 꼬박꼬박 해 준다.'
             : s.temper.order
               ? '월요일은 신호등, 화요일은 신발 끈, 수요일은 개미 때문이란다. 요일마다 하나씩 정해 둔 모양이다.'
-              : s.area === 5
+              : countryside(s)
                 ? '“신호등에 걸렸어.” 학교에서 집까지 오는 길에 신호등은 하나도 없다.'
                 : '“신호등에 걸렸어.” “20분을?” “오늘은 길더라고.” 말하면서 천장을 본다.'
           return '현관문이 열리면 내 폰이 울린다. 요즘 2주째 날마다 20분씩 늦게 울린다. ' + excuse + ' 가방에서는 박하사탕이 나왔다. {아이}은/는 박하를 싫어한다.'
@@ -124282,7 +124643,7 @@ const storiesHx = (() => {
           return (before ? before + ' ' : '') + `저녁을 먹다 말고 {아이}이/가 내 눈앞에서 ${sub(s)} 수행평가 안내문을 구겨 쓰레기통에 던졌다. “안 내면 안 돼?” 내일까지 낼 보고서인데 한 줄도 안 썼단다.`
         },
         pick: [
-          { n: 2, say: '보고서는 두고 왜 버렸는지만 듣는다', mark: '묻기', fx: '신뢰+6 꾸준-4 피로+4', then: '“해 가도 내가 제일 못해. 중학교 때는 내가 제일 잘했는데.” {아이}이/가 식탁에 이마를 대고 말했다. 보고서는 결국 세 줄만 써서 냈다. 그래도 0점은 아니라고 {아이}이/가 먼저 말했다.', place: 'dinner', face: 'quiet' },
+          { n: 2, say: '보고서는 두고 왜 버렸는지만 듣는다', mark: '묻기', fx: '신뢰+6 꾸준-4 피로+4', then: '“해 가도 내가 제일 못해. 중학교 때는 이 정도는 아니었는데.” {아이}이/가 식탁에 이마를 대고 말했다. 보고서는 결국 세 줄만 써서 냈다. 그래도 0점은 아니라고 {아이}이/가 먼저 말했다.', place: 'dinner', face: 'quiet' },
           { n: -1, say: '옆에 앉아서 새벽까지 거의 다 써 준다', mark: '함께', fx: '스트레스-6 신뢰+4 스스로-7 체력-6', then: '새벽 두 시에 다섯 장을 채웠다. {아이}은/는 옆에서 졸았다. 점수는 잘 나왔다. 그런데 {아이}이/가 종이를 보고 말했다. “이거 {나} 점수잖아.” 다음 안내문도 쓰레기통에 있었다.', place: 'desk', face: 'sleepy' },
           { n: -2, say: '다 낼 때까지 휴대폰을 맡아 둔다', mark: '규칙', fx: '꾸준+7 신뢰-6 스트레스+6', then: '{아이}이/가 휴대폰을 던지듯이 줬다. 보고서는 시간 맞춰 냈고 휴대폰도 돌려줬다. 그런데 그 뒤로는 독서실에 간다고 나가면 전화를 안 받는다. 물어보면 “무음이었어”라고만 한다.', face: 'sulky' },
         ],
@@ -124373,21 +124734,21 @@ const storiesHx = (() => {
       },
       {
         place: 'living', who: 'child', face: 'sulky', tone: 'awkward', alarm: 'phone',
-        title: '교복을 안 입은 월요일',
-        text: (s) => by('quit', 2, '말도 안 된다고 한 뒤로 {아이}은/는 나와 눈을 안 마주친다.', '일주일이 다 지났는데 나는 아직 답을 못 정했다.', '그만둬도 된다고 한 말을 {아이}은/는 벌써 허락으로 안다.')(s) + ' 월요일 아침에 {아이}이/가 잠옷을 입고 소파에 앉아 있다. 담임 선생님은 3주까지 쉬면서 생각해 보는 숙려제가 있다고 하셨다.',
+        title: '교복을 안 입은 수요일',
+        text: (s) => by('quit', 2, '말도 안 된다고 한 뒤로 {아이}은/는 나와 눈을 안 마주친다.', '일주일이 다 지났는데 나는 아직 답을 못 정했다.', '그만둬도 된다고 한 말을 {아이}은/는 벌써 허락으로 안다.')(s) + ' 수요일 아침에 {아이}이/가 잠옷을 입고 소파에 앉아 있다. 담임 선생님은 3주까지 쉬면서 생각해 보는 숙려제가 있다고 하셨다.',
         pick: [
           { n: 0, say: '숙려제를 신청해서 3주를 쉬게 한다', mark: '정보', fx: '스트레스-7 피로-6 꾸준-5', then: '신청서에 내 이름을 쓰는데 손이 떨렸다. {아이}은/는 첫날 열두 시간을 잤다. 푹 자고 일어난 얼굴이 오랜만에 고등학생 같았다. 3주 뒤에는 꼭 정하기로 했다.', place: 'counsel', who: 'teacherMe', face: 'uneasy' },
-          { n: -2, say: '교복을 입혀서 차로 데려다준다', mark: '밀기', fx: '꾸준+6 신뢰-8 스트레스+7', then: '교문 앞에서 {아이}이/가 안 내렸다. 뒤차가 빵빵거렸다. 10분 만에 내린 {아이}은/는 2교시가 끝나고 집으로 걸어왔다. 학교에서는 아파서 온 게 아니라 미인정 조퇴로 적는다고 했다.', place: 'carFront', face: 'sulky' },
+          { n: -2, say: '교복을 입혀서 차로 데려다준다', mark: '밀기', fx: '꾸준+6 신뢰-8 스트레스+7', then: '교문 앞에서 {아이}이/가 안 내렸다. 뒤차가 빵빵거렸다. 10분 만에 내린 {아이}은/는 2교시가 끝나고 혼자 집에 왔다. 학교에서는 아파서 온 게 아니라 미인정 조퇴로 적는다고 했다.', place: 'carFront', face: 'sulky' },
           { n: 2, say: '휴가를 내고 둘이 하루 밖에 나간다', mark: '함께', fx: '신뢰+7 현금-9 짜증+5', then: '평일 낮 바닷가에는 우리 둘뿐이었다. 칼국수를 먹다가 {아이}이/가 말했다. “학교 안 가면 맨날 이럴 줄 알았는데 좀 심심하네.” 나는 그 말을 못 들은 척 바지락을 까 줬다.', place: 'beach', face: 'home' },
         ],
       },
       {
         place: 'room', who: 'child', face: 'sleepy', tone: 'tired',
         title: '낮 두 시의 방',
-        text: (s) => by('quit', 3, '', '차로 데려다준 날 걸어서 돌아온 뒤로 {아이}은/는 학교에 안 간다. ', '바닷가에 다녀온 다음 날부터 {아이}은/는 학교에 안 간다. ')(s) + ear('quit', '집에서 하면 더 많이 한다더니', '다 지우고 다시 하겠다더니')(s) + ' {아이}은/는 낮 두 시에 자고 있다. 검정고시 책은 3쪽에 접혀 있고 라면 그릇이 네 개 쌓였다. 휴대폰이 울려서 보니 반 단톡방이다. 반 애들이 체험 학습 조를 짜는데 {아이} 이름만 빠져 있다.',
+        text: (s) => by('quit', 3, '', '차로 데려다준 날 혼자 돌아온 뒤로 {아이}은/는 학교에 안 간다. ', '바닷가에 다녀온 다음 날부터 {아이}은/는 학교에 안 간다. ')(s) + ear('quit', '집에서 하면 더 많이 한다더니', '다 지우고 다시 하겠다더니')(s) + ' {아이}은/는 낮 두 시에 자고 있다. ' + by('quit', 1, '', '', '내가 환불한 뒤에 또 산 ')(s) + '검정고시 책은 3쪽에 접혀 있고 라면 그릇이 네 개 쌓였다. 휴대폰이 울려서 보니 반 단톡방이다. 반 애들이 체험 학습 조를 짜는데 {아이} 이름만 빠져 있다.',
         pick: [
           { n: -2, say: '커튼을 걷고 “이럴 거면 학교 가” 한다', mark: '밀기', fx: '꾸준+5 짜증-4 신뢰-8', then: '{아이}이/가 이불을 머리까지 덮었다. “나도 알아. 나도 안다고.” 안다는 말을 여섯 번쯤 했다. 그날부터 {아이}은/는 내가 집에 있는 시간에만 책상에 앉는다. 책은 여전히 3쪽이다.', face: 'sulky' },
-          { n: 2, say: '라면을 두 개 끓여서 옆에 앉는다', mark: '함께', fx: '신뢰+7 체력-6 피로+3', then: '둘이 바닥에 앉아 먹었다. “나 하루 종일 한마디도 안 했어. 말할 사람이 없어.” {아이}이/가 국물을 마시다가 말했다. 단톡방 얘기는 {아이}이/가 먼저 꺼냈다. 이름이 빠진 걸 보고 울었단다.', face: 'quiet' },
+          { n: 2, say: '라면을 두 개 끓여서 옆에 앉는다', mark: '함께', fx: '신뢰+7 체력-6 피로+3', then: '둘이 바닥에 앉아 먹었다. “나 하루 종일 한마디도 안 했어. 애들은 다 학교에 있잖아.” {아이}이/가 국물을 마시다가 말했다. 단톡방 얘기는 {아이}이/가 먼저 꺼냈다. 이름이 빠진 걸 보고 울었단다.', face: 'quiet' },
           { n: -1, say: '시간마다 전화해서 깨어 있나 확인한다', mark: '규칙', fx: '집중+5 꾸준+3 스트레스+7 신뢰-4', then: '열 시, 열두 시, 두 시에 전화했다. {아이}은/는 다 받았다. 그런데 저녁에 보니 알람을 맞춰 두고 전화만 받고 다시 잔 거였다. 회사 사람들도 내가 왜 자꾸 복도로 나가는지 묻는다.', place: 'office', who: 'me', face: 'uneasy' },
         ],
       },
@@ -124460,14 +124821,14 @@ const storiesHx = (() => {
         text: (s) => `상담실에서 내가 ${majors(s)[1]} 얘기를 꺼내자 {아이}이/가 소리쳤다. ` + ear('paper', '“{나}은/는 내 얘기 끝까지 들은 적 한 번도 없잖아! 맨날 중간에 끊잖아!”', '“{나}도 하고 싶은 거 못 해서 후회한다며! 나는 하고 싶은 거 하라며! 초등학교 때 그랬잖아!”')(s) + ' 선생님이 물컵을 밀어 주셨다. 진로 칸은 아직 비어 있다.',
         pick: [
           { n: -2, say: '“취직은 어떻게 할 건데?” 하고 되묻는다', mark: '밀기', fx: '집중+4 신뢰-8 짜증-3', then: '{아이}이/가 대답을 못 했다. 이긴 것 같았는데 {아이} 얼굴을 보니 아니었다. 선생님이 일주일 뒤에 다시 보자고 하셨다. 집에 가는 길에 {아이}은/는 나보다 열 걸음 앞에서 걸었다.', place: 'wayHome', face: 'quiet' },
-          { n: 1, say: '“일주일만 더 생각하고 올게요” 한다', mark: '기다리기', fx: '신뢰+3 짜증+5 스트레스-3', then: '선생님이 달력에 동그라미를 치셨다. 마감은 다음 달이다. {아이}은/는 복도에서 “어차피 또 내 말 안 들을 거면서” 했다. 화가 난 말투였는데 엘리베이터는 나를 기다렸다가 같이 탔다.', place: 'hallway', face: 'uneasy' },
+          { n: 1, say: '“일주일만 더 생각하고 올게요” 한다', mark: '기다리기', fx: '신뢰+3 짜증+5 스트레스-3', then: '선생님이 달력에 동그라미를 치셨다. 마감까지는 아직 시간이 있다. {아이}은/는 복도에서 “어차피 또 내 말 안 들을 거면서” 했다. 화가 난 말투였는데 엘리베이터는 나를 기다렸다가 같이 탔다.', place: 'hallway', face: 'uneasy' },
           { n: -1, say: '“둘 다 적어 주세요” 하고 정리한다', mark: '웃기', fx: '스트레스-6 정보+3 스스로-6', then: (s) => `${majors(s)[0]}와 ${majors(s)[1]}가 나란히 적혔다. 선생님은 이러면 어느 쪽 대학에서도 안 좋아한다고 하셨다. {아이}이/가 작게 말했다. “내 거에 {나} 거 왜 섞어.” 그 자리만 넘기고 아무것도 안 풀렸다.`, face: 'quiet' },
         ],
       },
       {
         place: 'room', who: 'child', face: 'quiet', tone: 'awkward', light: 'night',
         title: '끈으로 묶은 책 열한 권',
-        text: (s) => by('paper', 2, '취직은 어떻게 할 거냐고 물은 뒤로 {아이}은/는 진로 얘기를 안 꺼낸다.', '선생님께 진로를 일주일만 더 생각해 보겠다고 했는데 나는 바빠서 5일을 그냥 보냈다.', '두 개를 나란히 적은 뒤로 {아이}은/는 어느 쪽 얘기도 안 한다.')(s) + ` 분리수거 날, 현관에 끈으로 묶은 책이 나와 있다. {아이}이/가 읽던 ${majors(s)[0]} 책 열한 권이다. “이제 필요 없어. 버려.”`,
+        text: (s) => by('paper', 2, '취직은 어떻게 할 거냐고 물은 뒤로 {아이}은/는 진로 얘기를 안 꺼낸다.', '선생님께 진로를 일주일만 더 생각해 보겠다고 했는데 나는 바빠서 그 일주일을 그냥 넘겼다.', '두 개를 나란히 적은 뒤로 {아이}은/는 어느 쪽 얘기도 안 한다.')(s) + ` 분리수거 날, 현관에 끈으로 묶은 책이 나와 있다. {아이}이/가 읽던 ${majors(s)[0]} 책 열한 권이다. “이제 필요 없어. 버려.”`,
         pick: [
           { n: 2, say: '한 권을 빼서 밤새 읽어 본다', mark: '함께', fx: '신뢰+5 체력-8 피로+2', then: '반도 못 알아들었다. 그런데 {아이}이/가 밑줄 그은 데는 재미있었다. 새벽에 물 마시러 나온 {아이}이/가 나를 봤다. “그거 왜 읽어?” 재미있다고 했더니 어디까지 읽었냐고 묻는다.', place: 'kitchenNight', who: 'child', face: 'startled' },
           { n: 0, say: '아무 말 없이 책장에 도로 꽂아 둔다', mark: '기다리기', fx: '신뢰+4 짜증+4 체력-2', then: '다음 날 보니 책은 그대로 꽂혀 있는데 책등이 다 벽 쪽으로 돌아가 있다. 버리지도 않고 보지도 않겠다는 뜻인가 보다. {아이}한테 물으려다 말았다. {아이}도 나한테 안 물었다.', face: 'uneasy' },
@@ -124716,7 +125077,9 @@ const storiesHx = (() => {
         text: (s) =>
           (s.crux?.how?.[4] === 2
             ? '어른들끼리 나눠 정한 건 소용없었다. {친구}도 담임 선생님께 {목표}을/를 쓰겠다고 했단다.'
-            : '둘 다 {목표}을/를 쓰기로 했다. 싸움은 끝났다.') +
+            : s.crux?.how?.[4] === ear('pair', 0, 1)(s)
+              ? '둘 다 {목표}을/를 쓰기로 했다. 그날 다 풀린 줄 알았는데 다음 날부터 둘이 또 서먹하다.'
+              : '둘 다 {목표}을/를 쓰기로 했다. 싸움은 끝났다.') +
           ' {아이}이/가 “안녕” 하면 {친구}도 “안녕” 한다. 거기까지다. 늘 둘이 같이 오던 길을 요즘은 {아이} 혼자 온다. {아이}은/는 결과가 나오면 그때 말할 거라고 한다.',
         pick: [
           { say: '{친구} 생일에 문자라도 보내 보라고 한다', mark: '묻기', fx: '친구+5 신뢰+2 스트레스+3', then: '{아이}은/는 문자를 여섯 번 고쳐 썼다. 결국 ‘생축’ 두 글자가 갔다. 답은 ‘ㄱㅅ’ 두 글자였다. {아이}은/는 그 화면을 끄지 않고 책상에 세워 뒀다. 그 뒤로 더 온 말은 없다.', place: 'desk', face: 'uneasy' },
@@ -124753,7 +125116,7 @@ const cruxBook = {
       scar: [{ t: '학교에서 온 종이가 식탁 끝에 놓여 있다. {아이}은/는 두고만 가고 말은 안 한다. 나도 읽고 이름만 써서 도로 놓는다.', place: 'dinner', face: 'quiet' }],
       lost: [
         { t: '담임 선생님이 내려간 등급이 적힌 기록을 보내 주셨다. {아이}은/는 화면을 껐다. 나는 다시 켜서 끝까지 읽었다.', place: 'chat', who: 'me', face: 'quiet' },
-        { t: '{아이}이/가 다음 수행평가는 시간 맞춰 냈다고 한다. 지난 0점은 그대로다. 그래도 이번 칸에는 숫자가 적힌다.', place: 'desk', face: 'home' },
+        { t: '{아이}이/가 그 뒤로 나온 수행평가는 다 시간 맞춰 냈다고 한다. 지난 0점은 그대로다. 그래도 나머지 칸에는 숫자가 적혔다.', place: 'desk', face: 'home' },
       ],
     },
     left: (s) => cruxText.sub(s) + ' 내신이 두 학기 동안 한 등급씩 내려가요.',
@@ -124780,10 +125143,10 @@ const cruxBook = {
     ],
     after: {
       good: [{ t: '{아이}이/가 검정고시 책 두 권을 중고로 팔았다. 3쪽까지만 풀어서 새것이라고 적었단다. 그 돈으로 떡볶이를 사 왔다.', place: 'dinner', face: 'giggle' }],
-      scar: [{ t: '아침 일곱 시마다 나도 모르게 {아이} 방문 앞에서 귀를 댄다. 오늘도 교복 지퍼 올리는 소리가 났다. 그제야 물을 마셨다.', place: 'hallway', who: 'me', face: 'home' }],
+      scar: [{ t: '아침 일곱 시마다 나도 모르게 {아이} 방문 앞에서 귀를 댄다. 오늘도 알람을 끄고 일어나는 소리가 났다. 그제야 물을 마셨다.', place: 'hallway', who: 'me', face: 'home' }],
       lost: [
-        { t: '{아이}이/가 달력에 학교 간 날마다 동그라미를 친다. 스무 개쯤 된다. 빠진 20일은 다른 달에 그대로 남아 있다.', place: 'fridge', face: 'quiet' },
-        { t: '아침에 비가 많이 왔는데 {아이}이/가 우산을 들고 나갔다. 예전 같으면 안 갔을 날이다. 창문으로 끝까지 봤다.', place: 'door', face: 'home' },
+        { t: '{아이}이/가 달력에 학교 간 날마다 동그라미를 친다. 이제 한 줄이 찼다. 빠진 20일은 다른 달에 그대로 남아 있다.', place: 'fridge', face: 'quiet' },
+        { t: '아침에 비가 많이 왔는데 {아이}이/가 우산을 들고 나갔다. 예전 같으면 안 갔을 날이다. 창문으로 끝까지 봤다.', place: 'door', face: 'home', if: classWeek },
       ],
     },
     left: () => '무단결석 20일이 남아서 학교 추천은 못 받아요. 종합 전형에 지원하려면 고3 9월에 꾸준함이 65 이상이어야 해요.',
@@ -125592,8 +125955,8 @@ const nextDoorBox = (() => {
   return {
     open: (s) => row(s)[0] + ' {아이}이/가 뜯은 택배는 옆집 거였다.' +
       (s.turn - s.seen['i-chicken'] <= 3 ? ' “치킨은 안 뜯고 돌려줬는데” 하며 상자를 제 등 뒤로 숨긴다.' : ''),
-    // 남해 집에는 엘리베이터가 없다.
-    taped: (s) => (s.area === 5 ? row(s)[1].replace('엘리베이터 문이 열리자', '대문 앞에서 옆집 아저씨를 만나자') : row(s)[1]),
+    // 시골 집에는 엘리베이터가 없다.
+    taped: (s) => (countryside(s) ? row(s)[1].replace('엘리베이터 문이 열리자', '대문 앞에서 옆집 아저씨를 만나자') : row(s)[1]),
   }
 })()
 const storiesI = [
@@ -125734,8 +126097,8 @@ const storiesI = [
     id: 'i-smell',
     atSchool: true,
     mine: true,
-    // 남해 집은 단독 주택이라 엘리베이터가 없다.
-    if: (s) => s.area !== 5,
+    // 시골 집은 단독 주택이라 엘리베이터가 없다.
+    if: (s) => !countryside(s),
     from: '초5-3',
     to: '초6-12',
     odds: 0.45,
@@ -126469,8 +126832,8 @@ const storiesGm = (() => {
     }),
     tale('lastbus', '가족', {
       months: [3, 4, 5, 6, 9, 10, 11],
-      // 남해 집은 우리 동네가 그런 마을이라, 막차를 놓친 이야기(stories-z.js)가 따로 있다.
-      if: (s) => s.area !== 5 && well(s),
+      // 시골 집은 우리 동네가 그런 마을이다. 남해에는 막차를 놓친 이야기(stories-z.js)가 따로 있다.
+      if: (s) => !countryside(s) && well(s),
       place: 'regions:9',
       tag: '할머니 고향 정류장',
       who: 'grandma',
@@ -126522,7 +126885,7 @@ const storiesGm = (() => {
       light: 'day',
       alarm: 'talk',
       title: '온 동네에 나간 내 흉',
-      text: '시골 큰집 동네에는 아침마다 마을 방송이 나온다. {아이}이/가 이장님 옆에서 마이크를 구경했다. 켜진 줄은 몰랐단다. “우리 {나}은/는요, 차 댈 때 꼭 열 번은 왔다 갔다 해요.” 온 동네 스피커에서 {아이} 목소리가 나왔다.',
+      text: '큰집 동네에는 아침마다 마을 방송이 나온다. {아이}이/가 이장님 옆에서 마이크를 구경했다. 켜진 줄은 몰랐단다. “우리 {나}은/는요, 차 댈 때 꼭 열 번은 왔다 갔다 해요.” 온 동네 스피커에서 {아이} 목소리가 나왔다.',
       pick: [
         {
           say: '마을회관에 가서 나도 한마디 한다',
@@ -126868,7 +127231,7 @@ Object.assign(afterBook, {
   ],
   'gm-mic': [
     null,
-    { w: 4, t: '아파트 주차장에서 차를 대는데 {아이}이/가 옆자리에서 이장님 목소리를 냈다. “지금 두 번째입니다.” 웃다가 세 번 만에 댔다.', place: 'places:7', who: 'me', face: 'giggle', run: 'ride', if: (s) => s.area !== 5 },
+    { w: 4, t: '아파트 주차장에서 차를 대는데 {아이}이/가 옆자리에서 이장님 목소리를 냈다. “지금 두 번째입니다.” 웃다가 세 번 만에 댔다.', place: 'places:7', who: 'me', face: 'giggle', run: 'ride', if: (s) => !countryside(s) },
     { w: 4, t: '저녁이 다 됐는데 방에서 방송이 나왔다. “아, 아. 식탁에 수저를 놓아 주시기 바랍니다.” 두루마리 휴지 심에 대고 하는 소리다.', place: 'dinner', who: 'child', face: 'giggle', run: 'talk' },
   ],
 })
@@ -128666,8 +129029,9 @@ const tripPlay = (() => {
     sore = (s) => !apart(s) && s.부부 < 45,
     north = ['여주', '횡성', '평창', '강릉'],
     south = ['진영', '함안', '진주', '사천'],
-    // 가족 여행은 해운대로 가고, 해운대 집은 남해로 간다(yearly.js 의 summerPlace). 남해 집은 그 길을 거꾸로 온다.
-    stops = (s) => (s.area === 6 ? south : s.area === 5 ? [...south].reverse() : north),
+    hills = ['원주', '단양', '안동', '영천'],
+    // 가족 여행은 해운대로 가고, 해운대 집은 남해로 간다(yearly.js 의 summerPlace). 남해 집은 그 길을 거꾸로 오고, 홍천 집은 산을 넘어 내려간다.
+    stops = (s) => ({ 5: [...south].reverse(), 6: south, 14: hills })[s.area] || north,
     sea = (s) => ({ 5: '해운대', 6: '남해' })[s.area] || '바다'
   const clock = (at) => {
     const m = leave + at.t,
@@ -130125,7 +130489,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
         const said = [, '옆자리 대리님이 준 거라던', '홍삼이라며 택배로 온'][s.faced?.['a-console'] || 0]
         return said ? { got: '{짝}이/가 ' + said + ' 게임기다. 알고 보니 6개월 할부로 산 42만 원짜리였다.' } : null
       },
-      later: { after: 22, place: 'living', who: 'family', face: 'cheer', run: 'cheer', emote: '!', if: pair, t: '셋이 오랜만에 게임기를 켰다. 이제 {아이}이/가 봐주면서 하는데도 내가 진다. {짝}은/는 할부 다 갚은 지가 언젠데 아직 재밌단다.' },
+      later: { after: 22, place: 'living', who: 'family', face: 'cheer', run: 'cheer', emote: '!', if: (s) => pair(s) && !(year(s) >= 9 && month(s) > 8 && !s.sat), t: '셋이 오랜만에 게임기를 켰다. 이제 {아이}이/가 봐주면서 하는데도 내가 진다. {짝}은/는 할부 다 갚은 지가 언젠데 아직 재밌단다.' },
     },
     {
       id: 'scope', name: '휴지심 망원경', at: ['sill', 'shelf'], from: ['a-materials:2'],
@@ -130155,7 +130519,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'swapdiary', name: '둘이 쓰는 일기장', at: ['bed', 'desk'], from: ['b-diary:2'],
       got: '{아이} 일기장에 안 읽었다고 한 줄 써 놨더니 답이 왔다. 그 뒤로 얼굴 보고 하기 어려운 말은 여기에 적는다.',
-      later: { after: 10, place: 'room', who: 'me', face: 'home', run: 'write', emote: '♪', fx: '신뢰+1', t: '일기장에 오늘 도시락 어땠냐고 적어 놨더니 ‘콩 빼고’라고 답이 와 있다. 말로 물었으면 “몰라” 했을 거다.' },
+      later: { after: 10, place: 'room', who: 'me', face: 'home', run: 'write', emote: '♪', fx: '신뢰+1', t: '일기장에 오늘 저녁밥 어땠냐고 적어 놨더니 ‘콩 빼고’라고 답이 와 있다. 말로 물었으면 “몰라” 했을 거다.' },
     },
     {
       id: 'flowers', name: '말린 졸업 꽃다발', at: ['sill', 'shelf'], from: ['c-grad:0'],
@@ -130174,8 +130538,8 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'cupholder', name: '종이 컵 홀더', at: ['desk', 'shelf'], from: ['b-trash:0', 'b-trash:2'],
-      got: '{아이}이/가 좋아하는 가수 생일 카페에서 받아 온 컵 홀더다. 쓰레기인 줄 알고 버렸다가 내가 다시 구해 왔다.',
-      later: { after: 18, place: 'room', who: 'child', face: 'home', run: 'write', t: '{아이}이/가 그 컵 홀더에 샤프심이랑 클립을 담아 쓴다. 커피 자국까지 그대로다. 나는 이제 이 방에서 아무것도 안 버린다.' },
+      got: '{아이}이/가 좋아하는 가수 생일 카페에서 받아 온 컵 홀더다. 내가 쓰레기인 줄 알고 버렸다가 다시 구한 것이다.',
+      later: { after: 18, place: 'room', who: 'child', face: 'home', run: 'write', t: '쓰레기인 줄 알고 버렸다가 다시 구한 컵 홀더에 {아이}이/가 샤프심이랑 클립을 담아 쓴다. 나는 이제 이 방에서 아무것도 안 버린다.' },
     },
     {
       id: 'pen', name: '노란 볼펜', at: ['desk', 'shelf'], from: ['f-autopay:1'],
@@ -130425,7 +130789,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     { kind: 'dog', with: [0, 14], alone: true, place: 'living', who: 'me', face: 'sleepy', run: 'walk', emote: '땀', fx: '체력-1', t: '새벽 네 시에 보리가 낑낑거려서 나가 보니 거실에 오줌을 싸 놨다. 아직 우리 집 화장실이 어딘지 모르나 보다. 닦고 나니 해가 떴다.' },
     { kind: 'dog', place: 'street', who: 'child', face: 'cheer', run: 'walk', emote: '♪', light: 'day', fx: '스트레스-1', t: '{아이}이/가 보리를 데리고 나가서 한 시간이 지나도 안 온다. 전화했더니 보리가 냄새 맡는 걸 기다려 주는 중이란다.' },
     { kind: 'dog', alone: true, place: 'street', who: 'couple', face: 'home', run: 'walk', light: 'dusk', if: pair, fx: '부부+2', t: '보리 산책을 {짝}과/와 둘이 나간다. 보리 얘기만 하면서 동네를 한 바퀴 돈다. 결혼하고 이렇게 자주 걷기는 처음이다.' },
-    { kind: 'dog', alone: true, place: 'elevator', who: 'moms', face: 'giggle', run: 'talk', if: (s) => pair(s) && s.area !== 5, t: '엘리베이터에서 만난 사람들이 보리 이름은 다 안다. 나는 보리 {나}, {짝}은/는 보리 {다른부모}로 통한다. {아이} 이름은 아무도 모른다.' },
+    { kind: 'dog', alone: true, place: 'elevator', who: 'moms', face: 'giggle', run: 'talk', if: (s) => pair(s) && !countryside(s), t: '엘리베이터에서 만난 사람들이 보리 이름은 다 안다. 나는 보리 {나}, {짝}은/는 보리 {다른부모}로 통한다. {아이} 이름은 아무도 모른다.' },
     { kind: 'dog', place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '집중+1', t: '{아이}이/가 공부하면 보리가 발등을 베고 잔다. 깨울까 봐 {아이}이/가 화장실도 못 가고 두 시간을 앉아 있었다.' },
     { kind: 'dog', alone: true, place: 'clinic', who: 'me', face: 'uneasy', run: 'talk', emote: '돈', fx: '현금-5', t: '보리가 초콜릿 봉지를 물고 있어서 안고 동물병원으로 뛰었다. 봉지만 씹은 거라 멀쩡했다. 5만 원을 내고 나오는데 꼬리를 흔든다.' },
     { kind: 'dog', months: [12, 1, 2], place: 'street', who: 'child', face: 'home', run: 'walk', light: 'snow', t: '눈 오는 날 산책을 나갔다가 {아이}이/가 보리를 안고 들어왔다. 발이 시려서 안 걷더란다. 9킬로그램이라 {아이} 팔이 다 풀렸다.' },
@@ -132761,6 +133125,8 @@ function checkLamps(s) {
   // 방금 본 시험이 크게 올랐는데 불이 꺼졌다고 하면 앞뒤가 안 맞게 들린다. 두 달 뒤에도 꺼져 있으면 그때 말한다.
   const test = s.marksLog?.at(-1)
   if (top < was && test?.diff > 2 && s.turn - test.turn < 3) return
+  // 거꾸로 방금 본 시험을 망쳤는데 불이 켜졌다고도 하지 않는다. 첫 시험은 견줄 점수가 없어 평균을 본다.
+  if (top > was && test && s.turn - test.turn < 3 && (test.diff == null ? test.mean < 60 : test.diff < -2)) return
   s.lamp = top
   s.lampTold = s.turn
   s.lampNews = { from: was, to: top, turn: s.turn }
@@ -134162,10 +134528,12 @@ function feedOf(act) {
           home: mate.test(r.t) && says(r, /회사|출근|퇴근|야근|회식|출장/, 'jobless'),
           // 그림이나 악기를 배우는 저녁
           paper: r.sub == null && /문제|풀이|채점|시험지|오답|공식|정답|단원|교재/.test(r.t),
-          // 마당 있는 남해 집에는 없는 것
-          flat: /엘리베이터|베란다|윗집|아랫집|위층|아래층|층간|경비|관리비|관리실|지하철|주차장|현관 비밀번호/.test(
+          // 마당 있는 시골집에는 없는 것
+          flat: /엘리베이터|베란다|윗집|아랫집|위층|아래층|층간|경비|관리비|관리실|주차장|현관 비밀번호/.test(
             r.t,
           ),
+          // 지하철이 있는 동네의 일
+          rail: /지하철/.test(r.t),
           // 그 과목을 잘해야 말이 되는 자랑
           brag: /100점|만점|다 맞|전부 맞|1등급|1등/.test(r.t),
           // 부부가 다정하거나 셋이 즐거운 줄, 아이가 나한테 살가운 줄. 사이가 멀어진 동안에는 안 나온다.
@@ -134204,8 +134572,16 @@ const sunny = (r) =>
   ['cheer', 'giggle', 'proud'].includes(r.face) || r.run === 'cheer' || ['♪', '반짝', '♥'].includes(r.emote) || merry.test(String(r.t))
 // 얼굴이 웃고 있지 않아도 신나는 날의 얘기다.
 const merry = /장기 ?자랑|학예회|발표회|축제|체육 대회|운동회|소풍|노래방|놀이공원/
-// 남해에는 강변도 지하철도 없다. 짝이 나가 있는 동안에는 그림에도 짝이 서지 않는다.
-const seaside = { river: 'beach', riverBike: 'beach', subway: 'busStop' }
+// 남해에는 강변이 없고, 남해와 홍천에는 지하철도 아파트 엘리베이터도 없다. 짝이 나가 있는 동안에는 그림에도 짝이 서지 않는다.
+const seaside = { river: 'beach', riverBike: 'beach' }
+// 이웃은 정류장에서 만나고, 엘리베이터에서 벌어지는 나머지 일은 현관에서 본다.
+const yardPlace = (s, key, who = '') =>
+  key === 'subway' || key === 'moments11:9'
+    ? railless(s) ? 'busStop' : key
+    : key === 'elevator' && countryside(s)
+      ? /moms|friend|neighbor|rival/.test(who) ? 'busStop' : 'door'
+      : key
+const placeHere = (s, key, who) => (s.area === 5 && seaside[key]) || yardPlace(s, key, who)
 const alone = { family: 'me', couple: 'meOnly', partner: 'child' }
 // 본 줄을 차례 번호로만 적어 두면 새 판에서 줄 하나만 끼워 넣어도 번호가 밀려 본 줄이 또 나온다. 그래서 글로 만든 짧은 이름도 같이 적는다.
 // 누가 뭘 했다로 끝나고 웃음도 걱정도 새로 아는 것도 없는 줄. 초등과 중학교에서는 뒤로 미룬다.
@@ -134275,10 +134651,12 @@ function feedLine(s, act, extra = {}) {
     )
       continue
     if ((apart && odd.apart) || (odd.bed && on(s, 'rooms')) || (home && odd.home) || (extra.sub === 5 && odd.paper)) continue
-    if ((s.area === 5 && odd.flat) || (odd.brag && !strong)) continue
+    if ((countryside(s) && odd.flat) || (railless(s) && odd.rail) || (odd.brag && !strong)) continue
     // 진로 칸 싸움에 져서 아이가 존댓말만 하는 세 달(senior.js 의 cruxMute)에도 살가운 줄은 안 나온다.
     if ((cold && odd.pair) || ((far || s.cruxMute) && odd.close) || (sore && odd.spat)) continue
     if (pal && (pal.same ? odd.split : odd.room)) continue
+    // 새 반에서 혼자가 되는 일(newkid)을 앞둔 3월에도 단짝은 다른 반이다.
+    if (odd.room && s.affairPlan?.some((p) => p.id === 'newkid' && Math.abs(p.turn - s.turn) < 3)) continue
     if (odd.kakao && st < 2 && !on(s, 'phone')) continue
     if (odd.college && act !== 'high' && on(s, 'hired')) continue
     if (odd.hall >= 0 && !(s.board || []).slice(odd.hall).some((k) => /^(academy|live):/.test(k))) continue
@@ -134333,7 +134711,7 @@ function feedLine(s, act, extra = {}) {
     out: extra.out ?? null,
     day: extra.day ?? null,
     key: extra.key || '',
-    place: (s.area === 5 && seaside[r.place]) || r.place || '',
+    place: placeHere(s, r.place, r.who) || '',
     who: (apart && alone[r.who]) || r.who || 'child',
     face: r.face || '',
     run: r.run || 'walk',
@@ -134372,6 +134750,8 @@ const amissBook = [
   // 텔레비전을 팔고 도로 살 때까지(a-tv)
   [/텔레비전|리모컨/, (s, t) => (on(s, 'tvSold') || s.after?.some((x) => x.id === 'a-tv' && x.i === 0)) && !/할머니|팔았더니/.test(t)],
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
+  // 이달과 다음 달에 볼 시험이 없으면 시험이 언제냐고 묻지 않는다.
+  [/시험이 언제냐/, (s) => year(s) < 10 && examWeek(s) < s.week && !examName({ turn: s.turn + 1 })],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|조별 과제|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망[쳤친]|축제 포스터|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
   [/학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|칠판|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
@@ -134382,7 +134762,7 @@ const amissBook = [
   // 학교를 그만두겠다는 아이가 숙제와 시험 얘기를 전처럼 하지 않는다.
   [/학교|[1-7]교시|등굣길|과제|체험 ?학습|진로 상담|안 깨웠|야자|숙제|담임|교복|매점|반 대표|조별|지각|진도|시험|모의고사|문제집|독서실|스터디카페|공부하|문제를|답지|학원 [갈앞]|대학|수능|졸고 있다/, (s) => crux.away(s)],
   // 한 글자도 안 읽히는 겨울(senior.js)에 제 발로 책을 펴는 줄은 안 나온다.
-  [/독서실|스터디카페|공부하|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학|기출|새 공책|유형의 문제|영어 단어를/, (s) => s.crux?.id === 'empty' && s.crux.step > 1],
+  [/독서실|스터디카페|공부하|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학|기출|새 공책|유형의 문제|영어 단어를|풀이를/, (s) => (s.crux?.id === 'empty' && s.crux.step > 1) || s.turn - s.seen?.['hx-empty-lost'] < 2],
   // 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad). {짝}이 회사에 다니는 얘기는 그대로 나온다.
   [/월요일이 싫|내일 입을 셔츠|박 부장|회사|사무실|출근|퇴근|야근|회의|회식|지사/, (s, t) => on(s, 'onLeave') && !(/^\{짝\}/.test(t) && !/나도|둘 다/.test(t))],
 ]
@@ -135330,7 +135710,7 @@ function checkGrown(s) {
 }
 // 자란 날의 줄을 다 본 집에서 쓰는 말
 const grewPlain = [
-  '{아이}이/가 {과목}을/를 하면서 콧노래를 불렀다. 요즘 재미가 붙은 것 같다.',
+  '{아이}이/가 {과목} 공부를 하면서 콧노래를 불렀다. 요즘 재미가 붙은 것 같다.',
   '{아이}이/가 {과목} 숙제를 저녁 먹기 전에 다 끝내 놨다. 전에는 자정까지 붙들고 있던 거다.',
   '{과목} 선생님이 {아이}이/가 전보다 많이 늘었다고 하셨다. {아이}한테 말해 줬더니 자기도 안다고 한다.',
   '{아이}이/가 {과목}은/는 이제 좀 할 만하다고 한다. 그 말 한마디가 이렇게 반가울 수가 없다.',
@@ -136725,8 +137105,8 @@ function comesTo(s, e) {
     if (!arcs.includes(e.arc)) return !met.includes(e.id) || roll(s, 'comes/' + e.arc, 0) < 0.4
     const known = arcs.filter((arc) => met.some((id) => storyOf(id)?.arc === arc))
     const rank = (arc) =>
-      // 남해 집에는 같은 동 이웃이 없다.
-      arc === '이웃' && s.area === 5 ? -1 : roll(s, 'arc/' + arc, 0) + (known.includes(arc) ? 0 : 1)
+      // 시골집에는 같은 동 이웃이 없다.
+      arc === '이웃' && countryside(s) ? -1 : roll(s, 'arc/' + arc, 0) + (known.includes(arc) ? 0 : 1)
     const gone = [...arcs].sort((a, b) => rank(a) - rank(b)).slice(0, known.length > 2 || roll(s, 'arc/two', 0) < 0.35 ? 2 : 1)
     return !gone.includes(e.arc)
   }
@@ -136951,7 +137331,8 @@ function issueMonth(s) {
     // 이 집의 달이 된 이야기. 이달이 아니면 못 오는 이야기가 먼저고, 다음 달로 미룰 수 있는 이야기는 남은 자리에 온다.
     .concat(
       storyBook()
-        .roam.filter((r) => inSeason(s, r) && s.turn >= ownTurn(s, r) && !s.due.some((d) => d.id === r.e.id))
+        // 앞의 아이 때 글자까지 읽은 보통 이야기는 여기서 안 부른다. 빈자리는 아래에서 못 본 이야기부터 채운다(poolPick).
+        .roam.filter((r) => inSeason(s, r) && s.turn >= ownTurn(s, r) && !s.due.some((d) => d.id === r.e.id) && (r.e.must || steadyTale(s, r.e) || !readTale(s, r.e)))
         .map((r) => {
           const own = ownTurn(s, r),
             left = monthsLeft(s, r)
@@ -137089,7 +137470,7 @@ function issueMonth(s) {
   if (s.holiday?.kind === 3 && s.holiday.turn === s.turn) {
     const on = (w) => s.queue.filter((q) => q.week === w).length
     for (const q of s.queue)
-      if (q.kind === 'story' && q.week < 2 && !adultsOnly.has(castOf(s, storyOf(q.id)))) q.week = on(3) < on(2) ? 3 : 2
+      if (q.kind === 'story' && q.week < 2 && (!adultsOnly.has(castOf(s, storyOf(q.id))) || String(storyOf(q.id).text).includes('{아이}'))) q.week = on(3) < on(2) ? 3 : 2
   }
   dormShift(s)
   const stops = s.queue.filter((q) => q.kind !== 'season').map((q) => q.week)
@@ -137206,7 +137587,7 @@ function paceStory(s, here) {
       const week = storyWeek(s, e)
       return week == null || week === s.week
     },
-    may = (e) => now(e) && (!away || (adultsOnly.has(castOf(s, e)) && !homeWeek.has(e.id))) && !(s.hush > 0 && sunny(e)),
+    may = (e) => now(e) && (!away || (adultsOnly.has(castOf(s, e)) && !homeWeek.has(e.id) && !(s.holiday?.kind === 3 && String(e.text).includes('{아이}')))) && !(s.hush > 0 && sunny(e)),
     put = (e, more) => {
       const item = { kind: 'story', id: e.id, week: s.week, paced: true, ...more }
       slipIn(s, null, item)
@@ -137708,6 +138089,8 @@ function openStory(s, item) {
 }
 // 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
 const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
+// 고른 뒤의 자리. 시골집에는 지하철도 아파트 엘리베이터도 없다. 이름표가 붙었거나 글에 그 말이 나오면 회사나 서울의 것이라 그대로 둔다.
+const placeThen = (s, key, who, tag, text) => (tag || /지하철|엘리베이터/.test(text) ? key : yardPlace(s, key, who))
 // 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다. 고른 뒤의 결과 글도 같다.
 const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
 let tailWaits = null
@@ -137735,7 +138118,7 @@ function highWarn(s, high) {
   if (typeof high !== 'string') return ''
   if (/(^|\s)hired/.test(high)) return '올해 수능과 대학 원서는 안 봐요'
   if (!/(^|\s)send:(lang|jasa)/.test(high)) return ''
-  return s.area === 5 ? '떨어지면 일반고는 먼 학교만 남아요' : schoolLists(s).length > 1 ? '떨어지면 일반고는 집 근처에서만 골라요' : '떨어지면 일반고 1지망은 못 써요'
+  return countryside(s) ? '떨어지면 일반고는 먼 학교만 남아요' : schoolLists(s).length > 1 ? '떨어지면 일반고는 집 근처에서만 골라요' : '떨어지면 일반고 1지망은 못 써요'
 }
 // 글에 요일이 적힌 보기는 boardDay 로 그 요일을 정해 둔다.
 const boardOps = (p) => (p.boardDay == null ? p.board : p.board + '@' + p.boardDay)
@@ -138317,7 +138700,7 @@ function choose(s, item, i, by = '') {
     s,
     view.title,
     told ? then : bareSay(say) + ' → ' + then,
-    applause ? 'moments8:9' : coast || r.place || p.place || placeNow(s, e),
+    applause ? 'moments8:9' : coast || placeThen(s, r.place || p.place || placeNow(s, e), r.who || p.who, r.tag || p.tag || (r.place || p.place ? '' : e.tag), then),
     !!e.photo,
   )
   // 치킨집이나 극장처럼 이름표로 정해지는 자리는 앨범에서도 그 자리로 보인다.
@@ -138386,7 +138769,7 @@ function choose(s, item, i, by = '') {
     face: r.face || (slipped ? '' : p.face) || e.face || '',
     tone: r.tone || q.tone || e.tone || '',
     who: his ? 'partner' : told ? (/^(friend|family)$/.test(r.who || q.who) ? r.who || q.who : 'child') : r.who || q.who || castOf(s, e),
-    place: coast || r.place || q.place || placeNow(s, e),
+    place: coast || placeThen(s, r.place || q.place || placeNow(s, e), r.who || q.who, r.tag || q.tag || (r.place || q.place ? '' : e.tag), then),
     light: r.light || (slipped && r.place ? '' : q.light) || (r.place || q.place ? '' : e.light) || '',
     // 자리를 옮기지 않았으면 처음 장면의 이름표를 그대로 쓴다.
     tag: tell(s, r.tag || (slipped && r.place ? '' : q.tag) || (r.place || q.place ? '' : e.tag) || ''),
@@ -138403,7 +138786,7 @@ function crisisFace(s, e) {
   const lived = (x) => (s.count[x.id] || 0) - (x === e ? sum(faces.map((f) => s.count[f.id] || 0)) : 0),
     least = Math.min(...all.map(lived)),
     left = all.filter((x) => lived(x) === least)
-  if (left.includes(e) && e.own?.(s)) return e
+  if (left.includes(e) && e.own?.(s) && !s.flags.met?.includes(e.id)) return e
   // 앞에 키운 아이와 겪은 모습은 뒤로 미룬다.
   const unmet = left.filter((x) => !s.flags.met?.includes(x.id)),
     list = unmet.length ? unmet : left
@@ -138459,8 +138842,8 @@ function findCrisis(s) {
   const worst = Math.max(...ready.map((e) => e.level || 1))
   const same = ready.filter((e) => (e.level || 1) === worst),
     fresh = same.filter((e) => s.seen[e.id] == null),
-    // 앞에 키운 아이와 겪지 않은 고비가 있으면 그것부터 온다.
-    unmet = fresh.filter((e) => !s.flags.met?.includes(e.id)),
+    // 앞에 키운 아이와 겪지 않은 고비나 못 본 모습이 남은 고비가 있으면 그것부터 온다.
+    unmet = fresh.filter((e) => !s.flags.met?.includes(crisisFace(s, e).id)),
     pool = [unmet, fresh, same].find((list) => list.length),
     // 올 만한 고비가 여럿이면 앞의 이야기들과 덜 닮은 것이 잘 뽑힌다.
     odds = pool.map((e) => 0.12 ** alike(s, e))
@@ -141911,8 +142294,8 @@ const onceDirs = [
   {
     key: 'vote',
     // 5학년 회장 선거에서 떨어지고 ‘이제 그런 거 안 해’라고 한 아이나, 따돌림이 아직 다 풀리지 않은 아이는 전교 회장에 나가겠다고 하지 않는다.
-    // 전교생이 서른 명인 남해 학교에는 학년마다 백 명씩 투표하는 선거가 없다.
-    when: (s) => s.turn === 36 && s.area !== 5 && s.affairs?.vote !== 'bad' && !scarOf(s)?.shun,
+    // 전교생이 서른 명인 시골 학교에는 학년마다 백 명씩 투표하는 선거가 없다.
+    when: (s) => s.turn === 36 && !countryside(s) && s.affairs?.vote !== 'bad' && !scarOf(s)?.shun,
     name: '전교 회장에 나간다',
     line: '어깨띠를 두르고 아침마다 교문 앞에 선다. 포스터는 밤마다 식탁에서 그린다.',
     good: '친구가 많아져요',
@@ -143562,7 +143945,7 @@ const moreTalk = (() => {
         '“나 요즘 화장실에 있을 때가 제일 편해. 아무도 안 부르잖아.”',
         ['“어깨가 너무 아파. 하루만 책상에 안 앉아 있고 싶어.”', studying],
         ['“책을 봐도 하나도 안 들어와. 그냥 앉아만 있는 것 같아.”', studying],
-        '“엘리베이터에서 5층 아저씨가 나보고 힘내래. 내 얼굴이 그 정도야?”',
+        ['“엘리베이터에서 5층 아저씨가 나보고 힘내래. 내 얼굴이 그 정도야?”', (s) => !countryside(s)],
         ['“{친구}도 요즘 너무 힘들대. 우리 반 애들 거의 다 그래.”', studying],
         ['“이번 세 달은 좀 천천히 할래. 이러다 시험 전에 먼저 지칠 것 같아.”', studying],
         '“휴대폰도 책도 없는 데 가서 하루만 있고 싶어. 산이든 바다든 할머니 댁이든.”',
@@ -144223,7 +144606,7 @@ Object.assign(afterBook, {
       child: '“아무도 안 와? 진짜 하루 종일? …고마워.”',
       flow: [
         { t: '토요일 오후 네 시에 {아이} 방을 들여다봤다. 아침에 본 그 자세 그대로 책을 보고 있었다. 요즘 본 얼굴 중에 제일 편해 보였다.', place: 'roomDay', who: 'child', face: 'home', run: 'rest', light: 'day', forms: [{ t: '토요일에 {아이}이/가 혼자 라면을 끓여 먹고 혼자 설거지하고 혼자 웃는다. 뭐가 웃기냐고 물으려다 말았다. 저녁에는 먼저 나와서 말을 걸었다.' }] },
-        { t: '{친구}이/가 {아이}은/는 토요일에 왜 안 나오냐고 나한테 물었다. 토요일은 집에서 혼자 쉬는 날이라고 말해 줬다.', place: 'elevator', who: 'friend', face: 'uneasy', run: 'talk', light: 'day', forms: [{ t: '앞집 할머니가 토요일에 {아이}이/가 안 보인다고 걱정하셨다. 잘 있다고 말씀드렸다. 집에 와 보니 정말 잘 있다. 이불을 산처럼 쌓아 놓고 그 속에 있다.', place: 'street', who: 'meOnly', face: 'home', if: (s) => !(s.area === 5 && s.seen['z-moved-neighbor'] != null) }] },
+        { t: '{친구}이/가 {아이}은/는 토요일에 왜 안 나오냐고 나한테 물었다. 토요일은 집에서 혼자 쉬는 날이라고 말해 줬다.', place: 'elevator', who: 'friend', face: 'uneasy', run: 'talk', light: 'day', forms: [{ t: '앞집 할머니가 토요일에 {아이}이/가 안 보인다고 걱정하셨다. 잘 있다고 말씀드렸다. 집에 와 보니 정말 잘 있다. 이불을 산처럼 쌓아 놓고 그 속에 있다.', place: 'street', who: 'meOnly', face: 'home', if: (s) => !(countryside(s) && s.seen['z-moved-neighbor'] != null) }] },
       ],
       last: '토요일을 열두 번 비워 줬다. {아이}은/는 일요일이면 먼저 나와서 밥을 먹었다. {친구}은/는 토요일에 같이 놀 다른 아이를 찾았단다.',
       missed: '토요일에 {아이}을/를 혼자 쉬게 두려고 했는데 결혼식이랑 제사가 줄줄이 있었다.',
@@ -144453,7 +144836,7 @@ Object.assign(afterBook, {
       child: '“그럼 밥은 누가 해? …아, 큰일 났다.”',
       flow: [
         { t: '{짝}이/가 빨래를 맡고 나서 내 스웨터가 {아이}한테 맞는 크기로 줄었다. 잔소리는 금지라서 말없이 {아이} 옷장에 넣었다.', place: 'living', who: 'couple', face: 'uneasy', run: 'walk', forms: [{ t: '{짝}이/가 청소기를 처음으로 끝까지 돌렸다. 먼지통을 어디에 비우냐고 물었다. 알려 주기만 하고 손은 안 댔다. 봉지 밖으로 반은 나왔다.' }] },
-        { t: '재활용 내놓는 일을 맡았는데 요일을 틀렸다. 상자 여섯 개를 들고 내려갔다가 도로 올라오니 {짝}이/가 웃음을 참고 있었다.', place: 'door', who: 'couple', face: 'giggle', run: 'walk', light: 'night', forms: [{ t: '화장실 청소는 이제 내 일이다. 바닥을 30분 닦고 나왔더니 {짝}이/가 구석을 손가락으로 가리켰다. 여태 {짝}이/가 거기를 닦고 살았단다.' }] },
+        { t: '재활용 내놓는 일을 맡았는데 요일을 틀렸다. 상자 여섯 개를 들고 나갔다가 도로 들어오니 {짝}이/가 웃음을 참고 있었다.', place: 'door', who: 'couple', face: 'giggle', run: 'walk', light: 'night', forms: [{ t: '화장실 청소는 이제 내 일이다. 바닥을 30분 닦고 나왔더니 {짝}이/가 구석을 손가락으로 가리켰다. 여태 {짝}이/가 거기를 닦고 살았단다.' }] },
       ],
       last: '집안일을 세 달 바꿔 하고 원래대로 돌려놨다. {짝}은/는 이제 양말을 뒤집어서 벗지 않는다. 하얀 빨래는 거의 다 분홍색이 됐다.',
       missed: '{짝}이랑/랑 집안일을 바꿔 보자고 했다가, 서로 자기 일이 더 힘들다고 우기다 끝났다.',
@@ -144937,7 +145320,7 @@ const parentDays = (() => {
       // 벌써 읽은 줄과 아직 차례를 기다리는 줄
       used = (i, read) => s.count['after/' + id + i] > 0 || (!read && (s.after || []).some((x) => x.id === id && x.i === i && now - x.at < x.keep)),
       i = nextOf(s, d, d.after, 'day:', used)
-    note(s, d.name, sayOf(s, d), scenes[d.key][0], times(s, d) === 0)
+    note(s, d.name, sayOf(s, d), placeHere(s, scenes[d.key][0]), times(s, d) === 0)
     // 새로 들려줄 줄이 없으면 수치만 움직인다. 처음 봤다는 글이 두 번 나오면 바로 들킨다.
     if (i >= 0) (s.after ||= []).push({ id, i, at: now + 2, keep: 10, from: now, title: d.name })
     return applyEffects(s, d.fx)
@@ -145104,8 +145487,8 @@ const forks = (() => {
       id: 'swim6', at: [T(M6, 겨울)], w: 1.3,
       ask: '중학교 가기 전 마지막 겨울이다. 수영장 겨울반과 수학 선행반이 같은 요일이다. 하루씩만 가면 둘 다 할 수는 있다.',
       picks: [
-        ['수학 선행 대신 수영을 한다', '운동할 시간이 생겨요', '중학교 수학을 늦게 시작해요', 'like', 'near', '의욕+5 피로-4 현금-6', '+hobby:3', '중학교 첫 수학 시간에 반 애들 절반은 벌써 배운 눈치였다고 한다. {아이}은/는 겨울에 수영을 한 대신 이제부터 해야 한다.', '스트레스+3', 'classroom', 'uneasy'],
-        ['수영 대신 중1 수학을 듣는다', '중1 수학을 미리 봐요', '겨울 수영반을 놓쳐요', 'study', 'info', '수학+3 의욕-3 현금-12 꾸준+2', '+academy:1', '중학교 첫 주 수학 공책 귀퉁이에 수영장이 그려져 있다. 칸마다 파란색으로 물을 채워 놨다. “여름에는 갈 수 있겠지?”', '피로+3', 'room', 'quiet'],
+        ['수학 선행 대신 수영을 한다', '운동할 시간이 생겨요', '중학교 수학을 늦게 시작해요', 'like', 'near', '의욕+5 피로-4 현금-6', '+hobby:3', '수학 시간에 반 애들 절반은 벌써 배우고 온 눈치라고 한다. 지난겨울에 선행 대신 수영을 한 {아이}은/는 나오는 것마다 처음이라 따라가기 바쁘다.', '스트레스+3', 'classroom', 'uneasy'],
+        ['수영 대신 중1 수학을 듣는다', '중1 수학을 미리 봐요', '겨울 수영반을 놓쳐요', 'study', 'info', '수학+3 의욕-3 현금-12 꾸준+2', '+academy:1', '중1 수학 공책 귀퉁이에 수영장이 그려져 있다. 칸마다 파란색으로 물을 채워 놨다. “다음 방학에는 갈 수 있겠지?”', '피로+3', 'room', 'quiet'],
         ['수영과 수학을 하루씩 한다', '수학과 수영을 둘 다 해요', '양쪽 다 진도가 느려요', 'balance', 'near', '수학+1 의욕+2 피로+3 현금-12', '+academy:1 +hobby:3', '한 주에 한 번씩만 하니 수영도 수학도 제자리다. 수영 선생님도 수학 선생님도 하루만 더 오라고 한다.', '집중-2', 'gym', 'home'],
       ],
     },
@@ -145595,7 +145978,7 @@ const forks = (() => {
       ask: '{아이}이/가 방학 동안 스터디 카페를 끊어 달라고 한다. 집은 덥고 냉장고가 가까워서 공부가 안 된단다.',
       picks: [
         ['스터디 카페를 끊어 준다', '집에서보다 오래 앉아 있어요', '가서 뭘 하는지는 몰라요', 'study', 'work', '집중+4 수학+1 현금-15 꾸준+2', '+self:1', '여름에 끊은 스터디 카페에서 문자가 왔다. 남은 시간이 서른 시간이란다. {아이}은/는 분명히 날마다 갔다고 했다.', '신뢰-2', 'chat', 'quiet'],
-        ['식탁에 나란히 앉아서 한다', '모르는 걸 바로 물어봐요', '내가 저녁에 못 쉬어요', 'balance', 'near', '신뢰+3 국어+1 체력-3', '+self:0', '여름 내내 식탁에서 공부한 {아이}이/가 이제 제 방 책상에는 안 앉는다. 저녁 먹을 때마다 책을 옆으로 밀어 놓는다.', '스스로-2', 'dinner', 'home'],
+        ['식탁에 나란히 앉아서 한다', '모르는 걸 바로 물어봐요', '내가 저녁에 못 쉬어요', 'balance', 'near', '신뢰+3 국어+1 체력-3', '+self:0', '여름에 저녁마다 식탁에서 공부한 {아이}이/가 이제 제 방 책상에는 안 앉는다. 저녁 먹을 때마다 책을 옆으로 밀어 놓는다.', '스스로-2', 'dinner', 'home'],
         ['아침마다 도서관에 다니게 한다', '돈이 안 들고 일찍 일어나요', '자리가 없는 날은 그냥 와요', 'save', 'us', '꾸준+4 피로+3 현금+4', '+hobby:4', '도서관에 다닌 여름에 {아이}이/가 읽은 소설이 열한 권이다. 문제집은 반 권을 풀었다. 늘 앉던 자리가 소설책 앞이었단다.', '수학-1', 'library', 'shy'],
       ],
     },
@@ -145936,7 +146319,7 @@ const forks = (() => {
     if (id === 'team2' && has(s, 'academy')) return f.ask.replace('같은 반 친구', '학원 친구')
     if (id === 'far1' && s.seen['a-assign'] != null && !routeChanged(s)) {
       const plan = on(s, 'assignEarly') ? '방학에 일찍 일어나는 연습까지 했는데 매일 아침이 빠듯하다.'
-        : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 탔을 땐 이 정도는 아니었잖아.” 아침 버스에 빈자리가 없다.'
+        : pastChoice(s, 'a-assign') === 0 ? '“그때 버스에 같이 탔을 땐 금방 갔잖아.” 아침마다 학교 가는 길이 꽉 막힌다.'
           : pastChoice(s, 'a-assign') === 1 ? '배정받은 날엔 교육청에 전화까지 해 보고도 별수 없었다. 아침마다 다니려니 네 정거장이 멀긴 멀다.'
             : ''
       if (plan) return plan + ' {아이}이/가 저녁만 먹으면 곯아떨어진다.'
@@ -145968,9 +146351,8 @@ const forks = (() => {
     if (id === 'end3' && (csatOnly(s) || took(s, 'start3') === 1)) return '수능에 집중하기로 한 {아이}이/가 책을 세 무더기로 갈랐다. “지금 보던 거, 새로 풀 거, 시간 재고 풀 거. 다 하기는 어렵겠지?”'
     if (f.sore) {
       const cause = s.affair?.id === 'cut' && s.seen['w-cut-own'] != null ? '틀어졌던 단짝이랑 다시 말은 하는데 아직 눈치를 본다.' : hurtBy[s.affair?.id]
-      if (cause) return cause + (id === 'sore1'
-        ? ' 저녁을 먹고도 {아이}이/가 식탁에 남아 있다. “{나}, 이따 뭐 해?”'
-        : ' {아이}이/가 며칠째 같은 쪽을 폈다 덮는다. “나 이거 내일 하면 안 돼?”')
+      // 뒤에는 이 고민의 글(ask 와 askForms) 가운데 앞의 판에서 안 본 것이 붙는다.
+      if (cause) return cause + ' ' + f.ask
     }
     if (id === 'pool5' && s.seen['a-swim'] != null) return '등록한 수영장을 방학에도 가고 싶단다. {아이}이/가 달력에 동그라미를 쳐 놓은 날이 수학 특강 첫날이다.'
     if (id === 'read5') {
@@ -146101,7 +146483,7 @@ const forks = (() => {
     trip6: [['초여름 여행 때 빌린 차에 흠집이 났다고 해서 8만 원을 물어 줬다. 사진을 찾아보니 셋이 그 흠집 앞에서 웃고 있다. {아이}은/는 그래도 그 사진이 제일 좋단다.']],
   }
   // 학교 가는 날에만 나오는 줄
-  const inClass = new Set('math6/1 camp1/2 money1/0 final2/0 fit3/0 join1/2 mate1/2 lead2/1 jump2/0 taskmid/0 dyehigh/0 broke2/1'.split(' '))
+  const inClass = new Set('math6/1 swim6/0 camp1/2 money1/0 final2/0 fit3/0 join1/2 mate1/2 lead2/1 jump2/0 taskmid/0 dyehigh/0 broke2/1'.split(' '))
   for (const f of book) afterBook['only-fork-' + f.id] = f.picks.map(([, , , , , , , t, fx, place = 'living', face = 'home'], i) => {
     // 회사와 단톡방, 마트에 있는 줄은 아이 없이 내가 겪은 일이다.
     const alone = /^(office|store|paper|chat|kitchenNight)$/.test(place) && !/^\{아이\}/.test(t)
@@ -146137,7 +146519,10 @@ const forks = (() => {
       // 다시 가까워진 부부는 말없이 윷을 치우지 않는다. 학교에 못 가게 된 아이는 급식을 먹지 않고, 친구 일이 한창인 아이가 그 주에 셋이 모여 놀지 않는다. 축제 보충은 그 학년에만 한다.
       ...(f.id === 'cold1' && i > 0 && { if: (s) => s.부부 < 50 }),
       ...(f.id === 'free1' && i === 0 && { if: (s) => s.affairs?.skip !== 'bad' && !absentNow(s) }),
-      ...(f.id === 'free1' && i === 1 && { if: (s) => affairs[s.affair?.id]?.kind !== 'peer' }),
+      // 중1 봄에 새 반에서 혼자 지낸 집(w-newkid)에는 봄에 사귄 친구 셋이 오지 않는다.
+      ...(f.id === 'free1' && i === 1 && { if: (s) => affairs[s.affair?.id]?.kind !== 'peer' && !(s.seen['w-newkid-open'] >= 48) }),
+      // 밤 열 시에 끝나는 대비반(p-sci-camp)에 다니는 두 달 동안은 열 시에 졸려서 자는 줄이 안 온다.
+      ...(f.id === 'ricemid' && i === 1 && { if: (s) => pastChoice(s, 'p-sci-camp') !== 0 || s.turn - s.seen['p-sci-camp'] > 2 }),
       ...(f.id === 'stage1' && i === 0 && { if: (s) => s.turn % 12 > 5 }) }
   })
   const textOf = (f) => f.ask + f.picks.map((p) => p.slice(0, 3)).flat().join(' ')
@@ -146204,8 +146589,10 @@ const forks = (() => {
       list = book.filter((f) => fits(s, f))
     const pool = [list.filter((f) => need && kind(f) === need), list.filter((f) => !kind(f))].find((l) => l.length)
     if (!pool) return null
-    const tie = s.turn < 48 ? interestsOfChild(s) : null
-    return pool
+    const tie = s.turn < 48 ? interestsOfChild(s) : null,
+      // 앞의 아이 때 못 본 고민이 하나라도 있으면 그 가운데서 고른다.
+      fresh = pool.filter((f) => !s.flags.met?.includes('fork:' + f.id))
+    return (fresh.length ? fresh : pool)
       .map((f) => ({ f, at: roll(s, 'fork/' + f.id) ** (1 / (pull(s, f, tie) * unmetWeight(s, 'fork:' + f.id))) }))
       .reduce((a, b) => (b.at > a.at ? b : a)).f
   }
@@ -146232,7 +146619,7 @@ const forks = (() => {
     // 읽은 글의 표는 정할 때(take) 남긴다. 그 집 사정에 맞춘 글을 물었으면 남길 것이 없다.
     const raw = question(s, f, card?.only.key),
       own = askOf(s, f)
-    return { id: f.id, ask: tell(s, raw), form: raw === own || f.id === 'team2' ? own : '', picks }
+    return { id: f.id, ask: tell(s, raw), form: raw.endsWith(own) || f.id === 'team2' ? own : '', picks }
   }
   // 보기에 적힌 저녁 하나를 넣거나 뺀다. 벌써 있는 저녁은 또 넣지 않는다.
   function plan(s, board, pick) {
@@ -147046,7 +147433,7 @@ const handedBook = {
   'f-bottle': {
     pick: 2,
     what: '학교 갈 시간이 다 됐는데 {아이}이/가 오늘 2리터 페트병을 가져가야 한다고 말했다.',
-    did: '{짝}이/가 재활용장에 내려가 통을 뒤져서 빈 병을 찾았다. 올라와 보니 {아이}은/는 벌써 가고 없었다. {짝}은/는 교문까지 뛰어가 병을 건네고 그길로 출근했다.',
+    did: '{짝}이/가 재활용장에 가서 통을 뒤져서 빈 병을 찾았다. 돌아와 보니 {아이}은/는 벌써 가고 없었다. {짝}은/는 교문까지 뛰어가 병을 건네고 그길로 출근했다.',
   },
   'd-bet': {
     pick: 1,
@@ -148953,8 +149340,8 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const way = wayNow(s, asked, 'school'),
       local = schoolOptions(s).at(-1),
       science = [1, 2].includes(mainTrack(s)),
-      // 남해에서 외고나 자사고에 낸 집은 먼 학교 한 곳만 남아서 고를 것이 없다.
-      only = shutFirst(s) && s.area === 5
+      // 시골에서 외고나 자사고에 낸 집은 먼 학교 한 곳만 남아서 고를 것이 없다.
+      only = shutFirst(s) && countryside(s)
     const score = (p) =>
       -{ 12: 0, 28: 1, 48: 2.2 }[p.min] * { study: 0.5, balance: 1, like: 0.8, easy: 1.7, save: 1 }[way] +
       (p.wish ? { study: 0.4, balance: 1, like: 4, easy: 1.2, save: 0.8 }[way] : 0) +
@@ -150361,11 +150748,11 @@ const lastYear = (() => {
   // 미리 굴려 보고 카드의 말과 맞은 집들. ‘씨앗 딸인가 엄마인가 형편 동네’ 차례다. 이야기가 바뀌면 어긋날 수 있어서
   // 화면에 내기 전에 다시 굴려 보고, 안 맞으면 다른 씨앗으로 넘어간다. 목록은 tools/last_year.mjs 로 다시 만든다.
   const homes = {
-    tired: '55524 1 1 0 4, 202147 1 1 2 5, 1505 0 1 2 5, 47807 1 0 0 8, 124977 0 0 1 6, 63241 0 1 0 9, 140411 1 0 1 7, 233015 1 0 1 0',
+    tired: '55524 1 1 0 4, 271600 1 0 2 5, 1505 0 1 2 5, 47807 1 0 0 8, 356487 1 0 1 0, 63241 0 1 0 9, 140411 1 0 1 7, 233015 1 0 1 0',
     late: '24555 1 0 0 10, 32272 0 1 1 10, 63140 0 0 0 2, 356386 1 0 1 9, 109442 1 1 2 5, 140310 1 1 2 5, 178895 1 0 2 9, 117159 1 1 0 3',
     couple: '94210 0 1 2 10, 40191 0 1 0 8, 9323 0 1 1 0, 1606 0 1 2 5, 140512 1 1 0 6, 101927 0 1 1 7, 32474 0 0 1 6, 233116 1 1 0 3',
-    broke: '70958 0 1 1 9, 32373 0 1 1 10, 634299 1 0 1 7, 78675 1 0 1 6, 101826 0 1 1 9, 564846 0 0 1 4, 580280 1 1 0 1, 24656 1 1 1 0',
-    silent: '47908 1 1 0 8, 55625 1 1 0 2, 163663 0 1 1 6, 86493 1 0 0 6, 78776 1 0 1 4, 148229 1 0 2 9, 179097 1 0 2 10, 202248 1 0 0 4',
+    broke: '70958 0 1 1 9, 32373 0 1 1 10, 634299 1 0 1 7, 78675 1 0 1 6, 86392 1 0 1 0, 564846 0 0 1 4, 580280 1 1 0 1, 24656 1 1 1 0',
+    silent: '47908 1 1 0 8, 17040 1 1 0 8, 163663 0 1 1 6, 86493 1 0 0 6, 78776 1 0 1 4, 148229 1 0 2 9, 179097 1 0 2 10, 202248 1 0 0 4',
     close: '16939 1 1 2 9, 148128 1 0 0 2, 40090 0 1 2 10, 155845 0 1 2 0, 209864 1 1 0 9, 225298 0 1 1 9, 379638 0 0 1 6, 194430 0 1 2 10',
   }
   // 세 채는 집의 사정이 서로 다르고 형편도 되도록 다르다. 바로 앞에서 본 사정은 뒤로 미룬다.
@@ -150661,6 +151048,7 @@ const extraArt = [
   'moments11',
   'moments12',
   'moments13',
+  'regions2',
 ]
 
 ;
@@ -150713,7 +151101,7 @@ const extraArt = [
     [6, words('kitchenNight living desk paper'), /해마다 쓴 공책|공책 (여덟|아홉) 권/],
     [9, words('door living'), /(며칠|주말) (와 있|자고 가)|현관에 .{0,12}(운동화|신발).{0,20}(낯선|처음 보는|큰)|(낯선|처음 보는) (운동화|신발|구두)/],
   ]
-  const bench = words('playground river shadows street regions:5'),
+  const bench = words('playground river shadows street regions:5 regions2:2 regions2:6'),
     pairs = words('crush friend')
 
   // ── 집 안의 다른 자리 ── 흐르는 줄은 거실과 부엌에 몰려 있다. 글에 나온 자리가 따로 있으면 거기를 보여 준다.
@@ -150739,7 +151127,8 @@ const extraArt = [
     if (tag) return ''
     // 뒤에 잠깐 나온 말로 자리를 옮기지 않게 앞머리만 본다.
     const head = text.trim().slice(0, 46)
-    const hit = nooks.find(([, from, cast, yes, no, sky]) => from.has(place) && (!cast || cast.test(who)) && yes.test(head) && !no.test(text) && (!sky || sky.test(light)))
+    const yard = typeof countryside === 'function' && countryside(o)
+    const hit = nooks.find(([to, from, cast, yes, no, sky]) => !(yard && /^(house:7|elevator)$/.test(to)) && from.has(place) && (!cast || cast.test(who)) && yes.test(head) && !no.test(text) && (!sky || sky.test(light)))
     return hit && dice('nook/' + o.turn + text.length) < hit[6] ? hit[0] : ''
   }
 
@@ -151163,6 +151552,18 @@ const {
       [6, '해운대'],
       [34, '남해'],
     ],
+    // 뒤에 더한 네 동네와, 바다도 지하철도 없는 홍천의 바깥
+    regions2: [
+      [16, '영통'],
+      [34, '송도'],
+      [34, '세종'],
+      [34, '홍천'],
+      [16, '버스 정류장'],
+      [6, '강둑길'],
+      [34, '강둑길'],
+      [31, '눈 온 마당'],
+      [16, '읍내 장날'],
+    ],
     house: [
       [0, '우리 집 거실'],
       [0, '우리 집 거실'],
@@ -151380,16 +151781,16 @@ const {
           ? { spring: 'house:1', fall: 'house:2', winter: 'house:3' }[cold ? 'winter' : termOf(m)]
           : ''
     if (key === 'kitchen' || key === 'kitchenNight') return light === 'dusk' ? 'house:6' : ''
-    if (key === 'busStop') return light === 'day' && o.area !== 5 ? 'places:1' : ''
+    if (key === 'busStop') return light === 'day' && !countryside(o) ? 'places:1' : ''
     if (key === 'beach') return cold ? 'moments4:5' : m > 5 && m < 10 ? 'moments4:6' : ''
     if (key === 'chat') return light === 'day' ? 'moments4:4' : ''
     // 말하는 아이가 잠들어 있거나, 부부끼리 기다리는 차에 아이가 타 있지 않도록 한다.
     if (key === 'carBack') return o.asleep && light === 'night' && (m > 9 || m < 4) ? 'moments4:1' : ''
     return ''
   }
-  // 동네 번호(0 은평 … 10 봉선)를 동네 그림의 칸으로
+  // 동네 번호(0 은평 … 14 홍천)를 동네 그림의 칸으로
   const areaArt = words(`regions:1 regions:2 regions:3 regions:5 regions:7 regions:9
-    regions:8 regions:4 regions:6 moments3:8 moments3:9`)
+    regions:8 regions:4 regions:6 moments3:8 moments3:9 regions2:1 regions2:2 regions2:3 regions2:4`)
   // 바깥 풍경인 그림에는 비와 눈이 화면 가득 내린다. 나머지는 창유리 자리(꼭짓점 x, y)에만 내린다.
   const outside = new Set([3, 6, 8, 12, 13, 16, 18, 28, 34, 35])
   const panes = {
@@ -151599,7 +152000,7 @@ const {
       going = old?.family && !old.end,
       opening = [
         ...words('family kids town daily momdad4 cheer rooms homefocus regions after years uneasy'),
-        ...words('home dream cards moments2 icons giggle moments3'),
+        ...words('home dream cards moments2 icons giggle moments3 regions2'),
       ]
     if (thrifty) {
       // 이름 짓는 화면의 두 장만 먼저 받아 둔다.
@@ -152337,6 +152738,38 @@ const {
         to: { fall: 'fall' },
       },
     ],
+    'regions2:1': [
+      {
+        ...greens,
+        area: ['0,0 553,0 553,240 470,200 380,196 270,186 236,176 100,40 90,190 0,190'],
+        keep: ['98,130 190,130 190,180 98,180'],
+        to: cold,
+      },
+      { ...petals, area: ['436,0 553,0 553,260 520,210 470,150 436,110', '0,190 84,190 84,256 0,256', '200,200 252,200 252,236 200,236'], to: turned },
+    ],
+    'regions2:2': [{ ...greens, area: ['0,0 230,0 230,130 553,110 553,310 0,310'], keep: ['16,204 100,204 100,310 16,310'], to: cold }],
+    'regions2:3': [
+      { ...greens, area: ['0,0 230,0 230,60 553,60 553,310 0,310'], to: cold },
+      { ...petals, area: ['0,220 100,220 100,310 0,310'], to: turned },
+    ],
+    'regions2:4': [
+      { ...greens, area: ['0,0 553,0 553,310 0,310'], to: cold },
+      { ...petals, area: ['0,110 76,110 76,210 0,210', '530,180 553,180 553,214 530,214'], to: turned },
+    ],
+    'regions2:5': [
+      {
+        ...greens,
+        area: ['0,0 553,0 553,172 400,214 250,246 130,272 0,310'],
+        keep: ['264,96 304,96 304,146 264,146', '470,128 526,128 526,188 470,188'],
+        to: cold,
+      },
+    ],
+    'regions2:6': [{ ...greens, area: ['0,110 300,110 300,0 553,0 553,310 0,310'], keep: ['436,170 526,170 526,240 436,240'], to: cold }],
+    'regions2:7': [
+      { ...greens, area: ['0,0 553,0 553,310 0,310'], to: cold },
+      { ...petals, area: ['366,110 553,110 553,310 350,310'], to: { winter: 'snow' } },
+    ],
+    'regions2:9': [{ ...greens, area: ['150,0 553,0 553,80 360,86 330,110 240,110'], to: cold }],
     'moments3:8': [
       {
         ...greens,
@@ -152985,10 +153418,13 @@ const {
     if (key === 'door' && light === 'day') [fix, glow] = [{ ...fix, noon: true }, 'd']
     // 눈 덮인 옛 정류장은 겨울에만 쓴다. 다른 철에는 새 그림을, 받는 동안에는 밤거리를 보여 준다.
     if (key === 'busStop') {
-      // 두 그림이 모두 저녁이라, 낮에는 버스가 오는 동네 길을 빌린다. 남해는 남해의 정류장이다.
-      if (light === 'day') return { ...findPlace(o.area === 5 ? 'regions:9' : 'regions:1', o), name }
+      // 두 그림이 모두 저녁이라, 낮에는 버스가 오는 동네 길을 빌린다. 시골은 그 동네 길이다.
+      if (light === 'day') return { ...findPlace(o.area === 14 ? 'regions2:5' : countryside(o) ? areaArt[o.area] : 'regions:1', o), name }
       cold ? (art = null) : (no = 3)
     }
+    // 강변 그림에는 큰 다리와 아파트가 서 있다. 홍천의 강가는 따로 그린 것을 쓴다.
+    if (/^river/.test(key) && o.area === 14)
+      return { ...findPlace(light !== 'day' ? 'regions2:6' : key === 'river' ? 'regions2:4' : 'regions2:7', o), name }
     if (key === 'river' && termOf(m) === 'fall') [art, glow] = ['outing:2', 's']
     // 봄꽃 핀 교문에는 교복 입은 아이들이 서 있다. 초등학생과 재수생에게는 쓰지 않는다.
     if (key === 'gate' && ((light !== 'day' && (m < 3 || m > 5)) || o.year < 4 || o.year > 9)) art = null
@@ -153849,12 +154285,8 @@ const {
     const style = (draw('style', 3) + slot + change) % 3
     return { hair, accent, style, freckles: !draw('freckles/' + slot, 3) }
   }
-  // 아들의 운동 머리띠는 초등학교 때까지다. 교복을 입고 시험장에 가는 날까지 두르고 있으면 어색하다.
+  // 머리띠는 딸만 한다. 아들에게 두르면 앞머리 위에 끈이 떠 있는 것처럼 보인다.
   const bandOff = (look) => (look.style === 2 ? { ...look, style: 0 } : look)
-  const pastBand = (sheet, i) =>
-    /^(kids|cheer|quiet|focus)$/.test(sheet) ? i % 4 > 1
-      : /^(home|giggle|uneasy|sulky|sleepy|homefocus|bowed|startled|proud|buddy|buddy3|grow)$/.test(sheet) ? i % 4 > 0
-        : /^(mini-boy[234]|phone|winter|buddy2|examcrowd)$/.test(sheet)
   // 고개를 숙이거나 옆으로 돌려도 머리 위 같은 자리에 놓이도록 정수리 조금 아래의 양끝을 잰다.
   function hairPiece(g, image, f, girl, look, pad, mini) {
     const { style, hair, accent } = look
@@ -153905,7 +154337,7 @@ const {
     }
     if (style === 2) {
       // 머리띠는 뒷머리까지 가로지르지 않게 귀 위에서 정수리 쪽으로 올린다.
-      const band = girl ? 'M38 95 Q34 -57 191 -64' : 'M-50 81 Q70 -17 167 14 T312 34'
+      const band = 'M38 95 Q34 -57 191 -64'
       g.globalCompositeOperation = 'source-atop'
       line(band, INK, 25)
       line(band, tone(-38), 20)
@@ -153984,7 +154416,7 @@ const {
     if (!['years', 'grown'].includes(body)) {
       const [head, i] = partsOf([sheet, idx]).at(-1),
         girl = /^(pals|mini)-/.test(head) ? head.includes('girl') : head === 'phone' ? i % 4 < 2 : head === 'buddy2' ? [0, 1, 4, 6].includes(i) : head === 'examcrowd' ? i === 4 : i < 4
-      hairPiece(g, image, f, girl, !girl && pastBand(body, cell) ? bandOff(look) : look, pad, mini)
+      hairPiece(g, image, f, girl, girl ? look : bandOff(look), pad, mini)
     }
     if (look.freckles && f.near) {
       const [x, , , y] = f.near
@@ -154384,7 +154816,7 @@ const {
   // 수능을 마친 겨울에는 바깥에서 까만 패딩을 입는다.
   const outdoors = new Set(words(`street wayHome busStop playground river riverBike beach shadows umbrella gate univ univSpring dorm
     stars title carsNight graduation places:1 places:2 places:8 outside:3 outside:6 moments4:9`))
-  const inPadding = (o, key) => o.year === 9 && !!o.sat && (o.month > 10 || o.month < 3) && (outdoors.has(key) || /^regions:/.test(key))
+  const inPadding = (o, key) => o.year === 9 && !!o.sat && (o.month > 10 || o.month < 3) && (outdoors.has(key) || /^regions2?:/.test(key))
   function childArt(o, { face, tone, hold, key }, uniform) {
     const row = o.girl ? 0 : 4,
       at = o.now + row,
@@ -154531,8 +154963,7 @@ const {
     if (role === 'child') return styled(childArt(o, t, uniform), o.childLook)
     if (role === 'friend') {
       const student = t.pal >= 0 ? schoolLook(o.seed, t.pal + 2) : schoolLook(o.seed, 1, o.newFriend)
-      // 동창 그림(pals)은 나이가 따로 없어서 여기서 가린다.
-      return styled(friendArt(o, t, uniform), !o.girl && o.now ? bandOff(student) : student)
+      return styled(friendArt(o, t, uniform), student)
     }
     if (role === 'me' || role === 'partner') return parentArt(o, role === 'me', t, tone)
     if (role === 'grad') return styled([['years', o.girl ? 4 : 6]], o.childLook)
@@ -154725,6 +155156,14 @@ const {
     'regions:8': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.5, 0.9], up: [0.66, 0.82], suit: 1 },
     'regions:9': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.4, 0.8], up: [0.5, 0.68], suit: 1 },
     'moments3:9': { tall: 0.42, wide: 0.84, y: 0.98, go: [0.26, 0.76], up: [0.42, 0.62], suit: 1 },
+    'regions2:1': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.5, 0.86], up: [0.56, 0.78], suit: 1 },
+    'regions2:2': { tall: 0.4, wide: 0.8, y: 0.98, go: [0.14, 0.4], up: [0.24, 0.36], suit: 1 },
+    'regions2:3': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.3, 0.8], up: [0.4, 0.62], suit: 1 },
+    'regions2:5': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.36, 0.8], up: [0.48, 0.68], suit: 1 },
+    'regions2:6': { tall: 0.4, wide: 0.8, y: 0.985, go: [0.68, 0.94], up: [0.74, 0.86], suit: 1 },
+    'regions2:7': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.5, 0.74], up: [0.56, 0.68], suit: 1 },
+    'regions2:8': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.34, 0.56], up: [0.38, 0.5], suit: 1 },
+    'regions2:9': { tall: 0.42, wide: 0.82, y: 0.985, go: [0.4, 0.74], up: [0.46, 0.66], suit: 1 },
   }
   // 정류장은 겨울에만 다른 그림이다.
   // 낮 정류장처럼 다른 곳의 그림을 빌리는 자리는 빌린 그림의 바닥을 딛는다.
@@ -155311,7 +155750,7 @@ const {
       open = outside.has(spot.no)
     // 새 그림은 하늘이 트인 곳에만 꽃잎과 낙엽, 눈을 날린다.
     if (spot.art && inHand.has(spot.art[0]))
-      return /^(gate|dorm|univSpring|regions:\d)$/.test(spot.key)
+      return /^(gate|dorm|univSpring|regions2?:\d)$/.test(spot.key)
         ? { spring: 'petal', fall: 'leaf', winter: 'snow' }[term] || ''
         : ''
     if (spot.no === 3 || spot.no === 7) return term === 'winter' ? 'snow' : 'rain'
@@ -155327,7 +155766,7 @@ const {
   }
   // 새 그림 가운데 하늘이 트인 곳. 나머지 새 그림은 방 안이라 비나 눈을 날리지 않는다.
   const openAir =
-    /^(carsNight|umbrella|shadows|busStop|gate|dawn|graduation|dorm|univSpring|regions:\d+|places:[128]|outside:5)$/
+    /^(carsNight|umbrella|shadows|busStop|gate|dawn|graduation|dorm|univSpring|regions2?:\d+|places:[128]|outside:5)$/
   function drawWeather(kind, now, spot) {
     if (!kind) return
     const t = now / 1000,
@@ -157255,11 +157694,17 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
     return `--trouble:${sharedUrl('troubles')};--col:${cell % 4};--row:${Math.floor(cell / 4)};--sit:${[2, 5].includes(cell) ? 0.5 : 1}`
   }
   const bodyOf = (year, girl) => casting.bodyOf(year, girl, listed)
+  // 시골집에는 아파트 놀이터도 베란다도 학원가도 없다.
+  const yardNames = { '아파트 놀이터': '동네 놀이터', 베란다: '마당', 학원가: '읍내' }
+  // 송도에는 강이 없다. 물길이 있는 큰 공원을 걷는다.
+  const shoreNames = { '강변 산책로': '공원 산책로', '강변 자전거길': '공원 자전거길' }
   function placeName(place, s) {
     const o = facts(s),
       spot = findPlace(place, o)
     if (s && ['room', 'roomDay'].includes(spot.key)) return `${s.name} 방`
-    return spot.name
+    // 그림을 다른 동네에서 빌려 쓰더라도 이름은 사는 동네의 것을 적는다.
+    if (s && spot.key === areaArt[s.area]) return townShort(s.area)
+    return (s && (countryside(s) ? yardNames : s.area === 12 ? shoreNames : {})[spot.name]) || spot.name
   }
   // 얼굴만 네모나게 자른 조각. 동그랗게 쓰려면 그 자리에서 border-radius 를 준다.
   // 시트에 없는 얼굴(눈물, 붉어진 볼)은 무대에서 고쳐 그린 그림을 작게 떠서 쓴다.
@@ -160008,7 +160453,7 @@ function rushView(item = {}) {
     },
   ]
   const why =
-    (s.area === 5 ? '첫차 타면 돼. ' : '') +
+    (countryside(s) ? '첫차 타면 돼. ' : '') +
     by(
       '오후는 안 돼, 약속 있어.',
       '오후에는 모의고사 풀어야 돼.',
@@ -162502,10 +162947,10 @@ const admitKit = (() => {
   // 휴대폰에서는 제목 옆 빈자리에 작은 제목을 놓아 한 줄을 아낀다(admissions.css).
   // more 는 휴대폰의 한 장(arrange)에 붙이는 이름표다. solo 는 나누지 않는 화면, mute 는 아이 말을 다시 안 적는 화면이다.
   // base 는 이 화면의 그림이다. 장마다 말하는 사람이 바뀌는 화면(sceneMark)에서만 적는다. help 는 제목 옆에서 여는 풀이다.
-  const head = (tag, title, more = '', { base = null, help = '' } = {}) => {
+  const head = (tag, title, more = '', { base = null, help = '', chart = false } = {}) => {
     scenes = { base }
     if (phone()) arrangeSoon()
-    return '<div class="ad-head ' + more + '">' + header(tag, title) + (help ? btn('무슨 뜻?', () => modal('무슨 뜻이에요?', '<div class="ad-means">' + help + '</div>'), 'text small ad-q') : '') + '</div>'
+    return '<div class="ad-head ' + more + '">' + header(tag, title) + (help ? btn('무슨 뜻?', () => modal('무슨 뜻이에요?', '<div class="ad-means">' + help + '</div>'), 'text small ad-q') : '') + (chart ? btn('대학 배치표', () => collegeChart(), 'text small ad-q') : '') + '</div>'
   }
   const small = (text) => '<p class="ad-small">' + text + '</p>'
   // 고르기 전에는 크기만, 고른 뒤에는 정말 움직인 만큼 보여 준다.
@@ -163707,14 +164152,14 @@ function schoolView(item = s.queue[0]) {
     local = lists.at(-1)
   // 원서를 내서 갈 학교가 정해진 집은 적을 것이 없다.
   if (highTaken(s)) return done()
-  // 외고나 자사고에 원서를 낸 집은 앞쪽 칸을 못 쓴다. 서울은 서울 전체 두 칸, 다른 도시는 1지망, 남해는 읍내 학교가 막힌다.
-  const shut = !shutFirst(s) ? '' : cityZone(s.area) ? 'seoul' : s.area === 5 ? 'far' : 'first',
+  // 외고나 자사고에 원서를 낸 집은 앞쪽 칸을 못 쓴다. 서울은 서울 전체 두 칸, 다른 도시는 1지망, 시골은 읍내 학교가 막힌다.
+  const shut = !shutFirst(s) ? '' : cityZone(s.area) ? 'seoul' : countryside(s) ? 'far' : 'first',
     sent = shut ? highName(s, lateOnes.find((k) => s.high.sent[k])) : '',
     plans = schoolPlans(s)
   // 고르다 말고 이사하면 학교가 통째로 바뀐다. 앞 동네에서 고른 것은 버리고 처음부터 다시 고른다.
   if (item.area !== s.area || (item.shut || '') !== shut || !Number.isInteger(item.pick ?? 0))
     Object.assign(item, { area: s.area, shut, pick: null, still: false })
-  // 남해에서 낼 수 있는 곳은 먼 학교 하나뿐이라 고를 것이 없다.
+  // 시골에서 낼 수 있는 곳은 먼 학교 하나뿐이라 고를 것이 없다.
   if (shut === 'far') item.pick = 1
   const mine = plans[item.pick] || null,
     line = shut === 'first' || shut === 'far' ? '2지망' : '1지망',
@@ -163763,7 +164208,7 @@ function schoolView(item = s.queue[0]) {
       true,
     )
   }
-  const ride = { 12: '걸어서 12분', 28: '버스로 28분', 48: shut === 'far' ? '버스로 48분' : '지하철로 48분' },
+  const ride = { 12: '걸어서 12분', 28: '버스로 28분', 48: shut === 'far' || railless(s) ? '버스로 48분' : '지하철로 48분' },
     tired = { 12: '아침에 더 잘 수 있어요.', 28: '저녁에 조금 더 피곤해요.', 48: '저녁마다 많이 피곤해요. 아는 애도 거의 없어요.' },
     tenth = ['', '하나는', '둘은', '셋은', '넷은', '다섯은', '여섯은', '일곱은', '여덟은', '아홉은'],
     chanceOf = (p) => (p.odds >= 1 ? '적으면 여기로 배정돼요' : '적으면 열에 ' + tenth[Math.max(1, Math.round(p.odds * 10))] + ' 여기로 배정돼요')
@@ -163867,10 +164312,10 @@ function placementView(item = s.queue[0]) {
     return write(
       K.head(month(s) + '월, 고등학교가 정해지는 날', '문자 한 통') +
         K.screenBox(
-          s.area === 5 ? '고등학교에서 온 문자' : '교육청에서 온 문자',
+          countryside(s) ? '고등학교에서 온 문자' : '교육청에서 온 문자',
           '<h2>' +
             T(
-              s.area === 5
+              countryside(s)
                 ? '{이름} 학생, 합격을 축하해요'
                 : '{이름} 학생의 고등학교가 정해졌어요',
             ) +
@@ -163899,20 +164344,20 @@ function placementView(item = s.queue[0]) {
     shut = shutFirst(s)
   const how =
     shut && !cityZone(s.area)
-      ? s.area === 5
+      ? countryside(s)
         ? '읍내 학교에는 원서를 같이 못 내서, 자리가 남은 학교로 정해졌어요.'
         : '1지망을 못 쓰는 원서라서 2지망에 적은 학교로 정해졌어요.'
       : shut && at >= 0
         ? '집 근처에서 고른 학교예요.'
         : at === 0
-      ? s.area === 5
+      ? countryside(s)
         ? '첫째로 원서를 낸 학교에 붙었어요.'
         : '맨 처음 적은 학교예요.'
       : at < 0
         ? '우리가 안 적은 학교예요. 교육청이 가까운 곳으로 정했어요.'
         : city && at > 1
           ? '집 근처에서 고른 학교예요.'
-          : s.area === 5
+          : countryside(s)
             ? '첫째 학교는 안 됐고, 두 번째로 원서를 낸 학교에 붙었어요.'
             : '두 번째로 적은 학교예요.'
   show(
@@ -164962,7 +165407,7 @@ function applicationDesk(regular) {
       return
     }
     write(
-      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), packet) +
+      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), packet, '', { chart: true }) +
         '<div class="ad-envs ad-lay" id="ad-lay">' +
         envelopes(regular ? slots(-1) : seatRow(-1), laying ? null : change, true) +
         '</div>' +
@@ -165511,7 +165956,7 @@ function applicationDesk(regular) {
       )
     }
     write(
-      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), regular ? '나온 점수로 어디에 쓸까' : '첫째 원서') +
+      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), regular ? '나온 점수로 어디에 쓸까' : '첫째 원서', '', { chart: true }) +
         (regular ? '' : lineup(0)) +
         K.visit() +
         '<div class="ad-sides">' +
@@ -165642,7 +166087,10 @@ function applicationDesk(regular) {
           (c.school.length > 4 ? c.school.slice(0, -1) : c.school) +
           '</b><i>' +
           c.major +
-          '</i><em class="' +
+          '</i>' +
+          // 지어낸 이름이라 어느 정도 학교인지 급을 같이 적는다.
+          (mood ? '<small class="ad-rank">' + K.rankTag(c).split(',')[0] + '</small>' : '') +
+          '<em class="' +
           v.fit[1] +
           '">' +
           v.fit[0] +
@@ -166004,7 +166452,7 @@ function applicationDesk(regular) {
     )
     K.music('autumn')
     write(
-      K.head(K.span(d.apply), order[i] + ' 원서') +
+      K.head(K.span(d.apply), order[i] + ' 원서', '', { chart: true }) +
         hint(list) +
         '<div class="ad-offers">' +
         list
@@ -166073,11 +166521,14 @@ function applicationDesk(regular) {
   function blockedBy(c) {
     return regular ? (c.special && eligibility(s, c) ? c.special + ' 학생만 쓸 수 있어요.' : '') : K.blockLine(c, false, [])
   }
+  // 농어촌 전형은 도시에서 자란 아이에게 하나도 해당이 없다. 못 쓰는 곳을 볼 때는 한 줄로 묶는다.
   function blocked() {
-    return colleges.filter((c) => (!regular || c.group === groups[item.g ?? 0]) && blockedBy(c))
+    const all = colleges.filter((c) => (!regular || c.group === groups[item.g ?? 0]) && blockedBy(c)),
+      far = all.filter((c) => c.special === '농어촌 6년' && eligibility(s, c))
+    return all.filter((c) => c === far[0] || !far.includes(c))
   }
   function shutList() {
-    modal('원서를 못 쓰는 곳', '<div class="ad-means">' + blocked().map((c) => '<p><b>' + c.title + '</b><br>' + blockedBy(c) + '</p>').join('') + '</div>')
+    modal('원서를 못 쓰는 곳', '<div class="ad-means">' + blocked().map((c) => '<p><b>' + (c.special === '농어촌 6년' && eligibility(s, c) ? '농어촌 전형 학과 모두' : c.title) + '</b><br>' + blockedBy(c) + '</p>').join('') + '</div>')
   }
   // 스스로 찾아보는 긴 목록. ‘내가 찾아본다’를 눌렀을 때만 연다.
   function find() {
@@ -166172,7 +166623,7 @@ function applicationDesk(regular) {
     )
     K.music('autumn')
     write(
-      K.head(K.span(d.apply), order[i] + ' 원서') +
+      K.head(K.span(d.apply), order[i] + ' 원서', '', { chart: true }) +
         help() +
         K.small(
           K.known()
@@ -166205,6 +166656,7 @@ function applicationDesk(regular) {
   }
   function helpBody() {
     return (
+      btn('대학 배치표 보기', () => collegeChart(), 'small wide') +
       (regular
         ? '<p>정시는 수능 성적으로 내는 원서예요. 대학이 가군, 나군, 다군으로 나뉘어 있고, ' +
           '군마다 한 장씩, 세 장까지 내요.</p>' +
@@ -166713,7 +167165,7 @@ function applicationDesk(regular) {
       return
     }
     write(
-      K.head('1월, 정시 원서', order[n] + ' 원서, ' + g + '군') +
+      K.head('1월, 정시 원서', order[n] + ' 원서, ' + g + '군', '', { chart: true }) +
         (item.more
           ? help() +
             K.small(K.known() ? K.meaning(all, true) : rumorLine) +
@@ -166733,7 +167185,7 @@ function applicationDesk(regular) {
                 .join(''),
             ) +
             (locked.length
-              ? K.small('원서를 못 내는 곳: ' + locked.map((c) => c.title + '(' + c.special + ')').join(', '))
+              ? K.small('이 군에서 우리 집이 못 쓰는 전형: ' + [['지역인재', '지역인재'], ['농어촌 6년', '농어촌']].flatMap(([k, name]) => { const n = locked.filter((c) => c.special === k).length; return n ? [name + ' ' + n + '곳'] : [] }).join(', '))
               : '')
           : hint(list) +
             '<div class="ad-offers">' +
@@ -173306,7 +173758,7 @@ const {
 // 냉장고 문. 배치표에는 아직 갈 수 있는 칸에만 불이 켜져 있고, 하트 자석은 부모의 욕심이다.
 // 옆에는 요즘 우리 집이 어떤 철인지 적은 쪽지가 붙는다.
 // 중학생이 가고 싶은 고등학교를 정하면 그 쪽지가 맨 앞에 붙는다. 아이가 학교 쪽으로 얼마나 걸어갔는지가 그림으로 보인다.
-const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt } = (() => {
+const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, collegeChart, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt } = (() => {
   // 자석이 지금 자리에서 얼마나 떨어져 있나: [어디에, 그래서 아이가 어떤지]
   const words = {
     '-2': ['지금 자리보다 한참 아래', '{아이} 마음은 편한데 의욕이 떨어져요.'],
@@ -173797,11 +174249,54 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
             ? '<p class="fr-help">칸마다 작년에 붙은 아이들의 성적을 적었어요. 내신 등급은 1이 가장 좋고 5까지 있어요. 백분위 75는 100명 가운데 75명보다 잘했다는 뜻이에요.</p>'
             : '')
         : '') +
-      `</div><ol class="fr-list">${rows(s)}</ol></div>`
+      `</div><div class="fr-steps"><ol class="fr-list">${rows(s)}</ol><button type="button" class="fr-more" data-fr="all">대학 이름 모두 보기</button></div></div>`
     )
   }
   function fridgeSheet() {
     modal('냉장고에 붙은 배치표', sheet(s))
+  }
+  // 대학 이름은 지어낸 것이라 이름만 봐서는 어디쯤인지 모른다. 모든 대학을 급마다 적은 표. 냉장고, 수첩, 원서 화면에서 연다.
+  // 의대와 약대는 어느 학교든 맨 위 칸이라, 한 대학이 여러 칸에 나올 수 있다.
+  // 중학교에 들어간 뒤로는 살아온 기록으로 자격을 보고, 그 전에는 지금 사는 동네에 그대로 산다고 본다.
+  const mayUse = (s, c) =>
+    !c.special || (year(s) >= 4 && s.residences?.length ? !eligibility(s, c) : c.special === '농어촌 6년' ? countryside(s) : regions[c.area] === regions[s.area])
+  function schoolRows(s, i) {
+    const list = new Map()
+    for (const c of colleges) {
+      // 우리 집이 못 쓰는 지역인재와 농어촌 자리는 적지 않는다. 그런 자리뿐인 대학은 어디쯤인지 알 수 있게 남긴다.
+      if (rungAt(c) !== i || (!mayUse(s, c) && colleges.some((x) => x.school === c.school && mayUse(s, x)))) continue
+      const row = list.get(c.school) || list.set(c.school, { tag: collegeTag(c).split(',')[0], tier: c.tier, best: 0, majors: [] }).get(c.school)
+      row.best = Math.max(row.best, c.pct)
+      row.majors.push(c.major + (c.special ? `<i>${c.special === '지역인재' ? '지역' : '농어촌'}</i>` : ''))
+    }
+    return [...list]
+      .sort(([, a], [, b]) => b.best - a.best)
+      .map(([name, r]) => `<li><b>${name}</b><em>${r.tag}</em><small>${r.majors.join(', ')}</small></li>`)
+      .join('')
+  }
+  function collegeChart() {
+    const look = ladder(s),
+      still = !finished(s) && s.registered == null,
+      lacks = ['농어촌 6년', '지역인재'].filter((k) => !colleges.some((c) => c.special === k && mayUse(s, c))).map((k) => (k === '지역인재' ? '지역' : '농어촌'))
+    modal(
+      '대학 배치표',
+      '<div class="fr-all"><p>대학 이름은 이 게임에서 지어낸 이름이에요. 위에 있을수록 들어가기 어려워요. 학과마다 합격선이 달라서 한 대학이 여러 칸에 나오기도 해요.</p>' +
+        '<p><i>농어촌</i>은 시골에서, <i>지역</i>은 그 지역에서 중학교와 고등학교를 다닌 학생만 쓸 수 있어요.' +
+        (lacks.length ? ` 우리 집은 ${lacks.join('과 ')} 자리를 못 써요.` : '') +
+        '</p>' +
+        rungs
+          .map(([name], i) => {
+            const here = still && pinned(s) && look.clear && i === look.now
+            return (
+              `<section${here ? ' data-now' : ''}><h3>${name}${here ? `<em>${year(s) < 7 ? '이대로 크면 여기쯤' : '지금 이대로면 여기쯤'}</em>` : ''}</h3>` +
+              (i ? `<p class="fr-need">${needOf(i)}</p><ul>${schoolRows(s, i)}</ul>` : '<p class="fr-need">집에서 다니는 전문대가 세 곳 있어요. 내신이 낮아도 쓸 수 있어요.</p>') +
+              '</section>'
+            )
+          })
+          .reverse()
+          .join('') +
+        '</div>',
+    )
   }
 
   // 쪽지를 누르면 열리는 종이. 그 학교가 무엇을 보는지, 우리는 어디까지 왔는지, 붙으면 집이 어떻게 달라지는지 적는다.
@@ -173823,7 +174318,7 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
     })[kind] ||
     (cityZone(s.area)
       ? '이 원서를 쓰면 일반고는 집 근처 두 곳만 적을 수 있어요. 서울 전체에서 고르는 두 칸은 못 써요.'
-      : s.area === 5
+      : countryside(s)
         ? '이 원서를 쓰면 읍내 일반고에는 같이 못 내요. 떨어지면 48분 걸리는 학교로 가요.'
         : '이 원서를 쓰면 일반고 1지망은 못 써요. 떨어지면 2지망으로 적은 학교부터 봐요.')
   const facts = (s, kind) => {
@@ -173878,6 +174373,9 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
       } else if (what === 'aim') {
         if (typeof sfx === 'function') sfx('page')
         aimSheet()
+      } else if (what === 'all') {
+        if (typeof sfx === 'function') sfx('page')
+        collegeChart()
       } else if (what === 'shut') setClose()
       else if (what === 'off') {
         const box = document.querySelector('.fr-plan'),
@@ -173905,7 +174403,7 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
         if (typeof panelRefresh === 'function') panelRefresh()
       }
     })
-  return { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt }
+  return { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, collegeChart, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt }
 })()
 
 ;
@@ -174033,7 +174531,7 @@ const {
   // 기숙사 고등학교의 학기 중. 방학에는 집에 있어서 다른 집과 같은 말을 쓴다.
   const roomer = (s) => typeof dormTerm === 'function' && dormTerm(s)
   const apart = (s) => on(s, 'separate')
-  const city = (s) => s.area !== 5
+  const city = (s) => !countryside(s)
   const under = (s) => !apart(s)
   const moods = {
     child: {
@@ -174594,7 +175092,8 @@ const {
             '{짝}이랑/랑 걷다가 치킨집에 들어갔다',
             '둘이 커피를 마셨다. 결국 애 이야기를 했다',
             [city, '주차장까지 {짝} 손을 잡고 걸었다'],
-            [(s) => !city(s), '{짝} 손을 잡고 방파제 끝까지 걸었다'],
+            [(s) => s.area === 5, '{짝} 손을 잡고 방파제 끝까지 걸었다'],
+            [(s) => !city(s) && s.area !== 5, '{짝} 손을 잡고 둑길 끝까지 걸었다'],
           ],
         ],
         [exam(-1, 0), 'listen', ['시험은 애가 보는데 잠은 내가 설친다', '“시험 잘 봤어?”를 하루 참기로 했다']],
@@ -176653,6 +177152,7 @@ const {
       section('지난 시험', tests) +
       (high ? (high.tested ? '' : high.mocks) + high.terms : '') +
       (cards.length ? section('중학교 성적표', cards.join('')) : '') +
+      section('대학 배치표', soft('대학 이름은 이 게임에서 지어낸 이름이에요. 어느 대학이 어디쯤인지 급마다 적어 뒀어요.') + btn('대학 이름 모두 보기', () => collegeChart(), 'wide')) +
       livedIn(s) +
       (!s.school
         ? ''
@@ -176868,7 +177368,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const artNo = { study: 1, balance: 2, like: 3, easy: 4, save: 5, near: 6, work: 7, info: 8, us: 9 }
   const kinds = ['academy', 'tutor', 'live', 'study', 'online', 'self', 'hobby', 'family', 'rest']
   const kindLines = {
-    academy: '셔틀이 여섯 시에 온다. 저녁은 그 전에 먹여야 한다.',
+    academy: '버스가 여섯 시에 온다. 저녁은 그 전에 먹여야 한다.',
     tutor: '선생님이 집으로 온다. 거실부터 치워야 한다.',
     live: '주말에 세 시간씩 듣는다. 앞자리에 앉으려면 일찍 가야 한다.',
     study: '친구 넷이 모여서 한다. 공부도 하고 떡볶이도 먹고 온다.',
@@ -183388,9 +183888,9 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
 
   // ── 이사 ──────────────────────────────────────────────
   // 서울에서 남쪽으로 내려가는 차례
-  const townOrder = [0, 7, 2, 1, 3, 8, 9, 4, 10, 6, 5]
+  const townOrder = [0, 7, 2, 1, 3, 8, 11, 12, 14, 13, 9, 4, 10, 6, 5]
   const townPics =
-    'regions:1 regions:2 regions:3 regions:5 regions:7 regions:9 regions:8 regions:4 regions:6 moments3:8 moments3:9'.split(
+    'regions:1 regions:2 regions:3 regions:5 regions:7 regions:9 regions:8 regions:4 regions:6 moments3:8 moments3:9 regions2:1 regions2:2 regions2:3 regions2:4'.split(
       ' ',
     )
   const townPic = (i) => pic(townPics[i])
@@ -188409,7 +188909,7 @@ const visit = (() => {
       ['egg', 'paper', '아침에 부엌에 나가 보니 식탁에 쪽지가 있었다.', ['계란 내가 부쳐 먹었어.', '하나는 타서 그것도 내가 먹음.', '프라이팬은 뜨거워서 안 씻었어.'], { home: 1, not: 'cast', place: 'kitchen' }],
       ['tooth', 'paper', '세면대 옆에 뭉친 휴지랑 쪽지가 있었다.', ['어금니 빠졌어!!', '휴지에 싼 거 버리지 마.', '학교 가서 애들 보여 줄 거야.'], { home: 1, class: 1, sunny: 1, not: 'left newkid', if: (s) => s.seen['a-tooth'] == null, place: 'living' }],
       ['form', 'paper', '내 신발 위에 종이가 한 장 놓여 있었다.', ['체험 학습 신청서에 사인해 줘. 가방 앞주머니에 있어.', '내일까지 내야 돼.', '선생님이 또 까먹으면 안 된대.'], { home: 1, class: 1, not: 'skip', place: 'door' }],
-      ['cat', 'paper', '방에 가 보니 아이는 없고 책상에 쪽지만 있었다.', ['경비실 앞에 고양이 또 왔대.', '보고만 올게. 안 만질게.', '다섯 시 반까지 옴.'], { home: 1, sunny: 1, place: 'room' }],
+      ['cat', 'paper', '방에 가 보니 아이는 없고 책상에 쪽지만 있었다.', ['경비실 앞에 고양이 또 왔대.', '보고만 올게. 안 만질게.', '다섯 시 반까지 옴.'], { home: 1, sunny: 1, if: (s) => !countryside(s), place: 'room' }],
       ['ramen', 'paper', '저녁에 와 보니 라면 한 봉지 밑에 쪽지가 깔려 있었다.', ['라면 끓여 먹으려다가 참았어.', '혼자 있을 때 가스 켜지 말랬잖아.', '그러니까 저녁에 이거 끓여 줘.'], { home: 1, place: 'kitchen' }],
       ['gym', 'paper', '세탁기 위에 쪽지가 있었다.', ['체육복 빨아 달라고 말하는 걸 깜빡했어.', '오늘 체육이라 빨래통에서 꺼내 입고 감.', '냄새 조금밖에 안 나.'], { home: 1, class: 1, not: 'skip cast', place: 'living' }],
       ['gift', 'paper', '지갑 옆에 두 번 접은 종이가 있었다.', ['{다른부모} 생일 선물 사게 이천 원만 보태 줘.', '저금통 다 세 봤는데 만 삼천 원이야.', '{다른부모}한테는 말하지 마.'], { home: 1, both: 1, sunny: 1, not: 'debt scam', place: 'living' }],
@@ -188445,7 +188945,7 @@ const visit = (() => {
       ['nurse', 'text', '점심때 학교에 간 아이한테서 문자가 왔다.', ['목 아파서 보건실 갔다 왔어', '약 먹었으니까 전화 안 해도 돼', '조퇴는 안 할래'], { class: 1, not: 'skip', place: 'classroom' }],
       ['shoes', 'paper', '현관에 젖은 운동화가 있고 그 안에 종이가 꽂혀 있었다.', ['운동화가 덜 말라서 {나} 거 신고 갔어.', '이제 나한테 딱 맞아.', '좀 신기했음.'], { home: 1, class: 1, sunny: 1, if: (s) => !!s.family.girl === !!s.family.mom, place: 'door' }],
       ['flower', 'paper', '식탁에 카네이션 한 송이랑 종이가 있었다.', ['편의점에서 산 거라 좀 시들었어.', '물에 꽂으면 살아난대.', '고맙다는 말은 부끄러워서 여기다 써.'], { home: 1, again: 1, trust: 45, months: [5], place: 'kitchen' }],
-      ['lastbus', 'text', '밤 열한 시에 문자가 왔다.', ['버스에서 졸다가 종점까지 갔어', '다시 타고 가는 중', '데리러 안 와도 돼. 이번엔 서서 갈게'], { home: 1, again: 1, place: 'busStop' }],
+      ['lastbus', 'text', '밤 열한 시에 문자가 왔다.', ['버스에서 졸다가 종점까지 갔어', '다시 타고 가는 중', '데리러 안 와도 돼. 이번엔 서서 갈게'], { home: 1, again: 1, if: (s) => !countryside(s), place: 'busStop' }],
     ],
   ]
   const noteAll = letters.flat().length
@@ -188480,7 +188980,7 @@ const visit = (() => {
       open = letters[level].filter((n) => !had.has(n[0]) && fitsNow(s, n))
     if (!open.length) return null
     const [id, by, seen, lines, { place }] = open[Math.floor(randomAt(s.seed, 'note/' + today) * open.length)],
-      note = { id, stage: level, by, seen, place, lines: lines.map((v) => tell(s, v)), name: calledName(s.name), stamp: stamp(s), day: today }
+      note = { id, stage: level, by, seen: tell(s, seen), place, lines: lines.map((v) => tell(s, v)), name: calledName(s.name), stamp: stamp(s), day: today }
     put(noteKey, { day: today, list: [...got.list, note] })
     return note
   }
@@ -189378,7 +189878,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     family: '263,33 264,30 259,19 258,16 266,17 254,26 249,16 278,14',
     years: '274,33 272,27 264,16 275,16 263,14 262,16 252,6 257,6',
   }
-  const ready = (names, fn) => (names.every(fresh) ? fn() : later(160, () => ready(names, fn)))
+  // 아직 안 온 그림은 여기서 부르고 기다린다. 하던 집이 있는 기기는 그 집의 그림부터 받아서, 부르지 않으면 끝내 안 온다.
+  // 받다가 끊긴 그림도 기다리는 동안 다시 부른다.
+  const ready = (names, fn) => {
+    const missing = names.filter((name) => !fresh(name))
+    if (!missing.length) return fn()
+    artLoad(missing)
+    later(160, () => ready(names, fn))
+  }
   function face(c, sheet, i, seed) {
     ready([sheet], () => {
       const [cx, top] = heads[sheet].split(' ')[i].split(',').map(Number)
@@ -189703,8 +190210,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   // anew 면 고르던 것을 버리고 새로 정한다. 뒤로 와서 다시 열 때는 그대로 둔다.
   function stepName(anew, after = lastBook()) {
-    // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
-    ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
+    // 부모와 아이, 뒤에 나올 집 사진과 동네 사진을 나오는 차례대로 미리 부른다.
+    artLoad(['family', 'kids', 'town', 'cheer', 'rooms', 'homefocus', 'daily', 'momdad4', 'regions', 'moments3', 'regions2'])
     if (anew) {
       plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()) }
       if (phone()) plan.area = luckyTown()
@@ -190040,19 +190547,24 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     '128.4,34.82 128,34.68 127.7,34.62 127.35,34.45 126.95,34.4 126.5,34.25 126.15,34.5 126.35,34.9 ' +
     '126.25,35.2 126.45,35.6 126.6,35.95 126.45,36.35 126.1,36.7 126.45,36.95 126.8,37 126.6,37.35 ' +
     '126.35,37.55'
-  // 동네 번호: 지도 위 자리, 이름표를 옮길 만큼, 정식 이름
+  // 동네 번호: 지도 위 자리, 이름표를 옮길 만큼, 정식 이름, 지도에 적을 이름(없으면 동네 이름)
+  // 지도에는 동네 이름만으로 어디인지 모르는 곳을 도시 이름으로 적는다. 수성구는 대구다.
   const pins = [
-    [83, 19, 0, 0, '서울 은평구'],
-    [109, 36, 0, 0, '강남 대치동'],
-    [83, 36, 0, 0, '양천구 목동'],
-    [109, 53, 0, 0, '분당 정자동'],
-    [...at(128.63, 35.86), 4, -10, '대구 수성구'],
+    [83, 16, 0, 0, '서울 은평구'],
+    [109, 32, 0, 0, '강남 대치동'],
+    [83, 32, 0, 0, '양천구 목동'],
+    [109, 48, 0, 0, '분당 정자동'],
+    [...at(128.63, 35.86), 4, -10, '대구 수성구', '대구'],
     [...at(127.89, 34.84), 1, 10, '경남 남해'],
-    [...at(129.16, 35.16), 4, -7, '부산 해운대'],
-    [109, 19, 0, 0, '노원구 중계동'],
-    [83, 53, 0, 0, '안양 평촌'],
-    [...at(127.38, 36.35), -5, -9, '대전 둔산동'],
-    [...at(126.91, 35.13), -3, -8, '광주 봉선동'],
+    [...at(129.16, 35.16), 4, -7, '부산 해운대', '부산'],
+    [109, 16, 0, 0, '노원구 중계동'],
+    [83, 48, 0, 0, '안양 평촌'],
+    [...at(127.38, 36.35), 3, 10, '대전 둔산동', '대전'],
+    [...at(126.91, 35.13), -5, -7, '광주 봉선동', '광주'],
+    [109, 64, 0, 0, '수원 영통'],
+    [83, 64, 0, 0, '인천 송도'],
+    [...at(127.29, 36.48), -7, -9, '세종 새롬동'],
+    [...at(127.89, 37.7), 7, -5, '강원 홍천'],
   ]
   function drawMap(c) {
     c.width = MW
@@ -190096,12 +190608,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
           p('#fffaf0', Math.round(a[0] + ((b[0] - a[0]) * i) / n), Math.round(a[1] + ((b[1] - a[1]) * i) / n))
     }
     const seoul = at(126.98, 37.5)
-    road(seoul, pins[9])
+    road(seoul, pins[13])
+    road(pins[13], pins[9])
+    road(seoul, pins[14])
     road(pins[9], pins[4])
     road(pins[4], pins[6])
     road(pins[9], pins[10])
     road(pins[10], pins[5])
-    for (const i of [4, 5, 6, 9, 10]) {
+    for (const i of [4, 5, 6, 9, 10, 13, 14]) {
       const [x, y, dx, dy] = pins[i].slice(0, 4).map(Math.round)
       for (let k = 0; k <= 10; k++) p('#2a1b33', Math.round(x + (dx * k) / 10), Math.round(y + (dy * k) / 10))
       p('#2a1b33', x - 1, y - 2, 3, 5)
@@ -190114,21 +190628,21 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     for (let i = 0; i < 44; i++) {
       if (i % 2) continue
       g.fillRect(sx + 5 + i, Math.round(sy - 5 - (i * 14) / 44), 1, 1)
-      g.fillRect(sx + 5 + i, Math.round(sy + 5 + (i * 24) / 44), 1, 1)
+      g.fillRect(sx + 5 + i, Math.round(sy + 5 + (i * 36) / 44), 1, 1)
     }
     p('#c9432f', sx - 5, sy - 5, 11)
     p('#c9432f', sx - 5, sy + 5, 11)
     p('#c9432f', sx - 5, sy - 5, 1, 11)
     p('#c9432f', sx + 5, sy - 5, 1, 11)
     // 자루
-    for (let i = 0; i < 13; i++) p('#2a1b33', 112 + i, 62 + i, 8, 5)
-    for (let i = 0; i < 12; i++) p(i < 2 ? '#c98a3c' : '#8a4a35', 113 + i, 63 + i, 5, 3)
+    for (let i = 0; i < 13; i++) p('#2a1b33', 112 + i, 74 + i, 8, 5)
+    for (let i = 0; i < 12; i++) p(i < 2 ? '#c98a3c' : '#8a4a35', 113 + i, 75 + i, 5, 3)
     const glass = (x, y, k) => {
       const u = Math.max(0, Math.abs(x - 96) - (27 - k - 9)),
-        v = Math.max(0, Math.abs(y - 36) - (28 - k - 9))
-      return Math.abs(x - 96) <= 27 - k && Math.abs(y - 36) <= 28 - k && Math.hypot(u, v) <= 9
+        v = Math.max(0, Math.abs(y - 41) - (36 - k - 9))
+      return Math.abs(x - 96) <= 27 - k && Math.abs(y - 41) <= 36 - k && Math.hypot(u, v) <= 9
     }
-    for (let y = 6; y < 67; y++)
+    for (let y = 4; y < 79; y++)
       for (let x = 67; x < MW; x++) {
         if (!glass(x, y, 0)) continue
         if (!glass(x, y, 1)) p('#2a1b33', x, y)
@@ -190136,7 +190650,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         else if (!glass(x, y, 3)) p('#d99a43', x, y)
         else if (!glass(x, y, 4)) p('#2a1b33', x, y)
         else {
-          const river = 28 + Math.sin((x - 70) / 7) * 2.4,
+          const river = 24 + Math.sin((x - 70) / 7) * 2.4,
             wet = Math.abs(y - river) < 1.9
           p(
             wet
@@ -190154,11 +190668,11 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 돋보기에 비친 빛
     for (let i = 0; i < 7; i++) p('#ffffff', 74 + i, 19 - i, 2)
     // 돛단배
-    p('#ffffff', 74, 73, 1, 7)
-    for (let i = 0; i < 5; i++) p('#fff6df', 75, 74 + i, i + 1)
-    p('#994235', 69, 81, 13, 2)
-    p('#6d2f2a', 71, 83, 9, 1)
-    p('#d9f0e2', 65, 84, 20)
+    p('#ffffff', 55, 99, 1, 7)
+    for (let i = 0; i < 5; i++) p('#fff6df', 56, 100 + i, i + 1)
+    p('#994235', 50, 107, 13, 2)
+    p('#6d2f2a', 52, 109, 9, 1)
+    p('#d9f0e2', 46, 110, 20)
   }
   // 한 달 월급이 어디로 가는지. 초5 때 돈이다.
   // 첫 가계부와 같은 숫자가 나오게 셈은 monthMoney 에 맡긴다. 저녁을 다 쉬는 집을 하나 세워 물어본다.
@@ -190201,7 +190715,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   const pin = (name, [x, y, dx, dy], cost, i) =>
     `<button type="button" class="st-pin" data-tone="${tone(cost)}" data-town="${i}"
       style="left:${((x + dx) / MW) * 100}%;top:${((y + dy) / MH) * 100}%"
-      aria-label="${name}, 월세 ${manwon(cost.rent)}"><span><b>${cost.rent}</b><i>${name}</i></span></button>`
+      aria-label="${pins[i][4]}, 월세 ${manwon(cost.rent)}"><span><b>${cost.rent}</b><i>${name}</i></span></button>`
   function stepTown() {
     remember()
     const costs = towns.map((_, i) => budget(i))
@@ -190209,7 +190723,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       2,
       '어디에 살까요?',
       `<div class="st-map"><canvas aria-hidden="true"></canvas>
-        ${towns.map((v, i) => pin(v[0], pins[i], costs[i], i)).join('')}
+        ${towns.map((v, i) => pin(pins[i][5] || v[0], pins[i], costs[i], i)).join('')}
         <p class="st-key"><b>월세 (만 원)</b>${[
           ['high', '넉넉해요'],
           ['mid', '아껴야 해요'],
@@ -190252,9 +190766,10 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       }
       const late = 22 * 60 + v[3]
       $$('.st-about h2').textContent = pins[i][4]
-      $$('.st-about p').textContent = v[6]
+      // 이사는 닫아 두어서 농어촌 전형을 쓸 수 있는 시골은 여기서만 고를 수 있다.
+      $$('.st-about p').innerHTML = v[6] + (ruralTown(i) ? ' <b class="st-rural">대학에 농어촌 전형으로 원서를 낼 수 있다.</b>' : '')
       $$('.st-ride p').innerHTML =
-        `큰 학원가까지 <b>${v[3]}분</b>. 밤 10시에 끝나면 집에 <b>${late < 23 * 60 ? 10 : 11}시 ${late % 60}분</b>에 와요.`
+        `큰 학원가까지 <b>${v[3]}분</b>. 밤 10시에 끝나면 집에 <b>${late < 23 * 60 ? 10 : 11}시${late % 60 ? ` ${late % 60}분` : ''}</b>에 와요.`
       // 월급 한 줄을 생활비와 월세가 차례로 먹고, 남는 만큼이 학원비다. 모자라면 월세가 줄 밖으로 넘친다.
       const whole = Math.max(pay, base + rent),
         share = (n) => (Math.max(0, n) / whole) * 100 + '%'
@@ -191035,10 +191550,13 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       for (let x = 0; x < PW; x += 9) k.p('#94796a', x + 4, 58 + ((x / 9) % 2) * 2, 4)
     },
   ]
+  // 뒤에 더한 네 동네(영통, 송도, 세종, 홍천)의 엽서는 닮은 동네의 것을 빌린다. 사진을 받는 동안에만 보인다.
+  cardsOf.push(cardsOf[8], cardsOf[6], cardsOf[3], cardsOf[0])
   // 동네마다 쓰는 사진 [시트 칸]. 다 받았으면 엽서 대신 이것을 붙인다.
   const albumOf =
     'regions 0,regions 1,regions 2,regions 4,regions 6,regions 8,' +
-    'regions 7,regions 3,regions 5,moments3 7,moments3 8'
+    'regions 7,regions 3,regions 5,moments3 7,moments3 8,' +
+    'regions2 0,regions2 1,regions2 2,regions2 3'
   function postcard(c, i) {
     const [sheet, cell] = albumOf.split(',')[i].split(' '),
       shot = scenery(sheet, +cell)
