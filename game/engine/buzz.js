@@ -221,7 +221,7 @@ const buzz = (() => {
     if (phoneOf(s) && late.some((r) => r.from && r.from !== s.name)) return null
     const open = buzzWords.lines.filter((r, i) =>
         r.st.includes(st) && !!r.none === !phoneOf(s) && (!r.if || r.if(s)) && !told.includes('#' + i) &&
-        (!r.read || late.every((m) => m.seen)) && !(on(s, 'separate') && r.t.includes('{다른부모}'))
+        (!r.read || late.every((m) => m.seen)) && (!r.lent || late.every((m) => / 폰$/.test(m.from) && m.from !== '할머니 폰')) && !(on(s, 'separate') && r.t.includes('{다른부모}'))
       ),
       row = pickOne(s, 'buzz/line', unmetRows(s, 'buzz', open))
     if (!row) return null

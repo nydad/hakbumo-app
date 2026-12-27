@@ -281,7 +281,7 @@ Object.assign(afterBook, {
     { t: (s) => s.seen['h-flu-back'] != null
       // 허리를 삐끗한 날부터 밥물을 맞출 줄 안다.
       ? '목요일 밤 아홉 시, {아이}이/가 내 퇴근에 맞춰 밥을 해 놨다. 물은 딱 맞는데 반찬이 김뿐이다. 둘이 밥을 두 그릇씩 김에 싸 먹었다.'
-      : '목요일 밤 아홉 시, {아이}이/가 내 퇴근에 맞춰 밥을 해 놨다. 밥알이 설익어 오독오독 소리가 났다. “다음엔 물을 이만큼 더.” 내 숟가락으로 한 술을 떠 보인다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
+      : '목요일 밤 아홉 시, {아이}이/가 내 퇴근에 맞춰 밥을 해 놨다. 밥알이 설익어 오독오독 소리가 났다. “다음엔 물을 이만큼 더 넣을게.” {아이}이/가 숟가락으로 물을 떠 보인다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
     { t: '박 부장이 회의에서 새 팀장 후보로 후배 이름을 불렀다. 내가 거절한 자리다. 내가 고른 건데도 여섯 시에 나오면서 마음이 좀 복잡했다.', place: 'office', who: 'boss', face: 'uneasy', run: 'walk', light: 'dusk' },
     { t: '토요일 낮에 택배가 오자 {아이}이/가 {짝} 깬다고 벨이 울리기 전에 뛰어나갔다. {짝}이/가 저녁을 맡은 대신 토요일 낮잠은 안 깨우기로 약속했다.', place: 'door', who: 'me', face: 'startled', run: 'walk', emote: '땀', light: 'day' },
   ],
