@@ -3938,3 +3938,36 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 작년에 들은 인강, 학원 그만둔 뒤, 아이에게 전화할 수 있는 귀갓길')
 }
+
+// 수학 94점인데 마지막 장을 통째로 안 풀었다고 하지 않는다. 과목을 바꿔도 그 과목만 읽는다.
+{
+  const paper = (turn, math, rest, band) => {
+    const s = family(318)
+    s.turn = turn
+    s.week = e.examWeek(s)
+    s.flags.phone = true
+    s.marksLog = [{ turn, rows: ['국어', '수학', '영어', '사회', '과학'].map((sub) => ({ sub, score: sub === '수학' ? math : rest, band })) }]
+    assert.equal(e.examPhase(s), 0)
+    return s
+  }
+  const gets = (s, id) => e.buzz.fits(s, e.buzz.talkOf(id))
+  const news = (s, re) => e.feedLine(resume(s), 'exam', { when: 0, only: (r) => re.test(r.t) })
+  for (const score of [55, 74, 79, 80, 90, 94, 100]) {
+    const s = paper(61, score, 98)
+    assert.equal(gets(s, 'lastpage'), score < 80)
+    assert.equal(gets(paper(61, 98, score), 'lastpage'), false)
+    assert.equal(!!news(s, /첫날 망했/), score < 75)
+    s.marksLog[0].turn--
+    assert(!gets(s, 'lastpage'))
+  }
+  for (const s of [paper(85, 100, 100, 1), paper(85, 72, 70, 1)]) {
+    assert(!gets(s, 'dontask'))
+    assert(gets(s, 'easyexam'))
+    assert(!news(s, /첫날 망했|시험을 망쳐|망했으니/))
+  }
+  const low = paper(85, 48, 40, 5)
+  assert(!gets(low, 'easyexam'))
+  assert(gets(low, 'dontask'))
+  assert(!news(low, /시험을 잘 본 옷/))
+  console.log('○ 시험 주 문자와 한 줄은 이번 시험의 해당 과목·점수·등급에 맞게')
+}

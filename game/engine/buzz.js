@@ -54,6 +54,7 @@ const buzz = (() => {
     if (silent(s) || !t.st.includes(stage(s)) || (t.months && !t.months.includes(month(s)))) return false
     if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false
+    if (t.exam && !t.exam(thisExam(s))) return false
     if (t.when != null ? ![t.when].flat().includes(when) : when === 0) return false
     if ((t.day === 'school' && !schoolToday(s)) || (t.day === 'break' && !isVacation(s))) return false
     if (!!t.done !== finished(s) || !!t.work !== field || (dormTerm(s) && !t.dorm)) return false

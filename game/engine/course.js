@@ -1305,6 +1305,8 @@ function feedLine(s, act, extra = {}) {
     if (r.when != null && ![r.when].flat().includes(extra.when)) continue
     if (r.hob != null && r.hob !== extra.hob) continue
     if (extra.only && !extra.only(r)) continue
+    // 점수와 모순되는 줄만 뺀다. 조건이 붙었다고 시험을 망친 얘기를 더 자주 뽑지는 않는다.
+    if (r.exam && !r.exam(thisExam(s))) continue
     if (r.if && !r.if(s, extra)) continue
     const last = said[odd.mark]
     // 한 판에 같은 줄은 한 번만

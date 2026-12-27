@@ -304,6 +304,13 @@ const classWeek = (s) => year(s) < 10 && !isVacation(s) && !schoolOut(s)
 const hasCollege = (s) => !!s.offers?.length || s.registered != null || juniorWon(s)
 // 성취도를 시험지, 학기 성적표와 집에서 하는 대화에서 똑같이 읽는다.
 const scoreLetter = (score) => (score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E')
+// 시험지를 만든 뒤에만 이번 달 점수를 읽는다. 지난 시험이나 학기 성적을 대신 쓰지 않는다.
+const thisExam = (s) => {
+  const slip = s.marksLog?.at(-1)
+  return slip?.turn === s.turn ? slip.rows || [] : []
+}
+const roughExam = (rows) => rows.some((r) => r.score < 75 && (r.band == null || r.band >= 3))
+const goodExam = (rows) => rows.some((r) => r.score >= 85 || (r.band != null && r.band <= 2))
 // 성적표에 찍힌 내신 등급의 평균. 성적표가 없으면 0이다.
 const recordedGrade = (s) => mean((s.academic || []).flatMap((r) => r.rows.map((q) => q.band).filter(Boolean)))
 const on = (s, flag) => {
