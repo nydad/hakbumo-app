@@ -4933,3 +4933,45 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 폴더폰, 스마트폰과 폰 없는 집의 학원 마중, PC방 전화, 배탈과 방문, 새벽 단톡방')
 }
+
+// 월초에 잡은 학교 일도 실제로 놓인 주에 등교하는지 본다. 방학에도 집에서 이어지는 일은 남긴다.
+{
+  const pe = '체육 시간에 짝이 없어서 선생님과 배드민턴을 쳤단다.'
+  for (const [t, w, school] of [[52, 2, true], [52, 3, false], [53, 2, false], [53, 3, true], [58, 1, false], [59, 1, true], [59, 2, false]]) {
+    const s = Object.assign(family(190, 0), { turn: t, week: w })
+    assert.equal(e.amiss(s, pe), !school)
+    assert(!e.amiss(s, '초등학교 때 체육 시간에 같이 놀던 친구다.'))
+    for (const id of ['a-first-period', 'b-voice', 'b-marry']) assert.equal(e.classMisses(s, e.storyOf(id)), !school)
+    s.seen['w-three-open'] = 50
+    s.storyAnswers = { 'w-three-open': { i: 2, turn: 50 } }
+    assert.equal(scene(s, t, 'w-three-hurt-me', undefined, w).text.includes('내일 아침에'), school)
+    const result = scene(s, t, 'w-lost-last', 2, w)
+    assert.equal(result.text.includes('반에서'), school)
+    assert.equal(result.result.then.includes('통화'), !school)
+    assert.equal(scene(s, t, 'w-account-last', 0, w).result.then.includes('1교시'), school)
+    s.faced = { 'h-onion': 1 }
+    const onion = scene(s, t, 'h-onion', 0, w).result.then
+    assert.equal(onion.includes('급식'), school, onion)
+    assert.equal(onion.includes('과자 봉지'), !school, onion)
+    assert.equal(e.storyOf('b-door').pick[1].risk.then(s).includes('학교에 갔다'), school)
+  }
+  const weeks = new Set()
+  for (let seed = 1; seed <= 32; seed++) {
+    const s = family(seed, 0)
+    s.turn = 52
+    s.due = [{ turn: 52, id: 'b-marry' }, { turn: 52, id: 'b-voice' }]
+    s.board = e.planBoard(s, 'balance')
+    e.issueMonth(s)
+    for (const id of ['b-voice', 'b-marry']) {
+      const q = s.queue.find((row) => row.id === id)
+      if (!q) continue
+      assert(q.week < 3, id + ' 여름방학 ' + q.week)
+      weeks.add(id)
+    }
+  }
+  assert.equal(weeks.size, 2)
+  const ring = scene(family(72, 0), 51, 'b-voice', 1)
+  assert.match(ring.text, /교무실 전화/)
+  assert.match(ring.result.then, /두 번 더.*네 번째/)
+  console.log('통과 · 32집의 7월 배정 주, 방학 경계 일곱 번과 결석 문자, 변성기 전화, 방문과 양파, 세 가지 큰일')
+}
