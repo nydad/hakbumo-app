@@ -4427,3 +4427,52 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 세 친구의 모둠과 단톡방, 전화, 전학, 세 켤레와 편지 ' + n + '가지')
 }
+
+// 초등 때 처음 폰 얘기를 꺼낸 까닭과 할머니의 털신. 같은 달이라도 먼저 받은 선물만 기억한다.
+{
+  const open = (s) => {
+    const a = resume(s)
+    a.log = a.album = []
+    return a
+  }
+  const shoes = (s, t, i, week = 0) => {
+    s.yarn = { id: 'shoes', step: 4, how: [1, 1, 1] }
+    const v = scene(s, t, 'z2-shoes-4', i, week)
+    s.yarn = null
+    return v
+  }
+  const call = (s, i, w) => scene(s, 56, 'b-phone-due', i, w)
+  let n = 0
+  for (const mom of [0, 1]) for (const girl of [0, 1]) for (const face of [0, 1, 2]) {
+    const s = family(675 + face, girl, mom)
+    s.faced = { 'a-phone': face }
+    scene(s, 28, 'a-phone', 1)
+    const a = open(s)
+    const later = e.tell(a, e.afterRow(a, { id: 'a-phone', i: 1 }).t)
+    assert.match(later, [/젤리/, /후문 앞 문방구/, /일곱 시/][face])
+    const first = scene(open(a), 48, 'b-firstphone', 0)
+    assert.match(first.result.then, [/젤리/, /후문 앞 문방구/, /리본/][face])
+    const old = open(a)
+    delete old.faced
+    const fallback = scene(old, 48, 'b-firstphone', 0)
+    assert.doesNotMatch(fallback.text + fallback.result.then, /젤리|문방구|리본/)
+    for (const pick of [0, 1, 2]) for (const i of [0, 1, 2]) {
+      const early = open(a)
+      if (face !== 0) scene(early, 48, 'b-firstphone', 1)
+      const gift = shoes(early, face === 0 ? 44 : 56, pick)
+      if (face === 0) scene(early, 48, 'b-firstphone', 1)
+      assert.doesNotMatch(gift.text, /내 폰/)
+      const late = call(open(early), i, 3).result.then
+      assert.equal(late.includes('내 겨울 신발'), i === 1)
+      assert.equal(late.includes('사진을 새 폰에도'), i === 1 && pick === 0)
+      const other = open(a)
+      scene(other, 48, 'b-firstphone', 1)
+      const earlyCall = call(other, i, 0)
+      assert.doesNotMatch(earlyCall.result.then, /겨울 신발|털신/)
+      const gift2 = shoes(open(other), face === 1 ? 56 : 67, pick, 3)
+      assert.equal(gift2.text.includes('내 폰 사 줬잖아'), i === 1)
+      n += 2
+    }
+  }
+  console.log('○ 젤리와 문방구와 알림장, 털신과 새 폰을 주고받은 순서 ' + n + '가지')
+}
