@@ -4991,12 +4991,30 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     return [e.tell(s, how.what), e.takePass(s, q, how).then]
   }
   let n = 0
-  for (const [first, drawer, recall] of [[0, -1, /네 말 믿어/], [1, -1, /담임께/], [2, -1, /손잡이/], [2, 0, /그냥 물어봐/], [2, 1, /손잡이/], [2, 2, /손잡이/]]) {
+  for (const [first, drawer, recall] of [[0, -1, /네 말 믿어/], [1, -1, /담임께/], [2, -1, /손잡이/], [2, 0, /사과한 적이 있다.*그 주말.*그냥 물어봐/], [2, 1, /손잡이/], [2, 2, /손잡이/]]) {
     const s = family(992 + first, 1, first % 2)
     s.truths = { lost: 'clean' }
     scene(s, 38, 'w-lost-open', first)
     if (drawer >= 0) scene(s, 40, 'w-lost-drawer', drawer)
     scene(s, 42, 'w-lost-good', 1)
+    // 돈을 꺼냈냐고 묻는 데 통장 잔액은 필요 없다. 예전에 믿어 준 집과 사과한 집만 그 말을 듣는다.
+    for (const cash of [-151, 0, 200]) {
+      const z = resume(s)
+      z.현금 = cash
+      const { result } = scene(z, 56, 'b-wallet', 0)
+      assert.equal(z.현금, cash)
+      assert.equal(result.then.includes('믿는다며'), first === 0)
+      assert.equal(result.then.includes('따진 거잖아'), drawer === 0)
+      assert.equal(result.then.includes('한테는 물어봤어'), first !== 0 && drawer !== 0)
+      assert.match(result.then, /축의금.*생일 선물.*미안/)
+    }
+    const archive = resume(s)
+    delete archive.storyAnswers
+    const remembered = scene(resume(archive), 56, 'b-wallet', 0).result.then
+    assert.equal(remembered.includes('믿는다며'), first === 0)
+    assert.equal(remembered.includes('따진 거잖아'), drawer === 0)
+    archive.log = archive.album = []
+    assert.doesNotMatch(scene(archive, 56, 'b-wallet', 0).result.then, /이어폰|믿는다며|따진 거잖아/)
     for (const hand of [false, true]) {
       const [text, then] = ask(s, hand)
       assert.match(text, recall)
@@ -5023,7 +5041,7 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
       n++
     }
   }
-  console.log('통과 · 서랍, 담임과 설거지 값이 지갑에서 없어진 돈으로 이어지는 직접 선택과 배우자의 대답 ' + n + '가지')
+  console.log('통과 · 지갑에서 없어진 돈과 옛 기록, 잔액별 대화 18가지, 직접 물은 날과 배우자가 답한 날 ' + n + '가지')
 }
 
 // 재수 첫 3월. 노트북을 두고 한 말, 실제로 꺼낸 돈, 독서실과 기숙 학원의 저녁은 서로 다르다.
