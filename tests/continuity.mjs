@@ -4390,7 +4390,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     s.flags.phone = phone
     s.truths = { three: cause }
     const stayed = scene(s, t, 'w-three-room', 2)
-    assert.equal(stayed.result.then.includes('내 폰'), !phone)
+    assert.equal(stayed.result.then.includes('내 폰'), !phone && t < 60)
     assert(s.flags.threeStay)
     const a = resume(s)
     if (t === 50) assert(!p.campOn(50, a))
@@ -4404,4 +4404,182 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     n++
   }
   console.log('○ 5월 가방과 단체 사진, 빠진 여행과 이듬해 일정 ' + n + '가지')
+}
+
+// 배드민턴 짝 때문에 틀어진 세 친구. 실제로 들은 말과 이후 부모가 한 일만 편지에 남는다.
+{
+  const copy = (s) => {
+    const a = resume(s)
+    a.log = a.album = []
+    return a
+  }
+  const letter = (s, key) => e.tell({ ...copy(s), turn: 119 }, e.affairs.three.letter[key])
+  let n = 0
+  for (const cause of ['left', 'cut', 'mid']) for (const first of [0, 1, 2]) {
+    const s = family(56 + first, 1, first % 2)
+    s.truths = { three: cause }
+    scene(s, 38, 'w-three-open', first)
+    const a = copy(s)
+    const door = scene(a, 39, 'w-three-hurt-me', 1)
+    assert.equal(door.text.includes('다른 애랑 놀면'), first === 2)
+    const yes = copy(a)
+    const heard = scene(yes, 42, 'w-three-good', 0)
+    assert.match(heard.result.then, /계란/)
+    const both = copy(s)
+    scene(both, 39, 'w-three-hurt-me', 0)
+    assert.match(letter(both, 'good'), /끝까지 들어 줘서/)
+    if (first === 1) {
+      const told = copy(s)
+      scene(told, 39, 'w-three-told', 0)
+      assert.match(letter(told, 'good'), /미안하다고 먼저/)
+    }
+    const gone = copy(s)
+    const after = scene(gone, 40, 'w-three-away', 1)
+    assert.match(after.result.then, /내 휴대폰/)
+    assert.doesNotMatch(after.result.then, /그때 처음|보고 알았다/)
+    assert.match(letter(gone, 'bad'), /답장/)
+    for (const group of [0, 1, 2]) {
+      const p = copy(s)
+      p.flags.phone = true
+      scene(p, 39, 'w-three-group', group)
+      const chat = scene(p, 40, 'w-three-chat', 0)
+      assert.equal(chat.result.then.includes('같은 모둠이 돼서 화해한'), cause === 'mid' && group === 0)
+      for (const i of [0, 1]) {
+        const b = copy(p)
+        const done = scene(b, 42, 'w-three-good', i)
+        assert.doesNotMatch(done.result.then, /계란/)
+        assert.equal(done.text.includes('발표할 때'), cause === 'cut' && group === 2)
+        assert.equal(done.text.includes('모둠에서 둘이'), cause === 'mid' && group === 0)
+        const l = letter(b, 'good')
+        assert.doesNotMatch(l, /끝까지 들어 줘서/)
+        assert.equal(l.includes('다리가'), i === 1)
+        assert.equal(l.includes('다른 애랑'), i === 0 && first === 2)
+        n++
+      }
+      for (const i of [0, 1, 2]) {
+        const b = copy(p)
+        scene(b, 42, 'w-three-bad', i)
+        const l = letter(b, 'bad')
+        assert.equal(l.includes('앞치마'), i === 1)
+        if (!i) assert.match(l, { left: /오래 갖고/, cut: /읽어 준/, mid: /한 명한테만/ }[cause])
+        n++
+      }
+    }
+  }
+  console.log('○ 세 친구의 모둠과 단톡방, 전화, 전학, 세 켤레와 편지 ' + n + '가지')
+}
+
+// 초등 때 처음 폰 얘기를 꺼낸 까닭과 할머니의 털신. 같은 달이라도 먼저 받은 선물만 기억한다.
+{
+  const open = (s) => {
+    const a = resume(s)
+    a.log = a.album = []
+    return a
+  }
+  const shoes = (s, t, i, week = 0) => {
+    s.yarn = { id: 'shoes', step: 4, how: [1, 1, 1] }
+    const v = scene(s, t, 'z2-shoes-4', i, week)
+    s.yarn = null
+    return v
+  }
+  const call = (s, i, w) => scene(s, 56, 'b-phone-due', i, w)
+  let n = 0
+  for (const mom of [0, 1]) for (const girl of [0, 1]) for (const face of [0, 1, 2]) {
+    const s = family(675 + face, girl, mom)
+    s.faced = { 'a-phone': face }
+    scene(s, 28, 'a-phone', 1)
+    const a = open(s)
+    const later = e.tell(a, e.afterRow(a, { id: 'a-phone', i: 1 }).t)
+    assert.match(later, [/젤리/, /후문 앞 문방구/, /일곱 시/][face])
+    const first = scene(open(a), 48, 'b-firstphone', 0)
+    assert.match(first.result.then, [/젤리/, /후문 앞 문방구/, /리본/][face])
+    const old = open(a)
+    delete old.faced
+    const fallback = scene(old, 48, 'b-firstphone', 0)
+    assert.doesNotMatch(fallback.text + fallback.result.then, /젤리|문방구|리본/)
+    for (const pick of [0, 1, 2]) for (const i of [0, 1, 2]) {
+      const early = open(a)
+      if (face !== 0) scene(early, 48, 'b-firstphone', 1)
+      const gift = shoes(early, face === 0 ? 44 : 56, pick)
+      if (face === 0) scene(early, 48, 'b-firstphone', 1)
+      assert.doesNotMatch(gift.text, /내 폰/)
+      const late = call(open(early), i, 3).result.then
+      assert.equal(late.includes('내 겨울 신발'), i === 1)
+      assert.equal(late.includes('사진을 새 폰에도'), i === 1 && pick === 0)
+      const other = open(a)
+      scene(other, 48, 'b-firstphone', 1)
+      const earlyCall = call(other, i, 0)
+      assert.doesNotMatch(earlyCall.result.then, /겨울 신발|털신/)
+      const gift2 = shoes(open(other), face === 1 ? 56 : 67, pick, 3)
+      assert.equal(gift2.text.includes('내 폰 사 줬잖아'), i === 1)
+      n += 2
+    }
+  }
+  console.log('○ 젤리와 문방구와 알림장, 털신과 새 폰을 주고받은 순서 ' + n + '가지')
+}
+
+// 이어폰값 23만 원은 한 번만 돌려받는다. 먼저 한 사과와 서랍을 뒤진 뒤 나눈 얘기도 남긴다.
+{
+  const keep = (s) => {
+    const c = resume(s)
+    c.log = c.album = []
+    return c
+  }
+  const read = (s, side) => e.tell({ ...keep(s), turn: 119 }, e.affairs.lost.letter[side])
+  const setup = (cause, i) => {
+    const s = family(992 + i, i % 2, cause !== 'planted' ? 1 : 0)
+    s.truths = { lost: cause }
+    s.현금 = 300
+    scene(s, 38, 'w-lost-open', i)
+    return keep(s)
+  }
+  let n = 0
+  for (const i of [0, 1, 2]) {
+    const z = setup('clean', i)
+    for (const reply of [-1, 0, 1, 2]) {
+      const a = keep(z)
+      scene(a, 39, 'w-lost-mom', 1)
+      assert.equal(a.현금, 277)
+      if (reply !== -1) scene(a, 40, 'w-lost-refund', reply)
+      assert.equal(a.현금, reply === -1 ? 277 : 300)
+      for (const end of ['good', 'bad', 'away']) for (const j of [0, 1]) {
+        const b = keep(a)
+        const v = scene(b, 42, 'w-lost-' + end, j)
+        const cost = end === 'bad' && j === 1 ? 6 : 0
+        const cash = v.picks.find((p) => p.i === j).chips.find((k) => k.key === '현금')?.n || 0
+        assert.equal(cash, (reply === -1 ? 23 : 0) - cost)
+        assert.equal(b.현금, 300 - cost)
+        assert.equal(v.text.includes('23만 원'), reply === -1)
+        if (end === 'good') assert.equal(v.text.includes('놀이터에서'), reply === 2)
+        if (end === 'away' && reply === 0) assert.doesNotMatch(v.text, /이제야/)
+        if (end !== 'away' && reply === 1) assert.match(read(b, end), /돈보다/)
+        n++
+      }
+    }
+    for (const cause of ['took', 'planted', 'clean']) {
+      const a = setup(cause, 2)
+      if (cause !== 'clean') scene(a, 39, 'w-lost-found', 0)
+      scene(a, 40, 'w-lost-drawer', i)
+      for (const end of ['good', 'bad']) {
+        const b = keep(a)
+        scene(b, 42, 'w-lost-' + end, 1)
+        const letter = read(b, end)
+        assert.match(letter, [/마트 가는 길/, /미안하다는 말이 먼저/, /영수증이랑 충전기/][i])
+        assert.doesNotMatch(letter, /들어 줘서/)
+        n++
+      }
+    }
+    const b = setup('took', 0)
+    scene(b, 39, 'w-lost-found', i)
+    scene(b, 40, 'w-lost-back', 0)
+    for (const later of [-1, 0, 1]) {
+      const x = keep(b)
+      if (later >= 0) scene(x, 41, 'w-lost-late', later)
+      assert.match(scene(keep(x), 42, 'w-lost-good').text, [/화냈던/, /그만 미안해해/, /선생님 없이/][later + 1])
+      assert.match(read(x, 'good'), [/같이 연습/, /세 글자/, /선생님 앞에서/][later + 1])
+      assert.match(scene(keep(x), 42, 'w-lost-bad').text, /사과는 했지만/)
+      n++
+    }
+  }
+  console.log('○ 이어폰 사과, 서랍과 졸업 편지, 환불 전후의 전학과 잔액 ' + n + '가지')
 }

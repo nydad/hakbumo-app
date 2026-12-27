@@ -151,7 +151,10 @@ const storiesZ2 = (() => {
         place: 'living', who: 'grandma', face: 'home', tone: 'smile', alarm: 'bell',
         keepAnswer: true,
         title: '할머니가 못 산 신발',
-        text: (s) => '{아이}이/가 할머니께 털이 든 겨울 신발을 내밀었다. ' + shoes(s) +
+        keepAnswer: true,
+        text: (s) => (pastChoice(s, 'b-phone-due') === 1 && on(s, 'phone')
+          ? '“할머니가 내 폰 사 줬잖아. 이번엔 내 차례야.” {아이}이/가 털신을 내밀었다. '
+          : '{아이}이/가 할머니께 털이 든 겨울 신발을 내밀었다. ') + shoes(s) +
           by(1, ' “이제 열쇠 들고 학교 안 가도 돼.”', ' “이제 빵 사다 놔도 돼. 우유도.”', ' 공책 속 ‘나머지는 비밀’이 ‘할머니 신발’로 바뀌었다.')(s),
         pick: [
           { say: '할머니 옆에 {아이}을/를 앉히고 사진을 찍는다', thought: '신발까지 나오게 찍을까?', mark: '함께', fx: '신뢰+9 의욕+6 체력-4', then: (s) => {

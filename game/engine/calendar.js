@@ -1420,8 +1420,11 @@ const riskOf = (s, p) => {
 // 이 집에서 고를 수 있는 보기. 겪어 본 집의 보기, 아이의 힘으로 하는 보기, 승부수 가운데 하나만 있던 자리와 바뀐다.
 function picksOf(s, e, by = '') {
   const again = typeof recall === 'undefined' ? e.pick : recall.picks(s, e, by)
-  if (again !== e.pick && again.some((p, i) => p !== e.pick[i])) return again
-  return (typeof gifts !== 'undefined' && gifts.pick(s, e, by)) || (typeof bold !== 'undefined' && bold.pick(s, e, by)) || again
+  const list = again !== e.pick && again.some((p, i) => p !== e.pick[i]) ? again :
+    (typeof gifts !== 'undefined' && gifts.pick(s, e, by)) || (typeof bold !== 'undefined' && bold.pick(s, e, by)) || again
+  // 먼저 낸 돈이 마무리 장면에서 돌아오면 고르기 전의 금액과 실제 입금액에 모두 반영한다.
+  const refund = e.refund?.(s)
+  return refund ? list.map((p) => ({ ...p, fx: refund + ' ' + (p.fx || '') })) : list
 }
 // 가린 보기에서는 사이와 의욕의 화살표를 빼고 물음표 하나를 놓는다. 성격에 따라 결과가 통째로 갈리면 아이 마음 가운데 양쪽에서 다르게 움직이는 것도 뺀다.
 // 돈, 점수, 피곤함, 배우자와 내 몸은 언제나 보인다.
