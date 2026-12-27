@@ -12,7 +12,7 @@ const endWords = (() => {
     skip: ['“나 배 아픈데도 간 날 있다? {나}은/는 몰랐지?”', '“학교가 싫은 게 아니야. 교문 앞에 서면 발이 안 움직여.”'],
     ai: ['“이제 누가 물어봐도 안 떨려. 처음부터 끝까지 내가 쓴 거니까.”', '“국어 시간에 손 드는 게 이제 좀 그래.”'],
     lend: ['“돈 없다고 했더니 그냥 알았대. 그 말이 뭐라고 그렇게 어려웠지?”', '“삼만 원보다, 나보고 유난이라고 한 게 더 싫었어.”'],
-    cut: ['“걔 번호 안 지우길 잘했다.”', '“걔 얘기 해도 돼. 이제 안 울어.”'],
+    cut: ['“나 걔랑 다시 놀아. 그냥 알려 주는 거야.”', '“내일은 걔랑 놀았냐고 묻지 마.”'],
     party: ['“이번 사진에는 나도 있어. 눈은 감았지만.”', '“애들이 놀러 간 얘기 하면, 나는 그냥 지우개 찾는 척해.”'],
     three: ['“오늘은 내가 혼자 남았어. 근데 다음에는 딴 애 차례야. 괜찮아.”', '“셋이 찍은 사진, 지우려다가 그냥 뒀어.”'],
     leak: ['“이젠 걔가 지나가도 다들 하던 얘기 해. 그게 제일 좋아.”', '“좋아한 게 잘못은 아니잖아. 근데 왜 내가 숨어 다녀?”'],
@@ -57,7 +57,14 @@ const endWords = (() => {
     if (last === 1 && over === 'bad') return '“그냥 구경만 하는 것도 좀 그래. 또 누가 볼까 봐.”'
     return lines.copy[over === 'good' ? 0 : 1]
   }
+  const together = {
+    band: '“이 실팔찌, 나중에 또 풀어 달라고 해도 바로 풀어 주지 마.”',
+    sign: '“걔가 손등 내밀었을 때 나 진짜 울 뻔했어.”',
+    phone: '“걔 번호 안 지우길 잘했다.”',
+    half: '“아이스크림 큰 쪽은 걔 줬어. 오늘만.”',
+  }
   const of = (s, id, over) => {
+    if (id === 'cut' && over === 'good') return { who: 'child', text: together[s.flags?.cutKeepsake] || lines.cut[0] }
     if (id === 'copy' && (over === 'good' || over === 'bad')) return { who: 'child', text: lastCase(s, over) }
     const text = over === 'moved' ? affairs[id]?.who === 'child' && away : lines[id]?.[over === 'good' ? 0 : 1]
     return text ? { who: byPartner.includes(id) ? 'partner' : 'child', text: tell(s, text) } : null

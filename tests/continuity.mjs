@@ -1198,7 +1198,11 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
       const w = resume(z)
       scene(w, 30, sent ? 'w-cut-answer' : 'w-cut-move', last)
       for (const end of ['good', 'bad']) {
-        const view = scene(resume(w), 31, 'w-cut-' + end, 0)
+        const again = resume(w)
+        const view = scene(again, 31, 'w-cut-' + end, 0)
+        const word = e.endWords.of(again, 'cut', end).text
+        assert.equal(word.includes('번호'), end === 'good' && key === 'phone')
+        if (end === 'good' && key !== 'phone') assert.match(word, pattern[0])
         assert.match(view.text, pattern[end === 'good' ? 2 : 3])
         if (end === 'good') {
           assert.equal(view.text.includes('못 가게'), sent && last === 2)
@@ -1218,6 +1222,10 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   old.affair = { id: 'cut', heat: 60, from: 112 }
   assert.doesNotMatch(scene(old, 29, 'w-trip-rain').text, /팔찌|주먹|아이스크림|걔한테/)
   assert.doesNotMatch(scene(old, 30, 'w-cut-bad').text, /팔찌|주먹|아이스크림|폰/)
+  assert.doesNotMatch(e.endWords.of(old, 'cut', 'good').text, /번호|팔찌|손등|아이스크림/)
+  assert.doesNotMatch(e.diaryPages.cut.good, /걔가 장난이라고/)
+  assert.doesNotMatch(e.diaryPages.cut.bad, /폰|문자/)
+  assert.doesNotMatch(scene(family(), 28, 'w-cut-own', 0).result.then, /문자|톡/)
   console.log('통과 · 절교하던 날의 네 가지 모습, 부모 대응과 편지 ' + count + '가지, 화해·멀어짐과 예전 저장')
 }
 
