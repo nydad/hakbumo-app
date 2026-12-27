@@ -163,7 +163,7 @@
     cold = (s) => s.turn - (s.seen['f-leftover'] ?? -99) < 3,
     suits = (s, r) => (!r.st || r.st.includes(stage(s))) && !(r.t.includes('{친구}') && cold(s)) && !(r.home && dormWeek(s)) && ((!atSchool.test(r.t) && r.place !== 'classroom') || schoolToday(s)) && !affairMutes(s).some((m) => m.test(r.t)),
     // 아이가 친구 일로 힘들 때 친구가 많다는 말을 하지 않는다.
-    quiet = (s, key) => (key === 'mix' && shunned(s)) || hurt(s, key)
+    quiet = (s, key) => (key === 'mix' && (shunned(s) || s.turn - s.flags.newSchool < 2)) || hurt(s, key)
   const lineOf = (s, key, r, more) => ({
     act: 'grew',
     text: tell(s, r.t, words(s, key)),

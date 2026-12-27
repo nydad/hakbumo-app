@@ -727,7 +727,7 @@ function purseWeek(s) {
   if (year(s) > 8 || s.sat || s.week > 2 || typeof storiesZ2 === 'undefined' || s.queue.some((q) => isYarn(q) || q.crisis) || weekTaken(s)) return false
   const met = purseTales.filter((id) => s.seen[id] != null),
     last = Math.max(-99, ...met.map((id) => s.seen[id]))
-  if (!s.streak.red) return met.length > 0 && s.현금 >= 10 && s.turn > last && s.seen['z2-black'] == null && !dormTerm(s) && taleFits(s, 'z2-black') ? openTale(s, 'z2-black') : false
+  if (!s.streak.red) return met.length > 0 && s.현금 >= 10 && s.turn > last && !(s.turn - s.history.findLast((h) => h.cash < 0)?.turn > 3) && s.seen['z2-black'] == null && !dormTerm(s) && taleFits(s, 'z2-black') ? openTale(s, 'z2-black') : false
   // 한도가 차거나 월급날에 싸운 고비가 막 지나간 집에는 돈 얘기를 바로 또 하지 않는다.
   const sore = ['h-broke', 'h-broke-again', 'h-limit', 'h-ring'].some((id) => s.turn - (s.seen[id] ?? -99) < 4)
   if (s.streak.red <= 3 || s.현금 > -30 || s.turn - last < 8 || sore) return false
@@ -1004,6 +1004,8 @@ function affairMoved(s) {
   const e = affairOf(s)
   // 새 학교에서는 옛 학교의 조짐이 이어지지 않는다.
   if (s.omen && affairs[s.omen.id]?.within) s.omen = null
+  // 이달에 터지려고 줄에 서 있던 일도 옛 학교에 두고 온다.
+  if (!e) s.queue = s.queue.filter((q) => !(q.affair && Object.values(affairs).some((a) => a.within && a.open === q.id)))
   if (s.nap && affairs[s.nap.id]?.within) {
     ;(s.affairs ||= {})[s.nap.id] = 'moved'
     s.nap = null

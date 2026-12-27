@@ -244,7 +244,7 @@ Object.assign(afterBook, {
   'h-name': [
     { t: '전화해서 어디냐고 안 묻고 점심 뭐 먹었는지만 물었더니 보름 만에 {아이}이/가 전화를 잘 받는다. 오늘도 어디냐고 물을 뻔했는데, 또 안 받을까 봐 참았다.', place: 'living', who: 'me', face: 'home', run: 'phone', fx: '신뢰+1' },
     { t: '{아이}은/는 내 전화는 안 받으면서 {짝} 전화는 금방 받는다. {짝}을/를 ‘용돈’이라고 저장해 놨다. 나는 급하면 {짝}한테 대신 걸어 달라고 하는데 좀 서운하다.', place: 'kitchen', who: 'couple', face: 'uneasy', run: 'phone' },
-    { t: '{아이} 폰에 ‘받지 마’라고 저장돼 있던 내 이름은 바뀌었다. 그런데 이번 주에만 네 번이나 전화기가 꺼져 있었다. 배터리가 없었다는데 믿어야 할지 모르겠다.', place: 'street', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '...', light: 'dusk', fx: '신뢰-1' },
+    { t: '{아이} 폰에 내 이름은 아직 ‘{나}(받지 마)’다. 모르는 척하고 있는데 이번 주에만 네 번이나 전화기가 꺼져 있었다. 배터리가 없었다는데 믿어야 할지 모르겠다.', place: 'street', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '...', light: 'dusk', fx: '신뢰-1' },
   ],
   'h-echo': [
     { t: '{친구} 엄마가 전화로 그러는데 {아이}이/가 {친구}한테 화낼 때 내 말투를 흉내 낸단다. 웃으면서 하는 말인데 나는 웃음이 안 나왔다.', place: 'living', who: 'me', face: 'giggle', run: 'phone' },

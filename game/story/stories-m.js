@@ -21,7 +21,7 @@ const supperPlans = (() => {
   const recently = (s) => s.turn - s.seen['m-sitter'] < 7 ? pastChoice(s, 'm-sitter') : -1
   function desk(s) {
     const before = recently(s)
-    if (before === 0) return '저녁을 부탁드렸던 세 달이 끝났다. {아이}이/가 “그럼 오늘은 누가 와?” 하고 물었다. '
+    if (before === 0) return '저녁을 부탁드렸던 세 달이 끝났다. 그 뒤로 {아이}이/가 저녁마다 “오늘은 누가 와?” 하고 묻는다. '
     if (before === 1) return '번갈아 일찍 들어오기로 한 세 달이 지났다. 달력에 {아이}이/가 다음 달 내 이름까지 써 놨다. '
     if (before === 2) return '혼자 밥 먹는 {아이}한테 전화하고 자리에 돌아오니 메신저가 깜빡였다. '
     return ''

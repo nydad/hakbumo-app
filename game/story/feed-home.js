@@ -1469,7 +1469,7 @@ const homeLines = [
   // 혼자 남은 계절. 기숙 학원에 있는 해에는 전화와 문자로만 안다.
   { act: 'spell', spell: 'left', phase: 0, st: [3], if: (s) => !s.sat && s.repeatMode !== 3, place: 'dinner',
     who: 'me', face: 'quiet', run: 'rest', emote: '...', light: 'dusk',
-    t: '저녁 일곱 시에 {아이}이/가 물 좀 달라는데 목소리가 갈라졌다. 오늘 처음 입을 연 거란다. 하루 종일 혼자 공부하는 게 마음에 걸린다.' },
+    t: '저녁 일곱 시에 {아이}이/가 물 좀 달라는데 목소리가 갈라졌다. 오늘 처음 입을 연 거란다. 하루 종일 말 한마디 안 하고 공부하는 게 마음에 걸린다.' },
   { act: 'spell', spell: 'left', phase: 0, st: [3], if: (s) => !s.sat && s.repeatMode !== 3, place: 'living',
     who: 'me', face: 'shy', run: 'rest', emote: '땀',
     t: '재수하는 {아이}이/가 미용실에 가면 어느 학교냐고 물어서 싫다고 혼자 앞머리를 잘랐다. 뒷머리는 내가 잘라 줬는데 망쳤다.' },
