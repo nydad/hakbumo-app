@@ -89,15 +89,20 @@ function classWaits(s, e) {
 // 글에 단짝이 나오는 이야기인가
 const palTales = new WeakMap()
 function palTale(e) {
-  if (!palTales.has(e)) palTales.set(e, /\{(친구|단짝)(이름)?\}/.test([e.title, e.text, e.lines, ...(e.pick || []).flatMap((p) => [p.say, p.then])].map(String).join(' ')))
+  if (!palTales.has(e))
+    palTales.set(e, /\{(친구|단짝)(이름)?\}/.test([e, ...(e.faces || [])].flatMap((f) => [f.title, f.text, f.lines, ...(f.pick || []).flatMap((p) => [p?.say, p?.then, p?.risk?.then, p?.miss?.then])]).map(String).join(' ')))
   return palTales.get(e)
 }
+// 단짝과 말을 안 하는 때를 글에서 스스로 가리는 이야기인가
+const minds = (e) => /palSoreNow|'cut'/.test([e.if, e.crisis, ...[e, ...(e.faces || [])].flatMap((f) => [f.title, f.text, f.lines, ...(f.pick || []).flatMap((p) => [p?.say, p?.then])])].map(String).join(' '))
 // 큰일이 이어지는 동안에는 말이 안 되는 이야기(clash)를 부르지 않는다.
 // 한창일 때는 신난 이야기도, 아이가 겪는 일이면 친구랑 노는 이야기도 지나갈 때까지 기다린다.
 const affairHushes = (s, e) => {
   if ((typeof crux !== 'undefined' && crux.clashes(s, e.id)) || classWaits(s, e)) return true
   // 단짝과 인사만 하는 동안에는 단짝이 나오는 이야기를 미룬다. 달이 정해진 이야기와 앞에서 이어진 이야기는 그대로 온다. 원서 때문에 싸운 뒤부터 끝날 때까지도 미룬다.
   if (typeof crux !== 'undefined' && !e.must && !e.big && !e.chain && !e.at && (crux.cold(s) || (s.crux?.id === 'pair' && s.crux.step > 2)) && palTale(e)) return true
+  // 절교한 동안에도 미룬다. 새로 쓴 이야기를 목록에 따로 적지 않아도 막힌다.
+  if (s.affair?.id === 'cut' && !e.must && !e.big && !e.chain && !e.at && !affairStories.includes(e) && palTale(e) && !minds(e)) return true
   const now = affairOf(s) || (affairHeavy(s) && scarOf(s))
   // 고등학교의 위기(senior.js 의 crux)가 한창이면 신난 이야기가 비킨다.
   if (!now) return affairHeavy(s) && !e.must && !e.big && !/^hx-/.test(e.id) && sunny(e)
@@ -633,7 +638,7 @@ const yarnKeys = {
   // 같은 해에 짝꿍이 배가 아파 학교를 빠지는 집(w-skip-mate)에도 안 온다. 전학 간 짝꿍이 다음 주에 우리 학교를 또 빠지게 된다.
   desk: (s) => month(s) < 11 && s.area !== 6 && ![...s.due, ...s.queue].some((d) => d.id === 'w-skip-mate') && !(s.seen['w-skip-mate'] != null && year({ turn: s.seen['w-skip-mate'] }) === year(s)),
   // 아이가 버스로 회사에 찾아온다. 먼 동네로 이사해서 자리를 옮긴 집에는 안 온다.
-  work: (s) => !on(s, 'onLeave') && s.seen['z-bun-work'] == null && s.flags.movedFar == null && s.seen['h-far-office'] == null,
+  work: (s) => !on(s, 'onLeave') && s.seen['z-bun-work'] == null && s.seen['c-office'] == null && s.flags.movedFar == null && s.seen['h-far-office'] == null,
   // {친구} 저녁을 챙겨 준 집(a-snack-tab)에는 저녁을 혼자 먹는 친구 얘기를 또 하지 않는다.
   meal: (s) => pastChoice(s, 'a-snack-tab') !== 2,
   book: () => true,

@@ -2599,7 +2599,7 @@ const storiesE = (() => {
     {
       id: 'e-liegrows',
       chain: true,
-      if: (s) => !on(s, 'separate'),
+      if: (s) => !on(s, 'separate') && s.area !== 5,
       topic: '이웃',
       place: 'living',
       tag: '아파트 반상회',

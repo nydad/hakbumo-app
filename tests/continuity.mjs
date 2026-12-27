@@ -854,9 +854,10 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
       delete old.missed
       assert.equal(e.afterRow(back, old).t, t, label)
       // 달력에서 해당 장소와 인물로 한 번만 돌려준다.
-      const now = Math.max(picked.at, id === 'l-eraser-exam' ? 116 * 4 + 3 : 0)
-      back.turn = Math.floor(now / 4)
-      back.week = now % 4
+      // 학교에 가는 날에만 맞는 줄은 방학이 끝난 뒤에 나온다.
+      let now = Math.max(picked.at, id === 'l-eraser-exam' ? 116 * 4 + 3 : 0)
+      const day = (n) => Object.assign(back, { turn: Math.floor(n / 4), week: n % 4 })
+      for (day(now); e.classMisses(back, r) && now < picked.at + 8; ) day(++now)
       back.hush = 0
       back.affair = null
       const line = e.afterLine(back)
@@ -2033,7 +2034,12 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
       const after = home.after.find((q) => q.id === 'h-info-1')
       home.turn = Math.floor(after.at / 4)
       home.week = after.at % 4
-      const follow = e.afterLine(home, (x) => x.id === after.id)
+      // 학교에 가는 날에만 맞는 줄은 방학이 끝난 뒤에 나온다.
+      let follow = e.afterLine(home, (x) => x.id === after.id)
+      for (let w = after.at + 1; !follow && w < after.at + 9; w++) {
+        Object.assign(home, { turn: Math.floor(w / 4), week: w % 4 })
+        follow = e.afterLine(home, (x) => x.id === after.id)
+      }
       assert.match(follow?.text, [/심판/, /달력/, /학교 알림/][i])
       const lessons = resume(base)
       const k = scene(lessons, 36, 'h-teach', i)
@@ -2089,7 +2095,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     assert.equal(fund.cost, [4, 0, 2][fund.i])
     assert.equal(shoes.text.includes('4만 8천'), !sold)
     assert.equal(shoes.text.includes('9만 8천'), sold)
-    assert.match(shoes.text, [/양말/, /걸어 다니/, /설거지 열 번/][fund.i])
+    assert.match(shoes.text, [/양말/, /과자도 참았어/, /설거지 열 번/][fund.i])
     if (shoes.i === 0) assert.match(shoes.then, [/같이 샀잖아/, /발이 잘리잖아/, /설거지해서/][fund.i])
     if (shoes.i === 2) assert.match(shoes.then, [/문이 안 빠져/, /안 팔고 남은/, /천 원만 깎아/][sale.i])
     const [map, visit, ask, paper] = read('work', n)

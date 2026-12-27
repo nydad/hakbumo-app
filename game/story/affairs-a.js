@@ -186,8 +186,8 @@ affairs.left = {
   // 반 애들과 어울려 놀거나, 선생님이 교실 얘기를 즐겁게 하시거나, 생일 초대장이 오는 이야기는 이 일이 끝난 뒤에 온다.
   clash: [
     'f-leftover', 'h-buddy', 'h-lie', 'a-velcro', 'a-group', 'a-rehearsal', 'a-snack-tab', 'a-tablet', 'a-no-trip', 'a-four-beds',
-    'a-swim', 'a-birthday', 'a-green', 'a-counsel', 'a-red', 'a-open-again', 'a-vacation-end', 'a-teacher-call',
-    'b-dinner', 'b-fight', 'b-shorts', 'b-gift', 'b-walk', 'b-homework', 'b-tutu',
+    'a-swim', 'a-birthday', 'a-green', 's-party', 'a-counsel', 'a-red', 'a-open-again', 'a-vacation-end', 'a-teacher-call',
+    'b-dinner', 'b-fight', 'b-shorts', 'b-gift', 'b-walk', 'b-homework', 'b-tutu', 'b-kickout',
   ],
   // 단톡방에서 {아이}만 빠진 일을 웃고 넘기는 이야기는 이 일을 겪은 집에 안 맞는다.
   skips: ['a-red'],

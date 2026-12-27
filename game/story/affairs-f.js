@@ -181,9 +181,9 @@ const cutMemory = (() => {
       { id: 'w-cut-sides', after: 2 },
       { id: 'w-cut-mom', after: 2, if: (s) => on(s, 'cutCall') },
       { id: 'w-cut-mart', after: 2, if: (s) => !on(s, 'cutCall') },
-      { id: 'w-cut-note', after: 2 },
+      { id: 'w-cut-note', after: 2, if: (s) => pastAffairChoice(s, 'w-cut-own') !== 0 },
       { id: 'w-cut-answer', after: 2, if: (s) => on(s, 'cutSent') },
-      { id: 'w-cut-move', after: 2, if: (s) => !on(s, 'cutSent') },
+      { id: 'w-cut-move', after: 2, if: (s) => !on(s, 'cutSent') && pastAffairChoice(s, 'w-cut-own') !== 0 },
     ],
     good: 'w-cut-good',
     bad: 'w-cut-bad',
@@ -193,10 +193,10 @@ const cutMemory = (() => {
     // {친구}이랑/랑 놀거나 {친구}이/가 밥을 먹으러 오는 이야기는 이 일이 끝난 뒤에 온다.
     // 졸업식(a-graduation)과 중학교 배정(a-assign)은 한 번뿐이라 막지 않고 그 글이 절교한 줄 안다.
     clash: [
-      'a-snack-tab', 'a-fridge', 'a-group', 'a-bus', 'a-four-beds', 'a-no-trip', 'a-gifted', 'a-rehearsal', 'a-swim', 'a-choi',
-      'a-snail', 'a-lost-coat', 'a-velcro', 'b-dinner', 'b-fight', 'b-shorts', 'b-walk', 'b-skipmeal', 'b-photos340', 'b-contract',
-      'b-concert', 'b-cars', 'b-tissue', 'b-diary', 'b-demerit', 'b-homework', 'b-only', 'b-movie', 'b-speaker', 'b-kickout',
-      'b-knit', 'b-cast', 'b-note', 'f-fridge', 'f-leftover', 'f-radish', 'f-informant', 'z-bun-duck', 'z-pyeong-snack', 'z-child-go',
+      'a-snack-tab', 'a-fridge', 'a-group', 'a-bus', 'a-lunch', 'a-four-beds', 'a-miyeok', 'a-no-trip', 'a-gifted', 'a-braces', 'a-rehearsal', 'a-skip', 'a-swim', 'a-subscribers', 'a-choi', 'a-lie-gift',
+      'a-snail', 'a-lost-coat', 'a-velcro', 'b-dinner', 'b-fight', 'b-shorts', 'b-walk', 'b-skipmeal', 'b-lockscreen', 'b-photos340', 'b-contract', 'b-bike',
+      'b-concert', 'b-cars', 'b-tissue', 'b-muin', 'b-diary', 'b-myself', 'b-demerit', 'b-padding', 'b-homework', 'c-may', 'b-only', 'c-noise', 'b-movie', 'f-bottle', 'b-speaker', 'gm-lastbus', 'b-kickout',
+      'b-knit', 'i-socks', 'b-cast', 's-gacha', 'b-note', 's-relay', 'f-fridge', 's-eggplant', 'f-leftover', 'f-radish', 'u-film', 'f-informant', 'u-pool', 'z-bun-duck', 'z-child-no', 'z-pyeong-snack', 'z-owner-son', 'z-child-go', 'z-dun-novel',
       'h-buddy', 'h-lie', 'h-echo', 'h-elevator', 'h-answer', 'h-hair', 'h-umbrella', 'h-hand',
       // 학원을 그만두겠다는 주(w-cut-move)에 학원 막차를 놓치는 이야기가 겹치지 않게 한다.
       'z-nam-lastbus',

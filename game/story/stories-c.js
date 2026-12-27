@@ -5175,7 +5175,7 @@ const storiesC = (() => {
     {
       id: 'c-noise2',
       // 그사이 이사했으면 아랫집이 아니다.
-      if: (s) => !(s.flags.moved >= s.seen['c-noise']),
+      if: (s) => s.area !== 5 && !(s.flags.moved >= s.seen['c-noise']),
       chain: true,
       topic: '이웃',
       place: 'elevator',

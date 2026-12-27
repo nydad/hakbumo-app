@@ -106,6 +106,24 @@ if (process.argv.includes('--read')) {
 }
 console.log(`이야기 ${tales.length}편과 한 줄 ${lines.length}개에서 학교나 지난 시간을 말하는 글 ${found.length}개를 맞춰 봤다`)
 
+// ── 달을 열 때 잡아 둔 이야기도 그 주에 다시 본다(calendar.js 의 holdBack). ──
+{
+  const s = e.startFamily({ name: '시우', girl: 0, mom: 1, diff: 1, area: 0 }, 11),
+    at = (turn, week, id) => {
+      Object.assign(s, { turn, week, queue: [{ kind: 'story', id, week }], due: [], seen: {} })
+      e.holdBack(s)
+      return s.queue.map((q) => q.id + ' ' + q.week).join()
+    },
+    pick = (turn) => tales.map((x) => e.storyOf(x.id)).find((x) => x?.atSchool === true && !x.crisis && e.fits({ ...s, turn, week: 1, queue: [], due: [], seen: {} }, x)),
+    tale = pick(40),
+    // 7월 넷째 주는 방학이다.
+    later = pick(28)
+  assert(tale && later, '확인할 이야기를 못 찾았다')
+  assert.equal(at(40, 1, tale.id), tale.id + ' 1', '학교에 가는 주의 이야기를 내렸다')
+  assert.equal(at(28, 3, later.id), '', '방학에 학교 이야기가 남았다')
+  assert(s.due.some((d) => d.id === later.id), '방학에 못 온 이야기를 다음 달로 미루지 않았다')
+}
+
 // ── 실제로 키워서 확인한다. atSchool 을 단 이야기와 줄은 학교에 안 가는 주에 한 번도 나오지 않는다. ──
 const strip = (t) => String(t).replace(/<[^>]*>/g, '')
 let shown = 0
