@@ -4635,3 +4635,57 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 먼저 온 상담 안내와 뒤늦은 면담, 교탁 앞자리, 혼났던 이유 ' + n + '가지')
 }
+
+// 대학을 고르는 밤에 꺼낼 수 있는 기억은, 그 학교에서 진짜 있었던 일뿐이다.
+{
+  const memories = /학생증|분식집|정문 사진|붙고 나서|제육/
+  for (const [i, order, expected] of [[0, true, '학생증'], [1, true, '정문 사진'], [1, false, '분식집'], [2, false, '붙고 나서']]) {
+    const s = family(72, +order, +!order)
+    s.goal = { id: 3, turn: 92 }
+    s.temper.order = order
+    scene(s, 106, 'u-campus', i)
+    const z = resume(s)
+    z.turn = 119
+    const line = e.kidReason(z, 3, 7)
+    assert(line.includes(expected), line)
+    assert.doesNotMatch(e.kidReason(z, 4, 7), memories)
+    assert.doesNotMatch(e.kidReason(z, 4, 3), /가 봤|다녀|같이 갔/)
+    assert.match(e.kidReason(z, 4, 1), /약학과 수업/)
+    assert.match(e.kidReason(z, 4, 5), /약학과 수업/)
+    const old = resume(s)
+    delete old.storyAnswers['u-campus']
+    assert.doesNotMatch(e.kidReason(old, 3, 7), memories)
+    old.storyAnswers = s.storyAnswers
+    old.goal.turn = 107
+    assert.doesNotMatch(e.kidReason(old, 3, 7), memories)
+    scene(s, 112, 'u-dream-bus', 1)
+    const later = resume(s)
+    later.turn = 119
+    assert.match(e.kidReason(later, 3, 7), /제육/)
+  }
+}
+console.log('통과 · 대학 구경을 미룬 집, 같이 간 집, 혼자 가 본 두 결과와 나중에 들른 날')
+
+// 평촌 벼룩시장은 달력에 직접 적힌 선택이 없어도 동네와 첫 봄의 추첨으로 열린다.
+{
+  const s = e.startFamily({ girl: 0, mom: 1, diff: 1, name: '도현', area: 8 }, 1770)
+  const id = 'ho-t-flea'
+  for (let n = 0; n < 160 && s.turn < 28; n++) {
+    const q = e.current(s)
+    if (q?.id === id) break
+    if (q) e.autoItem(s, q)
+    else e.weekTick(s)
+  }
+  assert.equal(e.current(s)?.id, id)
+  assert(s.turn < 28)
+  const first = e.openStory(s, e.current(s))
+  assert.match(first.text, /평촌 중앙공원/)
+  for (const [i, now, after] of [[0, /풀어 주셨다/, /매일 차고/], [1, /베개 밑/, /치킨/], [2, /중고|6만 원/, /할아버지/]]) {
+    const z = resume(s)
+    const answer = e.choose(z, e.current(z), i)
+    assert.match(answer.then, now)
+    const h = resume(z)
+    assert.match(e.sceneLine(h, 'after', e.afterBook[id][i]).text, after)
+  }
+}
+console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시계를 팔아 버린 뒤 세 갈래')

@@ -290,12 +290,24 @@ function kidReason(s, kid, mine) {
     m = colleges[mine],
     goal = colleges[s.goal?.id],
     talk = currentApplicationTalk(s, s.admission === '정시')
-  if (c.school === m.school && c.major !== m.major) return `“같은 대학이라도 배우는 게 다르잖아. 난 ${c.major}에 가고 싶어.”`
-  if (goal?.id === kid) return `“${c.school}${particle(c.school, '은/는')} 고1 때 내가 책상 앞에 이름 적어서 붙인 데잖아. 3년 동안 가고 싶었는데 이제 붙었어.”`
-  if (goal?.school === c.school) return `“${c.school}이잖아. 고1 때부터 가고 싶던 학교야. 그때 적은 과는 아니어도 나는 여기 갈래.”`
+  if (c.school === m.school && c.major !== m.major) return `“같은 대학이라도 배우는 게 다르잖아. 난 ${c.major} 수업을 듣고 싶어.”`
+  if (goal?.school === c.school) {
+    // 고2 때 가 본 대학이 어디였는지 모르는 옛 저장에서는 포스트잇 얘기만 한다.
+    const bus = s.storyAnswers?.['u-dream-bus'],
+      visit = s.storyAnswers?.['u-campus']
+    if (bus?.i === 1 && bus.turn >= s.goal.turn) return '“우리 버스에서 내려서 제육 먹은 날 있잖아. 나도 거기서 학생들이랑 밥 먹고 수업 들으러 가고 싶어.”'
+    if (visit && visit.turn >= s.goal.turn) {
+      if (visit.i === 0) return '“그때 도서관 앞에서 다음엔 내 학생증으로 들어가겠다고 했잖아. 나 그거 진짜 해 보고 싶어.”'
+      if (visit.i === 1 && visit.missed === false) return '“그 대학 앞 분식집에서 공부 어떻게 했냐고 물어봤잖아. 이젠 내가 대답해 줄 수도 있는 거잖아.”'
+      if (visit.i === 1 && visit.missed) return '“그땐 혼자라서 정문 사진만 찍고 왔잖아. 이번엔 나랑 같이 들어가 줄 거지?”'
+      if (visit.i === 2) return '“붙고 나서 가자며. 나 지도 보면서 정문에서 도서관까지 가는 길 다 외웠어. 이제 진짜 가자.”'
+    }
+    if (goal.id === kid) return `“고1 때 책상 앞에 ${c.school} 써 붙인 거 기억나? 그때부터 가고 싶었어. 이제 붙었잖아.”`
+    return `“고1 때부터 가고 싶던 ${c.school}${particle(c.school, '이잖아/잖아')}. 그때 적은 과랑은 달라도 난 여기 갈래.”`
+  }
   if (talk?.id === kid) return `“${c.title} 원서는 내가 넣자고 한 거잖아. 그냥 넣은 거 아니야. 진짜 다니고 싶어서 넣었어.”`
-  if (c.major !== m.major) return `“나 ${c.major} 배우고 싶어. ${m.major}${particle(m.major, '은/는')} 엄마 아빠가 좋다고 한 거지 내가 좋다고 한 적은 없어.”`
-  return `“붙은 날부터 ${c.school}만 생각했어. 학교도 가 봤는데 거기 다니는 내가 상상이 돼.”`
+  if (c.major !== m.major) return `“나 ${c.school} 갈래. 거기서 ${c.major} 수업 듣는 게 더 기대돼.”`
+  return `“붙은 날부터 ${c.school}만 생각했어. 합격 화면 켜 놓고 거기 다니는 내 모습도 상상해 봤어.”`
 }
 // 내가 다른 대학을 권하는 까닭. 화면에 적힌 돈과 통학과 맞아야 한다.
 function myReason(s, kid, mine) {

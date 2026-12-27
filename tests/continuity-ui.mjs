@@ -192,6 +192,76 @@ try {
     assert.deepEqual(errors, [])
   }
   console.log('통과 · 수첩의 사이와 실제로 물어본 대답, 세 문턱에서의 안내, 승부수의 확률 차이와 스트레스 경고 우선')
+  // 등록할 학교가 달랐던 밤은 자동 부모가 건너뛴다. 화면으로 대답하고 저장을 다시 열어 2월을 맞는다.
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto(site.url, { timeout: 90000 })
+  const lastMonth = await page.evaluate(() => {
+    s = startFamily({ name: '하린', mom: 1, girl: 1 }, 20260302)
+    fastForward(s, 119)
+    return JSON.stringify(s)
+  })
+  for (const [goal, trust, action, how, next] of [
+    [false, 40, 0, 'gave', 'kid'],
+    [false, 61.9, 1, 'yielded', 'kid'],
+    [false, 62, 1, 'agreed', 'mine'],
+    [false, 75, 2, 'forced', 'forced'],
+    [true, 79.9, 1, 'forced', 'forced'],
+    [true, 80, 1, 'agreed', 'mine'],
+  ]) {
+    const pair = await page.evaluate(({ lastMonth, goal, trust }) => {
+      s = mendSave(JSON.parse(lastMonth))
+      view = 'game'
+      Object.assign(s, { turn: 119, week: 0, registered: null, offers: [3, 7], admission: '정시', outcomes: [], 신뢰: trust, queue: [] })
+      const wish = currentApplicationTalk(s, true)?.id
+      const score = (i) => (i === wish ? 6 : 0) + (colleges[i].field === mainTrack(s) ? 5 : 0) + colleges[i].cut * 0.1
+      const [kid, mine] = [...s.offers].sort((a, b) => score(b) - score(a))
+      s.goal = goal ? { id: kid } : null
+      s.queue = [{ kind: 'wait', step: 'notice', regular: true, week: 0, night: { mine, step: 'ask' } }]
+      render()
+      return { kid, mine }
+    }, { lastMonth, goal, trust })
+    const press = async (i) => {
+      const more = page.getByRole('button', { name: '다음', exact: true }).first()
+      for (let j = 0; j < 3 && await more.isVisible(); j++) {
+        await more.tap()
+        await page.waitForTimeout(350)
+      }
+      const pick = page.locator('button.option:visible').nth(i)
+      await pick.tap()
+      await page.waitForTimeout(400)
+    }
+    await page.waitForFunction(() => s.queue[0]?.night && document.querySelectorAll('button.option').length >= 3)
+    await press(action)
+    const held = await page.evaluate(() => s.queue[0]?.night?.step === 'held')
+    assert.equal(held, action === 1 && trust < (goal ? 80 : 62))
+    if (held) await press(how === 'forced' ? 1 : 0)
+    const result = await page.evaluate(() => {
+      const night = s.collegeNight
+      // 등록 화면을 닫고 다음 주로 넘어간다. 대학 등록 기록 외에는 다음 이야기의 번호를 쓰지 않는다.
+      s = moments.mend(mendSave(JSON.parse(JSON.stringify(s))))
+      s.queue = []
+      for (let k = 0; k < 10 && s.turn === 119; k++) {
+        const q = current(s)
+        if (q?.id?.startsWith('q2-night-')) {
+          const v = openStory(s, q)
+          const p = v.picks.find((row) => !row.why)
+          choose(s, q, p.i)
+          return { night, id: q.id, text: v.text, said: p.say, kept: s.collegeNight.reply, echo: nightEcho(s, s.registered) }
+        }
+        if (q?.kind === 'end') break
+        if (q) autoItem(s, q)
+        else weekTick(s)
+      }
+      return { night, id: current(s)?.id }
+    })
+    assert.deepEqual(errors, [])
+    assert.equal(result.night?.how, how)
+    assert.equal(result.night.final, next === 'kid' ? pair.kid : pair.mine)
+    assert.equal(result.id, 'q2-night-' + next, JSON.stringify(result))
+    assert.equal(result.said, result.kept)
+    assert(result.echo && !/[{}]|undefined/.test(result.text + result.echo))
+  }
+  console.log('통과 · 합격한 두 학교를 두고 나눈 말, 신뢰 62·80과 2월 대답, 졸업 뒤 회상')
 } finally {
   await browser.close()
   await site.close()
