@@ -1558,7 +1558,7 @@ function openStory(s, item) {
 }
 // 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
 const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
-// 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다.
+// 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다. 고른 뒤의 결과 글도 같다.
 const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
 let tailWaits = null
 function lateWords(s, item, text) {
@@ -2062,7 +2062,7 @@ function choose(s, item, i, by = '') {
   const board = p.board ? changeBoard(s, boardOps(p)).map((t) => tell(s, t)) : []
   if (high) board.push(...high.said)
   const say = told ? '' : tell(s, p.say),
-    then = tell(s, told ? told.did : r.then)
+    then = lateWords(s, item, tell(s, told ? told.did : r.then))
   if (!by) {
     vows.chose(s, e, p, { title: view.title, say })
     moments.rememberChoice(s, e, p, view, chosen?.say ?? say, slipped)
@@ -2101,7 +2101,12 @@ function choose(s, item, i, by = '') {
   s.seen[e.id] = s.turn
   // 초5 첫날 직접 고른 일만 초6 상장에 쓴다. 다른 보기가 끼어든 날은 원래 대답으로 기록하지 않는다.
   if (!by && !p.gift && !p.again && s.flags.beganWith === e.id) firstSpring.remember(s, e.id, i, p, slipped)
-  if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = { turn: s.turn, i: swapped || slipped ? -1 : i }
+  // 같은 보기도 아이의 반응이나 대신 처리한 사람에 따라 결과가 달라진다.
+  if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = {
+    turn: s.turn, i: swapped || slipped ? -1 : i,
+    ...(p.miss && { missed: !!p.missed }),
+    ...(told && { by }),
+  }
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
   // 졸업식이 끝나고 식사를 어떻게 해도 식장에서 받은 상장은 갖고 온다.

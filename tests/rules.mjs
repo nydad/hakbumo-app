@@ -8794,4 +8794,32 @@ test('새 줄기: 이사하면 동네 할아버지와의 장기는 거기서 끝
   // 장기를 둘 줄 아는 아이에게 경비 아저씨가 처음부터 가르치지 않는다.
   assert.doesNotMatch(after('z2-late20-3', 0, e.storyOf('a-no-academy').pick[1].then) + after('z2-late20-3', 0, e.storyOf('a-guard').text), /장기를 배워|가르쳐 주신/)
 })
+// 제목은 ‘다섯 달 만에’인데 결과는 ‘세 달 동안’이라고 하던 일. 뒷이야기가 늦게 온 집은 결과의 달수도 맞아야 한다.
+test('큰일에 밀려 늦게 온 뒷이야기는 고른 뒤의 결과에도 실제로 지난 달수를 적는다', () => {
+  const s = at(e.turnOf('중2-9')),
+    then = (late) => {
+      const z = copy(s),
+        item = { kind: 'story', id: 'h-post-back', week: z.week, from: { title: '', say: '', turn: z.turn - late } }
+      z.queue = [item, ...z.queue]
+      return e.choose(z, item, 1).then
+    }
+  assert.match(then(3), /^세 달 동안/)
+  assert.match(then(5), /^다섯 달 동안/)
+})
+
+// 남은 일이 ‘어른한테 알리기’인 집이 상담 전화만 하고도 다 끝낸 것으로 나오던 일
+test('돈 거는 게임의 마지막 날에는 아직 못 한 일을 고르고 그 일을 한 결과가 나온다', () => {
+  const said = [[/얼마인지/, /다 적었다/, /이름과 돈을 적기/], [/상담 전화/, /1336에 전화해서/, /1336에 전화를/], [/담임 선생님/, /담임 선생님께 메시지/, /담임 선생님께 전화해서/]]
+  said.forEach(([ask, both, alone], rest) => {
+    const s = at(e.turnOf('고1-9')),
+      item = { kind: 'story', id: 'w-bet-last', week: s.week }
+    s.affair = { id: 'bet', from: 0, last: 0, heat: 50, peak: 50, step: 0, got: [0, 1, 2].filter((k) => k !== rest) }
+    s.queue = [item]
+    assert.equal(e.bigForms.lacks(s), rest)
+    assert.match(e.openStory(s, item).picks.find((p) => p.i === 1).say, ask)
+    assert.match(e.choose(copy(s), copy(item), 0).then, both)
+    assert.match(e.choose(copy(s), copy(item), 1).then, alone)
+  })
+})
+
 finish()

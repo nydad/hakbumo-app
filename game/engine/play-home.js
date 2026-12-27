@@ -72,7 +72,7 @@ const thanksPlay = (() => {
     const say = bare(cards(s).find((r) => r.right).say),
       // 말과 한 일이 섞인 보기(“…” 하고 맡겨 둔다)에는 벌써 따옴표가 있다.
       said = !/“/.test(say) ? `“${say}”` : /[.”]$/.test(say) ? say : say + '.',
-      end = how === 'miss' ? '나는 까맣게 잊고 있었다.' : '나는 별생각 없이 한 일인데, 그날 일을 하나도 안 잊고 있었다.'
+      end = how === 'miss' ? '나는 까맣게 잊고 있었다.' : '나는 별생각 없이 한 일인데, {아이}은/는 그날 일을 하나도 안 잊고 있었다.'
     return {
       title: '제일 고마웠던 것',
       body: `${said} {아이}은/는 그게 제일 고마웠단다. ${end}`,
