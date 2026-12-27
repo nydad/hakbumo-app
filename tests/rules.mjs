@@ -8822,4 +8822,57 @@ test('돈 거는 게임의 마지막 날에는 아직 못 한 일을 고르고 �
   })
 })
 
+// 처음 읽는 사람이 찾은 것. 꼴이 달라도 겪어 본 집의 보기와 탈 난 날의 글까지 말만 바꾼 같은 글이면 똑같다고 느낀다.
+test('일곱 날의 다른 꼴을 다시 읽고 고친 것: 서먹한 집의 배정 날, 물음표만 있는 종이, 꼴마다 다른 웃음거리', () => {
+  const item = (id) => ({ kind: 'story', id, week: 1 }),
+    words = (s, x) => e.tell(s, typeof x === 'function' ? x(s) : x)
+  // 전화와 치과와 붕어빵 줄에서 소식을 들은 집은 아직 밖이다. 집에 와서 방에 들어갔다고 하면 다음 보기와 어긋난다.
+  for (const n of [1, 2, 4])
+    for (const put of [troubledHomes['단짝과 절교한 집'], { affair: { ...troubledHomes['단짝과 절교한 집'].affair, id: 'three' } }, { palSore: 9999 }]) {
+      const s = everyoneHome('a-assign', 60, put)
+      s.faced = { 'a-assign': n }
+      const page = e.openStory(s, item('a-assign'))
+      assert.doesNotMatch(page.text + JSON.stringify(page.lines), /집에 와서|집에 가서|방에 들어갔다/, page.text)
+      assert.match(page.text, new RegExp(e.buddyName(s)), page.text)
+    }
+  // 종이에 물음표만 적은 아이의 집에서는 적어 낸 학교가 있는 것처럼 말하지 않는다.
+  let blank = 0
+  for (let seed = 1; seed < 90; seed++) {
+    const s = everyoneHome('p-name', seed)
+    s.faced = { 'p-name': 1 }
+    const page = e.openStory(s, item('p-name'))
+    if (!page.text.includes('물음표만')) continue
+    blank++
+    const list = e.faceStory(e.storyOf('p-name'), 1).pick.slice(1).map((p) => words(s, p.then)).join(' ')
+    assert.doesNotMatch(list, /없어질걸|똑같이 써서|뭐 하러 썼어/)
+  }
+  assert(blank > 2)
+  // 전화가 뜸해진 집에서 그 뒤로 벨이 자꾸 울린다고 하지 않는다.
+  const sore = everyoneHome('r-class', 60, troubledHomes['따돌림을 겪은 집'])
+  assert.doesNotMatch(words(sore, e.faceStory(e.storyOf('r-class'), 1).pick[2].then), /그 뒤로는 벨이/)
+  // 저녁 먹을 무렵에 학원 문을 닫지 않는다. 할머니는 용돈을 주고 가신 뒤에 토끼 인형을 받지 않으신다.
+  const grad = everyoneHome('a-graduation', 60)
+  assert.doesNotMatch(words(grad, e.faceStory(e.storyOf('b-exam-low'), 1).pick[2].then), /문 닫기/)
+  assert.doesNotMatch(words(grad, e.faceStory(e.storyOf('a-graduation'), 3).pick[2].then), /가시다 말고/)
+  // 같은 웃음거리는 다섯 꼴 가운데 둘까지만 나온다. 뒤의 글이 읽는 것(64만 원, 빈칸, 일곱 시 반)은 안 센다.
+  const jokes = {
+    'a-graduation': [/일곱 장/, /다섯이었다/, /3만 원/],
+    'a-assign': [/40분/],
+    'a-bus': [/맨 위 칸/],
+    'p-name': [/바뀌는 일이 많다/],
+    'r-class': [/급할 때/, /잠옷 바람/, /할 말이 없어서/],
+    'b-exam-low': [/서술형 5번/, /20점/, /아직 말을 못/],
+    'b-exam-mid': [/17번/, /80점부터 B/, /반은 몰라서/, /찍은 것도/, /같은 단원|그 단원|한 단원/],
+  }
+  for (const [id, list] of Object.entries(jokes)) {
+    const s = everyoneHome(id, 60),
+      base = e.storyOf(id),
+      books = [0, 1, 2, 3, 4].map((n) => {
+        const face = e.faceStory(base, n),
+          mine = n ? [face.worn.again, face.worn.gift] : [e.againPicks[id], ...Object.values(e.giftPicks[id] || {})]
+        return [face.text, ...face.pick.flatMap((p) => [p.then, p.risk?.then]), ...mine.map((p) => p?.then)].filter(Boolean).map((x) => words(s, x)).join(' ')
+      })
+    for (const joke of list) assert(books.filter((b) => joke.test(b)).length <= 2, id + ' ' + joke + ' ' + books.map((b) => +joke.test(b)))
+  }
+})
 finish()
