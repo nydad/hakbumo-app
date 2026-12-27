@@ -8325,4 +8325,64 @@ test('새 줄기 둘: 헌책 주인과 서명 끝에 남는 것이 앞에서 고
     assert.match(say(z, read()), words)
   }
 })
+test('줄기 둘을 다시 읽고 고친 것: 전학, 방학, 돌려받은 서명지, 다음 세대, 뒤의 해에 하는 말', () => {
+  const say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+  const yarnHome = (id, step, how, turn = e.turnOf('초6-10')) => {
+    const s = at(turn, 7)
+    Object.assign(s, { affair: null, omen: null, nap: null, affairs: {}, queue: [], due: [], week: 1 })
+    s.yarn = { id, step, at: e.weekNo(s) - 3, how, told: { title: '앞 이야기', say: '앞에서 한 말', turn } }
+    return s
+  }
+  // 전학을 가면 옛 학교와 옛 동네 얘기는 거기서 접고, 못 들었다고 적는다. 회사와 할머니 신발은 따라온다.
+  for (const [id, step, ends, to = 5] of [['petition', 3, true], ['book', 4, true], ['meal', 3, true], ['desk', 3, true], ['desk', 4, false], ['desk', 4, true, 6], ['work', 3, false], ['shoes', 3, false]]) {
+    const s = yarnHome(id, step, [0, 0, 0])
+    s.현금 = 30000
+    s.papers = []
+    s.queue = [{ kind: 'story', id: `z2-${id}-${step}`, week: 2 }]
+    s.area = 1
+    assert(e.relocate(s, to, true))
+    assert.equal(!s.yarn, ends, id + step)
+    assert.equal(s.yarns?.[id] != null, ends, id + step)
+    assert.equal(!s.queue.some((q) => q.id === `z2-${id}-${step}`), ends, id + step)
+    assert.equal(s.papers.some((p) => /앞 이야기.*알 수가 없다/.test(p.text)), ends, id + step)
+  }
+  // 학교에 가야 이어지는 걸음은 1월에 안 열린다. 책 주인은 방학에도 만난다.
+  for (const [id, step, opens] of [['petition', 3, false], ['book', 2, false], ['book', 4, true]]) {
+    const s = yarnHome(id, step, [0, 0, 0], e.turnOf('초6-1'))
+    assert(e.yarnWeek(s) && s.yarn)
+    assert.equal(s.queue.some((q) => q.id === `z2-${id}-${step}`), opens, id + step)
+  }
+  const last = e.storyOf('z2-book-4')
+  assert.match(say(yarnHome('book', 4, [0, 0, 0], e.turnOf('초6-1')), last.pick[2].then), /개학하면/)
+  assert.match(say(yarnHome('book', 4, [0, 0, 0]), last.pick[2].then), /그 뒤로 .*건더기가/)
+  // 학교에 가서 받아 온 서명지를 선생님이 또 돌려주지는 않는다.
+  const keep = e.storyOf('z2-petition-3')
+  assert.deepEqual([0, 1, 2].map((i) => /돌려주셨다/.test(say(yarnHome('petition', 3, [0, i]), keep.pick[2].then))), [false, false, true])
+  // 점심에만 받기로 한 약속은 지켰다. 반이 다 같이 늦은 집에서 이제 안 늦는다고 하지 않는다.
+  assert.doesNotMatch(say(yarnHome('petition', 3, [0, 1]), keep.text), /약속을 못 지킨/)
+  assert.doesNotMatch(say(yarnHome('petition', 4, [0, 1, 2]), e.storyOf('z2-petition-4').pick[2].then), /안 늦/)
+  // 다음 세대의 책 주인은 초등학교를 다녔다.
+  const z = yarnHome('book', 2, [0])
+  assert.match(say(z, e.storyOf('z2-book-2').text), /국민학교 5학년/)
+  z.elder = { kind: 'next', name: '정우' }
+  assert.match(say(z, e.storyOf('z2-book-2').text), /초등학교 5학년/)
+  // 끝까지 읽고 입을 막던 아이는 120쪽까지만 봤다고 하지 않는다.
+  const swap = [0, 1, 2].map((i) => {
+    const s = yarnHome('book', 3, [0, 0]),
+      item = { kind: 'story', id: 'z2-book-3', week: 1 }
+    s.queue = [item]
+    e.openStory(s, item)
+    e.choose(s, item, i, 'me')
+    delete s.seen['z2-desk-2']
+    s.seen['z2-book-4'] = s.turn + 1
+    return say(s, e.storyOf('s-swap').text)
+  })
+  assert.deepEqual(swap.map((t) => /입만 막고/.test(t)), [false, true, false])
+  // 학교 번호가 떴을 때 떠올리는 지난번 전화는 마지막에 온 그 전화다.
+  const call = yarnHome('petition', 4, [0, 0, 0])
+  Object.assign(call.seen, { 'z2-desk-2': 30, 'z2-petition-2': 43 })
+  assert.match(say(call, e.storyOf('a-teacher-call').text), /음악 시간에만/)
+  call.seen['z2-desk-2'] = 44
+  assert.match(say(call, e.storyOf('a-teacher-call').text), /짝꿍 숙제/)
+})
 finish()

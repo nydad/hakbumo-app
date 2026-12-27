@@ -629,6 +629,20 @@ const yarnKeys = {
   petition: (s) => month(s) < 11 && s.area !== 5,
 }
 const yarnGaps = [0, 2, 1, 2]
+// 그 학교와 그 동네에서만 이어지는 걸음. 전학을 가면 거기서 접는다. 짝꿍의 마지막 전화는 어디서나 받는다.
+const yarnHere = /^z2-(desk-[1-3]|(petition|book|meal)-\d)$/
+// 학교에 가야 이어지는 걸음은 방학이 지나기를 기다린다.
+const yarnTerm = /^z2-(desk-[1-3]|petition-\d|book-2)$/
+// 이사로 접은 줄기에서 마지막으로 고른 것을 준다. relocate 가 끝까지 못 들었다고 적는다.
+function yarnMoved(s) {
+  const y = s.yarn
+  // 부산으로 간 짝꿍을 따라 부산으로 이사한 집에는 멀리서 온 전화가 맞지 않는다.
+  if (!y || (!yarnHere.test(`z2-${y.id}-${y.step}`) && !(y.id === 'desk' && s.area === 6))) return null
+  ;(s.yarns ||= {})[y.id] = s.turn
+  s.yarn = null
+  s.queue = s.queue.filter((q) => !String(q.id).startsWith(`z2-${y.id}-`))
+  return y.told
+}
 // 고등학교의 위기(hx-)로 멈춘 것도 같이 센다.
 const isYarn = (q) => q.kind === 'story' && String(q.id).startsWith('z2-')
 // 이 이야기들로 멈춘 만큼 섞어 뽑는 이야기가 덜 온다(calendar.js 의 late).
@@ -671,6 +685,7 @@ function yarnWeek(s) {
     s.yarn = null
     return false
   }
+  if (isVacation(s) && yarnTerm.test(page.id)) return true
   if (wait >= 0 && taleFits(s, page.id) && !awayNow(s) && examWeek(s) !== s.week && (wait > 2 || !weekTaken(s))) openTale(s, page.id, y.told)
   return true
 }
