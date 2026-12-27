@@ -621,7 +621,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
     const must = on(s, 'evict'),
       way = wayNow(s, asked, 'move'),
       t = troubleOf(s),
-      money = (i, q) => monthMoney({ ...s, flags: { ...s.flags, small: false, rentCut: 0 }, area: i, debt: q.debt, 현금: q.after }, true).net
+      money = (i, q) => monthMoney({ ...s, flags: { ...s.flags, small: false, rentCut: 0, bump: undefined }, area: i, debt: q.debt, 현금: q.after }, true).net
     const stay = { index: null, loan: false, why: '지금 집이 그래도 나아서' }
     const rows = towns.flatMap((to, i) => {
       const cash = relocation(s, i, false),

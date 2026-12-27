@@ -204,3 +204,32 @@ for (const pick of [0, 1]) {
 }
 console.log('통과 · 단짝에게 알려 준 버스, 수요일 약속 해지와 최 실장 전화 뒤 시간표')
 
+
+// 재계약으로 붙은 월 5만 원은 그 집에서만 낸다. 이사 직후의 글과 청구액을 함께 확인한다.
+for (const to of e.towns.keys()) {
+  const s = home(65)
+  play(s, 'h-big-deposit', 1)
+  const old = e.monthMoney(s, true).housing
+  assert.equal(old, e.towns[0][2] + 5)
+  s.turn++
+  if (to !== 0) {
+    assert.equal(e.relocation(s, to).monthly, e.towns[to][2] - old)
+    move(s, to)
+  }
+  const z = resume(s), line = e.afterLine(z)
+  assert.equal(e.monthMoney(z, true).housing, to === 0 ? old : e.towns[to][2])
+  assert.match(line.text, to === 0 ? /스물세 번/ : /옛날 집/)
+  if (to !== 0) assert.doesNotMatch(line.text, /처음 빠져나갔다/)
+  assert.deepEqual(flaws(line.text), [])
+}
+for (const id of ['z-owner-son', 'z-far-talk']) {
+  const s = home(53)
+  s.정보 = 65
+  play(s, id, 0)
+  s.turn++
+  assert(e.afterLine(resume(s)), id)
+  move(s, 5)
+  assert(!e.afterLine(resume(s)), id + ' 이사 뒤에도 전 집의 뒷이야기가 남음')
+}
+console.log('통과 · 월세를 올린 집과 10곳으로 이사한 집의 다음 달 납부액, 전 집주인과 집 보러 다니던 이야기')
+

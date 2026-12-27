@@ -866,6 +866,9 @@ function runningCosts(s) {
     manners: (s.role === 'us' ? 8 : 0) - (s.dir === 'save' ? 15 : 0),
   }
 }
+// 지금 집에만 붙는 방 크기, 갱신 인상분, 보증금 할인까지 포함한 월세와 관리비.
+const housingCost = (s) =>
+  Math.round(towns[s.area][2] * (s.flags.small ? 0.62 : 1)) + (s.flags.bump >= s.turn ? s.flags.bumpBy || 5 : 0) - (s.flags.rentCut || 0)
 // 한 달 살림. plain 이면 달마다 다른 돈을 빼고 보통 달을 셈한다.
 // 달 중간에 시간표를 바꿨으면 지나간 주는 그때 시간표로, 남은 주는 지금 시간표로 낸다.
 function monthMoney(s, plain = false) {
@@ -874,7 +877,6 @@ function monthMoney(s, plain = false) {
     share = (k) => Math.round(past ? (past[k] + now[k] * (4 - past.weeks)) / 4 : now[k])
   const st = stage(s),
     y = year(s),
-    town = towns[s.area],
     // 새 회사 첫 월급날(words.js 의 jobHunting)까지는 반만 들어온다.
     jobless = on(s, 'jobless')
   const salary = [s.salary[0], Math.round(s.salary[1] * (jobless ? 0.5 : 1))]
@@ -894,8 +896,7 @@ function monthMoney(s, plain = false) {
     share('manners') -
     (on(s, 'tight') ? 22 : 0)
   // small: 같은 동네에서 방 하나를 줄여 옮긴 집
-  const housing =
-    Math.round(town[2] * (s.flags.small ? 0.62 : 1)) + (s.flags.bump >= s.turn ? s.flags.bumpBy || 5 : 0) - (s.flags.rentCut || 0)
+  const housing = housingCost(s)
   const tuition = share('tuition'),
     play = share('play'),
     rides = share('rides')
@@ -3071,7 +3072,7 @@ function relocation(s, index, loan = false) {
     after: balance + draw,
     interest: Math.ceil(draw * 0.004),
     debt: draw,
-    monthly: to[2] - towns[s.area][2],
+    monthly: to[2] - housingCost(s),
     eligible:
       s.area !== index &&
       balance + draw >= 0 &&
@@ -3097,6 +3098,9 @@ function relocate(s, index, loan) {
   delete s.flags.small
   delete s.flags.smallDone
   delete s.flags.rentCut
+  // 보증금 대신 2년간 더 내는 월세는 전 집주인과 한 약속이다.
+  delete s.flags.bump
+  delete s.flags.bumpBy
   const was = s.schoolArea
   afterRelocation(s, index)
   // 초등과 중학교는 이사하면 전학이다. 고등학교는 먼 도시로 갈 때만 옮긴다.

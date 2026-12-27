@@ -1451,6 +1451,8 @@ const faceRow = (s, id, i) => {
 }
 const agoWords = (weeks) =>
   weeks < 2 ? '지난주' : weeks < 4 ? weeks + '주 전' : weeks < 7 ? '한 달 전' : weeks < 10 ? '두 달 전' : weeks < 15 ? '세 달 전' : '얼마 전'
+// 집을 옮긴 뒤에는 이전 집 월세와 수리, 아랫집과의 약속이 이어지지 않는다.
+const oldHouseAfters = new Set(['a-landlord-mid', 'h-big-deposit', 'z-owner-son', 'z-far-talk', 'c-noise', 'c-noise2'])
 // only 를 주면 그 줄만 본다. 이번 계절에만 고른 카드의 줄(only-)은 그 계절 안에 흘러야 해서 앞자리에서 먼저 묻는다.
 function afterLine(s, only = null) {
   if (!s.after?.length) return null
@@ -1471,7 +1473,7 @@ function afterLine(s, only = null) {
       plain = typeof row.t === 'function' ? { ...row, t: row.t(s) } : row,
       // 그때 살던 집이나 반에서만 이어지는 일은 새 이웃과 새 단짝에게 물리지 않는다.
       local = (r) =>
-        !(neighbor && !away && /\{이웃(이름)?\}/.test(r.t)) &&
+        !(neighbor && !away && (oldHouseAfters.has(x.id) || /\{이웃(이름)?\}/.test(r.t))) &&
         !(pal && !away && x.id !== 'z-child-no' && /\{친구(이름)?\}/.test(r.t)) &&
         !(pal && ['a-chonghoe', 'a-chongmu', 'b-dinner'].includes(x.id)),
       fine = (r) =>

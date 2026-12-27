@@ -245,7 +245,10 @@ Object.assign(afterBook, {
   ],
   'h-big-deposit': [
     { t: '화장실 불이 나가서 전화했더니 집주인이 그날 저녁에 오셨다. 보증금 천만 원을 올려 준 뒤로 전화를 바로 받으신다. 전구값은 우리가 냈다.', place: 'living', who: 'landlord', face: 'home', run: 'rest' },
-    { t: '보증금 대신 다달이 내기로 한 5만 원이 처음 빠져나갔다. 앞으로 스물세 번 남았다. 큰돈은 아니어도 달마다 나간다고 생각하니 아깝다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'write', emote: '돈', light: 'night', w: 4 },
+    {
+      away: { t: '새집 월세를 보내려고 계산하는데 {아이}이/가 옆에서 말했다. “5만 원 더 내는 건 옛날 집이잖아.” 맞다. 나보다 얘가 우리 집 살림을 더 잘 안다.', place: 'living', who: 'child', face: 'proud', run: 'talk' },
+      t: '보증금 대신 다달이 내기로 한 5만 원이 처음 빠져나갔다. 앞으로 스물세 번 남았다. 큰돈은 아니어도 달마다 나간다고 생각하니 아깝다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'write', emote: '돈', light: 'night', w: 4,
+    },
     {
       t: '집주인 전화에 가슴이 철렁했는데 보증금 얘기가 아니었다. 손주가 학원을 또 그만뒀다며 {아이}은/는 어디 다니냐고 한 시간을 물으셨다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀',
       slip: { t: '보증금 천만 원을 보낸 다음 날, 집주인한테서 과일 잘 먹었고 미안하다고 문자가 왔다. 사정은 알겠는데 통장을 보면 속이 쓰리다.', place: 'door', who: 'couple', face: 'quiet', run: 'rest', emote: '...' },
