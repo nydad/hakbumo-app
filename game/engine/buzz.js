@@ -4,7 +4,7 @@
 //   buzz.picks(s, r)   지금 보낼 수 있는 답. 없으면 빈 줄
 //   buzz.reply(s, r, i) 답장. 움직인 수치는 r.moved 에 남는다
 //   buzz.morePicks(s, r), buzz.follow(s, r, i) 같은 자리에서 한마디 더. 수치나 날짜는 움직이지 않는다
-//   buzz.line(s)       답을 거듭 안 했을 때 아이가 저녁에 하는 말(흐르는 줄)
+//   buzz.line(s)       전에 주고받은 말이나 답이 없던 일을 아이가 다시 꺼내는 저녁
 //   buzz.back(s, id)   전에 한 답이 몇 번째였나. 안 했으면 null. 이어지는 문자의 if 에서 쓴다
 // 받은 문자는 s.buzz 에 이름을 넣은 글째로 남는다. 나중에 단짝이 바뀌거나 글을 고쳐도 지난 대화는 그대로다.
 //   { id, turn, week, at 보낸 때, from 보낸 사람, said [[누가, 글]], back 고른 답, sent 처음에 온 말의 수, late 재촉했나, shut 끝났나, seen 열어 봤나, moved, note }
@@ -184,17 +184,48 @@ const buzz = (() => {
     r.said.push([1, sayAt(s, r, p.say)], ...written(s, r, p.then))
     return r
   }
-  // 거듭 답을 안 하면 얼굴을 보고 말한다. 한 판에 세 번까지다.
+  // 초등·중등에 한 번씩만, 몇 주 전에 실제로 주고받은 말이 저녁에 돌아온다.
+  // 방금 주고받은 대화나 ‘읽음’으로 끝난 말, 뒤늦은 사과는 약속으로 세지 않는다.
+  function remembered(s, rows, told) {
+    if (year(s) >= 6 || affairLow(s) || rows.at(-1)?.back == null) return null
+    for (let i = rows.length - 1; i >= 0; --i) {
+      const r = rows[i], gap = weekNo(s) - r.week
+      if (gap > 32) break
+      if (gap < 6 || r.back == null || r.late || r.shut || told.includes(r.id) || r.said?.at(-1)?.[0] !== 0) continue
+      const echo = buzzWords.recall[r.id]
+      // 낯을 가리는 동안에도 무슨 말이 서운했는지 알려 준 날의 사과는 돌려준다.
+      if (!echo || (s.신뢰 < 45 && !['unsend', 'doorstep'].includes(r.id))) continue
+      const line = echo(s, r)
+      if (!line) continue
+      told.push(r.id)
+      return { place: 'living', who: 'me', face: 'home', run: 'talk', emote: '♪', ...line, act: 'buzz', recall: r.id, text: tell(s, line.t), moved: [] }
+    }
+    return null
+  }
   function line(s) {
-    const rows = s.buzz || [],
-      told = (s.buzzTold ||= []),
-      late = rows.slice(-2)
-    if (silent(s) || late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3 || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
-    const open = buzzWords.lines.filter((r, i) => r.st.includes(stage(s)) && !!r.none === !phoneOf(s) && (!r.if || r.if(s)) && !told.includes('#' + i) && !(on(s, 'separate') && r.t.includes('{다른부모}'))),
+    const rows = s.buzz || [], st = stage(s),
+      told = (s.buzzTold ||= [])
+    if (!rows.length || silent(s) || byRobot() || dormTerm(s) || awayNow(s) || s.hush > 0) return null
+    // 한 학교급에 한 번. 옛 저장에는 학교급 표시가 없어 이미 말한 문자로 확인한다.
+    const once = '@' + st
+    if (told.includes(once) || rows.some((r) => stage(r) === st && told.includes(r.id))) return null
+    const answer = remembered(s, rows, told)
+    if (answer) {
+      told.push(once)
+      return answer
+    }
+    const late = rows.slice(-2)
+    if (late.length < 2 || late.some((r) => !r.shut || r.back != null || told.includes(r.id)) || told.filter((id) => id[0] === '#').length >= 3) return null
+    // 폰을 빌려 쓰던 시절의 서운함은 한 번만. 새 폰을 산 직후에는 빌려 보낸 문자로 타박하지 않는다.
+    if (!phoneOf(s) && told.some((id) => id[0] === '#' && buzzWords.lines[+id.slice(1)]?.none)) return null
+    if (phoneOf(s) && late.some((r) => r.from && r.from !== s.name)) return null
+    const open = buzzWords.lines.filter((r, i) =>
+        r.st.includes(st) && !!r.none === !phoneOf(s) && (!r.if || r.if(s)) && !told.includes('#' + i) &&
+        (!r.read || late.every((m) => m.seen)) && !(on(s, 'separate') && r.t.includes('{다른부모}'))
+      ),
       row = pickOne(s, 'buzz/line', unmetRows(s, 'buzz', open))
     if (!row) return null
-    // 문자 이름은 이미 말한 문자, #번호는 이미 한 말
-    told.push(...late.map((r) => r.id), '#' + buzzWords.lines.indexOf(row))
+    told.push(...late.map((r) => r.id), '#' + buzzWords.lines.indexOf(row), once)
     lineRead('buzz', row)
     return { place: 'dinner', who: 'me', face: 'sulky', run: 'rest', emote: '...', ...row, act: 'buzz', text: tell(s, row.t), moved: [] }
   }
