@@ -59,7 +59,7 @@
     kit.intro(item, {
       scene: poolScene(),
       tag: month(s) + '월 토요일',
-      title: '구청 어린이 수영 대회',
+      title: '{구청} 어린이 수영 대회',
       name: '배영 50미터 결승',
       line: s.turn > 29
         ? '8월에 하려던 대회가 이제야 열린다. {아이}은/는 4번 레인이다. 물속에선 소리가 안 들려서, 오는 길에 수건으로 신호를 정했다.'
@@ -229,8 +229,8 @@
       ended = open === 3
     const line = !open
       ? r.refused
-        ? '아침에 문자가 먼저 왔다. “점심시간 공약은 선생님이 안 된대. 휴지만 말했어.” 이제 학교 방송으로 학년별 결과가 나온다.'
-        : '다음 날 오후, 학년별 결과가 학교 방송으로 나온다. {아이}이/가 그때마다 문자를 보내기로 했다.'
+        ? (hasCell(s) ? '아침에 문자가 먼저 왔다. ' : '아침에 {아이}이/가 반 친구 휴대폰으로 문자를 보냈다. ') + '“점심시간 공약은 선생님이 안 된대. 휴지만 말했어.” 이제 학교 방송으로 학년별 결과가 나온다.'
+        : `다음 날 {아이}은/는 연설에서 ‘${matches.pledges[now.pledge].name}’도 약속했다. 오후에 학년별 결과가 학교 방송으로 나온다. {아이}이/가 ${hasCell(s) ? '' : '반 친구 휴대폰을 빌려서 '}그때마다 문자를 보내기로 했다.`
       : ended
         ? r.won
           ? r.gap === 1
@@ -299,7 +299,7 @@
       shut = r.left < 3,
       felt = { loose: '많이 헐거웠다', bit: '조금 헐거웠다', fit: '딱 맞았다', tight: '좀 꼈다', squeeze: '많이 꼈다', old: '편하지만 미끄럽다' },
       best = tried.length ? 0 : Math.max(1, ['', '조금', '한 치수', '두 치수'].findIndex((w) => w && r.clue.includes(w)))
-    const warm = tried.length ? ['', '지금 뛰면 몸은 충분히 풀 수 있어요.', '몸 풀 시간이 모자라서 출발이 조금 늦어져요.', '몸을 못 풀어서 출발이 많이 늦어져요.'][Math.min(3, tried.length)] : '하나를 골라서 신겨 봐요.',
+    const warm = tried.length ? ['', '이걸로 정하면 몸은 충분히 풀 수 있어요.', '몸 풀 시간이 모자라서 출발이 조금 늦어져요.', '몸을 못 풀어서 출발이 많이 늦어져요.'][Math.min(3, tried.length)] : '하나를 골라서 신겨 봐요.',
       risk = { bit: 0.3, loose: 0.8 }[r.feel?.key]
     const card = (shoe) => {
       const on = r.shoe === shoe,

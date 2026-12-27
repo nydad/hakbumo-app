@@ -1033,6 +1033,9 @@ function adoptAffairs(s) {
 }
 // 단짝과 끝내 갈라선 달을 적는다. 앞서 절교한 달을 덮어쓰면 그 뒤에 사귄 단짝의 이름이 모두 어긋난다.
 function partNow(s) {
+  // 단짝 이름이 바뀌기 전에 그 아이와 한 약속부터 뗀다.
+  const dropped = dropRules(s, 'pal')
+  if (dropped.length) (s.papers ||= []).push({ kind: 'note', title: '절교하고 나서 뗀 약속', text: '‘' + dropped.join('’, ‘') + '’ 종이를 냉장고에서 뗐다. 둘이 절교해서 이제 저녁을 먹으러 안 온다.' })
   if (s.flags.parted != null && s.flags.parted !== s.turn) s.flags.partedBefore = [...(s.flags.partedBefore || []), s.flags.parted]
   s.flags.parted = s.turn
 }

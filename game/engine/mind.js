@@ -1395,6 +1395,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
         heard = local === (s.temper.social ? buddy : schoolOptions(s).at(-1)[0])
       s.flags.preferences = prefs
       s.flags.requestArea = s.area
+      s.flags.schoolHeard = heard
       return hand(s, item, {
         title: '고등학교 지망을 적어 냈다',
         body: (late ? '1지망은 못 써서 2지망에 ' : '첫 줄에 ') + first + particle(first, '을/를') + ' 적었다. ' + (heard ? '“오, 내 말 들었네?” {아이}이/가 좋아했다.' : '“거기로 정했어?” {아이}은/는 더 묻지 않았다.') + ' 결과는 1월 말에 나온다.',

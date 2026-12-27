@@ -555,8 +555,8 @@ const visit = (() => {
       !(o.class && !inSchool(s)) &&
       !(months && !months.includes(month(s))) &&
       !(year(s) > 9 && !again) &&
-      // 폰을 맡아 둔 동안에는 아이가 문자를 못 보낸다.
-      !(by === 'text' && (on(s, 'nightTook') || on(s, 'phoneHeld'))) &&
+      // 아직 폰이 없거나 폰을 맡아 둔 동안에는 아이가 문자를 못 보낸다.
+      !(by === 'text' && (!hasCell(s) || on(s, 'nightTook') || on(s, 'phoneHeld'))) &&
       !not.split(' ').some((id) => id && now.includes(id)) &&
       (!when || when(s))
     )

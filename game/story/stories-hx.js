@@ -678,7 +678,7 @@ const cruxBook = {
   pair: {
     name: '단짝과 같은 원서', tip: '{아이} 옆에 있어 주는 카드나 쉬엄쉬엄 가는 카드를 고르면 조금 수월해져요.',
     // 고2에 진로 칸을 두고 싸운 아이는 가고 싶은 과가 책상 앞에 붙인 과와 다르다. 이 이야기는 그 과를 두고 둘이 다툰다.
-    when: (s) => !s.cruxes?.paper && !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null && !csatOnly(s) && !seniorYear.lost(s),
+    when: (s) => !s.cruxes?.paper && s.seen['f-culinary'] == null && !!s.goal && !!seniorYear.dream(s) && !seniorYear.dream(s).special && !(s.turn - (s.flags.parted ?? -99) < 24) && !palSoreNow(s) && s.affairs?.rival == null && !csatOnly(s) && !seniorYear.lost(s),
     // 수시로 못 쓰는 과를 두고 둘이 싸우지 않는다. 추천이 있어야 하는 과면 5월에 추천을 받은 뒤에 시작한다.
     ready: (s) => !canApply(s, s.goal.id, []),
     lean: (s) => 1 + (s.temper.social ? 0.7 : 0) + (s.temper.competitive ? 0.5 : 0),

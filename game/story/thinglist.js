@@ -119,7 +119,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
           const r = matches.of(s, 'swim')
           return !r || r.out
             ? '{아이}이/가 수영 대회에 쓰고 나간 물안경이다. 천장만 보고 배영을 하다가 옆 레인으로 들어가서 실격됐다.'
-            : `{아이}이/가 구청 수영 대회에 쓰고 나간 물안경이다. 배영 50미터에서 ${r.place}등을 했다.${r.place < 4 ? ` ${['', '금', '은', '동'][r.place]}메달도 같이 걸어 뒀다.` : ` ${r.time.toFixed(1)}초다.`}`
+            : `{아이}이/가 {구청} 수영 대회에 쓰고 나간 물안경이다. 배영 50미터에서 ${r.place}등을 했다.${r.place < 4 ? ` ${['', '금', '은', '동'][r.place]}메달도 같이 걸어 뒀다.` : ` ${r.time.toFixed(1)}초다.`}`
         },
       },
       later: { after: 18, place: 'room', who: 'child', face: 'giggle', run: 'rest', t: (s) => {

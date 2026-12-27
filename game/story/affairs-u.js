@@ -88,7 +88,7 @@
     span: [['고3-5', '고3-6']],
     // 학교 추천을 받은 집에만 온다. 단짝과 절교한 채로 멀어진 집에는 안 온다.
     // 수능만 보기로 한 집은 추천을 두고 다툴 일이 없다.
-    when: (s) => s.recommendations?.length > 0 && s.flags?.parted == null && !csatOnly(s),
+    when: (s) => s.recommendations?.length > 0 && s.flags?.parted == null && s.seen?.['f-culinary'] == null && !csatOnly(s),
     // 추천을 받은 집이 적어서 받은 집에는 자주 온다.
     weight: 3,
     heat: 48,

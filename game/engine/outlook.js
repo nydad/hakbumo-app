@@ -160,7 +160,7 @@ function rungWhy(s, was, up) {
     side = up ? 1 : -1,
     high = now.grade != null
   // 고등학교 첫 성적표를 받으면 셈하는 바탕이 바뀐다.
-  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 내신이 ${s.academic.length > 1 ? '' : '처음으로 '}${gradeText(now.grade)}이 나와서`
+  if (high && was.grade == null) return csatOnly(s) ? '' : `고등학교 ${s.academic.length > 1 ? '' : '첫 '}내신이 ${gradeText(now.grade)}으로 나와서`
   const diffs = now.gaps.map((n, k) => n - was.gaps[k]),
     k = diffs.indexOf(up ? Math.max(...diffs) : Math.min(...diffs)),
     sub = skills[k] + particle(skills[k], '이/가'),

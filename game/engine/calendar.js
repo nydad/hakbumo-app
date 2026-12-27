@@ -667,6 +667,9 @@ function dormAffairs(s) {
   const kind = s.turn >= 82 && year(s) < 7 ? highKindOf(highWon(s)) : highKind(s),
     childs = (id) => affairs[id]?.who === 'child'
   if (!highs[kind]?.dorm) return
+  // 아이가 평일에 집에 있어야 지키는 약속은 기숙사에 들어가는 달에 뗀다(promises.js 의 home).
+  const dropped = dormTerm(s) ? dropRules(s, 'home') : []
+  if (dropped.length) (s.papers ||= []).push({ kind: 'note', title: '기숙사에 보내면서 뗀 약속', text: tell(s, `‘${dropped.join('’, ‘')}’ 종이는 냉장고에서 뗐다. 이제 평일에는 {아이}이/가 집에 없다.`) })
   const mine = (id) => !childs(id) && adultsOnly.has(castOf(s, storyOf(affairs[id].open) || {})),
     plan = s.affairPlan || []
   if (plan.some((p) => childs(p.id)))
@@ -1852,6 +1855,14 @@ function rulesOf(s) {
     .map((r) => ({ r, row: ruleRow(r.id, r.pick) }))
     .filter(({ r, row }) => row && r.until >= s.turn)
     .map(({ r, row }) => ({ say: tell(s, row.rule), left: r.until - s.turn + 1, fx: row.keep }))
+}
+// 더는 못 지키게 된 약속을 뗀다. why 는 promises.js 에 달아 둔 표시다. 뗀 약속의 글을 돌려준다.
+function dropRules(s, why) {
+  const lost = (r) => !!ruleRow(r.id, r.pick)?.[why],
+    gone = (s.rules || []).filter(lost)
+  if (s.ruleEnd && lost(s.ruleEnd)) s.ruleEnd = null
+  if (gone.length) s.rules = s.rules.filter((r) => !lost(r))
+  return gone.map((r) => tell(s, ruleRow(r.id, r.pick).rule))
 }
 function addRule(s, id, pick) {
   const row = ruleRow(id, pick)

@@ -229,7 +229,7 @@ const {
     '마지막 날 영어 연극에서 {아이}은/는 대사 없는 나무를 맡았다. 끝나고 나와서 재미있었냐고 물으니 “그냥 그랬어.” 했다.',
     '특강은 하루도 안 빠졌는데 머리에 잘 안 들어온다고 했다. 마음이 딴 데 가 있으니 그럴 만하다.',
     '공항에서 {아이}을/를 보자마자 가방부터 받아 들었다. 나갈 때보다 얼굴이 좀 밝아 보여서 돈이 안 아까웠다.',
-    '사진은 많이 찍었는데 셋이 같이 나온 건 이 한 장이다. 웃으면서 찍은 건 아니지만 뽑아서 거실에 두었다.',
+    '사진은 많이 찍었는데 같이 나온 건 이 한 장이다. 웃으면서 찍은 건 아니지만 뽑아서 거실에 두었다.',
     '할머니는 아무것도 안 묻고 밥만 자꾸 더 주셨다. {아이}이/가 며칠 만에 잠을 푹 잤다.',
     '{아이}은/는 도서관에 문 여는 시간에 갔다가 사람이 많아지기 전에 왔다. 빌려 온 책은 방에서 읽었다.',
   ]
@@ -525,7 +525,7 @@ const {
       'cheer',
     ],
     baton: [
-      '젓가락만 쥐면 밥은 안 먹고 지휘를 했다. 보고 있던 {짝}도 박자에 맞춰 고개를 까딱거렸다. 그러느라 저녁상을 통 못 치운다.',
+      '젓가락만 쥐면 밥은 안 먹고 지휘를 했다. 보고 있던 나도 박자에 맞춰 고개를 까딱거렸다. 그러느라 저녁상을 통 못 치운다.',
       '젓가락 대신 숟가락 주기',
       'kitchenNight',
       'family',
@@ -580,7 +580,7 @@ const {
       'meOnly',
     ],
     cafe: [
-      '물 좀 달라고 했더니 영어로 주문해야 준다고 한다. 하루 이틀은 맞춰 줬는데 이제 {짝}도 나도 그냥 직접 떠다 마신다.',
+      '물 좀 달라고 했더니 영어로 주문해야 준다고 한다. 하루 이틀은 재미있었는데 이제는 그냥 내가 떠다 마시고 싶다. 오늘도 “워터, 플리즈” 했더니 컵에 담아 들고 왔다.',
       '“땡큐.” 하고 받기',
       'kitchen',
       'family',
@@ -782,7 +782,8 @@ const {
     if (!text) return playDay(item, day)
     // area 는 지금 사는 동네의 길이다.
     const at = place === 'area' ? 'area:' + s.area : place
-    enter('home', { place: at, who, face: look || 'smile', turn: s.turn - 1 }, '그동안 집에서는')
+    // 따로 사는 집에서는 나와 아이만 선다.
+    enter('home', { place: at, who: who === 'family' && on(s, 'separate') ? 'me' : who, face: look || 'smile', turn: s.turn - 1 }, '그동안 집에서는')
     $('caption').innerHTML = `<p>${quote(tell(s, text))}</p>${readiness(item.show)}`
     $('under').innerHTML = btn(go, () => playDay(item, day), 'yr-go')
     squeeze()
@@ -2817,8 +2818,8 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
   const leaving = () => on(s, 'evict')
   const moveAsk = (size) =>
     leaving()
-      ? say('partner', 'uneasy', size, '여기보다 월세 싼 데로만 보자. 오늘은 정하고 가야 돼.')
-      : say('partner', 'smile', size, '한 집만 물어보고 가자. 묻는 건 공짜잖아.')
+      ? say(on(s, 'separate') ? 'me' : 'partner', 'uneasy', size, '여기보다 월세 싼 데로만 보자. 오늘은 정하고 가야 돼.')
+      : say(on(s, 'separate') ? 'me' : 'partner', 'smile', size, '한 집만 물어보고 가자. 묻는 건 공짜잖아.')
   const stayHere = (cls) => (leaving() ? '' : btn('“그냥 여기 살자.”', () => render(), cls))
   const moveFear = [
     '이사 가면 {친구}이랑/랑 학교 같이 못 가?',
@@ -2959,12 +2960,14 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
   function noodleView(moved) {
     // 이삿날 그림의 창밖에는 남산타워가 있다. 서울과 가까운 동네가 아니면 거실 그림을 쓴다.
     const place = [0, 1, 2, 7].includes(s.area) ? 'moving' : 'living'
-    enter('noodle', { place, who: 'family', face: 'cheer', tone: 'smile' })
+    // 따로 사는 집은 나와 아이만 옮긴다.
+    const apart = on(s, 'separate')
+    enter('noodle', { place, who: apart ? 'me' : 'family', face: 'cheer', tone: 'smile' })
     $('stamp').innerHTML =
-      `<div class="yr-table" aria-hidden="true">${['부엌', '책', '아이 방'].map((t) => `<span>${bowl()}<b>${t}</b></span>`).join('')}</div>`
+      `<div class="yr-table"${apart ? ' style="inset-inline:20%;grid-template-columns:1fr 1fr"' : ''} aria-hidden="true">${['부엌', '책', '아이 방'].slice(apart ? 1 : 0).map((t) => `<span>${bowl()}<b>${t}</b></span>`).join('')}</div>`
     $('caption').innerHTML =
-      '<p>새집에서 먹는 첫 저녁이다. 밥상을 아직 못 풀어서 이삿짐 상자 위에 짜장면 세 그릇을 올려놓고 먹었다.</p>' +
-      `<div class="yr-said">${face('child', 'cheer', 52)}<q>“${tell(s, noodleSaid[level()])}”</q></div>`
+      '<p>새집에서 먹는 첫 저녁이다. 밥상을 아직 못 풀어서 이삿짐 상자 위에 짜장면 ' + (apart ? '두' : '세') + ' 그릇을 올려놓고 먹었다.</p>' +
+      `<div class="yr-said">${face('child', 'cheer', 52)}<q>“${tell(s, highs[highKind(s)].dorm ? '이제 기숙사에서 이 집으로 오면 되지? 버스는 몇 번 타?' : noodleSaid[level()])}”</q></div>`
     $('under').innerHTML = movedRow(moved) + btn('다 먹고 짐 풀기', () => render(), 'yr-go')
     music('warm')
   }

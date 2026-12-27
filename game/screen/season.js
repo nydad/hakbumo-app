@@ -290,7 +290,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const wishWordOf = (key) => {
     if (quietCard()) return '이걸로 할래.'
     if (!stage(s)) return schoolCards(s, key, true)
-    return cardWords[key][stage(s) - 1][Math.floor(s.turn / 3) % 2]
+    const two = cardWords[key][stage(s) - 1],
+      said = two[Math.floor(s.turn / 3) % 2]
+    // 학원에 안 다니는 아이는 학원을 줄이거나 더 다니겠다고 하지 않는다.
+    return /학원/.test(said) && !lessonCount(s.board) ? two.find((w) => !/학원/.test(w)) || said : said
   }
   // 계절마다 앉는 자리가 다르다. 겨울 거실 창밖에는 눈이 온다. 짝수 해와 홀수 해를 번갈아 쓴다.
   // 카드를 고를 때마다 표정이 바뀌어야 하므로 얼굴이 나오는 자리만 쓴다.
@@ -971,7 +974,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       // 지쳐서 배운 게 새는 집에는 공부에 힘준다는 카드도 성적이 오른다고 적지 않는다.
       // 수업이 더 많지도 않은 카드가 눈에 띄게 앞설 때만 이렇게 말한다.
       if (key === 'study' && !jobKid() && seen.some((g) => g.total > f.total + 0.3 && g.lessons <= f.lessons))
-        return { good: f.total >= 3.2 ? '학원 숙제는 안 밀려요' : '학원 진도는 따라가요', bad: '성적은 더 안 올라요', up: '', down: '성적', f }
+        return { good: !f.lessons && !allDay() && !boarding() ? '공부하는 저녁이 많아요' : f.total >= 3.2 ? '학원 숙제는 안 밀려요' : '학원 진도는 따라가요', bad: '성적은 더 안 올라요', up: '', down: '성적', f }
       // 조금이라도 앞서는 카드가 있으면 공부 카드에는 얼마나 오르는지 대신 무엇을 하는지 적는다.
       if (key === 'study' && !jobKid() && marks.some((m, j) => j !== i && m.성적 > marks[i].성적 + 0.02)) {
         const lost = f.after.피로 >= 72 ? '쓰러질 만큼 지쳐요' : f.change.피로 >= 4 ? '지쳐서 배운 걸 자꾸 잊어요' : '쉬는 저녁이 적어요'
@@ -1994,7 +1997,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const glumWant = /웃은 게 언제/
   const plainList = () =>
     ((jobKid() && jobWants[v.o.wish.dir]) || wants[v.o.wish.dir][stage(s)]).filter(
-      (w) => (w[0] !== '*' || lessonCount(s.board)) && !(s.열정 >= 70 && glumWant.test(w)) && !clash()?.test(w) && !(dormKid() && homeWants.test(w)) && !(jobKid() && !jobWants[v.o.wish.dir] && bookWants.test(w)),
+      (w) => (w[0] !== '*' || lessonCount(s.board)) && !(s.열정 >= 70 && glumWant.test(w)) && !clash()?.test(w) && (hasCell(s) || !/휴대폰/.test(w)) && !(dormKid() && homeWants.test(w)) && !(jobKid() && !jobWants[v.o.wish.dir] && bookWants.test(w)),
     )
   function wantLine() {
     if (hushed()) return say(plainWant(freshWant(hushList())))

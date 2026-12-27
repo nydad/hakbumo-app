@@ -269,7 +269,7 @@ const vows = (() => {
         v.years = yearsOf(s, v) + 1
         const got = applyEffects(s, fx).filter(([, n]) => n),
           next = prize({ ...s, turn: s.turn + 12 }, v)
-        return `${quote(v)} ${v.years === 1 ? '1년 지켰다' : v.years + '년째 지켰다'}. ${got.length ? `${statName(s, got[0][0])}${particle(statName(s, got[0][0]), '이/가')} ${Math.max(1, Math.round(got[0][1]))} 올랐다.` : ''}${next && s.turn < 108 ? ` 내년에도 지키면 ${next.split('+')[1]}까지 올라간다.` : ''}`
+        return `${quote(v)} ${v.years === 1 ? '1년 지켰다' : v.years + '년째 지켰다'}. ${got.length ? `${statName(s, got[0][0])}${particle(statName(s, got[0][0]), '이/가')} ${Math.max(1, Math.round(got[0][1]))} 올랐다.` : ''}${next && s.turn < 108 ? ` 내년에도 지키면 ${next.split('+')[1]} 오른다.` : ''}`
       })
     if (rows.length) (s.papers ||= []).push({ kind: 'note', title: '올해도 지킨 다짐', text: tell(s, rows.join(' ')) })
   }
@@ -434,7 +434,7 @@ const vows = (() => {
     for (const v of live(s)) {
       const r = book[v.key].says[st]
       if (!r || v.told?.includes(st) || since < 3 + Math.floor(roll(s, 'vow/' + v.key + st, 0) * 8) || (r.if && !r.if(s))) continue
-      if (/\{짝\}/.test(r.t) && on(s, 'separate')) continue
+      if (/\{짝\}|셋이/.test(r.t) && on(s, 'separate')) continue
       ;(v.told ||= []).push(st)
       s.vowAt = s.turn
       return { act: 'vow', text: tell(s, r.t), out: null, day: null, key: '', place: r.place, who: r.who, face: r.face || '', run: 'talk', emote: '', light: '', moved: [] }

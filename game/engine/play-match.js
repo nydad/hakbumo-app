@@ -214,7 +214,7 @@ const matches = (() => {
       fx: out ? '의욕-2 신뢰+4' : place === 1 ? '의욕+8 신뢰+4' : place < 4 ? '의욕+6 신뢰+3' : '의욕+3 꾸준+2',
       scene: { place: out ? 'moments8:3' : 'moments8:4', who: out ? 'child' : 'none', face: out ? 'uneasy' : place < 4 ? 'cheer' : 'giggle' },
       keep: swimKeep(r),
-      album: out ? '구청 어린이 수영 대회 배영 50미터. 4번에서 출발해 5번으로 들어와서 실격이다. 그래도 끝까지 헤엄쳤다.' : `구청 어린이 수영 대회 배영 50미터에서 ${place}등을 했다. ${time.toFixed(1)}초.${medal ? ` ${medal}메달을 받았다.` : ''} 나는 관중석에서 수건으로 신호를 보냈다.`,
+      album: out ? '{구청} 어린이 수영 대회 배영 50미터. 4번에서 출발해 5번으로 들어와서 실격이다. 그래도 끝까지 헤엄쳤다.' : `{구청} 어린이 수영 대회 배영 50미터에서 ${place}등을 했다. ${time.toFixed(1)}초.${medal ? ` ${medal}메달을 받았다.` : ''} 나는 관중석에서 수건으로 신호를 보냈다.`,
     }
   }
   const swimKeep = (r) => {
@@ -334,7 +334,7 @@ const matches = (() => {
       scene: { place: 'moments8:7', who: 'none' },
       keep: { won: r.won, mine: r.mine, foe: r.foe, gap: r.gap, home: r.home, pledge: r.refused ? '' : r.key, reply: r.reply, best: best.grade, rows: r.rows.map((x) => [x.mine, x.foe, x.other]) },
       album: r.won
-        ? `전교 회장 선거에서 ${r.mine} 대 ${r.foe}${particle(String(r.foe), '으로/로')} {이웃}을/를 이겼다. ${best.grade}학년에서 제일 많이 앞섰다. 공약은 ‘화장실에 휴지가 안 떨어지게’였다.`
+        ? `전교 회장 선거에서 ${r.mine} 대 ${r.foe}${particle(String(r.foe), '으로/로')} {이웃}을/를 이겼다. ${best.grade}학년에서 제일 많이 앞섰다. 공약은 ‘화장실에 휴지가 안 떨어지게’${r.key && !r.refused ? `와 ‘${pledges[r.key].name}’` : ''}였다.`
         : `전교 회장 선거에서 ${r.mine} 대 ${r.foe}${particle(String(r.foe), '으로/로')} 졌다. ${best.grade}학년에서 제일 많이 밀렸다. 이긴 {이웃}은/는 급식에 치킨이 나오게 하겠다고 했다.`,
       best,
     }
@@ -396,7 +396,7 @@ const matches = (() => {
   // 뛰는 중에 관중석에서 지르는 말. 신발이 벗겨질 아이인지, 떨고 있는 아이인지에 따라 약이 되기도 하고 독이 되기도 한다.
   const shouts = {
     arms: { say: '“팔! 팔을 더 흔들어!”', note: '덜 떨면 빨라지고, 긴장하면 폼이 무너져요' },
-    shoe: { say: '“신발 벗겨져도 그냥 뛰어!”', note: '벗겨지면 도움 돼요. 아니면 발밑을 봐요' },
+    shoe: { say: '“신발 벗겨져도 그냥 뛰어!”', note: '벗겨지면 도움 돼요. 아니면 조금 느려져요' },
     hush: { say: '소리치지 않고 끝까지 본다', note: '빠르기는 그대로. 제 힘으로 뛰어요' },
   }
   const shoutOf = (s, key, off) => (key === 'arms' ? (s.스트레스 < 45 ? -0.14 : 0.12) : key === 'shoe' ? (off ? -1.5 : 0.07) : 0)
@@ -453,7 +453,7 @@ const matches = (() => {
       return tell(s, `60미터. ${r.shout === 'arms' ? (s.스트레스 < 45 ? '내 말을 듣고 팔을 더 크게 흔든다. ' : '내 목소리에 어깨가 굳었다. ') : r.shout === 'shoe' ? '내 말에 발밑을 한 번 내려다봤다. ' : ''}${shoe} ${up > 0 ? `${['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱'][up]}${up === 1 ? '를' : '을'} 제쳤다. ${where}다.` : up < 0 ? `앞의 아이들이 더 빠르다. ${where}다.` : `그대로 ${where}다.`}`)
     }
     const near = r.board.filter((x) => Math.abs(x.time - r.time) < 0.11).length
-    return tell(s, r.off ? `${r.shout === 'shoe' ? '내 말을 들었는지 {아이}은/는 벗겨진 신발을 돌아보지도 않았다. ' : ''}한쪽은 양말 바람으로 결승선까지 다 뛰었다. 관중석에서 박수가 제일 크게 나왔다.` : near > 2 ? '셋이 거의 한꺼번에 들어왔다. 선생님들이 화면을 다시 돌려 본다.' : near > 1 ? '옆 줄 아이와 거의 같이 들어왔다. 누가 먼저인지 여기서는 안 보인다.' : '{아이}이/가 결승선을 지나고도 한참을 더 뛰었다. 등수는 아직 안 나왔다.')
+    return tell(s, r.off ? `${r.shout === 'shoe' ? '내 말을 들었는지 {아이}은/는 벗겨진 신발을 돌아보지도 않았다. ' : ''}한쪽은 양말 바람으로 결승선까지 다 뛰었다. 관중석에서 박수가 제일 크게 나왔다.` : near > 2 ? '여럿이 거의 한꺼번에 들어왔다. 선생님들이 화면을 다시 돌려 본다.' : near > 1 ? '옆 줄 아이와 거의 같이 들어왔다. 누가 먼저인지 여기서는 안 보인다.' : '{아이}이/가 결승선을 지나고도 한참을 더 뛰었다. 등수는 아직 안 나왔다.')
   }
   const sprintKeep = (r) => ({ place: r.place, time: r.time, off: r.off, shoe: r.shoe, feel: r.feel.key })
   const clockSay = (time) => time.toFixed(2) + '초'

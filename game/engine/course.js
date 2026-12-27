@@ -3082,6 +3082,8 @@ function relocation(s, index, loan = false) {
 function relocate(s, index, loan) {
   const q = relocation(s, index, loan)
   if (!q.eligible) return false
+  // 이사하면 단짝 이름이 바뀐다. 못 지키게 된 약속의 글은 그 전에 적어 둔다.
+  const dropped = dropRules(s, 'town')
   s.flags.moved = s.turn
   // 회사가 있는 권역을 벗어난 집인지 적어 둔다. 직장 이야기와 줄(crises.js h-far-office, feed-home.js 끝)이 본다.
   s.flags.office ??= s.area
@@ -3124,6 +3126,12 @@ function relocate(s, index, loan) {
       kind: 'note',
       title: '끝까지 못 들은 이야기',
       text: '‘' + cut.from.title + '’ 때 일이 그 뒤로 어떻게 됐는지는 이사를 와서 알 수가 없다.',
+    })
+  if (dropped.length)
+    (s.papers ||= []).push({
+      kind: 'note',
+      title: '이사하면서 뗀 약속',
+      text: '‘' + dropped.join('’, ‘') + '’ 종이는 냉장고에서 떼고 왔다. 전에 살던 동네에서 한 약속이라 여기서는 지킬 수가 없다.',
     })
   queueKey(s, 'z-moved', 1)
   // 최 실장은 이사 간 집에도 전화를 건다. 그 뒤로 다시 나와도 이상하지 않다.

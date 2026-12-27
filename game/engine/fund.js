@@ -186,11 +186,12 @@ function fundLine(s) {
   if (full && ['u-short', 'u-count'].some((id) => s.seen?.[id] >= s.fund.sayAt)) return void (s.fund.say = '') || null
   const cold = full >= 1000 && (s.부부 < 32 || on(s, 'separate')),
     // 같은 일이 또 생기면 다른 말로 한다. 준비한 말을 다 했으면 말하지 않는다.
-    key = [said, said + 'b', said + 'c'].find((k) => fundLines[k] && s.fund.told[k] == null)
+    // 따로 사는 동안에는 {짝}이 옆에 앉아 있는 말(miss1b, miss3b, at300)을 하지 않는다.
+    key = [said, said + 'b', said + 'c'].find((k) => fundLines[k] && s.fund.told[k] == null && !(/^miss\db$/.test(k) && on(s, 'separate')))
   s.fund.say = ''
   if (!key) return null
   s.fund.told[key] = s.turn
-  const [place, who, text] = late
+  const [place, who, text] = late || (full === 300 && on(s, 'separate'))
     ? ['kitchenNight', 'meOnly', `은행 앱을 열어 보니 대학 통장에 ${fundMan(s.대학통장)} 원이 있다. ${typeof fundLate[full] === 'function' ? fundLate[full](s.대학통장) : fundLate[full]}`]
     : cold
     ? ['kitchenNight', 'meOnly', fundCold(s, full)]
@@ -833,6 +834,7 @@ function fundSheet() {
               ? `지금 살림이면 한 달에 ${fundMan(-left)} 원씩 모자라요. 살림 통장이 마이너스인 달에는 대학 통장에 돈이 안 들어가요.`
               : `이만큼 넣고도 한 달에 살림 돈이 ${fundMan(left)} 원쯤 남아요.`
           }</p>` +
+          (s.현금 < 150 ? '<p class="fd-soft">살림 통장에 150만 원이 있어야 100만 원을 더 넣을 수 있어요.</p>' : '') +
           '<div class="row">' +
           btn('100만 원 더 넣기', change(move(100, '남은 돈을 더 넣음', 'lump')), '', s.현금 < 150) +
           btn('100만 원 꺼내기', change(move(-100, '급해서 꺼냄', 'dip')), 'quiet', s.대학통장 < 100) +
