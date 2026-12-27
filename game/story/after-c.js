@@ -502,7 +502,7 @@ Object.assign(afterBook, {
   'd-record': [
     { t: '남의 발표가 잘못 적혔던 생기부가 고쳐졌다. {아이}이/가 자기 발표가 적힌 칸을 찍어서 할머니한테 보냈다. 글씨가 작아서 안 보인다고 하셔서 내가 전화로 읽어 드렸다.', place: 'living', who: 'child', face: 'proud', run: 'phone', fx: '의욕+1' },
     { t: '남의 발표가 적혔던 생기부를 고친 뒤로 {아이}이/가 {짝}하고 나를 앉혀 놓고 면접 연습을 한다. 진짜로 자기가 한 발표라 제법 술술 말한다.', place: 'living', who: 'family', face: 'focus', run: 'talk', emote: '땀' },
-    { t: '생기부에 잘못 적힌 남의 발표를 {아이}이/가 한 줄 알고 자랑했더니 {이웃} 엄마가 좀 보여 달란다. 사실대로는 못 말하고 찾아본다고만 했다.', place: 'street', who: 'moms', face: 'uneasy', run: 'talk', emote: '땀', fx: '짜증+1' },
+    { t: '생기부에 잘못 적힌 남의 발표를 {아이}이/가 한 줄 알고 자랑했더니 반장 엄마가 좀 보여 달란다. 사실대로는 못 말하고 찾아본다고만 했다.', place: 'street', who: 'leader', face: 'uneasy', run: 'talk', emote: '땀', fx: '짜증+1' },
   ],
   'd-chonghoe': [
     { t: '총회 때 옆자리에 앉았던 아버지를 마트에서 만났다. 그 집 애도 3월 모의고사를 망쳤다고 한다. 우리만 그런 게 아니라 조금 위로가 됐다.', place: 'store', who: 'neighborDad', face: 'home', run: 'talk' },

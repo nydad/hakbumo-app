@@ -33,7 +33,7 @@ Object.assign(afterBook, {
   'b-noexam': [
     { t: '지난번에 본 모의시험 때문에 상담을 오라고 학원 최 실장이 또 전화했다. 다음 주에 간다고 해 놓고 아직 날짜를 못 잡았다.', place: 'living', who: 'me', face: 'uneasy', run: 'phone', emote: '돈' },
     null,
-    { t: '{아이}이/가 마들렌을 또 구워서 {이웃} 엄마한테 한 접시 보냈다. 고맙다면서 4만 5천 원짜리 학원 모의시험을 같이 보자고 또 권한다. 이번에도 못 들은 척했다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', emote: '땀' },
+    { t: '{아이}이/가 마들렌을 또 구워서 반장 엄마한테 한 접시 보냈다. 고맙다면서 4만 5천 원짜리 학원 모의시험을 같이 보자고 또 권한다. 이번에도 못 들은 척했다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest', emote: '땀' },
   ],
   'b-parent-exam': [
     { t: '내가 잘 들었나 보려고 {아이}이/가 어제 한 얘기를 또 물었다. 급식에 떡볶이 나온 얘기라고 맞혔더니 좋아한다. 요즘은 밥 먹을 때 휴대폰을 안 본다.', place: 'dinner', who: 'me', face: 'focus', run: 'talk', fx: '신뢰+1' },
@@ -173,7 +173,7 @@ Object.assign(afterBook, {
   'h-info-1': [
     { t: '놀이터에서 모르는 애가 나한테 심판님이라고 부르며 인사했다. 개교기념일에 {아이}하고 공을 찰 때 내가 심판을 봐 준 애다. 이름을 물어보니 {아이}이/가 알려 줬다.', place: 'playground', who: 'friend', face: 'cheer', run: 'talk', emote: '♪' },
     { t: '“이날 학교 안 가는 거 알아?” {아이}이/가 물었는데 이번에도 몰랐다. 그날부터 {아이}이/가 달력에 쉬는 날마다 빨간 동그라미를 쳐 놓는다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'write', emote: '땀' },
-    { t: '학교 알림이 뜨면 {이웃} 엄마가 나한테 한 번 더 보내 준다. 쉬는 날을 놓친 걸 온 반이 아는 모양이다. 고맙기는 한데 볼 때마다 창피하다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀' },
+    { t: '학교 알림이 뜨면 반장 엄마가 나한테 한 번 더 보내 준다. 쉬는 날을 놓친 걸 온 반이 아는 모양이다. 고맙기는 한데 볼 때마다 창피하다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀' },
   ],
   'h-info-2': [
     { t: '설명회에서 옆자리에 앉았던 아저씨가 다음 설명회는 목요일이라고 문자를 보내셨다. 혼자 가면 어색한데 같이 갈 사람이 생겨서 잘됐다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '정보+1' },

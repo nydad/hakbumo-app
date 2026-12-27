@@ -4179,7 +4179,7 @@ const {
     const at = (name) => (story.includes(name) ? story.indexOf(name) : 1e9),
       near = at(tell(s, '{이웃} 엄마')),
       tags = ['{친구}', '{상대}', '{셋째}', ...(typeof paths === 'undefined' ? [] : Object.values(paths.tags).map((tag) => `{${tag}}`))],
-      names = tags.map((tag) => tell(s, tag + ' 엄마')).concat('그 집 엄마').sort((a, b) => at(a) - at(b))
+      names = tags.map((tag) => tell(s, tag + ' 엄마')).concat('그 집 엄마', '같은 반 엄마', '반장 엄마', '반 엄마').sort((a, b) => at(a) - at(b))
     return at(names[0]) < near ? names[0] : ''
   }
   // 어른이 된 아이의 일터(works 의 칸, 0이면 그 장소 그대로)와 옷(grown 의 칸).
@@ -4237,7 +4237,7 @@ const {
       speaker: scene.speaker || '',
       caller,
       hold: holding(how, spot.key, scene.text || ''),
-      names: s?.family && typeof tell === 'function' ? { moms: tell(s, '{이웃} 엄마'), ...(mother && { leader: mother }), ...(firstborn && { elder: tell(s, '{첫째}') }) } : {},
+      names: s?.family && typeof tell === 'function' ? { moms: tell(s, '{이웃} 엄마'), ...(mother && { leader: mother }), ...(story.includes('같은 반 아빠') && { neighborDad: '같은 반 아빠' }), ...(firstborn && { elder: tell(s, '{첫째}') }) } : {},
       pal: casting.palOf(s, (typeof scene.caller === 'string' ? scene.caller : '') + ' ' + story),
       first: firstborn && { girl: !!firstborn.girl, look: casting.firstLook({ ...scene, text: story, tone: caller?.role === 'elder' ? 'call' : tone }) },
       kin: s?.elder?.kind === 'next' ? (raisedByMom(s) ? 2 : 6) : 0,

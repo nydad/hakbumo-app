@@ -138,7 +138,7 @@
       ],
       bad: [
         { t: '모둠 과제를 누구랑 하냐고 물었더니 {아이}이/가 “선생님이 넣어 주는 데” 했다. 새 반에서는 아직도 같이 하자는 애가 없다.', place: 'desk', who: 'child', face: 'quiet', run: 'write', if: (s) => atSchool(s) && sameClass(s) },
-        { t: '{이웃} 엄마가 토요일에 애들이랑 볼링장에 간다며 {아이}도 보내라고 했다. 새 반에서는 어디 가자는 애가 없으니 듣자마자 그러겠다고 했다.', place: 'street', who: 'moms', face: 'uneasy', run: 'talk', if: sameClass },
+        { t: '{친구} 엄마가 토요일에 애들이랑 볼링장에 간다며 {아이}도 보내라고 했다. 새 반에서는 어디 가자는 애가 없으니 듣자마자 그러겠다고 했다.', place: 'street', who: 'moms', face: 'uneasy', run: 'talk', if: sameClass },
         { t: '토요일에 장을 보러 가는데 {아이}이/가 따라나섰다. 반에서 놀자는 애가 없어서 심심한 걸 아니까 일부러 멀리 있는 마트까지 갔다.', place: 'store', who: 'me', face: 'quiet', run: 'walk', if: sameClass },
         { t: '체험학습 조를 번호대로 짠다는 안내문을 보고 {아이}이/가 잘됐다고 했다. 마음대로 짜면 또 혼자 남을까 봐 걱정하고 있었단다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest', if: atSchool },
         { t: '{아이}이/가 내년에는 누구랑 같은 반이 될 것 같냐고 물었다. 올해 반 얘기는 이제 물어도 잘 안 한다.', place: 'room', who: 'me', face: 'quiet', run: 'talk', light: 'night', if: sameClass },

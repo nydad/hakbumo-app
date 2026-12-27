@@ -356,7 +356,7 @@ Object.assign(afterBook, {
   'd-grade-lie': [
     { t: '학원 앞에 차를 대고 기다리는데 2반 엄마가 창문을 두드렸다. 단톡방에서 등급 얘기를 튼 뒤로 이 엄마랑은 학원 얘기도 편하게 한다.', place: 'carsNight', who: 'meOnly', run: 'phone', light: 'night', fx: '정보+1' },
     null,
-    { t: '반장 엄마가 마트에서 내 팔을 잡았다. 단톡방에서 메시지를 지운 날부터 걱정했다면서 무슨 일 있느냐고 또 묻는다. 별일 아니라는데도 안 믿는 눈치다.', place: 'store', who: 'moms', run: 'talk', emote: '땀' },
+    { t: '반장 엄마가 마트에서 내 팔을 잡았다. 단톡방에서 메시지를 지운 날부터 걱정했다면서 무슨 일 있느냐고 또 묻는다. 별일 아니라는데도 안 믿는 눈치다.', place: 'store', who: 'leader', run: 'talk', emote: '땀' },
   ],
   'd-myplan-june': [
     { t: '{아이}이/가 새로 짠 공부 계획에서 자는 시간을 한 시로 늦추면 안 되냐고 물었다. 몰래 어기지 않고 먼저 말해 준 거라 그러라고 했다.', place: 'desk', who: 'me', face: 'home', run: 'write', fx: '스스로+1' },
@@ -409,7 +409,7 @@ Object.assign(afterBook, {
   'e-booksout': [
     { t: '성적표가 나오자 {아이}이/가 김치냉장고 뒤에 숨겨 둔 수학 문제집 두 권을 꺼내 왔다. 틀린 문제를 확인해 보겠다는데 옆에서 말도 못 붙였다.', place: 'dinner', who: 'me', face: 'quiet', run: 'write', light: 'night' },
     { t: '이불을 꺼내던 {짝} 발등에, 혹시 몰라 장롱에 넣어 둔 수학 문제집이 떨어졌다. {아이}이/가 들을까 봐 소리도 못 냈다. 두 권 다 더 깊이 넣어 뒀다.', place: 'roomDay', who: 'couple', face: 'startled', run: 'rest', emote: '!' },
-    { t: '수능 끝나고 문제집을 싹 버린 책장에 {아이}이/가 운동화랑 컵라면을 올려놨다. {아이} 오답 노트를 얻어 간 이웃이 더 없냐고 물었는데, 벌써 다 버린 뒤였다.', place: 'door', who: 'me', face: 'home', run: 'rest', emote: '?' },
+    { t: '수능 끝나고 문제집을 싹 버린 책장에 {아이}이/가 운동화랑 컵라면을 올려놨다. {아이} 오답 노트를 얻어 간 분이 더 없냐고 물으셨는데, 벌써 다 버린 뒤였다.', place: 'door', who: 'me', face: 'home', run: 'rest', emote: '?' },
   ],
   'e-profile': [
     null,

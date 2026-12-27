@@ -5027,3 +5027,92 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 서랍, 담임과 설거지 값이 지갑에서 없어진 돈으로 이어지는 직접 선택과 배우자의 대답 ' + n + '가지')
 }
+
+// 재수 첫 3월. 노트북을 두고 한 말, 실제로 꺼낸 돈, 독서실과 기숙 학원의 저녁은 서로 다르다.
+{
+  let n = 0
+  const seen = new Set()
+  for (const first of [-1, 0, 1, 2]) {
+    const root = family(314 + first, 1, Number(first < 1))
+    root.turn = 36
+    root.신뢰 = 90
+    e.openFund(root, 30)
+    root.대학통장 = 900
+    if (first >= 0) {
+      const purchase = scene(root, 55, 'u-mine', first)
+      assert.equal(root.대학통장, first === 0 ? 811 : 900, purchase.result.then)
+    } else scene(root, 74, 'u-uncle', 0)
+    root.log = root.album = []
+    for (const mode of [0, 1, 2, 3]) {
+      const s = resume(root)
+      s.turn = 119
+      e.startRetake(s, mode)
+      s.현금 = s.repeatFee
+      const enabled = e.storyOf('u-again').if
+      assert(!enabled({ ...s, 대학통장: 249 }))
+      assert.equal(!!enabled(s), mode !== 0)
+      e.issueMonth(s)
+      const q = s.queue.find((q) => q.id === 'u-again')
+      if (q) seen.add(mode)
+      if (!mode) continue
+      for (const diff of [-1, 0]) for (const pay of [0, 1]) {
+        const z = resume(s)
+        z.현금 = z.repeatFee + diff
+        const before = z.대학통장
+        const { text, result } = scene(z, 120, 'u-again', pay, 2)
+        const t = result.then
+        assert.equal(text.includes('돈이 없다'), diff < 0, text)
+        assert.equal(z.현금, z.repeatFee + diff + (pay ? 0 : 250))
+        assert.equal(z.대학통장, before - (pay ? 0 : 250))
+        assert.equal(z.fund.book.filter((r) => r.n === -250 && r.turn === 120).length, pay ? 0 : 1)
+        if (pay) {
+          assert.match(t, [/집에서/, /독서실/, /도시락 두 개/, /기숙 학원에서 전화/][mode])
+          if (mode === 3) assert.doesNotMatch(t, /쌀을 씻|집에 온|도시락/)
+        } else {
+          assert.match(t, [/전에 돈을 꺼낸/, /노트북 값 89만 원/, /스무 살/, /3일 만에/][first + 1])
+          assert.doesNotMatch(t, /안 건드리던/)
+        }
+        n++
+      }
+      const old = resume(s)
+      old.storyAnswers = {}
+      old.log = old.album = []
+      old.fund.book = []
+      assert.doesNotMatch(scene(old, 120, 'u-again', 0, 2).result.then, /노트북|스무 살|전에 돈을 꺼낸/)
+    }
+  }
+  assert.deepEqual([...seen].sort(), [1, 2, 3])
+  console.log('통과 · 재수 학원비가 있는 세 가지 경로와 집에서 하는 재수, 노트북, 이전 출금과 당일 잔액 ' + n + '가지')
+}
+// 단톡방 소문은 말한 사람만 보고 맞힐 수 없고, 그 방에 없는 사람은 말하지 않는다.
+{
+  const said = {}
+  for (const [, , who, , real] of e.bulletinChecks) (said[who] ||= [0, 0])[real ? 0 : 1]++
+  assert(Object.keys(said).length >= 5, '소문을 말하는 사람이 적다')
+  for (const [who, [real, fake]] of Object.entries(said)) assert(real >= 2 && fake >= 2, `${who}: 맞는 말 ${real}, 헛소문 ${fake}`)
+  const speakers = (s) => {
+    const seen = new Set()
+    for (let i = 0; i < 6; i++) {
+      const list = e.bulletinOf(s)
+      assert.equal(list.length, 3)
+      for (const n of list) seen.add(e.bulletinChecks[n][2]), (s.seen['notice' + n] = s.turn)
+    }
+    return seen
+  }
+  for (const turn of [26, 38, 50, 62, 74, 88, 100, 110]) {
+    const s = family(300 + turn)
+    s.turn = turn
+    if (turn < 84) assert(speakers(s).has('{이웃} 엄마'), '이웃 엄마가 한마디도 안 한다 ' + turn)
+    const moved = family(300 + turn)
+    moved.turn = turn
+    moved.flags.newSchool = turn - 1
+    assert(!speakers(moved).has('{이웃} 엄마'), '전학한 반에 이웃 엄마가 있다 ' + turn)
+    assert.equal(e.roomName(moved, '{이웃} 엄마'), '반 엄마')
+  }
+  const lead = family(311)
+  lead.turn = 75
+  assert.equal(e.roomName(lead, '반장 엄마'), '반장 엄마')
+  lead.seen['c-burger'] = 73
+  assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
+  console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
+}
