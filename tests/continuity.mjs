@@ -1050,6 +1050,8 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   }
   for (let seed = 1; seed <= 180; seed++) {
     const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
+    // 반 사진을 들고 온 집(처음 꼴)만 본다. 다른 자리에서 넷을 알게 된 집은 rules.mjs 가 본다.
+    s.faced = { 'r-class': 0 }
     const view = scene(s, 30, 'r-class')
     const feature = features.find(([mark]) => view.text.includes(mark))
     assert(feature && view.lines.some((line) => line.includes(feature[1])), view.text + ' / ' + view.lines)
@@ -1100,6 +1102,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
   for (const [i, detail, competitive, candor] of [[0, 1, 0, 0], [1, 0, 1, 0], [2, 0, 0, 1], [3, 0, 0, 0]]) {
     const s = family()
     Object.assign(s.temper, { detail, competitive, candor })
+    s.faced = { 'r-class': 0 }
     assert.match(scene(s, 30, 'r-class', 2).result.then, [/화살표/, /내일 시험/, /두 명만/, /얼굴 봐도/][i])
   }
   assert.doesNotMatch(scene(family(), 118, 'r-four').text, /이름 다 맞힌|피자 세 판|냉장고/)
@@ -2977,9 +2980,9 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
 // 중1에 냉장고에 적은 학교와 고른 사람이 중3까지 간다. 초5의 배치표는 그때 붙인 칸과 지금의 자석을 구분한다.
 {
   let cases = 0
-  for (const face of [0, 1, 2]) for (const kind of ['local', 'sci', 'lang', 'work', 'art', 'jasa']) for (const chart of [0, 1, 2]) {
+  for (const face of [0, 1, 2, 3, 4]) for (const kind of ['local', 'sci', 'lang', 'work', 'art', 'jasa']) for (const chart of [0, 1, 2]) {
     const start = family(50030 + cases, face % 2, chart % 2)
-    start.faced = { 'p-name': face, 'a-chart': face }
+    start.faced = { 'p-name': face, 'a-chart': face % 3 }
     scene(start, 25, 'a-chart', chart, 1)
     start.magnet = 0
     start.high.want = kind
@@ -2989,10 +2992,10 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
       const s = resume(start)
       const v = scene(s, 57, 'p-name', i)
       const r = v.result
-      if (face === 2) assert.doesNotMatch(r.then, /밥을 마저|밥을 먹었다|청소기/)
+      if (face) assert.doesNotMatch(r.then, /밥을 마저|밥을 먹었다|청소기/)
       if (i === 0) {
         assert.equal(s.high.aim, kind)
-        assert.match(r.then, [/발뒤꿈치|내 눈높이/, /동그라미|하트/, /어리다고/][chart])
+        assert.match(r.then, [face ? /맨 위에 하트/ : /발뒤꿈치|내 눈높이/, /동그라미|하트/, /어리다고/][chart])
       } else if (i === 1) {
         const name = e.highName(s, s.high.aim)
         assert.notEqual(s.high.aim, kind)
@@ -3064,6 +3067,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   try {
     const s = family(4173)
     s.round = 2
+    s.faced = { 'p-name': 0 }
     globalThis.read = (key, fallback) => key === e.recall.picksKey ? { 'p-name': [[1, 0, 0, '']] } : fallback
     const v = scene(s, 56, 'p-name', 2)
     assert.match(v.result.then, /두 번 접어/)
@@ -3084,6 +3088,17 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     const meeting = scene(later, 81, 'c-interview', 1, 2)
     assert.match(meeting.text, /원서를 한 번/)
     assert.match(meeting.result.then, /두 시간.*첫 줄/)
+    // 다른 자리에서 처음 들은 집은 적어 둔 데도 다르다.
+    for (const [face, words] of [[1, /교복 주머니/], [2, /영수증/], [3, /저금통/], [4, /젓가락 봉투/]]) {
+      const z = family(4173 + face)
+      Object.assign(z, { round: 2, faced: { 'p-name': face } })
+      const day = scene(z, 56, 'p-name', 2)
+      assert(z.flags.highFolded)
+      for (const text of [day.result.then, scene(resume(z), 79, 'c-fork').text, scene(resume(z), 74, 'c-ask').text]) {
+        assert.match(text, words)
+        assert.doesNotMatch(text, /서랍|두 번 접어 둔/)
+      }
+    }
     const other = family(5759)
     other.turn = 79
     e.highDo(other, 'aim:lang send:lang')
@@ -3118,6 +3133,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   for (let seed = 1; seed < 200 && kinds.size < 10; seed++) {
     const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
     s.temper.detail = true
+    s.faced = { 'r-class': 0 }
     scene(s, 30, 'r-class', 0)
     const key = s.flags.photoFirst
     if (kinds.has(key)) continue
@@ -3126,6 +3142,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     for (const i of [0, 1, 2]) {
       const home = family(seed, seed % 2, seed % 5 ? 1 : 0)
       home.temper.detail = true
+      home.faced = { 'r-class': 0 }
       scene(home, 30, 'r-class', i)
       home.log = []
       home.album = []
@@ -3142,6 +3159,18 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     }
     const cold = family(seed, seed % 2, seed % 5 ? 1 : 0)
     cold.seen['a-left-out'] = 29
+    // 사진이 아니라 전화, 떡볶이집, 교실 그림, 빌려준 공책으로 알게 된 집은 그 자리를 떠올린다.
+    for (const [face, cue] of [[1, /전화/], [2, /떡볶이집/], [3, /교실 그림|방석/], [4, /물건/]]) for (const i of [0, 1, 2]) {
+      const z = family(seed, seed % 2, seed % 5 ? 1 : 0)
+      z.temper.detail = true
+      z.faced = { 'r-class': face }
+      scene(z, 30, 'r-class', i)
+      assert.equal(z.flags.photoFirst, key)
+      const text = scene(resume(z), turn, 'r-' + key).text
+      assert.match(text, cue)
+      assert.doesNotMatch(text, /반 사진|사진 뒤/)
+      assert(text.length <= 160, text)
+    }
     scene(cold, 30, 'r-class', 1)
     assert(!cold.flags.photoFirst)
     assert.doesNotMatch(scene(resume(cold), turn, 'r-' + key).text, cues[1])
