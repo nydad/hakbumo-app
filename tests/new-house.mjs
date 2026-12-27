@@ -84,10 +84,8 @@ async function visit(width, height) {
     await press('.st-resume', /새로운 집/)
     await page.locator('.st-book input').fill('연우')
     await press('.st-next')
-    if (!phone) {
-      await press('.st-make[data-step="1"] .st-next')
-      await press('.st-make[data-step="2"] .st-next')
-    }
+    await press('.st-make[data-step="1"] .st-next')
+    await press('.st-make[data-step="2"] .st-next')
     await page.waitForSelector('.st-trades')
     assert.doesNotMatch(await page.locator('.st-trades').innerText(), /앨범을 .*먼저 넘겨|자료를 상자째|상장을 연우가 봤다/)
     await press('.st-make[data-step="3"] .st-next')

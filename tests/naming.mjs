@@ -25,7 +25,37 @@ for (const [name, size] of [['휴대폰', { width: 390, height: 780 }], ['PC', {
   await page.locator('.st-next').click()
   await page.waitForTimeout(900)
   check(name + ': 다음으로 넘어간다', !(await page.locator('.st-dice').count()))
+  // 휴대폰에서도 집과 동네를 건너뛰지 않고 직접 고른다.
+  check(name + ': 이름 다음에 집을 고른다', (await page.locator('.st-make[data-step="1"] .st-home').count()) === 3)
+  await page.locator('[data-home="2"]').click()
+  await page.locator('.st-next').click()
+  await page.waitForSelector('.st-make[data-step="2"] .st-pin')
+  await page.locator('.st-pin[data-town="6"]').click()
+  check(name + ': 고른 동네로 시작한다', /해운대/.test(await page.locator('.st-next').innerText()), await page.locator('.st-next').innerText())
+  await page.waitForTimeout(400)
+  await page.locator('.st-next').click()
+  await page.waitForFunction(() => typeof s !== 'undefined' && !!s?.name)
+  const house = await page.evaluate(() => [s.family.diff, s.area])
+  check(name + ': 고른 집과 동네가 저장에 남는다', house.join() === '2,6', house.join())
   check(name + ': 오류가 없다', !errors.length, errors.join(' | '))
+  await context.close()
+}
+// 끝까지 맡긴 자동 플레이도 처음 놓인 집과 동네를 그대로 넘기지 않고 하나를 고른다.
+{
+  const { page, errors, context } = await phone('자동', { app: false, size: { width: 1280, height: 800 }, scale: 1 })
+  await page.evaluate(() => {
+    Math.random = () => 0.99
+    flow.warp = 0.125
+  })
+  await page.locator('button', { hasText: '자동 플레이' }).first().click()
+  await page.locator('#pop button', { hasText: '자동으로 켜 두기' }).click()
+  await page.waitForFunction(() => auto.on && !document.querySelector('dialog[open]'))
+  await page.locator('.st-title .st-go').first().click()
+  await page.waitForFunction(() => view === 'prologue' && !!s?.name, null, { timeout: 60000 })
+  const [diff, area, nights] = await page.evaluate(() => [s.family.diff, s.area, monthMoney({ ...s, board: Array(7).fill('rest').map((k, i) => (i ? k : 'academy:1')) }, true).net])
+  check('자동: 집과 동네를 골랐다', diff === 2 && area !== 0, [diff, area].join())
+  check('자동: 학원비가 모자란 동네는 고르지 않는다', nights >= 0, String(nights))
+  check('자동: 오류가 없다', !errors.length, errors.join(' | '))
   await context.close()
 }
 done()

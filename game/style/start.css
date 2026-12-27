@@ -3749,7 +3749,35 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
     font-size: 13px;
   }
 }
-/* 휴대폰의 빠른 시작. 이름 하나만 정하면 되니 걸음 표시를 떼고, 골라 둔 집을 한 줄로 붙인다. */
+/* 폭이 320px 인 휴대폰. 세 걸음의 단추와 집 카드가 오른쪽으로 잘리지 않게 줄인다. */
+@media (max-width: 340px) {
+  .st-top {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .st-road li {
+    width: 36px;
+    font-size: max(11px, var(--least));
+    letter-spacing: -0.5px;
+  }
+  .st-pair {
+    gap: 5px;
+  }
+  .st-pair i {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .st-pair button {
+    min-width: 48px;
+  }
+  .st-homes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-purse canvas {
+    display: none;
+  }
+}
+/* 걸음 표시 대신 붙는 기간 한 줄 */
 .st-span {
   margin: 0;
   padding: 4px 11px 6px;
@@ -3759,61 +3787,6 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   color: #fff4d7;
   background: rgb(42 27 51 / 0.72);
 }
-.st-lot {
-  position: relative;
-  z-index: 2;
-  grid-area: 4 / 1 / 5 / 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: min(calc(100% - 38px), 500px);
-  min-height: 56px;
-  margin: 6px auto 12px;
-  padding: 4px 6px 4px 13px;
-  color: var(--ink);
-  background: #fff6df;
-  box-shadow:
-    0 -3px #2a1b33,
-    0 3px #2a1b33,
-    -3px 0 #2a1b33,
-    3px 0 #2a1b33;
-}
-.st-lot p {
-  margin: 0;
-  min-width: 0;
-}
-.st-lot b {
-  display: block;
-  font:
-    700 16px/1.4 Gal,
-    monospace;
-}
-.st-lot span {
-  display: block;
-  font-size: 13px;
-  line-height: 1.4;
-  color: #5f4d5e;
-}
-.st-own {
-  flex: none;
-  min-height: 44px;
-  padding: 4px 11px 7px;
-  border: 0;
-  border-radius: 0;
-  font-size: 14px;
-  color: var(--ink);
-  background: #ffe0a3;
-  box-shadow:
-    inset 0 -3px #e9b566,
-    0 0 0 2px #2a1b33;
-}
-.st-fast[data-step='0'] .st-set {
-  grid-template-rows: minmax(150px, 1fr) auto auto auto;
-}
-.st-fast[data-step='0'] :is(.st-den, .st-edge) {
-  margin-bottom: 74px;
-}
 .st-card em {
   display: block;
   margin-top: 8px;
@@ -3821,44 +3794,6 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
     700 16px/1.4 Gal,
     monospace;
   color: #ffd873;
-}
-@media (max-width: 600px) and (max-height: 740px) {
-  .st-fast[data-step='0'] .st-set {
-    --bust: min(33vw, 19.5vh);
-  }
-  .st-fast .st-cover {
-    height: 156px;
-  }
-  .st-fast .st-pair {
-    padding: 10px 0 8px;
-  }
-}
-@media (max-width: 600px) and (max-height: 620px) {
-  .st-fast[data-step='0'] .st-set {
-    --bust: 84px;
-    grid-template-rows: minmax(120px, 1fr) auto auto auto;
-  }
-  .st-fast .st-seat .st-say {
-    padding: 4px 9px 6px;
-    margin-bottom: calc(var(--bust) + 30px);
-    font-size: 15px;
-  }
-  .st-fast .st-cover {
-    height: 132px;
-  }
-  .st-fast .st-subject {
-    top: 5%;
-    font-size: 24px;
-  }
-  .st-fast .st-subject i {
-    font-size: 14px;
-  }
-  .st-fast .st-label > span:first-child {
-    display: none;
-  }
-  .st-fast .st-lot {
-    margin-bottom: 9px;
-  }
 }
 /* 고3 한 해. 집 세 채를 카드로 깔고, 다 굴린 집부터 뒤집는다. */
 .st-only .st-set {
@@ -4458,16 +4393,16 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   display: none;
 }
 
-/* 직접 고르기를 연 낮은 휴대폰. 이름 걸음은 엄마/아빠, 딸/아들 단추까지, 동네 걸음은 동네 이야기 끝줄까지 한 화면에 넣는다. */
+/* 낮은 휴대폰. 이름 걸음은 엄마/아빠, 딸/아들 단추까지, 동네 걸음은 동네 이야기 끝줄까지 한 화면에 넣는다. */
 @media (max-width: 600px) and (max-height: 740px) {
-  .st-make:not(.st-fast)[data-step='0'] .st-set {
+  .st-make[data-step='0'] .st-set {
     --bust: min(36vw, 20vh);
     grid-template-rows: minmax(150px, 1fr) auto auto;
   }
-  .st-make:not(.st-fast) .st-cover {
+  .st-make .st-cover {
     height: 150px;
   }
-  .st-make:not(.st-fast) .st-pair {
+  .st-make .st-pair {
     padding: 9px 0 10px;
   }
   .st-make[data-step='2'] .st-map {
@@ -4551,8 +4486,11 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   .st-make[data-step='2'] .st-net b {
     font-size: 17px;
   }
-  .st-make[data-step='2'] .st-net.lack span {
+  .st-make[data-step='2'] .st-net span {
     display: none;
+  }
+  .st-make[data-step='2'] .st-pin {
+    z-index: 2;
   }
   .st-make[data-step='2'] .st-foot {
     padding: 4px 14px max(5px, env(safe-area-inset-bottom));
@@ -4560,25 +4498,25 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   .st-make[data-step='2'] .st-next {
     min-height: 48px;
   }
-  .st-make:not(.st-fast)[data-step='0'] .st-set {
+  .st-make[data-step='0'] .st-set {
     --bust: 88px;
     grid-template-rows: minmax(126px, 1fr) auto auto;
   }
-  .st-make:not(.st-fast) .st-cover {
+  .st-make .st-cover {
     height: 128px;
   }
-  .st-make:not(.st-fast) .st-subject {
+  .st-make .st-subject {
     top: 5%;
     font-size: 24px;
   }
-  .st-make:not(.st-fast) .st-subject i {
+  .st-make .st-subject i {
     font-size: 14px;
   }
-  .st-make:not(.st-fast)[data-step='0'] .st-label > span:first-child,
-  .st-make:not(.st-fast)[data-step='0'] .st-ask small {
+  .st-make[data-step='0'] .st-label > span:first-child,
+  .st-make[data-step='0'] .st-ask small {
     display: none;
   }
-  .st-make:not(.st-fast)[data-step='0'] .st-seat .st-say {
+  .st-make[data-step='0'] .st-seat .st-say {
     padding: 4px 9px 6px;
     margin-bottom: calc(var(--bust) + 30px);
     font-size: 15px;

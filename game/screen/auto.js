@@ -554,6 +554,15 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
     if (sign && house?.getAttribute('aria-pressed') === 'true') return { el: sign, why: r.why }
     return house && !tried.get(words(house)) ? { el: house, why: r.why } : plain()
   }
+  // 새 집의 형편과 동네. 처음 놓인 대로만 가면 자동으로 켤 때마다 같은 집이라 하나를 뽑는다. 학원비가 모자란 동네는 뺀다.
+  let house = null
+  function newHouse(step) {
+    const list = all('.st-home, .st-pin:not([data-tone="low"])')
+    if (list.length && house?.step !== step) house = { step, el: list[Math.floor(Math.random() * list.length)] }
+    if (list.length && house.el.getAttribute('aria-pressed') !== 'true')
+      return { el: house.el, why: house.el.matches('.st-home') ? '이번에는 이 집에서 키워 보려고' : '이 동네에서 살아 보려고', long: 5000 }
+    return { el: all('.st-foot .st-go')[0] || all('.st-top .st-small').at(-1), why: list.length ? '여기로 정하려고' : '이대로 시작하려고', long: 5000 }
+  }
   // 첫 화면과 초5 첫날. 이름을 짓는 자리에서는 부모가 손을 대면 기다린다.
   function opening() {
     const step = $('paper').querySelector('.st-make')
@@ -566,7 +575,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
         : step.matches('.st-deal')
           ? // 고3 한 해. 뒤집힌 집 가운데 맨 앞을 고른다.
             all('.st-house.up').length ? { el: all('.st-house.up')[0], why: '이 집이 마음에 걸려서', long: 5000 } : { wait: true }
-          : { el: all('.st-foot .st-go')[0] || all('.st-top .st-small').at(-1), why: '이대로 시작하려고', long: 5000 }
+          : newHouse(step)
     if (view !== 'prologue') {
       byHand = false
       return { wait: true }
