@@ -616,7 +616,7 @@ function hushQueue(s, now) {
 }
 // ── 큰일이 없는 2학기의 짧은 줄기 ── 글은 story/stories-z2.js 와 stories-z3.js, stories-z4.js 에 있다.
 // 초5부터 중2까지, 9월에서 이듬해 1월 사이에 큰일이 하나도 없는 집에 네 걸음짜리 이야기가 하나 온다. 세기도 끝의 좋고 나쁨도 없다.
-//   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것 }     s.yarns  { 이름: 끝난 달 }
+//   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것, area 시작한 동네 }     s.yarns  { 이름: 끝난 달 }
 const yarnKeys = {
   // 카드값에 보태려고 용돈을 모으는 집(a-envelope)에는 그 봉투가 지나갈 때까지 안 온다.
   shoes: (s) => s.affairs?.granny == null && ![...s.due, ...s.queue].some((d) => /^a-(cheapest|envelope)$/.test(d.id)) && !(s.turn - s.seen['a-envelope'] < 3),
@@ -627,6 +627,10 @@ const yarnKeys = {
   book: () => true,
   // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 서른 명인 남해 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
   petition: (s) => month(s) < 11 && s.area !== 5,
+  // 학교에서 오는 길의 얘기라 desk 처럼 10월까지만 연다. 다른 어른한테 장기를 배웠거나 벌써 이겨 본 아이(a-no-academy, a-guard, gm-janggi)에게는 안 온다.
+  late20: (s) => month(s) < 11 && s.seen['gm-janggi'] == null && s.seen['a-guard'] == null && pastChoice(s, 'a-no-academy') !== 1 && ![...s.due, ...s.queue].some((d) => /^(a-guard|gm-janggi)$/.test(d.id)),
+  // {짝}이 토요일에 집에 있고, 아이와 뛰러 나갈 만큼 기운과 사이가 남은 집에만 온다. 밤 배달을 막 들킨 집에도 안 온다.
+  saturday: (s) => !on(s, 'separate') && !on(s, 'rooms') && !on(s, 'moonlight') && s.부부 >= 30 && s.배우자 >= 24 && !['z2-red-mate', 'h-rider'].some((id) => s.turn - s.seen[id] < 4),
 }
 const yarnGaps = [0, 2, 1, 2]
 // 그 학교와 그 동네에서만 이어지는 걸음. 전학을 가면 거기서 접는다. 짝꿍의 마지막 전화는 어디서나 받는다.
@@ -702,7 +706,7 @@ function startYarn(s) {
       .filter((id) => s.yarns?.[id] == null && yarnKeys[id](s) && s.seen[`z2-${id}-1`] == null)
       .sort((a, b) => rank(a) - rank(b))
   if (!id || !taleFits(s, `z2-${id}-1`)) return false
-  s.yarn = { id, step: 1, at: weekNo(s), how: [], told: null }
+  s.yarn = { id, step: 1, at: weekNo(s), how: [], told: null, area: s.area }
   return openTale(s, `z2-${id}-1`)
 }
 // ── 통장이 오래 마이너스인 집 ──

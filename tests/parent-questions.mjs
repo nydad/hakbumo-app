@@ -23,7 +23,7 @@ const rows = `
 혼자서 처음 하는 일을 도와줄까|s-order s-pill s-overdue
 용돈과 돈벌이에 규칙을 정할까|s-gacha s-umbrellas u-errand u-tteokguk
 돈 걱정을 하는 아이에게 사실대로 말할까|a-cheapest a-envelope
-엄마 아빠한테 안 한 말을 물어볼까|z2-desk z2-shoes z2-meal z2-work z2-petition
+엄마 아빠한테 안 한 말을 물어볼까|z2-desk z2-shoes z2-meal z2-work z2-petition z2-late20 z2-saturday
 비밀을 나만 알고 있을까|h-secret a-diary
 어색해진 학부모들 사이에서 어떻게 할까|a-wrong-chat a-dad-chat w-moms
 일과 학교 당번을 누가 맡을까|a-chonghoe a-green

@@ -8385,4 +8385,78 @@ test('줄기 둘을 다시 읽고 고친 것: 전학, 방학, 돌려받은 서�
   call.seen['z2-desk-2'] = 44
   assert.match(say(call, e.storyOf('a-teacher-call').text), /짝꿍 숙제/)
 })
+
+test('새 줄기: 20분 늦는 아이와 토요일의 두 사람은 첫 장이 성격마다 다르고, 마지막 장이 앞의 세 번을 기억하며, 안 맞는 집에는 안 온다', () => {
+  const home = (area, temper = {}, turn = 43) => {
+    const s = Object.assign(e.makeFamily({ mom: 1, area }, 11), { turn, week: 1, 현금: 900 })
+    s.temper = { ...s.temper, candor: false, order: false, detail: false, ...temper }
+    return s
+  }
+  // 네 장을 겪고 [첫 글, 마지막 글, 마지막에 고른 뒤의 글] 을 돌려준다.
+  const live = (id, how, s) => {
+    s.yarn = { id, step: 1, at: 0, how: [], told: null, area: s.area }
+    const read = how.map((i, k) => {
+      const item = { kind: 'story', id: `z2-${id}-${k + 1}`, week: s.week }
+      s.queue = [item]
+      s.yarn.step = k + 1
+      const view = e.openStory(s, item)
+      return { view, then: e.choose(s, item, i, 'me').then }
+    })
+    return { first: read[0].view.text, last: read[3].view.text, then: read[3].then, all: read.flatMap((r) => [r.view.text, r.view.tag, r.then]).join(' '), place: read[3].view.place }
+  }
+  for (const id of ['late20', 'saturday']) {
+    const openers = [{ candor: true }, id === 'late20' ? { order: true } : { detail: true }, {}].map((t) => live(id, [0, 0, 0, 0], home(0, t)).first)
+    assert.equal(new Set(openers).size, 3, id)
+    // 같은 줄기를 겪은 두 집이 하나라도 다르게 골랐으면 마지막 장도 다르게 읽는다.
+    for (const area of [0, 5, 6]) {
+      const ends = new Set()
+      for (let n = 0; n < 81; n++) {
+        const z = live(id, [0, 1, 2, 3].map((k) => Math.floor(n / 3 ** k) % 3), home(area))
+        ends.add(z.last + z.then)
+        assert(z.last.length <= 160 && z.then.length <= 150, z.last + z.then)
+        if (area === 5) assert.doesNotMatch(z.all, /베란다|엘리베이터|관리실|상가|아파트/)
+      }
+      assert.equal(ends.size, 81, `${id} ${area}`)
+    }
+  }
+  // 장기판은 그 동네에 있을 만한 데에 놓이고, 도중에 이사해도 옮겨 가지 않는다.
+  assert.match(live('late20', [0, 0, 0, 0], home(5)).all, /선착장/)
+  assert.match(live('late20', [0, 0, 0, 0], home(6)).all, /이발소/)
+  const moving = home(5)
+  moving.yarn = { id: 'late20', area: 6 }
+  assert.match(e.tell(moving, e.storyOf('z2-late20-2').text), /이발소/)
+  // 1월에 밀려 와도 학교가 끝나고 늦는다고 하지 않는다.
+  assert.doesNotMatch(live('late20', [0, 0, 0, 2], home(0, {}, 46)).then, /40분씩 늦는다/)
+  // 거르는 집
+  const { late20, saturday } = e.yarnKeys,
+    s = Object.assign(home(0, {}, 42), { 부부: 60, 배우자: 60 })
+  assert(late20(s) && saturday(s))
+  assert(!late20({ ...s, turn: 44 }))
+  assert(!late20({ ...s, seen: { ...s.seen, 'gm-janggi': 30 } }))
+  assert(!late20({ ...s, due: [{ id: 'a-guard', turn: 45 }] }))
+  for (const flag of ['separate', 'rooms', 'moonlight']) assert(!saturday({ ...s, flags: { ...s.flags, [flag]: 999 } }), flag)
+  assert(!saturday({ ...s, 배우자: 20 }))
+  // 처음 키우는 집들에 실제로 온다.
+  const met = new Set()
+  for (let k = 0; k < 60; k++) {
+    const z = Object.assign(e.makeFamily({ mom: k % 2, area: 0 }, 900 + k), { turn: 31, week: 1, queue: [], due: [], affairs: {}, affair: null, affairPlan: [] })
+    if (e.startYarn(z)) met.add(z.yarn.id)
+  }
+  assert(met.has('late20') && met.has('saturday'), [...met].join(' '))
+})
+test('새 줄기: 뒤의 이야기가 장기와 줄넘기를 한 번 떠올리고, 안 겪은 집은 모른다', () => {
+  const s = Object.assign(e.makeFamily({ mom: 1, area: 0 }, 5), { turn: 50, week: 1 }),
+    say = (t) => e.tell(s, typeof t === 'function' ? t(s) : t),
+    janggi = () => say(e.storyOf('gm-janggi').text),
+    stairs = () => say(e.storyOf('f-graduate').pick[1].then),
+    kiosk = () => say(e.storyOf('h-teach').pick[0].then)
+  assert.doesNotMatch(janggi() + stairs() + kiosk(), /서른 판|진 거 없는데|줄넘기/)
+  s.seen['z2-late20-4'] = s.seen['z2-saturday-4'] = 45
+  assert.match(janggi(), /서른 판을 지면서 배운/)
+  assert.match(stairs(), /오늘은 진 거 없는데/)
+  assert.match(kiosk(), /줄넘기라고 생각해/)
+  // 한 번도 못 이긴 줄기가 벌어지는 동안에는 할머니 댁 옆집 할아버지를 이기지 않는다.
+  s.yarn = { id: 'late20' }
+  assert(!e.storyOf('gm-janggi').if(s))
+})
 finish()
