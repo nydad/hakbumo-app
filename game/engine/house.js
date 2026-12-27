@@ -119,7 +119,7 @@ const neighborQuiet = (s) =>
   neighborApart(s) || highKind(s) !== 'local' || s.seen['f-rumor'] != null || affairMutes(s).some((m) => m.test('{이웃}'))
 // 단톡방에서 말하는 사람. {이웃} 엄마가 없는 방과 우리 아이가 반장인 해(반장 엄마가 나다)에는 다른 엄마가 말한다.
 const roomName = (s, who) =>
-  (who === '{이웃} 엄마' && neighborQuiet(s)) || (who === '반장 엄마' && thisGrade(s, 'c-burger')) ? '반 엄마' : who
+  (who === '{이웃} 엄마' && neighborQuiet(s)) || (who === '{친구} 엄마' && palSoreNow(s)) || (who === '반장 엄마' && thisGrade(s, 'c-burger')) ? '반 엄마' : who
 // 이 학년에 맞고 아직 못 본 소문부터 고른다.
 function bulletinOf(s, n = 3) {
   const away = neighborQuiet(s)

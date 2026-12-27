@@ -5114,5 +5114,10 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert.equal(e.roomName(lead, '반장 엄마'), '반장 엄마')
   lead.seen['c-burger'] = 73
   assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
+  const sore = family(312)
+  sore.turn = 40
+  assert.equal(e.roomName(sore, '{친구} 엄마'), '{친구} 엄마')
+  sore.palSore = 40 * 4 + 8
+  assert.equal(e.roomName(sore, '{친구} 엄마'), '반 엄마')
   console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
 }
