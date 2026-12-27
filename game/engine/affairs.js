@@ -31,6 +31,8 @@
 //   lines    [{ when: 'hot' | 'mid' | 'ease', t, place, who, face, run, emote, light, fx, if }]
 //   beats    [{ id, after: 앞 이야기 뒤로 몇 주, if: (s, a) => 올까, reveal: 결말 전에 꼭 볼 장면 }]
 //   good · bad  잘 넘긴 끝과 못 막은 끝의 이야기 id       min · max  아무리 빨라도, 아무리 끌어도 몇 주
+//   least    첫날로 거의 끝난 집도 이만큼은 지나야 맺는다(몇 주)
+//   least    한 번 고르고 끝나는 모양이어도 이만큼은 지나야 맺는 주. 한 달은 깁스를 한다고 첫날 들은 일에 적는다
 //   later    { good: [id, 몇 달 뒤], bad: [id, 몇 달 뒤] }
 //   wake     { good: [줄], bad: [줄] } 끝난 뒤 세 달 동안 서너 주에 하나씩 흐르는 줄. 모양은 lines 와 같다
 //   scar     [이름, 한 문장] 못 막은 일이 한 해 동안 남기는 자리. 가족 판과 냉장고에 붙는다
@@ -834,8 +836,8 @@ function affairWeek(s) {
     done = told && now - a.last >= (a.shape === 'brief' ? 2 + Math.floor(roll(s, 'brief/' + a.id, 0) * 2) : e.short ? 2 : 4)
   // 더 할 이야기가 없거나 다 가라앉았으면 정해 둔 때보다 일찍 맺는다.
   // 큰일은 가운데 이야기 둘은 보고 맺는다. 한 번 잘 골라 금세 가라앉아도 한 장면은 더 온다.
-  const thin = pending || (a.long && weeks < Math.min(longWeeks, max)) || (!told && !e.short && (a.count || 0) + (a.more || 0) < 2 && weeks < max + 2),
-    ending = thin ? '' : weeks < (e.min ?? 8) && !((a.heat <= 4 || done) && weeks >= Math.max(e.least ?? 0, a.shape === 'brief' ? 2 : e.short ? 3 : 8)) ? '' : a.heat <= 12 ? 'good' : a.heat >= 92 ? 'bad' : done || weeks >= max ? (a.heat < 46 ? 'good' : 'bad') : ''
+  const thin = pending || weeks < (e.least || 0) || (a.long && weeks < Math.min(longWeeks, max)) || (!told && !e.short && (a.count || 0) + (a.more || 0) < 2 && weeks < max + 2),
+    ending = thin ? '' : weeks < (e.min ?? 8) && !((a.heat <= 4 || done) && weeks >= Math.max(e.least || 0, a.shape === 'brief' ? 2 : e.short ? 3 : 8)) ? '' : a.heat <= 12 ? 'good' : a.heat >= 92 ? 'bad' : done || weeks >= max ? (a.heat < 46 ? 'good' : 'bad') : ''
   // 반에서 벌어진 일은 방학에 맺지 않는다. 끝 이야기가 다 교실 얘기라서 개학하는 주까지 기다린다.
   if (ending && e.within === 'class' && isVacation(s) && weeks < max + 3) return
   if (ending) {
@@ -1489,7 +1491,7 @@ const calmLines = {
   moms: ['조용하던 학부모 모임 방에 글이 다시 올라온다. {이웃} 엄마도 마트에서 먼저 인사를 했다. 나 혼자 괜히 신경을 쓴 것 같다.'],
   hakwon: ['선생님이 자꾸 바뀌던 {아이} 학원에 새 선생님이 와서 이제 자리를 잡았다. 문을 닫으려나 하고 괜히 걱정했다.'],
   voice: ['모르는 번호로 자꾸 오던 전화가 요즘은 뚝 끊겼다. 정말 광고 전화였나 보다. 그동안 벨만 울리면 괜히 놀랐다.'],
-  granny: ['같은 걸 자꾸 물으시던 할머니가 요즘은 안 그러신다. 지난달 일도 나보다 잘 기억하신다. 그래도 전화는 전보다 자주 드린다.'],
+  granny: ['자꾸 깜빡하시던 할머니가 요즘은 안 그러신다. 지난달 일도 나보다 잘 기억하신다. 그래도 전화는 전보다 자주 드린다.'],
   floor: ['밤에 바닥 밑에서 나던 똑똑 소리가 요즘은 안 난다. 아랫집에서도 별말이 없다. 우리 집 때문은 아니었나 보다.'],
   susi: ['원서 얘기만 나오면 일어나던 {아이}이/가 요즘은 앉아서 끝까지 듣는다. 어디를 쓸지는 아직 말을 안 하는데 귀는 열려 있는 것 같다.'],
   rival: ['{아이}이/가 {친구}이랑/랑 다시 같이 다닌다. 추천 때문에 서먹해지나 했는데 별일은 없었다. 오늘은 둘이 우리 집에서 라면을 끓여 먹었다.'],

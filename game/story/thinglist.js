@@ -242,7 +242,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'keyring', name: '열쇠고리', at: ['hook', 'shelf'],
       got: '전학 간 옆자리 짝이 마지막 날 {아이}한테 주고 간 열쇠고리다. 둘이 하나씩 나눠 가졌다.',
-      come: { from: '초6-5', to: '중1-12', odds: 0.45, if: calm, place: 'wayHome', who: 'child', face: 'quiet', run: 'walk', emote: '...', light: 'dusk', t: '{아이} 옆자리에 앉던 애가 오늘 전학을 갔다. 똑같은 열쇠고리를 하나씩 나눠 가졌다고 한다. {아이}은/는 저녁 내내 그걸 만졌다.' },
+      come: { from: '초6-5', to: '중1-12', odds: 0.45, if: (s) => calm(s) && classWeek(s), place: 'wayHome', who: 'child', face: 'quiet', run: 'walk', emote: '...', light: 'dusk', t: '{아이} 옆자리에 앉던 애가 오늘 전학을 갔다. 똑같은 열쇠고리를 하나씩 나눠 가졌다고 한다. {아이}은/는 저녁 내내 그걸 만졌다.' },
       later: { after: 21, place: 'room', who: 'child', face: 'cheer', run: 'phone', emote: '♪', fx: '친구+1', t: '전학 간 짝이 {아이}한테 사진을 보냈다. 똑같은 열쇠고리가 다 벗겨져서 고리만 남았다. {아이} 것은 방에 걸려 있어서 새것 같다.' },
     },
     {

@@ -559,6 +559,7 @@ const twins = [
   ['h-fridge', 'h-big-summer'], // 고장 난 가전
   ['u-uncle', 'h-big-loan'], // 돈을 빌려 달라는 부탁
   ['r-cram', 'd-quitall'], // 학원을 다 끊은 아이
+  ['b-pimple', 'w-meme-shoot'], // 반 사진을 찍기 전날 학교에 안 가겠다던 날
 ]
 // 한 달치 이야기를 고르는 중에는 다음 주에 잡힌 일도 이미 고른 일이다.
 const twinIds = new Set(twins.flat())
@@ -2006,6 +2007,8 @@ function choose(s, item, i, by = '') {
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
     share = his ? hisShare : by === 'child' ? kidShare : (fx) => fx || '',
     fx = share(r.fx)
+  // 책상 앞에 붙은 대학은 결과가 마음을 움직이기 전에 정한다. 뒤에 정하면 방금 화면에서 읽은 이름과 달라진다.
+  const goal = r.goal && { id: goalOf(s), turn: s.turn, ...(r.goal === 'near' ? { near: nearGoal(s) } : {}) }
   const cares = childCares(s, e, p),
     like = cares ? likes(s, p.mark) : 0,
     fresh = like > 0 && !told && !s.known[p.mark],
@@ -2064,7 +2067,7 @@ function choose(s, item, i, by = '') {
   // 그 자리에 정해 둔 약속, 뒷이야기, 물건은 있던 보기의 것이라 따라오면 하지도 않은 일이 된다.
   const swapped = !!(p.again || p.gift || p.dare)
   const rule = slipped || swapped ? null : addRule(s, e.id, i)
-  if (r.goal) s.goal = { id: goalOf(s), turn: s.turn, ...(r.goal === 'near' ? { near: nearGoal(s) } : {}) }
+  if (goal) s.goal = goal
   const board = p.board ? changeBoard(s, boardOps(p)).map((t) => tell(s, t)) : []
   if (high) board.push(...high.said)
   const say = told ? '' : tell(s, p.say),

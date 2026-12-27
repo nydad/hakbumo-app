@@ -456,7 +456,7 @@ Object.assign(afterBook, {
     { t: '{아이}이/가 베란다 연습판에 스위치를 달았다. 누르면 우리 집에서 거기가 제일 밝다. 빨래는 여전히 거실에 넌다.', place: 'living', who: 'child', face: 'proud', run: 'write', emote: '반짝', light: 'night' },
   ],
   'g-work-fork': [
-    { t: '회사에 붙은 {아이}한테 할머니가 양복을 사 입으라고 돈을 보내셨다. 작업복을 입는 회사라고 말씀드렸는데도 그럼 구두라도 사란다.', place: 'chat', who: 'child', face: 'shy', run: 'phone', emote: '돈' },
+    { t: '회사에 붙은 {아이}한테 할머니가 정장을 사 입으라고 돈을 보내셨다. 작업복을 입는 회사라고 말씀드렸는데도 그럼 구두라도 사란다.', place: 'chat', who: 'child', face: 'shy', run: 'phone', emote: '돈' },
     { t: '대학 원서를 쓰기로 한 {아이}이/가 도서관에서 회사에 붙은 반 친구를 만났다. 서로 부럽다고 하다가 떡볶이만 먹고 왔단다.', place: 'library', who: 'friend', face: 'home', run: 'talk' },
   ],
   'g-work-field': [

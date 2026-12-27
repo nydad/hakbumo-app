@@ -4583,3 +4583,55 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 이어폰 사과, 서랍과 졸업 편지, 환불 전후의 전학과 잔액 ' + n + '가지')
 }
+
+// 담임이 먼저 부른 날, 부모가 상담을 신청한 날이 어느 쪽이 먼저여도 서로 모르는 척하지 않는다.
+{
+  const saved = (s) => {
+    const a = resume(s)
+    a.log = a.album = []
+    if (a.affair) a.affair.turns = []
+    return a
+  }
+  let n = 0
+  for (const cause of ['chatty', 'hope', 'mixup']) for (const i of [0, 1, 2]) {
+    const s = family(640 + i, i % 2, cause === 'chatty' ? 0 : 1)
+    s.truths = { scold: cause }
+    scene(s, 38, 'w-scold-open', i)
+    delete s.flags.scoldWrote
+    for (const response of [0, 1, 2]) {
+      const a = saved(s)
+      const first = scene(a, 39, 'w-scold-hurt-teacher', response)
+      assert.equal(first.text.includes('지난번 전화'), i === 1)
+      const paper = scene(saved(a), 40, 'w-scold-paper', 2)
+      assert.match(paper.text, /저번에 만났잖아/)
+      assert.match(paper.result.then, [/급식 당번/, /셋이 얘기했잖아/, /손 들어도/][response])
+      assert.doesNotMatch(paper.result.then, /말밖에 못 들었다/)
+      const b = saved(s)
+      scene(b, 39, 'w-scold-paper', response)
+      const second = scene(saved(b), 40, 'w-scold-hurt-teacher')
+      assert.equal(second.text.includes('상담할 때'), response === 0)
+      assert.equal(second.text.includes('안 간다며'), response === 2)
+      assert.equal(scene(saved(b), 40, 'w-scold-hurt-me').text.includes('상담에 가지 말라고'), response === 0)
+      scene(a, 40, 'w-scold-hurt-me', 0)
+      for (const ask of [0, 1, 2]) {
+        const x = saved(a)
+        scene(x, 41, 'w-scold-seat', ask)
+        const yes = scene(saved(x), 42, 'w-scold-good')
+        const no = scene(saved(x), 42, 'w-scold-bad', 0)
+        assert.equal(no.result.then.includes('셋이 다시'), response === 1)
+        if (cause === 'mixup') {
+          assert.equal(yes.text.includes('앞자리로 옮긴 날'), ask === 0)
+          assert.equal(no.text.includes('미안하다'), ask === 0)
+        } else if (cause === 'chatty') {
+          assert.equal(yes.text.includes('공책'), response === 0)
+          assert.match(no.text, /편의점/)
+        } else {
+          assert.equal(yes.text.includes('손을 들어도'), response === 2 || i === 1)
+          assert.equal(no.text.includes('모르는 문제'), ask === 0)
+        }
+        n++
+      }
+    }
+  }
+  console.log('○ 먼저 온 상담 안내와 뒤늦은 면담, 교탁 앞자리, 혼났던 이유 ' + n + '가지')
+}
