@@ -5199,3 +5199,58 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 분당에서 실제로 열린 탄천 문자 세 가지와 대학 발표 대기, 합격만 한 밤과 등록까지 한 밤')
 }
+
+// 어제까지 다섯 시에 창고 문을 닫던 사람이 갑자기 본사 옆 팀과 퇴근하지 않는다.
+{
+  let n = 0
+  for (const office of [-1, 0, 1, 2]) for (const first of [0, 1]) for (const weekend of [false, true]) {
+    const s = family(171 + first)
+    if (office >= 0) {
+      s.flags.movedFar = 54
+      s.현금 = 500
+      scene(s, 55, 'h-far-office', office)
+    }
+    if (weekend) s.flags.easyDesk = true
+    const a = resume(s)
+    a.log = a.album = []
+    const home = scene(a, 66, 'r-rise', first)
+    assert.equal(home.who, office < 0 ? 'boss' : 'meOnly')
+    assert.equal(home.text.includes('전화가 왔다'), office >= 0)
+    assert(home.text.includes('12월'))
+    if (office >= 0) assert.doesNotMatch(home.result.then, /옆 팀|사무실에 셋/)
+    if (first) {
+      assert.match(home.result.then, /김치찌개/)
+      if (office >= 0 && !weekend) assert.match(home.result.then, [/지사에 있는 넷/, /노트북/, /다섯 시.*장부/][office])
+    }
+    // 실제 심사 추첨은 위에서 검사했다. 여기서는 같은 집의 탈락 장면을 펼친다.
+    const z = resume(a)
+    delete z.flags.riseWin
+    const exam = scene(z, 69, 'r-rise-miss', 2)
+    assert.equal(exam.text.includes('커피를 들고'), office < 0)
+    assert.equal(exam.result.then.includes('전화로'), office >= 0)
+    assert.match(exam.text, first ? /김치찌개/ : weekend ? /이번 토요일/ : /먼저 자/)
+    const retake = scene(resume(z), 78, 'r-rise-again')
+    assert.equal(retake.who, home.who)
+    assert.match(retake.text, /적어 둔 종이/)
+    if (office >= 0) assert.doesNotMatch(retake.text, /자료실에 와서/)
+    if (office === 2) {
+      const near = resume(z)
+      delete near.flags.movedFar
+      assert.equal(scene(near, 78, 'r-rise-again').who, 'boss')
+    }
+    n++
+  }
+  for (const junior of [-1, 0, 1, 2]) {
+    const s = family(411 + junior)
+    if (junior >= 0) scene(s, 60, 'h-work-2', junior)
+    const home = resume(s)
+    home.log = home.album = []
+    home.history = Array.from({ length: 10 }, () => ({ role: 'work' }))
+    const candidate = scene(home, 68, 'r-rise')
+    const cues = ['아침에만', '애 맡길 데', '엘리베이터']
+    for (const [i, cue] of cues.entries()) assert.equal(candidate.text.includes(cue), i === junior)
+    assert(candidate.text.length <= 160, candidate.text)
+    assert.doesNotMatch(scene(s, 69, 'r-rise-miss').text, /김치찌개|이번 토요일|먼저 자/)
+  }
+  console.log('통과 · 지사·재택·창고와 본사의 승진 심사, 발표 날 아이의 문자 ' + n + '가지, 후배와 퇴근한 날과 기록이 없는 집')
+}
