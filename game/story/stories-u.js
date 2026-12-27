@@ -1138,6 +1138,7 @@ const storiesU = (() => {
       ],
     }),
     tale('campus', '고2-1', '고2-2', '꿈', {
+      keepAnswer: true,
       must: true,
       // 진로 칸 싸움에서 진 아이는 부모가 고집한 과를 제 발로 구경하러 가지 않는다.
       if: (s) => s.cruxes?.empty?.end !== 'lost' && s.cruxes?.paper?.end !== 'lost',
@@ -1199,6 +1200,7 @@ const storiesU = (() => {
 
     // ── 꿈꾸던 대학을 다시 꺼내는 날 ──
     tale('dream-bus', '고3-6', '고3-8', '꿈', {
+      keepAnswer: true,
       must: true,
       odds: 0.9,
       // 같은 달에 둘 다 오면 버스에서 아쉬워한 다음에 다른 원서를 찾는다(u-dream-way).
