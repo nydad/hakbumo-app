@@ -1905,8 +1905,10 @@ function ruleLine(s) {
     const again = ruleAgain.find((_, i) => once('again' + i))
     return say(row, row && again?.replace('{약속}', row.rule), 'home')
   }
+  // 알림장이나 급식처럼 학교 다니는 날의 약속 얘기는 개학할 때까지 기다린다.
   const now = (s.rules || []).find(
-    (r) => !r.told && s.turn > r.from && roll(s, 'rule/' + r.id + s.week) < 0.22,
+    (r) =>
+      !r.told && s.turn > r.from && roll(s, 'rule/' + r.id + s.week) < 0.22 && !amiss(s, String(ruleRow(r.id, r.pick)?.line || '')),
   )
   if (!now) return null
   now.told = true

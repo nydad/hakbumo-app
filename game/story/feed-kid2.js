@@ -21,7 +21,7 @@ const linesKid2 = (() => {
       { act: 'rest', st: [0], place: 'living', who: 'partner', face: 'giggle', run: 'talk', emote: '♪', t: '숙제하라고 했더니 {아이}이/가 볼을 잔뜩 부풀렸다. {짝}이/가 손가락으로 누르니까 뿡 소리가 났다. 열 번쯤 더 하고 나서 책을 폈다.' },
       { act: 'weekend', st: [0], months: [11, 12, 1, 2], place: 'playground', who: 'me', face: 'home', run: 'walk', emote: '♥', t: '길에 떨어진 장갑 한 짝을 {아이}이/가 주인이 찾기 쉽게 나뭇가지에 끼워 놨다. 집에 오는 길에 잘 있나 두 번이나 돌아봤다.' },
       { act: 'morning', st: [0], place: 'door', who: 'child', face: 'cheer', run: 'walk', emote: '♪', light: 'day', t: '파란 양말을 신어야 기분이 난다고 {아이}이/가 서랍을 다 뒤졌다. 나온 건 한 짝이다. 파란 것 하나, 흰 것 하나를 신고 신나서 나갔다.' },
-      { act: 'school', st: [1], place: 'classroom', who: 'teacher', face: 'giggle', run: 'write', emote: '♪', t: '새로 오신 사회 선생님이 웃을 때 우리 할머니랑 닮으셨단다. 그 뒤로 {아이}이/가 사회책을 편다. 내가 하라고 할 때는 안 펴던 책이다.' },
+      { act: 'school', st: [1], months: [3, 4, 9], place: 'classroom', who: 'teacher', face: 'giggle', run: 'write', emote: '♪', t: '새로 오신 사회 선생님이 웃을 때 우리 할머니랑 닮으셨단다. 그 뒤로 {아이}이/가 사회책을 편다. 내가 하라고 할 때는 안 펴던 책이다.' },
       { act: 'family', st: [1], months: [7, 12], place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♪', t: '방학 계획을 세우자니까 {아이}이/가 오늘은 그럴 기분이 아니란다. 핫케이크를 구워 줬다. 두 장째 먹다가 종이랑 연필을 들고 왔다.' },
       { act: 'weather', st: [1, 2], place: 'kitchen', who: 'me', face: 'home', run: 'talk', emote: '♪', light: 'rain', t: '비가 오니까 부침개를 먹어야 할 기분이라고 {아이}이/가 그런다. 부추를 사 오니 비가 그쳤다. 그래도 먹고 싶다고 해서 부쳐 줬다. 혼자 세 장을 먹었다.' },
       { act: 'me', st: [2], place: 'dinner', who: 'me', face: 'home', run: 'talk', emote: '♥', fx: '짜증-1', t: '회사에서 속상한 일이 있었다고 했다. {아이}이/가 무슨 일인지는 묻지도 않고 “그 사람이 나빴네” 한다. 누군지도 모르면서 내 편부터 든다.' },

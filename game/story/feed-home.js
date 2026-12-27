@@ -2056,7 +2056,7 @@ const homeLines = [
   { act: 'partner', st: [0, 1, 2], if: (s) => s.turn - s.flags.movedFar <= 4 && !on(s, 'jobless'), place: 'dinner',
     who: 'partner', face: 'home', run: 'talk', emote: '♪', light: 'dusk',
     t: '{짝} 사무실이 가까워져서 여섯 시 반이면 셋이 같이 밥을 먹는다. 오랜만이라 할 말이 없어서 다 같이 뉴스를 봤다.' },
-  { act: 'me', st: [0, 1, 2], if: (s) => s.turn - s.flags.movedFar <= 12 && !on(s, 'remote'), place: 'busStop',
+  { act: 'me', st: [0, 1, 2], if: (s) => s.turn - s.flags.movedFar >= 4 && s.turn - s.flags.movedFar <= 12 && !on(s, 'remote'), place: 'busStop',
     who: 'meOnly', run: 'rest', emote: '...', light: 'dusk',
     t: '퇴근길 정류장에서 옛날 동네로 가던 버스 번호를 찾았다. 이사 온 지가 언젠데 아직도 그런다.' },
   // 부부 사이가 오래 나쁜 집은 같은 줄을 여러 번 봤다. 그런 집에 보태는 줄.

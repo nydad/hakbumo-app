@@ -7151,6 +7151,29 @@ test('이어짐: 수능을 본 고3의 겨울에는 숙제와 다음 시험 줄�
   }
   assert(!e.amiss(s, '찢어진 정시 종이가 {아이} 문제집 사이에 끼워져 있다.'))
 })
+test('이어짐: 방학과 봄방학 아침에는 학교에 가느라 뛰는 줄이 안 나오고, 문자는 폰이 있는 집에만 보낸다', () => {
+  const hurry = e.feedLines.concat(e.linesKid2, e.linesKid)
+    .filter((r) => r.act === 'morning' && /지각할|버스를 놓쳤|지금 나가면|현관이 난리|학교에 간다고|학교까지|왜 안 깨웠냐고 소리/.test(String(r.t)))
+  assert(hurry.length >= 7, '아침 줄을 못 찾았다')
+  for (const r of hurry) {
+    for (const [turn, week] of [[34, 1], [46, 0], [47, 2], [58, 3]]) {
+      const s = at(turn, 7)
+      s.week = week
+      assert(e.amiss(s, String(r.t)), turn + '/' + week + ' ' + r.t)
+    }
+    const term = at(26, 7)
+    term.week = 1
+    assert(!e.amiss(term, String(r.t)), r.t)
+  }
+  // 막차에서 떠올린 아이한테 문자를 보내려면 아이에게 폰이 있어야 한다.
+  const last = e.feedLines.find((r) => String(r.t).startsWith('막차 옆자리')),
+    s = at(32, 7)
+  s.role = 'work'
+  s.own = { ...s.own, phone: undefined, folder: undefined }
+  delete s.own.phone
+  delete s.own.folder
+  assert(!last.if(s) && last.if({ ...s, turn: 61 }))
+})
 test('이어짐: 목표를 건 시험은 넘었는지 못 넘었는지로 한 번만 적고, 웃는 글과 우는 글이 나란히 남지 않는다', () => {
   for (let seed = 1; seed <= 8; seed++) {
     const s = e.startFamily({}, seed * 37)
