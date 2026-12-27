@@ -130,7 +130,7 @@ const dormMisses = (s, e) => highs[highKind(s)].dorm && (affairs[affairByOpen(e.
 // 부부 사이가 바닥인 집에서 둘이 노을을 보러 가거나 극장에 가면 화면의 숫자가 거짓말처럼 보인다.
 const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-chicken-car', 'e-tuesday', 'f-rooftop', 'z-eun-walk'])
 // 아이가 학교에 다니는 날이어야 말이 되는 이야기. 방학이거나 학교에 못 가는 동안에는 미룬다.
-const classTales = new Set('b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
+const classTales = new Set('a-first-period b-marry b-voice b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
 const classMisses = (s, e) => classTales.has(e.id) && !schoolToday(s)
 // 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad)에는 회사에서 벌어지는 이야기를 미룬다.
 // 앞에서 고른 일의 뒷이야기와 이어지는 큰일은 미루면 끊기므로 그대로 온다.
@@ -945,6 +945,8 @@ function issueMonth(s) {
   for (const item of s.queue) {
     if (item.week != null) continue
     const score = (w) => {
+      // 월초에 학교에 가던 집도 7월 넷째 주에는 방학이고 2월 셋째 주에는 종업식이 끝났다.
+      if (classTales.has(item.id) && !schoolToday({ ...s, week: w })) return -Infinity
       // 내가 고를 일은 고를 일끼리, 저절로 지나갈 일은 다른 일 모두와 떼어 놓는다.
       const near = Math.min(4, ...s.queue.filter((q) => q.week != null && (passesBy(s, item) || (!passesBy(s, q) && !plainKinds.has(q.kind)))).map((q) => Math.abs(q.week - w))),
         since = s.turn * 4 + w - (passesBy(s, item) ? lastStop : (s.acted ?? lastStop))
