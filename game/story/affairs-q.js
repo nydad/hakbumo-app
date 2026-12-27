@@ -366,6 +366,7 @@
       },
       {
         id: 'w-group-good',
+        atSchool: true,
         chain: true, keepAnswer: true,
         topic: '학교',
         place: 'classroom',
@@ -397,6 +398,7 @@
       },
       {
         id: 'w-group-bad',
+        atSchool: true,
         chain: true, keepAnswer: true,
         topic: '친구',
         place: 'store',
@@ -680,7 +682,7 @@
           '같은 반 {셋째}이/가 깁스한 {아이}을/를 보러 왔다가 신발을 신으면서 나한테 물었다. “그날 {상대}이/가 뒤에서 밀었다던데 진짜예요?” ' +
           ((why(s) !== 'pushed' && pastAffairChoice(s, 'w-cast-open') === 1) || (why(s) === 'alone' && pastAffairChoice(s, 'w-cast-write') === 0)
             ? '선생님은 민 애가 없다고 하셨는데, 이런 말까지 도니 또 가슴이 쿵쿵 뛰었다.'
-            : '{아이}은/는 뛰다가 넘어졌다고만 했었다. 정말인지 소문인지 모르겠는데 가슴이 쿵쿵 뛰었다.'),
+            : (why(s) === 'dared' && pastAffairChoice(s, 'w-cast-open') === 0 ? '{아이}은/는 계단에서 넘어졌다고만 했었다. ' : '{아이}은/는 뛰다가 넘어졌다고만 했었다. ') + '정말인지 소문인지 모르겠는데 가슴이 쿵쿵 뛰었다.'),
         pick: [
           {
             say: '{상대}네 집에 찾아가서 따진다',
@@ -758,6 +760,7 @@
       },
       {
         id: 'w-cast-good',
+        atSchool: true,
         chain: true,
         topic: '몸',
         place: 'clinic',

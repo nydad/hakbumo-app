@@ -95,7 +95,7 @@ const snackBill = (() => {
 
   affairStories.push(
     {
-      id: 'w-lend-open', keepAnswer: true,
+      id: 'w-lend-open', atSchool: true, keepAnswer: true,
       chain: true,
       topic: '친구',
       place: 'dinner',
@@ -161,7 +161,7 @@ const snackBill = (() => {
       ],
     },
     {
-      id: 'w-lend-class', keepAnswer: true,
+      id: 'w-lend-class', atSchool: true, keepAnswer: true,
       chain: true,
       topic: '친구',
       place: 'door',
@@ -278,6 +278,7 @@ const snackBill = (() => {
     },
     {
       id: 'w-lend-bad',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'street',

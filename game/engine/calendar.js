@@ -100,6 +100,13 @@ const faceIsNew = (s, e) => {
     met = s.flags?.met || []
   return !met.includes(faceMark(e.id, n)) && (n > 0 || e.faces.some((_, i) => met.includes(faceMark(e.id, i + 1))))
 }
+// 앞의 아이 때 읽은 글이 글자까지 그대로 다시 나올 이야기인가
+const readTale = (s, e) => !!s.flags?.met?.includes(e.id) && !faceIsNew(s, e)
+// 아직 못 본 이야기나 못 본 꼴이 하나라도 있으면 그것만 남긴다. 다 본 것뿐이면 받은 그대로 준다.
+const freshTales = (s, rows, taleOf = (e) => e) => {
+  const left = rows.filter((r) => !readTale(s, taleOf(r)))
+  return left.length ? left : rows
+}
 // 별거 중에는 짝이 집에 있는 이야기를 보내지 않는다. 조건에 separate 를 직접 적은 이야기와 고비는 그 조건대로 둔다.
 const bothHome = new WeakMap()
 const tellsOfBoth = (e) => {
@@ -129,13 +136,13 @@ const jobMisses = (s, e) => hiredNow(s) && !jobOk.has(e.id) && !e.id.startsWith(
 const dormMisses = (s, e) => highs[highKind(s)].dorm && (affairs[affairByOpen(e.id)]?.who === 'child' || ['floor', 'hakwon', 'voice'].includes(affairByOpen(e.id)))
 // 부부 사이가 바닥인 집에서 둘이 노을을 보러 가거나 극장에 가면 화면의 숫자가 거짓말처럼 보인다.
 const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-chicken-car', 'e-tuesday', 'f-rooftop', 'z-eun-walk'])
-// 아이가 학교에 다니는 날이어야 말이 되는 이야기. 방학이거나 학교에 못 가는 동안에는 미룬다.
-const classTales = new Set('a-first-period b-marry b-voice b-witness-after b-exam-low b-exam-mid b-table b-knit b-smoke b-mic h-visit h-nap d-baby d-bell d-seteuk c-cheat hx-report-1'.split(' '))
-const classMisses = (s, e) => classTales.has(e.id) && !schoolToday(s)
 // 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad)에는 회사에서 벌어지는 이야기를 미룬다.
 // 앞에서 고른 일의 뒷이야기와 이어지는 큰일은 미루면 끊기므로 그대로 온다.
-const tellsOfDesk = (e) => (e.deskTold ??= e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|회의하는 중|일찍 회의가|시 반 회의가|나는 회사라|일하는데 |퇴근길|퇴근하니|퇴근하고 |일찍 퇴근|출근하려고|박 부장/.test(String(e.text)))
-const leaveMisses = (s, e) => on(s, 'onLeave') && !e.chain && tellsOfDesk(e)
+// 낱말로는 안 걸리지만 회사에 나가고 있어야 말이 되는 이야기(고른 뒤의 글까지 본 것)
+const heldOnLeave = new Set('s-tenk s-grayhair b-marry b-speaker b-concert b-approve b-appnotice h-yell z-mok-park m-tax'.split(' '))
+const tellsOfDesk = (e) => (e.deskTold ??= heldOnLeave.has(e.id) || e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|회의하는 중|일찍 회의가|시 반 회의가|나는 회사라|일하는데 |퇴근길|퇴근하니|퇴근하고 |일찍 퇴근|출근하려고|박 부장/.test(String(e.text)))
+// 한 달만 쉬기로 한 집(w-sick-work 의 첫째 보기)은 그달과 다음 달까지 본다.
+const leaveMisses = (s, e) => (on(s, 'onLeave') || (on(s, 'sickRest') && s.turn <= s.seen['w-sick-work'] + 1)) && !e.chain && tellsOfDesk(e)
 // 월초에 정한 일, 텅 빈 주로 당긴 일, 소소한 하루도 같은 집의 기억을 쓴다.
 const fits = (s, e) => !twinMet(s, e) && !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
@@ -460,6 +467,8 @@ function poolPick(s, taken, salt, around = () => true) {
       around(r.e),
   )
   if (!ready.length) return null
+  // 다시 키우는 집에는 못 본 이야기부터 보낸다.
+  ready = freshTales(s, ready, (r) => r.e)
   // 이 집에 안 올 이야기로 정해진 것은 다른 것이 없을 때만 꺼낸다.
   const own = ready.filter((r) => !skipsHome(s, r.e))
   if (own.length) ready = own
@@ -951,7 +960,7 @@ function issueMonth(s) {
     if (item.week != null) continue
     const score = (w) => {
       // 월초에 학교에 가던 집도 7월 넷째 주에는 방학이고 2월 셋째 주에는 종업식이 끝났다.
-      if (classTales.has(item.id) && !schoolToday({ ...s, week: w })) return -Infinity
+      if (classMisses({ ...s, week: w }, storyOf(item.id))) return -Infinity
       // 내가 고를 일은 고를 일끼리, 저절로 지나갈 일은 다른 일 모두와 떼어 놓는다.
       const near = Math.min(4, ...s.queue.filter((q) => q.week != null && (passesBy(s, item) || (!passesBy(s, q) && !plainKinds.has(q.kind)))).map((q) => Math.abs(q.week - w))),
         since = s.turn * 4 + w - (passesBy(s, item) ? lastStop : (s.acted ?? lastStop))
@@ -1061,6 +1070,22 @@ function keepPace(s) {
   // 그만큼 다음 달에 부르는 이야기가 준다.
   if (s.stops?.length) s.stops[s.stops.length - 1]++
 }
+// 달을 열 때 잡아 둔 이야기를 그 주가 왔을 때 한 번 더 이 집에 대 본다. 그사이 방학을 했거나, 앞에서 고른 일로 사정이 달라졌으면 그대로 내보내지 않는다.
+// 학교에 가야 하는 이야기는 학교에 가는 주로 옮기고, 뒷이야기는 다음 달에 다시 보고, 나머지는 버린다. 버린 자리는 keepPace 가 채운다.
+// 큰일과 고비, 방금 고른 말에 바로 이어지는 이야기는 저마다 때를 따로 보므로 건드리지 않는다.
+function holdBack(s) {
+  for (const q of s.queue.filter((q) => q.kind === 'story' && (q.week ?? 0) <= s.week && !q.affair && !q.crisis && !q.paced && !q.play && q.from?.turn !== s.turn)) {
+    const e = storyOf(q.id),
+      rest = s.queue.filter((x) => x !== q)
+    if (!e || fits({ ...s, queue: rest }, e)) continue
+    s.queue = rest
+    if (classMisses(s, e)) {
+      const week = [1, 2, 3].map((n) => s.week + n).find((w) => w <= lastWeek && !classMisses({ ...s, week: w }, e))
+      if (week) slipIn(s, null, { ...q, week })
+      else if (!staleBy(e, s.turn + 1)) s.due.push({ turn: s.turn + 1, id: q.id, from: q.from ?? null })
+    } else if (q.from) s.due.push({ turn: s.turn + 1, id: q.id, from: q.from, tries: 1 })
+  }
+}
 // 빈 주에 세울 일. 이달에 올 수 있는 이야기를 당겨 오고, 없으면 소소한 하루나 섞어 뽑는 이야기, 그것도 없으면 저절로 지나갈 일을 내가 고르게 세운다.
 function paceStory(s, here) {
   const taken = s.queue.filter((q) => q.kind === 'story').map((q) => q.id),
@@ -1078,11 +1103,11 @@ function paceStory(s, here) {
     ways = {
       // 아직 제 달이 안 된 이야기를 당겨 온다. 나중에 올 것이 먼저 오는 것이라 한 판의 수는 그대로다.
       roam() {
-        const list = storyBook().roam.filter(
+        const list = freshTales(s, storyBook().roam.filter(
           (r) =>
             inSeason(s, r) && s.seen[r.e.id] == null && !taken.includes(r.e.id) && !s.due.some((d) => d.id === r.e.id) && !canPass(r.e) && may(r.e) &&
             !affairShut(s, r.e.id) && !affairHushes(s, r.e) && fits(s, r.e) && comesTo(s, r.e) && alike(s, r.e, taken) < 1,
-        )
+        ), (r) => r.e)
         // 올 수 있는 달이 얼마 안 남은 것부터 부른다.
         // 지난 회차에서 본 일이나 방금 나온 화제는 잠시 미룬다. 앞에서 고른 일의 뒷이야기는 이어 준다.
         const n = list.map((r) => {
@@ -2197,6 +2222,8 @@ function choose(s, item, i, by = '') {
   }
   const at = s.queue.indexOf(item)
   if (at >= 0) s.queue.splice(at, 1)
+  // 방금 고른 일로 사정이 달라졌으면 이번 주에 남은 이야기를 다시 대 본다. 학교에 못 가게 된 아이가 같은 주에 급식을 먹지 않는다.
+  holdBack(s)
   let mini = slipped ? p.risk.mini : p.mini
   // 아이 말을 듣는 놀이는 한 집에서 두 번까지만 한다. 그다음부터는 이야기의 글로 끝난다.
   if (mini === 'talk') {
@@ -2253,7 +2280,7 @@ function choose(s, item, i, by = '') {
 // 언제 몇 번 오는지는 본디 고비가 정하고 여기서는 어느 모습으로 올지만 고른다. 안 겪은 모습부터 온다.
 function crisisFace(s, e) {
   const faces = crises.filter((x) => x.as === e.id),
-    all = [e, ...faces.filter((x) => (!x.if || x.if(s)) && !(on(s, 'separate') && tellsOfBoth(x)) && !highMisses(s, x))]
+    all = [e, ...faces.filter((x) => (!x.if || x.if(s)) && !(on(s, 'separate') && tellsOfBoth(x)) && !classMisses(s, x) && !highMisses(s, x))]
   if (all.length < 2) return e
   // 본디 모습으로 겪은 횟수는 다른 모습으로 겪은 횟수를 빼면 나온다. 예전 저장도 이 셈이 맞는다.
   const lived = (x) => (s.count[x.id] || 0) - (x === e ? sum(faces.map((f) => s.count[f.id] || 0)) : 0),
@@ -2306,7 +2333,7 @@ function findCrisis(s) {
     // 무거운 일이 막 지나갔는데 반가운 일이 끼어들면 앞의 일이 없던 일이 된다.
     if (((e.level || 1) < 2 || warmOnes.has(e.id)) && (s.hush > 0 || affairHeavy(s))) return false
     if ((e.level || 1) < 3 && affairHushes(s, e)) return false
-    if (crux.clashes(s, e.id) || affairSkips(s, e) || twinMet(s, e) || highMisses(s, e) || jobMisses(s, e) || leaveMisses(s, e)) return false
+    if (crux.clashes(s, e.id) || affairSkips(s, e) || twinMet(s, e) || classMisses(s, e) || highMisses(s, e) || jobMisses(s, e) || leaveMisses(s, e)) return false
     // 고3 10월은 원서 뒤 할 일과 기도만으로도 바쁘다. 급하지 않은 고비는 미룬다.
     if (year(s) === 9 && monthInSchool(s) === 7 && (e.level || 1) < 2) return false
     return !!e.crisis(s)

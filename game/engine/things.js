@@ -96,6 +96,15 @@ const homeThings = (() => {
     const now = weekNo(s),
       since = now - (s.thingAt ?? -99)
     if (since < 3) return null
+    // 여덟 달 동안 안 나온 동물은 새 물건보다 먼저 나온다.
+    const pet = petOf(s)
+    if (pet && s.turn - pet.turn >= 6 && now - (pet.at ?? -99) > 32) {
+      const row = petLine(s)
+      if (row) {
+        s.thingAt = now
+        return row
+      }
+    }
     const come = thingList.find((t) => due(s, t) && fitting(s, t.come) && !(affairLow(s) && sunny(t.come)))
     if (come) {
       s.thingAt = now

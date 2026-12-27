@@ -110,7 +110,7 @@
       { when: 'hot', place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest',
         t: '{아이} 책상 앞에 붙어 있던 {친구}, {상대}이랑/랑 찍은 사진이 없어졌다. 서랍에 뒤집어 넣어 놓은 걸 보고 얼른 도로 닫았다.' },
       { when: 'hot', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone',
-        t: '같은 반 엄마가 요즘 {아이}네 세 명은 왜 따로 다니냐고 물었다. 남의 집도 아는 일을 나는 며칠 전에야 알았다.' },
+        t: '같은 반 엄마가 요즘 {아이}네 세 명은 왜 따로 다니냐고 물었다. 남의 집도 아는 일을 나는 뒤늦게야 알았다.' },
       { when: 'hot', place: 'living', who: 'couple', face: 'uneasy', run: 'talk', light: 'night',
         t: '{짝}은/는 애들 일은 며칠이면 풀린다고 하고 나는 벌써 며칠이 지났다고 했다. 말이 길어지니 {아이}이/가 방문을 닫았다.' },
       { when: 'hot', if: phone, place: 'room', who: 'child', face: 'uneasy', run: 'phone', light: 'night',
@@ -166,7 +166,7 @@
       { when: 'ease', if: atSchool, place: 'dinner', who: 'child', face: 'home', run: 'talk',
         t: '{아이}이/가 요즘 짝꿍 {셋째} 얘기를 자주 한다. {친구} 얘기만 하던 애한테서 다른 이름을 들으니 마음이 좀 놓인다.' },
       { when: 'ease', if: atSchool, place: 'door', who: 'child', face: 'home', run: 'walk', light: 'day',
-        t: '{아이}이/가 {친구}을/를 안 기다리고 먼저 학교에 갔다. 가다 만나면 같이 가고 아니면 혼자 가면 된단다. 지난달보다 훨씬 편해 보인다.' },
+        t: '{아이}이/가 {친구}을/를 안 기다리고 먼저 학교에 갔다. 가다 만나면 같이 가고 아니면 혼자 가면 된단다. 전보다 훨씬 편해 보인다.' },
       { when: 'ease', if: atSchool, place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night',
         t: '자려고 누운 {아이}이/가 “오늘은 아무 일도 없었어” 했다. 짝 때문에 싸우고 온 날들을 생각하면 이 말이 제일 반갑다.' },
       { when: 'ease', place: 'living', who: 'child', face: 'home', run: 'rest',
@@ -241,6 +241,7 @@
   affairStories.push(
     {
       id: 'w-three-open',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       big: true,
@@ -383,6 +384,7 @@
     },
     {
       id: 'w-three-told',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       topic: '친구',
@@ -516,6 +518,7 @@
     },
     {
       id: 'w-three-bus',
+      atSchool: true,
       chain: true,
       topic: '학교',
       place: 'paper',
@@ -592,6 +595,7 @@
     },
     {
       id: 'w-three-room',
+      atSchool: true,
       chain: true,
       topic: '학교',
       place: 'desk',
@@ -671,6 +675,7 @@
     },
     {
       id: 'w-three-group',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       topic: '학교',
@@ -755,6 +760,7 @@
     },
     {
       id: 'w-three-monday',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'kitchen',
@@ -819,6 +825,7 @@
     },
     {
       id: 'w-three-chat',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       topic: '친구',
@@ -829,7 +836,7 @@
       alarm: 'chat',
       light: 'night',
       title: '한 명이 빠진 대화방이 있다',
-      text: '{아이}, {친구}, {상대}이/가 쓰던 단톡방에 일주일째 아무도 글을 안 쓴다고 한다. 싸웠다 풀었다 하더니 또 무슨 일이 있는 것 같다. {아이}이/가 휴대폰을 내려놓으며 말했다. “둘이서만 하는 방이 따로 있어.” 누구랑 누구냐고 물으니 휴대폰을 도로 집어 든다.',
+      text: '{아이}, {친구}, {상대}이/가 쓰던 단톡방에 일주일째 아무도 글을 안 쓴다고 한다. 싸웠다 풀었다 하더니 또 무슨 일이 있는 것 같다. {아이}이/가 카톡을 보다 말고 말했다. “둘이서만 하는 방이 따로 있어.” 누구랑 누구냐고 물으니 도로 카톡만 본다.',
       pick: [
         {
           say: '“그 방에서는 무슨 얘기를 해?” 하고 묻는다',
@@ -1172,7 +1179,7 @@
       title: '누굴 좋아하는지 반에 다 퍼졌다',
       // 중2 봄에 지우개 얘기를 들은 집은 {그애}을/를 벌써 안다.
       text: (s) =>
-        (s.seen['f-eraser'] != null
+        (s.seen['f-eraser'] != null || pastChoice(s, 'ho-back-w-reasons') === 0
           ? '{아이}이/가 {그애}을/를 좋아한다는 얘기가 반에 다 퍼졌다고 한다. '
           : '{아이}이/가 {그애}을/를 좋아하는 줄은 꿈에도 몰랐는데 그 얘기가 벌써 반에 다 퍼졌다고 한다. ') +
         '오늘은 {그애}이/가 지나가는데 애들이 {아이} 이름을 부르며 웃었단다. {아이}은/는 {친구}이/가 말한 것 같다며 베개에 얼굴을 묻고 울었다.',
@@ -1376,7 +1383,7 @@
           heat: 8,
           place: 'elevator',
           face: 'quiet',
-          then: '엘리베이터 문이 닫힐 때 보니 {친구}이/가 울고 있었다. {아이}한테 갔다고 하니 “벌써?” 하고 창밖을 내다봤다. 나오고 싶기는 했던 거다. 그럼 전화해 보라니까 고개를 저었다.',
+          then: '현관문을 닫으면서 보니 {친구}이/가 울고 있었다. {아이}한테 갔다고 하니 “벌써?” 하고 창밖을 내다봤다. 나오고 싶기는 했던 거다. 그럼 전화해 보라니까 고개를 저었다.',
         },
       ],
     },
@@ -1413,7 +1420,7 @@
           say: '“누구 좋아하는 건 창피한 일 아니야”',
           mark: '함께',
           fx: '신뢰+6 의욕+3 체력-2',
-          then: '{아이}이/가 {나}도 누구 좋아해 봤냐고 묻길래 중학교 때 얘기를 해 줬다. 이름이 뭐냐, 말은 해 봤냐, 끝도 없이 물어본다. 말도 못 해 보고 끝났다고 했더니 그럼 자기가 낫다고 한다. 맞는 말이라 같이 웃었다.',
+          then: (s) => (pastChoice(s, 'ho-back-w-reasons') === 1 || pastChoice(s, 'l-mine') === 0 || pastAffairChoice(s, 'w-breakup-camps') === 2 || pastChoice(s, 'f-comfy') === 2 ? '{아이}이/가 전에 해 준 얘기 말고 또 없냐고 묻길래 ' : '{아이}이/가 {나}도 누구 좋아해 봤냐고 묻길래 ') + '중학교 때 얘기를 해 줬다. 이름이 뭐냐, 말은 해 봤냐, 끝도 없이 물어본다. 말도 못 해 보고 끝났다고 했더니 그럼 자기가 낫다고 한다. 맞는 말이라 같이 웃었다.',
         },
         {
           say: '그 얘기는 접고 같이 드라마를 본다',

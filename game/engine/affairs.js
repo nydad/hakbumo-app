@@ -632,7 +632,8 @@ const yarnKeys = {
   // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다. 짝꿍이 부산으로 가는 얘기라 부산 집에는 안 온다.
   // 같은 해에 짝꿍이 배가 아파 학교를 빠지는 집(w-skip-mate)에도 안 온다. 전학 간 짝꿍이 다음 주에 우리 학교를 또 빠지게 된다.
   desk: (s) => month(s) < 11 && s.area !== 6 && ![...s.due, ...s.queue].some((d) => d.id === 'w-skip-mate') && !(s.seen['w-skip-mate'] != null && year({ turn: s.seen['w-skip-mate'] }) === year(s)),
-  work: (s) => !on(s, 'onLeave') && s.seen['z-bun-work'] == null,
+  // 아이가 버스로 회사에 찾아온다. 먼 동네로 이사해서 자리를 옮긴 집에는 안 온다.
+  work: (s) => !on(s, 'onLeave') && s.seen['z-bun-work'] == null && s.flags.movedFar == null && s.seen['h-far-office'] == null,
   // {친구} 저녁을 챙겨 준 집(a-snack-tab)에는 저녁을 혼자 먹는 친구 얘기를 또 하지 않는다.
   meal: (s) => pastChoice(s, 'a-snack-tab') !== 2,
   book: () => true,
@@ -842,6 +843,8 @@ function affairWeek(s) {
     ending = thin ? '' : weeks < (e.min ?? 8) && !((a.heat <= 4 || done) && weeks >= Math.max(e.least || 0, a.shape === 'brief' ? 2 : e.short ? 3 : 8)) ? '' : a.heat <= 12 ? 'good' : a.heat >= 92 ? 'bad' : done || weeks >= max ? (a.heat < 46 ? 'good' : 'bad') : ''
   // 반에서 벌어진 일은 방학에 맺지 않는다. 끝 이야기가 다 교실 얘기라서 개학하는 주까지 기다린다.
   if (ending && e.within === 'class' && isVacation(s) && weeks < max + 3) return
+  // 끝 이야기 하나만 학교 얘기인 일도 학교에 가는 주까지 기다린다.
+  if (ending && classMisses(s, storyOf(e[ending]) || {}) && weeks < max + 6) return
   if (ending) {
     a.over ??= now
     if (now - a.last < 2 || busy) if (!late) return
@@ -1247,7 +1250,7 @@ function slideCare(s, moved) {
 function unseenRow(s, key, rows, told) {
   const [best] = rows
     .map((r, i) => ({ r, i }))
-    .filter(({ r, i }) => !told.includes(i) && (!r.if || r.if(s)) && !(key.startsWith('slide/') && amiss(s, String(r.t))))
+    .filter(({ r, i }) => !told.includes(i) && (!r.if || r.if(s)) && !classMisses(s, r) && !(key.startsWith('slide/') && amiss(s, String(r.t))))
     .map((x) => ({ ...x, score: roll(s, key + x.i, 0) + (x.r.if ? 0.3 : 0) - (staleStuff(s, stuffIn(x.r.t)) ? 1 : 0) - (lineOld(s, key, x.r) ? 3 : 0) }))
     .sort((a, b) => b.score - a.score)
   if (!best) return null
@@ -1457,7 +1460,8 @@ function afterLine(s, only = null) {
   const now = weekNo(s)
   // 한 달 넘게 밀린 줄은 버린다. 철이 바뀌면 거짓말이 된다.
   // 철을 안 타는 줄(backthen.js)은 keep 에 적은 주만큼 더 기다린다.
-  s.after = s.after.filter((x) => now - x.at < (x.keep || 5))
+  // 학교 가는 날에만 나오는 줄은 방학 동안 못 나온 만큼 더 기다린다.
+  s.after = s.after.filter((x) => now - x.at < (x.keep || 5) + (afterRow(s, x)?.atSchool ? 8 : 0))
   const heavy = s.hush > 0 || affairLow(s)
   for (const x of s.after) {
     if (x.at > now || (only && !only(x))) continue
@@ -1467,7 +1471,7 @@ function afterLine(s, only = null) {
     const plain = typeof match.t === 'function' ? { ...match, t: match.t(s) } : match,
       fine = (r) =>
         !affairMutes(s, affairIdOf(x.id)).some((m) => m.test(r.t)) &&
-        !(heavy && sunny(r)) && !amiss(s, r.t) &&
+        !(heavy && sunny(r)) && !amiss(s, r.t) && !classMisses(s, r) &&
         !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) &&
         !(on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t))
     // 전학이나 이사로 끊긴 첫사랑이 이번 주에 도서관에 같이 가지는 않는다.
@@ -1511,7 +1515,7 @@ function nextOmenSign(s, id, gone, preview = false) {
     canAsk = !preview && !gone.length && affairs[id].ask
   return (affairs[id].signs || [])
     .map((r, i) => ({ r, i, at: roll(s, 'sign/' + id + i, 0), old: +lineOld(s, 'sign', r) }))
-    .filter(({ r, i }) => !gone.includes(i) && !shown.includes(i) && (last[i] == null || canAsk) && (!r.if || r.if(s)) && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|세 식구/.test(r.t)))
+    .filter(({ r, i }) => !gone.includes(i) && !shown.includes(i) && (last[i] == null || canAsk) && (!r.if || r.if(s)) && !classMisses(s, r) && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|세 식구/.test(r.t)))
     .sort((a, b) => (last[a.i] ?? -1) - (last[b.i] ?? -1) || !!b.r.first - !!a.r.first || a.old - b.old || a.at - b.at)[0]
 }
 function signLine(s) {
@@ -1561,7 +1565,7 @@ function affairLine(s) {
   const pool = (e.lines || [])
     .map((r, i) => ({ r, i }))
     .filter(({ r }) => !mutes.some((m) => m.test(String(r.t))))
-    .filter(({ r }) => a.id === 'skip' || !amiss(s, String(r.t)))
+    .filter(({ r }) => a.id === 'skip' || (!amiss(s, String(r.t)) && !classMisses(s, r)))
     .filter(({ r, i }) => (r.when || 'mid') === phase && !(a.used || []).includes(i) && !(s.affairSaid || []).includes(feedMark({ act: a.id, t: r.t })) && (!r.if || r.if(s)))
     .filter(({ r }) => !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|세 식구/.test(r.t)))
   if (!pool.length) return null

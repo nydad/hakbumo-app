@@ -835,6 +835,7 @@ const storiesOnce = [
   },
   {
     id: 'o-vote-win',
+    atSchool: true,
     chain: true,
     topic: '학교',
     place: 'living',
@@ -882,6 +883,7 @@ const storiesOnce = [
   },
   {
     id: 'o-vote-lose',
+    atSchool: true,
     chain: true,
     topic: '학교',
     place: 'living',
@@ -1186,7 +1188,7 @@ const storiesOnce = [
         say: '그 돈으로 할머니 찜질기를 산다',
         mark: '함께', plain: true,
         fx: '스트레스-5 신뢰+4 현금-5',
-        then: '모자라는 돈은 내가 보탰다. 할머니는 이런 걸 왜 사 왔냐고 하시더니, 다음 주에 가 보니 허리에 대고 계셨다. 허리가 아프시면 진작 말씀을 하시지.',
+        then: '모자라는 돈은 내가 보탰다. 할머니는 이런 걸 왜 사 왔냐고 하시더니, 다음 주에 가 보니 허리에 대고 계셨다. 요즘 허리가 많이 아프셨던 모양이다.',
         face: 'proud',
       },
       {
@@ -1225,7 +1227,7 @@ const storiesOnce = [
         say: '“여보, 당신이 좀 봐 줘”',
         mark: '웃기', plain: true,
         fx: '부부+6 신뢰+2 집중-3',
-        then: '{짝}이/가 안경을 쓰고 들여다보더니 이건 문제가 잘못됐다고 했다. 답지를 보니 문제는 멀쩡했다. 둘이 옥신각신하며 웃고 있으니까 {아이}이/가 시끄러워서 집중이 안 된다고 짜증을 냈다.',
+        then: '{짝}이/가 눈을 비비고 들여다보더니 이건 문제가 잘못됐다고 했다. 답지를 보니 문제는 멀쩡했다. 둘이 옥신각신하며 웃고 있으니까 {아이}이/가 시끄러워서 집중이 안 된다고 짜증을 냈다.',
         face: 'giggle',
       },
       {
@@ -1944,7 +1946,7 @@ Object.assign(afterBook, {
   'h-flu-back': [
     { t: '한의원에서 배운 대로 저녁마다 거실에 누워 허리를 편다. {아이}이/가 옆에서 따라 하다가 나보다 먼저 잠들었다.', place: 'living', who: 'me', face: 'sleepy', run: 'rest', light: 'night', fx: '신뢰+1' },
     {
-      t: '복대를 찬 지 보름째다. 후배가 요즘 자세가 좋아졌다고 한다. 양말은 아직도 아침마다 {아이}이/가 신겨 준다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀',
+      t: '복대를 계속 차고 다닌다. 후배가 요즘 자세가 좋아졌다고 한다. 양말은 아직도 아침마다 {아이}이/가 신겨 준다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀',
       slip: { t: '디스크라는 말을 들은 뒤로 장바구니는 {아이}이/가 든다. 2주가 지났는데도 안 내놓는다. 무거울 텐데 물어보면 하나도 안 무겁다고 한다.', place: 'store', who: 'me', face: 'home', run: 'walk', fx: '신뢰+1' },
     },
     { t: '{아이}이/가 요즘도 가끔 밥을 안친다. 물도 이제 딱 맞게 잡는다. 설거지까지 해 달라고 했더니 그건 안 배웠다고 한다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'walk', fx: '스스로+1' },

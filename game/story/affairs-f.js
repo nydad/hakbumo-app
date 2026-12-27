@@ -198,6 +198,8 @@ const cutMemory = (() => {
       'b-concert', 'b-cars', 'b-tissue', 'b-diary', 'b-demerit', 'b-homework', 'b-only', 'b-movie', 'b-speaker', 'b-kickout',
       'b-knit', 'b-cast', 'b-note', 'f-fridge', 'f-leftover', 'f-radish', 'f-informant', 'z-bun-duck', 'z-pyeong-snack', 'z-child-go',
       'h-buddy', 'h-lie', 'h-echo', 'h-elevator', 'h-answer', 'h-hair', 'h-umbrella', 'h-hand',
+      // 학원을 그만두겠다는 주(w-cut-move)에 학원 막차를 놓치는 이야기가 겹치지 않게 한다.
+      'z-nam-lastbus',
     ],
     // 끝내 갈라선 집에는 {친구}네 치킨집에 얽힌 외상 얘기가 오지 않는다. 새로 사귄 {친구}네는 치킨집을 하지 않는다.
     skips: ['a-snack-tab'],
@@ -948,6 +950,7 @@ const cutMemory = (() => {
   affairStories.push(
     {
       id: 'w-party-open',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'living',
@@ -982,7 +985,7 @@ const cutMemory = (() => {
                 '{아이}이/가 잠깐 생각하더니 말했다. “저번에 영화 보자고 할 때 내가 ' +
                 (academy(s) ? '학원 때문에' : '집에 일이 있어서') +
                 ' 토요일은 안 된다고 했어. 그 전에도 한 번.” 그래서 이번에는 안 물어봤나 보다며 고개를 숙였다. ' +
-                (academy(s) ? '토요일 수업을 평일로 옮길 수 있는지 월요일에 학원에 물어봐야겠다.' : '토요일마다 할머니 댁에 데리고 다닌 것도 좀 줄여야겠다.'),
+                (academy(s) ? '토요일 수업을 평일로 옮길 수 있는지 월요일에 학원에 물어봐야겠다.' : '토요일마다 장 보러 데리고 다닌 것도 좀 줄여야겠다.'),
             },
             seats: {
               clue: '{상대}이/가 금요일에 {아이}한테 무슨 말을 하려다가 말았다.',
@@ -1029,6 +1032,7 @@ const cutMemory = (() => {
     },
     {
       id: 'w-party-monday',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'door',
@@ -1104,6 +1108,7 @@ const cutMemory = (() => {
     },
     {
       id: 'w-party-next',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'kitchenNight',
@@ -1131,7 +1136,7 @@ const cutMemory = (() => {
               heat: -9,
               then: (s) =>
                 '{상대}이/가 “진짜? 토요일에 돼?” 하고 좋아했단다. ' +
-                (academy(s) ? '학원 수업은 일요일로 한 번 옮겼다. ' : '토요일에 가려던 할머니 댁은 일요일로 미뤘다. ') +
+                (academy(s) ? '학원 수업은 일요일로 한 번 옮겼다. ' : '토요일에 보려던 장은 일요일로 미뤘다. ') +
                 '저녁에 팝콘 냄새를 풍기며 들어와서는 영화 줄거리를 처음부터 끝까지 다 말해 줬다.',
             },
             seats: {
@@ -1218,6 +1223,7 @@ const cutMemory = (() => {
     },
     {
       id: 'w-party-bad',
+      atSchool: true,
       chain: true,
       topic: '친구',
       place: 'living',
@@ -1273,7 +1279,7 @@ const cutMemory = (() => {
           miss: {
             fx: '체력+3 스스로+3 신뢰-4',
             face: 'uneasy',
-            then: '괜히 건드릴까 봐 주말 얘기를 안 했더니 {아이}도 안 한다. 토요일이면 거실에서 텔레비전을 보다가 일찍 잔다. 일요일 저녁에 방에 가 보니 월요일이 싫다며 이불을 뒤집어쓰고 있었다.',
+            then: '괜히 건드릴까 봐 주말 얘기를 안 했더니 {아이}도 안 한다. 토요일이면 거실에서 만화책을 보다가 일찍 잔다. 일요일 저녁에 방에 가 보니 월요일이 싫다며 이불을 뒤집어쓰고 있었다.',
           },
         },
       ],

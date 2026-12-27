@@ -108,7 +108,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'mid', if: (s) => told(s) && kinKnow(s), t: '큰집에서 이번 달 할머니 병원비라며 15만 원을 보냈다. 못 가 봐서 미안하다는 말도 같이 왔다. 속으로 서운해하던 참이라 좀 찔렸다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '현금+15' },
       { when: 'mid', if: here, t: '{아이}이/가 할머니랑 텔레비전을 보는데 할머니가 같은 걸 또 물으셨다. {아이}이/가 처음 듣는 것처럼 대답해 드렸다.', place: 'living', who: 'grandma', face: 'home', run: 'rest' },
       { when: 'mid', if: (s) => on(s, 'grannyMeds') && there(s), t: '할머니 약 봉지가 세 개에서 하나로 줄었다. 아침에 전화드리니 목소리는 또렷하신데, 어제 한 얘기를 또 하시기는 한다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone' },
-      { when: 'mid', if: tested, t: '할머니 병원 때문에 이번 달에 반차를 세 번 냈다. 박 부장은 자기 어머니도 그러셨다면서 내일 아침 회의는 빠지라고 했다.', place: 'office', who: 'boss', face: 'home', run: 'talk' },
+      { when: 'mid', if: tested, t: '할머니 병원 때문에 벌써 반차를 세 번 냈다. 박 부장은 자기 어머니도 그러셨다면서 내일 아침 회의는 빠지라고 했다.', place: 'office', who: 'boss', face: 'home', run: 'talk' },
       { when: 'mid', if: before, t: '할머니가 오늘은 전화를 한 번만 하셨다. {아이} 시험이 언제인지도 정확히 아신다. 이런 날은 내가 괜히 걱정했나 싶다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'phone' },
       // 잦아들 때
       { when: 'ease', if: (s) => there(s) && on(s, 'grannySeven'), t: '저녁 여섯 시에 {아이}이/가 먼저 전화를 드린 뒤로 할머니 전화가 하루 한두 통으로 줄었다. {아이}도 이제 알람 없이 전화를 건다.', place: 'roomDay', who: 'child', face: 'home', run: 'phone' },
@@ -206,7 +206,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       text: (s) =>
         // 이 큰일은 할머니가 가까이 사셔야 말이 된다. 멀리 이사한 집은 할머니도 따라 옮기셨다.
         (s.flags.movedFar == null ? '할머니가' : '우리를 따라 이 동네로 이사 오신 할머니가') +
-        ' 시장 앞 정류장에서 집에 가는 버스를 모르겠다며 한 시간을 앉아 계셨다. 일주일에 두 번씩 다니시는 시장이다. ' +
+        ' 시장 앞 정류장에서 집에 가는 버스를 모르겠다며 한 시간을 앉아 계셨다. 일주일에 두 번씩 다니시던 시장이다. ' +
         (grandpa(s) ? '옆에 있던 사람이 {짝아버지}한테 먼저 걸었는데 안 받으셔서 나한테 연락해 줬다. 일하다 말고 뛰어갔더니' : '옆에 있던 사람이 할머니 휴대폰으로 연락해 줘서 일하다 말고 뛰어갔더니') +
         ', 할머니는 네가 여기 웬일이냐며 웃으셨다.',
       pick: [
@@ -548,7 +548,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       text: (s) =>
         (on(s, 'grannyLow')
           ? '할머니 요양등급이 제일 낮게 나와서 낮에 센터에 일주일에 두세 번만 가신다. 나머지는 누가 맡을지 물었더니 '
-          : '요양등급이 나와서 할머니가 낮에는 센터에 다니신다. 저녁이랑 주말은 누가 맡을지 물었더니 ') + '이런 답이 왔다. 그동안은 거의 내가 했다.',
+          : '요양등급이 나와서 할머니가 낮에는 센터에 다니신다. 저녁이랑 주말은 누가 맡을지 물었더니 ') + '이런 답이 왔다. ' + (pastAffairChoice(s, 'w-granny-hurt-kin') === 1 ? '달력에는 번갈아 간다고 적어 놨는데 바뀐 날은 다 내가 갔다.' : '그동안은 거의 내가 했다.'),
       pick: [
         {
           say: '할 일과 돈을 다 적어서 나누자고 한다',
@@ -589,7 +589,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       tone: 'tired',
       light: 'day',
       title: '할머니가 오신 뒤로 다들 못 잔다',
-      text: (s) => '할머니가 우리 집에 와 계신 지 한 달이 넘었다. 밤에 두세 번씩 일어나 집에 가야겠다고 하셔서 ' + (highs[highKind(s)].dorm ? '나도 {짝}도 그때마다 깬다. 집에 온 {아이}도 밤새 못 자고 아침에 밥을 먹다가 졸았다.' : '나도 {아이}도 그때마다 깬다. 오늘은 {아이}이/가 밥을 먹다가 졸았다.') + ' 할머니가 그걸 보고 “나 때문에 애가 못 자네” 하며 숟가락을 내려놓으셨다.',
+      text: (s) => '할머니가 우리 집에 와 계신 지 몇 주가 지났다. 밤에 두세 번씩 일어나 집에 가야겠다고 하셔서 ' + (highs[highKind(s)].dorm ? '나도 {짝}도 그때마다 깬다. 집에 온 {아이}도 밤새 못 자고 아침에 밥을 먹다가 졸았다.' : '나도 {아이}도 그때마다 깬다. 오늘은 {아이}이/가 밥을 먹다가 졸았다.') + ' 할머니가 그걸 보고 “나 때문에 애가 못 자네” 하며 숟가락을 내려놓으셨다.',
       pick: [
         {
           say: '낮에 다니실 데를 같이 보러 간다',

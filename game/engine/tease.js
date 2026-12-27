@@ -58,7 +58,7 @@
     }
     const phase = affairPhase(s),
       mutes = affairMutes(s, a.id)
-    const at = (e.lines || []).findIndex((r, i) => (r.when || 'mid') === phase && !(a.used || []).includes(i) && (!r.if || r.if(s)) && !apart(s, r.t) && !mutes.some((m) => m.test(String(r.t))) && (a.id === 'skip' || !amiss(s, String(r.t))))
+    const at = (e.lines || []).findIndex((r, i) => (r.when || 'mid') === phase && !(a.used || []).includes(i) && (!r.if || r.if(s)) && !apart(s, r.t) && !mutes.some((m) => m.test(String(r.t))) && (a.id === 'skip' || (!amiss(s, String(r.t)) && !classMisses(s, r))))
     return at < 0 ? null : { key: key + '/' + at, src: 'affair', id: a.id, n: at, text: tell(s, e.lines[at].t), scene: sceneOf(e.lines[at]) }
   }
   const sceneOf = (r) => [r.place || 'living', r.who || 'child', r.face || '', r.light || ''].join('|')

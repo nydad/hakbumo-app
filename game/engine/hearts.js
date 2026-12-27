@@ -203,13 +203,15 @@ const hearts = (() => {
         return s.turn >= a && s.turn <= b && (!e.months || e.months.includes(month(s))) && s.seen[e.id] == null && !taken.includes(e.id) && !affairHushes(s, e) && fits(s, e) && may(e)
       })
     if (!ready.length) return ''
+    // 다시 키우는 집에는 못 본 하루부터 보낸다. 부모 일과 아이 일을 따로 본다.
+    const unread = [...freshTales(s, ready.filter((e) => e.own)), ...freshTales(s, ready.filter((e) => !e.own))]
     // 아이의 하루를 먼저 본다. 부모가 주인공인 소소한 일은 한 판에 두 번까지만, 적어도 한 해를 띄운다.
     const past = storiesS.filter((e) => e.own && s.seen[e.id] != null),
       room = past.length < 2 && !past.some((e) => s.turn - s.seen[e.id] < 12) && !storiesS.some((e) => e.own && taken.includes(e.id)),
       // 잘 오는 이야기가 집마다 다르다. 절반은 다른 것이 없을 때만 온다. 부모 일과 아이 일을 따로 거른다. 한데 거르면 막힌 부모 일만 남아 그달이 빈다.
       ours = (rows) => (rows.some((e) => !skipsHome(s, e)) ? rows.filter((e) => !skipsHome(s, e)) : rows),
-      mine = room ? ours(ready.filter((e) => e.own)) : [],
-      kids = ours(ready.filter((e) => !e.own)),
+      mine = room ? ours(unread.filter((e) => e.own)) : [],
+      kids = ours(unread.filter((e) => !e.own)),
       list = mine.length && (!kids.length || roll(s, 'small/own') < 0.08) ? mine : kids
     if (!list.length) return ''
     const w = (e) => (e.months?.length < 6 ? 2.2 : 1) * (met.includes(e.id) ? 0.08 : 1) * (typeof dares !== 'undefined' && dares[e.id] ? 1.4 : 1) * 0.3 ** alike(s, e, taken) * (s.topics.at(-1) === e.topic ? 0.4 : 1) * storyLean(s, e)

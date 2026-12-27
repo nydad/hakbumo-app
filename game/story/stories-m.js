@@ -16,6 +16,8 @@ const supperPlans = (() => {
   // 밥 당번을 막 정했거나 일을 줄인 집이 다시 둘 다 야근이 되기까지는 반년을 둔다.
   const shared = (s) => booked(s, 'ho-back-w-rice') ||
     (pastChoice(s, 'ho-back-w-rice') === 1 && s.turn - s.seen['ho-back-w-rice'] < 6) ||
+    // 저녁은 내가 하겠다고 한 약속은 일곱 달을 간다(promises.js 의 h-cup).
+    (s.turn - s.seen['h-cup'] < 7 && crisisReplies(s, 'h-cup', 0) > 0) ||
     (s.forks?.late5?.i === 1 && s.turn - s.forks.late5.turn < 6)
   const ready = (s) => !care(s) && !late(s) && !booked(s, 'h-work-1') && !(s.turn - s.seen['h-work-1'] < 3)
   const recently = (s) => s.turn - s.seen['m-sitter'] < 7 ? pastChoice(s, 'm-sitter') : -1
@@ -55,6 +57,8 @@ const supperPlans = (() => {
   }
   const packed = (s) => pastChoice(s, 'f-leader') === 2 && !on(s, 'separate')
   const worry = (s) => {
+    // 서로 밥을 차려 줄 요일을 정했던 집이다.
+    if (pastChoice(s, 'ho-back-w-rice') === 1) return '냉장고 당번표에는 월, 수, 금에 아직 내 이름이 있다. 그런데 요즘은 그날도 늦는다. '
     const rice = pastChoice(s, 'ho-w-rice')
     if (rice === 0) return '밥을 해 놓고 식탁에서 잠들었던 {아이} 생각이 났다. '
     if (rice === 1) return '“이번 주도 영상 통화로 밥 먹어?” {아이}이/가 태블릿을 식탁에 올렸다. '
@@ -192,7 +196,8 @@ const storiesM = [
     to: '중1-12',
     money: 300,
     // 여섯 시에 나오기로 한 지 얼마 안 된 집에 둘 다 야근이라는 말이 오지 않게 한다.
-    if: (s) => s.family.diff === 1 && bothIn(s) && !on(s, 'jobless') && !on(s, 'remote') && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
+    // 할머니가 우리 집에 와 계시는 동안에도 안 온다.
+    if: (s) => s.family.diff === 1 && bothIn(s) && !(on(s, 'grandHere') || (on(s, 'grannyHome') && s.affair?.id === 'granny')) && !on(s, 'jobless') && !on(s, 'remote') && pastChoice(s, 'h-far-office') !== 2 && !supperPlans.early(s) && !supperPlans.late(s) && !supperPlans.shared(s) && !supperPlans.offered(s) && roll(s, 'some/m-sitter', 0) < 0.6,
     keepAnswer: true,
     topic: '집',
     place: 'dinner',
@@ -201,7 +206,9 @@ const storiesM = [
     tone: 'listen',
     alarm: 'chat',
     title: '저녁에 봐 주실 분을 구할까',
-    text: (s) => supperPlans.worry(s) + '둘 다 야근이라 {아이}이/가 저녁을 혼자 먹는 날이 일주일에 세 번이다. 동네에 저녁마다 세 시간씩 봐 주실 분이 있다. 한 달에 90만 원, 세 달이면 270만 원이다.',
+    text: (s) => supperPlans.worry(s) + (s.flags.met?.includes('m-sitter')
+      ? '회사 달력을 보니 이번 주도 둘 다 늦는 날이 사흘이다. 동네 게시판에 ‘저녁에 세 시간 아이 봐 드려요’라고 붙어 있길래 전화해 봤다. 한 달에 90만 원, 세 달이면 270만 원이란다.'
+      : '둘 다 야근이라 {아이}이/가 저녁을 혼자 먹는 날이 일주일에 세 번이다. 동네에 저녁마다 세 시간씩 봐 주실 분이 있다. 한 달에 90만 원, 세 달이면 270만 원이다.'),
     pick: [
       {
         say: '270만 원을 들여 세 달만 부탁한다',
@@ -218,7 +225,9 @@ const storiesM = [
         mark: '나서기',
         fx: '현금-90 신뢰+6 체력-6 짝체력-6',
         leave: supperPlans.book,
-        then: '월수금은 내가, 화목은 {짝}이/가 뛰어 들어온다. 세 달 동안 야근 수당이 90만 원 줄어든다. 회사 눈치가 보여 점심도 거르고 일했다. 집에 오니 {아이}이/가 식탁에 수저 두 벌을 놨다. “오늘 누구 오는 날이더라?” 내 앞에 큰 숟가락을 밀어 줬다.',
+        then: (s) => s.flags.met?.includes('m-sitter')
+          ? '달력에 월수금은 나, 화목은 {짝}이라고/라고 적었다. 야근 수당 90만 원은 없는 돈으로 치기로 했다. 첫날 여섯 시에 뛰어나오다가 엘리베이터에서 박 부장을 만났다. 집에 오니 {아이}이/가 현관에서 시계를 보고 있었다. “6시 52분. 합격.”'
+          : '월수금은 내가, 화목은 {짝}이/가 뛰어 들어온다. 세 달 동안 야근 수당이 90만 원 줄어든다. 회사 눈치가 보여 점심도 거르고 일했다. 집에 오니 {아이}이/가 식탁에 수저 두 벌을 놨다. “오늘 누구 오는 날이더라?” 내 앞에 큰 숟가락을 밀어 줬다.',
         who: 'family',
         face: 'home',
         tone: 'tired',
@@ -270,10 +279,12 @@ const storiesM = [
     tip: '더 낼 세금이 10만 원을 넘으면 회사에 말해서 2월부터 4월까지 나눠 낼 수 있어요.',
     pick: [
       {
-        say: '모아 둔 돈에서 한 번에 낸다',
+        say: (s) => (on(s, 'debt') ? '마이너스 통장에서 한 번에 낸다' : '모아 둔 돈에서 한 번에 낸다'),
         mark: '돈',
         fx: '현금-240 부부+3 짜증+3',
-        then: '{짝}이/가 미안하다고 했다. 서류를 같이 안 본 나도 할 말은 없다. 내년 1월에는 둘이 같이 앉아서 하기로 했다. 카드값까지 내고 나니 모아 둔 돈이 얼마 안 남았다.',
+        then: (s) =>
+          '{짝}이/가 미안하다고 했다. 서류를 같이 안 본 나도 할 말은 없다. 내년 1월에는 둘이 같이 앉아서 하기로 했다. ' +
+          (on(s, 'debt') ? '마이너스 통장에서 240만 원이 한꺼번에 나갔다. 다 갚을 날이 또 멀어졌다.' : '카드값까지 내고 나니 모아 둔 돈이 얼마 안 남았다.'),
         place: 'living',
       },
       {
@@ -298,11 +309,13 @@ const storiesM = [
   },
   {
     id: 'm-back',
+    atSchool: true,
     from: '초6-12',
     to: '고2-6',
     money: 600,
     // 할머니가 넘어지신 집에 또 병원비 이야기가 오면 같은 일을 두 번 겪는 것 같다.
-    if: (s) => bothIn(s) && s.seen['h-big-care'] == null && !(s.turn - s.seen['f-who-goes'] < 12) && !(nextKid(s) && s.seen['m-land'] != null),
+    // 7월에 오면 병실에서 번갈아 자는 열여드레가 8월 가족 여행과 겹친다.
+    if: (s) => month(s) !== 7 && bothIn(s) && s.seen['h-big-care'] == null && !(s.turn - s.seen['f-who-goes'] < 12) && !(nextKid(s) && s.seen['m-land'] != null) && !on(s, 'grandHere'),
     topic: '가족',
     place: 'hospital',
     who: 'couple',
@@ -335,7 +348,7 @@ const storiesM = [
         pick: [
           { say: '“저희가 낼게요. 수술하세요” 한다', then: '415만 원을 냈다. {짝아버지}은/는 수술실에 들어가시면서 {짝} 손에 꼬깃꼬깃한 5만 원을 쥐여 주셨다. “애 맛있는 거 사 줘.” {짝}은/는 그 돈을 못 쓰고 지갑 맨 뒤에 넣었다. 수술은 잘됐다. {아이} 다음 방학 특강은 못 보낸다.', place: 'hospital', who: 'couple' },
           { say: '세 집이 똑같이 내자고 전화를 돌린다', then: '세 집이 277만 원씩 냈다. 막내네는 카드로 여섯 달을 나눴단다. 수술은 잘됐는데 병실에 다 모이니 아무도 의자에 안 앉는다. {짝아버지}이/가 누가 다퉜냐고 물으셨다. {짝}은/는 집에 오는 내내 창밖만 봤다.', place: 'hospital', who: 'couple' },
-          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 학교에서 상을 받아 온 것도 며칠 뒤에 알았다.' },
+          { say: '간병은 우리 둘이 번갈아 하겠다고 한다', then: '수술비만 첫째네와 280만 원씩 냈다. 보조 침대에서 열여드레를 번갈아 잤다. 옆 침대 할아버지가 나를 간병인인 줄 아시고 물을 달라셨다. 그냥 떠다 드렸다. 그동안 {아이}은/는 저녁을 혼자 시켜 먹었다. 제 방 책상을 혼자 창가로 옮겨 놓은 것도 며칠 뒤에 알았다.' },
         ],
       },
     ],
@@ -369,7 +382,7 @@ const storiesM = [
         say: '간병인을 안 쓰고 우리가 밤마다 간다',
         mark: '나서기', plain: true,
         fx: '현금-280 체력-8 짝체력-7 신뢰-4',
-        then: (s) => '수술비 560만 원만 첫째네와 반씩 냈다. 열여드레 동안 퇴근하고 번갈아 병실에서 잤더니 둘 다 입술이 부르텄다. ' + (dormTerm(s) ? '주말에 온 {아이}도 배달 음식만 먹고 갔고,' : '{아이} 저녁은 거의 배달이었고,') + ' 학교에서 발표가 있었던 것도 다 지나고 나서 들었다.',
+        then: (s) => '수술비 560만 원만 첫째네와 반씩 냈다. 열여드레 동안 퇴근하고 번갈아 병실에서 잤더니 둘 다 입술이 부르텄다. ' + (dormTerm(s) ? '주말에 온 {아이}도 배달 음식만 먹고 갔고,' : '{아이} 저녁은 거의 배달이었고,') + ' 감기에 걸렸다가 나은 것도 다 지나고 나서 들었다.',
         place: 'moments2:7',
         tag: '병실',
         tone: 'tired',
@@ -382,7 +395,7 @@ const storiesM = [
     to: '고2-9',
     money: 500,
     // 빚이나 문 닫은 학원 일이 잡혀 있거나 돈을 떼인 일이 벌써 둘인 집에는 안 온다. 집집이 돈만 떼이는 이야기가 된다.
-    if: (s) => bothIn(s) && !['debt', 'hakwon'].some((id) => affairMet(s).includes(id) || (s.affairPlan || []).some((p) => p.id === id)) && moneyBurnt(s) < 2,
+    if: (s) => bothIn(s) && !on(s, 'grandHere') && !(s.turn - s.seen?.['h-big-care'] < 3) && !['debt', 'hakwon'].some((id) => affairMet(s).includes(id) || (s.affairPlan || []).some((p) => p.id === id)) && moneyBurnt(s) < 2,
     topic: '할머니',
     place: 'bank',
     who: 'grandmaMe',

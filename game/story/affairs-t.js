@@ -83,6 +83,7 @@
       ],
     }),
     page('w-group-own', {
+      atSchool: true,
       topic: '학교', place: 'screen', who: 'child', face: 'focus', tone: 'listen',
       title: '{아이}이/가 할 일을 나눴다',
       // 과학 실험에서 벌써 할 일을 나눠 올린 집(w-group-again 의 첫 보기)에는 그다음 일로 온다.

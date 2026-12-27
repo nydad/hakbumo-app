@@ -20,7 +20,9 @@
     atHome = (s) => !atSchool(s),
     little = (s) => s.turn < 48,
     high = (s) => s.turn >= 84,
-    texting = (s) => !little(s)
+    texting = (s) => !little(s),
+    // 새 반에서 혼자 지낸 채로 끝난 지(w-newkid-bad) 한 해 반이 안 된 집. 셋이 늘 같이 다녔다고 하지 않는다.
+    alone = (s) => s.turn - s.seen['w-newkid-bad'] < 18
 
   // 사과를 건넨 날과 다시 같이 걷기 시작한 날은 다르다. 누가 무슨 말을 했는지가
   // 밝혀지기 전에 고비가 풀릴 수도 있다. 그런 집은 여기서 처음 미안하다는 말을 듣는다.
@@ -71,11 +73,12 @@
     why: '흉본 말이 반에 돌아서 {아이}은/는 매주 친구가 줄고 스트레스가 쌓인다. 정보를 모으거나 쉬엄쉬엄 가면 잦아든다.',
     hint: '셋이 놀기로 한 약속이 깨졌다',
     signs: [
-      { t: '저녁을 먹는데 {아이}이/가 {상대}, {셋째} 얘기를 안 한다. 셋이 늘 붙어 다녀서 밥때마다 그 얘기만 하던 애다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: (s) => s.seen['c-first-day'] == null },
+      { t: '저녁을 먹는데 {아이}이/가 {상대}, {셋째} 얘기를 안 한다. 셋이 늘 붙어 다녀서 밥때마다 그 얘기만 하던 애다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: (s) => s.seen['c-first-day'] == null && !alone(s) },
       { t: '주말에 {상대}, {셋째}이랑/랑 노래방에 간다더니 토요일 아침에 {아이}이/가 안 간다고 했다. 왜냐고 물으니 “그냥” 하고 도로 누웠다.', first: true, place: 'roomDay', who: 'child', face: 'sulky', run: 'rest', light: 'day' },
       { t: '교문 앞에서 기다리는데 셋이 나왔다. {상대}과/와 {셋째}은/는 떠들면서 앞서 오고 {아이}은/는 조금 떨어져서 신발만 보고 걸어왔다.', place: 'gate', who: 'child', face: 'quiet', run: 'walk', if: atSchool },
       { t: '설거지를 하는데 {아이}이/가 와서 물었다. “친구가 누구 욕하면 {나}은/는 뭐라고 해?” 누가 그러냐고 물었더니 아니라면서 가 버렸다.', place: 'kitchenNight', who: 'me', face: 'uneasy', run: 'talk', light: 'night' },
       { t: '방에서 통화하던 {아이}이/가 내가 들어가니까 “나중에 얘기해” 하고 끊었다. 누구냐고 물으니 {셋째}이/가 건 거라고만 했다.', place: 'room', who: 'child', face: 'uneasy', run: 'phone', if: texting },
+      { t: '저녁을 먹는데 {아이}이/가 {상대}, {셋째} 얘기를 안 한다. 반에서 혼자 지내다가 겨우 사귄 둘이라 한동안 밥때마다 그 얘기였다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: (s) => s.seen['c-first-day'] == null && alone(s) },
     ],
     ask: {
       open: '“{셋째}이/가 요즘 나한테 {상대} 얘기를 자꾸 해.” 무슨 얘기냐고 물으니 {아이}은/는 머뭇거리다가 별거 아니라고 했다. 그러고도 밥을 다 먹도록 표정이 안 풀렸다.',
@@ -236,7 +239,7 @@
       alarm: 'talk',
       title: '흉본 말이 본인 귀에 들어갔다',
       text: (s) =>
-        '{아이}이/가 저녁을 안 먹겠다고 했다. {상대}, {셋째}이랑/랑 늘 셋이 다녔는데, 누가 뒤에서 흉본 말이 본인 귀에 들어가서 오늘 교실에서 {상대}이랑/랑 크게 싸웠단다. 누가 누구 흉을 봤냐고 물으니 “나만 잘못한 거 아니야” 하고 ' +
+        '{아이}이/가 저녁을 안 먹겠다고 했다. ' + (alone(s) ? '반에서 혼자 지내다가 겨우 {상대}, {셋째}이랑/랑 셋이 다니게 됐는데' : '{상대}, {셋째}이랑/랑 늘 셋이 다녔는데') + ', 누가 뒤에서 흉본 말이 본인 귀에 들어가서 오늘 교실에서 {상대}이랑/랑 크게 싸웠단다. 누가 누구 흉을 봤냐고 물으니 “나만 잘못한 거 아니야” 하고 ' +
         (little(s) ? '울기 시작했다.' : '방으로 들어가 버렸다.'),
       pick: [
         {
@@ -448,6 +451,7 @@
     // ── 말이 도는 모양: 고1은 하루 지나면 사라지는 글 ──
     {
       id: 'w-talk-post',
+      atSchool: true,
       chain: true,
       topic: '폰',
       place: 'room',
@@ -504,6 +508,7 @@
     // ── 전화한 집: 엄마들 사이로 번진다 ──
     {
       id: 'w-talk-moms',
+      atSchool: true,
       chain: true,
       topic: '이웃',
       place: 'chat',
@@ -885,6 +890,7 @@
     // ── {셋째}이/가 보탠 게 밝혀진 집 ──
     {
       id: 'w-talk-third',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       big: true,
@@ -935,6 +941,7 @@
     // ── 끝 ──
     {
       id: 'w-talk-good',
+      atSchool: true,
       chain: true,
       big: true,
       photo: true,
@@ -968,6 +975,7 @@
     },
     {
       id: 'w-talk-bad',
+      atSchool: true,
       chain: true,
       big: true,
       photo: true,
@@ -1036,6 +1044,7 @@
     },
     {
       id: 'w-talk-away',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       topic: '학교',

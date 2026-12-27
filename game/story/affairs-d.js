@@ -273,6 +273,7 @@
   affairStories.push(
     {
       id: 'w-skip-belly',
+      atSchool: 'week',
       chain: true,
       big: true,
       topic: '학교',
@@ -323,6 +324,7 @@
     },
     {
       id: 'w-skip-call',
+      atSchool: 'week',
       chain: true,
       topic: '학교',
       place: 'office',
@@ -389,6 +391,7 @@
     },
     {
       id: 'w-skip-wee',
+      atSchool: 'week',
       chain: true,
       topic: '학교',
       place: 'counsel',
@@ -443,6 +446,8 @@
     {
       id: 'w-skip-grandma',
       chain: true,
+      // 할머니가 우리 집에 와 계시거나 다리를 다쳐 못 걸으시는 동안에는 건너뛴다.
+      if: (s) => !on(s, 'grandHere') && !(s.turn - s.seen?.['h-big-care'] < 3) && !(s.turn - s.seen?.['f-busy'] < 2),
       topic: '할머니',
       place: 'shutDoor',
       tag: '{아이} 방문 앞',
@@ -503,6 +508,7 @@
     },
     {
       id: 'w-skip-half',
+      atSchool: 'week',
       chain: true,
       big: true,
       topic: '학교',
@@ -619,6 +625,7 @@
     },
     {
       id: 'w-skip-days',
+      atSchool: 'week',
       chain: true, keepAnswer: true,
       topic: '학교',
       place: 'counsel',
@@ -703,7 +710,10 @@
             '2교시에 맞춰 같이 간 날도 동그라미를 쳤다.',
             '이틀 가고 하루 쉬었을 때도 동그라미 두 개가 나란히 남았다.',
           ][days] || '교문을 지난 날마다 동그라미를 쳤다.')
-          : (offSchool(s) ? '방학 전 한 달 동안' : '지난 한 달 동안') + ' 학교에 간 날마다 동그라미를 쳤다. 간 날이 11일, 빈칸이 9일이다.'
+          // 개학한 지 네 주가 안 됐으면 학교 가는 날이 스무 날이 안 된다.
+          : !offSchool(s) && ([2, 8].includes(month(s)) || ([3, 9].includes(month(s)) && s.week < 3))
+            ? '개학하고 학교에 간 날마다 동그라미를 쳤다. 아직 절반쯤은 빈칸이다.'
+            : (offSchool(s) ? '방학 전 한 달 동안' : '지난 한 달 동안') + ' 학교에 간 날마다 동그라미를 쳤다. 간 날이 11일, 빈칸이 9일이다.'
         return '냉장고 달력을 같이 봤다. ' + circles + ' ' +
           bySkip(
             '아침마다 왜 배가 아팠는지 {아이}도 아직 모르겠단다.',
@@ -945,7 +955,7 @@
     'w-skip-card': [
       { t: '{아이}이/가 배가 아파서 3교시에 들어갔는데 선생님이 자리에 앉으라고만 하셨단다. 아침에 배 아플 때가 있다고 미리 써서 내길 잘했다.', w: 3, place: 'living', who: 'child', face: 'home', run: 'rest' },
       { t: '{아이}은/는 배가 아플 때 마신다고 보리차를 물통에 담아 간다. 배 아픈 걸 선생님한테는 아직 말 안 했다는데 더 재촉하지 않았다.', w: 3, place: 'kitchen', who: 'child', face: 'quiet', run: 'walk', if: inSchool },
-      { t: '내가 말없이 선생님께 전화한 뒤로 학교 전화만 오면 {아이}이/가 내 얼굴을 본다. 오늘은 준비물 안내였는데 정말 그것만이냐고 또 물었다.', w: 3, place: 'living', who: 'me', face: 'uneasy', run: 'phone' },
+      { atSchool: true, t: '내가 말없이 선생님께 전화한 뒤로 학교 전화만 오면 {아이}이/가 내 얼굴을 본다. 오늘은 준비물 안내였는데 정말 그것만이냐고 또 물었다.', w: 3, place: 'living', who: 'me', face: 'uneasy', run: 'phone' },
     ],
   })
 
@@ -1664,14 +1674,14 @@
   )
   Object.assign(afterBook, {
     'w-ai-witness': [
-      { t: '선생님께 {아이}이/가 AI를 썼다고 말했던 애가 문제집을 돌려주면서 매점에 같이 가자고 했단다. 둘이 이제 좀 풀린 것 같다.', w: 3, place: 'desk', who: 'child', face: 'home', run: 'write' },
+      { atSchool: true, t: '선생님께 {아이}이/가 AI를 썼다고 말했던 애가 문제집을 돌려주면서 매점에 같이 가자고 했단다. 둘이 이제 좀 풀린 것 같다.', w: 3, place: 'desk', who: 'child', face: 'home', run: 'write' },
       { t: '{아이}이/가 AI 보고서 일로 서먹해진 애랑 앞뒤로 앉게 됐다고 한다. 아직은 프린트 넘길 때나 말을 한단다.', w: 3, place: 'classroom', who: 'child', face: 'uneasy', run: 'rest', if: inSchool },
       { t: '국어 보고서를 같이 준비한 애 엄마한테서 또 전화가 오자 {아이}이/가 자기 얘기 하는 거냐고 물었다. 급식 봉사 얘기라고 하니 안심했다.', w: 3, place: 'living', who: 'me', face: 'sulky', run: 'phone' },
     ],
     'w-ai-pencil': [
       { t: '{아이}이/가 AI가 도와준 데를 칠한다고 형광펜을 새로 샀다. 그런데 AI를 거의 안 쓰니 한 달이 지나도 새것이다.', w: 3, place: 'desk', who: 'child', face: 'home', run: 'write' },
       { t: '{아이}이/가 아직도 과제를 다 연필로 쓴다. 연필깎이 통이 금방금방 찬다. 손에 굳은살이 박여서 밴드를 사다 줬다.', w: 3, place: 'room', who: 'meOnly', face: 'quiet', run: 'walk' },
-      { t: '{아이}이/가 이번 과제는 노트북으로 써서 냈다. “선생님한테 전화 안 했지?” 하길래 안 했다고 했다. 지난번에 내가 전화한 게 싫었나 보다.', w: 3, place: 'dinner', who: 'me', face: 'uneasy', run: 'talk' },
+      { atSchool: true, t: '{아이}이/가 이번 과제는 노트북으로 써서 냈다. “선생님한테 전화 안 했지?” 하길래 안 했다고 했다. 지난번에 내가 전화한 게 싫었나 보다.', w: 3, place: 'dinner', who: 'me', face: 'uneasy', run: 'talk' },
     ],
   })
 }

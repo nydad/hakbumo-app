@@ -174,7 +174,7 @@ feedLines.push(
   { act: 'mood', mood: '체력+', st: [0, 1], place: 'kitchen', who: 'me', face: 'startled', run: 'rest', emote: '♪', light: 'day',
     t: '알람이 울리기 3분 전에 눈이 떠졌다. 몸이 가벼워서 아침에 달걀찜까지 했다. {아이}이/가 오늘 무슨 날이냐고 물었다.' },
   { act: 'mood', mood: '체력+', place: 'living', who: 'couple', run: 'phone', emote: '♪', light: 'night',
-    t: '건강 앱이 이번 주에는 잘 잤다고 웃는 얼굴을 보여 줬다. 지난달 내내 우는 얼굴만 주던 앱이다. 별것도 아닌데 {짝}한테 가서 자랑했다.' },
+    t: '건강 앱이 이번 주에는 잘 잤다고 웃는 얼굴을 보여 줬다. 한동안 우는 얼굴만 주던 앱이다. 별것도 아닌데 {짝}한테 가서 자랑했다.' },
   { act: 'mood', mood: '짜증+', st: [0, 1], if: (s) => schoolToday(s), place: 'door', who: 'me', face: 'startled', run: 'walk', emote: '!', light: 'day',
     t: '나가기 5분 전에 {아이}이/가 준비물이 있다고 했다. 예전 같으면 큰 소리부터 냈다. 둘이 서랍을 뒤져서 찾았는데 2분이 남았다.' },
   { act: 'mood', mood: '짜증+', st: [0, 1], place: 'desk', who: 'me', face: 'shy', run: 'talk', emote: '?', light: 'night',
@@ -192,7 +192,7 @@ feedLines.push(
   { act: 'mood', mood: '피곤+', st: [0, 1], place: 'living', who: 'me', face: 'cheer', run: 'rest', emote: '!', light: 'day',
     t: '일요일 아침 여덟 시에 {아이}이/가 벌써 거실에 나와 있다. 요즘은 점심때까지 이불에서 안 나오던 애다. 심심하다고 나를 깨운 게 여덟 시 5분이다.' },
   { act: 'mood', mood: '피곤+', st: [0, 1, 2], place: 'kitchen', who: 'me', face: 'home', run: 'phone', emote: '!', light: 'day',
-    t: '아침에 {아이} 얼굴을 찍어서 지난달 사진과 나란히 놓고 봤다. 눈 밑이 훨씬 환해졌다. {아이}은/는 왜 자꾸 밥 먹는 걸 찍냐고 한다.' },
+    t: '아침에 {아이} 얼굴을 찍어서 전에 찍은 사진과 나란히 놓고 봤다. 눈 밑이 훨씬 환해졌다. {아이}은/는 왜 자꾸 밥 먹는 걸 찍냐고 한다.' },
   { act: 'mood', mood: '피곤+', st: [0, 1], place: 'door', who: 'child', face: 'giggle', run: 'rest', emote: '♪', light: 'night',
     t: '저녁을 먹고도 {아이}이/가 안 눕는다. 요즘은 밥만 먹으면 바닥에 붙어 있던 애다. 심심하다고 현관에 있는 신발을 색깔대로 줄 세워 놨다.' },
   { act: 'mood', mood: '피곤+', st: [0, 1], place: 'house:8', who: 'child', face: 'giggle', run: 'cheer', emote: '♪', light: 'night',
@@ -233,9 +233,11 @@ feedLines.push(
 // 다시 키울 때 글자까지 똑같이 나오던 때에 하나씩 더 쓴 줄. 역시 맨 끝에 붙인다.
 feedLines.push(
   { act: 'pal', pal: 'dance', if: palIn('dance', '초5-6', '초6-2', 'before'), place: 'hallway', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪',
-    t: '{춤친구}이/가 복도 유리문 앞에서 춤 연습을 한다. {아이}이/가 옆에서 숫자를 세어 준단다. 자꾸 일곱을 빼먹어서 둘 다 처음부터 다시 한다.' },
+    atSchool: true, t: '{춤친구}이/가 복도 유리문 앞에서 춤 연습을 한다. {아이}이/가 옆에서 숫자를 세어 준단다. 자꾸 일곱을 빼먹어서 둘 다 처음부터 다시 한다.' },
   { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-12', 'before'), place: 'cafeteria', who: 'friend', face: 'focus', run: 'write', emote: '♪',
     t: '과학고를 준비하는 {과학친구}이/가 급식 줄에서도 문제를 푼다. 앞이 비어도 안 가서 {아이}이/가 등을 밀어 준단다. “한 문제에 세 걸음이야.”' },
   { act: 'weather', st: [1, 2], months: [11], if: (s) => s.week === 1, place: 'kitchen', face: 'giggle', run: 'rest', emote: '♪',
     t: '11월 11일 저녁, {아이} 가방에서 부러진 막대 과자가 한 줌 나왔다. 체육 시간에 가방을 깔고 앉았단다. 둘이 부스러기까지 털어 먹었다.' },
+  { act: 'pal', pal: 'dance', if: palIn('dance', '초5-6', '초6-2', 'before'), place: 'playground', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪', light: 'dusk',
+    t: '{춤친구}이/가 놀이터 모래에 발자국으로 춤 순서를 찍어 놨다. {아이}이/가 따라 밟다가 다섯 번째에서 발이 꼬였다. 저녁 먹으라고 부르러 나간 나한테도 밟아 보란다.' },
 )

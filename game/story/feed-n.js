@@ -39,7 +39,7 @@ const linesN = (() => {
     { act: 'me', if: far, place: 'kitchenNight', who: 'meOnly', run: 'phone', emote: '!', light: 'night', fx: '짜증-1', t: '밤에 {첫째}한테서 전화가 왔다. 잘못 눌렀다고 하는데 바로 안 끊고 {아이} 안부를 물었다. 4분을 통화했다.' },
     { act: 'me', lean: 'detail', st: [0], if: army, place: 'living', who: 'meOnly', run: 'phone', emote: '♥', t: '훈련소에서 올린 사진을 넓혀 가며 {첫째}을/를 찾았다. 다들 머리를 깎아서 누가 누군지 모르겠다. {아이}이/가 귀를 보고 찾아냈다.' },
     { act: 'me', if: army, place: 'living', who: 'meOnly', run: 'phone', emote: '♪', light: 'night', t: '저녁에 부대에서 {첫째}이/가 전화했다. 살이 쪘다고 한다. 옆에서 {아이}이/가 살찐 얼굴 좀 보여 달라고 소리를 질렀다.' },
-    { act: 'me', if: army, months: [12, 1, 2], place: 'door', who: 'meOnly', run: 'rest', emote: '...', light: 'snow', t: '눈이 오면 {첫째} 생각부터 난다. 부대에서 하루 종일 눈을 치운다고 했다. {아이}은/는 학교가 쉬는지부터 찾아본다.' },
+    { act: 'me', if: army, months: [12, 1, 2], place: 'door', who: 'meOnly', run: 'rest', emote: '...', light: 'snow', atSchool: true, t: '눈이 오면 {첫째} 생각부터 난다. 부대에서 하루 종일 눈을 치운다고 했다. {아이}은/는 학교가 쉬는지부터 찾아본다.' },
     { act: 'me', st: [1, 2], if: home, place: 'desk', who: 'meOnly', run: 'write', emote: '?', light: 'night', t: '{첫째} 때 적어 둔 입시 공책을 펴 봤다. 바뀐 게 많아서 반은 못 쓴다. 쓸모 있는 건 ‘밥 잘 챙길 것’ 하나다.' },
     { act: 'me', if: worker, place: 'office', who: 'meOnly', run: 'talk', emote: '♪', light: 'day', t: '박 부장이 우리 {첫째}은/는 잘 다니냐고 물었다. 회사 일이라면 이제 {첫째}이랑/랑 할 말이 많다. 둘이 상사 흉을 본다.' },
     { act: 'me', st: [2], if: worker, place: 'living', who: 'meOnly', run: 'phone', emote: '♥', fx: '체력+1', t: '{첫째}이/가 월급날이라며 영양제를 보내왔다. {아이} 것도 한 통 들어 있다. 고3 때 내가 먹이던 거하고 같은 상표다.' },

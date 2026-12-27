@@ -13,7 +13,7 @@ affairs.night = {
   span: [['중1-4', '중3-9']],
   months: [3, 4, 5, 8, 9, 10],
   kind: 'self',
-  when: (s) => on(s, 'phone'),
+  when: (s) => on(s, 'phone') && !on(s, 'phoneHeld'),
   urge: (s) => s.신뢰 < 46 && s.스트레스 > 52,
   heat: 64,
   creep: 2.6,
@@ -70,13 +70,13 @@ affairs.night = {
     { when: 'mid', t: '{아이}이/가 숙제를 한다고 내 폰을 빌려 갔는데, 나중에 보니 게임 사람들한테 ‘저 당분간 못 와요’라고 써 놨다. 그걸 보니 좀 안쓰러웠다.', place: 'screen', who: 'meOnly', face: 'quiet', run: 'phone', if: phoneKept },
     { when: 'ease', t: '알람이 울리니까 {아이}이/가 혼자 일어나 나왔다. 몇 달 만에 처음이라 칭찬을 해 줬더니 쑥스러워했다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk' },
     { when: 'ease', t: '{아이} 폰을 밤새 식탁에 두고 잤다. 새벽에 알림이 울려서 나는 깼는데 {아이}은/는 그것도 모르고 잘 자고 있었다.', place: 'kitchenNight', who: 'meOnly', face: 'home', run: 'rest', light: 'night', if: phoneFree },
-    { when: 'ease', t: '{아이} 사회 공책을 보니 필기가 끝까지 돼 있다. 지난달 쪽은 쓰다가 졸았는지 무슨 글씨인지 알아볼 수도 없다.', place: 'paper', who: 'child', face: 'focus', run: 'write' },
+    { when: 'ease', t: '{아이} 사회 공책을 보니 필기가 끝까지 돼 있다. 앞쪽은 쓰다가 졸았는지 무슨 글씨인지 알아볼 수도 없다.', place: 'paper', who: 'child', face: 'focus', run: 'write' },
     { when: 'ease', t: '한밤중에 또 깬 {아이}이/가 거실에 나와 앉아 있었다. 그래도 식탁에 둔 폰은 그냥 두고 물만 마시고 들어갔다.', place: 'living', who: 'child', face: 'quiet', run: 'rest', light: 'night' },
     { when: 'ease', t: '저녁을 먹고 {아이}이/가 걸으면 잠이 잘 온다며 동네를 한 바퀴 걷자고 했다. 얼마 안 가서 하품을 하길래 금방 들어왔다.', place: 'wayHome', who: 'me', face: 'sleepy', run: 'walk', light: 'night' },
     { when: 'ease', t: '{아이}이/가 게임 사람들한테 평일은 쉬겠다고 써 놨다. 시키지도 않았는데 스스로 한 거라 내가 {짝}한테 자랑을 했다.', place: 'screen', who: 'child', face: 'home', run: 'phone', if: phoneFree },
     { when: 'ease', t: '일요일 아침 아홉 시에 {아이}이/가 먼저 일어나 식빵을 굽고 있었다. 좀 태우기는 했어도 맛있게 먹었다.', place: 'kitchen', who: 'child', face: 'home', run: 'rest' },
     { when: 'ease', t: '금요일 밤에 {아이}이/가 두 시까지 안 잤다. 그래도 아침에 제 입으로 어제는 좀 늦었다고 말하길래 잔소리는 안 했다.', place: 'kitchen', who: 'me', face: 'shy', run: 'talk' },
-    { when: 'ease', t: '{아이}이/가 버스에서 안 졸고 창밖을 보다가 저기 빵집이 생겼다고 했다. 세 달 전에 생긴 집인데 그동안 졸면서 다니느라 못 본 거다.', place: 'wayHome', who: 'me', face: 'home', run: 'ride' },
+    { when: 'ease', t: '{아이}이/가 버스에서 안 졸고 창밖을 보다가 저기 빵집이 생겼다고 했다. 한참 전에 생긴 집인데 그동안 졸면서 다니느라 못 본 거다.', place: 'wayHome', who: 'me', face: 'home', run: 'ride' },
     { when: 'ease', t: '{아이}이/가 밤 열 시에 먼저 자겠다고 들어갔다. 깰까 봐 {짝}이랑/랑 텔레비전 소리를 줄이고 봤다. 몇 달 만에 저녁이 편했다.', place: 'living', who: 'meOnly', face: 'home', run: 'rest', light: 'night' },
     { when: 'ease', t: '{친구}이/가 아침에 데리러 왔는데 {아이}이/가 벌써 신발까지 신고 서 있었다. {친구}이/가 “웬일이야?” 했다.', place: 'door', who: 'friend', face: 'home', run: 'walk', if: classWeek },
   ],
@@ -795,6 +795,7 @@ affairStories.push(
   },
   {
     id: 'w-accused-paper',
+    atSchool: true,
     chain: true,
     big: true,
     topic: '학교',
@@ -842,6 +843,7 @@ affairStories.push(
   },
   {
     id: 'c-bully-meet',
+    atSchool: true,
     chain: true,
     big: true,
     topic: '친구',
@@ -927,6 +929,7 @@ affairStories.push(
   },
   {
     id: 'w-accused-room',
+    atSchool: true,
     chain: true,
     big: true,
     topic: '친구',
@@ -982,6 +985,7 @@ affairStories.push(
   },
   {
     id: 'w-accused-result',
+    atSchool: true,
     chain: true,
     big: true,
     topic: '학교',
@@ -1090,6 +1094,7 @@ affairStories.push(
   // ── 이사해서 전학한 집. 새 학교 첫 주 ──
   {
     id: 'w-accused-away',
+    atSchool: true,
     chain: true,
     topic: '학교',
     place: 'living',
@@ -1138,6 +1143,7 @@ affairStories.push(
   // ── 세 달 뒤. 전학 간 아이가 영상을 올렸다 ──
   {
     id: 'w-accused-song',
+    atSchool: true,
     chain: true,
     topic: '친구',
     place: 'living',
@@ -1234,7 +1240,7 @@ afterBook['w-accused-good'] = [
 ]
 afterBook['w-accused-bad'] = [
   { t: '{아이}이/가 학교 얘기를 하다가 “거기 원래 걔 자리였는데” 하고 말을 멈췄다. 전학 간 애 얘기다. 뭐라고 해 줄 말이 없어서 반찬만 밀어 줬다.', w: 3, place: 'dinner', who: 'me', face: 'quiet', run: 'rest', emote: '...', light: 'night' },
-  { t: '전학 간 애 집에 쓴 편지에는 아직 답이 없다. {아이}은/는 학교에서 올 때마다 오늘도 안 왔냐고 묻는다.', w: 3, place: 'door', who: 'me', face: 'quiet', run: 'walk' },
+  { atSchool: true, t: '전학 간 애 집에 쓴 편지에는 아직 답이 없다. {아이}은/는 학교에서 올 때마다 오늘도 안 왔냐고 묻는다.', w: 3, place: 'door', who: 'me', face: 'quiet', run: 'walk' },
 ]
 // 세 달 뒤 이야기와 전학 이야기의 다음 장면
 afterBook['w-night-seat'] = [
@@ -1248,7 +1254,7 @@ afterBook['w-night-bus'] = [
   { t: '담임 선생님이 아침마다 {아이}한테 몇 시에 잤냐고 문자를 보내 주신다. 오늘은 {아이}이/가 1시 50분이라고 솔직하게 답했다. 이렇게까지 챙겨 주셔서 고맙다.', w: 3, place: 'screen', who: 'child', face: 'shy', run: 'phone', if: classWeek },
 ]
 afterBook['w-accused-away'] = [
-  { t: '{아이}이/가 새 반 단톡방에 처음으로 글을 썼다. 내일 준비물이 뭐냐는 말인데도 몇 번이나 읽어 보고 보냈다.', w: 3, place: 'chat', who: 'child', face: 'focus', run: 'phone', light: 'night' },
+  { atSchool: true, t: '{아이}이/가 새 반 단톡방에 처음으로 글을 썼다. 내일 준비물이 뭐냐는 말인데도 몇 번이나 읽어 보고 보냈다.', w: 3, place: 'chat', who: 'child', face: 'focus', run: 'phone', light: 'night' },
   { t: '새 담임 선생님이 {아이}이/가 요즘 급식을 다 먹는다고 전화해 주셨다. 사과 편지는 다 썼냐고도 물으시는데 아직이라고 했다.', w: 3, place: 'office', who: 'meOnly', face: 'quiet', run: 'phone', if: classWeek },
   { t: '{아이} 서랍을 정리하다가 사과 편지를 봤다. 한 줄이던 게 다섯 줄이 됐다. 언제 이어 썼는지 몰라도 잊지는 않고 있었다.', w: 4, place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest' },
 ]

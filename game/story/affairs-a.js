@@ -260,7 +260,7 @@ affairs.left = {
     { when: 'hot', place: 'outside:1', who: 'me', face: 'uneasy', run: 'walk',
       t: '마트에서 같은 반 애 둘을 보더니 {아이}이/가 그냥 가자고 했다. 과자를 사 주기로 했었는데 빈손으로 나와서 다른 동네 편의점까지 갔다.' },
     { when: 'hot', if: (s) => leftSchool(s) && month(s) > 2 && month(s) < 12, place: 'umbrella', face: 'quiet', run: 'walk', light: 'rain',
-      t: '학교 우산꽂이에 둔 {아이} 우산이 또 없어졌다. 이제는 젖은 우산을 교실까지 들고 들어가서 책상에 걸어 둔다.' },
+      atSchool: true, t: '학교 우산꽂이에 둔 {아이} 우산이 또 없어졌다. 이제는 젖은 우산을 교실까지 들고 들어가서 책상에 걸어 둔다.' },
     { when: 'hot', if: leftSchool, place: 'paper', who: 'meOnly', face: 'uneasy', run: 'rest',
       t: '가방을 빨려고 뒤집었더니 누가 ‘냄새 나’라고 써서 넣은 쪽지가 나왔다. 이런 걸 받고도 말을 안 했다는 게 더 속상했다.' },
     { when: 'hot', if: leftSchool, place: 'nurse', face: 'quiet', run: 'rest',
@@ -316,7 +316,7 @@ affairs.left = {
     { when: 'mid', place: 'playground', face: 'home', run: 'talk',
       t: '{아이}이/가 날마다 놀이터 뒤에 사는 고양이한테 참치를 갖다준다. 고양이한테는 말도 많이 하고 잘 웃는다.' },
     { when: 'mid', if: (s) => leftSchool(s) && month(s) > 2 && month(s) < 12, place: 'umbrella', face: 'shy', run: 'walk', light: 'rain',
-      t: '{아이}이/가 옆 반 애 우산을 같이 쓰고 왔다. 오는 동안 한마디도 안 했다면서 내일도 비가 오냐고 물었다.' },
+      atSchool: true, t: '{아이}이/가 옆 반 애 우산을 같이 쓰고 왔다. 오는 동안 한마디도 안 했다면서 내일도 비가 오냐고 물었다.' },
     { when: 'mid', if: (s) => leftSummer(s) && leftKid(s), place: 'grandma', face: 'home', run: 'write',
       t: '방학 숙제에 ‘친구와 한 일’을 쓰는 칸이 있는데 {아이}은/는 할머니랑 옥수수 딴 얘기를 썼다. 그것도 괜찮다고 해 줬다.' },
     { when: 'mid', if: leftBreak, place: 'roomDay', face: 'sleepy', run: 'sleep', light: 'day',
@@ -430,7 +430,7 @@ affairStories.push(
     // 방학 바로 앞에 터진 집은 개학한 뒤에 온다. 중학교에서는 실내화 대신 체육복이 없어진다.
     text: (s) =>
       '선생님께는 금요일까지만 말 안 하기로 했는데, ' +
-      (s.seen['a-left-summer'] != null || s.turn - leftAt(s) > 1 ? '{아이}이/가 조금만 더, 조금만 더 하다가 방학까지 지나갔다. ' : '{아이}이/가 하루만 더, 하루만 더 하다가 두 주가 갔다. ') +
+      (s.seen['a-left-summer'] != null ? '{아이}이/가 조금만 더, 조금만 더 하다가 방학까지 지나갔다. ' : s.turn - leftAt(s) > 1 ? '{아이}이/가 조금만 더, 조금만 더 하다가 두 달이 다 갔다. ' : '{아이}이/가 하루만 더, 하루만 더 하다가 두 주가 갔다. ') +
       (leftKid(s) ? '오늘은 실내화가 없어져서 종일 양말만 신고 지냈다고 한다. ' : '오늘은 체육복이 없어져서 체육 시간에 혼자 교복을 입고 서 있었다고 한다. ') +
       '놀리는 단톡방 캡처는 벌써 마흔 장이다. 저녁에 {아이}이/가 먼저 이제 선생님한테 말해도 된다고 했다.',
     pick: [
@@ -551,6 +551,7 @@ affairStories.push(
   },
   {
     id: 'w-left-ask',
+    atSchool: true,
     chain: true,
     topic: '친구',
     place: 'counsel',
@@ -627,6 +628,7 @@ affairStories.push(
   // ── 한 달쯤 더 뒤 ──
   {
     id: 'a-left-sign',
+    atSchool: true,
     chain: true, keepAnswer: true,
     topic: '학교',
     place: 'counsel',
@@ -755,6 +757,7 @@ affairStories.push(
   // ── 방학이 낄 무렵 ──
   {
     id: 'a-left-report',
+    atSchool: true,
     chain: true, keepAnswer: true,
     topic: '친구',
     place: 'counsel',
@@ -824,6 +827,7 @@ affairStories.push(
   },
   {
     id: 'w-left-panel',
+    atSchool: true,
     chain: true, keepAnswer: true,
     topic: '학교',
     place: 'hallway',

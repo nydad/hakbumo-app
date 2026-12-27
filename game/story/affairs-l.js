@@ -41,7 +41,9 @@ function photoReply(s, page) {
     // 이어폰이 {상대} 학원 가방에 있었다는 걸 벌써 아는 집
     knows = (s) => s.seen['w-lost-late'] != null || s.seen['w-lost-refund'] != null,
     // 아이가 아니라고 말하는 동안. 주웠다고 털어놓은 집에서는 “나 아니야”라는 줄이 오지 않는다.
-    denies = (s) => !(took(s) && found(s))
+    denies = (s) => !(took(s) && found(s)),
+    // 이어폰을 선생님께 갖다 드리면서, 그날 줍는 걸 본 애가 있다는 말을 벌써 들은 집
+    heardSaw = (s) => !took(s) && pastAffairChoice(s, 'w-lost-found') === 2
   // 돈을 먼저 보냈는데 돌려받는 날 전에 일이 끝나거나 전학 간 집만 마지막에 정산한다.
   const owed = (s) => clean(s) && on(s, 'lostPaid') && s.seen['w-lost-refund'] == null
   const refund = (s) => owed(s) ? '현금+23' : ''
@@ -127,7 +129,7 @@ function photoReply(s, page) {
       { when: 'hot', if: atSchool, place: 'classroom', who: 'child', face: 'quiet', run: 'talk',
         t: '{아이}이/가 자를 빌려 달라고 했더니 뒷자리 애가 “돌려줄 거지?” 했다고 한다. 그 말이 그렇게 서러웠는지 집에 와서 울었다.' },
       { when: 'hot', if: atSchool, place: 'nurse', who: 'child', face: 'quiet', run: 'rest',
-        t: '머리가 아프다고 {아이}이/가 보건실에서 전화를 했다. 울다가 건 목소리라 바로 데리러 갔다. 차에 타자마자 {아이}이/가 말했다. “머리는 이제 괜찮아.”' },
+        atSchool: true, t: '머리가 아프다고 {아이}이/가 보건실에서 전화를 했다. 울다가 건 목소리라 바로 데리러 갔다. 차에 타자마자 {아이}이/가 말했다. “머리는 이제 괜찮아.”' },
       { when: 'hot', place: 'store', who: 'meOnly', face: 'uneasy', run: 'walk',
         t: '이어폰 주인인 {상대}네 엄마를 마트에서 만났다. 고개만 까딱하고 지나가길래 나도 그렇게 했다. 계란 사러 갔다가 계란만 빼고 다 사 왔다.' },
       { when: 'hot', if: denies, place: 'dinner', who: 'couple', face: 'uneasy', run: 'talk',
@@ -531,7 +533,7 @@ function photoReply(s, page) {
           },
         },
         {
-          say: '그날 본 애가 있는지 선생님께 여쭤본다',
+          say: (s) => (heardSaw(s) ? '그날 봤다는 애가 누구를 봤는지 선생님께 여쭤본다' : '그날 본 애가 있는지 선생님께 여쭤본다'),
           mark: '정보', only: 1,
           fx: '스트레스-3 친구-3 체력-3 짜증-4',
           heat: -3,
@@ -539,7 +541,9 @@ function photoReply(s, page) {
           who: 'teacherMe',
           tone: 'listen',
           clue: '{셋째}이/가 바닥에서 뭘 주워 {아이} 가방 쪽으로 가는 걸 본 애가 있다.',
-          then: '선생님이 몇 명한테 물어보셨더니, {셋째}이/가 바닥에서 뭘 주워 {아이} 가방 쪽으로 가는 걸 본 애가 있었다. {셋째}이/가 스스로 말하게 며칠만 기다려 보자고 하셨다. {아이}한테 전하니 “거봐, 나 아니잖아” 하고 큰소리를 쳤다.',
+          then: (s) => (heardSaw(s)
+            ? '선생님이 그 애한테 다시 물어보셨더니, {셋째}이/가 이어폰 통을 주워 {아이} 가방 쪽으로 갔다고 한다.'
+            : '선생님이 몇 명한테 물어보셨더니, {셋째}이/가 바닥에서 뭘 주워 {아이} 가방 쪽으로 가는 걸 본 애가 있었다.') + ' {셋째}이/가 스스로 말하게 며칠만 기다려 보자고 하셨다. {아이}한테 전하니 “거봐, 나 아니잖아” 하고 큰소리를 쳤다.',
           by: {
             took: {
               heat: 5,
@@ -731,7 +735,7 @@ function photoReply(s, page) {
           face: 'focus',
           by: {
             clean: {
-              then: '{아이}이/가 {상대}한테 ‘이어폰 찾았으면 애들한테도 말해 줘’라고 문자를 보냈다. 한 시간 뒤에 미안하다고, 내일 말하겠다고 답이 왔다. {아이}은/는 그 답을 나한테 세 번 읽어 줬다. 내일 정말 말할지는 봐야 안다.',
+              then: '{아이}이/가 {상대}한테 ‘이어폰 찾았으면 애들한테도 말해 줘’라고 내 폰으로 문자를 보냈다. 한 시간 뒤에 미안하다고, 내일 말하겠다고 답이 왔다. {아이}은/는 그 답을 나한테 세 번 읽어 줬다. 내일 정말 말할지는 봐야 안다.',
             },
             took: {
               heat: -11,
@@ -903,6 +907,7 @@ function photoReply(s, page) {
     // 이사해서 학교를 옮긴 집의 끝. 이어폰이 가방에서 나오기 전에 옮겼으면 짐을 풀다가 나온다.
     {
       id: 'w-lost-away',
+      atSchool: true,
       keepAnswer: true,
       refund,
       chain: true,
@@ -1016,11 +1021,11 @@ function photoReply(s, page) {
       { when: 'mid', if: atSchool, place: 'street', who: 'friend', face: 'home', run: 'walk',
         t: '{친구}이/가 단톡방에서 “그 사진 이제 재미없다”고 해 줬다고 한다. {아이}이/가 그 말을 나한테 전하면서 조금 웃었다.' },
       { when: 'ease', place: 'living', who: 'child', face: 'home', run: 'talk',
-        t: '단톡방에 이제 딴 얘기가 올라온다고 한다. 내일 준비물 얘기뿐이라며 {아이}이/가 심심하다는 듯이 말했다. 준비물 얘기가 이렇게 반가울 줄은 몰랐다.' },
+        atSchool: true, t: '단톡방에 이제 딴 얘기가 올라온다고 한다. 내일 준비물 얘기뿐이라며 {아이}이/가 심심하다는 듯이 말했다. 준비물 얘기가 이렇게 반가울 줄은 몰랐다.' },
       { when: 'ease', place: 'street', who: 'me', face: 'home', run: 'phone',
         t: '하늘이 예뻐서 사진을 찍는데 {아이}이/가 옆에 와서 섰다. 요즘은 카메라만 들어도 도망가던 애라 얼른 한 장 찍었다.' },
       { when: 'ease', if: atSchool, place: 'classroom', who: 'child', face: 'home', run: 'talk',
-        t: '모둠끼리 사진을 찍었는데 애들이 {아이}한테 먼저 물어보고 올렸다고 한다. 이번 건 잘 나왔다며 나한테도 보여 줬다.' },
+        atSchool: true, t: '모둠끼리 사진을 찍었는데 애들이 {아이}한테 먼저 물어보고 올렸다고 한다. 이번 건 잘 나왔다며 나한테도 보여 줬다.' },
     ],
     beats: [
       { id: 'w-meme-new', after: 2 },
@@ -1134,6 +1139,7 @@ function photoReply(s, page) {
     },
     {
       id: 'w-meme-new',
+      atSchool: true,
       keepAnswer: true,
       chain: true,
       topic: '친구',

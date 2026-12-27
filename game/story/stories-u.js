@@ -1714,6 +1714,7 @@ const storiesU = (() => {
       ],
     }),
     tale('wall', '중1-7', '중1-8', '집', {
+      if: (s) => !on(s, 'grandHere'),
       place: 'room',
       who: 'child',
       face: 'focus',
@@ -1854,7 +1855,7 @@ const storiesU = (() => {
       title: '사촌 결혼식에서 부를 축가',
       text: (s) =>
         '2주 뒤에 결혼하는 사촌이 {아이}한테 축가를 불러 달라고 했다. 초등학생 때 노래방에서 부르던 걸 기억하는 거다. ' +
-        (s.family.girl ? '{아이}은/는 중학생이 된 뒤로 식구들 앞에서 노래한 적이 없다. ' : '그사이 {아이} 목소리는 아저씨처럼 굵어졌다. ') +
+        (s.family.girl ? '요즘 {아이}은/는 사진만 찍자고 해도 손으로 얼굴을 가린다. ' : '그사이 {아이} 목소리는 아저씨처럼 굵어졌다. ') +
         '그런데 {아이}이/가 벌써 하겠다고 대답했단다.',
       pick: [
         {
@@ -1885,7 +1886,7 @@ const storiesU = (() => {
           mark: '맡기기',
           plain: true,
           fx: '스스로+7 표현+1 의욕+4 피로+3',
-          then: '밤마다 욕실에서 수건으로 문틈을 막고 연습했다. 결혼식 날 {아이}은/는 음을 두 개 낮춰서 불렀다. 언제 그런 걸 배웠냐고 하니까 영상 보고 알았단다. 할머니가 한 번 더 부르라고 하셨다.',
+          then: '밤마다 욕실에서 수건으로 문틈을 막고 연습했다. 결혼식 날 {아이}은/는 음을 두 개 낮춰서 불렀다. 그렇게 부르니까 한 군데도 안 떨어졌다. 할머니가 한 번 더 부르라고 하셨다.',
           place: 'outside:8',
           face: 'cheer',
           risk: {
@@ -1945,6 +1946,8 @@ const storiesU = (() => {
 
     // ── 중2 겨울 ──
     tale('boiler', '중2-12', '중2-1', '집', {
+      // 안방을 할머니께 내드린 동안에는 안방 장판에 셋이 못 눕는다(affairs-p.js 의 granny).
+      if: (s) => !(on(s, 'grannyHome') && s.affair?.id === 'granny'),
       place: 'house:9',
       who: 'family',
       face: 'uneasy',
@@ -2064,18 +2067,18 @@ Object.assign(afterBook, {
   'u-three': [
     { w: 11, if: (s) => s.turn >= 108, t: '겨울 특강을 셋 다 들은 {아이}이/가 모의고사 수학에서 앞쪽 문제를 하나도 안 틀렸다. 그런데 요즘 점심만 먹으면 엎드려 잔다고 한다.', place: 'classroom', who: 'child', face: 'sleepy', run: 'doze' },
     {
-      w: 11, t: '{아이}이/가 겨울 특강 때 쓴 수학 교재를 아직 본다. 표지가 떨어져서 테이프로 붙였다. 과학은 학교 선생님께 물으러 다닌다.', place: 'desk', who: 'child', face: 'focus', run: 'write',
+      w: 11, atSchool: true, t: '{아이}이/가 겨울 특강 때 쓴 수학 교재를 아직 본다. 표지가 떨어져서 테이프로 붙였다. 과학은 학교 선생님께 물으러 다닌다.', place: 'desk', who: 'child', face: 'focus', run: 'write',
       miss: { t: '겨울 특강에서 수학을 고른 {아이}이/가 과학 교재도 구해 왔다. 친구한테 빌렸단다. “근데 이거 두 개 다 들었으면 큰일 났겠다.”', face: 'home' },
     },
     { w: 11, if: (s) => s.turn >= 108, t: '겨울에 8주로 나눠 적은 문제집을 {아이}이/가 이제야 끝냈다. 11주가 걸렸다. 달력에는 빨간 화살표가 스물 몇 개 그려져 있다.', place: 'desk', who: 'child', face: 'home', run: 'write' },
   ],
   'u-dayoff': [
     {
-      w: 7, t: '학교를 하루 쉰 뒤로 {아이}은/는 결석이 없다. 오늘 아침에는 교복 단추를 채우다가 “그날 좋았는데” 하고 나갔다.', place: 'door', who: 'child', face: 'home', run: 'walk', light: 'day',
-      miss: { t: '{아이}이/가 교복을 입고 소파에 앉았다. 언제 학교 갈 거냐고 했더니 “아직 일곱 시야.” 점심때 겨우 학교에 간 그날보다 내가 더 조바심을 내고 있다.', face: 'home' },
+      w: 7, atSchool: true, t: '학교를 하루 쉰 뒤로 {아이}은/는 결석이 없다. 오늘 아침에는 교복 단추를 채우다가 “그날 좋았는데” 하고 나갔다.', place: 'door', who: 'child', face: 'home', run: 'walk', light: 'day',
+      miss: { atSchool: true, t: '{아이}이/가 교복을 입고 소파에 앉았다. 언제 학교 갈 거냐고 했더니 “아직 일곱 시야.” 점심때 겨우 학교에 간 그날보다 내가 더 조바심을 내고 있다.', face: 'home' },
     },
-    { w: 7, t: '점심시간에 회사로 {아이} 전화가 왔다. 이번에는 탕수육이 나왔단다. 나는 이제 차 키부터 들지 않는다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone' },
-    { w: 7, t: '{아이}이/가 신발을 신다가 “오늘 진짜 가기 싫은데 갈게” 했다. 전에는 말없이 나갔다. 저녁에 뭐가 싫었는지 물어보니 체육이란다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', light: 'day' },
+    { w: 7, atSchool: true, t: '점심시간에 회사로 {아이} 전화가 왔다. 이번에는 탕수육이 나왔단다. 나는 이제 차 키부터 들지 않는다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone' },
+    { w: 7, atSchool: true, t: '{아이}이/가 신발을 신다가 “오늘 진짜 가기 싫은데 갈게” 했다. 전에는 말없이 나갔다. 저녁에 뭐가 싫었는지 물어보니 체육이란다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', light: 'day' },
   ],
   // 방학에 고른 집에서만 개학한 뒤에 나온다. 학기 중에 고른 집은 고른 날 글에서 발표까지 끝났다.
   'u-report-ask': [

@@ -10,6 +10,8 @@ const cutLoose = (s) => s.affairs?.cut === 'bad' || s.affair?.id === 'cut' || s.
 const goodbye = (s) =>
   sameSchool(s) || s.flags.parted != null || cutLoose(s)
     ? ''
+    : s.flags.met?.includes('z-moved')
+    ? ' 상자를 풀다가 {옛친구} 글씨로 쓴 쪽지가 나왔다. ‘짐 다 풀면 부르기.’ {아이}은/는 그걸 필통에 넣었다.'
     : ' 이삿날에는 {옛친구}이/가 와서 트럭에 짐 싣는 걸 끝까지 보고 갔다. 둘 다 잘 가라는 말은 안 했다.'
 // 은평의 같은 버스에서도 아이가 산에 따라가고 싶은 까닭은 다르다.
 const mountainBus = (() => {
@@ -257,7 +259,7 @@ const storiesZ = [
         say: '산에 가서 뭐 하는지 물어본다',
         mark: '묻기', only: 1,
         fx: '수학+1 스스로+4 짜증+3',
-        then: '무릎이 안 좋은 분 짐도 들어 드리고, 회비 걷은 것도 {아이}이/가 적어 드린단다. 남의 돈이라 틀릴까 봐 몇 번씩 다시 본다고 한다. 집에서는 시켜도 안 하는 애가 밖에서는 그러고 다니는 줄 몰랐다.',
+        then: '무릎이 안 좋은 분 짐도 들어 드리고, 회비 걷은 것도 {아이}이/가 적어 드린단다. 남의 돈이라 틀릴까 봐 몇 번씩 다시 본다고 한다. 집에서는 제 방도 안 치우는 애가 밖에서는 그러고 다니는 줄 몰랐다.',
         place: 'desk',
         face: 'proud',
       },
@@ -432,7 +434,8 @@ const storiesZ = [
     from: '초5-6',
     to: '중3-12',
     weight: 3.4,
-    if: (s) => s.area === 1,
+    // 태블릿 때문에 싸우고 두 달 만에 다시 만나기(a-draw-train) 전에는 안 온다.
+    if: (s) => s.area === 1 && !(s.turn - s.seen['a-tablet'] < 3),
     topic: '이웃',
     place: 'elevator',
     who: 'moms',
@@ -463,7 +466,7 @@ const storiesZ = [
         mark: '나서기', plain: true,
         fx: '친구+6 신뢰-5',
         next: 'z-dae-elevator2:1',
-        then: '{이웃}이/가 고개를 들고 나를 봤다. {이웃} 마음 좀 편하라고 지어낸 말이고, {아이}은/는 그 시험을 본 적도 없다. 그새 소문이 났는지 저녁에 {아이}이/가 들어오자마자 물었다. “{나}, 나 떨어졌대?”',
+        then: '{이웃}이/가 고개를 들고 나를 봤다. {이웃} 마음 좀 편하라고 지어낸 말이고, {아이}은/는 제일 윗반 시험을 본 적도 없다. 그새 소문이 났는지 저녁에 {아이}이/가 들어오자마자 물었다. “{나}, 나 떨어졌대?”',
         place: 'door',
         who: 'me',
         face: 'startled',
@@ -527,7 +530,25 @@ const storiesZ = [
     who: 'meOnly',
     tone: 'call',
     alarm: 'phone',
-    months: [3, 4, 5, 6, 9, 10, 11, 12], title: '앞차 주인이 아는 사람이다',
+    months: [3, 4, 5, 6, 9, 10, 11, 12],
+    // 다시 키우는 집에는 이 꼴이 먼저 온다(base.js 의 faceStory).
+    faces: [
+      {
+        title: '전단지가 끼워진 흰 차',
+        text: (s) =>
+          `아침 여덟 시, 흰 차가 우리 차 앞을 막고 있다. 앞 유리에는 전화번호 대신 학원 전단지가 끼워져 있다. “{나}, 나 늦었어. 여기 적힌 데로 걸어 봐.” 벨이 한 번 울리자마자 학원 최 실장이 받았다. “${s.family.mom ? '어머님' : '아버님'}, 상담하시려고요?” 흰 차도 최 실장 차란다.`,
+        pick: [
+          { say: '“상담 말고 차요!”', then: '최 실장이 머리도 덜 말리고 뛰어나왔다. 차를 빼면서도 창문을 내리고 이번 주 특강 시간을 불러 줬다. 다 듣고 나니 여덟 시 이십 분이다. {아이}은/는 지각했다. 내 손에는 전단지가 세 장 있다.' },
+          {
+            say: '전화를 끊고 둘이 흰 차를 민다',
+            then: '둘이 등을 대고 밀었더니 흰 차가 천천히 굴러가 옆 빈칸에 반듯하게 들어갔다. 내가 대도 그렇게는 못 댄다. 손바닥을 마주치고 우리 차로 뛰었다. 저녁에 최 실장이 누가 차를 훔쳐 간 줄 알았다고 전화했다.',
+            risk: { word: '흰 차가 부딪치면', then: '흰 차가 화단까지 굴러가서 벽돌에 쿵 하고 부딪쳤다. 범퍼가 긁혀서 수리비로 24만 원을 물어 줬다. 밀자고 한 건 나인데 {아이}이/가 자기가 더 세게 밀었다고 했다. 학교에는 둘 다 말없이 걸어갔고 지각했다.' },
+          },
+          { say: '차는 두고 버스로 뛴다', then: '버스 문이 닫히기 전에 {아이}이/가 먼저 발을 넣었다. 나는 신발 한 짝이 반쯤 벗겨진 채로 탔다. 덕분에 지각은 면했다. 집에 와 보니 흰 차는 가고 우리 차 유리에 전단지가 끼워져 있다.' },
+        ],
+      },
+    ],
+    title: '앞차 주인이 아는 사람이다',
     text: (s) =>
       `“{나}, 나 지각이야!” 아침 여덟 시, 우리 차 앞에 흰 차가 가로로 서 있다. 앞 유리에 있는 번호로 걸었더니 학원 최 실장이 받았다. “어머, ${s.family.mom ? '어머님' : '아버님'}! 안 그래도 전화드리려고 했어요.”`,
     pick: [
@@ -648,7 +669,7 @@ const storiesZ = [
         mark: '정보',
         need: '정보>=40',
         fx: '부부+5 체력-4',
-        then: '통과는 됐는데 이사를 나가려면 아직 몇 년 남았다고 했다. {아이} 대학 간 다음이라니 {짝}도 나도 마음을 놓았다. {아이}만 싫은 얼굴이다. 누가 설거지만 하면 찬물이 나오는 욕실에서 몇 년을 더 씻어야 해서다.',
+        then: '통과는 됐는데 이사를 나가려면 아직 몇 년 남았다고 했다. {아이} 대학 간 다음이라니 {짝}도 나도 마음을 놓았다. {아이}만 싫은 얼굴이다. 타일이 세 장이나 떨어진 욕실에서 몇 년을 더 씻어야 해서다.',
         who: 'family',
         face: 'sulky',
         tone: 'smile',
@@ -661,7 +682,7 @@ const storiesZ = [
     from: '초5-4',
     to: '고2-12',
     weight: 3.2,
-    if: (s) => s.area === 3 && !on(s, 'separate'),
+    if: (s) => s.area === 3 && !on(s, 'separate') && s.flags.movedFar == null && s.seen['h-far-office'] == null,
     topic: '직장',
     place: 'busStop',
     tag: '버스 종점',
@@ -800,10 +821,12 @@ const storiesZ = [
   },
   {
     id: 'z-bun-work',
+    atSchool: true,
     from: '초5-5',
     to: '중3-12',
     weight: 3.2,
-    if: (s) => s.area === 3,
+    // 하루 종일 회사에 따라와 본 아이(c-office)는 다시 묻지 않는다.
+    if: (s) => s.area === 3 && s.seen['c-office'] == null,
     topic: '직장',
     place: 'kitchenNight',
     tag: '저녁 식탁',
@@ -843,6 +866,7 @@ const storiesZ = [
   },
   {
     id: 'z-bun-work2',
+    atSchool: true,
     chain: true,
     if: (s) => s.area === 3 && s.turn < 108 && ![1, 2, 8].includes(month(s)),
     topic: '학교',
@@ -885,13 +909,13 @@ const storiesZ = [
     to: '고2-8',
     months: [7, 8],
     weight: 4.8,
-    if: (s) => s.area === 4 && has(s, 'academy') && !on(s, 'separate'),
+    if: (s) => s.area === 4 && has(s, 'academy') && !(pastChoice(s, 'h-big-summer') === 1 && s.turn - s.seen['h-big-summer'] < 2) && !(pastChoice(s, 's-fan') === 2 && s.turn - s.seen['s-fan'] < 3) && !on(s, 'separate'),
     topic: '돈',
     place: 'living',
     who: 'me',
     face: 'home',
     title: '제 발로 학원에 간다',
-    text: '{아이}이/가 시키지도 않았는데 학원에 두 시간 일찍 가겠다고 가방을 멨다. 웬일인가 했더니 더워서란다. 대구는 오늘 36도인데 우리 집은 전기세가 무서워 선풍기 두 대로 버틴다. 학원 자습실은 18도란다. 나도 따라가고 싶다.',
+    text: '{아이}이/가 시키지도 않았는데 학원에 두 시간 일찍 가겠다고 가방을 멨다. 웬일인가 했더니 더워서란다. 대구는 오늘 36도인데 우리 집은 전기세가 무서워 선풍기로 버틴다. 학원 자습실은 18도란다. 나도 따라가고 싶다.',
     pick: [
       {
         say: '집 에어컨을 켠다',
@@ -993,7 +1017,8 @@ const storiesZ = [
     from: '초6-3',
     to: '고2-12',
     weight: 3.4,
-    if: (s) => s.area === 5 && has(s, 'academy'),
+    // 절교한 뒤에 같이 듣던 수업을 그만두라고 한 집(w-cut-move)에는 한동안 안 온다.
+    if: (s) => s.area === 5 && has(s, 'academy') && !(s.turn - s.seen['w-cut-move'] < 3 && pastAffairChoice(s, 'w-cut-move') === 0),
     topic: '학원',
     place: 'kitchenNight',
     who: 'meOnly',
@@ -1003,7 +1028,7 @@ const storiesZ = [
     text: '저녁 여덟 시에 막차 기사님이 전화를 하셨다. “{아이} 아직 안 탔는데, 오늘 학원 쉬어요?” 할머니 네 분을 태운 채로 읍내 정류장에 버스를 세워 놓고 계신다. 죄송해서 몸 둘 바를 모르겠다.',
     pick: [
       {
-        say: '{아이}한테 전화해 뛰라고 한다',
+        say: '학원에 전화해 {아이}한테 뛰라고 한다',
         mark: '밀기', plain: true,
         fx: '의욕+4 피로+3 영어-1',
         then: '{아이}이/가 버스에 오르니 할머니들이 늦었다고 뭐라 하시기는커녕 주머니에 사탕이랑 떡을 넣어 주셨단다. 뛰느라 영어 단어장은 학원에 두고 왔는데, 안 다친 것만도 다행이라 그냥 넘어갔다.',
@@ -1092,7 +1117,8 @@ const storiesZ = [
   {
     id: 'z-nam-boss',
     chain: true,
-    if: (s) => s.area === 5 && s.turn < 108,
+    // 지사로 옮겼거나 집에서 일하는 집은 박 부장과 같은 데로 출근하지 않는다.
+    if: (s) => s.area === 5 && s.turn < 108 && s.seen['h-far-office'] == null,
     topic: '이웃',
     place: 'door',
     who: 'boss',
@@ -1454,6 +1480,7 @@ const storiesZ = [
   },
   {
     id: 'z-hae-typhoon',
+    atSchool: true,
     from: '초5-8',
     to: '고2-9',
     months: [8, 9],
@@ -1609,6 +1636,7 @@ const storiesZ = [
   },
   {
     id: 'z-jung-pride',
+    atSchool: true,
     from: '초5-5',
     to: '고2-12',
     weight: 2.8,
@@ -1669,7 +1697,7 @@ const storiesZ = [
         then: '옆에 서 있던 할아버지가 당신은 10년째 그 말을 듣고 있다고 하셨다. {아이}은/는 그럼 그냥 버스나 타자고 했다. 괜히 들떴다가 둘 다 맥이 빠졌다.',
       },
       {
-        say: '자전거를 한 대 사 준다',
+        say: (s) => (s.seen['b-bike'] != null ? '작아진 자전거를 새 걸로 바꿔 준다' : '자전거를 한 대 사 준다'),
         mark: '돈',
         fx: '현금-25 의욕+5 스스로+3',
         then: '학원가까지 7분 걸렸다. 지하철이 다 돼도 겨우 3분 차이다. {아이}은/는 버스 안 기다려도 된다고 신나게 타고 다닌다. 나는 아침마다 차 조심하라는 말을 달고 산다.',
@@ -1780,7 +1808,8 @@ const storiesZ = [
     from: '초5-4',
     to: '중3-12',
     weight: 3.4,
-    if: (s) => s.area === 8,
+    // 먼 데서 이사 와서 자리를 옮긴 집은 서울로 출퇴근하지 않는다.
+    if: (s) => s.area === 8 && s.flags.movedFar == null && s.seen['h-far-office'] == null,
     topic: '직장',
     place: 'subway',
     who: 'me',
@@ -1941,6 +1970,7 @@ const storiesZ = [
   },
   {
     id: 'z-dun-cousin',
+    atSchool: false,
     from: '초5-8',
     to: '고1-8',
     months: [1, 8],
@@ -2010,6 +2040,7 @@ const storiesZ = [
   },
   {
     id: 'z-dun-novel',
+    atSchool: true,
     from: '초6-4',
     to: '고2-12',
     weight: 3.4,
@@ -2033,7 +2064,7 @@ const storiesZ = [
         mark: '웃기',
         fx: '국어+2 의욕+5 과학-1',
         next: 'z-dun-novel2:2',
-        then: '{아이}은/는 과학은 그냥 두고 고백 장면만 네 쪽 늘렸다. 문집이 나온 날 반 애들이 그 장면을 돌려 읽었단다. 창피하다면서도 저녁 내내 그 얘기만 했다. 글 쓰는 걸 이렇게 좋아하는 줄 몰랐다.',
+        then: '{아이}은/는 과학은 그냥 두고 고백 장면만 네 쪽 늘렸다. 문집이 나온 날 반 애들이 그 장면을 돌려 읽었단다. 창피하다면서도 저녁 내내 그 얘기만 했다. 글 써서 칭찬받는 게 그렇게 좋은가 보다.',
         face: 'proud',
       },
       {
@@ -2211,12 +2242,21 @@ const storiesZ = [
     who: 'me',
     face: 'home',
     tone: 'listen',
-    title: '새 동네는 어때?',
+    title: (s) => (s.flags.met?.includes('z-moved') ? '새 동네에서 온 첫 소식' : '새 동네는 어때?'),
     // 또 이사한 집, 학교는 그대로인 고등학생, 방학에 온 집은 저마다 다른 말로 시작한다.
     text: (s) =>
       (s.count?.['z-moved'] || 0) > 0
         ? '“이삿짐 아저씨가 나 보고 또 만났네 하시더라.” {아이}이/가 상자를 뜯으며 말했다. 요령이 생겨서 충전기랑 실내화는 맨 위에 넣어 둔다. 이번에는 몇 년 사냐고 묻는데 나도 자신이 없어서 말을 돌렸다.'
-        : [1, 2, 8].includes(month(s))
+        : // 앞의 아이 때 이사해 본 집에는 다른 말로 시작한다. 급식을 6분 만에 먹은 일과 편의점 아저씨는 뒤의 보기가 읽는다.
+          s.flags.met?.includes('z-moved')
+          ? [1, 2, 8].includes(month(s))
+            ? '“편의점 아저씨가 나보고 또 왔냬. 이 동네에서 나 알아보는 사람은 그 아저씨뿐이야.” {아이}이/가 우유를 하나만 사 들고 왔다. 오늘만 세 번째다. 방학이라 아직 아는 애가 없다.' + goodbye(s)
+            : sameSchool(s)
+              ? s.commute >= 48
+                ? '이사하고도 학교는 그대로다. 버스가 반대쪽이라 {아이}은/는 혼자 온다. “맨 뒷자리 다섯 개가 다 내 거야.” 자랑하듯 말하는데 어제는 자다가 내릴 데를 지나쳤단다. 깨워 줄 애가 없었다.'
+                : '이사하고도 학교는 그대로인데 {아이}이/가 요즘 아침마다 양말을 손에 들고 뛴다. “전에는 {친구}이/가 부르면 나갔잖아. 이제는 언제 나가야 되는지 모르겠어.” 시계를 보면 된다고 하려다 말았다.'
+              : '“여기 급식은 줄이 짧아서 좋아. 먹는 것도 금방이고.” 새 학교에서 온 {아이}이/가 말했다. 몇 분 걸렸냐고 했더니 6분이란다. 전에는 점심시간이 모자란다던 애다. 누구랑 먹었냐고는 못 물어봤다.' + goodbye(s)
+          : [1, 2, 8].includes(month(s))
           ? '“오늘 나한테 말 건 사람 딱 한 명 있었다? 편의점 아저씨. 봉투 필요하냐고.” {아이}이/가 웃으면서 말했다. 방학이라 이 동네에는 아직 아는 애가 없다. 나는 웃음이 안 나왔다.' + goodbye(s)
           : sameSchool(s)
             ? s.commute >= 48
@@ -2389,7 +2429,7 @@ const storiesZ = [
       `“어머, 여기 사세요? 저희도 오늘 이사 왔어요.” ${s.area === 5 ? '옆집' : '우리 동'} 앞에 이삿짐 차가 서 있고 전에 살던 동네의 ${oldNeighbor(s)} 엄마가 손을 흔든다. ` +
       (s.seen['f-rumor'] != null
         ? '“여기는 저희 애 얘기를 아는 사람이 없잖아요.” 나는 다 아는데 모르는 척해야 하나 싶다.'
-        : '“한번 구경 왔다가 동네가 조용해서 그날 바로 계약했어요.” 전에 그 집하고 썩 편한 사이는 아니었는데 또 이웃이 됐다.'),
+        : '“한번 구경 왔다가 동네가 조용해서 그날 바로 계약했어요.” 이사 온 동네에서 그 집하고 또 이웃이 될 줄은 몰랐다.'),
     pick: [
       {
         say: '짐 나르는 걸 거든다',
@@ -2524,6 +2564,7 @@ const storiesZ = [
   },
   {
     id: 'z-child-no',
+    atSchool: true,
     from: '초5-9',
     to: '고1-12',
     weight: 1.2,
@@ -2534,7 +2575,12 @@ const storiesZ = [
     face: 'sulky',
     tone: 'listen',
     title: '이사 가면 날아가는 분식집 쿠폰',
-    text: '{짝}이/가 가져온 부동산 전단지를 보고 {아이}이/가 절대 안 간다며 분식집 쿠폰을 꺼냈다. 도장이 아홉 개다. “하나만 더 찍으면 튀김이 공짜야. 지금 이사 가면 이거 다 날아가.” 말은 그래도 친구들하고 떨어지기 싫은 거겠지.',
+    text: (s) =>
+      // 대치동으로 가자고 먼저 조른 적이 있는 아이다.
+      (s.seen['z-child-go'] != null
+        ? '저번에는 대치동으로 이사 가자던 {아이}이/가 {짝}이/가 가져온 다른 동네 전단지를 보더니 절대 안 간다며 분식집 쿠폰을 꺼냈다.'
+        : '{짝}이/가 가져온 부동산 전단지를 보고 {아이}이/가 절대 안 간다며 분식집 쿠폰을 꺼냈다.') +
+      ' 도장이 아홉 개다. “하나만 더 찍으면 튀김이 공짜야. 지금 이사 가면 이거 다 날아가.” 말은 그래도 친구들하고 떨어지기 싫은 거겠지.',
     pick: [
       {
         say: '“그럼 도장 열 개 채우고 이사 가자”',
@@ -2614,7 +2660,8 @@ const storiesZ = [
     from: '초5-9',
     to: '고1-12',
     weight: 1.6,
-    if: (s) => [1, 2, 3].includes(s.area) && !s.flags.small && !(s.turn - s.flags.moved < 14) && !on(s, 'separate'),
+    // 월세를 깎은 집은 아래 숫자가 안 맞는다.
+    if: (s) => [1, 2, 3].includes(s.area) && !s.flags.small && !s.flags.rentCut && !(s.turn - s.flags.moved < 14) && !on(s, 'separate'),
     topic: '돈',
     place: 'kitchenNight',
     who: 'couple',
@@ -2667,7 +2714,8 @@ const storiesZ = [
     from: '초6-5',
     to: '고1-12',
     weight: 1.2,
-    if: (s) => !(s.turn - s.flags.moved < 14) && !on(s, 'separate'),
+    // 계약은 2년이다. 다시 쓴 지 얼마 안 된 집에는 안 온다.
+    if: (s) => !(s.turn - s.flags.moved < 14) && !['', '-mid', '-top', '-daechi', '-sea'].some((t) => s.turn - s.seen['a-landlord' + t] < 21) && !on(s, 'separate') && !['m-rent', 'h-big-deposit', 'h-evict'].some((id) => s.turn - s.seen[id] < 21),
     topic: '집',
     place: 'living',
     who: 'meOnly',

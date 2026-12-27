@@ -428,7 +428,7 @@ const storiesHo = (() => {
       },
       pick: [
         { say: '“걔한테 네 얘기를 해 줄 수 있겠어?”', mark: '묻기', fx: '신뢰+5 친구+4 스트레스+2', then: '{아이}은/는 한참 뒤에야 고개를 끄덕였다. 다음 날 그 애랑 매점에 다녀오면서 얘기를 했단다. “걔가 뭐래?” “그건 걔 얘기잖아.” 맞는 말이라 입을 다물었다.', face: 'shy',
-          after: { t: '매점에서 빵을 반씩 나눠 먹는 친구가 생겼단다. 무슨 빵이냐고만 물었다. 팥빵이란다.', place: 'door', who: 'child', face: 'home', run: 'talk' } },
+          after: { atSchool: true, t: '매점에서 빵을 반씩 나눠 먹는 친구가 생겼단다. 무슨 빵이냐고만 물었다. 팥빵이란다.', place: 'door', who: 'child', face: 'home', run: 'talk' } },
         { say: '담임께 신청 방법을 반 단톡방에 올려 달라고 부탁한다', mark: '나서기', fx: '친구+3 체력-3 신뢰+4', then: '선생님은 누구 얘긴지 묻지 않고 바로 공지를 올려 주셨다. 한참 뒤 {아이}이/가 내 팔을 당겼다. “봐. 벌써 열한 명이 읽었어.”', place: 'chat', face: 'home',
           after: { t: (s) => inClassChat(s) ? '반 단톡방에 준비물 공지가 떴다. 이번엔 {아이}이/가 그 아래에 덧붙였다. ‘학교에서 빌릴 수도 있대.’' : '반 단톡방에 준비물 공지가 떴다. 내 휴대폰으로 읽던 {아이}이/가 옆자리 애한테 전화를 걸었다. “학교에서 빌릴 수도 있대.”', place: 'chat', who: 'child', face: 'proud', run: 'phone' } },
       ],
@@ -512,10 +512,11 @@ const storiesHo = (() => {
         { say: '“딱 한 번씩 번갈아 날리면 어때?”', mark: '규칙', fx: '친구+6 꾸준+4 의욕-2', then: '둘이 초시계를 들고 만났다. 시간을 똑같이 나눴더니 바닥에 내려놓고 조종기를 건네는 데 연습 시간을 다 썼다. 덕분에 둘 다 착륙 하나는 기가 막히게 잘한다.', place: 'field', who: 'friend', face: 'giggle',
           after: { t: '발표회에서 드론이 동그라미 한가운데 사뿐히 내려앉았다. 두 아이가 조종기부터 내려놓고 손뼉을 마주쳤다.', place: 'field', who: 'friend', face: 'cheer', run: 'cheer' } },
         { say: '“조종하는 사람 말고 또 누가 필요할까?”', mark: '맡기기', fx: '스스로+6 과학+2 스트레스+3', then: '한 명은 날리고 한 명은 화면을 보며 길을 알려 주기로 했단다. {아이}은/는 종이에 운동장을 그리고는 내 손에 지우개를 쥐여 줬다. “이게 드론이야. 출발!”', who: 'me', face: 'proud',
-          after: { t: '발표회 내내 {아이} 목소리가 운동장에 울렸다. “조금만 더 왼쪽!” 조종하던 짝이 그대로 따라갔다.', place: 'field', who: 'child', face: 'focus', run: 'talk' } },
+          after: { atSchool: true, t: '발표회 내내 {아이} 목소리가 운동장에 울렸다. “조금만 더 왼쪽!” 조종하던 짝이 그대로 따라갔다.', place: 'field', who: 'child', face: 'focus', run: 'talk' } },
       ],
     }),
     revisit('p-wash', 7, '집', {
+      atSchool: true,
       place: 'living', who: 'child', face: 'shy', tone: 'listen',
       title: '타이머에 찍힌 40분',
       before: [
@@ -565,7 +566,7 @@ Object.assign(afterBook, {
     { w: 4, t: '놀이터에 붙여 둔 종이에 이름이 일곱 개로 늘었다. 맨 밑에 누가 ‘나도 됨?’이라고 써 놨다. {아이}이/가 동그라미를 쳤다.', place: 'playground', who: 'child', face: 'proud', run: 'write' },
   ],
   'ho-t-bus': [
-    { w: 4, t: '{아이}은/는 그 영어 학원 이름표를 책가방에 아직 달고 다닌다. 반 애들이 언제부터 다니냐고 물으면 한 번 다녔다고 한단다.', place: 'gate', who: 'child', face: 'giggle', run: 'walk' },
+    { w: 4, atSchool: true, t: '{아이}은/는 그 영어 학원 이름표를 책가방에 아직 달고 다닌다. 반 애들이 언제부터 다니냐고 물으면 한 번 다녔다고 한단다.', place: 'gate', who: 'child', face: 'giggle', run: 'walk' },
     { w: 4, t: '그날 받아 온 영어 숙제를 {아이}이/가 다 했다. 낼 데도 없는데 아까워서 했단다. 냉장고에 붙여 줬다.', place: 'fridge', who: 'child', face: 'proud', run: 'write' },
     { w: 4, t: '노란 버스가 우리 앞에서 빵빵 했다. 그때 그 기사님이다. {아이}이/가 손을 흔드니 “손님, 오늘은 안 타요?” 하신다.', place: 'gate', who: 'me', face: 'cheer', run: 'talk' },
   ],
@@ -610,13 +611,13 @@ Object.assign(afterBook, {
     { w: 5, t: '{짝}이/가 휴대폰 첫 화면을 바꿨다. 혼자 있던 날 {아이}이/가 보낸 창밖 사진이다. 요즘은 둘 가운데 하나는 여섯 시에 나온다.', place: 'living', who: 'partner', face: 'home', run: 'phone' },
   ],
   'ho-p-drone': [
-    { w: 5, t: '드론반 발표 날 {아이} 드론이 운동장을 한 바퀴 돌았다. 부러진 날개에는 반창고가 감겨 있었다. 나는 외식을 세 번 한 것보다 배가 불렀다.', place: 'field', who: 'child', face: 'proud', run: 'cheer' },
-    { w: 5, t: '드론반에서 {아이}이/가 우리 집을 찍어 왔다. 하늘에서 보니 빨래가 널려 있다. 내 양말까지 보인다.', place: 'living', who: 'me', face: 'giggle', run: 'phone' },
+    { w: 5, atSchool: true, t: '드론반 발표 날 {아이} 드론이 운동장을 한 바퀴 돌았다. 부러진 날개에는 반창고가 감겨 있었다. 나는 외식을 세 번 한 것보다 배가 불렀다.', place: 'field', who: 'child', face: 'proud', run: 'cheer' },
+    { w: 5, atSchool: true, t: '드론반에서 {아이}이/가 우리 집을 찍어 왔다. 하늘에서 보니 빨래가 널려 있다. 내 양말까지 보인다.', place: 'living', who: 'me', face: 'giggle', run: 'phone' },
     { w: 5, t: '‘드론’ 봉투에 만 원이 더 들어 있다. 내가 넣은 적이 없는 돈이다. 물어보니 {아이}이/가 물만 마시고 있다.', place: 'fridge', who: 'child', face: 'shy', run: 'rest' },
   ],
   'ho-p-wash': [
     { w: 5, t: '세탁기를 고쳤다. {아이}이/가 제일 서운해한다. 한 달에 한 번은 그냥 빨래방에 가기로 했다. 이불은 핑계다.', place: 'living', who: 'family', face: 'home', run: 'rest' },
-    { w: 5, t: '{아이}이/가 일기에 빨래방 얘기를 썼다. 선생님이 ‘선생님도 가 보고 싶네요’라고 적어 주셨다. 그날 미안하다고 한 게 좀 우습다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
+    { w: 5, atSchool: true, t: '{아이}이/가 일기에 빨래방 얘기를 썼다. 선생님이 ‘선생님도 가 보고 싶네요’라고 적어 주셨다. 그날 미안하다고 한 게 좀 우습다.', place: 'desk', who: 'child', face: 'proud', run: 'write' },
     { w: 5, t: '이제 {아이}은/는 이불 빨래하는 날을 기다린다. 발 닦고 노래까지 골라 놨다. {짝}은/는 허리에 파스를 붙이고 들어간다.', place: 'living', who: 'family', face: 'giggle', run: 'cheer' },
   ],
 

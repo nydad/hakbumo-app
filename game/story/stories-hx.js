@@ -65,6 +65,7 @@ const storiesHx = (() => {
     // ── 숨긴 점수표 ── a 할머니한테 자랑할까 봐 / b 학원을 또 늘릴까 봐
     ...pages('report', '학교', [
       {
+        atSchool: true,
         place: 'chat', who: 'me', face: 'uneasy', tone: 'awkward', alarm: 'chat',
         title: '우리 집만 안 온 점수표',
         text: '같은 반 엄마들 단톡방에 ‘수행평가 점수표에 다들 서명하셨죠?’라는 글이 올라왔다. 우리 집에는 안 왔다. {아이}한테 물었더니 “아직 안 나왔어” 하고 방으로 들어갔다. 그날 밤 {아이} 방 불은 새벽 두 시에도 켜져 있었다.',

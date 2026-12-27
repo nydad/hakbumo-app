@@ -1328,7 +1328,7 @@ function feedLine(s, act, extra = {}) {
     // 회사에 다니는 아이도 1월이면 학교에 안 간다. 수능을 안 봐서 달력으로만 안다.
     if (s.turn >= 118 && year(s) === 9 && on(s, 'hired') && /교복|등교|교문|담임|급식|매점|야자|수업|교실|방학|개학|학부모 모임/.test(String(r.t))) continue
     if (mutes.length && mutes.some((m) => m.test(String(r.t)))) continue
-    if (odd.amiss.length && amiss(s, String(r.t), odd.amiss)) continue
+    if ((odd.amiss.length && amiss(s, String(r.t), odd.amiss)) || classMisses(s, r)) continue
     if ((s.hush > 0 || affairLow(s)) && sunny(r)) continue
     if (!extra.again && staleStuff(s, odd.stuff)) continue
     if (extra.out != null && r.out != null && r.out !== extra.out) continue
@@ -1361,10 +1361,12 @@ function feedLine(s, act, extra = {}) {
     if (!best || score > best.score) best = { r, i, score, odd }
   }
   if (!best || (extra.fresh && lineMet(s, best.odd.mark))) return null
-  const { r, i } = best
+  const { i } = best,
+    // 같은 때 같은 뜻으로 쓴 꼴(forms)이 있는 줄은 앞의 판에서 안 본 꼴부터 나온다.
+    r = best.r.forms ? pickOne(s, 'form/' + best.odd.mark, unmetRows(s, act, formsOf(best.r)), 0) : best.r
   s.feed[i] = s.turn
   said[best.odd.mark] = s.turn
-  if (typeof meetStory === 'function') meetStory('line:' + best.odd.mark)
+  lineRead(act, r)
   noteStuff(s, best.odd.stuff)
   s.grain = best.odd.grain
   noteHabit(s, best.odd.habit)
@@ -1398,6 +1400,11 @@ const schoolOut = (s) => month(s) === 2 && s.week > 1
 const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s) || awaySchool(s)
 // 방학이 아니어도 이미 졸업했거나 현장 실습을 하는 날에는 교실에서 벌어지는 일을 미룬다.
 const schoolToday = (s) => year(s) < 10 && s.seen?.['e-graduation'] == null && s.seen?.['a-graduation'] !== s.turn && classWeek(s) && !absentNow(s) && !onField(s)
+// 아이가 학교에 다니는 날이어야 말이 되는 이야기와 줄에는 atSchool: true 를 단다. 방학과 학교에 못 가는 동안에는 미룬다.
+// 학교에 못 가는 아이의 이야기에는 'week' 로 적는다. 방학만 피한다.
+// 달지 않은 글에 학교 말이 있으면 tests/calendar.mjs 가 찾아낸다.
+// 거꾸로 방학에만 맞는 글에는 atSchool: false 를 단다.
+const classMisses = (s, r) => r?.atSchool != null && !(r.atSchool === false ? isVacation(s) : r.atSchool === 'week' ? classWeek(s) : schoolToday(s))
 // 달력과 어긋나는 글을 거른다. [글에 이런 말이 있으면, 이런 때에는 안 나온다]
 const amissBook = [
   [/급식|수련회|체험학습|수학여행|조퇴하고|모둠 발표|학교에서 (와서|애들이|.+문제가 나왔)|학교에 가(서 물어|면서)|칠판 앞|체육 시간[만을에]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장|(국어|수학|영어|과학|사회|역사|음악|미술|중국어) 시간에|모의재판|점심시간마다|수행평가|짝이 바뀌|교실 뒤에|교실을 옮겨|교실이 춥다고|반 애들이 다|복도에서 뛰/, (s, t) => !schoolToday(s) && !/방학|윈터스쿨|개학|초등학교 때|중학교 때|고등학교 때|사회 학원|재수 학원/.test(t)],
@@ -1471,6 +1478,9 @@ function phoneLine(s) {
         ? '수행평가 공지가 다 단톡방에 올라와서 {아이}한테 스마트폰을 사 줬다. 폴더폰에서 마지막으로 옮긴 건 내 목소리였다. “응, 방학도 중1이지.” 그걸 알림음으로 해 놨다.'
         : on(s, 'folder')
           ? '폴더폰을 쓰던 {아이}한테 스마트폰을 사 줬다. 2학년이 되니 수행평가 공지가 다 단톡방으로 온다고 한다. {아이}은/는 폴더폰에 있던 번호부터 하나씩 옮겨 적었다.'
+          : // 중학교에 가면 사 주기로 한 집(a-phone)
+            on(s, 'phonepromise')
+          ? '중학교 가면 사 준다던 스마트폰을 2학년이 돼서야 사 줬다. {아이}이/가 첫 전화를 나한테 걸었다. 제 방에서 거실로 건 거다. “여보세요, 일 년 늦었습니다.”'
           : lineForm(s, 'phone', { t: phoneSays[0], forms: phoneSays.slice(1).map((t) => ({ t })) }).t,
     place: 'living', who: 'child', face: 'home', run: 'phone', fx: '현금-32',
   })
@@ -2126,6 +2136,7 @@ function weekTick(s) {
     if (s.stops?.length) s.stops[s.stops.length - 1]++
     beat.story = crisis.id
   }
+  holdBack(s)
   // 고를 일이 몇 주째 없으면 하나를 세운다.
   if (typeof keepPace === 'function') keepPace(s)
   return beat

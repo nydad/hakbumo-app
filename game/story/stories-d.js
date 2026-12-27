@@ -3014,6 +3014,7 @@ const storiesD = (() => {
     },
     {
       id: 'd-baby',
+      atSchool: true,
       from: '고2-4',
       to: '고2-11',
       weight: 2.4,
@@ -3206,6 +3207,7 @@ const storiesD = (() => {
     },
     {
       id: 'd-seteuk',
+      atSchool: true,
       from: '고2-6',
       to: '고3-7',
       months: [6, 7, 11, 12],
@@ -4007,6 +4009,7 @@ const storiesD = (() => {
     },
     {
       id: 'd-bell',
+      atSchool: true,
       from: '고3-3',
       to: '고3-10',
       weight: 2,

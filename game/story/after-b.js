@@ -27,8 +27,8 @@ Object.assign(afterBook, {
   ],
   'b-skipmeal': [
     { t: '저녁에 {아이}이/가 먼저 밥그릇을 꺼냈다. 두 그릇이다. “{나}도 먹을 거지?” 살 얘기는 둘 다 안 했다. 국은 내가 더 펐다.', place: 'dinner', who: 'me', face: 'home', run: 'rest' },
-    { t: '보건 선생님과 셋이 만났다. 선생님은 몸무게 얘기를 한 번도 안 하셨다. 요즘 잠은 자냐고 물으셨다. 그 주 토요일에 {아이}이/가 계란밥을 다 먹었다. 휴지통은 안 열어 봤다.', place: 'nurse', who: 'me', face: 'quiet', run: 'talk', fx: '신뢰+1' },
-    { t: '보건 선생님 말씀대로 그냥 같이 먹은 지 한 달이 됐다. 오늘 {아이}은/는 한 공기를 다 먹었다. 병원에는 안 가도 되겠다. 나도 이제 고구마로 때우지 않는다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', w: 4 },
+    { atSchool: true, t: '보건 선생님과 셋이 만난 날, 선생님은 몸무게 얘기를 한 번도 안 하셨다. 요즘 잠은 자냐고 물으셨다. 그 주 토요일에 {아이}이/가 계란밥을 다 먹었다. 그 뒤로 휴지통은 안 열어 봤다.', place: 'nurse', who: 'me', face: 'quiet', run: 'talk', fx: '신뢰+1' },
+    { t: '보건 선생님 말씀대로 그냥 계속 같이 먹었다. 오늘 {아이}은/는 한 공기를 다 먹었다. 병원에는 안 가도 되겠다. 나도 이제 고구마로 때우지 않는다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', w: 4 },
   ],
   'b-noexam': [
     { t: '지난번에 본 모의시험 때문에 상담을 오라고 학원 최 실장이 또 전화했다. 다음 주에 간다고 해 놓고 아직 날짜를 못 잡았다.', place: 'living', who: 'me', face: 'uneasy', run: 'phone', emote: '돈' },
@@ -130,8 +130,8 @@ Object.assign(afterBook, {
     { t: '밤마다 셋이 거실 바닥에 앉아 폰을 딱 10분만 보기로 했는데 어제는 한 시간을 봤다. 아침에 {아이}이/가 국을 뜨다 졸길래 당분간 안 하기로 했다.', place: 'kitchen', who: 'family', face: 'sleepy', run: 'doze', emote: 'zzz' },
   ],
   'b-essay': [
-    { t: '{아이}이/가 자기 얘기를 쓰는 국어 숙제를 네 줄만 써서 냈다. 짧아서 점수는 깎였는데, 선생님이 ‘거울은 잘 안 본다’는 줄에 왜냐고 적어 주셔서 답을 쓰고 있다.', place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '?' },
-    { t: '{아이}이/가 구겨서 버렸던 글을 도로 펴서 국어 숙제로 냈더니 선생님이 솔직해서 좋다고 하셨다. 창피하다면서도 돌려받은 종이는 서랍에 잘 넣어 뒀다.', place: 'room', who: 'child', face: 'shy', run: 'down', emote: '땀' },
+    { atSchool: true, t: '{아이}이/가 자기 얘기를 쓰는 국어 숙제를 네 줄만 써서 냈다. 짧아서 점수는 깎였는데, 선생님이 ‘거울은 잘 안 본다’는 줄에 왜냐고 적어 주셔서 답을 쓰고 있다.', place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '?' },
+    { atSchool: true, t: '{아이}이/가 구겨서 버렸던 글을 도로 펴서 국어 숙제로 냈더니 선생님이 솔직해서 좋다고 하셨다. 창피하다면서도 돌려받은 종이는 서랍에 잘 넣어 뒀다.', place: 'room', who: 'child', face: 'shy', run: 'down', emote: '땀' },
     null,
   ],
   'b-essay-after': [
@@ -172,7 +172,7 @@ Object.assign(afterBook, {
   ],
   'h-info-1': [
     { t: '놀이터에서 모르는 애가 나한테 심판님이라고 부르며 인사했다. 개교기념일에 {아이}하고 공을 찰 때 내가 심판을 봐 준 애다. 이름을 물어보니 {아이}이/가 알려 줬다.', place: 'playground', who: 'friend', face: 'cheer', run: 'talk', emote: '♪' },
-    { t: '“이날 학교 안 가는 거 알아?” {아이}이/가 물었는데 이번에도 몰랐다. 그날부터 {아이}이/가 달력에 쉬는 날마다 빨간 동그라미를 쳐 놓는다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'write', emote: '땀' },
+    { atSchool: true, t: '“이날 학교 안 가는 거 알아?” {아이}이/가 물었는데 이번에도 몰랐다. 그날부터 {아이}이/가 달력에 쉬는 날마다 빨간 동그라미를 쳐 놓는다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'write', emote: '땀' },
     { t: '학교 알림이 뜨면 반장 엄마가 나한테 한 번 더 보내 준다. 쉬는 날을 놓친 걸 온 반이 아는 모양이다. 고맙기는 한데 볼 때마다 창피하다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀' },
   ],
   'h-info-2': [
@@ -183,7 +183,7 @@ Object.assign(afterBook, {
   'h-info-3': [
     { t: '토요일 저녁, 도서관에 다녀왔다는 {아이} 바지에 개털이 붙어 있었다. 또 유기견 보호소에 갔나 보다. 모르는 척 현관에 털 떼는 테이프를 걸어 뒀다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
     { t: '유기견 보호소 7번 칸 개가 이번에는 내 신발에 코를 댔다. {아이}이/가 나를 보고 웃었다. 집에 와서 보니 바지가 온통 개털이라 다음에는 헌 바지를 입어야겠다.', place: 'riverBike', who: 'me', face: 'home', run: 'rest', emote: '♥' },
-    { t: '국어 선생님이 {아이}한테 보호소 개 이야기를 더 길게 써 보라고 하셨다. 보고 와서 쓰겠다며 평일인데도 보호소에 갔다. 숙제라니 보내 줬다.', place: 'door', who: 'child', face: 'focus', run: 'walk', emote: '!' },
+    { atSchool: true, t: '국어 선생님이 {아이}한테 보호소 개 이야기를 더 길게 써 보라고 하셨다. 보고 와서 쓰겠다며 평일인데도 보호소에 갔다. 숙제라니 보내 줬다.', place: 'door', who: 'child', face: 'focus', run: 'walk', emote: '!' },
   ],
   'h-answer': [
     { t: '{아이}이/가 {친구} 숙제를 베껴 낸 게 학원에서 들통났다. 둘이 남아서 서른 문제를 다시 풀고 왔다. 손목이 아프다는데 편은 안 들어 줬다.', place: 'academy', who: 'friend', face: 'shy', run: 'write', emote: '땀', fx: '스트레스+1' },
@@ -335,10 +335,10 @@ Object.assign(afterBook, {
     { t: '아랫집 대학생이 시험 기간이니 조용히 해 달라는 종이를 엘리베이터에 붙였다. {아이}은/는 오늘부터 놀이터에 내려가서 줄넘기를 한다.', place: 'elevator', who: 'child', face: 'home', run: 'walk' },
   ],
   'c-fakephone': [
-    { t: '{아이}이/가 학교에 대신 낸 헌 폰에 앞니 빠진 어릴 때 사진이 있었다. 반 애들이 그걸 보고 자꾸 앞니만 쳐다봐서, 멀쩡한데도 치과에 가자고 한다.', place: 'living', who: 'me', face: 'uneasy', run: 'talk', emote: '...', fx: '스트레스+1' },
+    { atSchool: true, t: '{아이}이/가 학교에 대신 낸 헌 폰에 앞니 빠진 어릴 때 사진이 있었다. 반 애들이 그걸 보고 자꾸 앞니만 쳐다봐서, 멀쩡한데도 치과에 가자고 한다.', place: 'living', who: 'me', face: 'uneasy', run: 'talk', emote: '...', fx: '스트레스+1' },
     {
       t: '{아이}이/가 내 헌 폰에서 앞니 빠진 어릴 때 사진을 지우려다가 비밀번호를 열 번 틀려서 폰이 잠겼다. 어차피 안 쓰는 폰이라 서랍에 도로 넣었다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '욱',
-      slip: { t: '학교에 자기 폰 대신 내 헌 폰을 낸 걸 들킨 뒤로 담임 선생님이 아침마다 {아이} 폰만 켜 보신다. 창피해 죽겠다는데, 자기가 한 짓이라 뭐라고도 못 한다.', place: 'classroom', who: 'teacher', face: 'shy', run: 'phone', emote: '땀' },
+      slip: { atSchool: true, t: '학교에 자기 폰 대신 내 헌 폰을 낸 걸 들킨 뒤로 담임 선생님이 아침마다 {아이} 폰만 켜 보신다. 창피해 죽겠다는데, 자기가 한 짓이라 뭐라고도 못 한다.', place: 'classroom', who: 'teacher', face: 'shy', run: 'phone', emote: '땀' },
     },
   ],
   // 과목은 이 이야기 다음 주에 course 화면에서 정한다. 아이가 말한 과목을 골랐는지에 맞는 줄만 나온다.
