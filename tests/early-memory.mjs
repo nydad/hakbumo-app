@@ -58,9 +58,10 @@ const play = (n, j) => {
     if (id === 'a-bus') {
       // 초6 때 플레이어가 본 결말로 중1의 첫마디를 검증한다. 전학한 집에는 예전 노선 얘기를 붙이지 않는다.
       assert(assignment, at)
-      const cue = { 하차벨: '먼저 눌렀잖아', 교육청: '교육청에 전화할 때', 이사: '이사 오고 나서 학교 가는 길이 달라졌다' }
+      // 배정 문자를 받은 자리마다 꺼내는 말이 다르다. 하차벨을 얘기하는지, 교육청 일을 얘기하는지로 가른다.
+      const cue = { 하차벨: /벨(은|을)? ?(내가|누|못)/, 교육청: /교육청에/, 이사: /이사 오고 나서 학교 가는 길이 달라졌다/ }
       const key = assignment.area !== s.area ? '이사' : assignment.action
-      assert.deepEqual(Object.keys(cue).filter((k) => v.text.includes(cue[k])), [key], at + ' ' + v.text)
+      assert.deepEqual(Object.keys(cue).filter((k) => cue[k].test(v.text)), [key], at + ' ' + v.text)
       tally[key]++
     }
     if (id === 'a-first-period') {
@@ -166,6 +167,8 @@ for (const called of [false, true]) {
   assert.equal(t.includes('4교시까지 엎드려 잤다고 담임 선생님이 전화'), called, t)
 }
 for (const [n, j] of pairs) play(n, j)
-for (const key of ['답장회상', '이어폰회상', '첫생리', '발표', '하차벨', '교육청', '이사', '시루떡회상']) assert(tally[key], key + ' 장면 누락')
+// 이사를 닫아 둔 동안(locations.js 의 movingOpen)에는 전학 온 집의 첫마디가 한 번도 나오면 안 된다.
+if (!e.movingOpen) assert(!tally.이사, '이사를 닫았는데 이사한 집이 나왔다')
+for (const key of ['답장회상', '이어폰회상', '첫생리', '발표', '하차벨', '교육청', ...(e.movingOpen ? ['이사'] : []), '시루떡회상']) assert(tally[key], key + ' 장면 누락')
 console.log('통과 · 초5~중2 실제 진행', tally)
 

@@ -2962,7 +2962,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   box.turn++
   assert.equal(e.afterLine(box), null)
   box.turn++
-  assert.match(e.afterLine(resume(box)).text, /한 달.*책장/)
+  assert.match(e.afterLine(resume(box)).text, /작은 걸 얻어 왔다.*책장/)
   console.log('통과 · 토끼 볼펜, 세 집의 하트와 동그라미, 석 달 치 방 청소와 돌아온 텔레비전')
 }
 
@@ -3679,7 +3679,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
       const s = resume(z)
       scene(s, 40, 'w-debt-cut', 1)
       const a = scene(resume(s), 41, 'w-debt-kid', idx)
-      if (idx === 0) assert.match(a.result.then, /공부 못해서.*7분/)
+      if (idx === 0) assert.match(a.result.then, /공부 못해서.*여태 잘만 다녔/)
       if (idx === 1) {
         assert.match(a.result.then, /학원 다시/)
         assert.equal(a.result.then.includes('휴대폰'), cell === 'phone')
