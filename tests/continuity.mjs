@@ -3927,7 +3927,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     [118, '수시', { juniorBid: { year: 9, state: 'win' } }, '합격'],
     [118, '수시', { juniorBid: { year: 9, state: 'lose' } }, '접수 전'],
     [118, '정시', { regular: [0] }, '없음'],
-    [119, '정시', { regular: [0], queue: [{ kind: 'decisions' }] }, '대기'],
+    [119, '정시', { regular: [0], queue: [{ kind: 'wait' }] }, '대기'],
     [119, '정시', { regular: [0] }, '끝'],
     [119, '정시', { juniorBid: { year: 9, state: 'win' } }, '합격'],
     [119, '추가모집', {}, '끝'],

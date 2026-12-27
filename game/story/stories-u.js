@@ -2166,9 +2166,9 @@ Object.assign(afterBook, {
     { w: 5, if: (s) => s.turn < 116, t: '분리수거를 하다가 그 대학 안내 책자를 봤다. {아이}이/가 버린 것이다. 나는 그걸 도로 들고 와서 책장 뒤에 꽂았다.', place: 'living', who: 'me', face: 'quiet', run: 'walk' },
   ],
   'u-dream-winter': [
-    { w: 3, t: '{아이}이/가 그 대학 홈페이지를 하루에 세 번쯤 연다. 아직 합격자 발표 날짜만 적혀 있다.', place: 'desk', who: 'child', face: 'uneasy', run: 'phone' },
+    { w: 3, if: (s) => s.turn < 119 || s.queue.some((q) => q.kind === 'decisions'), t: '{아이}이/가 그 대학 홈페이지를 하루에 세 번쯤 연다. 아직 합격자 발표 날짜만 적혀 있다.', place: 'desk', who: 'child', face: 'uneasy', run: 'phone' },
     { w: 3, t: '찢어진 정시 종이가 {아이} 문제집 사이에 끼워져 있다. 지우개로 지운 대학 이름이 반쯤 보인다. 나는 못 본 척 덮어 놨다.', place: 'desk', who: 'me', face: 'quiet', run: 'walk' },
-    { w: 3, t: '‘떨어져도 여기’라고 적은 종이가 냉장고에 붙어 있다. {아이}이/가 언제 붙였는지 모르겠다. 우유를 꺼낼 때마다 본다.', place: 'fridge', who: 'me', face: 'uneasy', run: 'walk' },
+    { w: 3, if: (s) => s.turn < 119 || s.queue.some((q) => q.kind === 'decisions'), t: '‘떨어져도 여기’라고 적은 종이가 냉장고에 붙어 있다. {아이}이/가 언제 붙였는지 모르겠다. 우유를 꺼낼 때마다 본다.', place: 'fridge', who: 'me', face: 'uneasy', run: 'walk' },
   ],
   'u-campus': [
     { w: 9, t: '{아이}이/가 대학 정문에서 찍은 사진을 휴대폰 첫 화면에 깔아 놨다. 나는 어깨만 나왔다. 도서관에 못 들어간 얘기를 요즘도 한다.', place: 'desk', who: 'child', face: 'proud', run: 'phone' },

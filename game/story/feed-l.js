@@ -99,7 +99,7 @@ const linesL = (() => {
     row(library('', (s) => year(s) <= 7 && s.heart.state !== 'over'), 'desk', 'child', 'proud', 'write', '{아이}이/가 나한테 이차방정식을 설명해 준다. {그애}이/가 이렇게 알려 줬다는데 학원에서 들을 때보다 쉽단다. 나는 반만 알아들었다.', { fx: '수학+1' }),
     row(library('', (s) => open(s) && s.heart.state !== 'over'), 'lunchbox', 'child', 'home', 'talk', '{그애}은/는 단무지를 안 먹어서 김밥에서 하나씩 빼 {아이} 입에 넣어 준단다. 다음부터 {그애} 것은 단무지를 빼고 싸 줄까 물으니 그건 싫다고 한다.'),
     row(library('', (s) => shut(s) && s.heart.state !== 'over'), 'door', 'child', 'sulky', 'walk', '도서관에 가는 {아이}한테 {그애}도 오냐고 물었다. “몰라.” 가방에는 샤프가 두 자루, 음료수가 두 병 들어 있다.', { light: 'day' }),
-    row(library('like dating', (s) => month(s) >= 3 && month(s) <= 5), 'street', 'child', 'giggle', 'walk', '벚꽃이 폈는데 {아이}은/는 {그애}이랑/랑 도서관에 간다. 길에서 5분 보고 들어갔단다. 문제집 사이에서 꽃잎이 한 장 나왔다.', { light: 'day' }),
+    row(library('like dating', (s) => month(s) === 4), 'street', 'child', 'giggle', 'walk', '벚꽃이 폈는데 {아이}은/는 {그애}이랑/랑 도서관에 간다. 길에서 5분 보고 들어갔단다. 문제집 사이에서 꽃잎이 한 장 나왔다.', { light: 'day' }),
     row(library('over', null), 'library', 'child', 'quiet', 'write', '{아이}이/가 토요일에 다시 도서관에 간다. 자리는 2층으로 옮겼단다. 3층에는 {그애}이/가 있다고 한다.'),
     row(library('dating', null), 'busStop', 'crush', 'shy', 'walk', '도서관 문 닫는 시간에 가 보니 둘이 버스를 세 대째 보내고 있었다. 수학 문제 하나가 안 풀려서 그랬다고 한다.', { light: 'night', emote: '♥' }),
     row(library('dating friend', (s) => year(s) >= 8), 'desk', 'child', 'focus', 'phone', '{아이}이/가 밤마다 {그애}이랑/랑 틀린 문제를 하나씩 바꿔 푼다. 오늘 {그애}이/가 보낸 건 별표가 네 개다.', { light: 'night', fx: '집중+1' }),

@@ -257,7 +257,7 @@ const homeLines = [
   { act: 'town', town: 8, st: [0, 1], if: (s) => lessonsOf(s) > 0, place: 'carBack', who: 'family',
     face: 'sulky', run: 'rest', emote: '땀', light: 'night', fx: '부부+1',
     t: '{아이}을/를 학원에 들여보내고 {짝}과/와 갈비를 먹었다. 평촌 학원가 옆은 먹자골목이다. {아이}이/가 옷에서 냄새가 난다고 삐쳤다.' },
-  { act: 'town', town: 8, st: [1], place: 'carsNight', face: 'sleepy', run: 'walk', emote: 'zzz',
+  { act: 'town', town: 8, st: [1], if: (s) => lessonsOf(s) > 0, place: 'carsNight', face: 'sleepy', run: 'walk', emote: 'zzz',
     light: 'night',
     t: '밤 열 시면 평촌 학원가에 노란 버스가 몰려온다. {아이}이/가 졸면서 길을 건너는 걸 신호봉 든 아저씨가 붙잡아 주셨다. 가슴이 철렁했다.' },
   { act: 'town', town: 8, st: [1], months: [12], if: (s) => year(s) === 6, place: 'paper', who: 'me',
