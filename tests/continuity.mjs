@@ -4689,3 +4689,64 @@ console.log('통과 · 대학 구경을 미룬 집, 같이 간 집, 혼자 가 �
   }
 }
 console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시계를 팔아 버린 뒤 세 갈래')
+
+// 짝사랑 소문 뒤에 돌아오는 마음. 지우개와 영화 사이에 소문이 난 집도 한 번만 꺼낸다.
+{
+  const keep = (s) => {
+    const z = resume(s)
+    z.log = z.album = []
+    return z
+  }
+  const echo = /칼국수 먹을 때|별로라고 했던 거|공책은 버렸는데/
+  let count = 0
+  for (const late of [false, true]) for (const truth of ['loud', 'told', 'seen']) for (const opening of [0, 1, 2]) {
+    const s = family(131 + opening, 1, +(truth !== 'seen'))
+    s.truths = { leak: truth }
+    s.flags.phone = true
+    const turn = late ? 64 : 43
+    if (late) {
+      s.seen['f-shampoo'] = 60
+      scene(s, 63, 'f-eraser', 2)
+    }
+    scene(s, turn, 'w-leak-open', opening)
+    const own = scene(keep(s), turn, 'w-leak-own', 0, 2)
+    assert.equal(own.result.then.includes('그래서 뭐'), opening === 2)
+    scene(s, turn, 'w-leak-board', opening, 3)
+    for (const door of [-1, 0, 1, 2]) {
+      const a = keep(s)
+      if (door >= 0) {
+        const meeting = scene(a, turn + 1, 'w-leak-friend', door)
+        assert.equal(meeting.result.then.includes('네가 대답을 안 해서'), door === 0 && truth === 'told' && opening === 2)
+      }
+      for (const [end, i] of [['good', 0], ['bad', 0], ['bad', 1]]) {
+        const b = keep(a)
+        const option = end === 'good' ? scene(b, turn + 2, 'w-leak-good').picks[0].i : i
+        const done = scene(b, turn + 2, 'w-leak-' + end, option)
+        if (end === 'good') {
+          assert.equal(/울던 날부터|라면만 먹던 날부터|방문 앞에서 서로/.test(done.text), door === 0, done.text)
+          assert.equal(done.text.includes('나도 전화로'), opening === 1 && truth !== 'told', done.text)
+        }
+        const c = keep(b)
+        const expected = end === 'bad' ? (i === 0 ? '칼국수 먹을 때' : '') : ({ loud: '별로라고 했던 거', seen: '공책은 버렸는데', told: '' })[truth]
+        c.seen['f-shampoo'] = 60
+        const eraser = late ? '' : scene(c, 63, 'f-eraser', opening).text
+        const movie = scene(keep(c), late ? 73 : 66, 'f-question').text
+        const line = late ? movie : eraser
+        assert.equal(echo.test(line), !!expected, line)
+        if (expected) assert(line.includes(expected), line)
+        if (!late) assert.doesNotMatch(movie, echo)
+        if (end === 'bad') {
+          const old = keep(b)
+          old.seen['f-shampoo'] = 60
+          delete old.storyAnswers['w-leak-bad']
+          assert.doesNotMatch(scene(old, late ? 73 : 63, late ? 'f-question' : 'f-eraser').text, echo)
+        }
+        const other = keep(c)
+        other.heart = { id: 'library', state: 'like' }
+        assert.equal(e.crushAgain(other, late), '')
+        count++
+      }
+    }
+  }
+  console.log('통과 · 짝사랑의 세 소문, 전화와 방문 앞 사과, 지우개와 영화의 순서 ' + count + '가지')
+}
