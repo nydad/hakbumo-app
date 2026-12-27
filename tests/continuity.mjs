@@ -2804,3 +2804,93 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   assert(lengths.text <= 160 && lengths.then <= 150, JSON.stringify(lengths))
   console.log('통과 · 신발과 공책, 회사 숙제와 반찬통의 마지막 장 ' + n + '가지와 이전 선택을 모르는 저장')
 }
+
+// 초등학교에서 중학교로 넘어가는 폰 약속은 전단지, 통장, 새 폰의 알림음까지 같은 집의 기록이어야 한다.
+{
+  for (const girl of [0, 1]) for (const mom of [0, 1]) {
+    const s = family(1180, girl, mom)
+    s.flags.folder = true
+    s.temper.order = true
+    const cash = s.현금
+    const day = scene(s, 48, 'b-folder', 2, 3)
+    assert.match(day.result.say, /중1.*매달 3만 원/)
+    assert.match(day.result.then, /36만 원.*방학.*녹음/)
+    assert.equal(s.rules.length, 1)
+    for (let m = 1; m <= 12; m++) {
+      e.tickRules(s)
+      assert.equal(s.현금, cash - 3 * m, m + '개월째')
+      s.turn++
+    }
+    const old = resume(s)
+    assert.match(e.ruleLine(old).text, /계약서/)
+    assert.match(e.phoneLine(old).text, /방학도 중1.*알림음/)
+    assert.equal(e.phoneLine(old), null)
+    const unknown = resume(s)
+    unknown.storyAnswers = {}
+    unknown.log = []
+    unknown.album = []
+    assert.doesNotMatch(e.phoneLine(unknown).text, /알림음|녹음|방학/)
+    const talk = family(1182, girl, mom)
+    talk.flags.folder = true
+    talk.temper.order = false
+    assert(scene(talk, 48, 'b-folder', 2, 3).result.dare)
+    assert(!talk.rules?.length)
+    talk.turn = 60
+    assert.doesNotMatch(e.phoneLine(resume(talk)).text, /알림음|녹음|방학/)
+    for (const kind of ['folder', 'promise', 'none']) {
+      const z = family(1171, girl, mom)
+      if (kind === 'folder') z.flags.folder = true
+      if (kind === 'promise') z.flags.phonepromise = true
+      scene(z, 48, kind === 'folder' ? 'b-folder' : 'b-firstphone', 1, 3)
+      for (const month of [56, 58]) {
+        const h = resume(z)
+        const v = scene(h, month, 'b-phone-due', 1)
+        assert.equal(v.text.includes('폴더폰'), kind === 'folder')
+        assert.equal(v.text.includes('중학교 가면'), kind === 'promise')
+        assert.equal(v.result.say.includes('기말고사'), month === 56)
+        assert.match(v.result.then, /할머니.*새 폰/)
+        assert(e.hasSmart(h))
+      }
+    }
+  }
+  console.log('통과 · 폴더폰 12번만 지급, 중2 알림음, 입학 전 약속과 늦게 돌아온 전단지')
+}
+
+// 친구한테 빌린 돈, 부모가 먼저 건넨 말과 도덕 숙제. 예전 저장에는 없던 행동을 채워 넣지 않는다.
+{
+  for (let i = 0; i < 3; i++) {
+    const s = family(2510 + i)
+    s.flags.phone = true
+    s.신뢰 = 80
+    const cash = s.현금
+    const day = scene(s, 63, 'b-borrow', i)
+    assert.equal(s.현금, cash - 23)
+    assert.doesNotMatch(day.result.then, /저한테도 만 원/)
+    s.log = []
+    s.album = []
+    s.flags.separate = true
+    const v = scene(resume(s), 65, 'b-borrow-after', 0)
+    assert.match(v.text, [/네 명 집/, /용돈/, /돌려준 폰/][i])
+    assert.match(v.result.then, /둘이 같이/)
+    delete s.storyAnswers
+    assert.doesNotMatch(scene(resume(s), 66, 'b-borrow-after').text, /내 등 뒤|용돈|서랍/)
+  }
+  for (const girl of [0, 1]) {
+    const s = family(3108 + girl, girl, girl)
+    scene(s, 65, 'b-only', 2)
+    const name = e.tell(s, '{친구}')
+    const sheet = scene(resume(s), 66, 'b-contract', 0)
+    assert(sheet.lines[1].includes(name))
+    assert.match(sheet.result.then, /오늘부터/)
+    s.turn++
+    e.partNow(s)
+    assert.notEqual(e.tell(s, '{친구}'), name)
+    for (let i = 0; i < 2; i++) {
+      const later = scene(resume(s), 67, 'b-contract', i)
+      assert.equal(later.lines[1], sheet.lines[1])
+      assert.match(later.text, /혼자/)
+      assert(!(later.text + later.result.then).includes(e.tell(s, '{친구}')))
+    }
+  }
+  console.log('통과 · 빚을 갚은 세 가지 길과 상담, 단짝이 바뀌기 전 두 이름으로 쓴 도덕 숙제')
+}

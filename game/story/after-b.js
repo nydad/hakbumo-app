@@ -51,7 +51,7 @@ Object.assign(afterBook, {
     { t: '{아이}이/가 수학 학원을 하루 더 가면서 문제집도 늘어 가방이 무겁다. 같이 등록한 애 하나는 벌써 윗반으로 올라갔다는데, 잘 시킨 건지 모르겠다.', place: 'academy', who: 'child', face: 'sleepy', run: 'walk', emote: '땀' },
   ],
   'b-phone-due': [
-    { t: '{아이} 새 휴대폰 사용 시간을 보니 하루에 여섯 시간이 넘는다. 여덟 달이나 기다려서 산 거라길래 이번 주까지만 봐주기로 했다.', place: 'living', who: 'me', face: 'giggle', run: 'phone', emote: '땀', fx: '집중-1' },
+    { t: '{아이} 새 휴대폰 사용 시간을 보니 하루에 여섯 시간이 넘는다. “기다린 시간에 비하면 얼마 안 돼.” 그 말엔 할 말이 없었다.', place: 'living', who: 'me', face: 'giggle', run: 'phone', emote: '땀', fx: '집중-1' },
     {
       t: (s) =>
         on(s, 'phone')
@@ -59,7 +59,7 @@ Object.assign(afterBook, {
           : '할머니가 냉장고에 붙은 휴대폰 전단지를 또 보고 가셨다. 기말고사 끝나면 꼭 사 주라고 나한테 다짐까지 받으셨다. 이번에는 정말 사 줘야 한다.',
       place: 'fridge', who: 'meOnly', face: 'startled', run: 'rest', emote: '땀',
     },
-    { t: '{아이}한테 제일 싼 휴대폰을 사 줬더니 사진 몇 장에 저장 공간이 꽉 찼다. 자꾸 사진을 지우고 있는 걸 보니 돈을 좀 더 쓸걸 싶었다.', place: 'living', who: 'family', face: 'giggle', run: 'phone', emote: '♪' },
+    { t: '밖에 나가 있는 {아이}한테 전화를 걸었다. “어, {나}. 잠깐 끊고 한 번만 더 해 봐.” 수화기 너머로 애들 웃는 소리가 났다. 내 콧구멍을 반 애들이 다 봤나 보다.', place: 'living', who: 'meOnly', face: 'giggle', run: 'phone', emote: '♪' },
   ],
   'b-blank': [
     { t: '{아이}이/가 서술형은 뭐라도 쓰면 1점은 준다고 자랑한 뒤로 {친구}이/가 문제집을 들고 온다. 둘이 서술형만 골라서 푸는데 반은 떠들고, 나는 간식 대느라 바쁘다.', place: 'desk', who: 'friend', face: 'giggle', run: 'write', emote: '욱' },

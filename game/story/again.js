@@ -522,7 +522,7 @@ const againPicks = {
   },
   'b-phone-due': {
     over: [1, 2],
-    say: '사 주고, 늦은 여덟 달 값도 쳐 준다',
+    say: '기다리게 해서 미안하다고 케이스도 사 준다',
     mark: '돈',
     fx: '현금-66 신뢰+8 의욕+4 집중-4',
     flag: 'phone',
