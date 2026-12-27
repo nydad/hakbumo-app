@@ -4349,7 +4349,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     s.flags.phone = phone
     s.truths = { three: cause }
     const stayed = scene(s, t, 'w-three-room', 2)
-    assert.equal(stayed.result.then.includes('내 폰'), !phone)
+    assert.equal(stayed.result.then.includes('내 폰'), !phone && t < 60)
     assert(s.flags.threeStay)
     const a = resume(s)
     if (t === 50) assert(!p.campOn(50, a))
@@ -4363,4 +4363,67 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     n++
   }
   console.log('○ 5월 가방과 단체 사진, 빠진 여행과 이듬해 일정 ' + n + '가지')
+}
+
+// 배드민턴 짝 때문에 틀어진 세 친구. 실제로 들은 말과 이후 부모가 한 일만 편지에 남는다.
+{
+  const copy = (s) => {
+    const a = resume(s)
+    a.log = a.album = []
+    return a
+  }
+  const letter = (s, key) => e.tell({ ...copy(s), turn: 119 }, e.affairs.three.letter[key])
+  let n = 0
+  for (const cause of ['left', 'cut', 'mid']) for (const first of [0, 1, 2]) {
+    const s = family(56 + first, 1, first % 2)
+    s.truths = { three: cause }
+    scene(s, 38, 'w-three-open', first)
+    const a = copy(s)
+    const door = scene(a, 39, 'w-three-hurt-me', 1)
+    assert.equal(door.text.includes('다른 애랑 놀면'), first === 2)
+    const yes = copy(a)
+    const heard = scene(yes, 42, 'w-three-good', 0)
+    assert.match(heard.result.then, /계란/)
+    const both = copy(s)
+    scene(both, 39, 'w-three-hurt-me', 0)
+    assert.match(letter(both, 'good'), /끝까지 들어 줘서/)
+    if (first === 1) {
+      const told = copy(s)
+      scene(told, 39, 'w-three-told', 0)
+      assert.match(letter(told, 'good'), /미안하다고 먼저/)
+    }
+    const gone = copy(s)
+    const after = scene(gone, 40, 'w-three-away', 1)
+    assert.match(after.result.then, /내 휴대폰/)
+    assert.doesNotMatch(after.result.then, /그때 처음|보고 알았다/)
+    assert.match(letter(gone, 'bad'), /답장/)
+    for (const group of [0, 1, 2]) {
+      const p = copy(s)
+      p.flags.phone = true
+      scene(p, 39, 'w-three-group', group)
+      const chat = scene(p, 40, 'w-three-chat', 0)
+      assert.equal(chat.result.then.includes('같은 모둠이 돼서 화해한'), cause === 'mid' && group === 0)
+      for (const i of [0, 1]) {
+        const b = copy(p)
+        const done = scene(b, 42, 'w-three-good', i)
+        assert.doesNotMatch(done.result.then, /계란/)
+        assert.equal(done.text.includes('발표할 때'), cause === 'cut' && group === 2)
+        assert.equal(done.text.includes('모둠에서 둘이'), cause === 'mid' && group === 0)
+        const l = letter(b, 'good')
+        assert.doesNotMatch(l, /끝까지 들어 줘서/)
+        assert.equal(l.includes('다리가'), i === 1)
+        assert.equal(l.includes('다른 애랑'), i === 0 && first === 2)
+        n++
+      }
+      for (const i of [0, 1, 2]) {
+        const b = copy(p)
+        scene(b, 42, 'w-three-bad', i)
+        const l = letter(b, 'bad')
+        assert.equal(l.includes('앞치마'), i === 1)
+        if (!i) assert.match(l, { left: /오래 갖고/, cut: /읽어 준/, mid: /한 명한테만/ }[cause])
+        n++
+      }
+    }
+  }
+  console.log('○ 세 친구의 모둠과 단톡방, 전화, 전학, 세 켤레와 편지 ' + n + '가지')
 }
