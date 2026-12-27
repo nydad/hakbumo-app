@@ -1,0 +1,117 @@
+// 초5 첫날부터 중2 겨울까지 겪은 일만으로 회상의 근거를 확인한다.
+// node tests/early-memory.mjs          문제가 나왔던 집과 여섯 가지 양육 방식
+// node tests/early-memory.mjs --all    72집 × 6가지 방식. 한 판의 저장과 다른 판은 섞지 않는다.
+import assert from 'node:assert/strict'
+import { engine as e, familyOf, policyOf, ways } from './engine.mjs'
+
+const styles = Object.keys(ways)
+const all = process.argv.includes('--all')
+const pairs = all
+  ? Array.from({ length: 72 }, (_, n) => styles.map((_, j) => [n, j])).flat()
+  : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [20, 5], [23, 0], [49, 0], [49, 4], [63, 0], [66, 3]]
+const tally = { 판: 0, 장면: 0, 주간글: 0, 문자: 0, 답장: 0, 답장회상: 0, 회상한집: 0, 지갑: 0, 이어폰회상: 0, 첫생리: 0, 발표: 0 }
+const play = (n, j) => {
+  const { options, seed } = familyOf(700 + n)
+  options.name = ['시우', '지유', '현준', '하린', '윤재', '도아', '윤', '솔'][n % 8]
+  const s = e.startFamily(options, seed), policy = policyOf(styles[j]), balance = e.autoPolicy('balance')
+  // 같은 장면에서 늘 첫 칸, 고루, 끝 칸, 또는 원래 자동 부모의 답을 고른다.
+  const pick = (v) => {
+    const open = v.picks.filter((p) => !p.why)
+    if (j === 0) return open[0].i
+    if (j === 1) return balance.pick(s, v)
+    return j === 2 ? open.at(-1).i : policy.pick(s, v)
+  }
+  const sent = new Map(), echoes = new Set(), answers = new Map()
+  const where = (what) => '가족 ' + n + ', 방식 ' + j + ', ' + s.turn + '달 ' + s.week + '주, ' + what
+  const opening = ['네 말 믿어', '담임께 부탁', '손잡이에서', '그냥 물어봐']
+  let lostDone = false
+  function story(item) {
+    const { id } = item, at = where(id)
+    const pass = e.passOf(s, item)
+    if (!pass) e.eventPlays.auto(s, item)
+    const v = e.openStory(s, item)
+    const what = pass ? e.tell(s, pass.what) : v.text
+    const i = pass ? pass.pick : pick(v)
+    if (!e.classWeek(s)) {
+      assert(!['b-marry', 'b-voice', 'a-first-period'].includes(id), at)
+      if (['b-door', 'h-onion', 'w-lost-last', 'w-account-last', 'w-three-hurt-me'].includes(id))
+        assert.doesNotMatch(v.text, /학교에 갔다|급식에도 양파|내일 .*반에서|1교시에 졸|내일 아침에 누구랑 학교/, at)
+    }
+    if (id === 'b-wallet') {
+      const expected = lostDone ? opening[answers.get('w-lost-drawer') === 0 ? 3 : answers.get('w-lost-open')] : ''
+      const found = (text) => opening.filter((cue) => text.includes(cue))
+      // 본문을 고쳤더라도 배우자가 대신 말을 꺼내는 화면에는 옛 문장이 남을 수 있다.
+      for (const text of [what, v.text]) assert.deepEqual(found(text), expected ? [expected] : [], at + ' ' + text)
+      tally.지갑++
+      if (expected) tally.이어폰회상++
+    }
+    if (id === 'a-first-period') {
+      const has = e.hasCell(s)
+      assert.equal(v.lines[0][0], e.tell(s, has ? '{아이}' : '{친구}'), at)
+      assert.equal(v.text.includes('대신 보내'), !has, at)
+      assert.equal(v.text.includes('모르는 번호'), !has, at)
+      tally.첫생리++
+    }
+    if (id === 'b-pc') assert.equal(v.text.includes('모르는 번호'), !e.hasCell(s), at)
+    if (id === 'r-rise-miss') {
+      if (s.flags.movedFar != null || s.flags.remote) assert.doesNotMatch(v.text, /커피를 들고/, at)
+      assert.equal(v.text.includes('김치찌개'), answers.get('r-rise') === 1, at)
+      tally.발표++
+    }
+    const r = pass ? e.takePass(s, item, pass) : e.choose(s, item, i)
+    assert(r && !s.queue.includes(item), at)
+    if (id === 'b-wallet' && i === 1)
+      assert.equal(r.then.includes('스물다섯'), answers.get('z2-shoes-3') === 2 || answers.get('w-scam-bad') === 0, at)
+    if (['w-lost-good', 'w-lost-bad', 'w-lost-away'].includes(id)) lostDone = true
+    answers.set(id, i)
+    tally.장면++
+  }
+  function reply(msg) {
+    tally.문자++
+    if (e.roll(s, 'chat-test/' + msg.id) >= 0.78) return
+    for (const row of s.buzz) row.seen = true
+    const choose = (rows) => j === 0 ? 0 : j === 1 ? Math.min(1, rows.length - 1) :
+      j === 2 ? rows.length - 1 : Math.floor(e.roll(s, 'chat-test/reply/' + msg.id) * rows.length)
+    const rows = e.buzz.picks(s, msg)
+    if (!rows.length) return
+    e.buzz.reply(s, msg, choose(rows))
+    const next = e.buzz.morePicks(s, msg)
+    if (next.length) e.buzz.follow(s, msg, choose(next))
+    if (msg.back != null) {
+      sent.set(msg.id, msg.week)
+      tally.답장++
+    }
+  }
+  function week() {
+    const open = e.classWeek(s), at = e.weekNo(s), stage = s.turn < 48 ? '초' : '중', stamp = where('주간 글')
+    const b = e.weekTick(s)
+    for (const row of b.lines || []) {
+      const text = row.text || row.t || row.say
+      if (!text) continue
+      tally.주간글++
+      if (!open)
+        assert.doesNotMatch(text, /체육 시간에|감기로 하루 결석했는데|학교에서 ‘낫다’와 ‘낳다’|과목마다 교실을 옮길 때/, stamp + ' ' + text)
+      if (row.act !== 'buzz' || !row.recall) continue
+      const age = at - sent.get(row.recall)
+      assert(age >= 6 && age <= 32 && !echoes.has(stage), stamp + ' ' + row.recall + ' ' + text)
+      echoes.add(stage)
+      tally.답장회상++
+    }
+    if (b.buzz) reply(b.buzz)
+    if (e.signNow(s) && e.roll(s, 'auto/ask/' + s.omen.id, 0) < 0.5) e.askSign(s)
+  }
+  for (let step = 0; s.turn < 72; step++) {
+    assert(step < 2400, where('진행 멈춤'))
+    const q = e.current(s)
+    if (!q) week()
+    else if (q.kind === 'story') story(q)
+    else e.autoItem(s, q, policy)
+  }
+  if (echoes.size) tally.회상한집++
+  tally.판++
+  if (all && tally.판 % 72 === 0) console.log(tally.판 + '판 · ' + tally.장면 + '장면')
+}
+for (const [n, j] of pairs) play(n, j)
+for (const key of ['답장회상', '이어폰회상', '첫생리', '발표']) assert(tally[key], key + ' 장면 누락')
+console.log('통과 · 초5~중2 실제 진행', tally)
+
