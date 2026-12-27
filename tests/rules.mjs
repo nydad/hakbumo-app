@@ -7174,6 +7174,16 @@ test('이어짐: 방학과 봄방학 아침에는 학교에 가느라 뛰는 줄
   delete s.own.folder
   assert(!last.if(s) && last.if({ ...s, turn: 62 }))
 })
+test('이어짐: 학교 대신 배움터에 다니는 동안에는 교실에서 벌어진 줄이 나오지 않는다', () => {
+  const s = at(56, 1)
+  const lines = ['모의재판에서 {아이}이/가 변호사를 맡았는데 이겼다.', '역사 시간에 짝끼리 답을 맞춰 보는데 {아이}이/가 공책을 못 폈단다.', '{아이} 짝이 바뀌었다.', '배구 서브가 안 들어간다고 {아이}이/가 점심시간마다 연습했다.']
+  for (const t of lines) assert(!e.amiss(s, t), t)
+  s.affairs = { ...s.affairs, skip: 'bad' }
+  s.seen['w-skip-bad'] = 53
+  assert(e.awaySchool(s))
+  for (const t of lines) assert(e.amiss(s, t), t)
+  assert(!e.amiss(s, '사회 학원 모의재판에서 {아이}이/가 판사를 맡았다.'))
+})
 test('이어짐: 거실 책장 뒤에서 자는 집에는 안방이 나오지 않고, 폰을 사는 줄보다 폰을 보는 줄이 먼저 오지 않는다', () => {
   const s = at(64, 7)
   s.flags.small = true
