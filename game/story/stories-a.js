@@ -2649,7 +2649,7 @@ const storiesA = [
     ],
   },
   {
-    id: 'a-wrong-chat',
+    id: 'a-wrong-chat', keepAnswer: true,
     // 학부모 모임이 갈라져 본 집에서 또 흉을 잘못 올리지는 않는다. 전학한 집의 반 단톡방에는 {이웃} 엄마가 없다.
     if: (s) => s.seen['w-moms-open'] == null && !neighborApart(s),
     months: [3, 4, 5, 6, 7, 9, 10, 11, 12],
