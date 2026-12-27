@@ -365,7 +365,7 @@ Object.assign(afterBook, {
   ],
   'c-fork': [
     { t: '{아이}이/가 자사고에 낼 지원 이유를 네 번이나 고쳤다. 도서관 얘기를 쓰더니 결국 도로 급식 얘기다. {짝}은/는 이제 띄어쓰기만 봐준다.', place: 'editRoom', who: 'family', face: 'focus', run: 'write' },
-    { t: '{아이}이/가 가고 싶다던 집 앞 고등학교 교문까지 걸어 보고 6분 걸린다고 좋아했다. 배정은 1월에나 나온다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
+    { t: '{아이}이/가 가고 싶다던 집 앞 고등학교 교문까지 걸어 보고 12분 걸린다고 좋아했다. 배정은 1월에나 나온다. {짝}은/는 아직도 아쉬운지 설명회에서 받은 볼펜만 만지작거린다.', place: 'living', who: 'family', face: 'proud', run: 'walk' },
     { t: '전에 만났던 자사고 학생이 {아이}한테 이번에도 내신을 망쳤다고 문자를 보냈다. {아이}은/는 뭐라고 위로할지 고민하더니 오늘 급식은 뭐였냐고 물었다.', place: 'kitchen', who: 'child', face: 'home', run: 'phone' },
   ],
   'c-fork-lang': [
@@ -405,7 +405,7 @@ Object.assign(afterBook, {
   ],
   'c-goal': [
     { t: '{아이}이/가 ‘{목표}’ 포스트잇 밑에 달력을 붙였다. 수능까지 하루에 한 칸씩 지우기로 했는데 아직 2년이나 남았다.', place: 'desk', who: 'child', face: 'focus', run: 'write', fx: '의욕+1' },
-    { t: '내가 붙이자고 한 ‘{가까운목표}’ 포스트잇이 {아이} 책상 밑에 떨어져 있었다. 뒤집어 보니 볼펜이 나오나 그어 본 자국이 가득하다.', place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
+    { if: (s) => nearGoal(s) !== goalOf(s), t: '내가 붙이자고 한 ‘{가까운목표}’ 포스트잇이 {아이} 책상 밑에 떨어져 있었다. 뒤집어 보니 볼펜이 나오나 그어 본 자국이 가득하다.', place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
     { t: (s) => (elderKid(s) ? '{첫째}이/가 다녀간' : '할머니가 다녀가신') + ' 날 {아이} 책상 앞에 있던 대학 포스트잇이 서랍 안에 들어가 있었다. 다음 날 보니 제자리에 도로 붙어 있다. 비밀을 못 지킨 건 우리라서 뭐라고 할 수가 없다.', place: 'roomDay', who: 'meOnly', face: 'startled', run: 'rest', emote: '!', fx: '신뢰-1' },
   ],
   'c-grade3': [
@@ -433,7 +433,7 @@ Object.assign(afterBook, {
   ],
   'c-dropout': [
     { t: '자퇴를 할지 말지 정하기로 한 날에 {아이}이/가 냉장고 달력에 빨간 동그라미를 쳐 놨다. 물을 꺼낼 때마다 그게 보여서 가슴이 답답하다.', place: 'fridge', who: 'family', face: 'quiet', run: 'rest', emote: '...' },
-    { t: '{아이} 성적표를 보니 지각도 결석도 없다. 학교는 다니라는 말대로 했다. 그런데 담임 선생님이 말수가 부쩍 줄었다고 써 주셔서 걱정이다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '스트레스+2' },
+    { t: '{아이} 성적표를 보니 결석이 하루도 없다. 학교는 다니라는 말대로 했다. 그런데 담임 선생님이 말수가 부쩍 줄었다고 써 주셔서 걱정이다.', place: 'kitchenNight', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', fx: '스트레스+2' },
     { t: '담임 선생님이 방학 동안 {아이}한테 도서관 정리를 맡기셨다. 같이 하는 애가 있어서 점심도 둘이 먹는다. 저녁에 그 애 얘기를 하는데 정말 반가웠다.', w: 2, place: 'library', who: 'mate', face: 'shy', run: 'rest', fx: '스트레스-2' },
   ],
   'c-dropout2': [
@@ -471,7 +471,7 @@ Object.assign(afterBook, {
     { t: '지갑을 두고 장을 보러 가서 {아이}한테 돈을 빌렸다. 수학여행비를 아껴서 남긴 그 돈이다. 언제 갚을 거냐고 날마다 물어본다.', place: 'store', who: 'me', face: 'proud', run: 'talk', emote: '돈' },
   ],
   'd-chuseok': [
-    { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, 나도 아직 못 들었다고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
+    { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, {아이}한테 직접 들으시라고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
     { t: (s) => (s.family.mom ? '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는' : '{아이} 삼촌이 사촌이 보던 문제집을 한 상자 보냈다. 추석에 내가 부러워한 걸 기억한 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화할 때는') + ' 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
     { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 반에서 싸운 애들 얘기를 20분이나 하길래 식혜를 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
   ],

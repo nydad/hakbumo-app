@@ -40,7 +40,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
         const said = [, '옆자리 대리님이 준 거라던', '홍삼이라며 택배로 온'][s.faced?.['a-console'] || 0]
         return said ? { got: '{짝}이/가 ' + said + ' 게임기다. 알고 보니 6개월 할부로 산 42만 원짜리였다.' } : null
       },
-      later: { after: 22, place: 'living', who: 'family', face: 'cheer', run: 'cheer', emote: '!', if: pair, t: '셋이 오랜만에 게임기를 켰다. 이제 {아이}이/가 봐주면서 하는데도 내가 진다. {짝}은/는 할부 다 갚은 지가 언젠데 아직 재밌단다.' },
+      later: { after: 22, place: 'living', who: 'family', face: 'cheer', run: 'cheer', emote: '!', if: (s) => pair(s) && !(year(s) >= 9 && month(s) > 8 && !s.sat), t: '셋이 오랜만에 게임기를 켰다. 이제 {아이}이/가 봐주면서 하는데도 내가 진다. {짝}은/는 할부 다 갚은 지가 언젠데 아직 재밌단다.' },
     },
     {
       id: 'scope', name: '휴지심 망원경', at: ['sill', 'shelf'], from: ['a-materials:2'],
@@ -89,8 +89,8 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     },
     {
       id: 'cupholder', name: '종이 컵 홀더', at: ['desk', 'shelf'], from: ['b-trash:0', 'b-trash:2'],
-      got: '{아이}이/가 좋아하는 가수 생일 카페에서 받아 온 컵 홀더다. 쓰레기인 줄 알고 버렸다가 내가 다시 구해 왔다.',
-      later: { after: 18, place: 'room', who: 'child', face: 'home', run: 'write', t: '{아이}이/가 그 컵 홀더에 샤프심이랑 클립을 담아 쓴다. 커피 자국까지 그대로다. 나는 이제 이 방에서 아무것도 안 버린다.' },
+      got: '{아이}이/가 좋아하는 가수 생일 카페에서 받아 온 컵 홀더다. 내가 쓰레기인 줄 알고 버렸다가 다시 구한 것이다.',
+      later: { after: 18, place: 'room', who: 'child', face: 'home', run: 'write', t: '쓰레기인 줄 알고 버렸다가 다시 구한 컵 홀더에 {아이}이/가 샤프심이랑 클립을 담아 쓴다. 나는 이제 이 방에서 아무것도 안 버린다.' },
     },
     {
       id: 'pen', name: '노란 볼펜', at: ['desk', 'shelf'], from: ['f-autopay:1'],

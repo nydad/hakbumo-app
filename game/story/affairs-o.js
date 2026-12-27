@@ -163,7 +163,7 @@
         { t: '{약한과목} 학원을 알아보는데 물어볼 사람이 없다. 예전에는 모임 방에 한 줄만 쓰면 됐는데 이제는 하나하나 전화를 돌린다.', place: 'academyDesk', who: 'meOnly', face: 'uneasy', run: 'phone' },
         { t: '{아이}이/가 {이웃}이랑/랑 놀다 와도 되냐고 내 눈치를 보면서 물었다. 그럼 되지 왜 안 되냐고 했더니 얼른 신발을 신었다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => !on(s, 'momsPlay') && s.seen['w-moms-later'] == null },
         { t: '학교 행사에 갔더니 모임 엄마들이 한 줄로 앉아 있었다. 빈자리가 있었지만 나는 뒤에 서서 보고 끝나자마자 나왔다.', place: 'hall', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => atSchool(s) && s.seen['w-moms-later'] == null },
-        { t: '모임에 나가던 저녁이 비어서 {짝}이랑/랑 동네를 한 바퀴 돌았다. 별 얘기는 안 했어도 집에서 휴대폰만 보는 것보다는 나았다.', place: 'shadows', who: 'couple', face: 'home', run: 'walk', light: 'night' },
+        { t: '모임에 나가던 저녁이 비어서 {짝}이랑/랑 동네를 한 바퀴 돌았다. 별 얘기는 안 했어도 집에서 휴대폰만 보는 것보다는 나았다.', place: 'shadows', who: 'couple', face: 'home', run: 'walk', light: 'night', if: (s) => s.seen['w-moms-later'] == null },
       ],
     },
     letter: {

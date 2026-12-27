@@ -54,7 +54,7 @@ const homeLines = [
     t: '은평구에도 신사동이 있다. 택시를 타고 신사동이라고만 했다가 강남으로 갈 뻔했다.' },
   { act: 'town', town: 0, st: [2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'subway', face: 'sleepy',
     run: 'doze', emote: 'zzz',
-    t: '연신내 부동산 유리창에 3호선으로 대치동까지 한 번에 간다고 쓰여 있다. 맞긴 한데 편도 50분이라 {아이}은/는 가기 전부터 피곤해한다.' },
+    t: '연신내 부동산 유리창에 3호선으로 대치동까지 한 번에 간다고 쓰여 있다. 맞긴 한데 편도 50분이라 {아이}은/는 듣기만 해도 피곤하단다.' },
   { act: 'town', town: 0, st: [2], months: [9, 10, 11], if: (s) => year(s) === 9 && !s.sat, place: 'street',
     who: 'meOnly', run: 'rest', emote: '...', light: 'day',
     t: '수능을 앞두고 반차를 내서 진관사에 갔다. 회사 가다 말고 온 것 같은 사람이 여럿 있었다. {아이} 이름을 적고 절을 했다.' },
@@ -903,7 +903,7 @@ const homeLines = [
   { act: 'mood', lean: 'love4', mood: '의욕+', st: [2], if: (s) => !s.sat, place: 'screen', face: 'giggle', run: 'phone',
     emote: '!', fx: '의욕+1',
     t: '{아이}이/가 우주 끝에는 뭐가 있냐고 선생님께 메일을 보냈다. 바쁘실 텐데 답장을 세 쪽이나 써 주셨다.' },
-  { act: 'mood', lean: 'love0 social', mood: '의욕+', st: [2], if: (s) => !s.sat, place: 'library', face: 'cheer', run: 'talk', emote: '♪', fx: '표현+1',
+  { act: 'mood', lean: 'love0 social', mood: '의욕+', st: [2], if: (s) => s.turn < 114, place: 'library', face: 'cheer', run: 'talk', emote: '♪', fx: '표현+1',
     t: '{아이}은/는 봉사 시간을 다 채우고도 토요일마다 도서관에 꼬마들 책을 읽어 주러 간다. 집에서는 말도 별로 없는데 신기하다.' },
   // 피곤-: 아이가 지쳐 간다
   { act: 'mood', mood: '피곤-', st: [0], place: 'carBack', face: 'sleepy', run: 'sleep', emote: 'zzz',
@@ -2592,7 +2592,7 @@ const homeLines = [
 
   // 아이가 기운을 차렸다 (피곤함 34 이하, 스트레스 30 이하)
   // 새벽 폰으로 낮밤이 바뀐 채 끝난 집은 늦잠으로 버스를 놓친 날(w-night-bus)이 지나야 일찍 일어난다.
-  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
+  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat && schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
     t: '깨우러 들어갔더니 {아이}이/가 벌써 일어나 가방을 싸고 있다. 어제 일찍 잤다고 한다. 아침도 두 그릇을 먹고 나갔다.' },
   { act: 'mood', mood: '피곤+', st: [1, 2], place: 'dinner', who: 'family', face: 'home', run: 'talk', emote: '♪', light: 'night', fx: '신뢰+1',
     t: '{아이}이/가 밥을 다 먹고도 안 일어난다. 식탁에 앉아서 반 애들 얘기를 30분 하고 들어갔다. 저녁마다 눈이 반쯤 감겨 있던 애다.' },

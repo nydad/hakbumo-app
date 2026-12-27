@@ -57,7 +57,9 @@ const storiesQ2 = (() => {
       return intro + `“{친구}이랑/랑 같이 쓰자던 ${title} 있잖아.” ` +
         (reason || (fall ? '9월에 원서를 정하면서 뺀 곳이다.' : '여름 내내 둘이 고민한 곳인데 끝내 원서는 내지 않았다.')) + next
     }
-    const no = { gone: '학교 추천을 {친구}이/가 받아서 못 넣었다.', rec: '학교 추천을 못 받아서 못 넣었다.' }[why]
+    const cause = { gone: '학교 추천을 {친구}이/가 받아서', rec: '학교 추천을 못 받아서' }[why],
+      // 여름에 정시로 노리자고 한 집(u-dream-way)은 정시 얘기까지 맺는다.
+      no = cause && cause + (!on(s, 'dreamWinter') ? ' 못 넣었다.' : s.regular?.length && seniorYear.gap(s)?.short > 0 ? ' 수시에 못 넣었고 정시에는 수능 점수가 모자랐다.' : ' 수시에 못 넣었고 정시에도 끝내 못 넣었다.')
     // 고2 때 진로 칸을 두고 싸우면서 가고 싶은 과가 바뀐 집(hx-paper-). 과가 아니라 대학 얘기만 한다. 같은 대학의 다른 과를 쓴 집은 빼고.
     const major = s.cruxes?.paper && typeof cruxText !== 'undefined' ? s.cruxes.paper.major || cruxText.majors(s)[0] : '',
       { school } = dream(s),

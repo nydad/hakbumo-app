@@ -227,7 +227,7 @@ const slides = {
       { t: '주말에 영화 보러 가자고 했더니 {아이}이/가 누구랑 가냐고 묻는다. 나랑 가자니까 그날은 바쁘다고 한다. 좀 서운했다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...' },
       { t: '{아이}한테 전화했더니 “왜” 하고 받는다. 밥 먹었냐고 물으니 “어” 하고는, 다른 말을 꺼내기도 전에 끊었다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '...', if: hasCell },
       { t: '{아이}이/가 잠깐 나갔다 온다면서 신발을 신는다. 누구랑 가는지, 언제 오는지 물어봐도 대답을 안 해서 늦지만 말라고 했다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '{아이} 사진을 찍으려고 했더니 찍지 말라고 짜증을 낸다. 얼마 전까지만 해도 자기가 먼저 찍어 달라던 애다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀' },
+      { t: '{아이} 사진을 찍으려고 했더니 찍지 말라고 짜증을 낸다. 얼마 전까지만 해도 자기가 먼저 찍어 달라던 애다.', place: 'living', who: 'me', face: 'sulky', run: 'phone', emote: '땀', if: (s) => s.seen['w-meme-open'] == null },
       { t: '{아이}이/가 요즘은 뭘 물어봐도 “몰라” 아니면 “아니”다. 나도 피곤해서 그냥 두다 보니 하루에 몇 마디 안 하는 날이 많다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
       { t: '학원 앞에 차를 대고 기다렸는데 {아이}이/가 다음부터는 버스 타고 오겠다고 한다. 편하게 해 주려던 건데 섭섭했다.', place: 'carBack', who: 'me', face: 'quiet', run: 'ride', light: 'night', emote: '...', if: (s) => has(s, 'academy') },
       { t: '방학이라 하루 종일 한집에 있는데 {아이} 얼굴은 밥 먹을 때나 본다. 나머지 시간에는 방문 닫히는 소리만 듣는다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'day', emote: '...', if: (s) => isVacation(s) && slideHome(s) },

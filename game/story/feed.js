@@ -7165,7 +7165,7 @@ const feedLines = [
     t: '영양제를 먹었는지 안 먹었는지 기억이 안 나서 또 먹었다. 이제 달력에 표시해야겠다.' },
   { act: 'me', if: (s) => s.체력 <= 42, place: 'pharmacy', who: 'meOnly', run: 'rest', emote: '땀', fx: '현금-2',
     t: '파스를 사러 갔다. 어깨도 아프고 허리도 아프고 무릎도 아파서 그냥 큰 걸로 두 통 샀다.' },
-  { act: 'me', st: [0, 1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => s.예민 >= 50 && !s.sat,
+  { act: 'me', st: [0, 1, 2], months: [2, 3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => s.예민 >= 50 && !s.sat && schoolToday(s),
     place: 'living', who: 'meOnly', run: 'talk', emote: '욱', fx: '짜증+1',
     atSchool: true, t: '문이 쾅 닫혀서 {아이} 이름을 크게 불렀는데 바람이었다. 애는 지금 학교에 있다. 요즘 내가 많이 예민하다.' },
   { act: 'me', st: [0, 1, 2], if: (s) => s.예민 >= 50, place: 'shutDoor', who: 'me', face: 'sulky', run: 'rest',

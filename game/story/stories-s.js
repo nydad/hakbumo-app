@@ -1176,7 +1176,7 @@ const storiesS = (() => {
       // 100미터를 반에서 제일 빨리 뛴 집(v-track)이나 달리기가 힘이 된 집(gifts.js)에는 못 뛰는 애라고 적지 않는다.
       text: (s) =>
         '체육대회 오래달리기에 나갈 사람이 없어서 반에서 가위바위보를 했는데 {아이}이/가 졌다. 1,500미터다. ' +
-        (s.seen['v-track'] != null || s.gifts?.run || pastChoice(s, 's-shuttle') === 1 ? '{아이}은/는 짧은 건 빨라도 긴 건 싫어하는 애다.' : '{아이}은/는 버스 정류장까지 뛰어도 숨이 차는 애다.') +
+        (s.seen['v-track'] != null || (typeof gifts !== 'undefined' && gifts.level(s, 'run')) || pastChoice(s, 's-shuttle') === 1 ? '{아이}은/는 짧은 건 빨라도 긴 건 싫어하는 애다.' : '{아이}은/는 버스 정류장까지 뛰어도 숨이 차는 애다.') +
         ' 대회는 2주 뒤다.',
       pick: [
         {
@@ -2079,6 +2079,8 @@ const storiesS = (() => {
       ],
     }),
     small('walkhome', '고1-3', '고3-9', '입시', {
+      // 걸어서 12분인 학교와 기숙사에서는 한 시간 반을 걸어올 일이 없다.
+      if: (s) => s.commute > 12,
       months: [3, 6, 9],
       place: 'street',
       who: 'child',
@@ -2177,7 +2179,8 @@ const storiesS = (() => {
     small('stars', '고1-7', '고3-1', '놀이', {
       // 남해는 별이 잘 보이고 아파트 옥상도 없다
       if: (s) => s.area !== 5,
-      months: [7, 8],
+      months: [8],
+      week: 2,
       place: 'moments4:9',
       who: 'child',
       face: 'focus',

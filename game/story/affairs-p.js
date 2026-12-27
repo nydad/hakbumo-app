@@ -89,7 +89,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'hot', if: there, t: '할머니가 새벽 다섯 시에 전화하셔서 오늘이 무슨 요일이냐고 물으셨다. 일요일이라고 말씀드리고 나니 잠이 다 깼다.', place: 'living', who: 'meOnly', face: 'sleepy', run: 'phone', light: 'night' },
       { when: 'hot', if: there, t: '{아이} 저녁이 3일째 배달이다. 퇴근하고 할머니 댁에 들렀다 오면 여덟 시가 넘는다. {아이}은/는 괜찮다는데 혼자 먹었을 걸 생각하니 속상했다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
       { when: 'hot', if: there, t: '할머니가 지갑이 없어졌다고 전화하셔서 저녁을 먹다 말고 갔다. 지갑은 김치냉장고 위에 있었다. 집에 오니 열 시가 넘었다.', place: 'wayHome', who: 'meOnly', face: 'sleepy', run: 'walk', light: 'night' },
-      { when: 'hot', if: (s) => tested(s) && kinKnow(s), t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
+      { when: 'hot', if: (s) => tested(s) && kinKnow(s) && pastChoice(s, 'w-granny-result') !== 1, t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
       { when: 'hot', t: '주말에 할머니 댁에 누가 갈지를 두고 {짝}이랑/랑 말다툼을 했다. 둘 다 회사 일이 밀려 있었다. 결국 내가 간다고 하고 먼저 누웠다.', place: 'living', who: 'couple', face: 'sulky', run: 'talk', emote: '욱', light: 'night', if: (s) => there(s) && !on(s, 'jobless') },
       { when: 'hot', if: ill, t: '할머니 약통을 열어 보니 3일 치가 그대로 있었다. 여쭤보면 드셨다고만 하신다. 요일마다 칸이 나뉜 약통을 새로 샀다.', place: 'pharmacy', who: 'grandmaMe', face: 'uneasy', run: 'down', fx: '현금-1' },
       { when: 'hot', if: (s) => told(s) && kinKnow(s), t: '할머니 검사비랑 약값이 15만 원 나와서 세 집이 5만 원씩 나눠 냈다. 영수증은 내가 형제 단톡방에 올렸다. 숫자만 덜렁 올린 게 치사해 보일까 봐 할머니 사진도 한 장 붙였다.', place: 'paper', who: 'meOnly', face: 'quiet', run: 'write', emote: '돈', fx: '현금-5' },

@@ -123,7 +123,7 @@
       'b-gift', 'b-shorts', 'b-borrow', 'b-fight', 'c-examover', 'c-burger', 'c-peer', 'c-festival', 'f-leftover', 'h-buddy', 'h-lie',
     ],
     // 반에서 제일 말이 많다거나, 친구 넷이 몰려다니거나, 반장으로 뽑히는 이야기는 같은 학년에는 오지 않는다. 학년이 바뀌면 올 수 있다.
-    skips: ['a-counsel', 'a-velcro', 'a-no-trip', 'b-demerit', 'b-photos340', 'c-burger', 'c-classlist'],
+    skips: ['a-counsel', 'a-velcro', 'a-no-trip', 'b-demerit', 'b-gift', 'b-photos340', 'c-burger', 'c-classlist'],
     skipsIf: (s) => Math.floor((s.seen['w-newkid-open'] ?? s.turn) / 12) === Math.floor(s.turn / 12),
     letter: {
       good: (s) => gradeAt(s) + ' 때 새 반에 친구 없다고 바로 말 안 한 건 {나}이/가 걱정할까 봐 그런 거야. 그해에 딱 한 명 사귀었는데, 걔랑은 지금도 연락해.',
@@ -253,7 +253,7 @@
             who: 'me',
             tone: 'awkward',
             face: 'sulky',
-            then: '“나도 알아.” {아이}은/는 그 말만 했다. 그날부터 저녁마다 오늘은 누구한테 말을 걸었냐고 물었더니, 대답이 점점 짧아지다가 요즘은 “몰라” 한마디다. 그러면 안 되는 줄 알면서도 궁금해서 또 묻게 된다.',
+            then: '“나도 알아.” {아이}은/는 그 말만 했다. 그날부터 저녁마다 오늘은 누구한테 말을 걸었냐고 물었더니, 대답이 점점 짧아진다. 그러면 안 되는 줄 알면서도 궁금해서 또 묻게 된다.',
           },
         },
       ],
