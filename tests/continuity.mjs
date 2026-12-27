@@ -2894,3 +2894,79 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 빚을 갚은 세 가지 길과 상담, 단짝이 바뀌기 전 두 이름으로 쓴 도덕 숙제')
 }
+
+// 같은 초등학교 일이라도 반 대표를 뽑던 날, 하트를 붙인 사람, 약속한 기간을 따로 본다.
+{
+  let pen = 0, missing = 0
+  for (let seed = 1; seed < 25; seed++) {
+    const home = family(seed)
+    const start = scene(home, 24, 'a-chonghoe', seed % 2)
+    if (seed % 2) assert.match(start.result.then, /떡볶이/)
+    const s = resume(home)
+    const v = scene(s, 25, 'a-green', 0)
+    if (v.result.slipped) continue
+    if (seed % 2) {
+      assert.match(v.result.then, /이번엔 떨어뜨리지 말고/)
+      pen++
+    } else {
+      assert.doesNotMatch(v.result.then, /떡볶이|볼펜/)
+      missing++
+    }
+    delete home.storyAnswers
+    assert.doesNotMatch(scene(resume(home), 25, 'a-green', 0).result.then, /떡볶이/)
+  }
+  assert(pen && missing)
+  for (let face = 0; face <= 2; face++) {
+    const home = family(241 + face)
+    home.faced = { 'a-chart': face }
+    const start = scene(home, 25, 'a-chart', 1, 1)
+    for (const rung of [0, 4, 6]) {
+      const s = resume(home)
+      const row = s.after.find((x) => x.id === 'a-chart')
+      Object.assign(s, { turn: Math.floor(row.at / 4), week: row.at % 4, magnet: rung })
+      const line = e.afterLine(s)
+      assert.match(line.text, [/그날 밤|그날 밤에도/, /왜 안 붙였|또 물어보면/, /책장 주인/][face], start.result.then)
+      if (rung !== 4) assert(line.text.includes('‘' + e.rungs[rung][0] + '’'))
+    }
+    const clean = family(322 + face)
+    clean.faced = { 'a-cat': face }
+    scene(clean, 26, 'a-cat', 1, 2)
+    const late = resume(clean)
+    late.turn += 2
+    assert.equal(e.afterLine(late), null)
+    late.turn++
+    assert.match(e.afterLine(late).text, /세 달.*양말/)
+  }
+  const box = family(77)
+  scene(box, 26, 'a-tv', 0, 3)
+  box.turn++
+  assert.equal(e.afterLine(box), null)
+  box.turn++
+  assert.match(e.afterLine(resume(box)).text, /한 달.*책장/)
+  console.log('통과 · 토끼 볼펜, 세 집의 하트와 동그라미, 석 달 치 방 청소와 돌아온 텔레비전')
+}
+
+// 집에서 기다리면 벨을 먼저 눌렀던 기억이 돌아온다. 새 주소나 교육청에 전화한 날과 섞지 않는다.
+{
+  for (const face of [0, 1, 2]) for (const pick of [0, 1]) {
+    const s = family(5749 + face)
+    s.faced = { 'a-assign': face }
+    scene(s, 46, 'a-assign', pick, 3)
+    for (const moved of [true, false]) for (const f of [0, 1, 2]) {
+      if (moved && f) continue
+      const r = resume(s)
+      r.faced['a-bus'] = f
+      r.forks = { far1: { i: 0 } }
+      if (moved) r.flags.newSchool = 47
+      const v = scene(r, 49, 'a-bus', 1, 1)
+      assert.equal(e.pastChoice(resume(r), 'a-bus'), 1)
+      if (f) assert.match(v.text, /매일 차로.*오늘만/)
+      assert.equal(v.result.then.includes('나 벨 눌렀어'), !moved && !f && !pick)
+      if (!f) {
+        r.turn++
+        assert.match(e.afterLine(resume(r)).text, moved ? /분식집/ : /전화.*1분/)
+      }
+    }
+  }
+  console.log('통과 · 배정받던 날 세 곳의 두 선택, 매일 태워 주는 약속과 이사 전후 버스 벨')
+}
