@@ -160,6 +160,10 @@ feedLines.push(
     t: '점심시간에 {아이} 실내화를 사러 뛰어갔다. 발 치수가 생각이 안 나서 가게 앞에 한참 서 있었다. 결국 두 켤레를 사 왔다.' },
   { act: 'me', st: [0], place: 'office', who: 'boss', run: 'phone', emote: '!', light: 'dusk',
     t: '회사에서 {아이}한테 전화로 손 씻고 숙제부터 하라고 했다. 끊고 보니 사무실이 조용하다. 박 부장이 손을 씻으러 나갔다.' },
+)
+// 우산을 돌려준 날의 다른 두 대사. 예전 저장에서 뒷줄들의 번호가 밀리지 않게 한다.
+feedLines.push(...linesL.filter((r) => r.late))
+feedLines.push(
   // 앞의 판에서 본 줄을 미루려면 같은 때 나올 줄이 넉넉해야 한다. 기운을 차렸을 때와 내 얘기, 짜증이 줄었을 때의 줄을 더한다.
   { act: 'mood', mood: '체력+', place: 'door', who: 'meOnly', run: 'rest', emote: '!', light: 'night',
     t: '저녁을 먹고 안 눕고 신발장을 다 꺼내 정리했다. 짝 없는 슬리퍼가 네 개 나왔다. 다 하고 시계를 보니 아직 아홉 시다.' },
@@ -226,8 +230,6 @@ feedLines.push(
   { act: 'life', st: [0, 1], place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '?',
     t: '{아이}이/가 내 어릴 때 사진을 보더니 자기랑 똑같다고 한다. 한참 번갈아 보다가 물었다. “근데 언제부터 이렇게 됐어?”' },
 )
-// 우산을 돌려준 날의 다른 두 대사. 예전 저장에서 뒷줄들의 번호가 밀리지 않게 한다.
-feedLines.push(...linesL.filter((r) => r.late))
 // 다시 키울 때 글자까지 똑같이 나오던 때에 하나씩 더 쓴 줄. 역시 맨 끝에 붙인다.
 feedLines.push(
   { act: 'pal', pal: 'dance', if: palIn('dance', '초5-6', '초6-2', 'before'), place: 'hallway', who: 'friend', face: 'giggle', run: 'cheer', emote: '♪',

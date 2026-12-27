@@ -24,6 +24,8 @@ try {
         s = home()
         s.turn = turn
         s.현금 = 1500
+        // 여러 꼴로 오는 이야기는 처음 쓴 꼴을 읽는다.
+        s.faced = { [id]: 0 }
         return visible(openStory(s, story(id)))
       }
       const item = story('a-materials')

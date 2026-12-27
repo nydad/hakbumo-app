@@ -174,9 +174,9 @@ test('표와 함수: 8-2에 적은 이름과 모양', () => {
         assert.equal(e.highPower({ turn, school: e.highs[k].name }, i), turn >= 84 && turn < 120 ? e.highs[k].power[i] : 1)
   }
   assert.deepEqual([...e.highSkips.jasa].sort(), [...e.jasaSkips].sort(), '자사고에 안 오는 이야기가 두 곳에서 다르다')
-  // 중학교 때 이야기에서 목표를 벌써 붙이는 집도 있다. 여기서는 안 붙인 집에서 시작한다.
+  // 중학교 때 이야기에서 목표를 벌써 붙이는 집도 있다. 여기서는 안 붙인 집에서 시작한다. 아이도 과학고를 바라는 집은 부모만 바라는 목표가 아니라 뺀다.
   let s
-  for (let i = 3; !s || s.high.aim; i++) smart(ways.골고루)((s = started(i)), 60)
+  for (let i = 3; !s || s.high.aim || (s.high.want ?? e.highWant(s)?.kind) === 'sci'; i++) smart(ways.골고루)((s = started(i)), 60)
   for (const kind of kinds) {
     const near = e.highNear(s, kind)
     assert(near.odds >= 0 && near.odds <= 1 && near.word && near.lack && Array.isArray(near.rows), kind)
@@ -190,6 +190,7 @@ test('표와 함수: 8-2에 적은 이름과 모양', () => {
   assert(note.school === e.highs.sci.name && note.by.endsWith('정함') && [-1, 0, 1].includes(note.move) && note.left && note.lack)
   assert(e.aimBoard(s, 'balance').length > 2 && !e.aimBoard(s, 'easy').length)
   s.turn = 63
+  assert.equal(e.aimBy(s), 'parent')
   const will = s.열정
   assert([-1, 0, 1].includes(e.aimCheck(s)))
   assert(s.열정 < will, '부모만 바라는 목표인데 아이 의욕이 안 내려갔다')
