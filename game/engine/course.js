@@ -1559,7 +1559,7 @@ function nightLine(s, nights, fresh) {
     }))
     .sort((a, b) => b.score - a.score)
   for (const { n } of told) {
-    const line = feedLine(s, n.type, { ...n, hob: n.type === 'hobby' ? +splitSlot(n.key)[1] : null, fresh })
+    const line = feedLine(s, n.type, { ...n, hob: n.type === 'hobby' ? +splitSlot(n.key)[1] : null, when: examPhase(s), fresh })
     if (!line) continue
     s.toldKinds = [...(s.toldKinds || []), n.type].slice(-3)
     return line
