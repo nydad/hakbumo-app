@@ -8577,4 +8577,32 @@ test('다시 오는 이야기: 핑계가 다른 게임기도 거실에 남고, �
   assert.deepEqual([fresh(0, []), fresh(0, ['v-track']), fresh(1, ['v-track']), fresh(1, ['v-track', mark(1)]), fresh(0, ['v-track', mark(2)]), fresh(0, ['v-track', mark(0)])], [false, false, true, false, true, false])
   assert.match(readFileSync(new URL('../game/screen/flow.js', import.meta.url), 'utf8'), /item\.again \?\?= !faceIsNew\(/)
 })
+test('다시 오는 이야기를 다시 읽어 찾은 것: 은행에 안 간 아이, 졸업식에 다시 나오는 어린이날, 따로 살게 된 집, 초5 단톡방, 별이 잘 보이는 남해', () => {
+  const said = (s, t) => e.tell(s, (typeof t === 'function' ? t(s) : t) || ''),
+    taleOf = (id, n) => e.faceStory(e.storyOf(id), n)
+  // 통장을 {짝}이/가 혼자 만들어 온 집의 아이는 은행에도, 오는 길에도 없었다.
+  const homes = Array.from({ length: 60 }, (_, i) => at(30, 1 + i * 7)),
+    bank = /번호표|가는 내내/
+  assert(homes.some((s) => bank.test(said(s, taleOf('u-open', 0).pick[1].then))))
+  for (const s of homes) for (const p of taleOf('u-open', 2).pick) assert.doesNotMatch(said(s, p.then), bank)
+  // 졸업식 날 아이가 ‘문지기님’이라고 부르고, 어린이날 줄을 섰다고 상을 준다.
+  const may = at(38, 5)
+  for (const n of [1, 2]) {
+    const [ride, , house] = taleOf('v-lastday', n).pick
+    assert.match(said(may, ride.then), /문 열기 .*(도착|줄을 섰다)/)
+    assert.match(said(may, house.say) + said(may, house.then), /문지기/)
+  }
+  // 그 뒤로 따로 살게 된 집도 읽는 십 년 뒤 장면에는 짝이 옆자리에 없다.
+  const file = readFileSync(new URL('../game/story/afteryears.js', import.meta.url), 'utf8'),
+    later = file.slice(file.indexOf('const faceReplies'), file.indexOf('const spoken'))
+  assert.match(later, /은행/)
+  assert.doesNotMatch(later, /\{짝\}|셋이|셋을/)
+  // 초5 집에도 오는 고비라 중학교 원서 내는 날은 아직 없다.
+  for (const n of [1, 2]) assert.doesNotMatch(said(at(27, 5), taleOf('h-info-1', n).pick[2].then), /배정/)
+  // 남해에서는 별이 네 개만 보일 리 없고, 별인 줄 알았던 비행기는 고등학교 옥상 숙제(s-stars)에 나온다.
+  const end = taleOf('v-days-end', 1)
+  assert.doesNotMatch([end.pick[0].say, said(at(53, 5), end.pick[0].then), end.pick[0].miss.then, end.worn.after[0].t].join(' '), /별|비행기/)
+  // 어젯밤에 짐을 뺀 학원에 아이가 가 있을 수는 없다. 데려다주러 간 길이다.
+  assert.match(said(at(45, 5), taleOf('h-gone', 2).text), /데려다주러/)
+})
 finish()
