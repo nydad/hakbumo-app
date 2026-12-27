@@ -1845,7 +1845,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
 
 // 좋은 결말도 비용을 내거나 그 대답을 몇 달 뒤 다시 물으면 두 가지 모두 보인다.
 {
-  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt']
+  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt', 'lend']
   for (let n = 0; n < 8; n++) {
     const s = family(137 + n, 1, n % 2)
     s.체력 = 100
@@ -1865,7 +1865,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     }
     assert(e.shownOnly(s, e.storyOf('w-ai-good')) >= 0)
   }
-  console.log('통과 · 돈이나 다음 약속이 걸린 열 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
+  console.log('통과 · 돈이나 다음 약속이 걸린 열한 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
 }
 
 // 필통을 먼저 산 사람, 버린 필통, 주말에 같이 산 것과 내일 다시 들고 갈 것이 뒤섞이지 않아야 한다.
@@ -3349,4 +3349,72 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   assert.equal(saw.size, 3)
   console.log('통과 · 거꾸로 탄 버스에서 직접 돌아왔거나 부모가 왔거나 만나지 못한 집과 박물관에 가던 날')
+}
+
+// 간식값을 이미 받았으면 돈 대신 소문을 수습한다. 다른 집까지 통장에 3만 원이 들어가지 않는다.
+{
+  let count = 0
+  for (const truth of ['owed', 'mixed', 'given']) for (const first of [0, 1, 2]) {
+    const s = family(830 + first, first % 2, 1)
+    s.현금 = 200
+    s.truths = { lend: truth }
+    const paid = truth === 'owed' && first === 1
+    const start = scene(s, 26, 'w-lend-open', first)
+    assert.equal(s.현금, paid ? 203 : 200, start.result.then)
+    assert.equal(start.result.then.includes('삼만 원이 들어왔다'), paid)
+    const account = start.picks.find((p) => p.i === first)
+    if (!account.unsure) assert.equal(account.chips.some((c) => c.key === '현금'), paid)
+    if (paid) {
+      const old = resume(s)
+      delete old.storyAnswers
+      old.log = []
+      old.album = []
+      assert.match(scene(old, 26, 'w-lend-class').text, /다 받았/)
+    }
+    s.log = []
+    s.album = []
+    for (const atSchool of [-1, 0, 1, 2]) {
+      const z = resume(s)
+      if (atSchool !== -1) {
+        const room = scene(z, 26, 'w-lend-class', atSchool, 3)
+        assert.equal(room.text.includes('다 받았'), paid)
+        if (first === 2) assert.match(room.text, /내가 했던 말/)
+        if (atSchool === 0 && paid) {
+          assert.match(room.picks.find((p) => p.i === 0).say, /소문/)
+          assert.doesNotMatch(room.result.then, /먼저 갚|금요일/)
+        }
+      }
+      for (const own of [-1, 0, 1, 2]) {
+        const a = resume(z)
+        if (own >= 0) {
+          const page = scene(a, 27, 'w-lend-own', own)
+          assert.doesNotMatch(page.text + page.result.then, /갚아|오천 원|먼저 줬다/)
+          assert.equal(page.text.includes('또 전화'), paid)
+        }
+        for (const end of ['good', 'bad']) for (const last of [0, 1]) {
+          const f = resume(a)
+          const close = scene(f, 27, 'w-lend-' + end, last, 2)
+          if (paid) {
+            assert.match(close.text, /다 받았/)
+            assert.doesNotMatch(close.text + close.result.then, /남은 돈|안 갚|갚지|갚았|못 받/)
+          } else if (truth === 'owed' && atSchool === 0) assert.match(close.text, /남은 이만 원/)
+          if (first === 0 && end === 'good' && last === 1) assert.match(close.result.then, /달력/)
+          if (end === 'good' && (last === 1 || paid)) {
+            const w = resume(f)
+            w.turn = 28
+            w.week = 1
+            const note = e.wakeLine(w)
+            assert.match(note?.text || '', last === 1 ? /커피 몇 번/ : /전화하진 말고/)
+            w.week = 3
+            w.turn = 29
+            assert.equal(e.wakeLine(w), null)
+          }
+          if (truth !== 'owed') assert.doesNotMatch(close.text, /다 받았|이만 원|갚았/)
+          assert.equal(f.현금, 200 + (paid ? 3 : 0) - (own === 2 ? 3 : 0))
+          count++
+        }
+      }
+    }
+  }
+  console.log('통과 · 간식값의 세 가지 사정, 반의 소문, 스스로 한 말, 통장과 결말 ' + count + '가지')
 }
