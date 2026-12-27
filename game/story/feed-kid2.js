@@ -161,3 +161,5 @@ feedLines.push(
   { act: 'me', st: [0], place: 'office', who: 'boss', run: 'phone', emote: '!', light: 'dusk',
     t: '회사에서 {아이}한테 전화로 손 씻고 숙제부터 하라고 했다. 끊고 보니 사무실이 조용하다. 박 부장이 손을 씻으러 나갔다.' },
 )
+// 우산을 돌려준 날의 다른 두 대사. 예전 저장에서 뒷줄들의 번호가 밀리지 않게 한다.
+feedLines.push(...linesL.filter((r) => r.late))

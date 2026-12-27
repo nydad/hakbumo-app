@@ -3850,3 +3850,29 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   assert.match(scene(s, 41, 'w-trip-room').text, /알기 전에/)
   console.log('통과 · 화분 밑 열쇠와 숙소에 도착한 때, 해운대와 남해의 여름 사진, 차에서 듣던 노래 ' + count + '가지')
 }
+
+// 우산을 갖다 준 날 현관에만 있었는지, 같이 밥까지 먹었는지 한 줄에도 남는다.
+{
+  let count = 0
+  const back = (s) => e.feedLine(s, 'heart', { only: (r) => /옆머리가 짝짝이|우리 된장국에|손등에 핸드크림/.test(r.t) })
+  for (const mom of [0, 1]) for (const girl of [0, 1]) for (const i of [0, 1, 2]) {
+    const s = family(993, girl, mom)
+    s.heart = { id: 'secret', from: 72, turn: 84, trust: 1, state: 'dating', step: 2, note: '' }
+    s.turn = 89
+    assert.equal(back(s), null)
+    scene(s, 90, 'l-secret-meet', i)
+    const b = resume(s)
+    b.turn = 93
+    assert.equal(e.pastChoice(b, 'l-secret-meet'), i)
+    assert.equal(e.feedLine(b, 'heart', { only: (r) => r.t.includes('미용사 실기 시험') }), null)
+    const t = back(b).text
+    assert(!/[{}]|잠깐 본 게 다|undefined/.test(t), t)
+    assert.match(t, [/된장국.*봉지/, /옆머리가 짝짝이/, /핸드크림.*손 안 튼대/][i])
+    assert.equal(back(resume(b)), null)
+    const cut = resume(s)
+    scene(cut, 114, 'l-secret-cut', 0)
+    assert.equal(back(cut), null)
+    count++
+  }
+  console.log('○ 우산, 된장국과 핸드크림을 기억하고 미용실에 간 다음에는 같은 말을 거둔다', count)
+}
