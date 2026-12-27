@@ -4872,3 +4872,36 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 사기 사건의 돈과 설거지 약속 ' + count + '가지, 신발을 샀던 날과 마지막 선택 네 가지, 기록이 없는 집')
 }
+
+// 화장실에서 온 연락은 화면, 본문과 발신자가 같다. 시험 날에는 그 집에서 실제로 겪은 일만 돌아온다.
+{
+  let n = 0
+  for (const mom of [0, 1]) for (const device of ['', 'folder', 'phone']) for (const first of [0, 1, 2]) {
+    const s = family(80 + first, 1, mom)
+    if (device) s.flags[device] = true
+    const sms = scene(s, 39, 'a-first-period', first)
+    assert.equal(sms.text.includes('대신'), !device)
+    assert.equal(sms.text.includes('모르는 번호'), !device)
+    assert.equal(sms.lines[0][0], e.tell(s, device ? '{아이}' : '{친구}'))
+    assert.doesNotMatch(sms.text, /폰을 빌려/)
+    s.log = s.album = []
+    for (const i of [0, 1]) {
+      const next = resume(s)
+      const { result } = scene(next, 76, 'c-pads', i)
+      const t = result.then
+      assert.equal(/흰 바지/.test(t), i === 0 && first === 0 && !!mom, t)
+      assert.equal(/직원분/.test(t), i === 0 && first === 0 && !mom, t)
+      assert.equal(/같이 찾아보고/.test(t), i === 1 && first === 1, t)
+      assert.equal(/케이크/.test(t), i === 0 && first === 2, t)
+      assert.doesNotMatch(t, /종류가 그렇게 많은 줄|내일 볼 시험/)
+      assert.equal(s.현금 - next.현금, i ? 0 : 4)
+      n++
+    }
+    delete s.storyAnswers['a-first-period']
+    for (const i of [0, 1]) {
+      const t = scene(resume(s), 76, 'c-pads', i).result.then
+      assert.doesNotMatch(t, /흰 바지|직원분|같이 찾아보고|케이크|그렇게 많은 줄/)
+    }
+  }
+  console.log('통과 · 초6 학교에서 연락한 사람, 폴더폰과 스마트폰, 중3 시험 날까지 이어지는 기억 ' + n + '가지와 예전 저장')
+}
