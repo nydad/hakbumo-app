@@ -8519,7 +8519,7 @@ const feedLines = [
     emote: '♪', light: 'day',
     t: '아파트 단톡방에 공 사진이 올라왔는데 {아이} 이름이 적혀 있다. 얼른 가지러 갔다. 잃어버린 줄도 모르고 있었다.' },
   // 남해에서 옆집이 바뀐 뒤의 앞집은 우리를 잘 모른다(words.js 의 sideDoor).
-  { act: 'neighbor', st: [2], if: (s) => !(s.area === 5 && s.seen['z-moved-neighbor'] != null), place: 'door', who: 'meOnly',
+  { act: 'neighbor', st: [2], if: (s) => !(s.area === 5 && neighborFollowed(s)), place: 'door', who: 'meOnly',
     run: 'talk', emote: '♪', light: 'night',
     t: '앞집 할머니가 밤에 과일을 들고 오셨다. 할 말이 있으신가 했더니 너무 많이 사서 나눠 주러 오신 거였다. 그래 놓고 현관에 서서 손주 얘기를 30분 하셨다.' },
   { act: 'neighbor', if: (s) => s.area !== 5 && !s.sat, place: 'elevator', who: 'neighborDad', run: 'talk', emote: '♪',

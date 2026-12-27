@@ -280,6 +280,55 @@ try {
     assert(result.echo && !/[{}]|undefined/.test(result.text + result.echo))
   }
   console.log('통과 · 합격한 두 학교를 두고 나눈 말, 신뢰 62·80과 2월 대답, 졸업 뒤 회상')
+
+  // 사본으로 본 계약을 실제로 눌러 저장한다. 대출이 있는 작은 화면과 현금으로 옮긴 집을 각각 비교한다.
+  for (const [width, height, to, cash] of [[320, 568, 1, 2000], [390, 844, 5, 5000]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(site.url, { timeout: 90000 })
+    const preview = await page.evaluate(({ to, cash }) => {
+      s = makeFamily({ name: '윤재', area: 0, girl: 1 }, 721)
+      s.turn = 65
+      s.현금 = cash
+      s.board = planBoard(s, 'balance')
+      const item = { kind: 'story', id: 'h-big-deposit', week: 0 }
+      s.queue = [item]
+      choose(s, item, 1)
+      s.turn++
+      view = 'game'
+      save()
+      moveView()
+      return { deal: relocation(s, to, relocation(s, to).after < 0), old: buddyName(s) }
+    }, { to, cash })
+    await page.locator('.yr-house[data-town="' + to + '"]').click()
+    const sheet = await page.locator('.yr-deal').innerText()
+    assert.match(sheet, /학교가 바뀌어요/)
+    assert(sheet.replaceAll(',', '').includes(preview.deal.after + '만'), sheet)
+    await page.locator('.yr-deal .yr-go').click()
+    const stamp = page.getByText('도장 찍기', { exact: true })
+    await stamp.waitFor()
+    assert(await page.evaluate(() => s.area === 0 && read(slot).area === 0 && s.flags.bump >= s.turn))
+    await stamp.click()
+    await page.getByText('다 먹고 짐 풀기', { exact: true }).waitFor()
+    const result = await page.evaluate(() => {
+      const z = moments.mend(mendSave(read(slot))), m = monthMoney(z, true)
+      return {
+        area: z.area, cash: z.현금, debt: z.debt, old: previousBuddy(z), cost: m.housing,
+        promised: towns[z.area][2], net: m.net, line: afterLine(z)?.text,
+        wide: document.documentElement.scrollWidth > innerWidth + 1,
+      }
+    })
+    assert.equal(result.area, to)
+    assert.equal(result.cash, preview.deal.after)
+    assert.equal(result.debt, preview.deal.draw)
+    assert.equal(result.old, preview.old)
+    assert.equal(result.cost, result.promised)
+    assert.match(result.line, /옛날 집/)
+    assert(!result.wide)
+    const net = (result.net < 0 ? '−' : result.net > 0 ? '+' : '') + Math.abs(result.net) + '만'
+    assert(sheet.replaceAll(',', '').includes('→ ' + net), sheet + ' / ' + net)
+    assert.deepEqual(errors, [])
+  }
+  console.log('통과 · 휴대폰 이사 계약서와 도장 찍은 뒤의 대출·잔액·월세·다음 달 살림과 이전 집 이야기')
 } finally {
   await browser.close()
   await site.close()

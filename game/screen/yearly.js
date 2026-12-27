@@ -2857,7 +2857,10 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       plain = cash.after >= 0,
       deal = plain ? cash : loan,
       why = blockedMove(cash, loan),
-      later = why ? null : laterMonth(i, deal)
+      // 계약서에 보이는 월세, 전학 뒤 등록금과 수치 변화를 같은 사본에서 읽는다.
+      after = why ? null : structuredClone(s)
+    if (after) relocate(after, i, !plain)
+    const later = after && laterMonth(after, deal)
     const line = (name, n, cls = '') => `<p class="${cls}"><span>${name}</span><b>${n}</b></p>`
     return (
       btn('접기', closeTown, 'yr-close') +
@@ -2865,7 +2868,7 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
       '<div class="yr-facts">' +
       line('학원가까지', `${towns[s.area][3]}분 → ${towns[i][3]}분`, 'yr-known') +
       line('월세와 관리비', `${rent()}만 → ${towns[i][2]}만`, 'yr-known') +
-      `<p>${tell(s, moveSchool(i))}</p></div>${why ? '' : moveToll(i, !plain)}` +
+      `<p>${tell(s, moveSchool(i))}</p></div>${after ? moveToll(after) : ''}` +
       '<div class="yr-sum">' +
       line('지금 통장', signed(s.현금).replace('+', '')) +
       line('돌려받는 보증금', signed(s.보증금)) +
@@ -2894,25 +2897,23 @@ root.querySelector('.yr-tale').innerHTML = quote(tell(s, after))
   // 이사하면 누가 얼마나 힘든지. 복사본을 먼저 이사시켜 보고 달라진 것만 칩으로 보여 준다.
   const moveKeys = ['현금', '친구', '피로', '체력', '배우자']
   const movedFrom = (old, now) => moveKeys.map((k) => [k, round(now[k] - old[k])]).filter(([, d]) => d)
-  function moveToll(i, loan) {
-    const copy = structuredClone(s)
-    if (typeof effectChips !== 'function' || !relocate(copy, i, loan)) return ''
+  function moveToll(copy) {
+    if (typeof effectChips !== 'function') return ''
     const toll = movedFrom(s, copy).filter(([k]) => k !== '현금')
     return chips(effectChips(s, toll.map(([k, d]) => k + (d > 0 ? '+' : '') + d).join(' ')))
   }
   // 이사 뒤의 보통 달. 진짜로 옮기지 않고 복사본에서만 셈한다. 몇 달이나 버티는지가 진짜로 궁금한 것이다.
   const months = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
-  function laterMonth(i, deal) {
-    const after = structuredClone(s)
-    Object.assign(after, { area: i, debt: deal.debt, 현금: deal.after })
-    delete after.flags.small
-    delete after.flags.rentCut
+  function laterMonth(after, deal) {
     const m = monthMoney(after, true),
-      last = m.net < 0 ? Math.floor(deal.after / -m.net) : 99
+      // 잔액 200만 원에서 다달이 78만 원씩 줄면 두 달을 버티고 세 번째 달에 모자란다.
+      last = m.net < 0 ? Math.ceil(deal.after / -m.net) : 99
     m.warn =
       last > 24
         ? ''
-        : `이대로면 통장이 ${last ? (months[last] ? months[last] + ' 달' : last + '달') + ' 만에 바닥나요' : '한 달을 못 버텨요'}.`
+        : last <= 1
+          ? '이대로면 한 달 안에 통장이 바닥나요.'
+          : `이대로면 ${months[last] ? months[last] + ' 달' : last + '달'} 안에 통장이 바닥나요.`
     return m
   }
   const laterLines = (m, deal, line) =>

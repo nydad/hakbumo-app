@@ -441,7 +441,7 @@ function leaveHigh(s) {
   s.commute = s.school === near ? 12 : 28
   s.flags.lab = s.school === lab
   // 학교가 바뀌면 단짝도 새로 생긴다(words.js).
-  s.flags.newSchool = s.turn
+  changeSchool(s)
   if (kind === 'jasa') s.flags.leftJasa = s.turn
   Object.assign(s.high, { left: [s.turn, kind], fee: null, low: false })
   recordLocation(s)

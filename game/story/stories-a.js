@@ -730,7 +730,7 @@ const middleBus = (() => {
   // 같이 버스를 타 본 뒤에 {친구} 얘기를 붙여도 되는 집
   const away = (s) => s.affair?.id === 'cut' || !!stiff(s),
     withPal = (s, words) => (away(s) ? '' : words + ' ')
-  const moved = (s) => s.flags.newSchool > s.seen['a-assign']
+  const moved = routeChanged
   const way = (s) => on(s, 'assignEarly') ? 'early' : ['ride', 'call'][pastChoice(s, 'a-assign')] || ''
   // 배정받은 날 부모가 한 일을 아이가 먼저 꺼낸다. 이사한 집에서는 그 학교가 아니라서 꺼내지 않는다.
   // 배정받은 자리(a-assign 의 faces)마다 꺼내는 말이 다르다. 앞이 처음 꼴이다.

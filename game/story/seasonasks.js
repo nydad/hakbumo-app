@@ -964,7 +964,7 @@ const forks = (() => {
     const f = { ...base, ask: askOf(s, base) },
       id = f.id
     if (id === 'team2' && has(s, 'academy')) return f.ask.replace('같은 반 친구', '학원 친구')
-    if (id === 'far1' && s.seen['a-assign'] != null && !(s.flags.newSchool > s.seen['a-assign'])) {
+    if (id === 'far1' && s.seen['a-assign'] != null && !routeChanged(s)) {
       const plan = on(s, 'assignEarly') ? '방학에 일찍 일어나는 연습까지 했는데 매일 아침이 빠듯하다.'
         : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 탔을 땐 이 정도는 아니었잖아.” 아침 버스에 빈자리가 없다.'
           : pastChoice(s, 'a-assign') === 1 ? '배정받은 날엔 교육청에 전화까지 해 보고도 별수 없었다. 아침마다 다니려니 네 정거장이 멀긴 멀다.'

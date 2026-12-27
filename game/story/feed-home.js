@@ -2323,7 +2323,7 @@ const homeLines = [
     t: '비어 있는 {아이} 방에 빨래를 널기 시작했다. 애가 보면 서운해한다고 {짝}이/가 금요일 낮이면 꼭 걷어 놓는다.' },
   { act: 'dorm', st: [2], months: [5, 6, 7, 8, 9], if: (s) => year(s) === 9, place: 'dorm', who: 'friend', face: 'quiet', run: 'phone', emote: '...', light: 'night',
     t: '기숙사 고3들은 모이면 원서 얘기만 한단다. {아이}이/가 전화로 다른 애들 쓸 대학은 줄줄 말하면서 자기 얘기는 안 한다.' },
-  { act: 'dorm', st: [2], if: (s) => !(s.area === 5 && s.seen['z-moved-neighbor'] != null), place: 'door', who: 'meOnly', run: 'talk', emote: '...',
+  { act: 'dorm', st: [2], if: (s) => !(s.area === 5 && neighborFollowed(s)), place: 'door', who: 'meOnly', run: 'talk', emote: '...',
     t: '애를 기숙사에 보내면 편하지 않냐고 앞집 할머니가 물으셨다. 몸은 편하다고 했다. 저녁마다 집이 너무 조용하다는 말은 안 했다.' },
   // 둘째 주와 넷째 주. 금요일에 집에 온 아이와 주말
   { act: 'dormhome', st: [2], place: 'dinner', who: 'family', face: 'home', run: 'rest', emote: '♪', light: 'night',

@@ -866,6 +866,9 @@ function runningCosts(s) {
     manners: (s.role === 'us' ? 8 : 0) - (s.dir === 'save' ? 15 : 0),
   }
 }
+// 지금 집에만 붙는 방 크기, 갱신 인상분, 보증금 할인까지 포함한 월세와 관리비.
+const housingCost = (s) =>
+  Math.round(towns[s.area][2] * (s.flags.small ? 0.62 : 1)) + (s.flags.bump >= s.turn ? s.flags.bumpBy || 5 : 0) - (s.flags.rentCut || 0)
 // 한 달 살림. plain 이면 달마다 다른 돈을 빼고 보통 달을 셈한다.
 // 달 중간에 시간표를 바꿨으면 지나간 주는 그때 시간표로, 남은 주는 지금 시간표로 낸다.
 function monthMoney(s, plain = false) {
@@ -874,7 +877,6 @@ function monthMoney(s, plain = false) {
     share = (k) => Math.round(past ? (past[k] + now[k] * (4 - past.weeks)) / 4 : now[k])
   const st = stage(s),
     y = year(s),
-    town = towns[s.area],
     // 새 회사 첫 월급날(words.js 의 jobHunting)까지는 반만 들어온다.
     jobless = on(s, 'jobless')
   const salary = [s.salary[0], Math.round(s.salary[1] * (jobless ? 0.5 : 1))]
@@ -894,8 +896,7 @@ function monthMoney(s, plain = false) {
     share('manners') -
     (on(s, 'tight') ? 22 : 0)
   // small: 같은 동네에서 방 하나를 줄여 옮긴 집
-  const housing =
-    Math.round(town[2] * (s.flags.small ? 0.62 : 1)) + (s.flags.bump >= s.turn ? s.flags.bumpBy || 5 : 0) - (s.flags.rentCut || 0)
+  const housing = housingCost(s)
   const tuition = share('tuition'),
     play = share('play'),
     rides = share('rides')
@@ -3082,7 +3083,7 @@ function relocation(s, index, loan = false) {
     after: balance + draw,
     interest: Math.ceil(draw * 0.004),
     debt: draw,
-    monthly: to[2] - towns[s.area][2],
+    monthly: to[2] - housingCost(s),
     eligible:
       s.area !== index &&
       balance + draw >= 0 &&
@@ -3095,7 +3096,7 @@ function relocate(s, index, loan) {
   if (!q.eligible) return false
   // 이사하면 단짝 이름이 바뀐다. 못 지키게 된 약속의 글은 그 전에 적어 둔다.
   const dropped = dropRules(s, 'town')
-  s.flags.moved = s.turn
+  leaveTown(s)
   // 회사가 있는 권역을 벗어난 집인지 적어 둔다. 직장 이야기와 줄(crises.js h-far-office, feed-home.js 끝)이 본다.
   s.flags.office ??= s.area
   if (nearby(s.flags.office, index)) delete s.flags.movedFar
@@ -3108,11 +3109,14 @@ function relocate(s, index, loan) {
   delete s.flags.small
   delete s.flags.smallDone
   delete s.flags.rentCut
+  // 보증금 대신 2년간 더 내는 월세는 전 집주인과 한 약속이다.
+  delete s.flags.bump
+  delete s.flags.bumpBy
   const was = s.schoolArea
   afterRelocation(s, index)
   // 초등과 중학교는 이사하면 전학이다. 고등학교는 먼 도시로 갈 때만 옮긴다.
   if (stage(s) < 2 || s.schoolArea !== was) {
-    s.flags.newSchool = s.turn
+    changeSchool(s)
     affairMoved(s)
   }
   applyEffects(s, '친구-9 피로+6 짝체력-8 체력-6')
@@ -3127,7 +3131,8 @@ function relocate(s, index, loan) {
     { who: on(s, 'separate') ? 'me' : 'family', face: 'home' },
   )
   // 옛 동네에서 벌어지던 일은 두고 온다. 뒷이야기를 기다리던 사람에게는 그렇다고 말해 준다.
-  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && !fits(s, storyOf(d.id)))
+  // 집을 보러 왔던 이웃이 또 옮긴 주소까지 따라올 수는 없다. 전화 약속은 남긴다.
+  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && (d.id === 'z-moved-neighbor' || !fits(s, storyOf(d.id))))
   s.queue = s.queue.filter((d) => !left.includes(d))
   s.due = s.due.filter((d) => !left.includes(d))
   const told = yarnMoved(s),
