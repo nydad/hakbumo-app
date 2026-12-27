@@ -3655,3 +3655,71 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('통과 · 학원을 쉰 이유, 맡은 통장과 카드, 휴대폰과 체험학습비가 편지와 화해로 이어지는 ' + count + '가지')
 }
+
+// 모둠 과제에는 아이가 이미 들은 말과 실제로 한 일이 남아야 한다.
+{
+  let count = 0
+  for (const truth of ['idle', 'redo', 'home']) for (const open of [0, 1, 2]) {
+    const start = family(517 + open, Number(truth === 'idle'), open % 2)
+    start.flags.phone = true
+    start.truths = { group: truth }
+    scene(start, 49, 'w-group-open', open)
+    for (const teach of [-1, 0, 1, 2, 3]) {
+      const s = resume(start)
+      if (teach !== -1) {
+        s.temper.sensitive = teach === 3
+        const teacher = scene(s, 49, 'w-group-teacher', Math.min(teach, 2), 3)
+        assert.equal(teacher.text.includes('넷 이름으로'), open === 1)
+        if (teach > 1) assert.match(teacher.result.then, teach === 3 ? /국어 모둠/ : /모둠 안 하기/)
+      }
+      s.log = []
+      s.album = []
+      for (const again of [-1, 0, 1, 2]) {
+        const t = resume(s)
+        if (again >= 0) {
+          t.temper.sensitive = teach !== 3
+          const next = scene(t, 50, 'w-group-again', again)
+          assert.equal(next.text.includes('모둠 안 하기'), teach === 2)
+          assert.equal(next.text.includes('국어 시간'), teach === 3)
+        }
+        const good = scene(resume(t), 51, 'w-group-good')
+        const bad = scene(resume(t), 51, 'w-group-bad')
+        assert.equal(good.text.includes('다음 실험도'), again < 0)
+        if (truth === 'idle') {
+          assert.equal(good.text.includes('약속대로 각자'), teach === 0)
+          assert.doesNotMatch(good.text, /점수를 다시 보겠/)
+        }
+        if (truth === 'redo') assert.equal(good.text.includes('도로 넣었단다'), again === 0)
+        if (truth === 'home') {
+          assert.equal(good.text.includes('시간 바꿔'), again === 1)
+          assert.equal(bad.text.includes('이름을 빼겠다고'), again !== 1 && open === 1)
+          assert.doesNotMatch(bad.text, /놀았다고 흉본/)
+        }
+        count++
+      }
+      if (teach === 3) {
+        delete s.storyAnswers
+        assert.doesNotMatch(scene(resume(s), 50, 'w-group-again').text, /국어 시간|모둠 안 하기/)
+      }
+    }
+  }
+  for (const i of [0, 1, 2, 3]) {
+    const s = family()
+    s.turn = 75
+    if (i < 3) scene(s, 75, 'c-peer', i)
+    else {
+      const r = e.choose(s, { kind: 'story', id: 'c-peer', week: 1 }, 2, 'partner')
+      assert.match(r.then, /고양이/)
+    }
+    const next = scene(resume(s), 85, 'w-group-open')
+    assert.match(next.text, [/1점/, /5점/, /감사합니다/, /고양이/][i])
+  }
+  for (const truth of ['made', 'both', 'self']) for (const at of [26, 61]) for (const i of [0, 1, 2]) {
+    const s = family()
+    s.truths = { meme: truth }
+    const opened = scene(s, at, 'w-meme-open', i)
+    if (i === 2) assert.equal(opened.result.then.includes('태블릿'), at < 60)
+    assert.equal(scene(resume(s), at, 'w-meme-new').text.includes('장난이라고 했지'), i === 2)
+  }
+  console.log('통과 · 사회 점수와 과학 실험, 아이가 다 고친 표, 교사와 나눈 말 ' + count + '가지와 지난 발표, 사진에 한 대답')
+}

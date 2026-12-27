@@ -2087,7 +2087,12 @@ function choose(s, item, i, by = '') {
   s.seen[e.id] = s.turn
   // 초5 첫날 직접 고른 일만 초6 상장에 쓴다. 다른 보기가 끼어든 날은 원래 대답으로 기록하지 않는다.
   if (!by && !p.gift && !p.again && s.flags.beganWith === e.id) firstSpring.remember(s, e.id, i, p, slipped)
-  if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = { turn: s.turn, i: swapped || slipped ? -1 : i }
+  // 같은 보기도 아이의 반응이나 대신 처리한 사람에 따라 결과가 달라진다.
+  if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = {
+    turn: s.turn, i: swapped || slipped ? -1 : i,
+    ...(p.miss && { missed: !!p.missed }),
+    ...(told && { by }),
+  }
   s.count[e.id] = times + 1
   // 고른 일에서 집에 남는 물건이나 동물이 생긴다(things.js).
   // 졸업식이 끝나고 식사를 어떻게 해도 식장에서 받은 상장은 갖고 온다.
