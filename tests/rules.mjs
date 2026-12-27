@@ -8402,7 +8402,7 @@ test('새 줄기: 20분 늦는 아이와 토요일의 두 사람은 첫 장이 �
   }
   // 네 장을 겪고 [첫 글, 마지막 글, 마지막에 고른 뒤의 글] 을 돌려준다.
   const live = (id, how, s) => {
-    s.yarn = { id, step: 1, at: 0, how: [], told: null, area: s.area }
+    s.yarn = { id, step: 1, at: 0, how: [], told: null }
     const read = how.map((i, k) => {
       const item = { kind: 'story', id: `z2-${id}-${k + 1}`, week: s.week }
       s.queue = [item]
@@ -8427,12 +8427,9 @@ test('새 줄기: 20분 늦는 아이와 토요일의 두 사람은 첫 장이 �
       assert.equal(ends.size, 81, `${id} ${area}`)
     }
   }
-  // 장기판은 그 동네에 있을 만한 데에 놓이고, 도중에 이사해도 옮겨 가지 않는다.
+  // 장기판은 그 동네에 있을 만한 데에 놓인다.
   assert.match(live('late20', [0, 0, 0, 0], home(5)).all, /선착장/)
   assert.match(live('late20', [0, 0, 0, 0], home(6)).all, /이발소/)
-  const moving = home(5)
-  moving.yarn = { id: 'late20', area: 6 }
-  assert.match(e.tell(moving, e.storyOf('z2-late20-2').text), /이발소/)
   // 1월에 밀려 와도 학교가 끝나고 늦는다고 하지 않는다.
   assert.doesNotMatch(live('late20', [0, 0, 0, 2], home(0, {}, 46)).then, /40분씩 늦는다/)
   // 거르는 집
@@ -8460,7 +8457,7 @@ test('새 줄기: 뒤의 이야기가 장기와 줄넘기를 한 번 떠올리�
     kiosk = () => say(e.storyOf('h-teach').pick[0].then)
   assert.doesNotMatch(janggi() + stairs() + kiosk(), /서른 판|진 거 없는데|줄넘기/)
   s.seen['z2-late20-4'] = s.seen['z2-saturday-4'] = 45
-  assert.match(janggi(), /서른 판을 지면서 배운/)
+  assert.match(janggi(), /서른 판을 둔/)
   assert.match(stairs(), /오늘은 진 거 없는데/)
   assert.match(kiosk(), /줄넘기라고 생각해/)
   // 한 번도 못 이긴 줄기가 벌어지는 동안에는 할머니 댁 옆집 할아버지를 이기지 않는다.
@@ -8745,5 +8742,53 @@ test('일곱 날의 다른 꼴: 배정 날 한 일을 버스와 가을이 알고
       assert.match(words[2], /중3/)
       assert(words.every((w) => !flaws(w).length), words.join('\n'))
     }
+})
+test('새 줄기: 이사하면 동네 할아버지와의 장기는 거기서 끝나고, 뒤의 말은 고른 대로만 떠올린다', () => {
+  const fresh = (more = {}) => Object.assign(e.makeFamily({ mom: 1, area: 0 }, 5), { turn: 31, week: 1, 현금: 3000, queue: [], due: [], affair: null }, more),
+    told = { title: '날마다 20분 늦는 아이', say: '묻는다', turn: 31 }
+  // 다른 동네에 가서 옛 동네 할아버지를 퇴근길에 보지 않는다. 듣다 만 이야기는 쪽지로 남는다.
+  const mover = (yarn, seen) => {
+    const s = fresh({ yarn, queue: [{ kind: 'story', id: `z2-${yarn.id}-${yarn.step}`, week: 2, from: yarn.told }] })
+    Object.assign(s.seen, seen)
+    assert(e.relocate(s, 6, true))
+    return s
+  }
+  const gone = mover({ id: 'late20', step: 2, at: 125, how: [0], told }, { 'z2-late20-1': 31 })
+  assert(!gone.yarn && gone.yarns.late20 === 31 && !gone.queue.some((q) => /^z2-/.test(q.id)))
+  assert.equal(gone.papers.filter((p) => p.title === '끝까지 못 들은 이야기' && /20분/.test(p.text)).length, 1)
+  assert(!mover({ id: 'desk', step: 2, at: 125, how: [0], told }, { 'z2-desk-1': 31 }).yarn)
+  assert(mover({ id: 'meal', step: 2, at: 125, how: [0], told }, { 'z2-meal-1': 31 }).yarn)
+  // 박하사탕이 왜 나왔는지는 첫 장에서 무엇을 골랐든 둘째 장에서 안다. 퇴근하지 않는 부모는 일찍 들어오지 않는다.
+  for (const i of [0, 1, 2]) {
+    const s = fresh({ yarn: { id: 'late20', how: [i] } }),
+      text = () => e.tell(s, e.storyOf('z2-late20-2').text)
+    assert.match(text(), /진 사람은 박하사탕/)
+    assert(text().length <= 160, text())
+    assert.match(text(), /일찍 들어오는 날/)
+    s.flags.jobless = 40
+    assert.doesNotMatch(text(), /일찍 들어오는 날/)
+  }
+  // 서른 판의 끝과, 겁나면 손을 드는 규칙은 겪은 집만 말한다.
+  const after = (id, i, pick) => {
+    const s = fresh({ turn: 50 })
+    s.seen['z2-late20-2'] = s.seen['z2-late20-4'] = s.seen['z2-saturday-4'] = s.seen[id] = 32
+    s.storyAnswers = { [id]: { turn: 32, i } }
+    return e.tell(s, pick(s))
+  }
+  const janggi = [0, 1, 2].map((i) => after('z2-late20-3', i, e.storyOf('gm-janggi').text))
+  assert.match(janggi[0], /내리 진/)
+  assert.match(janggi[1], /겨우 이긴/)
+  assert.match(janggi[2], /겨우 비긴/)
+  const kiosk = [0, 1, 2].map((i) => after('z2-saturday-2', i, e.storyOf('h-teach').pick[0].then))
+  assert(/손 들어/.test(kiosk[1]) && !/손 들어/.test(kiosk[0] + kiosk[2]), kiosk.join('\n'))
+  // 바닷가 그림에는 사람을 세울 자리가 없어서 할아버지가 안 나온다.
+  assert.notEqual(e.storyOf('z2-late20-2').place(fresh({ area: 5 })), 'beach')
+  // 11월의 모기는 거짓말인 줄 다 안다. 철봉에 묶는다는 얘기를 못 들은 집에 ‘도로’ 묶는다고 하지 않는다.
+  const bite = (turn) => e.tell(fresh({ turn }), e.storyOf('z2-saturday-1').pick[0].then(fresh({ turn })))
+  assert(/11월에 모기/.test(bite(32)) && !/11월/.test(bite(31)))
+  const bar = [0, 1, 2].map((i) => e.storyOf('z2-saturday-4').pick[1].then(fresh({ yarn: { id: 'saturday', how: [0, 0, i] } })))
+  assert(/도로 철봉/.test(bar[2]) && !/도로 철봉/.test(bar[0] + bar[1]))
+  // 장기를 둘 줄 아는 아이에게 경비 아저씨가 처음부터 가르치지 않는다.
+  assert.doesNotMatch(after('z2-late20-3', 0, e.storyOf('a-no-academy').pick[1].then) + after('z2-late20-3', 0, e.storyOf('a-guard').text), /장기를 배워|가르쳐 주신/)
 })
 finish()

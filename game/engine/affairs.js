@@ -616,7 +616,7 @@ function hushQueue(s, now) {
 }
 // ── 큰일이 없는 2학기의 짧은 줄기 ── 글은 story/stories-z2.js 와 stories-z3.js, stories-z4.js 에 있다.
 // 초5부터 중2까지, 9월에서 이듬해 1월 사이에 큰일이 하나도 없는 집에 네 걸음짜리 이야기가 하나 온다. 세기도 끝의 좋고 나쁨도 없다.
-//   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것, area 시작한 동네 }     s.yarns  { 이름: 끝난 달 }
+//   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것 }     s.yarns  { 이름: 끝난 달 }
 const yarnKeys = {
   // 카드값에 보태려고 용돈을 모으는 집(a-envelope)에는 그 봉투가 지나갈 때까지 안 온다.
   shoes: (s) => s.affairs?.granny == null && ![...s.due, ...s.queue].some((d) => /^a-(cheapest|envelope)$/.test(d.id)) && !(s.turn - s.seen['a-envelope'] < 3),
@@ -634,7 +634,7 @@ const yarnKeys = {
 }
 const yarnGaps = [0, 2, 1, 2]
 // 그 학교와 그 동네에서만 이어지는 걸음. 전학을 가면 거기서 접는다. 짝꿍의 마지막 전화는 어디서나 받는다.
-const yarnHere = /^z2-(desk-[1-3]|(petition|book|meal)-\d)$/
+const yarnHere = /^z2-(desk-[1-3]|(petition|book|meal|late20)-\d)$/
 // 학교에 가야 이어지는 걸음은 방학이 지나기를 기다린다.
 const yarnTerm = /^z2-(desk-[1-3]|petition-\d|book-2)$/
 // 이사로 접은 줄기에서 마지막으로 고른 것을 준다. relocate 가 끝까지 못 들었다고 적는다.
@@ -706,7 +706,7 @@ function startYarn(s) {
       .filter((id) => s.yarns?.[id] == null && yarnKeys[id](s) && s.seen[`z2-${id}-1`] == null)
       .sort((a, b) => rank(a) - rank(b))
   if (!id || !taleFits(s, `z2-${id}-1`)) return false
-  s.yarn = { id, step: 1, at: weekNo(s), how: [], told: null, area: s.area }
+  s.yarn = { id, step: 1, at: weekNo(s), how: [], told: null }
   return openTale(s, `z2-${id}-1`)
 }
 // ── 통장이 오래 마이너스인 집 ──

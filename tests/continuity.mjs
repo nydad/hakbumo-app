@@ -3228,40 +3228,46 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
 // 방학에 적은 28칸. 맡겨도 혼자 잘 놀던 아이와 다음 날부터 같이 적은 아이가 한 달 뒤에 같은 일을 말하지 않는다.
 {
   const paths = new Set()
-  for (let seed = 1; seed <= 40 && paths.size < 2; seed++) {
+  // 벽의 28칸을 처음 본 자리와 끝 칸을 채우는 날은 집마다 다르다. 네 가지로 짝지어도 앞에서 적은 칸만 말한다.
+  for (let seed = 1; seed <= 80 && paths.size < 8; seed++) for (const [begin, end] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
     const s = family(seed)
     s.현금 = 200
+    s.faced = { 'v-days': begin, 'v-days-end': end }
     const wantsHelp = e.likes(s, '맡기기') < 0
     const first = scene(s, 52, 'v-days', 1, 3).result
     const next = scene(resume(s), 53, 'v-days-end', null, 2).text
     assert(s.due.some((d) => d.id === 'v-days-end' && d.turn === 53))
     if (wantsHelp) {
-      assert.match(first.then, /네 번째 칸/)
+      assert.match(first.then, begin ? /다섯 개에서 막혔다/ : /네 번째 칸/)
+      assert.match(next, begin ? /여섯 번째 칸/ : /네 번째 칸/)
       assert.match(next, /번갈아/)
       assert.doesNotMatch(next, /버스|계란말이|시장/)
-      paths.add('같이')
+      paths.add('같이' + begin + end)
     } else {
       assert.match(first.then, /모르는 버스/)
-      assert.match(next, /시장.*계란말이/)
-      assert.doesNotMatch(next, /내 글씨/)
-      paths.add('혼자')
+      assert.match(next, /시장/)
+      assert.equal(/계란말이/.test(next), !begin && !end)
+      assert.doesNotMatch(next, /내 글씨|번갈아/)
+      paths.add('혼자' + begin + end)
     }
     // 예전 저장에는 뜻대로 됐는지 남아 있지 않다.
     delete s.flags.daysHelp
     delete s.flags.daysBus
     assert.doesNotMatch(scene(resume(s), 53, 'v-days-end').text, /버스|번갈아|시장/)
   }
-  assert.equal(paths.size, 2)
-  for (const start of [0, 2]) {
+  assert.equal(paths.size, 8)
+  for (const start of [0, 2]) for (const begin of [0, 1]) {
     const s = family()
     s.현금 = 200
+    s.faced = { 'v-days': begin, 'v-days-end': 0 }
     scene(s, 52, 'v-days', start, 3)
     const last = scene(resume(s), 53, 'v-days-end', 2, 2)
     assert.match(last.text, start === 0 ? /일곱 칸엔 ‘잠’/ : /열아홉 칸엔.*아이스크림/)
     assert.match(last.result.then, /잔소리 네 번 참음/)
   }
-  for (const box of [null, 0, 1, 2]) {
+  for (const box of [null, 0, 1, 2]) for (const face of [0, 1, 2, 3, 4]) {
     const s = family(9)
+    s.faced = { 'v-days-end': face % 2, 'b-exam-low': face, 'b-exam-mid': face }
     if (box != null) scene(s, 53, 'v-days-end', box, 2)
     s.marksLog = [{ turn: 55, rows: [{ sub: '수학', score: 86 }, { sub: '국어', score: 74 }] }]
     const low = resume(s)
@@ -3270,7 +3276,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     assert.match(l.text, /53점/)
     const m = scene(resume(s), 55, 'b-exam-mid', 2)
     const high = resume(s), h = scene(high, 55, 'b-exam-high', 1)
-    for (const [t, pat] of [[l.result.then, /방학 마지막 날/], [m.text, /방학 끝날 때 같이/], [h.text, /28칸/]]) assert.equal(pat.test(t), box === 1)
+    for (const [t, pat] of [[l.result.then, /방학 마지막 날/], [m.text, face ? /방학 끝날 때 푼/ : /방학 끝날 때 같이/], [h.text, /28칸/]]) assert.equal(pat.test(t), box === 1)
     assert.match(h.text, /86점.*안방.*새끼손가락.*베개/)
     assert.match(h.result.then, /웃었다/)
     assert(high.due.some((d) => d.id === 'b-napkin' && d.turn === 56))
@@ -3279,6 +3285,8 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   for (const [score, letter] of [[59, 'E'], [60, 'D'], [69, 'D'], [70, 'C'], [79, 'C'], [80, 'B'], [89, 'B'], [90, 'A'], [100, 'A']]) {
     const s = family()
+    // 백 점 맞은 집에는 틀린 문제가 나오는 꼴이 뽑히지 않는다.
+    if (score < 100) s.faced = { 'b-exam-mid': 0 }
     s.marksLog = [{ turn: 55, rows: [{ sub: '국어', score: 81 }, { sub: '수학', score }] }, { turn: 57, rows: [{ sub: '수학', score: 42 }] }]
     const exam = scene(resume(s), 55, 'b-exam-mid', 2)
     assert(exam.text.includes(score + '점'))

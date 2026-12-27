@@ -5452,7 +5452,7 @@ const feedLines = [
   { act: 'rest', st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'living', face: 'home',
     run: 'rest', emote: '♪', fx: '스트레스-1',
     t: '{아이}이/가 하루 종일 같은 노래만 틀어 놨다. 귀가 아픈데 쉬는 날이라 놔뒀다.' },
-  { act: 'rest', lean: 'competitive', st: [1, 2, 3], if: (s) => s.repeatMode !== 3 || s.sat, place: 'living', who: 'partner',
+  { act: 'rest', lean: 'competitive', st: [1, 2, 3], if: (s) => (s.repeatMode !== 3 || s.sat) && s.seen['z2-late20-2'] == null, place: 'living', who: 'partner',
     face: 'cheer', run: 'cheer', emote: '♪', fx: '짝신뢰+1',
     t: '{아이}이/가 {짝}한테 장기를 배워서 드디어 한 판을 이겼다. {짝}이/가 한 판만 더 하자고 붙잡는다.' },
   { act: 'rest', lean: 'love4', st: [1, 2, 3],
