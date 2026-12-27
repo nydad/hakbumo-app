@@ -205,7 +205,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'stageprize', name: '가을 행사에서 받은 상장', at: ['wall', 'case'], from: ['stage:win'],
       got: '{아이}이/가 학교 가을 행사에서 받은 상장이다. 나는 그날 손바닥이 아플 만큼 박수를 쳤다.',
-      come: { place: 'room', who: 'child', face: 'proud', run: 'cheer', emote: '반짝', t: '{아이}이/가 학교 가을 행사에서 받은 상장을 어디에 붙일지 방을 세 바퀴 돌면서 골랐다. 결국 침대에 누우면 보이는 데다 붙였다.' },
+      come: { place: 'room', who: 'child', face: 'proud', run: 'cheer', emote: '반짝', t: '{아이}이/가 가을에 학교 행사에서 받은 상장을 어디에 붙일지 방을 세 바퀴 돌면서 골랐다. 결국 침대에 누우면 보이는 데다 붙였다.' },
       later: { after: 11, place: 'living', who: 'grandma', face: 'cheer', run: 'talk', emote: '♪', t: '할머니가 오셔서 {아이} 상장을 소리 내어 읽으셨다. 끝까지 다 읽고 나서 “그래서 이게 몇 등이냐” 하고 물으셨다.' },
     },
     {

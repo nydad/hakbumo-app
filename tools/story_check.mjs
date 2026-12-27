@@ -276,6 +276,7 @@ const skills = ['국어','수학','영어','사회','과학','표현']
 const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = (s) => s.seen['d-winter-camp'] === s.turn || s.queue.some((q) => q.id === 'd-winter-camp')
 const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, faceTale = (s, e) => e
+const gradeNow = (s) => [1.8, 2.6, 3.4][s.turn % 3], forks = { took: (s, id) => s.forks?.[id]?.i ?? -1 }
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
@@ -455,7 +456,7 @@ function checkKey(where, name, value, optional = true) {
     return
   }
   // 요청서의 그림 한 칸을 바로 부르는 자리('moments3:2')도 쓸 수 있다.
-  if (name === 'place' && /^(moments[2-9]|works|regions2?|house|places|outside):[1-9]$/.test(value)) return
+  if (name === 'place' && /^(moments([2-9]|1[0-3])?|works|regions2?|house2?|places|outside|meals):[1-9]$/.test(value)) return
   if (!keys[name].has(value)) errors.push(`${where}: ${name} 열쇠말이 아니다 '${value}'`)
 }
 // 어느 보기에서 이어지는 이야기의 id 들

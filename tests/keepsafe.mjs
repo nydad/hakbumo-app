@@ -66,7 +66,8 @@ async function saving() {
     put('hakbumo-tap', false)
   }, album)
   await raise(page, '하린', 40)
-  await page.evaluate(() => render())
+  // 첫 화면은 열릴 때마다 끝난 큰일을 모아 적는다. 이 집 것도 먼저 적어 두고 꺼낸다.
+  await page.evaluate(() => (gatherLived(), render()))
   await page.waitForTimeout(600)
   await page.getByRole('button', { name: '메뉴' }).click()
   await tap(page, '저장 꺼내기')

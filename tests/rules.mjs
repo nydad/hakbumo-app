@@ -7606,7 +7606,7 @@ test('이어짐: 결말의 지나친 카드는 겪은 일과 어긋나지 않고
     return e.passedLines(s).map((r) => r.text).join()
   }
   const boards = (board) => ({ history: [39, 40, 41].map((turn) => ({ turn, board })) })
-  assert(passed('lastsummer', 39, boards(['academy:1'])).includes('학원에 다녔다'))
+  assert(passed('lastsummer', 39, boards(['academy:1'])).includes('수업을 다 빼 주지는 못했다'))
   assert.equal(passed('lastsummer', 39, boards(['self:1', 'rest'])), '')
   // 파견을 가 있는 석 달은 헤어진 것이 아니다. 진짜로 따로 사는 집에는 그대로 나온다.
   const card = e.onceOf('twohouse'),
@@ -8321,9 +8321,9 @@ test('기숙사: 담임 선생님은 집에서 재워 줬다고 하지 않고 �
   const s = dormHome(102, 1),
     local = Object.assign(dormHome(102, 1), { school: '' })
   for (const r of [row('tired'), row('subject', { sub: 2 })]) {
-    assert.match(ask(s, r), /주말에 /)
+    assert.match(ask(s, r), /주말에도? /)
     s.flags.askNear = null
-    assert.match(ask(local, r), /집에서 /)
+    assert.match(ask(local, r), /집에서도? /)
     local.flags.askNear = null
   }
   assert.doesNotMatch(globalThis.askTalk.said(s, row('tired', { ok: true })), /집에서 잘 재워/)

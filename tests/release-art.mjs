@@ -17,7 +17,7 @@ const trips = {
   room: ['moments6:3', 'moments6:4', 'moments7:4', 'moments6:3'],
   phone: ['moments6:5', 'moments6:5', 'beach', 'regions:8'],
   book: ['moments6:6', 'moments7:5', 'moments7:6', 'moments7:5'],
-  last: ['moments6:7', 'moments6:7', 'regions:8', 'moments7:7'],
+  last: ['moments6:7', 'moments6:7', 'moments6:7', 'moments7:7'],
   two: ['moments6:8', 'moments7:8', 'regions:8', 'moments7:9'],
 }
 const copy = (s) => JSON.parse(JSON.stringify(s))
