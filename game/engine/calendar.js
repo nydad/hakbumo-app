@@ -113,6 +113,8 @@ const tellsOfBoth = (e) => {
     )
   return bothHome.get(e)
 }
+// 가운데 장면이 모두 짝과 겪는 큰일. 이 일이 벌어진 동안 짝이 집을 나가면 남은 장면이 한꺼번에 사라지고 병원에 간 적도 없이 끝난다.
+const pairAffair = (s) => ['debt', 'sick', 'fee'].includes(s.affair?.id)
 // 달력에 적힌 날(day)의 글은 따로 사는 집에 맞춰 스스로 바뀐다.
 const needsBoth = (e) => !e.crisis && !e.day && tellsOfBoth(e)
 // 절교한 단짝이 그 뒤에 놀러 오는 이야기({단짝})는 보내지 않는다.
@@ -2100,6 +2102,8 @@ function choose(s, item, i, by = '') {
   // 고비의 본래 대답을 읽은 경우에만 센다. 뒤에서 다른 보기를 처음 고를 때는 그 보기의 첫 장면이 온다.
   if (e.crisis && !told && !swapped) s.count[crisisReplyKey(e.id, i, slipped)] = crisisReplies(s, e.id, i, slipped) + 1
   s.seen[e.id] = s.turn
+  // 배움터에 가기로 한 날처럼 끝 이야기를 본 뒤에야 못 오게 되는 이야기가 있다. 같은 주에 잡아 둔 것도 다시 거른다.
+  if (affair?.over) hushQueue(s, e.id)
   // 초5 첫날 직접 고른 일만 초6 상장에 쓴다. 다른 보기가 끼어든 날은 원래 대답으로 기록하지 않는다.
   if (!by && !p.gift && !p.again && s.flags.beganWith === e.id) firstSpring.remember(s, e.id, i, p, slipped)
   // 같은 보기도 아이의 반응이나 대신 처리한 사람에 따라 결과가 달라진다.
@@ -2244,7 +2248,7 @@ function findCrisis(s) {
     fought = s.seen['h-fight'],
     due = cold < 12 ? '' : fought == null || s.turn - fought >= 24 ? 'h-fight' : cold >= 34 && s.turn - fought >= 5 ? 'h-separate' : ''
   const forced = due && !busyWeek && rest >= 1 && (s.count[due] || 0) < 2 && storyOf(due)
-  if (forced && forced.crisis(s) && !(due === 'h-separate' && s.affair?.id === 'debt')) return crisisFace(s, forced)
+  if (forced && forced.crisis(s) && !(due === 'h-separate' && pairAffair(s))) return crisisFace(s, forced)
   // 돈 고비가 세 달마다, 몸져눕는 일이 달마다 오면 다 같은 얼굴로 보인다.
   const lately = (e) => s.turn - (s.crisisTopics?.[e.topic] ?? -9) < 6
   const ready = crises.filter((e) => {
@@ -2252,8 +2256,8 @@ function findCrisis(s) {
     if (e.if && !e.if(s)) return false
     // 따로 지내는 동안에는 짝이 옆에 있는 고비를 돌아온 뒤로 미룬다.
     if (on(s, 'separate') && (e.level || 1) < 3 && tellsOfBoth(e)) return false
-    // 크게 싸운 적도 없이 집을 나가지는 않는다. 빚 이야기가 막 시작됐으면 그 일부터 끝까지 겪는다.
-    if (e.id === 'h-separate' && (s.seen['h-fight'] == null || s.affair?.id === 'debt')) return false
+    // 크게 싸운 적도 없이 집을 나가지는 않는다. 둘이 겪는 큰일이 시작됐으면 그 일부터 끝까지 겪는다.
+    if (e.id === 'h-separate' && (s.seen['h-fight'] == null || pairAffair(s))) return false
     if (last != null && s.turn - last < e.gap) return false
     // 같은 고비를 세 번 겪게 하지는 않는다.
     if ((s.count[e.id] || 0) >= 2) return false
