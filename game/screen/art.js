@@ -643,7 +643,11 @@ const {
     }
     if (!pic.complete) return
     if (pic.naturalWidth) queueMicrotask(pic.onload)
-    else pic.src = srcOf(name)
+    else {
+      // 사파리는 한 번 실패한 칸에 같은 주소를 다시 넣으면 받지 않고 바로 실패로 친다. 비웠다가 넣는다.
+      pic.removeAttribute('src')
+      pic.src = srcOf(name)
+    }
   }
   // 앞의 것을 다 부른 다음에 줄을 설 묶음. 아이 그림은 딸인지 아들인지 정해진 뒤에 고른다.
   const bundles = [

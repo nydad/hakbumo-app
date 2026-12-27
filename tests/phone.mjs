@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { www } from '../build/app.mjs'
 import { home } from '../build/web.mjs'
-import { launch, serve } from './browser.mjs'
+import { chromeOnly, launch, serve } from './browser.mjs'
 
 const at = process.argv.indexOf('--shots'),
   shots = at > 0 && resolve(process.argv[at + 1])
@@ -125,7 +125,7 @@ export async function phone(name, { app = true, inset = 0, size = { width: 412, 
     const response = await route.fetch()
     return route.fulfill({ response, body: fix(await response.text()) })
   })
-  if (inset) await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset, bottomMax: inset } })
+  if (inset) await (await chromeOnly(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset, bottomMax: inset } })
   if (app) await page.addInitScript({ content: `(${fake})(${JSON.stringify({ ...how, platform, sdk })});\n${bridge[platform]};\n(${exportPlugins})()` })
   await page.goto(server.url, { timeout: boot || 30000 })
   await page.waitForFunction('typeof view !== "undefined" && view === "start"', null, { timeout: boot || 15000 }).catch((e) => {

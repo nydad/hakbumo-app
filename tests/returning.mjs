@@ -145,7 +145,8 @@ async function visit(name, [[width, height], home, play]) {
     cut = new Set()
   let open = !home.slow
   page.setDefaultTimeout(15000)
-  page.on('pageerror', (err) => errors.push(err.message))
+  // 사파리는 크기를 재는 일이 한 박자 밀리면 알림을 낸다. 다음 박자에 스스로 맞춘다.
+  page.on('pageerror', (err) => /^ResizeObserver loop/.test(err.message) || errors.push(err.message))
   const press = async (selector, text = /./) => {
     const el = page.locator(selector).filter({ hasText: text }).first()
     await el.waitFor()

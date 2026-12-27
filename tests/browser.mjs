@@ -1,5 +1,5 @@
 // 화면 시험들이 함께 쓰는 뒷받침. 게임 폴더를 임시 서버로 띄우고, 화면에서 벌어지는 잘못을 모으고, 사람처럼 단추를 누른다.
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { extname, join, resolve, sep } from 'node:path'
@@ -47,7 +47,26 @@ function playwright() {
     } catch {}
   stop('playwright 를 찾지 못했다. npm ci 를 한 뒤 다시 돌린다.')
 }
-export const launch = () => playwright().chromium.launch()
+// --safari 를 붙이면 사파리와 같은 엔진(웹킷)으로 연다. 아이폰에서만 나는 문제는 크롬으로 안 보인다.
+// 설치된 판의 번호가 playwright 와 달라도 있는 것을 쓴다. 하나도 없으면 건너뛰지 않고 멈춘다.
+// 여러 검사가 첫 인자를 게임 폴더로 읽으므로 여기서 먼저 빼 둔다.
+const flag = process.argv.indexOf('--safari'),
+  safari = flag > 1
+if (safari) process.argv.splice(flag, 1)
+function safariPath(kit) {
+  const own = kit.executablePath(),
+    [, all, file] = /^(.*)[\\/]webkit-\d+[\\/](.+)$/.exec(own) || []
+  if (existsSync(own)) return own
+  const kept = all && existsSync(all) ? readdirSync(all).filter((n) => /^webkit-\d+$/.test(n) && existsSync(join(all, n, file))) : []
+  if (!kept.length) stop('웹킷이 없다. npx playwright install webkit 을 한 뒤 다시 돌린다.')
+  return join(all, kept.sort().at(-1), file)
+}
+export const launch = () => {
+  const { chromium, webkit } = playwright()
+  return safari ? webkit.launch({ executablePath: safariPath(webkit) }) : chromium.launch()
+}
+// 노치 자리나 느린 기기를 흉내 내는 크롬만의 기능. 사파리로 열었으면 까닭을 말하고 멈춘다.
+export const chromeOnly = (page) => (safari ? stop('이 검사는 크롬에만 있는 기능을 써서 --safari 로 못 돌린다.') : page.context().newCDPSession(page))
 
 // 휴대폰은 주소창과 아래 단추 줄이 자리를 차지하고 남은 크기로 본다. 390x844 로만 보면 진짜 사파리에서 가려지는 것을 놓친다.
 export const sizes = { PC: { width: 1280, height: 800 }, 휴대폰: { width: 390, height: 664 } }
@@ -135,7 +154,7 @@ export async function watch(browser, name, { shots = '', kind = name } = {}) {
         await page.waitForTimeout(ms)
         return page.mouse.up()
       }
-      const finger = await context.newCDPSession(page)
+      const finger = await chromeOnly(page)
       await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
       await page.waitForTimeout(ms)
       await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
