@@ -7908,4 +7908,42 @@ test('돈 거는 게임의 마지막 날에는 아직 못 한 일을 고르고 �
   })
 })
 
+// 재검사 결과를 기다리던 중에 짝이 나가면 입원도 복직도 없이 결말만 왔다.
+test('짝과 겪는 큰일: 가운데 장면이 모두 짝이 있어야 오는 일은 끝날 때까지 집을 나가지 않는다', () => {
+  const gone = (id) => {
+    const story = e.storyOf(id)
+    return e.tellsOfBoth(story) || /!on\(s, 'separate'\)/.test(String(story.if || ''))
+  }
+  const needing = Object.keys(e.affairs).filter((id) => e.affairs[id].beats?.length && e.affairs[id].beats.every((b) => gone(b.id)))
+  assert(['debt', 'sick', 'fee'].every((id) => needing.includes(id)), needing.join())
+  for (const id of needing) assert(e.pairAffair({ affair: { id } }), id + ': 도중에 따로 살면 남은 장면이 다 사라진다')
+  let left = 0
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = at(e.turnOf('고2-5'), seed)
+    Object.assign(s, { 부부: 12, queue: [], affair: null, slides: { couple: { from: 0, coldAt: e.weekNo(s) - 40, told: 0, said: 12 } } })
+    s.flags.letgo = 999
+    s.seen['h-fight'] = s.turn - 12
+    s.count['h-fight'] = 1
+    if (e.findCrisis(s)?.id !== 'h-separate') continue
+    left++
+    for (const id of needing) assert.notEqual(e.findCrisis({ ...copy(s), affair: { id, heat: 50 } })?.id, 'h-separate', id)
+  }
+  assert(left > 0, '따로 살게 되는 집을 하나도 못 만들었다')
+})
+
+// 학교를 떠나 배움터에 가기로 한 그 주에 반 단톡방 이야기가 이어서 나왔다.
+test('배움터에 가기로 한 주에는 미리 잡아 둔 교실 이야기도 뒤로 미룬다', () => {
+  const s = at(e.turnOf('고1-10')),
+    last = { kind: 'story', id: 'w-skip-bad', week: 0, affair: true },
+    chat = { kind: 'story', id: 'c-read33', week: 0 }
+  Object.assign(s, { week: 0, queue: [last, chat], affair: { id: 'skip', from: 0, last: 0, heat: 55, peak: 70, step: 4, count: 2, ending: 'bad' } })
+  const away = e.storyOf('w-skip-bad').pick.findIndex((_, i) => {
+    const z = copy(s)
+    return e.choose(z, z.queue[0], i) && e.awayTerm(z)
+  })
+  assert(away >= 0, '배움터로 가는 보기가 없다')
+  e.choose(s, s.queue[0], away)
+  assert(!s.queue.some((q) => q.id === 'c-read33'), '같은 주에 반 단톡방 이야기가 남았다')
+})
+
 finish()
