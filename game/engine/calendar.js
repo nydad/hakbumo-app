@@ -2074,12 +2074,13 @@ function choose(s, item, i, by = '') {
   if (goal) s.goal = goal
   const board = p.board ? changeBoard(s, boardOps(p)).map((t) => tell(s, t)) : []
   if (high) board.push(...high.said)
-  const say = told ? '' : tell(s, p.say),
+  // 보기 글이 저녁 일정을 보고 달라지기도 한다. 일정이 바뀐 뒤에 다시 셈하지 않고 눌렀던 글을 그대로 남긴다.
+  const say = told ? '' : (chosen?.say ?? tell(s, p.say)),
     then = lateWords(s, item, tell(s, told ? told.did : r.then))
   if (!by) {
     vows.chose(s, e, p, { title: view.title, say })
-    moments.rememberChoice(s, e, p, view, chosen?.say ?? say, slipped)
-    tally.deed(s, { title: view.title, say: chosen?.say ?? say, moved })
+    moments.rememberChoice(s, e, p, view, say, slipped)
+    tally.deed(s, { title: view.title, say, moved })
   }
   noteStuff(s, stuffIn(view.title + ' ' + view.text + ' ' + then))
   if (typeof klass !== 'undefined') klass.spoke(s, view.title + ' ' + view.text + ' ' + then)
