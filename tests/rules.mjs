@@ -7235,11 +7235,11 @@ test('이어짐: 학교에 못 가는 아침이 한창이면 교실 이야기와
 })
 test('이어짐: 큰일에 밀려 늦게 온 뒷이야기는 글 속의 달수도 늦은 만큼 적는다', () => {
   const s = at(76, 7),
-    open = (late) => e.openStory(s, { kind: 'story', id: 'c-justkids', from: { turn: s.turn - 3 - late, i: 0 } })
+    open = (late) => e.openStory(s, { kind: 'story', id: 'c-mistake', from: { turn: s.turn - 2 - late, i: 0 } })
   const words = (v) => v.title + ' ' + v.text
-  assert(words(open(0)).includes('세 달') && !words(open(3)).includes('세 달') && words(open(3)).includes('여섯 달'), words(open(3)))
+  assert(words(open(0)).includes('두 달') && !words(open(3)).includes('두 달') && words(open(3)).includes('다섯 달'), words(open(3)))
   // 앞에서 고른 달을 모르는 옛 저장은 적힌 그대로 둔다.
-  assert(words(e.openStory(s, { kind: 'story', id: 'c-justkids' })).includes('세 달'))
+  assert(words(e.openStory(s, { kind: 'story', id: 'c-mistake' })).includes('두 달'))
 })
 test('이어짐: 두 번 절교해도 앞의 단짝은 그때 그 아이로 남고, 옛 저장에서는 부르던 이름 그대로다', () => {
   const s = at(50, 7),
