@@ -114,6 +114,7 @@ npm run test:safe        # 저장 꺼내기와 넣기
 npm run test:screens     # 화면이 넘치거나 겹치는 곳 찾기
 npm run test:webkit      # 사파리와 같은 엔진으로 열어 보기
 node tests/dialog.mjs    # 새 브라우저와 구형 브라우저에서 수첩 사진과 닫기 단추의 위치 확인
+node tests/facts.mjs  # 마흔다섯 집을 키우며 나온 모든 글이 그 집의 폰, 학원, 계절, 시험 때와 맞는지 확인. 맞는 글이면 파일 위쪽 fine 에 까닭을 적는다
 node tests/notebook.mjs  # 네 집을 초5부터 재수까지 키우며 수첩의 모든 갈피와 메뉴 창을 펴서 글이 그때와 맞는지, 숫자끼리 맞는지 확인
 npm run test:replay      # 같은 이름과 첫 대답으로 키운 집끼리 첫 열 소재와 실제 대사, 기기별 세 판의 계절을 비교. 초5부터 중2까지 이어 키울 때 같은 글이 몇 번 나오는지도 센다
 npm run test:season      # 계절 고르기, 일주일 보기, 부모가 하루만 할 일의 저장과 되돌리기

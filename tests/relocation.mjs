@@ -239,3 +239,20 @@ for (const id of ['z-owner-son', 'z-far-talk']) {
   assert(!e.afterLine(resume(s)), id + ' 이사 뒤에도 전 집의 뒷이야기가 남음')
 }
 console.log('통과 · 월세를 올린 집과 10곳으로 이사한 집의 다음 달 납부액, 전 집주인과 집 보러 다니던 이야기')
+
+// 이사하면 옛집에서 고치던 방문은 두고 오고, 이사한 달에 새 집에서 고친 방문은 뒷이야기까지 온다.
+{
+  const s = home(54)
+  play(s, 'b-door', 0)
+  const waits = (z) => [...z.queue, ...z.due].some((d) => d.id === 'b-hinge')
+  assert(waits(s), '고친 방문의 다음 이야기가 안 잡혔다')
+  move(s, 5)
+  assert(!waits(s), '옛집 방문이 새 집까지 따라왔다')
+  s.seen['b-door'] = undefined
+  s.count['b-door'] = 0
+  play(s, 'b-door', 0)
+  assert(waits(s), '새 집에서 고친 방문의 다음 이야기가 안 잡혔다')
+  s.turn++
+  assert(e.fits(s, e.storyOf('b-hinge')), '새 집 방문의 다음 이야기가 막혔다')
+}
+console.log('통과 · 옛집에서 고치던 방문은 두고 오고, 새 집에서 고친 방문은 뒷이야기가 온다')

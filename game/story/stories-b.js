@@ -1263,8 +1263,6 @@ const storiesB = [
   {
     id: 'b-hinge',
     chain: true,
-    // 옛집 방문이다. 이사한 집에는 안 온다.
-    if: (s) => !(s.flags.moved >= s.seen['b-door']),
     topic: '집',
     place: 'room',
     who: 'me',

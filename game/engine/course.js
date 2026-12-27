@@ -3120,8 +3120,8 @@ function relocate(s, index, loan) {
     { who: on(s, 'separate') ? 'me' : 'family', face: 'home' },
   )
   // 옛 동네에서 벌어지던 일은 두고 온다. 뒷이야기를 기다리던 사람에게는 그렇다고 말해 준다.
-  // 집을 보러 왔던 이웃이 또 옮긴 주소까지 따라올 수는 없다. 전화 약속은 남긴다.
-  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && (d.id === 'z-moved-neighbor' || !fits(s, storyOf(d.id))))
+  // 집을 보러 왔던 이웃과 고치던 옛집 방문은 새 주소까지 따라올 수 없다. 전화 약속과 새 집에서 고친 방문의 뒷이야기는 남긴다.
+  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && (['z-moved-neighbor', 'b-hinge'].includes(d.id) || !fits(s, storyOf(d.id))))
   s.queue = s.queue.filter((d) => !left.includes(d))
   s.due = s.due.filter((d) => !left.includes(d))
   const told = yarnMoved(s),
