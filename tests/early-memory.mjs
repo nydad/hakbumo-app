@@ -16,6 +16,8 @@ const tally = {
 }
 const play = (n, j) => {
   const { options, seed } = familyOf(700 + n)
+  // 적어 둔 집들은 동네가 열한 곳일 때 문제가 나온 집이다. 동네가 늘어도 그 동네에 그대로 산다.
+  if (!all) options.area = (700 + n) % 11
   options.name = ['시우', '지유', '현준', '하린', '윤재', '도아', '윤', '솔'][n % 8]
   const s = e.startFamily(options, seed), policy = policyOf(styles[j]), balance = e.autoPolicy('balance')
   // 같은 장면에서 늘 첫 칸, 고루, 끝 칸, 또는 원래 자동 부모의 답을 고른다.

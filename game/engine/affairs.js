@@ -859,21 +859,29 @@ function affairWeek(s) {
     return
   }
   while (e.beats?.[a.step] && !told) {
+    // 골라 둔 장면을 기다리는 사이에 방학이 되어 그 장면이 못 오면, 건너뛴 장면까지 잃지 않게 거기서부터 다시 고른다.
+    if (a.leapt != null && !canBeat(s, a, e.beats[a.step])) a.step = a.leapt
+    const from = a.step
     if (a.shape) nextBeat(s, a, e)
     const beat = e.beats[a.step]
     if (!beat) return
-    if (now - a.last < beat.after) return
+    if (now - a.last < beat.after) {
+      if (a.step > from) a.leapt ??= from
+      return
+    }
     if (a.shape === 'again' && !a.back && napAffair(s, beat.id)) return
     const story = storyOf(beat.id) || {},
       open = (z) => (!beat.if || beat.if(z, a)) && fits(z, story)
     // 방학이라 못 오는 학교 이야기는 버리지 않고 개학할 때까지 기다린다.
     if (!open(s) && (isVacation(s) || schoolOut(s)) && open({ ...s, turn: s.turn + { 7: 2, 8: 1, 1: 2, 2: 1 }[month(s)], week: 1 })) return
     a.step++
+    a.leapt = null
     if (open(s) && call(beat.id, a.shape !== 'pass')) return void (a.count = (a.count || 0) + 1)
   }
 }
 // 내가 앞에서 고른 일 때문에 벌어지는 이야기인가. 깃발이 서 있어야 오는 이야기가 그렇다. 이런 이야기는 먼저 온다.
 const mineNext = (b) => /(^|[^!])on\(s, '/.test(String(b.if || ''))
+const canBeat = (s, a, b) => s.seen[b.id] == null && (!b.if || b.if(s, a)) && fits(s, storyOf(b.id) || {})
 // 앞뒤가 이어지지 않는 일은 적힌 차례만 따르지 않는다. 지금 올 수 있는 것 가운데 요 앞에 온 이야기들과 덜 닮은 것까지 건너뛴다.
 // 뒤에 남는 이야기가 모자라지 않을 만큼만 건너뛴다.
 function nextBeat(s, a, e) {
@@ -881,7 +889,7 @@ function nextBeat(s, a, e) {
   if (face?.row) return
   const rows = e.beats
       .map((b, i) => ({ b, i, story: storyOf(b.id) }))
-      .filter(({ b, i, story }) => i >= a.step && story && s.seen[b.id] == null && (!b.if || b.if(s, a)) && fits(s, story)),
+      .filter(({ b, i, story }) => i >= a.step && story && canBeat(s, a, b)),
     // 다시 온 일은 다시 온 날의 이야기부터 겪는다. 그 전에는 그 이야기를 꺼내지 않는다.
     late = (x) => a.shape === 'again' && face.back.at.includes(x.b.id),
     back = rows.filter(late),
