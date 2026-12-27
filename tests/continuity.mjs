@@ -3418,3 +3418,40 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('통과 · 간식값의 세 가지 사정, 반의 소문, 스스로 한 말, 통장과 결말 ' + count + '가지')
 }
+
+// 다른 선택은 모두 같은 초5 집. 관계가 좋아지면 빨간 눈금 위에서도 학습과 속얘기가 달라진다.
+{
+  const base = family(3183)
+  base.turn = 26
+  base.week = 1
+  base.role = 'near'
+  base.board = e.planBoard(base, 'balance')
+  const metrics = []
+  for (const value of [44.9, 45, 55, 59.9, 60, 72, 85]) {
+    const s = resume(base)
+    s.신뢰 = value
+    const aims = e.pressure(s).aims
+    const plot = Object.values(e.crushPlay.plots)[0]
+    const clues = e.crushPlay.cards(s, e.crushPlay.start(s, plot.story))
+    assert.equal(!!clues.find((c) => c.key === 'dinner').more, value >= 60)
+    const power = e.learningPower(s), alone = e.slotGain(s, 'self:1')
+    const high = resume(s)
+    high.turn = 87
+    const above = e.topRoom(high, 86)
+    s.omen = { id: 'lend', used: [0], asked: 0 }
+    s.truths = { lend: 'owed' }
+    const heard = e.askSign(s)
+    assert.equal(heard.open, value >= 45)
+    assert.equal(!!s.omen.heard, heard.open)
+    assert.equal(e.askSign(s), null)
+    scene(s, 26, 'w-lend-open', 0, 2)
+    metrics.push({ value, power, alone, above, stress: aims.스트레스[0], drive: aims.열정[0], heat: s.affair.heat })
+  }
+  assert(metrics[0].heat > metrics[1].heat)
+  assert(metrics[0].alone < metrics[1].alone)
+  for (const key of ['power', 'drive', 'above']) assert(metrics[2][key] < metrics[5][key], JSON.stringify(metrics))
+  assert(metrics[2].stress > metrics[5].stress)
+  assert.equal(metrics[5].above, metrics[6].above)
+  assert(metrics[5].power < metrics[6].power)
+  console.log('통과 · 아이와 사이 45·60 전후의 간식값과 첫사랑 대화, 55·72·85에서 의욕과 공부, 고등학교 과목별 성장')
+}

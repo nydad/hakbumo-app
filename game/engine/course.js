@@ -547,7 +547,7 @@ function slotGain(s, key) {
   if (!acts[type].gain) return 0
   let g = acts[type].gain
   // 혼자 하는 공부는 스스로 할 줄 아는 만큼만 남는다.
-  if (type === 'self') g = (0.06 + s.자율 * 0.0072) * (s.role === 'near' ? (s.신뢰 < 45 ? 0.92 : 1.12) : 1)
+  if (type === 'self') g = (0.06 + s.자율 * 0.0072) * (s.role === 'near' ? (s.신뢰 < trustLevels.talk ? 0.92 : 1.12) : 1)
   if (type === 'online') g = 0.14 + s.자율 * 0.0072
   // 고등학교 공부는 스스로 푼 시간이 남는다. 알아서 하는 아이는 학원비를 안 들이고도 많이 는다. 돈이 빠듯한 집이 최상위를 바라볼 길이 여기다.
   if (['self', 'online', 'study'].includes(type) && year(s) > 6) g *= 1 + limit((s.자율 - 68) * 0.045, -0.15, 0.45)

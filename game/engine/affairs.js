@@ -592,7 +592,7 @@ const signNow = (s) => (s.omen && !s.omen.asked && s.omen.used.length && affairs
 function askSign(s) {
   const e = signNow(s)
   if (!e) return null
-  const open = e.who === 'child' ? s.신뢰 >= 45 : s.부부 >= 40
+  const open = e.who === 'child' ? s.신뢰 >= trustLevels.talk : s.부부 >= 40
   s.omen.asked = open ? 2 : 1
   // 조짐을 보고 물어봐서 들은 말은 까닭을 짐작하는 첫 단서가 된다(affairChoice).
   if (open) s.omen.heard = tell(s, e.ask.open)

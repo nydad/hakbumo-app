@@ -144,7 +144,7 @@ const crushPlay = (() => {
       name: say(s, at, (key === 'photo' && p.photoName) || names[key]),
       text: say(s, at, p[key][1]),
       // 사이가 좋은 아이는 저녁을 먹으면서 한마디를 더 한다. 그 한마디까지 들으면 그 자리에서 한 명이 남는다.
-      more: key === 'dinner' && s.신뢰 >= 60 ? say(s, at, p.more) : '',
+      more: key === 'dinner' && s.신뢰 >= trustLevels.dinner ? say(s, at, p.more) : '',
       out: p[key][0],
       caught: say(s, at, caught[key]) + ' 그날 방문에 ‘노크하세요’라고 붙었다.',
     }))
@@ -154,7 +154,7 @@ const crushPlay = (() => {
     return say(s, at, typeof v === 'function' ? v(s) : v || { title: '요즘 {아이}이/가 이상하다', ask: '누구일까?', rule: '단서를 보고 {아이}이/가 누구를 좋아하는지 맞혀요.' }[key])
   }
   // 사이가 좋은 집은 옆에 있어도 덜 경계한다.
-  const risk = (s) => (s.신뢰 >= 60 ? 0.4 : 0.6)
+  const risk = (s) => (s.신뢰 >= trustLevels.dinner ? 0.4 : 0.6)
   // 지금까지 본 단서로 남는 애들. 자동 플레이와 시험이 쓴다.
   const left = (s, at, seen) => {
     const list = cards(s, at).filter((c) => seen.includes(c.key)),

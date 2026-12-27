@@ -3096,6 +3096,9 @@ const { home, prologue, help, careerStep, startKit } = (() => {
               <div><b>${a}</b><p>${b}</p></div></li>`,
         )
         .join('')}</ol>
+      <details class="st-fold"><summary>붉은 눈금만 피하면 될까요?</summary>
+        <p>붉은 눈금은 위험해지는 자리예요. 그 전에도 피곤하면 같은 시간을 공부해도 덜 배워요. 피곤함과 스트레스, 내 짜증은 낮을수록 좋아요.</p>
+        <p>아이와 가까울수록 의욕을 지키기 쉬워요. 걱정스러운 일이 보이면 그때 물어보세요. 아이가 속사정을 얘기해 주면 일이 커지기 전에 도울 수 있어요. 수첩의 ‘버릇과 마음’에서 지금 우리 사이를 볼 수 있어요.</p></details>
       <details class="st-fold"><summary>저장은 어떻게 되나요?</summary><p>이 기기에 저절로 저장돼요. 다음에 들어오면
         ‘이어하기’가 맨 위에 보여요. ${nativeApp.on ? '앱을' : '브라우저 기록을'} 지우면 저장도 함께 지워져요.</p></details>
       <details class="st-fold"><summary>등급과 백분위가 뭐예요?</summary><p>고등학교 성적표에는 등급이 나와요. 1등급이 가장 좋고

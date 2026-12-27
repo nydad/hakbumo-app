@@ -1238,10 +1238,19 @@ const {
       '</g>'
     )
   }
-  // 피곤함과 스트레스가 위험한 선에 가깝거나 10 넘게 움직였을 때만 무슨 뜻인지 한 줄로 풀어 준다.
+  // 신뢰가 올라 대답이 달라지는 순간만 알린다. 피곤함과 스트레스 경고는 언제나 먼저다.
   const pressing = ['피로', '스트레스']
+  const beforeCrush = (s) => year(s) <= 6 && !s.heart && !s.flags?.plays?.love && s.seen?.['f-shampoo'] == null
   function gaugeNote(s, key, n) {
-    if (!pressing.includes(key) || enrolled(s)) return null
+    if (enrolled(s)) return null
+    if (key === '신뢰' && n > 0 && !finished(s)) {
+      const rose = (line) => s.신뢰 >= line && s.신뢰 - n < line
+      if (rose(trustLevels.talk))
+        return { key, rank: 950, text: '한결 가까워졌어요. 걱정되는 일이 보일 때 물어보면 아이가 속얘기를 해 줘요.' }
+      if (rose(trustLevels.dinner) && beforeCrush(s))
+        return { key, rank: 900, text: '이제 좋아하는 애가 생기면 저녁 먹을 때 한마디 더 들을 수 있어요.' }
+    }
+    if (!pressing.includes(key)) return null
     const now = Math.round(limit(s[key])),
       was = Math.round(limit(limit(s[key]) - n)),
       by = Math.abs(now - was),
@@ -2060,6 +2069,28 @@ const {
     `${track}${number(s[key])}<small>${tell(s, text)}</small></li>`
   const saying = (words, v) => words.find(([from]) => Math.round(v) >= from)[1]
 
+  // 수첩은 화면의 하트와 같은 값을 읽는다. 대답이 갈리는 경계는 반올림 전의 실제 값으로 본다.
+  const bondHint = (s) => {
+    if (finished(s)) return '함께 보낸 여러 해와 요즘 사이가 졸업 뒤에도 이어져요.'
+    if (s.신뢰 < trustLevels.talk) return '아직은 속얘기를 꺼내기 어려워해요. 저녁에 아이 얘기를 들어 보세요.'
+    if (s.신뢰 >= trustLevels.dinner && beforeCrush(s)) return '무슨 일인지 물으면 속얘기를 해 줘요. 첫사랑의 단서를 찾을 때도 식탁에서 한마디 더 들을 수 있어요.'
+    if (s.신뢰 >= topNeeds.신뢰[1] && year(s) >= 7) return '집에 내 편이 있다는 믿음이 힘이 돼요. 잘하는 과목도 더 깊이 공부할 수 있어요.'
+    return '걱정스러운 일이 보일 때 물어보면 무슨 일이 있었는지 얘기해 줘요.'
+  }
+  function childHabits(s, ways) {
+    const close = trait(s, '신뢰', bondHint(s))
+    const why = more('아이와 가까워지면 뭐가 좋을까?',
+      soft('“무슨 일 있어?” 하고 물을 때 아이가 속얘기를 해 주면 일이 덜 커져요. 평소에도 가까울수록 스트레스를 덜 받고 의욕을 지키기 쉬워요. 같은 시간을 공부해도 더 많이 배워요.') +
+      soft('고등학교에선 이미 잘하는 과목을 더 끌어올릴 때도 도움이 돼요. 의욕과 스스로 하는 힘, 얼마나 지쳤는지도 함께 봐요.') +
+      soft('졸업 뒤에 어떻게 지낼지는 그동안 쌓은 신뢰에 따라 달라져요. 마지막 두 해와 지금 사이가 특히 중요해요.'))
+    const today = finished(s) ? [] : [
+      trait(s, '열정', s.열정 >= 60 ? '하고 싶어서 공부하면 배운 게 더 잘 남아요.' : '좋아하는 걸 하는 저녁이 의욕을 키워 줘요.'),
+      trait(s, '피로', s.피로 > 56 ? '지금은 같은 시간을 공부해도 덜 배워요. 쉬는 저녁을 만들어 보세요.' : '덜 피곤할수록 수업을 따라가기 쉬워요.'),
+      trait(s, '스트레스', s.스트레스 > 50 ? '지금은 스트레스가 의욕을 깎아요. 일정에 쉴 틈을 주세요.' : '마음에 여유가 있으면 의욕을 지키기 쉬워요.'),
+    ]
+    return section('버릇과 마음', list('fp-list', [close]) + why + list('fp-list', [...today, ...ways]),
+      today.length ? '피곤함과 스트레스는 낮을수록, 나머지는 높을수록 좋아요.' : '')
+  }
   // 버릇마다 지금 어느 정도인지 [이 값부터, 말]
   const habits = {
     성실: [
@@ -2253,7 +2284,7 @@ const {
         `막대의 세로줄은 ${year(s) === 10 ? '재수하는' : grades[year(s)]} 보통 아이의 실력이에요.`,
       ) +
       manual(s) +
-      section('버릇과 마음', list('fp-list', ways))
+      childHabits(s, ways)
     )
   }
 
@@ -2501,7 +2532,7 @@ const {
       parts.unshift(['다가오는 일 모두', box.querySelector('.fp-agenda').closest('section').outerHTML])
       for (const n of days.slice(room)) n.remove()
     }
-    return box.innerHTML + `<div class="fp-parts">${parts.map(([title], i) => partButton(title, 'part:' + i)).join('')}</div>`
+    return box.innerHTML + `<div class="fp-parts">${parts.map(([title], i) => partButton(title, 'part:' + i, title === '버릇과 마음' ? '나랑 사이 · 의욕 · 피곤함' : '')).join('')}</div>`
   }
   const backTo = (name) => `<button type="button" class="fp-back" data-fp="tab:${name}"><i aria-hidden="true">‹</i> ${name === '아이' ? '요즘 우리 아이' : name === '학교' ? '다가오는 일' : name}</button>`
   // 첫 쪽. 지금 아이가 어떤지 그림과 말 한마디로 본다.
