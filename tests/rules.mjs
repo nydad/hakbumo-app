@@ -8757,7 +8757,9 @@ test('새 줄기: 이사하면 동네 할아버지와의 장기는 거기서 끝
   assert(!gone.yarn && gone.yarns.late20 === 31 && !gone.queue.some((q) => /^z2-/.test(q.id)))
   assert.equal(gone.papers.filter((p) => p.title === '끝까지 못 들은 이야기' && /20분/.test(p.text)).length, 1)
   assert(!mover({ id: 'desk', step: 2, at: 125, how: [0], told }, { 'z2-desk-1': 31 }).yarn)
-  assert(mover({ id: 'meal', step: 2, at: 125, how: [0], told }, { 'z2-meal-1': 31 }).yarn)
+  // 급식실 분과 얽힌 반찬 얘기도 그 학교에서 끝난다. 회사 숙제는 어디로 가든 이어진다.
+  assert(!mover({ id: 'meal', step: 2, at: 125, how: [0], told }, { 'z2-meal-1': 31 }).yarn)
+  assert(mover({ id: 'work', step: 2, at: 125, how: [0], told }, { 'z2-work-1': 31 }).yarn)
   // 박하사탕이 왜 나왔는지는 첫 장에서 무엇을 골랐든 둘째 장에서 안다. 퇴근하지 않는 부모는 일찍 들어오지 않는다.
   for (const i of [0, 1, 2]) {
     const s = fresh({ yarn: { id: 'late20', how: [i] } }),
