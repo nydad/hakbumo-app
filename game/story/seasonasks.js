@@ -966,7 +966,7 @@ const forks = (() => {
     if (id === 'team2' && has(s, 'academy')) return f.ask.replace('같은 반 친구', '학원 친구')
     if (id === 'far1' && s.seen['a-assign'] != null && !routeChanged(s)) {
       const plan = on(s, 'assignEarly') ? '방학에 일찍 일어나는 연습까지 했는데 매일 아침이 빠듯하다.'
-        : pastChoice(s, 'a-assign') === 0 ? '“그때 같이 가 봤을 땐 이 정도는 아니었잖아.” 아침마다 학교 가는 길이 꽉 막힌다.'
+        : pastChoice(s, 'a-assign') === 0 ? '“그때 버스에 같이 탔을 땐 금방 갔잖아.” 아침마다 학교 가는 길이 꽉 막힌다.'
           : pastChoice(s, 'a-assign') === 1 ? '배정받은 날엔 교육청에 전화까지 해 보고도 별수 없었다. 아침마다 다니려니 네 정거장이 멀긴 멀다.'
             : ''
       if (plan) return plan + ' {아이}이/가 저녁만 먹으면 곯아떨어진다.'
