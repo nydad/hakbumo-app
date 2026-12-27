@@ -2109,7 +2109,7 @@ function choose(s, item, i, by = '') {
   if (p.transfer) leaveHigh(s)
   if (high) mendQueue(s, item)
   // 집주인에게 더 맡긴 보증금은 이사할 때 돌아온다.
-  if (r.deposit) s.보증금 += r.deposit
+  if (r.deposit) s.보증금 += typeof r.deposit === 'function' ? r.deposit(s) : r.deposit
   if (r.rent) s.flags.rentCut = r.rent
   if (r.magnet != null) s.magnet = r.magnet
   if (p.fund != null) openFund(s, p.fund)
@@ -2228,6 +2228,8 @@ function choose(s, item, i, by = '') {
   // 방금 고른 일로 사정이 달라졌으면 이번 주에 남은 이야기를 다시 대 본다. 학교에 못 가게 된 아이가 같은 주에 급식을 먹지 않는다.
   holdBack(s)
   let mini = slipped ? p.risk.mini : p.mini
+  // 집을 알아보자고 해도 동네를 고르는 화면은 안 열린다. 알아보기만 하고 온 이야기의 글로 끝난다.
+  if (mini === 'move' && !movingOpen) mini = ''
   // 아이 말을 듣는 놀이는 한 집에서 두 번까지만 한다. 그다음부터는 이야기의 글로 끝난다.
   if (mini === 'talk') {
     if (hearing.room(s)) s.flags.heard = (s.flags.heard || 0) + 1

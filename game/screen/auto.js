@@ -1252,7 +1252,7 @@ const { autoBoot, autoSheet, autoRoom, autoChip, autoLabel, autoRush, autoFresh 
                 card(way === w.key, icon(wayPics[w.key], 28), w.name, '', () => again(mode, w.key), 'au-way')
               )
               .join('')}</div><p class="au-line">${wayOf(way).line}</p>`
-          : `<p class="au-line">큰일은 처음 생긴 날 물어보고, 끝나기 전에 한 번 더 묻기도 해요. 고등학교와 과목을 고르는 날, 이사하는 날, 원서 쓰는 날에도 멈춰서 기다려요.</p>`) +
+          : `<p class="au-line">큰일은 처음 생긴 날 물어보고, 끝나기 전에 한 번 더 묻기도 해요. 고등학교와 과목을 고르는 날${movingOpen ? ', 이사하는 날' : ''}, 원서 쓰는 날에도 멈춰서 기다려요.</p>`) +
         `${['once', 'big'].includes(mode) ? '' : halt}${small ? '' : `<p class="small">${time}</p>`}<div class="au-go">${start}${off}</div>` +
         (small ? fold('걸리는 시간과 빠르기', `<p class="small">${time}</p>`) : '') +
         (deeds.length
