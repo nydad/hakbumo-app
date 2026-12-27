@@ -483,6 +483,8 @@ const storiesM = [
         say: '“한 학기만 다녀 보고 정하자”',
         mark: '기다리기',
         fx: '현금-750 부부+4 짜증+4 짝체력-4',
+        // 9월이나 3월에 들어가 한 학기를 마친 뒤에 어떻게 됐는지 알려 준다.
+        leave: (s) => backThen.later(s, 4, s.turn + (month(s) === 5 || month(s) === 11 ? 8 : 7), '반년 전', '{짝}의 야간 대학원 등록금'),
         place: 'kitchenNight', then: nightClass.term,
       },
       {

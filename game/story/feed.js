@@ -6490,7 +6490,9 @@ const feedLines = [
     t: '며칠째 {아이} 리코더 숙제를 듣는다. 늘 같은 데서 틀린다. 아랫집에서 뭐라고 할까 봐 창문을 닫았다.' },
   { act: 'school', lean: 'competitive', st: [0], place: 'field', face: 'giggle', run: 'cheer', emote: '♪',
     t: '피구에서 {아이}이/가 마지막까지 남았다고 자랑했다. 잘 피하기는 하는데 공은 한 번도 못 잡았단다.' },
+  // 밤에 준비물을 말하는 이야기(a-materials)가 기다리거나 막 지나갔으면 쉰다.
   { act: 'school', lean: '-order', st: [0], place: 'playground', who: 'partnerOnly', run: 'walk', emote: '땀', light: 'night',
+    if: (s) => !(s.turn - s.seen['a-materials'] < 4) && ![...(s.queue || []), ...(s.due || [])].some((q) => q.id === 'a-materials'),
     t: '밤 열 시에 {아이}이/가 내일 준비물이 페트병이라고 한다. {짝}이/가 분리수거장에 가서 주워 왔다. 미리 좀 말하면 좋겠다.' },
   { act: 'school', lean: '-order', st: [0], place: 'door', face: 'uneasy', run: 'walk', emote: '...',
     t: '{아이}이/가 실내화를 한 짝만 신고 왔다. 멀리 차기를 하다가 한 짝을 학교 지붕에 올렸다고 한다. 또 사야 한다.' },

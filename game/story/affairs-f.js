@@ -75,6 +75,8 @@ const cutMemory = (() => {
     offSchool = (s) => !atSchool(s),
     little = (s) => s.turn < 48,
     phone = (s) => on(s, 'phone'),
+    // 얼마 전에 단짝과 웃고 떠드는 걸 본 집
+    laughed = (s) => s.turn - s.seen['h-buddy'] < 3,
     // 스마트폰이 있는 중학생은 메시지로, 나머지는 편지로 말을 전한다.
     texts = (s) => !little(s) && phone(s),
     academy = (s) => has(s, 'academy')
@@ -126,11 +128,13 @@ const cutMemory = (() => {
     why: '단짝 {친구}이랑/랑 절교해서 {아이}은/는 매주 친구가 줄고 스트레스가 쌓인다. 옆에 있어 주거나 좋아하는 걸 밀어주면 잦아든다.',
     hint: '{아이}이/가 {친구} 얘기를 안 한다',
     signs: [
-      { t: '저녁마다 {친구} 얘기를 하던 {아이}이/가 요즘은 그 이름을 통 안 꺼낸다. {친구}은/는 잘 있냐고 물으니 “몰라” 하고 물만 마셨다.', first: true, place: 'dinner', who: 'me', face: 'quiet', run: 'rest' },
+      { t: '저녁마다 {친구} 얘기를 하던 {아이}이/가 요즘은 그 이름을 통 안 꺼낸다. {친구}은/는 잘 있냐고 물으니 “몰라” 하고 물만 마셨다.', first: true, place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: (s) => !laughed(s) },
       { t: '늘 {친구}이랑/랑 같이 오던 {아이}이/가 이번 주는 3일째 혼자 왔다. 싸웠냐고 물으니 {친구}이/가 먼저 간 거라고만 했다.', place: 'street', who: 'child', face: 'quiet', run: 'walk', if: atSchool },
       { t: '토요일이면 {친구}이랑/랑 나가던 {아이}이/가 오늘은 집에 있다. 텔레비전을 틀어 놓고 창밖만 보길래 같이 장을 보러 나갔다.', place: 'living', who: 'child', face: 'uneasy', run: 'rest' },
       { t: '저녁을 먹는데 {아이} 휴대폰이 울렸다. {아이}은/는 누군지 보더니 받지도 않고 꺼 버렸다. 누구냐고 물으니 아무도 아니라면서 밥을 반이나 남겼다.', place: 'dinner', who: 'child', face: 'uneasy', run: 'phone', if: phone },
       { t: '{아이} 책상 앞에 붙어 있던 {친구}이랑/랑 찍은 사진이 안 보인다. “자꾸 떨어져서 서랍에 넣었어.” 묻지도 않았는데 {아이}이/가 먼저 말했다.', place: 'desk', who: 'me', face: 'quiet', run: 'talk' },
+      // 얼마 전에 둘이 웃고 떠드는 걸 본 집(crises.js 의 h-buddy)
+      { t: '저번에 {친구}이랑/랑 그렇게 웃고 놀길래 다시 잘 지내는 줄 알았다. 그런데 {아이}이/가 그 이름을 통 안 꺼낸다. 언제 또 노냐고 물으니 “몰라” 하고 물만 마셨다.', first: true, place: 'dinner', who: 'me', face: 'quiet', run: 'rest', if: laughed },
     ],
     ask: {
       open: '“요즘 {친구}이랑/랑 좀 그래.” 뭐가 그러냐고 물으니 {아이}이/가 잠깐 생각하다가 “그냥 말을 잘 안 해” 하고 방으로 들어갔다.',

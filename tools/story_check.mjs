@@ -698,6 +698,7 @@ function variants(w, node, seen = []) {
 function checkLine(w, r, seen) {
   if (!r || typeof r !== 'object') return errors.push(`${w}: 줄이 아니다 '${r}'`)
   if (r.t == null) errors.push(`${w}: 글이 없다`)
+  for (const [n, f] of (r.forms || []).entries()) for (const text of variants(`${w} 꼴 ${n + 1}`, f.t ?? r.t, seen)) checkText(`${w} 꼴 ${n + 1}`, text, 24, 110)
   for (const text of variants(w, r.t, seen)) checkText(w, text, 24, 100)
   for (const k of ['place', 'who', 'face', 'run', 'light']) checkKey(w, k, r[k], k !== 'place')
   if (r.emote && !emotes.has(r.emote)) errors.push(`${w}: emote '${r.emote}'`)

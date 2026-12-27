@@ -1,5 +1,6 @@
 // node tests/again.mjs [기기 수] [판 수] [기록 파일]
 // 같은 휴대폰에서 아이를 이어 키울 때 초5부터 중2까지 “또 똑같네” 할 일이 얼마나 되는가.
+// 여덟 대 넘게 재면 끝에서 한계를 넘었는지 본다.
 // 기기마다 새 아이를 이어 키우며, 앞의 아이 때 겪은 사건과 읽은 글, 흐르는 줄, 계절 질문이 다시 나오는지 센다.
 // 사건을 줄여서 덜 겹치게 하지 못하도록 한 판에 고르는 일과 흐르는 줄의 수도 같이 본다.
 import assert from 'node:assert/strict'
@@ -56,6 +57,7 @@ function play({ device, round }) {
             asks.push({ turn, text: mask(fork.ask) })
             // 화면에서는 고민을 고를 때 적는다. 자동으로 정할 때는 적지 않으므로 여기서 적는다.
             meetStory('fork:' + fork.id)
+            if (fork.form) lineRead('ask', fork.form)
           }
         }
         autoItem(s, item, policy)
@@ -112,3 +114,13 @@ for (let round = 0; round < rounds; round++) {
   sums.push(Object.fromEntries(keys.map((k) => [k, rows.reduce((n, r) => n + r[k], 0) / phones])))
   console.log(round + 1 + '판 네 해', keys.map((k) => k + ' ' + sums[round][k].toFixed(1)).join(' · '))
 }
+// 둘째 판과 셋째 판에서 앞에 읽은 글이 다시 나오는 수의 한계. 재 본 값(열여섯 대로 2판 1.4·1.2·0.1, 3판 3.2·4.5·0.3)에 여덟 대로 잴 때의 흔들림만 더했다.
+// 덜 겹치게 하려고 사건이나 줄을 줄이는 것도 막는다. 넷째 판부터는 남은 새 글이 적어서 재기만 한다.
+if (phones >= 8)
+  for (const [round, 글, 줄, 물음] of [[1, 3, 3, 0.75], [2, 5.5, 7, 1]].filter(([r]) => r < rounds)) {
+    const now = sums[round], at = round + 1 + '판 '
+    assert(now.같은글 <= 글, at + '똑같은 글로 온 사건 ' + now.같은글)
+    assert(now.본줄 <= 줄, at + '앞에서 본 흐르는 줄 ' + now.본줄)
+    assert(now.본질문 <= 물음, at + '앞에서 본 계절 고민 ' + now.본질문)
+    assert(now.고른 >= sums[0].고른 * 0.9 && now.줄 >= sums[0].줄 * 0.93, at + '사건이나 줄이 줄었다 ' + now.고른 + ' ' + now.줄)
+  }

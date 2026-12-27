@@ -1355,7 +1355,7 @@ function feedLine(s, act, extra = {}) {
       (r.place && s.lastPlaces?.includes(r.place) ? 0.6 : 0)
     if (!best || score > best.score) best = { r, i, score, odd }
   }
-  if (!best) return null
+  if (!best || (extra.fresh && lineMet(s, best.odd.mark))) return null
   const { r, i } = best
   s.feed[i] = s.turn
   said[best.odd.mark] = s.turn
@@ -1544,8 +1544,9 @@ function lifeLine(s) {
     kinds = ['partner', 'me', 'friend', 'weekend', 'neighbor', 'grandma', 'weather', 'town', off, schoolOut(s) || crux.away(s) ? 'sleep' : 'morning', s.week === 3 ? 'money' : 'sleep']
       .map((act) => [act, (told[act] || 0) + roll(s, 'life/' + s.week + act) * 1.6])
       .sort((a, b) => a[1] - b[1])
-  for (const [act] of kinds) {
-    const line = feedLine(s, act, { when: examPhase(s) })
+  // 다시 키우는 집에서는 처음 보는 줄이 있는 갈래를 먼저 다 돌아본다. 하나도 없을 때만 본 줄이 나온다.
+  for (const [act, fresh] of [...(s.flags.met?.length ? kinds.map(([act]) => [act, true]) : []), ...kinds.map(([act]) => [act, false])]) {
+    const line = feedLine(s, act, { when: examPhase(s), fresh })
     if (!line) continue
     told[act] = (told[act] || 0) + 1
     s.lifeAt = weekNo(s)
@@ -1962,7 +1963,11 @@ function examNewsLine(s, slip) {
       const list = examNewsLines[key].filter((t) => !(on(s, 'separate') && t.includes('{다른부모}')) && !(!hasSmart(s) && t.includes('휴대폰')) && !(dormTerm(s) && /부터 봐|티 나/.test(t)) && !(now < 60 ? /수능 공부하던 게/ : /찍은 게 맞은/).test(t)),
         id = 'exam/' + key,
         n = (s.count[id] = (s.count[id] || 0) + 1)
-      return list[(n - 1 + Math.floor(roll(s, id, 0) * list.length)) % list.length]
+      // 앞의 아이한테 들은 말은 뒤로 미룬다.
+      const fresh = unmetRows(s, 'exam', list),
+        said = fresh[(n - 1 + Math.floor(roll(s, id, 0) * fresh.length)) % fresh.length]
+      lineRead('exam', said)
+      return said
     },
     mood = way === 'up' && (diff >= 4 || gap(up) >= 8) ? 'glad' : way === 'down' && (diff <= -4 || gap(down) <= -8) ? 'sad' : '',
     // 보기로 한 국어와 영어가 둘 다 올랐나

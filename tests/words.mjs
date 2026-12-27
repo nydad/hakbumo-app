@@ -326,7 +326,7 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
   if (only) {
     const months = Array.from({ length: only.span[1] - only.span[0] + 1 }, (_, i) => only.span[0] + i).filter((t) => t % 3 === 0),
       said = ['name', 'line', 'good', 'bad', 'child', 'last', 'missed', 'why', 'bill'].map((part) => [part, only[part]])
-    for (const [part, text] of [...said, ...rows.map((r, i) => [`${i + 1}번째 줄`, r.t])])
+    for (const [part, text] of [...said, ...rows.flatMap((r, i) => [r, ...(r.forms || [])].map((x, n) => [`${i + 1}번째 줄${n ? ' 꼴 ' + n : ''}`, x.t]))])
       if (text != null) each(`onceDirs ${only.key} ${part}`, text, { turn: (h) => months[(h * 5) % months.length], if: only.if })
     continue
   }
@@ -335,9 +335,9 @@ for (const [id, rows] of Object.entries(e.afterBook)) {
   if (fork) {
     const at = fork.at || [30, 54, 78, 99],
       later = at.map((t) => (t >= 114 ? t + 1 : t + 3))
-    each(`고민 ${fork.id}`, fork.ask, { turn: (h) => at[h % at.length] })
+    for (const [n, text] of [fork.ask, ...(e.forks.askForms[fork.id] || [])].entries()) each(`고민 ${fork.id}${n ? ' 다른 글 ' + n : ''}`, text, { turn: (h) => at[h % at.length] })
     for (const [i, p] of fork.picks.entries()) for (const text of p.slice(0, 3)) each(`고민 ${fork.id} ${i + 1}번`, text, { turn: (h) => at[h % at.length] })
-    for (const [i, r] of rows.entries()) each(`고민 ${fork.id} ${i + 1}번 뒷일`, r.t, { turn: (h) => later[h % later.length] })
+    for (const [i, r] of rows.entries()) for (const [n, x] of [r, ...(r.forms || [])].entries()) each(`고민 ${fork.id} ${i + 1}번 뒷일${n ? ' 꼴 ' + n : ''}`, x.t, { turn: (h) => later[h % later.length] })
     continue
   }
   const parent = id.startsWith('only-parent-') && e.parentDays.book[id.slice('only-parent-'.length)]

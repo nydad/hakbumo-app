@@ -54,6 +54,29 @@ test('초5 3월에 시작해 고3 2월에 끝나고, 재수는 3월에 다시 �
   same([24, 48, 84, 120].map((turn) => e.stage({ turn })), [0, 1, 2, 3])
   same([24, 119, 120].map((turn) => e.lastTurn({ turn })), [119, 119, 131])
 })
+test('같은 계절 고민도 앞의 판에서 읽은 글로는 다시 묻지 않는다', () => {
+  // 보기는 그대로 두고 묻는 글만 바꾼다. 처음 글에 없던 사람이나 회사를 새 글이 꺼내면 따로 사는 집, 쉬는 집, 친구를 잃은 집에 틀린 말이 된다.
+  const guarded = [/\{(짝|다른부모)\}|셋이|셋 다|부부|두 사람/, /회사|야근|월급|보너스/, /친구|스터디|동아리/]
+  for (const [id, forms] of Object.entries(e.forks.askForms)) {
+    const f = e.forks.book.find((x) => x.id === id), all = f.ask + f.picks.flatMap((p) => p.slice(0, 3)).join(' ')
+    assert.equal(new Set([f.ask, ...forms]).size, forms.length + 1, id + ' 같은 글이 있다')
+    for (const text of forms) for (const word of guarded) if (word.test(text)) assert.match(all, word, id + ' ' + text)
+  }
+  let read = 0
+  for (let seed = 1; seed < 40; seed++) {
+    const s = e.startFamily({ name: '솔' }, seed)
+    Object.assign(s, { turn: 63, 현금: 20 })
+    const first = e.forks.now(s)
+    if (!first.form) continue
+    s.flags.met = ['line:' + e.feedMark({ act: 'ask', t: first.form })]
+    const again = e.forks.now(s)
+    if (again.id !== first.id) continue
+    assert.notEqual(again.ask, first.ask, first.id)
+    assert.deepEqual(e.forks.now(s), again, '같은 계절에 글이 바뀐다')
+    read++
+  }
+  assert(read > 10)
+})
 test('성격 조합 512가지가 모두 태어나고, 형편이나 성별과 엮이지 않는다', () => {
   const kinds = new Set()
   for (let seed = 0; seed < 8192; seed++) {

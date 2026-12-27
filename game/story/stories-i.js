@@ -420,7 +420,7 @@ const storiesI = [
     ],
   },
   {
-    id: 'i-socks',
+    id: 'i-socks', keepAnswer: true,
     from: '초5-3',
     to: '초6-12',
     weight: 1.8,

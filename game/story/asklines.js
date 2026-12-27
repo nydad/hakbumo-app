@@ -200,7 +200,7 @@
   // 아이와 짝이 부탁을 부르는 말
   const promised = {
     table: '저녁 같이 먹기로 한 거',
-    light: '학원 줄이기로 한 거',
+    light: '학원은 {주}만 가기로 한 거',
     hobby: '취미 하나 계속하기로 한 거',
     drive: '공부 억지로 안 시키기로 한 거',
     us: '우리 둘이 시간 내기로 한 거',
@@ -362,7 +362,7 @@
         less = cut ? amount(r, cut) : ''
       return {
         ...{ place: away || r.who === 'teacher' ? 'chat' : 'fridge', who: r.who === 'child' ? 'child' : r.who === 'partner' && !away ? 'couple' : 'meOnly', face: 'home' },
-        text: fill(s, r, (r.y ?? year(s)) === 2 ? row[0].replaceAll('3월에', '4월에') : row[0], { 약속: promised[r.key] || '', 남은: monthsText(left), 줄임: less, 로: particle(less, '으로/로'), 해: fill(s, r, (inDormYear(s, r) && askedDorm[r.key]) || asked[r.key] || '') }),
+        text: fill(s, r, (r.y ?? year(s)) === 2 ? row[0].replaceAll('3월에', '4월에') : row[0], { 약속: fill(s, r, promised[r.key] || ''), 남은: monthsText(left), 줄임: less, 로: particle(less, '으로/로'), 해: fill(s, r, (inDormYear(s, r) && askedDorm[r.key]) || asked[r.key] || '') }),
         why: `★ ${fill(s, r, lines[r.key].name)} ${count}.${sure}`,
         whyTone: !sure ? '' : (u === '번' ? can >= more : by) ? 'good' : 'bad',
       }
@@ -391,7 +391,7 @@
         // 몇 해 뒤에 또 다 채워도 지난번과 다른 말로 한다.
         n = ((s.flags.askFull ||= {})[box] = (s.flags.askFull[box] ?? -1) + 1)
       return (
-        fill(s, r, (r.y ?? year(s)) === 2 ? texts[0].replaceAll('3월에', '4월에') : texts[n % texts.length], { 약속: promised[r.key] || '', 더: more }) +
+        fill(s, r, (r.y ?? year(s)) === 2 ? texts[0].replaceAll('3월에', '4월에') : texts[n % texts.length], { 약속: fill(s, r, promised[r.key] || ''), 더: more }) +
         (more ? ` ${dueWord(s, r)} ${more} 더 하면 상이 하나 더 있어요. 못 해도 이번 상은 그대로예요.` : '')
       )
     },

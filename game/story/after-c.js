@@ -271,10 +271,11 @@ Object.assign(afterBook, {
     { t: '앞집 할머니가 {아이}을/를 보더니 네가 그 전교 일등이냐고 하셨다. 급식 줄을 일등으로 선다는 말을 할머니가 공부로 알고 자랑하신 거다. 인사만 하고 얼른 왔다.', place: 'grandma', who: 'grandma', face: 'shy', run: 'talk', emote: '땀' },
     { t: '추석에 영어로 노래하던 사촌이 요즘 {아이}한테 자주 전화한다. 별것도 아닌 얘기로 30분씩 떠든다. 어른들이 비교만 할 줄 알았는데 둘이 친해져서 다행이다.', place: 'room', who: 'child', face: 'giggle', run: 'phone', fx: '스트레스-1' },
   ],
+  // 그러고도 결국 이사한 집이 있다.
   'z-child-no': [
-    { t: '분식집 쿠폰에 도장이 벌써 네 개다. 이사 얘기가 나오면 {아이}이/가 그것부터 꺼내 보인다. 다 채울 때까지는 이사 못 간다고 한다.', place: 'snack', who: 'child', face: 'proud', run: 'rest' },
-    { t: '{짝}이/가 부동산 전단지를 또 들고 왔더니 {아이}이/가 안 간다고 약속하지 않았냐고 했다. {짝}도 대답한 게 있어서 이번에도 그냥 넘어갔다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'rest', emote: '...' },
-    { t: '{아이}이/가 {친구}한테 이사 갈지도 모르는 동네까지 버스 타고 오는 법을 알려 줬다. 이사한다는 말은 아직 못 했다고 한다. 마음이 짠했다.', place: 'street', who: 'friend', face: 'quiet', run: 'talk' },
+    { t: (s) => s.flags.moved >= s.seen['z-child-no'] ? '이삿짐을 풀다가 {아이}이/가 분식집 쿠폰을 꺼냈다. 도장이 네 개 찍혀 있다. 이제 버려도 되냐고 물었더니 버스 타고 가서 마저 찍겠다고 한다.' : '분식집 쿠폰에 도장이 벌써 네 개다. 이사 얘기가 나오면 {아이}이/가 그것부터 꺼내 보인다. 다 채울 때까지는 이사 못 간다고 한다.', place: 'snack', who: 'child', face: 'proud', run: 'rest' },
+    { t: (s) => s.flags.moved >= s.seen['z-child-no'] ? '새 집 서랍에 {아이}이/가 분식집 쿠폰을 넣어 놨다. 안 간다고 약속해 놓고 왜 왔냐고 묻는다. {짝}도 나도 대답을 못 했다.' : '{짝}이/가 부동산 전단지를 또 들고 왔더니 {아이}이/가 안 간다고 약속하지 않았냐고 했다. {짝}도 대답한 게 있어서 이번에도 그냥 넘어갔다.', place: 'kitchen', who: 'family', face: 'sulky', run: 'rest', emote: '...' },
+    { t: (s) => s.flags.moved >= s.seen['z-child-no'] ? '{아이}이/가 {친구}한테 새 동네까지 버스 타고 오는 법을 알려 줬다. 갈아타는 정류장 이름을 두 번이나 불러 줬다.' : '{아이}이/가 {친구}한테 이사 갈지도 모르는 동네까지 버스 타고 오는 법을 알려 줬다. 이사한다는 말은 아직 못 했다고 한다. 마음이 짠했다.', place: 'street', who: 'friend', face: 'quiet', run: 'talk' },
   ],
   'f-leader': [
     { t: '목요일 밤 아홉 시, 내 퇴근에 맞춰 {아이}이/가 밥을 해 놨다. 물이 모자라서 설익은 밥을 둘이 한참 씹어 먹었다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
