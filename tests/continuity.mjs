@@ -4013,3 +4013,69 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 고1 첫 시험과 그때 했던 말, 월급 인터뷰와 영수증까지')
 }
+
+// 같은 간격을 쓰는 세 가지 말다툼. 아이가 어디서 뭘 들었는지 다음 갈림길과 졸업 뒤에도 맞춘다.
+{
+  const why = (s, tie) => e.homeLater.why(s, { tie, m: { bond: 66 }, home: { share: () => 0, near: 0.3 } })
+  const words = {
+    'h-fight': [/애가 듣는다고/, /밤늦도록/, /같이 걷고/],
+    'h-fight-clean': [/청소기를 받아/, /이불을 뒤집어/, /다섯 가지/],
+    'h-fight-car': [/바나나우유/, /차에서 크게 싸운/, /용돈 봉투/],
+  }
+  const read = new Set()
+  for (const id of Object.keys(words)) for (const i of [0, 1, 2]) {
+    for (let seed = 3; seed < 44; seed++) {
+      const s = family(seed, seed % 2, seed % 2)
+      Object.assign(s, { 부부: 22, 체력: 90 })
+      const { result } = scene(s, 49, id, i)
+      const kind = id + '/' + i + (result.slipped ? '/slip' : '')
+      if (!read.has(kind)) {
+        read.add(kind)
+        const saved = resume(s)
+        saved.log = saved.album = []
+        assert.equal(saved.seen['h-fight'], 49)
+        assert.equal(e.pastChoice(saved, id), result.slipped ? -1 : i)
+        const word = result.slipped ? id === 'h-fight-car' ? /혼자 돌아온/ : /여행 가방/ : words[id][i]
+        for (const fork of ['h-rooms', 'h-counsel', 'h-post']) {
+          const v = scene(resume(saved), 56, fork)
+          if (fork !== 'h-post') assert.match(v.text, word, kind)
+          if (i !== 1) assert.doesNotMatch(v.text, /크게 싸|싸운 뒤|그날 싸운/)
+          assert.doesNotMatch(scene(resume(saved), 61, fork).text, word)
+        }
+        assert.doesNotMatch(why(saved, 'sameroof'), /크게 싸우고/)
+        assert.equal(/애가 듣는다고/.test(why(saved, 'sameroof')), id === 'h-fight' && i === 0)
+        assert.equal(/나가서 싸웠다/.test(why(saved, 'couple')), id === 'h-fight' && i === 2)
+        if (id === 'h-fight-car') {
+          saved.체력 = 90
+          scene(saved, 81, 'h-fight', 0)
+          assert.match(scene(resume(saved), 86, 'h-counsel').text, /애가 듣는다고/)
+        }
+      }
+      if (i !== 1 || read.has(id + '/1') && read.has(id + '/1/slip')) break
+    }
+  }
+  assert.equal(read.size, 12)
+  const old = family()
+  old.seen['h-fight'] = 48
+  assert.doesNotMatch(scene(old, 55, 'h-counsel').text, /싸운|싸우|늦도록|애가 듣는다고/)
+  for (const meal of [0, 1, 2]) for (const paper of [0, 1, 2]) for (const call of [1, 2]) {
+    const s = family(73, paper % 2, meal % 2)
+    scene(s, 48, 'h-cold-dinner', meal)
+    const a = resume(s)
+    const note = scene(a, 55, 'h-cold-paper', paper)
+    assert.match(note.text, [/나만 얘기/, /김치볶음밥/, /같이 먹자는 말/][meal])
+    const b = resume(a)
+    const reply = scene(b, 66, 'h-separate', call).result.then
+    if (call === 2) {
+      assert.match(reply, paper === 2 ? /그 종이에/ : /사인했잖아/)
+      assert.doesNotMatch(reply, paper === 2 ? /사인했잖아/ : /그 종이에/)
+    }
+    const c = resume(b)
+    const back = scene(c, 67, 'h-return', 1)
+    assert.match(back.text, call === 2 ? /나한테 말고/ : /거짓말했어/)
+    assert.match(why(c, 'sameroof'), [/동그라미/, /이혼하는/, /서랍/][paper])
+    assert.equal(why(c, 'couple').includes('동그라미'), paper === 0)
+    if (call === 2) assert.match(scene(c, 115, 'h-separate', 2).result.then, /또 나야/)
+  }
+  console.log('○ 말다툼을 멈추거나 끝까지 한 날과 뜻대로 되지 않은 날 12가지, 저녁상과 사인, 전화를 부탁한 날 18가지')
+}

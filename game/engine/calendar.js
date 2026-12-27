@@ -2095,6 +2095,7 @@ function choose(s, item, i, by = '') {
   if (e.keepAnswer) (s.storyAnswers ??= {})[e.id] = {
     turn: s.turn, i: swapped || slipped ? -1 : i,
     ...(p.miss && { missed: !!p.missed }),
+    ...(slipped && { slipped: true }),
     ...(told && { by }),
   }
   s.count[e.id] = times + 1
