@@ -15,7 +15,7 @@
 
 // 방학인지. 개학 전날 이야기를 겪었으면 그 주부터 학교에 간다.
 const leftBreak = (s) => isVacation(s) && s.seen['w-left-eve'] == null
-const leftSchool = (s) => !leftBreak(s)
+const leftSchool = (s) => !leftBreak(s) && !schoolOut(s)
 const leftWhy = (s) => truthOf(s, 'left')
 // 일이 터진 달. 글에 적히는 학년과 때는 모두 여기서 센다.
 const leftAt = (s) => s.seen['a-left-out'] ?? s.turn

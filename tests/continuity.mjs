@@ -5254,3 +5254,35 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   console.log('통과 · 지사·재택·창고와 본사의 승진 심사, 발표 날 아이의 문자 ' + n + '가지, 후배와 퇴근한 날과 기록이 없는 집')
 }
+
+// 2월 말 빈 학교에서 괴롭힘을 당하거나 겨울방학 중에 감기로 결석하지 않는다.
+{
+  const cold = '하린이가 감기로 하루 결석했는데 필기를 찍어 보낸 애가 다섯이다.'
+  for (const [turn, week, open] of [[28, 2, true], [28, 3, false], [29, 2, false], [29, 3, true], [70, 3, false], [59, 1, true], [59, 2, false]]) {
+    const s = Object.assign(family(91), { turn, week })
+    assert.equal(e.amiss(s, cold), !open)
+    assert.equal(e.leftSchool(s), open)
+    if (turn === 59) {
+      s.seen['w-left-eve'] = 58
+      assert.equal(e.leftSchool(resume(s)), open)
+    }
+  }
+  // 11주 전 냉장고에 붙인 쪽지의 맞춤법이 시험에 나오는 날은 개학 뒤로 미뤄진다.
+  const s = firstFace(family(920), 's-spelling')
+  s.turn = 35
+  s.week = 2
+  s.seen['s-spelling'] = 32
+  s.after = [{ id: 's-spelling', i: 2, missed: false, at: e.weekNo(s), from: e.weekNo(s) - 11 }]
+  assert.equal(e.afterLine(s), null)
+  const march = resume(s)
+  march.turn++
+  march.week = 0
+  const note = e.afterLine(march)
+  assert.match(note.text, /‘낫다’와 ‘낳다’/)
+  assert.equal(note.place, 'classroom')
+  assert.equal(e.afterLine(march), null)
+  const miss = resume(s)
+  miss.after[0].missed = true
+  assert.match(e.afterLine(miss).text, /덕분에 나았어/)
+  console.log('통과 · 2월 말의 복도와 겨울방학 결석, 개학 뒤 한 번만 오는 맞춤법 문제와 냉장고의 하트')
+}
