@@ -218,7 +218,7 @@ Object.assign(afterBook, {
   ],
   'f-healthy': [
     { t: '{이웃} 엄마가 접시에 약과를 담아 보냈다. 이번에는 우리가 보낼 차례인데 냉장고에 아무것도 없어서 퇴근길에 또 귤을 한 봉지 샀다.', place: 'door', who: 'couple', run: 'walk', emote: '땀', light: 'night' },
-    { t: '{이웃} 엄마가 전에 {이웃}은/는 영재원에 붙었고 {아이}은/는 건강하지 않냐고 해서 얄미웠다. 그런데 감기가 돌아 {이웃}이/가 3일을 결석해도 {아이}은/는 멀쩡하니 칭찬으로 들린다.', place: 'playground', who: 'child', face: 'cheer', run: 'cheer' },
+    { t: '{이웃}이/가 감기로 며칠째 누워 있다는데, {아이}은/는 놀이터를 벌써 다섯 바퀴나 돌았다. “{아이}은/는 건강하잖아요.” {이웃} 엄마가 시루떡을 건네며 한 말, 정말 칭찬이었나 보다.', place: 'playground', who: 'child', face: 'cheer', run: 'cheer' },
     { t: '{아이}이/가 {이웃}한테 영재원 문제를 하나 얻어 와서 둘이 거실 바닥에 엎드려 풀었다. 저녁때가 지나도 안 일어나서 {이웃} 엄마한테 밥 먹여 보내겠다고 전화했다.', place: 'living', who: 'friend', face: 'focus', run: 'write', light: 'night' },
   ],
   'a-lie-gift': [

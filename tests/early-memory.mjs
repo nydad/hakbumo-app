@@ -8,11 +8,11 @@ const styles = Object.keys(ways)
 const all = process.argv.includes('--all')
 const pairs = all
   ? Array.from({ length: 72 }, (_, n) => styles.map((_, j) => [n, j])).flat()
-  : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [20, 5], [23, 0], [49, 0], [49, 4], [63, 0], [66, 3]]
+  : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [13, 1], [20, 5], [23, 0], [49, 0], [49, 4], [61, 2], [63, 0], [66, 3]]
 const tally = {
   판: 0, 장면: 0, 직접선택: 0, 주간사건: 0, 주간글: 0,
   문자: 0, 재알림: 0, 답장: 0, 답장회상: 0, 회상한집: 0,
-  지갑: 0, 이어폰회상: 0, 첫생리: 0, 발표: 0, 하차벨: 0, 교육청: 0, 이사: 0,
+  지갑: 0, 이어폰회상: 0, 첫생리: 0, 발표: 0, 하차벨: 0, 교육청: 0, 이사: 0, 담임전화회상: 0, 시루떡회상: 0,
 }
 const play = (n, j) => {
   const { options, seed } = familyOf(700 + n)
@@ -121,8 +121,16 @@ const play = (n, j) => {
         tally.주간사건++
         remember(row.tale, e.pastAffairChoice(s, row.tale))
       }
+      if (text.includes('4교시까지 엎드려 잤다고 담임 선생님이 전화')) {
+        assert(answers.has('w-night-desk'), stamp + ' ' + text)
+        tally.담임전화회상++
+      }
+      if (text.includes('시루떡을 건네며')) {
+        assert.equal(answers.get('f-healthy'), 1, stamp + ' ' + text)
+        tally.시루떡회상++
+      }
       if (!open)
-        assert.doesNotMatch(text, /체육 시간에|감기로 하루 결석했는데|학교에서 ‘낫다’와 ‘낳다’|과목마다 교실을 옮길 때/, stamp + ' ' + text)
+        assert.doesNotMatch(text, /체육 시간에|감기로 하루 결석했는데|3일을 결석해도|학교에서 그렇게 자는데|학교에서 ‘낫다’와 ‘낳다’|과목마다 교실을 옮길 때/, stamp + ' ' + text)
       if (row.act !== 'buzz' || !row.recall) continue
       const age = at - sent.get(row.recall)
       assert(age >= 6 && age <= 32 && !echoes.has(stage), stamp + ' ' + row.recall + ' ' + text)
@@ -148,7 +156,16 @@ const play = (n, j) => {
   tally.판++
   if (all && tally.판 % 72 === 0) console.log(tally.판 + '판 · ' + tally.장면 + '장면')
 }
+// 성적이 오르는 달과 밤샘 문제가 겹칠 때만 나오는 문장이라, 전화가 없던 집과도 같은 조건에서 비교한다.
+for (const called of [false, true]) {
+  const s = e.makeFamily({ name: '도아' }, 713)
+  Object.assign(s, { turn: 70, 정보: 60, affair: { id: 'night' }, rung: 3, rungMoved: { turn: 70, up: true } })
+  if (called) s.seen['w-night-desk'] = 68
+  s.rungTold = { ...e.rungParts(s), at: 2, said: null }
+  const t = e.rungLine(s).text
+  assert.equal(t.includes('4교시까지 엎드려 잤다고 담임 선생님이 전화'), called, t)
+}
 for (const [n, j] of pairs) play(n, j)
-for (const key of ['답장회상', '이어폰회상', '첫생리', '발표', '하차벨', '교육청', '이사']) assert(tally[key], key + ' 장면 누락')
+for (const key of ['답장회상', '이어폰회상', '첫생리', '발표', '하차벨', '교육청', '이사', '시루떡회상']) assert(tally[key], key + ' 장면 누락')
 console.log('통과 · 초5~중2 실제 진행', tally)
 

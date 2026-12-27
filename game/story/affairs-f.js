@@ -934,7 +934,7 @@ const cutMemory = (() => {
         { t: '{아이}이/가 이번에는 먼저 애들한테 토요일에 놀자고 했단다. 저만 놀이공원에 못 갔을 때는 누가 불러 주기만 기다리던 애다.', place: 'dinner', who: 'child', face: 'home', run: 'talk' },
       ],
       bad: [
-        { t: '텔레비전에 놀이공원이 나오면 {아이}이/가 채널을 돌린다. 애들이 저만 빼고 다녀온 지가 한참인데 아직도 보기 싫은가 보다.', place: 'living', who: 'child', face: 'quiet', run: 'rest' },
+        { t: '텔레비전에 놀이공원이 나오면 {아이}이/가 채널을 돌린다. 친구들이 자기만 빼고 다녀온 날이 아직도 생각나나 보다.', place: 'living', who: 'child', face: 'quiet', run: 'rest' },
         { t: '토요일에 나가자고 하니 {아이}이/가 애들 마주치면 싫다고 한다. 저만 빼고 다니는 걸 또 보게 될까 봐 그런다. 결국 옆 동네까지 갔다.', place: 'street', who: 'me', face: 'uneasy', run: 'walk' },
       ],
     },
