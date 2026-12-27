@@ -2970,3 +2970,129 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 배정받던 날 세 곳의 두 선택, 매일 태워 주는 약속과 이사 전후 버스 벨')
 }
+
+// 중1에 냉장고에 적은 학교와 고른 사람이 중3까지 간다. 초5의 배치표는 그때 붙인 칸과 지금의 자석을 구분한다.
+{
+  let cases = 0
+  for (const face of [0, 1, 2]) for (const kind of ['local', 'sci', 'lang', 'work', 'art', 'jasa']) for (const chart of [0, 1, 2]) {
+    const start = family(50030 + cases, face % 2, chart % 2)
+    start.faced = { 'p-name': face, 'a-chart': face }
+    scene(start, 25, 'a-chart', chart, 1)
+    start.magnet = 0
+    start.high.want = kind
+    start.log = []
+    start.album = []
+    for (const i of [0, 1, 2]) {
+      const s = resume(start)
+      const v = scene(s, 57, 'p-name', i)
+      const r = v.result
+      if (face === 2) assert.doesNotMatch(r.then, /밥을 마저|밥을 먹었다|청소기/)
+      if (i === 0) {
+        assert.equal(s.high.aim, kind)
+        assert.match(r.then, [/발뒤꿈치|내 눈높이/, /동그라미|하트/, /어리다고/][chart])
+      } else if (i === 1) {
+        const name = e.highName(s, s.high.aim)
+        assert.notEqual(s.high.aim, kind)
+        assert(v.text.includes(name) && r.say.includes(name) && r.then.includes(name), JSON.stringify([v.text, name, r.say, r.then]))
+        const label = e.tell(s, '{나} 희망')
+        assert(r.then.includes(label))
+        const h = resume(s)
+        const consult = scene(h, 73, 'p-check-mine', 2, 2)
+        assert(consult.text.includes(name) && consult.text.includes(label))
+        assert.equal(h.high.aim, null)
+        const reply = scene(resume(h), 79, 'c-fork', 1, 1)
+        assert.match(reply.text, /말부터 듣/)
+        assert.match(reply.result.then, /내 말 듣네/)
+        const time = h.after.find((x) => x.id === 'p-check-mine').at
+        Object.assign(h, { turn: Math.floor(time / 4), week: time % 4 })
+        assert.match(e.afterLine(h).text, /동그라미/)
+        assert.match(scene(resume(h), 79, 'c-fork').text, /동그라미/)
+      } else {
+        assert.equal(s.high.aim, null)
+        assert.equal(s.high.told, kind)
+        const ask = scene(resume(s), 75, 'c-ask')
+        assert(ask.text.includes(kind === 'local' ? '집 앞 일반고' : e.highName(s, kind)), ask.text)
+        assert.doesNotMatch(ask.text, /2년 만에/)
+      }
+      cases++
+    }
+  }
+  for (const familyId of [1201, 1215, 1580]) {
+    const s = family(familyId)
+    s.flags.homecut = true
+    const v = scene(s, 56, 'p-name', 1)
+    assert.doesNotMatch(v.title, /미용실/)
+    assert(v.result.say.includes(e.highName(s, s.high.aim)))
+    assert.doesNotMatch(v.result.then, /희망’/)
+  }
+  console.log('통과 · 초5 대학 배치표부터 중1 진로, 중3 상담과 10월 원서 ' + cases + '가지')
+}
+
+// 버스를 탔다고 모든 집이 길을 잃은 건 아니다. 부모가 따라갔는지도 아이가 알아야 한다.
+{
+  for (const face of [0, 1, 2]) for (const i of [0, 1]) {
+    const s = family(500 + face)
+    s.faced = { 'a-bus': face }
+    scene(s, 46, 'a-assign', 0)
+    const day = scene(s, 48, 'a-bus', i)
+    s.high.want = 'local'
+    const line = (r) => scene(resume(r), 57, 'p-name').text
+    if (!day.result.slipped) {
+      if (face === 1) assert.match(line(s), /시장/)
+      else if (face === 2) assert.match(line(s), /버스 두 대|한 정거장씩/)
+      else if (i === 1) assert.match(line(s), /벨 잘못/)
+      else {
+        assert.doesNotMatch(line(s), /차로 안 따라/)
+        const time = s.after.find((x) => x.id === 'a-bus').at
+        Object.assign(s, { turn: Math.floor(time / 4), week: time % 4 })
+        assert.match(e.afterLine(s).text, /따라갔다고/)
+        assert.match(line(s), /차로 안 따라/)
+      }
+    }
+    s.flags.newSchool = 52
+    assert.doesNotMatch(line(s), /차로 안 따라|벨 잘못|시장|버스 두 대|한 정거장씩/)
+  }
+  console.log('통과 · 중1 첫 등교와 전학 뒤 집 앞 학교를 고르는 이유, 들키지 않은 날과 들킨 날')
+}
+
+// 세 군데를 적어 둔 종이를 중3에 처음 펴 본다. 면접 대본은 실제로 그 학교 원서를 쓴 경우에만 기억한다.
+{
+  const read = globalThis.read
+  try {
+    const s = family(4173)
+    s.round = 2
+    globalThis.read = (key, fallback) => key === e.recall.picksKey ? { 'p-name': [[1, 0, 0, '']] } : fallback
+    const v = scene(s, 56, 'p-name', 2)
+    assert.match(v.result.then, /두 번 접어/)
+    assert(s.flags.highFolded)
+    assert.match(scene(resume(s), 79, 'c-fork').text, /서랍/)
+    scene(s, 73, 'c-counsel', 0)
+    const h = resume(s)
+    assert.match(scene(h, 74, 'c-ask', 0).text, /두 번 접어/)
+    const fall = scene(resume(h), 79, 'c-fork', 1)
+    assert.match(fall.text, /네 군데/)
+    assert.doesNotMatch(fall.text, /안 보기로|미뤄/)
+    assert.match(fall.result.then, /같이 걸어/)
+    const form = scene(h, 79, 'c-fork', 0)
+    assert.match(form.result.then, /급식이 맛있다고/)
+    const later = resume(h)
+    later.turn = 81
+    assert(e.storyOf('c-interview').if(later))
+    const meeting = scene(later, 81, 'c-interview', 1, 2)
+    assert.match(meeting.text, /원서를 한 번/)
+    assert.match(meeting.result.then, /두 시간.*첫 줄/)
+    const other = family(5759)
+    other.turn = 79
+    e.highDo(other, 'aim:lang send:lang')
+    const second = scene(resume(other), 81, 'c-interview', 1)
+    assert.match(second.text, /물빛외고/)
+    assert.doesNotMatch(second.result.then, /두 시간.*첫 줄/)
+    const old = family(7145)
+    old.seen['p-name'] = 56
+    for (const id of ['c-counsel', 'c-ask', 'c-fork']) assert.doesNotMatch(scene(resume(old), 79, id).text, /세 군데|두 번 접어|미뤄|다시 얘기하자고/)
+  } finally {
+    if (read) globalThis.read = read
+    else delete globalThis.read
+  }
+  console.log('통과 · 혼자 적어 둔 진로와 부모가 함께 걸은 길, 자사고와 외고 면접의 서로 다른 첫 줄')
+}
