@@ -3533,3 +3533,79 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   assert.equal(endings.size, 3)
   console.log('통과 · 단톡방에서 한 실수와 세 집의 모임, 아이에게 한 말, 화해하기까지 걸린 시간과 결말 ' + total + '가지')
 }
+
+// 따돌림에 대처한 순서가 달라지면 저녁상에서 꺼내는 말과 졸업 편지도 달라진다.
+{
+  const closed = e.storyOf('w-left-class')
+  const photo = e.storyOf('w-left-group').pick[1].risk
+  const letters = e.affairs.left.letter
+  let count = 0
+  for (const truth of ['nick', 'missed', 'told']) {
+    const s = family(79, truth === 'nick' ? 0 : 1)
+    s.truths = { left: truth }
+    scene(s, 25, 'a-left-out', 0)
+    for (const how of [0, 1, 2]) {
+      const signed = resume(s)
+      scene(signed, 26, 'a-left-sign', how)
+      if (how !== 1) assert.equal(photo.p(signed), 0)
+      for (const answer of [-1, 0, 1, 2]) {
+        const r = resume(signed)
+        if (answer !== -1) scene(r, 27, how === 2 ? 'w-left-panel' : 'a-left-report', answer)
+        if (answer === 2 || how === 2) assert.equal(photo.p(r), 0)
+        // 몇 달 전 일지가 이미 밀린 집에서도 같은 말이어야 한다.
+        r.log = []
+        r.album = []
+        for (let idx = 0; idx < 3; idx++) {
+          const a = resume(r)
+          const at = [29, 31, 34][idx]
+          const good = scene(a, at, 'w-left-good', idx)
+          assert.doesNotMatch(good.text, /와서 말했|와서 물었|다 같이 방|그 애도 미안|먼저 미안/)
+          if (how === 2) assert.match(good.text, [/심의 결과/, /마지막 줄/, /자리도 모둠도/, /청소 당번표/][answer + 1])
+          else if (answer >= 0) assert.match(good.text, [/책꽂이/, /답장/, /편지 안 받길/][answer])
+          else if (how === 0) assert.match(good.text, /한 줄 더/)
+          assert.equal(good.text.includes('급식은'), e.classWeek(a))
+          const badHome = resume(r)
+          const bad = scene(badHome, at, 'w-left-bad', idx)
+          assert.doesNotMatch(bad.text, /작년에|까먹은 거라고 해도/)
+          if (!e.classWeek(badHome)) assert.doesNotMatch(bad.text, /급식을 아직|점심때 혼자/)
+          badHome.turn = 38
+          assert.equal(closed.if(badHome), idx !== 0 && how !== 2)
+          for (const [home, result, phrases] of [
+            [a, 'good', [/뒤집어/, /답장/, /캡처 한 장/]],
+            [badHome, 'bad', [/옆 동네/, /도서실/, /보드게임/]],
+          ]) {
+            const old = resume(home)
+            old.turn = 119
+            const msg = letters[result](old)
+            assert.match(msg, phrases[idx])
+            assert.match(msg, /초5/)
+          }
+          count += 2
+        }
+      }
+    }
+    const extra = resume(s)
+    scene(extra, 26, 'a-left-sign', 0)
+    for (const i of [0, 1, 2]) {
+      const r = resume(extra)
+      scene(r, 28, 'w-left-again', i)
+      const after = scene(resume(r), 29, 'w-left-good')
+      assert.match(after.text, [/신고한 뒤로/, /아무도 모르나/, /바로 얘기/][i])
+      assert.doesNotMatch(after.text, /숙제방’도 없어졌다\./)
+    }
+    const b = family()
+    b.truths = { left: truth }
+    scene(b, 43, 'a-left-out', 1)
+    scene(b, 44, 'a-left-teacher', 1)
+    const glad = scene(resume(b), 45, 'w-left-good')
+    if (truth === 'told') assert.match(glad.text, /울던/)
+    if (truth === 'missed') assert.match(glad.text, /약속을 지켰다/)
+    for (const i of [0, 1, 2]) {
+      const finish = scene(resume(b), 46, 'w-left-bad', i)
+      assert.match(finish.text, /다른 중학교/)
+      assert.match(finish.picks.find(p => p.i === i).say, /중학교/)
+      assert.doesNotMatch(finish.result.then, /지금 학교|하루에 한마디|졸업까지/)
+    }
+  }
+  console.log('통과 · 사과 편지, 접촉 금지, 전학과 졸업, 그날 저녁과 마지막 편지 ' + count + '가지')
+}
