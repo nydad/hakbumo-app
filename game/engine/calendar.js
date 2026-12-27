@@ -209,7 +209,7 @@ function scheduledTasks(s, turn = s.turn) {
     // 한 학년이 끝나는 자리. 고르는 일이 아니라서 멈춘 수로 세지 않는다.
     task('yearend', 3)
   }
-  // 수련회 전날 밤의 가방과 설날 윷놀이(playdays.js, 화면은 pack.js)
+  // 체험학습 전날 밤의 가방과 설날 윷놀이(playdays.js, 화면은 pack.js)
   if (playDays.campOn(turn, s)) task('camp', 2)
   if (playDays.yutOn(turn, s)) task('yut', 3)
   // 봄에 아이가 달력에 동그라미를 친 날. 초등학교에서 보내는 마지막 어린이날이다.
@@ -322,7 +322,7 @@ const agendaNames = {
   stageform: '가을 무대 신청서',
   stageday: '가을 무대',
   photo: '올해의 사진 고르기',
-  camp: '수련회 가방 싸기',
+  camp: '체험학습 가방 싸기',
   yut: '설날 윷놀이',
   grad: '졸업 앨범 사진 찍는 날',
   uniform: '중학교 교복 맞추기',

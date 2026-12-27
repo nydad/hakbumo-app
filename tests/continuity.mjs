@@ -4161,7 +4161,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   console.log('○ 수첩의 35·45·55%와 앞머리를 같이 자르는 보기, 아이의 신뢰와 무관한 영화 보기, 확률 상한과 하한')
 }
 
-// 비상 연락처 3번. 가방을 싼 중1 수련회를 다시 가지 않고, 전화를 받은 날만 그렇게 기억한다.
+// 비상 연락처 3번. 중1 때 이틀 자고 온 체험학습을 되풀이하지 않고, 전화를 받은 날만 그렇게 기억한다.
 {
   const keep = (s) => {
     const copy = resume(s)
@@ -4288,4 +4288,79 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
     }
   }
   console.log('○ 뒷말의 세 속사정, 부모가 만난 날과 아이가 사과한 날, 화해와 졸업 편지 ' + count + '가지')
+}
+
+// 중1 5월의 체험학습. 넣어 준 물건, 같은 해의 방 배정, 갈 수 없었던 집과 다음 해 여행.
+{
+  const p = e.playDays
+  const photos = e.storyOf('b-photos340')
+  const rooms = e.affairs.three.beats.find((b) => b.id === 'w-three-room')
+  const clues = { game: '보드게임 상자', torch: '저 손전등', wear: '같은 티셔츠', umbrella: '같이 쓴 우산' }
+  const terms = new Set()
+  let n = 0
+  for (let seed = 72; seed < 83; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 0 ? 1 : 0)
+    s.turn = 50
+    s.week = 2
+    assert(p.campOn(50, s))
+    assert(rooms.if(s))
+    const now = scene(resume(s), 50, 'b-gyosaeng', 0, 0)
+    assert.doesNotMatch(now.text + now.result.then, /수련회|체험학습/)
+    assert.match(now.result.then, /문틈으로 손만/)
+    s.queue = [{ kind: 'camp', week: 2 }]
+    assert(!rooms.if(s))
+    for (const id of ['game', 'torch', 'wear', 'umbrella']) {
+      const t = resume(s)
+      const r = p.keepBag(t, 'camp', id === 'wear' ? {} : { [id]: 0 })
+      const a = resume(t)
+      a.queue = []
+      assert(!rooms.if(a))
+      const expect = id === 'umbrella' && !r.rains ? 'wear' : id
+      terms.add(expect)
+      assert.equal(a.flags.campBag.photo, expect)
+      for (const turn of [51, 54, 55]) {
+        a.turn = turn
+        assert(photos.if(a))
+        assert(!rooms.if(a))
+        const v = scene(resume(a), turn, photos.id)
+        assert(v.text.includes(clues[expect]))
+        assert(v.text.startsWith(turn === 51 ? '지난달에' : '봄에'))
+        assert.doesNotMatch(v.title + v.text, /수련회|수학여행/)
+        n++
+      }
+      delete a.flags.campBag.photo
+      assert.doesNotMatch(scene(resume(a), 55, photos.id).text, /보드게임|손전등|티셔츠|우산/)
+      a.turn = 61
+      assert(rooms.if(a))
+      assert(photos.if(a))
+      const next = scene(a, 61, photos.id, 0)
+      assert.match(next.text, /수학여행/)
+      assert.doesNotMatch(next.text, /보드게임|손전등|티셔츠|우산/)
+      a.turn = 66
+      assert(!rooms.if(a))
+    }
+    const gone = resume(s)
+    gone.turn = 51
+    assert(!photos.if(gone))
+  }
+  assert.equal(terms.size, 4)
+  for (const t of [50, 61]) for (const cause of ['left', 'cut', 'mid']) for (const phone of [false, true]) {
+    const s = family(111)
+    s.flags.phone = phone
+    s.truths = { three: cause }
+    const stayed = scene(s, t, 'w-three-room', 2)
+    assert.equal(stayed.result.then.includes('내 폰'), !phone)
+    assert(s.flags.threeStay)
+    const a = resume(s)
+    if (t === 50) assert(!p.campOn(50, a))
+    a.turn++
+    assert(!photos.if(a))
+    const post = scene(a, t + 1, 'w-three-monday', 1)
+    assert(post.text.includes(t === 50 ? '체험학습' : '수학여행'))
+    assert(post.result.then.includes(t === 50 ? '체험학습' : '수학여행'))
+    a.turn = 66
+    assert.equal(photos.if(a), t === 50)
+    n++
+  }
+  console.log('○ 5월 가방과 단체 사진, 빠진 여행과 이듬해 일정 ' + n + '가지')
 }

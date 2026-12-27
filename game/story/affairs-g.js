@@ -21,13 +21,21 @@
   const why = (s) => truthOf(s, 'three'),
     is = (key) => (s) => why(s) === key,
     not = (key) => (s) => why(s) !== key,
-    // 학교에서 여행을 가는 철. 고등학교 1학년은 봄에만 간다.
-    tripTime = (s) => atSchool(s) && (high(s) ? [4, 5, 6] : [4, 5, 6, 9, 10, 11]).includes(month(s)),
+    // 중1 숙박형 체험학습은 5월 한 번이다. 짐을 쌌거나 돌아온 사진을 이미 본 집은 모둠 이야기로.
+    tripTime = (s) => {
+      if (!atSchool(s)) return false
+      if (s.turn >= 48 && s.turn < 60) return s.turn === 50 && !s.flags.campBag && !s.queue?.some((q) => q.kind === 'camp')
+      if (s.turn >= 60 && s.turn < 72 && s.seen['b-photos340'] >= 60) return false
+      return (high(s) ? [4, 5, 6] : [4, 5, 6, 9, 10, 11]).includes(month(s))
+    },
     // 방학을 넘겨서까지 여행을 기다리지는 않는다. 그런 집과 네 집에 한 집에는 모둠 이야기가 온다.
     soon = (s, a) => !a || (weekNo(s) - a.from <= 10 && roll(s, 'three/group', 0) >= 0.25),
     tripped = (s) => s.seen['w-three-bus'] != null || s.seen['w-three-room'] != null,
-    // 중1과 고1은 수련회, 중2와 중3은 수학여행이다.
-    trip = (s) => (little(s) ? '체험학습' : s.turn >= 60 && s.turn < 84 ? '수학여행' : '수련회')
+    // 여행에 안 간 뒤의 대화도 방을 정하던 학년을 따른다.
+    trip = (s) => {
+      const when = s.seen['w-three-bus'] ?? s.seen['w-three-room'] ?? s.turn
+      return when >= 60 && when < 84 ? '수학여행' : '체험학습'
+    }
 
   affairs.three = {
     name: '셋 중에 남은 한 명',
@@ -630,7 +638,8 @@
           who: 'child',
           face: 'quiet',
           then: (s) =>
-            '반 애들이 떠난 3일 동안 {아이}은/는 혼자 남아 학교 도서실에 나갔다. 안 간 애가 전교에 몇 명 안 됐다고 한다. 밤에는 애들이 올리는 사진만 들여다봤다. ' +
+            '친구들이 여행을 간 3일 동안 {아이}은/는 학교 도서실로 갔다. 안 간 애가 우리 반에 몇 명 없었단다. 밤에는 ' +
+            (phone(s) ? '애들이 올리는' : '내 폰을 빌려 선생님이 올려 주신') + ' 사진만 들여다봤다. ' +
             (is('mid')(s) ? '{친구}도 {상대}도 다른 애들이랑 웃고 있었다. “나 없어도 잘만 노네.”' : '{친구}과/와 {상대}이/가 같이 찍은 것도 있었다. “나 없으니까 잘만 노네.”'),
         },
       ],
@@ -733,7 +742,7 @@
         trip(s) +
         '에 안 보냈더니, {아이}이/가 반 애들 얘기에 낄 수가 없다고 한다. 애들은 아직도 거기서 있었던 얘기만 한단다. ' +
         (is('mid')(s) ? '{친구}도 {상대}도 거기서 새로 친해진 애들이 있다.' : '{친구}과/와 {상대}은/는 거기서 산 열쇠고리를 똑같이 달고 다닌다.') +
-        ' {아이}은/는 그냥 갈 걸 그랬다고 한다.',
+        ' {아이}은/는 그냥 갈걸 그랬다고 한다.',
       pick: [
         {
           say: '세 명이 가라고 놀이공원 표를 끊어 준다',

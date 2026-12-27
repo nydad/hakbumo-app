@@ -3,7 +3,7 @@
 //   playDays.summerOn(s)        이번 여름 사진을 내가 찍나 (초6, 중2)
 //   playDays.wantsOf(s, 날)      그날 부탁받은 사진 { text, list: [{ name, kinds }] }. 없으면 null
 //   playDays.gradOn(s)          중학교 졸업식 날인가
-//   playDays.campOn(turn, s)    중1 수련회 전날. yutOn(turn, s) 윷놀이를 하는 설날(한 판에 한 번)
+//   playDays.campOn(turn, s)    중1 체험학습 전날. yutOn(turn, s) 윷놀이를 하는 설날(한 판에 한 번)
 //   playDays.keep(s, 날)        찍은 석 장을 s.snaps 에 남기고 움직인 수치를 돌려준다
 //   playDays.pin(s, 사진)       냉장고에 붙은 그해 사진을 바꾼다
 const playDays = (() => {
@@ -412,9 +412,9 @@ const playDays = (() => {
   const bags = {
     camp: {
       place: 'tripBus',
-      tag: '수련회 전날 밤',
-      title: '내일부터 2박 3일, 가방 싸기',
-      text: (s) => `{아이}이/가 내일 아침 여덟 시에 수련회 버스를 탄다. 꺼내 놓은 것의 절반밖에 안 들어간다. 둘째 날 비 올 확률은 ${Math.round(wetOdds(s) * 100)}퍼센트다.`,
+      tag: '숙박형 체험학습',
+      title: '지퍼가 안 잠기는 가방',
+      text: (s) => `{아이}네 학교는 올해 2박 3일로 체험학습을 간다. 내일 아침 여덟 시에 출발인데, 가방에 짐이 반밖에 안 들어간다. 둘째 날 비 올 확률은 ${Math.round(wetOdds(s) * 100)}퍼센트다.`,
       rule: '노란 별은 꼭 필요한 것, 분홍 하트는 {아이}이/가 좋아하는 것이에요.',
       stake: '별은 덜 지치게, 하트는 친구와 친해지게 해 줘요.',
       go: '가방을 연다',
@@ -422,17 +422,17 @@ const playDays = (() => {
       close: '지퍼를 닫는다',
       items: [
         { id: 'wear', name: '여벌 옷', w: 2, h: 2, must: 1, say: '“티셔츠 세 장이면 되지?”', no: '갈아입을 옷이 없어서 첫날 입은 옷을 3일 내내 입었다고 한다.' },
-        { id: 'coat', name: '겉옷', w: 2, h: 2, must: 1, say: '“더운데 이걸 왜 가져가?”', no: '밤에 캠프파이어를 하는데 겉옷이 없어서 {친구} 담요에 같이 들어가 있었다고 한다.' },
+        { id: 'coat', name: '겉옷', w: 2, h: 2, must: 1, say: '“더운데 이걸 왜 가져가?”', no: '밤에 별을 보러 나갔다가 추워서 {친구}이랑/랑 담요 한 장을 둘이 덮었다고 한다.' },
         { id: 'towel', name: '수건', w: 2, h: 1, must: 1, say: '“수건은 숙소에 있는 거 아니야?”', no: '숙소에 수건이 없어서 티셔츠로 머리를 말렸다고 한다.' },
         { id: 'wash', name: '세면도구', w: 1, h: 2, must: 1, say: '“치약은 {친구} 거 쓰면 되는데.”', no: '칫솔이 없어서 {친구} 치약을 손가락에 짜서 이를 닦았다고 한다.' },
         { id: 'pill', name: '멀미약', w: 1, h: 1, must: 1, say: '“버스 타기 전에 먹으면 되지?”', no: '버스에서 멀미가 나서 맨 앞 선생님 옆자리로 옮겨 앉았다고 한다.' },
         { id: 'umbrella', name: '우산', w: 1, h: 3, say: '“우산은 자리를 너무 많이 차지해.”', rain: ['둘째 날 비가 왔는데 우산이 있어서 {친구}이랑/랑 같이 쓰고 다녔다고 한다.', '둘째 날 비가 쏟아졌는데 우산이 없어서 모자만 쓰고 뛰었다고 한다.'], yes: '비는 한 방울도 안 왔다. 우산은 묶인 그대로 돌아왔다.' },
         { id: 'snack', name: '과자', w: 2, h: 1, kid: 1, say: '“이건 꼭 가져가야 돼.”', yes: '밤에 과자를 뜯었더니 옆방 애들까지 열 명이 몰려왔다고 한다.', no: '과자가 없어서 {친구} 것을 얻어먹었다고 한다. 다음에는 꼭 넣어 달란다.' },
         { id: 'game', name: '보드게임', w: 2, h: 2, kid: 1, say: '“이거 있으면 애들이 다 우리 방으로 와.”', yes: '보드게임을 꺼냈더니 말도 안 해 본 애들까지 와서 같이 했다고 한다.', no: '보드게임을 두고 가서 둘째 날 낮에는 다들 심심해했단다.' },
-        { id: 'torch', name: '손전등', w: 1, h: 1, kid: 1, say: '“담력 훈련 한대. 이거 있어야 돼.”', yes: '담력 훈련 때 손전등이 있어서 {아이}이/가 맨 앞에 섰다고 한다.', no: '담력 훈련 때 앞이 안 보여서 {친구} 옷을 붙잡고 따라갔다고 한다.' },
+        { id: 'torch', name: '손전등', w: 1, h: 1, kid: 1, say: '“밤에 별 보러 갈 때 이거 있어야 돼.”', yes: '별 보러 가는 길에 {아이}이/가 손전등을 들고 앞장섰다고 한다.', no: '별 보러 가는 길이 어두워서 {친구} 옷을 붙잡고 따라갔다고 한다.' },
         { id: 'doll', name: '작은 인형', w: 1, h: 1, kid: 1, say: '“…그거 넣어 줘. 애들한테는 말하지 말고.”', yes: '인형은 베개 밑에 숨겨 놓고 잤는데 아무한테도 안 들켰다고 한다.', no: '인형이 없어서 첫날은 잠이 잘 안 왔다고 나한테만 말했다.' },
         { id: 'shoes', name: '슬리퍼', w: 2, h: 1, say: '“방에서만 신을 거야.”', yes: '슬리퍼를 가져온 애가 셋뿐이라 화장실 갈 때마다 빌려줬다고 한다.' },
-        { id: 'book', name: '문제집', w: 1, h: 2, say: '“수련회에 문제집을 왜 가져가?”', yes: '문제집은 한 장도 안 펴고 그대로 돌아왔다. 무겁기만 했다고 한다.' },
+        { id: 'book', name: '문제집', w: 1, h: 2, say: '“거기까지 가서 문제집을 풀라고?”', yes: '문제집은 한 장도 안 펴고 그대로 돌아왔다. 무겁기만 했다고 한다.' },
       ],
     },
   }
@@ -477,13 +477,18 @@ const playDays = (() => {
       fx = [!missed.length ? '신뢰+2 피로-3' : missed.length < 3 ? '신뢰+1' : '', liked.length ? '친구+' + Math.min(4, liked.length + (packed.game != null ? 1 : 0)) : '', !missed.length ? '스스로+1' : '']
     return { lines, ready, need: must.length, missed: missed.map((v) => v.id), rains, wet: !!umbrella && rains && !inside(umbrella), fx: fx.filter(Boolean).join(' ') }
   }
-  const campOn = (turn, s) => turn === 50 && (turn !== s.turn || calmHome(s))
+  // 친구 문제로 중1 체험학습에 빠지기로 했다면 5월에 가방을 다시 꺼내지 않는다.
+  const campOn = (turn, s) => turn === 50 && !(s.seen?.['w-three-room'] >= 48 && s.seen['w-three-room'] <= 50 && on(s, 'threeStay')) && (turn !== s.turn || calmHome(s))
   function keepBag(s, kind, packed) {
     const r = settleBag(s, kind, packed)
     r.moved = r.fx ? applyEffects(s, r.fx) : []
-    s.flags.campBag = { turn: s.turn, missed: r.missed, lines: r.lines.map((l) => l.text) }
+    // 뒷모습뿐인 단체 사진에 남을 단서 하나. 결과 세 줄에 못 든 짐도 기억한다.
+    const photo = r.rains && packed.umbrella != null ? 'umbrella'
+      : packed.game != null ? 'game' : packed.torch != null ? 'torch'
+      : r.missed.includes('wear') ? 'wear' : ''
+    s.flags.campBag = { turn: s.turn, missed: r.missed, lines: r.lines.map((l) => l.text), photo }
     took(s)
-    Object.assign(note(s, '수련회에 다녀온 날', r.lines.slice(0, 2).map((l) => l.text).join(' '), 'tripBus', true), { who: 'child', face: r.missed.length > 1 || r.wet ? 'sleepy' : 'cheer' })
+    Object.assign(note(s, '체험학습에 다녀온 날', r.lines.slice(0, 2).map((l) => l.text).join(' '), 'tripBus', true), { who: 'child', face: r.missed.length > 1 || r.wet ? 'sleepy' : 'cheer' })
     return r
   }
   // 화면 없이 지나가는 집은 꼭 필요한 것부터 넣고 남는 자리에 이것저것 넣는다.
@@ -503,7 +508,7 @@ const playDays = (() => {
   const YUT = [46, 70, 94]
   // 한 판에 한 번. 초6, 중2, 고1 가운데 어느 설날인지는 집마다 다르다.
   const yutOn = (turn, s) => YUT[Math.floor(roll(s, 'yut/year', 0) * 3)] === turn && (turn !== s.turn || calmHome(s))
-  // 윷놀이를 하는 설날에는 다른 명절 이야기가 자리를 비킨다. 수련회 사진 얘기는 다녀온 뒤에 온다.
+  // 윷놀이를 하는 설날에는 다른 명절 이야기가 자리를 비킨다. 체험학습 사진 얘기는 다녀온 뒤에 온다.
   const hides = (s, e) => (e.topic === '명절' && month(s) === 1 && yutOn(s.turn, s)) || (e.id === 'b-photos340' && s.turn <= 50)
 
   // 판. 0은 집 밖, 1~19는 바깥길, 20은 집이라 밟으면 나간 것으로 친다(99). 21~28은 지름길이고 23이 방이다. 99는 다 나간 말이다.

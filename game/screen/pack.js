@@ -1,6 +1,6 @@
 'use strict'
 // 가방 싸기와 설날 윷놀이. 물건과 규칙, 글은 playdays.js 에 있고 여기서는 손가락과 그림만 맡는다.
-//   packPlay.camp(item)      중1 수련회 전날 밤
+//   packPlay.camp(item)      중1 체험학습 전날 밤
 //   packPlay.yut(item)       설날 윷놀이
 const packPlay = (() => {
   const { bags, WIDE, TALL } = playDays
@@ -212,7 +212,7 @@ const packPlay = (() => {
   function camp() {
     const after = (r) => {
       paper(
-        t('수련회에서 돌아온 {아이}'),
+        t('체험학습에서 돌아온 {아이}'),
         `${t(r.missed.length > 2 ? '3일 뒤에 돌아온 {아이}이/가 가방에 없던 것부터 줄줄이 말했다. ' : '3일 뒤에 {아이}이/가 까맣게 타서 돌아왔다. ')}${r.lines.map((l) => l.text).join(' ')}`,
         r.moved,
         { place: bags.camp.place, who: 'child', face: r.missed.length > 1 || r.wet ? 'sleepy' : 'giggle' },
