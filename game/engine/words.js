@@ -54,18 +54,33 @@ function otherName(s, pool, key) {
 }
 // 절교한 채로 끝난 달을 차례대로. 두 번 절교한 집은 앞의 달이 partedBefore 에 남는다(affairs.js 의 partNow).
 const partings = (s) => [...(s.flags?.partedBefore || []), s.flags?.parted].filter((t) => t != null)
+// 전학한 달을 덮어쓰면 두 번째 전학부터 중간 학교에서 사귄 친구가 옛 사진에서도 바뀐다.
+function changeSchool(s) {
+  const last = s.flags.newSchool
+  if (last === s.turn) return
+  for (const x of s.after || []) x.beforeSchool ??= buddyName(s)
+  if (last != null) (s.flags.schoolsBefore ||= []).push(last)
+  if (s.seen?.['a-assign'] === s.turn) s.flags.movedAfterAssignment = true
+  s.flags.newSchool = s.turn
+  // 2월에 옮긴 집은 새 학교에서 다음 반을 다시 정한다.
+  delete s.klass
+}
+// 초6 배정과 이사가 같은 달이면 달 숫자만으로는 순서를 알 수 없다.
+const routeChanged = (s) => !!s.flags.movedAfterAssignment || s.flags.newSchool > s.seen['a-assign']
 // 전학을 가면 단짝이 새로 생긴다. 옛 동네 단짝의 이야기를 할 때만 {옛친구}라고 적는다.
 const oldBuddy = (s) => otherName(s, friendPool(s), 'buddy'),
   // 전학을 가거나(newSchool) 절교한 채로 끝나면(parted) 그 뒤의 단짝은 새로 사귄 아이다.
   buddyAt = (s, turn) => {
     const gone = [oldBuddy(s)],
       next = (pool, when) => otherName(s, pool.filter((n) => !gone.includes(n)), 'buddy/' + when)
-    for (const when of [s.flags?.newSchool, ...partings(s)].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
+    for (const when of [...(s.flags?.schoolsBefore || []), s.flags?.newSchool, ...partings(s)].filter((t) => t != null && t <= turn).sort((a, b) => a - b))
       // 이름이 넷뿐인 옛 저장은 전학과 절교가 겹치면 남는 이름이 없다. 그때만 뒤에 더한 이름에서 고른다.
-      gone.push(next(friendPool(s), when) ?? next(moreFriends[s.family.girl ? 1 : 0], when) ?? gone[0])
+      gone.push(next(friendPool(s), when) ?? next(moreFriends[s.family.girl ? 1 : 0], when) ?? gone.find((n) => n !== gone.at(-1)))
     return gone.at(-1)
   }
 const buddyName = (s) => buddyAt(s, s.turn)
+// 전 학교를 말할 때는 맨 처음 만난 친구와 구분한다. 첫 전학 전 절교한 친구와 화해하는 줄은 원래 이름을 쓴다.
+const previousBuddy = (s) => s.flags?.schoolsBefore?.length ? buddyAt(s, s.flags.newSchool - 1) : oldBuddy(s)
 // 지금 단짝이 나중에 사귄 아이인가. 이런 집에서는 ‘초등학교 때부터’ 같은 말을 안 쓴다.
 const newBuddy = (s) => buddyName(s) !== oldBuddy(s)
 // 지난 일을 돌아보는 글에서는 그 일이 있던 달의 단짝을 부른다. 뒤에 단짝이 바뀌어도 그 일은 그 아이와 있던 일이다.
@@ -146,10 +161,24 @@ const neighborOf = (s, key, not) => {
   return names[Math.floor(randomAt(s.seed, 'name/' + key) * names.length)]
 }
 const firstNeighbor = (s) => (s.flags?.names >= 3 ? neighborOf(s, 'neighbor') : soundsLike(s, '민준') ? '현우' : '민준')
+const formerNeighbor = (s) => s.flags?.neighborsBefore?.at(-1) ?? firstNeighbor(s)
+const neighborFollowed = (s) => s.seen?.['z-moved-neighbor'] != null && s.seen['z-moved-neighbor'] >= (s.flags?.moved ?? 0)
 const neighborName = (s) => {
-  const old = firstNeighbor(s)
-  if (s.flags?.moved == null || s.seen?.['z-moved-neighbor'] != null) return old
+  const old = firstNeighbor(s), before = s.flags?.neighborsBefore
+  if (s.flags?.moved == null) return old
+  if (neighborFollowed(s)) return formerNeighbor(s)
+  // 첫 이사와 옛 저장에서는 이미 들은 이름을 지킨다. 다음 이사부터는 전에 만난 이웃과 겹치지 않게 한다.
+  if (before?.length > 1)
+    return otherName(s, neighborNames.filter((n) => !before.includes(n)), 'neighbor/' + s.flags.moved) ??
+      neighborOf(s, 'neighbor/' + s.flags.moved, before.at(-1))
   return s.flags?.names >= 3 ? neighborOf(s, 'neighbor/new', old) : ['현우', '건우'].find((n) => n !== old && !soundsLike(s, n))
+}
+function leaveTown(s) {
+  const neighbor = neighborName(s)
+  for (const x of s.after || []) x.beforeMove ??= neighbor
+  // 첫 이사를 이미 마친 옛 저장도 원래 옆집 이름은 안다.
+  ;(s.flags.neighborsBefore ||= s.flags.moved == null ? [] : [firstNeighbor(s)]).push(neighbor)
+  s.flags.moved = s.turn
 }
 // 이웃 아이는 옛 학교에 그대로 있고 우리 아이만 전학한 집(affairs-a.js 의 leftMoved). 이사하면서 전학한 집은 이웃도 새로 만난다.
 const neighborApart = (s) => s.flags?.newSchool != null && s.flags.newSchool !== s.flags.moved
@@ -198,7 +227,8 @@ const nameTags = {
   친구이름: (s) => buddyName(s),
   // 우리 집 냉장고를 처음 연 날의 단짝. 그 뒤로 전학을 가도 이 아이 이야기는 이 아이 이야기다.
   단짝: (s) => calledName(buddyAt(s, s.seen?.['f-fridge'] ?? s.turn)),
-  옛친구: (s) => calledName(oldBuddy(s)),
+  옛친구: (s) => calledName(previousBuddy(s)),
+  초대한친구: (s) => calledName(s.flags?.invitedPal?.name ?? previousBuddy(s)),
   // 절교한 채로 멀어진 단짝. 그 일이 끝난 뒤의 글에서만 쓴다.
   // 두 번 절교한 집에서는 지금 읽는 큰일에서 멀어진 아이다.
   멀어진친구: (s) => {
@@ -393,7 +423,7 @@ const jobHunting = (s) =>
 // 학교 시험은 버리고 수능만 보기로 한 집. 고2 때(d-bet)나 고3 봄(u-nosusi)에 정하고, 여름에 풀거나 9월 원서 앞에서 마음을 바꾼다(senior.js 의 turned).
 const csatOnly = (s) => on(s, 'jeongsi') && year(s) < 10 && s.turn < 115
 // 남해에서 옛 동네 엄마가 옆집으로 이사 온 뒤(z-moved-neighbor)로는 우리를 모르는 이웃이 앞집뿐이다.
-const sideDoor = (s) => (s.area === 5 && s.seen['z-moved-neighbor'] != null ? '앞집' : '옆집')
+const sideDoor = (s) => (s.area === 5 && neighborFollowed(s) ? '앞집' : '옆집')
 // 수시 원서를 한 칸만 쓰겠다던(u-nosusi) 아이가 아무 말 없이 여섯 칸을 채워 온 집인가. 6월에 셋이 원서 얘기를 한 집(u-june)은 벌써 안다.
 const boxFilled = (s) => on(s, 'oneBox') && s.seen['u-june'] == null
 // 아이 생일은 10월이다. 생일 이야기는 한 해에 하나만 온다. 11월까지 오는 것이 있어서 지난달도 본다.

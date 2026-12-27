@@ -217,9 +217,18 @@ Object.assign(afterBook, {
     { t: '수업 하나를 뺀 저녁이라 {아이}이/가 거실에 엎드려 만화를 그린다. {짝}은/는 볼 때마다 오늘 학원 없냐고 묻는다.', place: 'living', who: 'family', face: 'home', run: 'write' },
   ],
   'f-healthy': [
-    { t: '{이웃} 엄마가 접시에 약과를 담아 보냈다. 이번에는 우리가 보낼 차례인데 냉장고에 아무것도 없어서 퇴근길에 또 귤을 한 봉지 샀다.', place: 'door', who: 'couple', run: 'walk', emote: '땀', light: 'night' },
-    { t: '{이웃}이/가 감기로 며칠째 누워 있다는데, {아이}은/는 놀이터를 벌써 다섯 바퀴나 돌았다. “{아이}은/는 건강하잖아요.” {이웃} 엄마가 시루떡을 건네며 한 말, 정말 칭찬이었나 보다.', place: 'playground', who: 'child', face: 'cheer', run: 'cheer' },
-    { t: '{아이}이/가 {이웃}한테 영재원 문제를 하나 얻어 와서 둘이 거실 바닥에 엎드려 풀었다. 저녁때가 지나도 안 일어나서 {이웃} 엄마한테 밥 먹여 보내겠다고 전화했다.', place: 'living', who: 'friend', face: 'focus', run: 'write', light: 'night' },
+    {
+      away: { t: '이삿짐을 풀다 보니 {이웃} 엄마가 시루떡을 담아 온 접시가 나왔다. “이건 어떡하죠?” 사진을 보냈더니 “거기다 귤 담아 드세요.” 하고 답이 왔다.', place: 'moving', who: 'meOnly', run: 'phone' },
+      t: '{이웃} 엄마가 접시에 약과를 담아 보냈다. 이번에는 우리가 보낼 차례인데 냉장고에 아무것도 없어서 퇴근길에 또 귤을 한 봉지 샀다.', place: 'door', who: 'couple', run: 'walk', emote: '땀', light: 'night',
+    },
+    {
+      away: { t: '새 동네 놀이터에서 {아이}이/가 벌써 다섯 바퀴째 뛰고 있다. “{아이}은/는 건강하잖아요.” 이사 오기 전, {이웃} 엄마가 시루떡을 건네며 한 말이 생각났다. 정말 칭찬이었나 보다.', place: 'playground', who: 'child', face: 'cheer', run: 'cheer' },
+      t: '{이웃}이/가 감기로 며칠째 누워 있다는데, {아이}은/는 놀이터를 벌써 다섯 바퀴나 돌았다. “{아이}은/는 건강하잖아요.” {이웃} 엄마가 시루떡을 건네며 한 말, 정말 칭찬이었나 보다.', place: 'playground', who: 'child', face: 'cheer', run: 'cheer',
+    },
+    {
+      away: { t: '전에 살던 동네의 {이웃} 엄마한테서 영재원 문제 사진이 왔다. {아이}이/가 풀더니 답을 보내 달란다. 조금 있다가 전화가 왔다. “우리 둘 다 틀렸대.”', place: 'desk', who: 'child', face: 'giggle', run: 'phone' },
+      t: '{아이}이/가 {이웃}한테 영재원 문제를 하나 얻어 와서 둘이 거실 바닥에 엎드려 풀었다. 저녁때가 지나도 안 일어나서 {이웃} 엄마한테 밥 먹여 보내겠다고 전화했다.', place: 'living', who: 'friend', face: 'focus', run: 'write', light: 'night',
+    },
   ],
   'a-lie-gift': [
     { t: '큰집에서 물려준 고등학교 수학책을 돌려 드리겠다고 했더니, 큰어머니가 그러면 사촌이 또 풀어야 된다고 말리셨다. 상자는 {아이} 책상 밑에서 발 받침으로 쓴다.', place: 'desk', who: 'child', face: 'home', run: 'rest' },

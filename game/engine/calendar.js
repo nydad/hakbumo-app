@@ -1644,7 +1644,8 @@ function putFlags(s, text) {
     if (word[0] === '-') delete s.flags[word.slice(1)]
     else {
       const [name, months] = word.split('@')
-      s.flags[name] = months ? s.turn + Number(months) - 1 : true
+      if (name === 'newSchool' && months === '1') changeSchool(s)
+      else s.flags[name] = months ? s.turn + Number(months) - 1 : true
     }
   }
 }
@@ -2123,6 +2124,8 @@ function choose(s, item, i, by = '') {
       from = { title: view.title, say, turn: s.turn, ...(his ? { his: true } : {}) }
     const waiting = s.due.some((d) => d.id === id) || s.queue.some((q) => q !== item && q.id === id)
     if ((!s.seen[id] || storyOf(id)?.crisis) && !waiting) {
+      // 한 번 더 이사해도 반찬통을 돌려주겠다던 아이가 전화한다.
+      if (id === 'z-moved-friend') s.flags.invitedPal = { name: previousBuddy(s), transfer: s.flags.newSchool === s.flags.moved }
       later = +months > 0
       if (later) s.due.push({ turn: s.turn + Number(months), id, from })
       // 이어지는 이야기에 주가 적혀 있으면 이달 그 주에 온다(면접 전날 밤). 없으면 바로 이어진다.

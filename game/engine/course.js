@@ -3084,7 +3084,7 @@ function relocate(s, index, loan) {
   if (!q.eligible) return false
   // 이사하면 단짝 이름이 바뀐다. 못 지키게 된 약속의 글은 그 전에 적어 둔다.
   const dropped = dropRules(s, 'town')
-  s.flags.moved = s.turn
+  leaveTown(s)
   // 회사가 있는 권역을 벗어난 집인지 적어 둔다. 직장 이야기와 줄(crises.js h-far-office, feed-home.js 끝)이 본다.
   s.flags.office ??= s.area
   if (nearby(s.flags.office, index)) delete s.flags.movedFar
@@ -3101,7 +3101,7 @@ function relocate(s, index, loan) {
   afterRelocation(s, index)
   // 초등과 중학교는 이사하면 전학이다. 고등학교는 먼 도시로 갈 때만 옮긴다.
   if (stage(s) < 2 || s.schoolArea !== was) {
-    s.flags.newSchool = s.turn
+    changeSchool(s)
     affairMoved(s)
   }
   applyEffects(s, '친구-9 피로+6 짝체력-8 체력-6')
@@ -3116,7 +3116,8 @@ function relocate(s, index, loan) {
     { who: on(s, 'separate') ? 'me' : 'family', face: 'home' },
   )
   // 옛 동네에서 벌어지던 일은 두고 온다. 뒷이야기를 기다리던 사람에게는 그렇다고 말해 준다.
-  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && !fits(s, storyOf(d.id)))
+  // 집을 보러 왔던 이웃이 또 옮긴 주소까지 따라올 수는 없다. 전화 약속은 남긴다.
+  const left = [...s.queue, ...s.due].filter((d) => d.id && storyOf(d.id) && (d.id === 'z-moved-neighbor' || !fits(s, storyOf(d.id))))
   s.queue = s.queue.filter((d) => !left.includes(d))
   s.due = s.due.filter((d) => !left.includes(d))
   const told = yarnMoved(s),

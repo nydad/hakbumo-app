@@ -1463,10 +1463,19 @@ function afterLine(s, only = null) {
     if (x.at > now || (only && !only(x))) continue
     const match = afterRow(s, x)
     if (!match || (match.if && !match.if(s))) continue
-    // 이웃이나 배우자가 나오는지 가릴 때도 실제로 읽힐 문장을 쓴다. 이름을 넣기 직전, 한 번만 고른다.
-    const plain = typeof match.t === 'function' ? { ...match, t: match.t(s) } : match,
+    // 그 주에 아직 이사하지 않았던 집도 있다. 새 저장은 이사 직전에 적어 둔 이름을 쓰고 옛 저장은 주를 대조한다.
+    const neighbor = x.beforeMove ?? (s.flags.moved * 4 > x.from ? formerNeighbor(s) : null),
+      pal = x.beforeSchool ?? (s.flags.newSchool * 4 > x.from ? buddyAt(s, Math.floor(x.from / 4)) : null),
+      away = neighbor && match.away,
+      row = away || match,
+      plain = typeof row.t === 'function' ? { ...row, t: row.t(s) } : row,
+      // 그때 살던 집이나 반에서만 이어지는 일은 새 이웃과 새 단짝에게 물리지 않는다.
+      local = (r) =>
+        !(neighbor && !away && /\{이웃(이름)?\}/.test(r.t)) &&
+        !(pal && !away && x.id !== 'z-child-no' && /\{친구(이름)?\}/.test(r.t)) &&
+        !(pal && ['a-chonghoe', 'a-chongmu', 'b-dinner'].includes(x.id)),
       fine = (r) =>
-        !affairMutes(s, affairIdOf(x.id)).some((m) => m.test(r.t)) &&
+        local(r) && !affairMutes(s, affairIdOf(x.id)).some((m) => m.test(r.t)) &&
         !(heavy && sunny(r)) && !amiss(s, r.t) &&
         !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘 다|세 식구/.test(r.t)) &&
         !(on(s, 'hired') && !x.id.startsWith('g-work-') && collegeTalk.test(r.t))
@@ -1480,8 +1489,10 @@ function afterLine(s, only = null) {
     // 다음 아이 때 뒤로 미룰 줄은 읽은 때에 적어 둔다(parentdays.js).
     if (r.met && typeof meetStory === 'function') meetStory(r.met)
     // 몇 달을 건너 돌아오는 줄(교복)은 그때를 적어 둔 대로 부른다.
-    const ago = x.ago || agoWords(now - x.from)
-    return sceneLine(s, 'after', r, { back: ago + ', ' + x.title, ago, by: x.by, pick: x.say || tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '') })
+    const ago = x.ago || agoWords(now - x.from),
+      names = { ...(neighbor && { 이웃: calledName(neighbor), 이웃이름: neighbor }), ...(pal && { 친구: calledName(pal), 친구이름: pal }) },
+      line = (neighbor || pal) && /\{(친구|이웃)(이름)?\}/.test(r.t) ? { ...r, t: tell(s, r.t, names) } : r
+    return sceneLine(s, 'after', line, { back: ago + ', ' + x.title, ago, by: x.by, pick: x.say || tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '', names) })
   }
   return null
 }
