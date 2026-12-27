@@ -2634,7 +2634,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     assert.match(e.openStory(saved, item).text, /통장 보여 줬잖아/)
   }
   for (const i of [0, 2]) {
-    const s = family(8754)
+    const s = firstFace(family(8754), 'a-taekwondo')
     scene(s, 27, 'a-taekwondo', i)
     const saved = resume(s)
     saved.turn = 32
@@ -4750,3 +4750,51 @@ console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시
   }
   console.log('통과 · 짝사랑의 세 소문, 전화와 방문 앞 사과, 지우개와 영화의 순서 ' + count + '가지')
 }
+
+// 도장을 그만둔 집에도 예체능 시간표가 남을 수 있다. 도복을 다시 입는 날은 따로 지킨다.
+{
+  const id = 'a-taekwondo'
+  const gym = /태권도장|태권도 승급/
+  const tryLesson = (z, r) => e.feedLine(resume(z), 'academy', { sub: 5, out: r.out, only: (x) => r === x })
+  const active = e.feedLines.filter((r) => r.act === 'academy' && gym.test(r.t))
+  const homeKick = e.feedLines.find((r) => r.t.includes('태권도에서 배운 발차기'))
+  assert.equal(active.length, 4)
+  const visits = new Set()
+  for (const face of [0, 1, 2]) for (const i of [0, 1, 2]) {
+    const s = family(8754, +(i !== 1), face % 2)
+    s.flags.met = [id, ...[0, 1, 2].filter((n) => n !== face).map((n) => e.faceMark(id, n))]
+    s.turn = 27
+    s.자율 = 90
+    s.표현 = 90
+    s.현금 = 900
+    s.board = ['academy:5', 'self:1', 'academy:5', 'family', 'academy:5', 'family', 'family']
+    for (const r of active) assert(tryLesson(s, r), r.t)
+    const opening = scene(s, 27, id, i)
+    visits.add(opening.text.replace(/하린이|시우/g, '아이'))
+    assert.equal(s.faced[id], face)
+    assert.equal(s.현금, i === 1 ? 884 : 900)
+    const z = resume(s)
+    z.log = z.album = []
+    z.turn = 28
+    z.board[0] = 'academy:5'
+    assert.equal(e.pastChoice(z, id), i)
+    for (const r of active) assert.equal(tryLesson(z, r), null, r.t)
+    assert(tryLesson(z, homeKick))
+    const due = z.due.find((q) => q.id === 'a-gym-again')
+    assert.equal(!!due, i !== 1)
+    if (!due) continue
+    for (const turn of [30, 32, 34]) {
+      const h = resume(z)
+      h.turn = turn
+      h.week = 0
+      const item = { ...due, kind: 'story', week: 0 }
+      h.queue = [item]
+      const line = e.openStory(h, item).text
+      assert(line.includes(['세 달', '다섯 달', '일곱 달'][(turn - 30) / 2]), line)
+      assert.match(line, [[/울었다더니/, /멀리 돌아가던/], [/혼자 띠 매나/, /인사 못 하고/], [/맨 앞에 서/, /맨 뒤에 숨은/]][face][i / 2])
+      assert.match(e.choose(h, item, 0).then, [/앞니/, /혼자 맨 띠/, /열두 명/][face])
+    }
+  }
+  assert.equal(visits.size, 3)
+}
+console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 부른 세 시기, 예체능 학원 다섯 줄')
