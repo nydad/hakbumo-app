@@ -3096,3 +3096,99 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   console.log('통과 · 혼자 적어 둔 진로와 부모가 함께 걸은 길, 자사고와 외고 면접의 서로 다른 첫 줄')
 }
+
+// 이름 넷을 다 설명하지 않는다. 아이가 손으로 짚은 한 명만, 실제로 본 사진이나 만난 토요일로 알아본다.
+{
+  const rows = {
+    swim: [61, /급식 세 번/, /피자 한 판/, /밥그릇/],
+    dance: [73, /까치발/, /초인종/, /종이 뭐/],
+    cram: [62, /수요일에 비/, /피자 한 조각/, /제발 맑음/],
+    sci: [86, /개미 이름을/, /치즈/, /개미 이름이다/],
+    dad: [49, /옷핀/, /주방 세제/, /잠옷 단추/],
+    eldest: [50, /막내만/, /가위부터/, /동그라미/],
+    party: [90, /딸기를 양보했던/, /피자 상자/, /내가 줄 차례/],
+    tool: [77, /연필깎이/, /의자/, /수리 끝/],
+    late: [90, /운동화/, /피자/, /시곗바늘/],
+    move: [52, /연필 썼어/, /콜라/, /볼펜으로/],
+  }
+  const kinds = new Set(), texts = new Set()
+  for (let seed = 1; seed < 200 && kinds.size < 10; seed++) {
+    const s = family(seed, seed % 2, seed % 5 ? 1 : 0)
+    s.temper.detail = true
+    scene(s, 30, 'r-class', 0)
+    const key = s.flags.photoFirst
+    if (kinds.has(key)) continue
+    kinds.add(key)
+    const [turn, ...cues] = rows[key]
+    for (const i of [0, 1, 2]) {
+      const home = family(seed, seed % 2, seed % 5 ? 1 : 0)
+      home.temper.detail = true
+      scene(home, 30, 'r-class', i)
+      home.log = []
+      home.album = []
+      const later = resume(home)
+      const next = scene(later, turn, 'r-' + key)
+      assert.match(next.text, cues[i], key + ': ' + next.text)
+      assert(next.text.length <= 160, next.text)
+      const old = resume(home)
+      delete old.flags.photoFirst
+      assert.doesNotMatch(scene(old, turn, 'r-' + key).text, cues[i])
+      const other = e.paths.four(home).find((k) => k !== key)
+      assert.equal(scene(resume(home), rows[other][0], 'r-' + other).text, scene(old, rows[other][0], 'r-' + other).text)
+      texts.add(next.text)
+    }
+    const cold = family(seed, seed % 2, seed % 5 ? 1 : 0)
+    cold.seen['a-left-out'] = 29
+    scene(cold, 30, 'r-class', 1)
+    assert(!cold.flags.photoFirst)
+    assert.doesNotMatch(scene(resume(cold), turn, 'r-' + key).text, cues[1])
+  }
+  assert.equal(texts.size, 30)
+  console.log('통과 · 열 명 중 먼저 짚어 준 친구 한 명, 사진과 토요일의 기억 30가지, 놀림을 겪은 집과 예전 저장')
+}
+
+// 재도전과 발표는 보기의 next가 아니라 실제 심사로 예약된다. 아이에게 무슨 말을 했는지 주말·야근과 구분한다.
+{
+  const seen = new Set()
+  for (let seed = 1; seed < 60 && seen.size < 4; seed++) {
+    const s = family(seed)
+    for (const first of [0, 1]) {
+      const z = resume(s)
+      scene(z, first ? 65 : 68, 'r-rise', first)
+      const win = !!z.flags.riseWin
+      const result = win ? 'r-rise-win' : 'r-rise-miss'
+      assert(z.due.some((d) => d.id === result && d.turn === 69))
+      if (!first) assert.equal(z.flags.riseLate, 69)
+      if (win) {
+        const day = scene(resume(z), 69, result, 2)
+        assert.equal(day.result.say.includes('기다려 준'), first === 0)
+        assert.equal(day.result.then.includes('김치찌개'), first === 1)
+        assert.equal(day.result.then.includes('같이 못 먹은'), first === 0)
+      } else {
+        for (const told of [0, 1, 2]) {
+          const h = resume(z)
+          h.marksLog = [{ turn: 67, rows: [{ sub: '수학', score: 100 }] }]
+          assert.doesNotMatch(scene(h, 69, result, told).result.then, /망했|틀려/)
+          assert(h.due.some((d) => d.id === 'r-rise-again' && d.turn === 78))
+          const k = resume(h)
+          const before = scene(k, 78, 'r-rise-again', 1)
+          assert.match(before.text, [/다음에 잘/, /한테만 말했는데/, /적어 둔 종이/][told])
+          const last = k.flags.riseWin ? 'r-rise-late' : 'r-rise-end'
+          assert(k.due.some((d) => d.id === last && d.turn === 81))
+          const final = scene(resume(k), 81, last, k.flags.riseWin ? 2 : 0)
+          assert.match(final.result.then, /엄지/)
+          assert.doesNotMatch(final.result.say, /기다려 준/)
+        }
+      }
+      seen.add(first + '/' + win)
+    }
+  }
+  assert.equal(seen.size, 4)
+  const weekend = family()
+  weekend.flags.easyDesk = true
+  scene(weekend, 65, 'r-rise', 0)
+  assert.equal(weekend.flags.riseLate, 69)
+  assert.equal(weekend.flags.risePlan, 'weekend')
+  assert.doesNotMatch(scene(resume(weekend), 69, 'r-rise-win', 2).result.then, /같이 못 먹은/)
+  console.log('통과 · 김치찌개와 야근, 주말 근무, 첫 탈락을 알린 세 가지 방법과 두 해의 승진 발표')
+}
