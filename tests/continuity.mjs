@@ -5303,3 +5303,23 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert.match(e.afterLine(resume(early)).text, /‘낫다’와 ‘낳다’/)
   console.log('통과 · 2월 말의 복도와 겨울방학 결석, 개학 뒤 한 번만 오는 맞춤법 문제와 냉장고의 하트')
 }
+// 고르면 저녁 일정이 바뀌는 보기도, 결과와 기록에는 눌렀던 글이 그대로 남는다.
+{
+  let n = 0
+  for (let face = 0; face < 5; face++) for (const math of [false, true]) {
+    const s = family(640 + face)
+    s.faced = { 'b-exam-low': face }
+    s.turn = 55
+    s.board = [math ? 'academy:1' : 'rest', 'rest', 'rest', 'rest', 'rest', 'rest', 'family']
+    const item = { id: 'b-exam-low', kind: 'story', week: 0 }
+    s.queue = [item]
+    const picks = e.openStory(s, item).picks.filter((p) => !p.why)
+    for (const p of picks) {
+      const z = structuredClone(s), r = e.choose(z, z.queue[0], p.i)
+      assert.equal(r.say, p.say)
+      n++
+    }
+  }
+  assert(n >= 20, '본 보기 ' + n)
+  console.log('통과 · 수학 학원을 새로 등록해도 누른 보기의 글이 결과에 그대로 남는다 ' + n + '가지')
+}
