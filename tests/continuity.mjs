@@ -5081,4 +5081,35 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   assert.deepEqual([...seen].sort(), [1, 2, 3])
   console.log('통과 · 재수 학원비가 있는 세 가지 경로와 집에서 하는 재수, 노트북, 이전 출금과 당일 잔액 ' + n + '가지')
+// 단톡방 소문은 말한 사람만 보고 맞힐 수 없고, 그 방에 없는 사람은 말하지 않는다.
+{
+  const said = {}
+  for (const [, , who, , real] of e.bulletinChecks) (said[who] ||= [0, 0])[real ? 0 : 1]++
+  assert(Object.keys(said).length >= 5, '소문을 말하는 사람이 적다')
+  for (const [who, [real, fake]] of Object.entries(said)) assert(real >= 2 && fake >= 2, `${who}: 맞는 말 ${real}, 헛소문 ${fake}`)
+  const speakers = (s) => {
+    const seen = new Set()
+    for (let i = 0; i < 6; i++) {
+      const list = e.bulletinOf(s)
+      assert.equal(list.length, 3)
+      for (const n of list) seen.add(e.bulletinChecks[n][2]), (s.seen['notice' + n] = s.turn)
+    }
+    return seen
+  }
+  for (const turn of [26, 38, 50, 62, 74, 88, 100, 110]) {
+    const s = family(300 + turn)
+    s.turn = turn
+    if (turn < 84) assert(speakers(s).has('{이웃} 엄마'), '이웃 엄마가 한마디도 안 한다 ' + turn)
+    const moved = family(300 + turn)
+    moved.turn = turn
+    moved.flags.newSchool = turn - 1
+    assert(!speakers(moved).has('{이웃} 엄마'), '전학한 반에 이웃 엄마가 있다 ' + turn)
+    assert.equal(e.roomName(moved, '{이웃} 엄마'), '반 엄마')
+  }
+  const lead = family(311)
+  lead.turn = 75
+  assert.equal(e.roomName(lead, '반장 엄마'), '반장 엄마')
+  lead.seen['c-burger'] = 73
+  assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
+  console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
 }

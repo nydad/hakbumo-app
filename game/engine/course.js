@@ -1421,6 +1421,8 @@ const amissBook = [
   [/독서실|스터디카페|공부하|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학|기출|새 공책|유형의 문제|영어 단어를/, (s) => s.crux?.id === 'empty' && s.crux.step > 1],
   // 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad). {짝}이 회사에 다니는 얘기는 그대로 나온다.
   [/월요일이 싫|내일 입을 셔츠|박 부장|회사|사무실|출근|퇴근|야근|회의|회식|지사/, (s, t) => on(s, 'onLeave') && !(/^\{짝\}/.test(t) && !/나도|둘 다/.test(t))],
+  // 우리 아이가 반장인 해에는 반장 엄마가 나다.
+  [/반장 엄마|반장네/, (s) => thisGrade(s, 'c-burger')],
 ]
 const amissOf = (t) => amissBook.flatMap(([words], i) => (words.test(t) ? [i] : []))
 const amiss = (s, t, list = amissOf(t)) => list.some((i) => amissBook[i][1](s, t))
