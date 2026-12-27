@@ -1623,7 +1623,7 @@ function otherLines(s, nights, must) {
   if (!must && put(afterLine(s, (x) => x.id.startsWith('only-')))) return lines
   // 첫날 조사서에 답을 썼으면 첫 달 안에 그 말을 아이가 한 번 다시 꺼낸다.
   if (!must && s.turn <= START + 1 && put(firstSpring.echo(s))) return lines
-  // 문자에 거듭 답을 안 한 집에서는 아이가 저녁에 그 얘기를 꺼낸다(buzz.js).
+  // 문자로 주고받은 말이나 답을 기다렸던 일을 아이가 다시 꺼낸다(buzz.js).
   if (!must && !s.omen && examPhase(s) !== 0 && put(buzz.line(s))) return lines
   // 여덟 달이 비었으면 조짐이 있는 주나 줄이 막 나온 주에도 한 줄 넣는다.
   if (!must && ((!s.omen && lineGap(s) > (young ? 3 : 1)) || (nextKid(s) && kinQuiet(s) >= 8)) && put(kinLine(s))) return lines

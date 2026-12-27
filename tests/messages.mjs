@@ -261,3 +261,81 @@ try {
 }
 console.log('○ 앞서 한 말, 이사, 방학과 졸업, 진로 갈등에 맞춰 톡이 온다')
 
+
+// 주고받은 문자 → 이어서 한마디 → 저장 후 몇 주 뒤의 저녁. 선택하지 않은 말은 돌아오지 않는다.
+{
+  const t = e.buzz, open = (s) => e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
+  const cases = [
+    ['rain', 0, 0, '어깨 안 젖지'], ['rain', 0, 1, '노란 우산'], ['rain', 0, null, null],
+    ['rain', 1, null, '둘 다 없었어'], ['rain', 2, null, '유치원 우산'],
+    ['recorder', 0, null, '후문까지'], ['recorder', 1, null, '옆 반'], ['recorder', 2, null, '빗자루'],
+    ['photoorder', 0, 0, '한 명씩'], ['photoorder', 0, 1, '세 번 따로'], ['photoorder', 1, null, null],
+    ['crooked', 0, 0, null], ['crooked', 0, 1, '실격'], ['crooked', 2, null, '의자부터'],
+    ['spoon', 0, null, '수저가 두 벌'], ['spoon', 1, null, '밥뚜껑'], ['spoon', 2, null, '혼자 먹으면'],
+    ['unsend', 0, 0, '진짜 바람'], ['unsend', 0, 1, null], ['unsend', 2, 0, null], ['unsend', 2, 1, '맨날 말고'],
+    ['doorstep', 0, 0, '다녀왔습니다'], ['doorstep', 0, 1, null], ['doorstep', 2, null, '두 번 물어봐도'],
+  ]
+  for (const [id, back, follow, text] of cases) for (let n = 0; n < 2; n++) {
+    const item = bank.find((r) => r.id === id), s = fixture(item, n)
+    e.buzzTalks.splice(0, e.buzzTalks.length, item)
+    const r = t.week(s)
+    e.buzzTalks.splice(0, 1, ...bank)
+    assert.equal(r?.id, id)
+    next(s)
+    assert(t.reply(s, r, back))
+    if (follow != null) assert(t.follow(s, r, follow))
+    assert.equal(t.line(s), null)
+    const b = open(s)
+    b.turn = e.stage(s) === 0 ? 28 : 63
+    b.week = 0
+    // 대화마다 실제로 도착한 주가 다르다. 회상할 수 있는 기간 안에 저녁을 잡는다.
+    if (b.turn * 4 - r.week > 32 || b.turn * 4 - r.week < 6) b.turn = r.turn + 2
+    if (id === 'photoorder') {
+      const apart = open(b)
+      apart.flags.separate = true
+      assert.equal(t.line(apart), null)
+    }
+    for (const change of [{ late: r.week + 1 }, { said: [[3, '읽음']] }, { back: null }]) {
+      const x = open(b)
+      Object.assign(x.buzz.at(-1), change)
+      assert.equal(t.line(x), null)
+    }
+    const c = open(b)
+    c.turn = r.turn + 10
+    assert.equal(t.line(c), null)
+    assert.equal(t.line({ ...b, hush: 2 }), null)
+    if (id === 'spoon' && back === 0) {
+      assert.equal(t.line(open({ ...b, 신뢰: 44.9 })), null)
+      assert(t.line(open({ ...b, 신뢰: 45 })))
+    }
+    const result = t.line(b)
+    if (text == null) assert.equal(result, null, id + ' ' + follow)
+    else {
+      assert.equal(result?.recall, id, id + ' ' + e.stamp(b))
+      assert(result.text.includes(text), result.text)
+      assert.deepEqual(flaws(result.text), [])
+      assert.deepEqual(result.moved, [])
+      assert.equal(t.line(open(b)), null)
+    }
+  }
+  // 무응답은 읽음과 다르다. 한 번 서운함을 말한 아이가 같은 학교급에 또 잔소리하지 않는다.
+  for (const turn of [29, 49, 64, 88]) for (const seen of [false, true]) for (let seed = 0; seed < 24; seed++) {
+    const s = e.makeFamily({ name: '민서', mom: seed % 2, girl: seed % 2 }, seed + 30)
+    s.turn = turn
+    const closed = (id) => ({ id, week: turn * 4 - 5, turn: turn - 1, seen, back: null, shut: true })
+    s.buzz = [closed('tablet'), closed('palhome')]
+    const response = t.line(s)
+    assert(response?.text)
+    if (!seen) assert(!/읽기만 하고|이름도 썼/.test(response.text), response.text)
+    s.buzz.push(closed('rain'), closed('vote'))
+    assert.equal(t.line(open(s)), null)
+    if (turn === 29) {
+      s.turn = 50
+      assert.equal(t.line(open(s)), null, '폰이 없어 답답했다는 말은 다시 안 한다')
+      s.flags.phone = true
+      s.buzz.at(-1).from = '할머니 폰'
+      assert.equal(t.line(open(s)), null, '내 폰이 생기기 전 받은 문자')
+    }
+  }
+  console.log('○ 문자로 한 말만 몇 주 뒤의 저녁에 남는다', cases.length * 2, '가지와 무응답 192가지')
+}
