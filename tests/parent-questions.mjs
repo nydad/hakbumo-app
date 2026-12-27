@@ -23,7 +23,7 @@ const rows = `
 혼자서 처음 하는 일을 도와줄까|s-order s-pill s-overdue
 용돈과 돈벌이에 규칙을 정할까|s-gacha s-umbrellas u-errand u-tteokguk
 돈 걱정을 하는 아이에게 사실대로 말할까|a-cheapest a-envelope
-엄마 아빠한테 안 한 말을 물어볼까|z2-desk z2-shoes z2-meal z2-work
+엄마 아빠한테 안 한 말을 물어볼까|z2-desk z2-shoes z2-meal z2-work z2-petition
 비밀을 나만 알고 있을까|h-secret a-diary
 어색해진 학부모들 사이에서 어떻게 할까|a-wrong-chat a-dad-chat w-moms
 일과 학교 당번을 누가 맡을까|a-chonghoe a-green
@@ -32,7 +32,7 @@ const rows = `
 아이나 내 체면을 어떻게 살릴까|i-smell i-sample s-bangs gm-mic
 어른이 지쳐서 못 하는 일을 누가 맡을까|h-flu h-shoes h-doze
 다치거나 아플 때 치료와 일상을 어떻게 챙길까|w-cast a-braces
-잘못 배달된 물건을 어떻게 돌려줄까|i-chicken i-parcel
+잘못 배달된 물건을 어떻게 돌려줄까|i-chicken i-parcel z2-book
 아랫집에 어떻게 양해를 구할까|w-floor a-recorder
 큰돈이 나갔는데 누가 책임질까|a-game-pay w-voice a-lent a-used-sale
 큰 지출을 어떻게 마련할까|h-big-car h-big-leak h-big-bonus

@@ -8256,4 +8256,73 @@ test('사이가 좋은 집: 석 달 넘게 가까우면 지친 주에 아이가 
   const pick = (near) => e.openStory(close(28, {}, near), { kind: 'story', id: 'a-cat' }).picks
   assert(pick(80).some((p) => p.close && !p.why) && !pick(30).some((p) => p.close))
 })
+test('새 줄기 둘: 헌책 주인과 서명 끝에 남는 것이 앞에서 고른 것에 따라 다르고, 뒤의 해에 한 번 떠올린다', () => {
+  const run = (id, how, last, turn = e.turnOf('초6-9')) => {
+    const s = at(turn, 7),
+      out = []
+    Object.assign(s, { affair: null, omen: null, nap: null, affairs: {}, week: 1 })
+    s.yarn = { id, step: 1, at: e.weekNo(s), how: [], told: null }
+    for (const [n, i] of [...how, last].entries()) {
+      const item = { kind: 'story', id: `z2-${id}-${n + 1}`, week: 1 }
+      s.queue = [item]
+      const { text } = e.openStory(s, item),
+        { then } = e.choose(s, item, i, 'me')
+      assert.doesNotMatch(text + then, /[{}]|undefined|NaN/, id)
+      assert(text.length <= 170 && then.length <= 170, `${id} ${n + 1} ${text.length} ${then.length}`)
+      out.push({ text, then })
+    }
+    return out
+  }
+  const signs = {
+    book: { 2: [/국을 떠/, /문구점 사장님/, /도서관을 청소/], 1: [/내 글씨가 아닌데/, /답장을 한 장씩/, /라면 국물/] },
+    petition: { 3: [/의자가 하나/, /열쇠 당번/, /다 같이 한 글자/], 1: [/점잖은 내 글씨/, /까만 괄호/, /네모는 아직/] },
+  }
+  for (const [id, by] of Object.entries(signs)) {
+    const ends = new Set()
+    for (let n = 0; n < 27; n++) {
+      const how = [n % 3, Math.floor(n / 3) % 3, Math.floor(n / 9)],
+        tales = [0, 1, 2].map((last) => run(id, how, last)[3])
+      for (const [step, words] of Object.entries(by)) words.forEach((re, i) => assert.equal(re.test(tales[0].text), i === how[step - 1], `${id} ${how} ${tales[0].text}`))
+      ends.add(tales.map((t) => t.text + t.then).join())
+    }
+    assert.equal(ends.size, 27, id + ': 다르게 고른 집의 끝이 같다')
+    // 첫 장은 성격에 따라 세 가지로 연다. 고른 것이 비어 있는 저장도 마지막 장을 읽는다.
+    const open = (temper) => {
+      const s = at(e.turnOf('초6-9'), 7)
+      s.temper = { ...s.temper, social: 0, candor: 0, reason: 0, ...temper }
+      return e.tell(s, e.storyOf(`z2-${id}-1`).text(s))
+    }
+    assert.equal(new Set([{}, { candor: 1 }, { [id === 'book' ? 'social' : 'reason']: 1 }].map(open)).size, 3, id)
+    // 마지막 장을 남겨 둔 아이는 끝을 먼저 안다고 하지 않는다.
+    if (id === 'book') [0, 1, 2].forEach((i) => assert.equal(/맞아요\. 갔어요/.test(run(id, [0, 0, i], 2)[3].then), i === 1))
+    const old = at(e.turnOf('초6-12'), 7)
+    old.yarn = { id, step: 4 }
+    for (const p of e.storyOf(`z2-${id}-4`).pick) assert(e.tell(old, typeof p.then === 'function' ? p.then(old) : p.then).length > 60)
+  }
+  // 옛날 5학년을 초5는 같은 학년이라 하고, 그 뒤로는 동생이라 한다.
+  assert.match(run('book', [0, 0, 0], 0, e.turnOf('초5-10'))[1].text, /나랑 같은 학년/)
+  assert.match(run('book', [0, 0, 0], 0, e.turnOf('중2-10'))[1].text, /나보다 어린애/)
+  // 전교생이 서른 명인 남해 학교에는 4층도 서명 쉰두 명도 없다.
+  const s = at(e.turnOf('중1-9'), 7)
+  assert(e.yarnKeys.petition(Object.assign(s, { area: 6 })))
+  assert(!e.yarnKeys.petition(Object.assign(s, { area: 5 })) && e.yarnKeys.book(s))
+  s.area = 1
+  s.turn = e.turnOf('중1-11')
+  assert(!e.yarnKeys.petition(s))
+  // 뒤의 해에 떠올리는 말
+  const say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+  for (const [turn, seen, read, words] of [
+    ['초6-5', 'z2-book-3', () => e.storyOf('s-overdue').text, /누굴 기다려/],
+    ['고1-5', 'z2-book-4', () => e.storyOf('s-swap').text, /120쪽까지만/],
+    ['중3-11', 'z2-petition-4', () => e.storyOf('f-heater').text, /한 글자가 아니다/],
+    ['고3-2', 'z2-petition-3', () => e.storyOf('f-graduate').pick[1].then, /박수 안 쳐, 할머니/],
+  ]) {
+    const z = at(e.turnOf(turn), 7)
+    delete z.seen['z2-desk-2']
+    delete z.seen[seen]
+    assert.doesNotMatch(say(z, read()), words)
+    z.seen[seen] = 31
+    assert.match(say(z, read()), words)
+  }
+})
 finish()

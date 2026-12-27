@@ -58,6 +58,13 @@ function pressure(s, id) {
   if (id === 'h-runaway') Object.assign(s, { 신뢰: 15, 스트레스: 80, streak: { ...s.streak, cold: 12 } })
   if (id === 'h-burnout') Object.assign(s, { 열정: 25, streak: { ...s.streak, low: 10 } })
   if (id.startsWith('h-big-')) s.현금 = 4700
+  // 크게 싸우고도 반년 넘게 부부 사이가 바닥인 집의 갈림길
+  if (/^h-(rooms|counsel|funeral|post)$/.test(id)) {
+    s.count['h-fight'] = 2
+    s.seen['h-fight'] = s.turn - 12
+    s.부부 = 20
+    s.slides = { ...s.slides, couple: { ...s.slides?.couple, coldAt: e.weekNo(s) - 40 } }
+  }
   if (id === 'h-evict') s.현금 = -5000
   if (id === 'h-far-office') s.flags.movedFar = s.turn - 1
   const role = /^h-(us|near|work|info)-/.exec(id)?.[1]

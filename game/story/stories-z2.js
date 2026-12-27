@@ -3,6 +3,7 @@
 // 달력에는 없고 engine/affairs.js 의 yarnWeek 와 purseWeek 가 때를 보고 연다.
 //   z2-shoes-1~4  용돈을 안 쓰는 아이        z2-desk-1~4  가방에서 나온 남의 공책
 //   z2-work-1~4   회사가 어디냐고 묻는 아이   z2-meal-1~4  자꾸 없어지는 반찬
+//   z2-book-, z2-petition- 은 stories-z3.js 에 있다
 //     1 조짐 → 2 사건 → 3 속마음 → 4 진실. 어느 걸음에서 몇 번째 보기를 골랐는지는 s.yarn.how 에 남고, 뒤의 글이 그것을 읽는다
 //   z2-red-       통장이 세 달 넘게 마이너스인 집에 오는 장면 셋        z2-black  다 갚은 달
 // 네 걸음 이야기를 쓰는 틀. stories-z3.js 와 stories-z4.js 도 같이 쓴다.

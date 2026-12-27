@@ -614,7 +614,7 @@ function hushQueue(s, now) {
   s.queue = s.queue.filter((q) => !shifted.includes(q))
   s.due.push(...shifted.filter((q) => !staleBy(storyOf(q.id), s.turn + 1)).map((q) => ({ id: q.id, turn: s.turn + 1, from: q.from })))
 }
-// ── 큰일이 없는 2학기의 짧은 줄기 ── 글은 story/stories-z2.js 에 있다.
+// ── 큰일이 없는 2학기의 짧은 줄기 ── 글은 story/stories-z2.js 와 stories-z3.js, stories-z4.js 에 있다.
 // 초5부터 중2까지, 9월에서 이듬해 1월 사이에 큰일이 하나도 없는 집에 네 걸음짜리 이야기가 하나 온다. 세기도 끝의 좋고 나쁨도 없다.
 //   s.yarn  { id, step 다음 걸음, at 마지막으로 고른 주, how [걸음마다 고른 자리], told 앞에서 고른 것 }     s.yarns  { 이름: 끝난 달 }
 const yarnKeys = {
@@ -624,6 +624,9 @@ const yarnKeys = {
   desk: (s) => month(s) < 11 && s.area !== 6,
   work: (s) => !on(s, 'onLeave'),
   meal: () => true,
+  book: () => true,
+  // 반마다 다니고 4층까지 올라가는 학교 얘기다. 전교생이 서른 명인 남해 학교에는 안 온다. 겨울방학 전에 끝나게 10월까지만 연다.
+  petition: (s) => month(s) < 11 && s.area !== 5,
 }
 const yarnGaps = [0, 2, 1, 2]
 // 고등학교의 위기(hx-)로 멈춘 것도 같이 센다.
