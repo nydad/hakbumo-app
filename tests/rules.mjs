@@ -1569,19 +1569,38 @@ test('큰일의 결과 글: 방금 읽은 일을 되풀이하며 시작하지 �
   const stems = (t) => new Set([...t.replace(/\{[가-힣]+\}(?:[가-힣]+\/[가-힣]+)?/g, ' ').matchAll(/[가-힣]{2,}/g)].map(([w]) => w.slice(0, 2)))
   let all = 0,
     again = 0
+  // 앞에서 고른 것에 따라 달라지는 글도 그 일을 겪는 집에서 읽는다. 빼놓으면 글이 갈릴수록 검사가 빈다.
+  const homes = Object.keys(e.affairs).map((id, i) => {
+    const s = at(e.turnOf(e.affairs[id].senior ? '고3-6' : '중2-5'), i + 1)
+    s.affair = { id, from: 0, last: 0, heat: 50, peak: 50, step: 0, count: 0 }
+    ;(s.truths ||= {})[id] = e.drawTruth(s, id)
+    return [id, s]
+  })
+  const words = (x, v) => {
+    if (typeof v !== 'function') return v
+    const [, s] = homes.find(([id]) => e.affairs[id].open === x.id || x.id.startsWith('w-' + id)) || homes[0]
+    try {
+      return v(s)
+    } catch {
+      return null
+    }
+  }
   for (const x of e.affairStories) {
     const said = [x.title, x.text, ...x.pick.flatMap((p) => [p, p.miss, p.risk, ...Object.values(p.by || {})].map((r) => r?.then))].map(String).join(' ')
     assert(!/[가-힣]\([가-힣][가-힣 ]+\)/.test(said), x.id + ': ' + said.match(/.{0,12}[가-힣]\([가-힣][가-힣 ]+\)/)?.[0])
-    if (typeof x.title !== 'string' || typeof x.text !== 'string') continue
-    const read = stems(x.title + ' ' + x.text)
+    const title = words(x, x.title),
+      text = words(x, x.text)
+    if (typeof title !== 'string' || typeof text !== 'string') continue
+    const read = stems(title + ' ' + text)
     for (const p of x.pick)
       for (const r of [p, p.miss, p.risk, ...Object.values(p.by || {})]) {
-        if (typeof r?.then !== 'string') continue
+        const then = words(x, r?.then)
+        if (typeof then !== 'string') continue
         all++
-        if ([...stems(e.recall.sentences(r.then)[0])].filter((w) => read.has(w)).length >= 4) again++
+        if ([...stems(e.recall.sentences(then)[0])].filter((w) => read.has(w)).length >= 4) again++
       }
   }
-  assert(all > 600 && again / all < 0.035, `되풀이하는 첫 문장 ${again}/${all}`)
+  assert(all > 1200 && again / all < 0.035, `되풀이하는 첫 문장 ${again}/${all}`)
 })
 test('큰일: 절교한 채로 끝나면 단짝 이름이 새 친구로 바뀌고, 옛 단짝은 따로 부른다', () => {
   for (const { id, def } of bigOnes.filter((b) => b.def.parts)) {
