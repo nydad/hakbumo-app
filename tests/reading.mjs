@@ -158,7 +158,12 @@ async function firstChoice(width, height) {
 try {
   await Promise.all([firstChoice(320, 600), firstChoice(375, 812)])
   console.log('접힌 가족 판의 하트와 잔액, 첫날 선택지와 알아낸 반응이 맞는다.')
-  await Promise.all([clue(390, 664), clue(1280, 800), fast(390, 664), fast(1280, 800), chat(), tail(1000, 657), tail(1280, 800)])
+  // 창마다 캐시 없이 소스를 다시 읽는다. 한꺼번에 일곱 창을 불러오면 글이 뜨기도 전에
+  // 로딩 시간이 초과되므로 같은 검사의 두 화면만 짝지어 연다.
+  await Promise.all([clue(390, 664), clue(1280, 800)])
+  await Promise.all([fast(390, 664), fast(1280, 800)])
+  await chat()
+  await Promise.all([tail(1000, 657), tail(1280, 800)])
   console.log('글이 읽기 전에 사라지지 않고, 꼬리가 말한 사람을 가리킨다.')
 } finally {
   await browser.close()
