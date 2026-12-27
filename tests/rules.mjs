@@ -7880,4 +7880,17 @@ test('정기 점검에서 찾은 것: 따돌림, 이어폰, 야간 대학원의 
   yard.temper = { ...yard.temper, social: 1, detail: 0 }
   assert.match(say(yard, e.storyOf('i-parcel').pick[1].then), /대문 앞에서/)
 })
+// 제목은 ‘다섯 달 만에’인데 결과는 ‘세 달 동안’이라고 하던 일. 뒷이야기가 늦게 온 집은 결과의 달수도 맞아야 한다.
+test('큰일에 밀려 늦게 온 뒷이야기는 고른 뒤의 결과에도 실제로 지난 달수를 적는다', () => {
+  const s = at(e.turnOf('중2-9')),
+    then = (late) => {
+      const z = copy(s),
+        item = { kind: 'story', id: 'h-post-back', week: z.week, from: { title: '', say: '', turn: z.turn - late } }
+      z.queue = [item, ...z.queue]
+      return e.choose(z, item, 1).then
+    }
+  assert.match(then(3), /^세 달 동안/)
+  assert.match(then(5), /^다섯 달 동안/)
+})
+
 finish()

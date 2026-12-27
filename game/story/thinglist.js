@@ -451,7 +451,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
       id: 't-turtle-tank', chain: true, if: lives('turtle'),
       topic: '돈', place: 'living', who: 'family', face: 'uneasy', alarm: 'talk',
       title: '번개한테 어항이 작다',
-      text: '번개가 두 배로 커서 어항에서 몸을 못 돌린다. 큰 어항은 26만 원이고 거실 자리도 두 배로 먹는다. {아이}은/는 제 책상을 옆으로 밀면 자리가 난다고 한다.',
+      text: '거북이 번개가 두 배로 커서 어항에서 몸을 못 돌린다. 큰 어항은 26만 원이고 거실 자리도 두 배로 먹는다. {아이}은/는 제 책상을 옆으로 밀면 자리가 난다고 한다.',
       pick: [
         {
           say: '큰 어항을 사서 거실에 놓는다', mark: '돈', fx: '의욕+5 스트레스-4 현금-26',

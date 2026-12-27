@@ -1545,7 +1545,7 @@ function openStory(s, item) {
 }
 // 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
 const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
-// 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다.
+// 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다. 고른 뒤의 결과 글도 같다.
 const monthCounts = ' 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ')
 let tailWaits = null
 function lateWords(s, item, text) {
@@ -2048,7 +2048,7 @@ function choose(s, item, i, by = '') {
   const board = p.board ? changeBoard(s, boardOps(p)).map((t) => tell(s, t)) : []
   if (high) board.push(...high.said)
   const say = told ? '' : tell(s, p.say),
-    then = tell(s, told ? told.did : r.then)
+    then = lateWords(s, item, tell(s, told ? told.did : r.then))
   if (!by) {
     vows.chose(s, e, p, { title: view.title, say })
     moments.rememberChoice(s, e, p, view, chosen?.say ?? say, slipped)
