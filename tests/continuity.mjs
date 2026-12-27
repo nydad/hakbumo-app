@@ -4079,3 +4079,60 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 말다툼을 멈추거나 끝까지 한 날과 뜻대로 되지 않은 날 12가지, 저녁상과 사인, 전화를 부탁한 날 18가지')
 }
+
+// 저녁을 같이 먹으려고 한 선택과 야근 수당. 다른 부모의 퇴직을 들은 아이만 “도”라고 한다.
+{
+  const dropLogs = (s) => {
+    const copy = resume(s)
+    copy.log = copy.album = []
+    return copy
+  }
+  for (const a of [0, 1, 2]) for (const b of [0, 1, 2]) {
+    const s = family(81 + a + b, a % 2, b % 2)
+    const r = scene(s, 39, 'h-work-1', a)
+    assert.match(r.result.then, [/18만 원/, /복사기 옆/, /여섯 시/][a])
+    const m = dropLogs(s), junior = scene(m, 60, 'h-work-2', b)
+    assert.match(junior.text, [/야근까지/, /복사기 옆/, /여섯 시까지만 있음/][a])
+    const h = dropLogs(m)
+    for (const c of [0, 1, 2]) {
+      const z = dropLogs(h), v = scene(z, 86, 'h-work-3', c)
+      assert.match(v.text, b === 0 ? /35만 원/ : [/18만 원/, /복사기 옆/, /여섯 시까지만 있음/][a])
+      assert.equal(v.text.includes('35만 원'), b === 0)
+      assert.equal(v.text.includes('18만 원'), b !== 0 && a === 0)
+      assert.doesNotMatch(v.text, /년 넘게|내년이면 대학|도 회사 그만/)
+      assert(v.text.length <= 160, v.text)
+      const then = e.tell(z, v.result.slipped ? e.afterBook['h-work-3'][c].slip.t : e.afterBook['h-work-3'][c].t)
+      assert.match(then, v.result.slipped ? /아직은/ : [/부딪힐까/, /따라왔던/, /버스/][c])
+    }
+    assert(!e.storyOf('h-work-3').crisis({ ...h, turn: 86, flags: { remote: true } }))
+    assert(!e.storyOf('h-work-2').crisis({ ...s, turn: 72, seen: { 'h-far-office': 68 } }))
+  }
+  for (const a of [0, 1, 2]) for (const b of [0, 1, 2]) {
+    const s = family(129 + a + b, b % 2, a % 2)
+    scene(s, 89, 'f-threepm', a)
+    const next = dropLogs(s)
+    assert.equal(scene(resume(next), 90, 'h-work-3').text.includes('도 회사 그만'), a === 0)
+    const middle = scene(next, 92, a === 1 ? 'f-library' : 'f-apron', b)
+    if (a !== 1) assert.equal(middle.text.includes('영화를 보러'), a === 2)
+    if (a === 2) {
+      assert(next.storyAnswers['f-threepm'].dare)
+      assert.doesNotMatch(middle.text, /열세 시간/)
+      const old = dropLogs(s)
+      old.storyAnswers['f-threepm'] = { turn: 89, i: 2 }
+      assert.match(scene(old, 92, 'f-apron').text, /열세 시간/)
+      old.storyAnswers['f-threepm'].turn = 88
+      assert.doesNotMatch(scene(old, 92, 'f-apron').text, /열세 시간|영화를 보러/)
+    }
+    const known = a !== 1 || b !== 2
+    const z = dropLogs(next)
+    assert.equal(scene(resume(z), 93, 'h-work-3').text.includes('도 회사 그만'), known)
+    for (const c of [0, 1, 2]) {
+      const v = scene(dropLogs(z), 95, 'f-newcard', c)
+      assert.equal(v.text.includes('커피'), !known)
+      assert.equal(v.text.includes('신발 가게'), a === 0)
+      if (a === 1) assert.match(v.text, [/셔츠 단추/, /도서관 얘기/, /모르는 사람/][b])
+      if (c === 2) assert.match(v.result.then, a === 1 ? /식권 세 장/ : /함박스테이크/)
+    }
+  }
+  console.log('○ 초등 때 맡았던 일과 중학교 때 야근한 날, 퇴직을 알게 된 때와 새 직장 첫 월급 54가지')
+}

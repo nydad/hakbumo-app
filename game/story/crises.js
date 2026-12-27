@@ -70,6 +70,9 @@ const crises = (() => {
     return intro + ' ' + memory + ' 이번에는 닷새 동안 입원해야 한단다.'
   }
   // 회사 일을 오래 미룬 집에 오는 고비 셋(h-work-1~3) 가운데 하나는 집마다 빠진다.
+  // 이사 뒤 지사에서 일하거나 이틀씩 본사에서 자고 오는 집에는 옆자리 후배와
+  // 퇴근 시간을 다투거나 아이가 학교 가는 길에 본사까지 따라오는 일이 맞지 않는다.
+  const nearOffice = (s) => !on(s, 'remote') && s.seen['h-far-office'] == null
   const workTurn = (s, n) => Math.floor(roll(s, 'prone/h-work', 0) * 3) + 1 !== n
   // 같은 까닭으로 벌어지지만 겪는 일이 다른 고비에는 as 로 본디 고비를 적는다. 언제 오는지는 본디 고비가 정하고,
   // 어느 모습으로 올지는 calendar.js 의 crisisFace 가 고른다. 두 번째로 올 때는 안 겪은 모습이 온다.
@@ -5014,8 +5017,8 @@ const crises = (() => {
     title: '이사한 걸 회사가 이제 알았다',
     text: (s) =>
       // 이사한 달이 지나서 오면 그동안 어떻게 다녔는지 말해 준다.
-      (s.turn > s.flags.movedFar ? '이사하고는 밀린 연차를 쓰면서 버텼다. 연차가 다 떨어져서 ' : '') +
-      '이사한 동네를 말하니 박 부장이 그럼 내일은 몇 시에 나올 수 있냐고 묻는다. 지도를 찾아보는지 자판 치는 소리가 나더니 말이 없다. 날마다 다닐 수 있는 거리가 아니다. ' +
+      (s.turn > s.flags.movedFar ? '이사하고 버티느라 연차를 다 썼다. ' : '') +
+      '새 주소를 들은 박 부장이 내일 몇 시에 나올 수 있냐고 묻는다. 지도를 찾는지 자판 소리가 나더니 말이 없다. 날마다 다닐 거리가 아니다. ' +
       (employed(s) && !on(s, 'separate')
         ? '{짝} 회사는 이 동네에도 사무실이 있어서 벌써 자리를 옮겨 줬다. 이제 내 차례다.'
         : '이 동네에도 작은 지사가 하나 있기는 하다.'),
@@ -5407,7 +5410,7 @@ const crises = (() => {
     // 팀장 자리(f-leader)가 올 때 이날 고른 것을 본다.
     keepAnswer: true,
     // 팀장을 맡은 집은 찾는 사람이 많아서 이런 일이 안 생긴다.
-    crisis: (s) => workTurn(s, 1) && !supperPlans.offered(s) && !supperPlans.care(s) && !supperPlans.late(s) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && !on(s, 'remote') && together(s) && year(s) <= 3,
+    crisis: (s) => workTurn(s, 1) && !supperPlans.offered(s) && !supperPlans.care(s) && !supperPlans.late(s) && monthsSince(s, 'work') >= 12 && !on(s, 'raise') && nearOffice(s) && together(s) && year(s) <= 3,
     gap: 120,
     level: 2,
     topic: '직장',
@@ -5452,8 +5455,9 @@ const crises = (() => {
   },
   {
     id: 'h-work-2',
+    keepAnswer: true,
     // 집과 본사를 오가며 일하는 집(remote)과, 승진하려고 얼마 전까지 야근한 집(riseLate)은 여섯 시에 나간 적이 없다.
-    crisis: (s) => workTurn(s, 2) && monthsSince(s, 'work') >= 12 && !on(s, 'remote') && !(s.turn - s.flags.riseLate < 8) && !(pastChoice(s, 'f-junior') === 2 && s.turn - s.seen['f-junior'] < 12) && s.seen['w-sick-offer'] == null && together(s) && year(s) >= 4 && year(s) <= 6,
+    crisis: (s) => workTurn(s, 2) && monthsSince(s, 'work') >= 12 && nearOffice(s) && !(s.turn - s.flags.riseLate < 8) && !(pastChoice(s, 'f-junior') === 2 && s.turn - s.seen['f-junior'] < 12) && s.seen['w-sick-offer'] == null && together(s) && year(s) >= 4 && year(s) <= 6,
     gap: 120,
     level: 2,
     topic: '직장',
@@ -5464,10 +5468,11 @@ const crises = (() => {
     title: '여섯 시 퇴근은 한 명만 된다',
     text: (s) =>
       '옆자리 후배가 박 부장한테 자기도 여섯 시에 가면 안 되냐고 묻는다. 어린이집에 가면 자기 애만 남아 있단다. 박 부장은 둘 다는 곤란하다면서 나를 본다. ' +
-      `${Math.max(1, Math.floor(monthsSince(s, 'work') / 12))}년째 ` +
-      // 팀장은 회의 때문에 늦는 날이 따로 있다.
-      (on(s, 'raise') ? '회의만 없으면 내가 ' : '나 혼자 ') +
-      '여섯 시에 나갔고, 남은 일은 저 후배가 했다. {아이}은/는 이제 나 없이도 밥을 차려 먹는다.',
+      (pastChoice(s, 'h-work-1') === 1 ? '복사기 옆으로 옮길 때 넘긴 일도 저 후배가 맡았다. '
+        : pastChoice(s, 'h-work-1') === 2 ? '내 메신저에 ‘여섯 시까지만 있음’이라고 적던 날부터 남은 일은 저 후배 몫이었다. '
+        : pastChoice(s, 'h-work-1') === 0 ? '야근까지 해 가며 내 일을 도로 맡은 적도 있었다. 요즘은 저 후배가 남는다. '
+        : (on(s, 'raise') ? '회의만 없으면 내가 ' : '나 혼자 ') + '여섯 시에 나가고 저 후배가 남았다. ') +
+      '{아이}은/는 이제 나 없이도 밥을 차려 먹는다.',
     pick: [
       {
         say: '“오늘부터 제가 남을게요” 하고 앉는다',
@@ -5508,7 +5513,7 @@ const crises = (() => {
     id: 'h-work-3',
     // 학교에 가는 달에만. 고3은 원서를 쓰기 전까지다.
     crisis: (s) =>
-      workTurn(s, 3) &&
+      workTurn(s, 3) && nearOffice(s) && !inDorm(s) && !on(s, 'hired') &&
       monthsSince(s, 'work') >= 12 &&
       s.seen['w-sick-offer'] == null &&
       together(s) &&
@@ -5526,24 +5531,20 @@ const crises = (() => {
     face: 'uneasy',
     tone: 'listen',
     alarm: 'talk',
-    title: '통장에 이자만 찍혔다',
+    title: '“나한테는 말해도 돼”',
     text: (s) => {
-      // 여섯 시 퇴근을 두고 후배와 얘기한(h-work-2) 집은 그때부터 센다. 거기서 야근을 맡았을 수도 있다.
-      // 승진하려고 야근한 가을이 있으면 그 뒤부터 센다.
-      const months = Math.min(monthsSince(s, 'work'), s.turn - (s.seen['h-work-2'] ?? -99), s.turn - (s.flags.riseLate ?? -99), s.turn - (s.seen['c-dots'] ?? -99), s.turn - (s.seen['h-fight-clean'] ?? -99)),
-        left = 10 - year(s),
-        hidden = [...s.due, ...s.queue].some((d) => d.id === 'f-library')
-      return (
-        // 짝이 희망퇴직으로 쉬는 걸 아는 아이는 나까지 그만둔 줄 안다. 휴가라고 둘러댄 집에서는 아직 그 말이 안 나온다.
-        (on(s, 'jobless') && !hidden ? '“{나}도 회사 그만뒀지?' : '“{나}, 회사 잘렸지?') +
-        ' 나한테는 말해도 돼.” 야근 수당을 모으던 통장을 은행에서 찍어 보고 온 {아이}이/가 그런다. ' +
-        // 이자는 세 달에 한 줄씩 찍힌다.
-        (months < 12 ? '요 몇 달은 이자만 찍혔고 새로 넣은 돈은 없다. ' : `끝에 찍힌 ${Math.floor(months / 3)}줄이 다 이자고 새로 넣은 돈은 없다. `) +
-        '회사는 잘 다닌다. ' +
-        `{아이}과/와 저녁을 먹으려고 ${months < 12 ? '몇 달째' : Math.floor(months / 12) + '년 넘게'} ${on(s, 'remote') ? '집에서 하는 날에는 일찍 일을 덮느라' : on(s, 'raise') ? '회의만 끝나면 바로 퇴근하느라' : '여섯 시에 퇴근하느라'} 야근 수당이 없었다. ` +
-        (left > 1 ? `대학이 ${left}년 남았으니` : '내년이면 대학이니') +
-        ' 이제라도 야근을 해야 하나 싶다.'
-      )
+      const first = pastChoice(s, 'h-work-1'), second = pastChoice(s, 'h-work-2')
+      // 퇴직 얘기를 직접 들었을 때만 “도”를 쓴다. 도서관에서 봤어도 얼버무린 집이 있다.
+      const told = on(s, 'jobless') && s.seen['f-newcard'] == null &&
+        (pastChoice(s, 'f-threepm') === 0 || s.seen['f-apron'] != null || [0, 1].includes(pastChoice(s, 'f-library')))
+      const clue = second === 0 ? '“여기 35만 원. 이때 우리 아침에만 봤지?”'
+        : first === 0 ? '{아이}이/가 초등학생일 때 받은 야근 수당 18만 원에서 손가락이 멈췄다.'
+        : first === 1 ? '“복사기 옆이 제일 좋은 자리라고 내가 그랬잖아.”'
+        : first === 2 ? '메신저에 ‘여섯 시까지만 있음’이라고 써 놓던 때가 생각났다.'
+        : '“월급도 안 나와?”'
+      return (told ? '“{나}도 회사 그만뒀어?' : '“{나}, 회사 그만둔 거야?') +
+        ' 나한테는 말해도 돼.” {아이}이/가 야근 수당을 모으던 통장을 내민다. ' + clue +
+        ' 요새는 수당이 통 안 들어온다. 같이 저녁 먹으려고 야근을 줄인 건데, 다시 남아야 하나.'
     },
     pick: [
       {
@@ -5569,7 +5570,7 @@ const crises = (() => {
         say: '야근하는 날마다 {아이}을/를 회사 식당으로 부른다',
         mark: '함께',
         fx: '신뢰+5 현금+30 체력-6 피로+7',
-        then: '{아이}이/가 식판을 들고 박 부장 앞에 앉더니 물었다. “저희 {나} 회사 잘 다녀요?” “다니지. 여섯 시까지는.” 일찍 간다고 비꼬는 말이라 나는 국만 떠먹었다. 한 달에 열두 번 야근해서 30만 원을 넣었다. 하루는 자리로 올라와 창밖을 보니, 집에 간다던 {아이}이/가 정류장에서 졸고 있었다.',
+        then: '{아이}이/가 식판을 들고 박 부장 앞에 앉았다. “저희 {나} 회사 잘 다녀요?” “다니지. 여섯 시까지는.” 한 달에 열두 번 야근해서 30만 원을 넣었다. 하루는 창밖을 보니 집에 간다던 {아이}이/가 정류장에서 졸고 있었다.',
         place: 'busStop',
         tag: '회사 앞 정류장',
         who: 'child',

@@ -218,7 +218,7 @@ Object.assign(afterBook, {
     { t: '저녁을 먹다 말고 {아이}이/가 밥을 한 숟갈 덜어 김에 말았다. “이건 내일 점심.” 점심도 못 먹고 일하지 말라고 손바닥만 한 주먹밥을 싸 줬다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', light: 'dusk' },
   ],
   'h-work-2': [
-    { t: '야근하는 저녁마다 {아이}이/가 영상 통화를 걸어서 빈 밥그릇을 보여 준다. 다 먹었다는 거다. 박 부장이 불러서 길게도 못 했다.', place: 'office', who: 'meOnly', face: 'home', run: 'phone', light: 'night' },
+    { t: '야근하는 날이면 {아이}이/가 영상 통화로 빈 밥그릇을 보여 준다. 다 먹었다는 거다. 오늘은 숟가락을 들고 기다렸다. “{나}도 밥은 먹고 해.”', place: 'office', who: 'meOnly', face: 'home', run: 'phone', light: 'night' },
     { t: '나만 여섯 시에 퇴근하니 옆자리 후배가 나를 쳐다보지도 않는다. 점심도 따로 먹는다. 그 집도 어린이집에 애가 있는데 내가 너무했나 싶다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '...', fx: '짜증+1' },
     {
       t: '퇴근 문제로 내가 한마디 한 뒤로 박 부장이 여섯 시 회의는 안 잡는다. 대신 아침 회의가 여덟 시로 당겨졌다. 힘들기는 해도 후배랑 나랑 저녁에는 제시간에 나온다.',
@@ -228,11 +228,11 @@ Object.assign(afterBook, {
   ],
   'h-work-3': [
     { t: '야근하고 들어가면 {아이} 방에 불이 켜져 있다. 내가 어두운 데서 또 부딪힐까 봐 켜 놓고 잔다고 한다. 불을 끄고 이불을 덮어 주고 나왔다.', place: 'room', who: 'child', face: 'sleepy', run: 'sleep', emote: 'zzz', light: 'night' },
-    { t: '저녁을 먹던 {아이}이/가 {나} 회사는 잘 다닌다면서 야근 수당 넣는 통장에는 왜 돈이 안 느냐고 물었다. 대답할 말이 없어서 밥 식는다고만 했다.', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', emote: '돈', fx: '짜증+1' },
+    { t: '회사 앞까지 따라왔던 {아이}이/가 또 묻는다. “그럼 왜 통장에 돈은 안 늘어?” 너랑 저녁 먹으려고 그런다고 하면 내일부터 혼자 먹겠다고 할까 봐 밥만 떴다.', place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', emote: '돈', fx: '짜증+1' },
     {
-      t: '야근하는 날은 {아이}이/가 회사 식당으로 와서 나랑 저녁을 먹는다. 아주머니가 계란을 하나 더 주신다고 좋아한다. 내가 일을 끝낼 때까지 옆에서 숙제를 한다.',
+      t: '그날 버스를 두 대나 보냈단다. 이젠 {아이}이/가 회사 식당에서 숙제하며 나를 기다린다. “졸리면 어떡해?” “그럼 깨워 줘. 버스는 나 안 깨워 주잖아.”',
       place: 'cafeteria', who: 'cook', face: 'giggle', run: 'talk', fx: '신뢰+1',
-      slip: { t: '토요일인데 {아이}이/가 회사 늦는다고 나를 깨웠다. 박 부장이 “아직은 다니지” 하고 농담한 뒤로 날마다 그런다. 농담이라고 몇 번을 말해도 걱정한다.', place: 'room', who: 'me', face: 'uneasy', run: 'sleep', light: 'dusk', fx: '스트레스+1' },
+      slip: { t: '토요일인데 {아이}이/가 회사 늦는다고 나를 깨웠다. 박 부장이 “다니지. 아직은.” 하고 농담한 뒤로 날마다 그런다. 농담이라고 몇 번을 말해도 걱정한다.', place: 'room', who: 'me', face: 'uneasy', run: 'sleep', light: 'dusk', fx: '스트레스+1' },
     },
   ],
   // ── 아이와 나 ──
@@ -277,7 +277,7 @@ Object.assign(afterBook, {
     { t: '{아이}이/가 {친구}한테 이사 갈지도 모르는 동네까지 버스 타고 오는 법을 알려 줬다. 이사한다는 말은 아직 못 했다고 한다. 마음이 짠했다.', place: 'street', who: 'friend', face: 'quiet', run: 'talk' },
   ],
   'f-leader': [
-    { t: '목요일 밤 아홉 시, 내 퇴근에 맞춰 {아이}이/가 밥을 해 놨다. 물이 모자라서 설익은 밥을 둘이 한참 씹어 먹었다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
+    { t: '목요일 밤 아홉 시, {아이}이/가 내 퇴근에 맞춰 밥을 해 놨다. 밥알이 설익어 오독오독 소리가 났다. “다음엔 물을 이만큼 더.” 내 숟가락으로 한 술을 떠 보인다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
     { t: '박 부장이 회의에서 새 팀장 후보로 후배 이름을 불렀다. 내가 거절한 자리다. 내가 고른 건데도 여섯 시에 나오면서 마음이 좀 복잡했다.', place: 'office', who: 'boss', face: 'uneasy', run: 'walk', light: 'dusk' },
     { t: '토요일 낮에 택배가 오자 {아이}이/가 {짝} 깬다고 벨이 울리기 전에 뛰어나갔다. {짝}이/가 저녁을 맡은 대신 토요일 낮잠은 안 깨우기로 약속했다.', place: 'door', who: 'me', face: 'startled', run: 'walk', emote: '땀', light: 'day' },
   ],
@@ -422,7 +422,7 @@ Object.assign(afterBook, {
     { t: '{짝}은/는 이제 밤에 잘 자는데 이번에는 내가 잠을 못 잔다. 새벽 두 시에 식탁에 앉아 보험료하고 카드값을 또 더해 봤다. 아무리 더해도 똑같다.', place: 'kitchenNight', who: 'meOnly', face: 'uneasy', run: 'write', emote: '돈', light: 'night', fx: '체력-1' },
   ],
   'f-apron': [
-    { t: '설거지를 같이 하면 {짝}이/가 면접 얘기를 한 마디씩 해 준다. 어제는 왜 그만뒀냐는 질문만 몇 번을 들었다고 했다. 듣기만 했는데 고맙다고 한다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', fx: '부부+1' },
+    { t: '설거지를 같이 하면 {짝}이/가 면접 얘기를 한마디씩 해 준다. 어제는 왜 그만뒀냐는 질문만 몇 번을 들었다고 했다. 듣기만 했는데 고맙다고 한다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk', light: 'night', fx: '부부+1' },
     { t: '박 부장이 소개한 회사에서 {짝}한테 면접을 보러 오라고 했다. {짝}은/는 붙어도 누구한테 고마워해야 하냐며 떨떠름해한다. 그러면서도 셔츠는 다려 놨다.', place: 'kitchen', who: 'couple', face: 'uneasy', run: 'talk' },
     { t: '{짝}이/가 면접에서 또 떨어졌다. 이번에는 숨기지 않고 저녁상에서 먼저 말했다. {아이}이/가 자기 계란말이를 {짝} 밥 위에 하나 올려 줬다.', place: 'dinner', who: 'partner', face: 'home', run: 'phone' },
   ],
@@ -438,7 +438,7 @@ Object.assign(afterBook, {
   'f-newcard': [
     { t: '연금을 다시 넣었더니 예순다섯부터 한 달에 61만 원을 받는다고 안내문이 왔다. 그걸로는 모자라겠지만 그래도 다시 넣길 잘했다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', emote: '돈' },
     { t: '뒤축을 새로 간 구두로 출근한 {짝}이/가 뒤꿈치에 물집이 잡혀서 왔다. 반창고를 붙이고 다음 날에도 그 구두를 신고 나갔다.', place: 'door', who: 'couple', face: 'home', run: 'walk' },
-    { t: '{짝}의 두 번째 월급날, {아이}이/가 이번에는 제대로 외식을 하자며 식당 이름을 세 개 적어 왔다. 제일 싼 데가 갈빗집이라 다음 달로 미뤘다.', w: 4, place: 'living', who: 'family', face: 'cheer', run: 'talk', emote: '♪' },
+    { t: '두 번째 월급날, {아이}이/가 가 보고 싶은 식당 세 군데를 적어 왔다. 제일 싼 데가 갈빗집이라 다음 달로 미뤘다. 종이를 도로 가져가더니 맨 밑에 ‘분식집’이라고 쓴다.', w: 4, place: 'living', who: 'family', face: 'cheer', run: 'talk', emote: '♪' },
   ],
   // ── 고2 ──
   'f-culinary': [
