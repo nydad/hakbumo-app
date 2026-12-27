@@ -418,8 +418,8 @@ function drawLines(hint = '', fresh = false) {
       .join('') +
     (hint ? `<li class="now soft">${hint} ${more}</li>` : '') +
     '</ul>'
-  // 물어보는 단추가 붙은 글은 칸이 글만큼 커진다. 그대로 두면 첫 줄이 칸 위로 잘린다.
-  $('caption').classList.toggle('asks', !!$('caption').querySelector('.fl-ask'))
+  // 물어보는 단추와 속얘기 표시는 글 칸을 늘려서 보여 준다. 긴 대답만 따로 남는 작은 화면에서도 단서를 지키자.
+  $('caption').classList.toggle('asks', !!$('caption').querySelector('.fl-ask, .now.sign .fl-clue'))
   fitLines()
 }
 // 읽을 글이 없는 동안. 이미 읽은 글을 남겨 두면 새 일로 읽힌다. 글 대신 달력을 둔다. 누를 것이 아니라서 ‘눌러서 계속’도 붙지 않는다.

@@ -2634,7 +2634,7 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
     assert.match(e.openStory(saved, item).text, /통장 보여 줬잖아/)
   }
   for (const i of [0, 2]) {
-    const s = family(8754)
+    const s = firstFace(family(8754), 'a-taekwondo')
     scene(s, 27, 'a-taekwondo', i)
     const saved = resume(s)
     saved.turn = 32
@@ -4689,3 +4689,112 @@ console.log('통과 · 대학 구경을 미룬 집, 같이 간 집, 혼자 가 �
   }
 }
 console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시계를 팔아 버린 뒤 세 갈래')
+
+// 짝사랑 소문 뒤에 돌아오는 마음. 지우개와 영화 사이에 소문이 난 집도 한 번만 꺼낸다.
+{
+  const keep = (s) => {
+    const z = resume(s)
+    z.log = z.album = []
+    return z
+  }
+  const echo = /칼국수 먹을 때|별로라고 했던 거|공책은 버렸는데/
+  let count = 0
+  for (const late of [false, true]) for (const truth of ['loud', 'told', 'seen']) for (const opening of [0, 1, 2]) {
+    const s = family(131 + opening, 1, +(truth !== 'seen'))
+    s.truths = { leak: truth }
+    s.flags.phone = true
+    const turn = late ? 64 : 43
+    if (late) {
+      s.seen['f-shampoo'] = 60
+      scene(s, 63, 'f-eraser', 2)
+    }
+    scene(s, turn, 'w-leak-open', opening)
+    const own = scene(keep(s), turn, 'w-leak-own', 0, 2)
+    assert.equal(own.result.then.includes('그래서 뭐'), opening === 2)
+    scene(s, turn, 'w-leak-board', opening, 3)
+    for (const door of [-1, 0, 1, 2]) {
+      const a = keep(s)
+      if (door >= 0) {
+        const meeting = scene(a, turn + 1, 'w-leak-friend', door)
+        assert.equal(meeting.result.then.includes('네가 대답을 안 해서'), door === 0 && truth === 'told' && opening === 2)
+      }
+      for (const [end, i] of [['good', 0], ['bad', 0], ['bad', 1]]) {
+        const b = keep(a)
+        const option = end === 'good' ? scene(b, turn + 2, 'w-leak-good').picks[0].i : i
+        const done = scene(b, turn + 2, 'w-leak-' + end, option)
+        if (end === 'good') {
+          assert.equal(/울던 날부터|라면만 먹던 날부터|방문 앞에서 서로/.test(done.text), door === 0, done.text)
+          assert.equal(done.text.includes('나도 전화로'), opening === 1 && truth !== 'told', done.text)
+        }
+        const c = keep(b)
+        const expected = end === 'bad' ? (i === 0 ? '칼국수 먹을 때' : '') : ({ loud: '별로라고 했던 거', seen: '공책은 버렸는데', told: '' })[truth]
+        c.seen['f-shampoo'] = 60
+        const eraser = late ? '' : scene(c, 63, 'f-eraser', opening).text
+        const movie = scene(keep(c), late ? 73 : 66, 'f-question').text
+        const line = late ? movie : eraser
+        assert.equal(echo.test(line), !!expected, line)
+        if (expected) assert(line.includes(expected), line)
+        if (!late) assert.doesNotMatch(movie, echo)
+        if (end === 'bad') {
+          const old = keep(b)
+          old.seen['f-shampoo'] = 60
+          delete old.storyAnswers['w-leak-bad']
+          assert.doesNotMatch(scene(old, late ? 73 : 63, late ? 'f-question' : 'f-eraser').text, echo)
+        }
+        const other = keep(c)
+        other.heart = { id: 'library', state: 'like' }
+        assert.equal(e.crushAgain(other, late), '')
+        count++
+      }
+    }
+  }
+  console.log('통과 · 짝사랑의 세 소문, 전화와 방문 앞 사과, 지우개와 영화의 순서 ' + count + '가지')
+}
+
+// 도장을 그만둔 집에도 예체능 시간표가 남을 수 있다. 도복을 다시 입는 날은 따로 지킨다.
+{
+  const id = 'a-taekwondo'
+  const gym = /태권도장|태권도 승급/
+  const tryLesson = (z, r) => e.feedLine(resume(z), 'academy', { sub: 5, out: r.out, only: (x) => r === x })
+  const active = e.feedLines.filter((r) => r.act === 'academy' && gym.test(r.t))
+  const homeKick = e.feedLines.find((r) => r.t.includes('태권도에서 배운 발차기'))
+  assert.equal(active.length, 4)
+  const visits = new Set()
+  for (const face of [0, 1, 2]) for (const i of [0, 1, 2]) {
+    const s = family(8754, +(i !== 1), face % 2)
+    s.flags.met = [id, ...[0, 1, 2].filter((n) => n !== face).map((n) => e.faceMark(id, n))]
+    s.turn = 27
+    s.자율 = 90
+    s.표현 = 90
+    s.현금 = 900
+    s.board = ['academy:5', 'self:1', 'academy:5', 'family', 'academy:5', 'family', 'family']
+    for (const r of active) assert(tryLesson(s, r), r.t)
+    const opening = scene(s, 27, id, i)
+    visits.add(opening.text.replace(/하린이|시우/g, '아이'))
+    assert.equal(s.faced[id], face)
+    assert.equal(s.현금, i === 1 ? 884 : 900)
+    const z = resume(s)
+    z.log = z.album = []
+    z.turn = 28
+    z.board[0] = 'academy:5'
+    assert.equal(e.pastChoice(z, id), i)
+    for (const r of active) assert.equal(tryLesson(z, r), null, r.t)
+    assert(tryLesson(z, homeKick))
+    const due = z.due.find((q) => q.id === 'a-gym-again')
+    assert.equal(!!due, i !== 1)
+    if (!due) continue
+    for (const turn of [30, 32, 34]) {
+      const h = resume(z)
+      h.turn = turn
+      h.week = 0
+      const item = { ...due, kind: 'story', week: 0 }
+      h.queue = [item]
+      const line = e.openStory(h, item).text
+      assert(line.includes(['세 달', '다섯 달', '일곱 달'][(turn - 30) / 2]), line)
+      assert.match(line, [[/울었다더니/, /멀리 돌아가던/], [/혼자 띠 매나/, /인사 못 하고/], [/맨 앞에 서/, /맨 뒤에 숨은/]][face][i / 2])
+      assert.match(e.choose(h, item, 0).then, [/앞니/, /혼자 맨 띠/, /열두 명/][face])
+    }
+  }
+  assert.equal(visits.size, 3)
+}
+console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 부른 세 시기, 예체능 학원 다섯 줄')

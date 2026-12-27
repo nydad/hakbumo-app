@@ -3,6 +3,17 @@
 // 갈래 안에서는 next 와 seen 으로 순서를 지킨다. 깃발 raise, raise2, jobless 는 월급을 바꾼다.
 // 양말을 짝짝이로 신거나 다 똑같은 걸로 산 집(stories-i.js 의 i-socks)
 const sameSocks = (s) => [0, 2].includes(pastChoice(s, 'i-socks'))
+// 짝사랑 소문과 지우개는 순서가 바뀐다. 마음이 끝났다고 한 뒤 처음 하는 얘기에서만 짚는다.
+function crushAgain(s, movie) {
+  const good = s.seen?.['w-leak-good'], bad = s.seen?.['w-leak-bad']
+  const last = good ?? bad
+  if (last == null || !hearts.is(s, 'gloves') || (s.flags?.moved != null && s.flags.moved >= last)) return ''
+  if (movie && !(s.seen?.['f-eraser'] < last)) return ''
+  if (bad != null && pastChoice(s, 'w-leak-bad') === 0) return '“칼국수 먹을 때는 진짜 다 잊은 줄 알았거든.”'
+  if (good != null && s.truths?.leak === 'loud') return '“내가 걔 별로라고 했던 거, 취소.”'
+  if (good != null && s.truths?.leak === 'seen') return '“그때 공책은 버렸는데, 걔는 아직 좋은가 봐.”'
+  return ''
+}
 const storiesF = [
   // ── 할머니: 전교 일등부터 졸업식까지
   {
@@ -2108,12 +2119,16 @@ const storiesF = [
     tone: 'listen',
     alarm: 'talk',
     title: '빌려준 지우개를 안 돌려받는단다',
-    text: (s) =>
-      '분식집에서 {아이}이/가 묻지도 않은 얘기를 꺼냈다. ' +
-      (s.affairs?.leak != null
-        ? '전에 좋아한다고 소문났던 {그애}이/가 올해 같은 반인데, 지우개를 빌려 가서 안 돌려준단다. '
-        : '같은 반 {그애}이/가 지우개를 빌려 가서 안 돌려준다고 한다. ') +
-      '하나 새로 사 주겠다고 했더니 고개를 젓는다. “아니, 안 돌려받을 거야.” 그러면서 어묵 국물만 두 번째 떠 온다.',
+    text: (s) => {
+      const again = crushAgain(s, false)
+      if (again) return '“{그애}이/가 내 지우개 빌려 갔어.” 분식집에서 {아이}이/가 어묵 국물을 한 모금 마시더니 덧붙였다. ' +
+        again + ' 돌려달라고 해 봤냐고 물으니 고개를 젓는다. “아니, 안 돌려받을 거야.”'
+      return '분식집에서 {아이}이/가 묻지도 않은 얘기를 꺼냈다. ' +
+        (s.affairs?.leak != null && !(s.flags.moved >= s.seen['w-leak-open'])
+          ? '전에 좋아한다고 소문났던 {그애}이/가 올해 같은 반인데, 지우개를 빌려 가서 안 돌려준단다. '
+          : '같은 반 {그애}이/가 지우개를 빌려 가서 안 돌려준다고 한다. ') +
+        '돌려달라고 해 봤냐고 물으니 고개를 젓는다. “아니, 안 돌려받을 거야.” 그러면서 어묵 국물만 두 번째 떠 온다.'
+    },
     pick: [
       {
         say: '“그 지우개 비싼 거야?” 하고 놀린다',
@@ -2157,7 +2172,12 @@ const storiesF = [
     alarm: 'talk',
     title: '못 보내고 있는 문자 한 통',
     // 10월에는 시험을 벌써 본 주가 많다. 중3은 9월에 봤다.
-    text: (s) => '{아이}이/가 {그애}한테 ' + (month(s) === 10 && s.week > examWeek(s) ? '중간고사도 끝났으니' : '중간고사 끝나고') + ' 영화 보자는 문자를 저녁 내내 못 보내고 있다. 물음표가 하나면 화난 것 같고 두 개면 매달리는 것 같단다. 별것도 아닌데 손에 땀까지 찼다.',
+    text: (s) => {
+      const again = crushAgain(s, true)
+      const when = month(s) === 10 && s.week > examWeek(s) ? '중간고사도 끝났으니' : '중간고사 끝나고'
+      return '{아이}이/가 {그애}한테 ' + when + ' 영화 보자는 문자를 저녁 내내 못 보내고 있다. ' +
+        (again ? again + ' ' : '') + '물음표가 하나면 화난 것 같고 두 개면 매달리는 것 같단다.' + (again ? '' : ' 별것도 아닌데 손에 땀까지 찼다.')
+    },
     pick: [
       {
         say: '“물음표는 하나. 지금 보내” 하고 등을 민다',

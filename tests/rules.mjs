@@ -9001,4 +9001,20 @@ test('배움터에 가기로 한 주에는 미리 잡아 둔 교실 이야기도
   assert(!s.queue.some((q) => q.id === 'c-read33'), '같은 주에 반 단톡방 이야기가 남았다')
 })
 
+// 연애 대사가 먼저 나오면 수능 달 첫 주에만 나오는 줄이 영영 사라진다.
+test('기숙사에서 짐을 싸서 돌아온 날은 사귀는 아이가 있는 고3에게도 나온다', () => {
+  const kind = Object.keys(e.highs).find((k) => e.highs[k].dorm)
+  let met = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = at(e.suneungMonth, seed)
+    Object.assign(s, { week: 0, school: e.highNames[kind], high: { aim: kind, sent: { [kind]: { in: true } } }, queue: [] })
+    s.seen['f-hangup'] = s.turn - 20
+    if (!e.dating(s) || e.highKind(s) !== kind) continue
+    const [line] = e.otherLines(s, [], false)
+    assert.equal(line?.act, 'dormback', JSON.stringify(line?.text))
+    met++
+  }
+  assert(met > 0, '기숙사에 살며 사귀는 고3을 못 만들었다')
+})
+
 finish()

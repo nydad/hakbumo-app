@@ -2097,11 +2097,19 @@ const {
     return soft('주사위가 붙은 선택도 사이에 따라 달라져요. 아직 아이의 성향을 모른다고 가정해 볼게요.') +
       '<div class="fp-bond">' + table(['나랑 사이', distant + ' 미만', distant + '~' + (close - 1), close + ' 이상'], [['통할 확률', ...chances]]) + '</div>'
   }
+  function bondHelp(s) {
+    if (finished(s)) return ''
+    const weeks = s.신뢰 >= trustLevels.help ? s.streak?.close || 0 : 0
+    const progress = s.flags?.beside?.year === year(s) ? ' 이번 학년에는 이미 아이가 먼저 나섰어요.'
+      : beside.close(s) ? ' 지금은 이 조건을 채웠어요.'
+      : weeks ? ` 지금까지 ${weeks}주 이어졌어요.` : ''
+    return soft(`‘나랑 사이’가 ${trustLevels.help} 이상으로 ${beside.weeks}주 이어지면 지친 날 아이가 먼저 나설 수 있어요. 집안일을 도와 내 체력을 채워 주거나, 속얘기를 꺼내 자기 스트레스를 덜어요. 한 학년에 한 번까지예요.` + progress)
+  }
   function childHabits(s, ways) {
     const close = trait(s, '신뢰', bondHint(s))
     const why = more('아이와 가까워지면 뭐가 좋을까?',
       soft(`‘나랑 사이’가 ${trustLevels.talk} 이상이면 “무슨 일 있어?” 하고 물을 때 아이가 속얘기를 해 줘요. 미리 알면 일이 덜 커져요.`) +
-      bondExample(s) +
+      bondExample(s) + bondHelp(s) +
       soft('평소에도 가까울수록 스트레스를 덜 받고 의욕을 지키기 쉬워요. 같은 시간을 공부해도 더 많이 배워요. 고등학교에선 잘하는 과목을 더 끌어올릴 때도 도움이 돼요.') +
       soft('졸업 뒤에도 그동안 쌓은 신뢰가 남아요. 함께 보낸 모든 해가 영향을 주고, 그중에서도 마지막 두 해와 지금의 사이가 중요해요.'))
     const today = finished(s) ? [] : [

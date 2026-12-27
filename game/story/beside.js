@@ -1,9 +1,9 @@
 'use strict'
-// 사이가 좋은 집에서만 오는 날. 나와 아이 사이가 석 달 넘게 72를 지키면, 누군가 지친 주에 아이가 먼저 나선다.
+// 사이가 좋은 집에서만 오는 날. 나와 아이 사이가 12주 연속 72 이상이면, 누군가 지친 주에 아이가 먼저 나선다.
 //   beside.line(s)   이번 주에 그런 날이 왔으면 흐르는 줄 하나. 한 학년에 한 번까지다
 // 움직이는 만큼은 하루 푹 쉰 정도다. 시험 점수는 건드리지 않는다.
 const beside = (() => {
-  const CLOSE = 72,
+  const weeks = 12,
     young = (s) => stage(s) < 2,
     grown = (s) => stage(s) > 1,
     rides = (s) => grown(s) && lessonCount(s.board) > 0 && !isVacation(s) && year(s) < 10
@@ -11,7 +11,7 @@ const beside = (() => {
     {
       key: '체력', is: (s) => s.체력 <= 42, fx: '체력+7',
       rows: [
-        { t: '저녁에 소파에 잠깐 누웠는데 눈을 떠 보니 아홉 시다. 설거지가 다 되어 있다. “내일 쌀도 씻어 놨어. 그건 좀 알아줘야 돼.” {아이}이/가 밥솥 눈금까지 보여 줬다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'talk', light: 'night' },
+        { t: '저녁에 소파에 잠깐 누웠는데 눈을 떠 보니 아홉 시다. 설거지가 다 되어 있다. “내일 아침에 먹을 쌀도 씻어 놨어. 그건 좀 알아줘야 돼.” {아이}이/가 밥솥 눈금까지 보여 줬다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'talk', light: 'night' },
         { t: '“오늘 저녁은 내가 할게.” {아이}이/가 달걀 네 개를 깼는데 두 개는 껍데기째 들어갔다. 골라내면서 먹었다. 앉아서 받아먹는 밥이 얼마 만인지 모르겠다.', place: 'dinner', who: 'me', face: 'home', run: 'talk' },
         { t: '장을 보고 오는데 {아이}이/가 길모퉁이에 나와 있다. 무거운 봉지를 뺏어 들고 앞장서서 걷는다. “{나} 요즘 오다가 두 번 쉬더라. 다 봤어.”', place: 'street', who: 'me', face: 'home', run: 'walk' },
         { t: '토요일 아침에 늦은 줄 알고 벌떡 일어났다. 알람이 꺼져 있다. 식탁에 식빵 두 장이랑 우유, {아이} 글씨로 쓴 쪽지가 있다. ‘토요일임. 다시 누우시오.’', place: 'kitchen', who: 'meOnly', run: 'rest', light: 'day' },
@@ -48,7 +48,7 @@ const beside = (() => {
     예민: '내 짜증이 {앞값}에서 {값}으로/로 줄었다.',
     스트레스: '{아이} 스트레스가 {앞값}에서 {값}으로/로 내려갔다.',
   }
-  const close = (s) => (s.streak.close || 0) >= 12 && s.신뢰 >= CLOSE
+  const close = (s) => (s.streak?.close || 0) >= weeks && s.신뢰 >= trustLevels.help
   function line(s) {
     const did = s.flags.beside || {}
     if (!close(s) || did.year === year(s) || finished(s) || s.omen || s.hush > 0 || affairHeavy(s) || awayNow(s) || dormTerm(s) || on(s, 'closed') || examPhase(s) === 0) return null
@@ -65,5 +65,5 @@ const beside = (() => {
     s.flags.beside = { year: year(s), said: [...said, feedMark({ act: 'beside', t: row.t })] }
     return { ...made, note: tell(s, '사이가 좋은 덕분에 ' + notes[day.key], { 앞값: was, 값: Math.round(s[day.key]) }), beside: true }
   }
-  return { line, days }
+  return { line, days, weeks, close }
 })()

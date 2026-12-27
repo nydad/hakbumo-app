@@ -1028,7 +1028,7 @@ function countStreaks(s) {
   mark('rift', s.부부 <= 30)
   mark('red', s.현금 < 0)
   // 나와 아이가 오래 가까운 집에는 아이가 먼저 나서는 날이 온다(story/beside.js).
-  mark('close', s.신뢰 >= 72)
+  mark('close', s.신뢰 >= trustLevels.help)
   mark('good', s.피로 <= 45 && s.신뢰 >= 65 && s.열정 >= 60)
 }
 // 지금 집안이 어떤지. 흐르는 줄(feed-home.js 의 mood)이 이 이름을 보고 고른다. 걱정스러운 것이 앞에 온다.
@@ -1400,6 +1400,8 @@ const amissBook = [
   [/급식|수련회|체험학습|수학여행|조퇴하고|모둠 발표|학교에서 (와서|애들이)|학교에 가(서 물어|면서)|칠판 앞|체육 시간[만을]|[1-7]교시|쉬는 시간|체육복|흰 양말|학교에서 온|학교에 늦|하굣길|등굣길|수업 시간|알림장/, (s, t) => !schoolToday(s) && !/방학|윈터스쿨|개학|초등학교 때|중학교 때|고등학교 때/.test(t)],
   [/붕어빵|귤|목도리|뜨개질|군고구마|손난로|핫팩/, (s) => month(s) > 3 && month(s) < 10],
   [/모기|선풍기|에어컨|수박|팥빙수|매미/, (s, t) => (month(s) > 10 || month(s) < 4) && !/지난여름|작년 여름|여름에/.test(t)],
+  // 예체능 학원은 남아 있어도 태권도는 그만둔 집. 배운 발차기나 하루 도우러 간 날은 남긴다.
+  [/태권도장|태권도 승급/, (s) => s.seen?.['a-taekwondo'] != null],
   // 텔레비전을 팔고 도로 살 때까지(a-tv)
   [/텔레비전|리모컨/, (s, t) => (on(s, 'tvSold') || s.after?.some((x) => x.id === 'a-tv' && x.i === 0)) && !/할머니|팔았더니/.test(t)],
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
@@ -1635,15 +1637,15 @@ function otherLines(s, nights, must) {
   if (!must && put(healLine(s))) return lines
   if (!must && typeof beside !== 'undefined' && put(beside.line(s))) return lines
   if (!must && typeof hearts !== 'undefined' && put(hearts.summer(s))) return lines
-  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다. 뒤에 두면 다른 줄에 밀려 졸업할 때까지 한 번도 안 나온다.
-  if (!must && year(s) === 9 && month(s) > 4 && dating(s) && s.turn - (s.flags.loveLine ?? 0) > 2 && !s.omen && !(s.hush > 0) && !affairLow(s) && !awayNow(s) && examPhase(s) !== 0 && put(feedLine(s, 'love'))) {
-    s.flags.loveLine = s.turn
-    return lines
-  }
   // 기숙사에 살던 고3은 수능 달에 짐을 싸서 집에 온다.
   if (s.turn === suneungMonth && s.week === 0 && highs[highKind(s)].dorm && put(feedLine(s, 'dormback'))) return lines
   // 수능만 보기로 한 집이 원서를 쓰기 전에 마음을 바꾸는 날. 원서 화면보다 먼저 나와야 한다(senior.js).
   if (put(seniorYear.turnLine(s))) return lines
+  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다. 뒤에 두면 다른 줄에 밀려 졸업할 때까지 한 번도 안 나온다. 그 주에만 나오는 위의 두 줄보다는 뒤다.
+  if (!must && year(s) === 9 && month(s) > 4 && dating(s) && s.turn - (s.flags.loveLine ?? 0) > 2 && !s.omen && !(s.hush > 0) && !affairLow(s) && !awayNow(s) && examPhase(s) !== 0 && put(feedLine(s, 'love'))) {
+    s.flags.loveLine = s.turn
+    return lines
+  }
   // 배치표의 불이 꺼지거나 켜진 주에는 그 얘기부터 한다.
   // 학교에 안 나가는 동안에는 배치표 얘기를 안 한다. 불은 냉장고에서 볼 수 있다.
   const off = crux.away(s)
