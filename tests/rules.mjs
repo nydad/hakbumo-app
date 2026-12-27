@@ -2138,7 +2138,11 @@ test('이어짐: 빚 때문에 가른 돈은 부부 사이가 나아진 뒤에 �
   const cool = Object.assign(copy(s), { 부부: 50 }),
     soon = copy(s)
   soon.seen['w-debt-half'] = 89
+  // 아직 서먹한 집은 못 합쳤다는 말을 한 번만 하고, 나중에 사이가 나아지면 그때 합친다.
+  assert.match(e.looseEnds.line(cool).text, /누렇게 바랬다/)
+  assert(e.looseEnds.split(cool) && !e.looseEnds.joined(cool))
   assert.equal(e.looseEnds.line(cool), null)
+  assert.match(e.looseEnds.line(Object.assign(cool, { 부부: 70 })).text, /한 통장/)
   assert.equal(e.looseEnds.line(soon), null)
   assert(e.looseEnds.split(s))
   assert.match(e.looseEnds.line(s).text, /한 통장/)
@@ -3032,7 +3036,9 @@ test('세 번째 집: 내 어릴 적은 앞 회차에서 정말 있었던 대로
   const late = [...e.linesN, ...e.linesY].filter((r) => r.late)
   // 그 뒤에 더한 줄은 이 줄들보다도 뒤에 있다.
   const from = e.feedLines.indexOf(late[0])
-  assert(from > Math.max(...[...e.linesKid2, ...e.linesL].map((r) => e.feedLines.indexOf(r))), '뒤 파일의 줄 번호가 밀린다')
+  assert(from > Math.max(...[...e.linesKid2, ...e.linesL.filter((r) => !r.late)].map((r) => e.feedLines.indexOf(r))), '뒤 파일의 줄 번호가 밀린다')
+  // 우산 이야기에 더한 줄은 여기서 이미 붙인 줄 뒤에 온다.
+  for (const r of e.linesL.filter((r) => r.late)) assert(e.feedLines.indexOf(r) >= from + late.length, '먼저 붙인 줄의 번호가 밀린다')
   same(e.feedLines.slice(from, from + late.length).map((r) => r.t), late.map((r) => r.t))
   // 두 번째 수능이 끝난 집과 기숙 학원에 간 집에는 집에서 재수하는 줄이 안 나온다.
   for (const more of [{ sat: {} }, { repeatMode: 3 }]) {

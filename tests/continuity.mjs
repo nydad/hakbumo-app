@@ -3864,6 +3864,7 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
       assert.equal(scene(face, turn, id).text.includes('화분'), t > 375)
     } else {
       home.flags.phone = true
+      home.faced = { 'w-trip-phone': 0 }
       for (const song of ['mine', 'theirs', 'nap']) {
         const r = resume(home)
         r.temper.reason = true
