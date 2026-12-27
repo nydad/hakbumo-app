@@ -4798,3 +4798,69 @@ console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시
   assert.equal(visits.size, 3)
 }
 console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 부른 세 시기, 예체능 학원 다섯 줄')
+
+// 설거지로 갚는 날. 신발을 산 까닭은 봉투를 열었을 때가 아니라 할머니께 드린 뒤에야 안다.
+{
+  function later(saved, end) {
+    const s = resume(saved)
+    s.turn = 119
+    s.affairs = { scam: end }
+    s.style = {}
+    e.homeLater.recall()
+    // 다른 추억으로 넘어가지 않는 집을 골라 실제 10년 뒤 글에서 확인한다.
+    for (let seed = 1; seed <= 32; seed++) {
+      s.seed = seed
+      if (e.roll(s, 'later/deed', 0) > 0.3) continue
+      return e.homeLater.page(s, {
+        ahead: '', tie: 'home', cold: false, c: null, first: { text: '졸업했다.', place: 'living' },
+        m: { bond: 65 }, home: { hobby: () => 0 },
+      }).since
+    }
+    assert.fail('사기 사건을 돌아볼 집')
+  }
+  const amounts = { card: '스물다섯', more: '일흔', pool: '일흔다섯' }
+  const fee = { card: 0, more: 14, pool: 15 }
+  let count = 0
+  for (const truth of Object.keys(amounts)) for (const shoes of [-1, 0, 1, 2]) for (const rest of [-1, 0, 2]) {
+    const s = family(91 + shoes, Number(rest === 0), Number(shoes > 0))
+    if (shoes >= 0) {
+      s.yarn = { id: 'shoes', step: 3, how: [1, 0] }
+      scene(s, 40, 'z2-shoes-3', shoes ? 2 : 0)
+      if (shoes !== 1) scene(s, 42, 'z2-shoes-4', 0)
+      s.yarn = null
+    }
+    s.truths = { scam: truth }
+    scene(s, 46, 'w-scam-open', rest === -1 ? 2 : 0)
+    if (rest >= 0) scene(s, 46, 'w-scam-rest', rest, 2)
+    scene(s, 47, 'w-scam-again', 2)
+    s.log = s.album = []
+    const a = resume(s)
+    const text = scene(a, 48, 'w-scam-bad', 0).result.then
+    assert.equal(a.현금, s.현금 - fee[truth])
+    assert(text.includes(amounts[truth] + ' 번'), text)
+    assert(text.includes(rest === 2 ? '용돈도' : rest < 0 ? '수업료로 치자며' : '안 갚아도 된다며'), text)
+    assert.equal(text.includes('그때도'), shoes === 1, text)
+    assert.equal(text.includes('할머니 신발'), shoes === 2, text)
+    count++
+  }
+  const wake = (s) => e.tell(s, e.affairs.scam.wake.good[0].t(s))
+  for (const end of ['good', 'bad']) for (const i of [0, 1]) {
+    const s = family()
+    s.truths = { scam: 'pool' }
+    scene(s, 46, 'w-scam-open', 0)
+    scene(s, 47, 'w-scam-rest', 1)
+    const id = 'w-scam-' + end
+    const text = scene(s, 48, id, i).text
+    s.log = s.album = []
+    const z = resume(s)
+    if (end === 'good') {
+      assert.match(text, /친구들 몫 십만 원/)
+      assert.match(wake(z), i ? /볼펜/ : /구매 확정/)
+    }
+    assert.match(later(z, end), end === 'good' ? (i ? /볼펜/ : /돈 넘어가는/) : (i ? /송금하기 전에/ : /이천 원/))
+    delete z.storyAnswers[id]
+    if (end === 'good') assert.doesNotMatch(wake(z), /볼펜|구매 확정/)
+    assert.doesNotMatch(later(z, end), /볼펜|돈 넘어가는|이천 원/)
+  }
+  console.log('통과 · 사기 사건의 돈과 설거지 약속 ' + count + '가지, 신발을 샀던 날과 마지막 선택 네 가지, 기록이 없는 집')
+}

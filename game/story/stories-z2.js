@@ -139,7 +139,7 @@ const storiesZ2 = (() => {
       },
       {
         place: 'room', who: 'child', face: 'shy', tone: 'listen', alarm: 'knock', light: 'night',
-        title: '서랍 속 봉투',
+        title: '서랍 속 봉투', keepAnswer: true,
         text: (s) => '자기 전에 {아이}이/가 잠갔던 서랍을 열었다. 봉투 겉에 ‘9만 8천 원’이라고 쓰여 있다. ' + by(2, '역에서 받은 5만 원에 용돈을 더하니 7만 8천 원. 2만 원이 모자란다.', '레고는 아직 현관에 있다. 모은 용돈은 2만 8천 원. 7만 원이 모자란다.', '안 깎고 받아 온 돈에 용돈까지 7만 8천 원. 2만 원이 모자란다.', '안에 든 돈은 그보다 모자란단다.')(s) + ' “뭐 살 건지는 비밀이야. 추워지기 전에 사야 돼.”',
         pick: [
           { say: '내가 4만 원을 보태 준다', mark: '돈', fx: '신뢰+7 의욕+4 현금-4', then: '봉투에 4만 원을 넣어 주고, 사고 남으면 다른 데 보태라고 했다. {아이}이/가 뒷면에 ‘{나} 4만 원’이라고 적었다. “{나}도 같이 산 걸로 해 줄게.” 그러고는 처음으로 봉투를 끌어안고 웃었다.', face: 'cheer' },
@@ -149,7 +149,6 @@ const storiesZ2 = (() => {
       },
       {
         place: 'living', who: 'grandma', face: 'home', tone: 'smile', alarm: 'bell',
-        keepAnswer: true,
         title: '할머니가 못 산 신발',
         keepAnswer: true,
         text: (s) => (pastChoice(s, 'b-phone-due') === 1 && on(s, 'phone')
