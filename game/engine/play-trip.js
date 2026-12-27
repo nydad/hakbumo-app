@@ -169,7 +169,7 @@ const tripPlay = (() => {
         ? { title: '졸음쉼터에서 45분', face: 'sleepy', text: '{아이}이/가 “신호등이 초록불이야, {나}” 했다. 고속도로에는 신호등이 없다. 내가 졸까 봐 시험한 거란다. 졸음쉼터에 차를 세우고 45분을 잤다.' }
         : { title: '졸음쉼터에서 45분', face: 'sleepy', text: '{짝}이/가 “저 신호만 지나면” 했다. 고속도로에는 신호등이 없다. 얼른 졸음쉼터에 차를 세웠다. {짝}은/는 의자를 젖히기도 전에 코를 골았다. 45분을 재웠다.' }
   // 길에서 고른 것이 숙소에 닿은 뒤에 돌아온다. 두고 온 물건과 마지막 노래 한 줄씩이다.
-  const echoes = (s, at) => {
+  const echoes = (s, at, late) => {
     const [, thing, , song] = at.did || []
     return [
       {
@@ -180,7 +180,8 @@ const tripPlay = (() => {
       {
         mine: '짐을 나르는데 {아이}이/가 아까 그 옛날 노래를 흥얼거린다. 왜 부르냐고 했더니 안 불렀다고 우긴다.',
         theirs: (apart(s) ? '내가' : '{짝}이/가') + ' {아이} 노래를 틀리게 부르면서 짐을 날랐다. {아이}이/가 쫓아다니면서 가사를 고쳐 줬다.',
-        nap: apart(s) ? '{아이}이/가 내 코 고는 소리를 똑같이 따라 했다. 숙소 주인까지 웃었다.' : '{아이}이/가 {짝} 코 고는 소리를 똑같이 따라 했다. 숙소 주인까지 웃었다.',
+        nap: '{아이}이/가 ' + (apart(s) ? '내' : '{짝}') + ' 코 고는 소리를 똑같이 따라 했다. ' +
+          (late ? '웃다가 옆방에서 들을까 봐 입을 막았다.' : '숙소 주인까지 웃었다.'),
       }[song],
     ].filter(Boolean)
   }
@@ -197,7 +198,7 @@ const tripPlay = (() => {
     if (at.spent) put('현금', -at.spent)
     if (at.body) put('체력', -at.body)
     if (two) delete fx.부부
-    const back = ' ' + echoes(s, at).join(' '),
+    const back = ' ' + echoes(s, at, how === 'late').join(' '),
       sick = { pee: '졸음쉼터 화장실까지 뛴 얘기', nod: '졸음쉼터에서 코 곤 얘기', sick: '과자 봉지에 토한 얘기' }[at.bad[0]]
     const pages = {
       fine: {
@@ -233,10 +234,10 @@ const tripPlay = (() => {
       keep: { how, late: Math.max(0, late), did: at.did || [], times: (last?.times || 0) + 1 },
       album:
         how === 'late'
-          ? sea(s) + '까지 ' + span(at.t) + ' 걸렸다. 화분 일곱 개를 들춰서 열쇠를 찾았다.'
+          ? sea(s) + '까지 ' + span(at.t) + ' 걸렸다. ' + (small(s) ? '여섯 번째' : '일곱 번째') + ' 화분 밑에서 열쇠를 찾았다.'
           : at.did?.[1] === 'back'
             ? sea(s) + '까지 ' + span(at.t) + '. 두고 온 ' + (small(s) ? '토끼 인형을' : gear(s, '을/를')) + ' 찾으러 차를 돌렸다.'
-            : sea(s) + '까지 ' + span(at.t) + '. 여섯 시 전에 숙소에 도착했다.',
+            : sea(s) + '까지 ' + span(at.t) + (late === 0 ? '. 약속한 여섯 시에 딱 맞춰 도착했다.' : '. 여섯 시 전에 숙소에 도착했다.'),
     }
   }
   // 저절로 하는 집은 시간이 남으면 챙기고 빠듯하면 짧은 쪽을 고른다.

@@ -2131,11 +2131,13 @@ function choose(s, item, i, by = '') {
   }
   // 공연 전의 선택과 박수가 나온 뒤를 구분한다. 별거 중이거나 다른 사람이 정한 날엔 두 부모를 그리지 않는다.
   const applause = e.id === 'o-band' && p === e.pick[0] && !slipped && (!by || by === 'me') && !on(s, 'separate')
+  // 해운대 집은 남해로 간다. 여행지 선택, 그날의 결과와 방학 앨범이 같은 바다여야 한다.
+  const coast = s.area === 6 && e.id.startsWith('w-trip-') && r.place === 'regions:8' ? 'regions:9' : ''
   const entry = note(
     s,
     view.title,
     told ? then : bareSay(say) + ' → ' + then,
-    applause ? 'moments8:9' : r.place || p.place || placeNow(s, e),
+    applause ? 'moments8:9' : coast || r.place || p.place || placeNow(s, e),
     !!e.photo,
   )
   // 치킨집이나 극장처럼 이름표로 정해지는 자리는 앨범에서도 그 자리로 보인다.
@@ -2200,7 +2202,7 @@ function choose(s, item, i, by = '') {
     face: r.face || (slipped ? '' : p.face) || e.face || '',
     tone: r.tone || q.tone || e.tone || '',
     who: his ? 'partner' : told ? (/^(friend|family)$/.test(r.who || q.who) ? r.who || q.who : 'child') : r.who || q.who || castOf(s, e),
-    place: r.place || q.place || placeNow(s, e),
+    place: coast || r.place || q.place || placeNow(s, e),
     light: r.light || (slipped && r.place ? '' : q.light) || (r.place || q.place ? '' : e.light) || '',
     // 자리를 옮기지 않았으면 처음 장면의 이름표를 그대로 쓴다.
     tag: tell(s, r.tag || (slipped && r.place ? '' : q.tag) || (r.place || q.place ? '' : e.tag) || ''),
