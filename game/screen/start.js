@@ -1090,19 +1090,15 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   const stepsOf = () => ['이름', '우리 집', '동네', ...(offered() ? ['경력'] : [])]
   function table(n, ask, body, next, go, back = [() => home(true), stepName, stepHome, stepTown][n]) {
     const el = paint(
-      `<div class="st st-make${fast() ? ' st-fast' : ''}" data-step="${n}">
-        <div class="st-top">${btn('◀ 뒤로', () => back(), 'st-small st-back-step')}${
-          fast()
-            ? '<p class="st-span">초5부터 졸업까지 8년</p></div>'
-            : `
+      `<div class="st st-make" data-step="${n}">
+        <div class="st-top">${btn('◀ 뒤로', () => back(), 'st-small st-back-step')}
           <ol class="st-road" aria-label="${stepsOf().length}단계 가운데 ${n + 1}단계">${stepsOf()
             .map(
               (v, i) =>
                 `<li class="${i < n ? 'past' : ''}"${i === n ? ' aria-current="step"' : ''}>${v}</li>`,
             )
             .join('')}</ol>
-          ${btn('그냥 시작 ▶▶', () => quick(n), 'st-small', false, '나머지는 추천대로 정해요')}</div>`
-        }
+          ${btn('그냥 시작 ▶▶', () => quick(n), 'st-small', false, '나머지는 추천대로 정해요')}</div>
         <h1 class="st-ask">${ask}</h1>
         <div class="st-set">${body}</div>
         <div class="st-foot">${btn(`<b>${next}</b>`, go, 'st-go st-next')}</div>
@@ -1118,16 +1114,14 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function quick(n) {
     if (n < 1) plan.diff = 1
-    if (n < 2) plan.area = presets[plan.diff].area
+    if (n < 2) plan.area = phone() ? luckyTown() : presets[plan.diff].area
     if (offered() && !plan.trade) plan.trade = tradesFor(lastBook())[0].key
     begin()
   }
   const tidy = (v) => v.replace(/[^가-힣a-zA-Z]/g, '').slice(0, 6)
   const calling = () => plan.name || givenNames[plan.girl][plan.pick[plan.girl]]
-  // 휴대폰에서는 이름만 정하면 바로 시작한다. 형편과 동네는 골라 두고 한 줄로 보여 준다. PC 는 세 걸음을 다 걷는다.
   const phone = () => innerWidth <= 810
-  const fast = () => !!plan.fast
-  // 처음이면 은평구 맞벌이 집이고, 두 번째 아이부터는 지난번에 안 살아 본 동네 가운데 학원비가 남는 곳이다.
+  // 휴대폰에서 먼저 골라 두는 동네. 처음이면 은평구 맞벌이 집이고, 두 번째 아이부터는 지난번에 안 살아 본 동네 가운데 학원비가 남는 곳이다.
   function luckyTown() {
     const home = presets[plan.diff].area,
       last = lastBook()
@@ -1137,9 +1131,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   // 우리말 이름은 '서윤이로', 영어 이름은 읽는 법을 알 수 없어 조사 없이 쓴다.
   const settled = (n) => (/^[a-z]+$/i.test(n) ? `‘${n}’, 이 이름으로 할게요` : calledName(n) + '로 할게요')
-
-  const named = (n) =>
-    !fast() || offered() ? settled(n) : /^[a-z]+$/i.test(n) ? `‘${n}’, 이 이름으로 시작하기` : calledName(n) + '로 시작하기'
 
   // 첫 걸음. 새 교과서에 이름을 쓴다.
   // 지은 이름을 듣고 아이가 하는 말. 앞에 걸리는 것부터 쓴다.
@@ -1210,8 +1201,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     // 뒤에 나올 집 사진과 동네 사진을 미리 부른다.
     ;['daily', 'momdad4', 'rooms', 'homefocus', 'regions', 'moments3'].forEach(grab)
     if (anew) {
-      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()), fast: phone() }
-      if (fast()) plan.area = luckyTown()
+      plan = { girl: 1, mom: 1, diff: 1, area: 0, name: '', pick: givenNames.map((names) => Math.floor(Math.random() * names.length)), seed: newSeed(after, Date.now()) }
+      if (phone()) plan.area = luckyTown()
     }
     const pair = (key, tag, names) =>
       `<div class="st-pair" role="group" aria-label="${tag}"><i>${tag}</i>${names
@@ -1222,8 +1213,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         <div class="st-bust"><canvas width="${SPRITE}" height="${SPRITE}"></canvas></div>${controls}</div>`
     const el = table(
       0,
-      '새 교과서에 아이 이름을 써 주세요' +
-        (fast() ? '' : '<small>성향은 아이마다 달라요. 키우면서 하나씩 알아 가요.</small>'),
+      '새 교과서에 아이 이름을 써 주세요<small>성향은 아이마다 달라요. 키우면서 하나씩 알아 가요.</small>',
       `<div class="st-den" aria-hidden="true"><canvas></canvas></div><i class="st-edge"></i>
       ${seat('me', pair('mom', '나는', rows('1,엄마 0,아빠')))}
       ${seat('kid', pair('girl', '아이는', rows('1,딸 0,아들')))}
@@ -1235,15 +1225,10 @@ const { home, prologue, help, careerStep, startKit } = (() => {
             enterkeyhint="done" aria-label="아이 이름" /></span></label>
         <button type="button" class="st-dice" aria-label="다른 이름 뽑기">
           <canvas width="22" height="22"></canvas></button>
-      </div>${fast() ? lot() : ''}`,
+      </div>`,
       '',
-      () => (!fast() ? stepHome() : offered() ? stepCareer(begin, stepName) : begin()),
+      stepHome,
     )
-    const own = el.querySelector('.st-own')
-    own?.addEventListener('click', () => {
-      plan.fast = false
-      stepHome()
-    })
     const input = el.querySelector('input'),
       [mine, kids] = el.querySelectorAll('.st-seat'),
       nextText = el.querySelector('.st-next b')
@@ -1282,7 +1267,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     const call = (word, mood = 'sulky') => {
       const n = calling()
       input.placeholder = givenNames[plan.girl][plan.pick[plan.girl]]
-      nextText.textContent = named(n)
+      nextText.textContent = settled(n)
       speak(mine, /[가-힣]$/.test(n) ? n + particle(n, '아/야') + '!' : n + '!')
       const joke = plan.name && jokes.find(([test]) => test.test(n))
       const [said, face] = word
@@ -1307,7 +1292,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
         half = /[ㄱ-ㅎㅏ-ㅣㆍᆞᆢ]$/.test(raw)
       plan.name = clean
       noise('tick')
-      nextText.textContent = named(calling())
+      nextText.textContent = settled(calling())
       const my = ++wait
       // 글자를 아직 만드는 중이면 부르지 않고 기다린다.
       later(half ? 900 : 320, () => {
@@ -1404,13 +1389,6 @@ const { home, prologue, help, careerStep, startKit } = (() => {
     mother()
     press()
     call()
-  }
-  // 골라 둔 집 한 줄. 마음에 안 들면 집과 동네를 직접 고르러 간다.
-  function lot() {
-    const v = presets[plan.diff]
-    return `<div class="st-lot"><p><b>${towns[plan.area][0]}, ${v.name}</b>
-      <span>월급 ${manwon(v.salary[0] + v.salary[1])}, 통장 ${manwon(v.bank)}</span></p>
-      <button type="button" class="st-own">직접 고르기</button></div>`
   }
   function drawDice(g, n) {
     const p = plot(g, 0, 0)
@@ -2955,7 +2933,7 @@ const { home, prologue, help, careerStep, startKit } = (() => {
   }
   function begin() {
     remember()
-    firstDay(() => openDay(familyOf()), fast())
+    firstDay(() => openDay(familyOf()))
   }
   // 새 집을 저장하고 초5 첫날을 연다. make 는 그 집을 만든다.
   function firstDay(make, brief = phone()) {

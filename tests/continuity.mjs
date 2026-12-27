@@ -1845,7 +1845,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
 
 // 좋은 결말도 비용을 내거나 그 대답을 몇 달 뒤 다시 물으면 두 가지 모두 보인다.
 {
-  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt', 'lend']
+  const families = ['party', 'copy', 'punch', 'vote', 'breakup', 'notes', 'floor', 'group', 'parttime', 'debt', 'lend', 'moms']
   for (let n = 0; n < 8; n++) {
     const s = family(137 + n, 1, n % 2)
     s.체력 = 100
@@ -1865,7 +1865,7 @@ console.log('통과 · 여덟 아이가 대학 지도에서 본 것과 하트를
     }
     assert(e.shownOnly(s, e.storyOf('w-ai-good')) >= 0)
   }
-  console.log('통과 · 돈이나 다음 약속이 걸린 열한 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
+  console.log('통과 · 돈이나 다음 약속이 걸린 열두 가지 마무리에서 같은 집도 양쪽을 고를 수 있다')
 }
 
 // 필통을 먼저 산 사람, 버린 필통, 주말에 같이 산 것과 내일 다시 들고 갈 것이 뒤섞이지 않아야 한다.
@@ -3454,4 +3454,82 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   assert.equal(metrics[5].above, metrics[6].above)
   assert(metrics[5].power < metrics[6].power)
   console.log('통과 · 아이와 사이 45·60 전후의 간식값과 첫사랑 대화, 55·72·85에서 의욕과 공부, 고등학교 과목별 성장')
+}
+
+// 단톡방에서 부모가 한 실수를 떠안은 아이만 나중에 같은 걱정을 한다.
+{
+  let total = 0
+  for (let seed = 1; seed <= 8; seed++) for (const i of [0, 1, 2]) {
+    const s = family(seed, i % 2, seed % 2)
+    const then = scene(s, 25, 'a-wrong-chat', i).result
+    const z = resume(s)
+    z.log = []
+    z.album = []
+    z.truths = { moms: 'kids' }
+    const chat = scene(z, 59, 'w-moms-open', i)
+    assert.equal(chat.text.includes('저 봤어요'), then.then.includes('저 봤어요'))
+    assert.equal(chat.text.includes('핑계'), i === 1)
+    assert.equal(chat.text.includes('바로 전화해서'), i === 2)
+    const child = scene(resume(z), 60, 'w-moms-child', 1)
+    assert.equal(child.text.includes('또 내가 폰'), i === 1)
+  }
+  const endings = new Set()
+  for (const truth of ['mine', 'rumor', 'kids']) for (const start of [0, 1, 2]) {
+    const s = family(652 + start, start % 2, truth === 'mine' ? 0 : 1)
+    s.현금 = 2000
+    s.truths = { moms: truth }
+    const row = scene(s, 26, 'w-moms-open', start)
+    assert.doesNotMatch(row.text, /단톡방에 글|핑계/)
+    const call = scene(resume(s), 26, 'w-moms-hurt-one', 0, 2)
+    assert.equal(call.text.includes('그날 전화'), start === 1)
+    assert.doesNotMatch(call.text, /카페/)
+    assert.equal(scene(resume(s), 26, 'w-moms-coffee', 0, 3).text.includes('둘만 남'), start === 2)
+    for (const meet of [false, true]) for (const child of [0, 1, 2, null]) {
+      const z = resume(s)
+      if (meet) scene(z, 26, 'w-moms-hurt-one', 0, 3)
+      if (child != null) {
+        const pillow = scene(z, 27, 'w-moms-child', child)
+        if (child === 1) assert.match(pillow.result.then, meet ? /만나서/ : start === 1 ? /금방 끊/ : /아직 못 했/)
+      }
+      const cart = scene(z, 27, 'w-moms-mart', truth === 'kids' ? 2 : 1, 3)
+      if (truth === 'kids') assert.match(cart.result.then, [/그날 밤/, /서운했다며/, /어른들 일이라며/, /모둠 숙제/][child ?? 3])
+      assert.match(scene(resume(z), 28, 'w-moms-hurt-one').text, /마트에서/)
+      for (const good of [0, 1]) {
+        const r = resume(z)
+        scene(r, 29, 'w-moms-good', good)
+        assert.equal(e.pastChoice(resume(r), 'w-moms-good'), good)
+        r.turn = 30
+        const wake = e.wakeLine(r)
+        assert.match(wake.text, good ? /빨래/ : /무릎/)
+        total++
+      }
+      if (child !== 0 || meet) continue
+      for (const choice of [0, 1, 2]) {
+        const ended = resume(z)
+        scene(ended, 29, 'w-moms-bad', choice)
+        for (const gap of [11, 12, 13]) for (let i = 0; i < 3; i++) {
+          const next = resume(ended)
+          const bus = scene(next, 29 + gap, 'w-moms-later', i)
+          assert.match(bus.text, [/한 해 가까이/, /꼬박 일 년/, /일 년 넘게/][gap - 11])
+          assert.match(bus.text, [/어색하게/, /반찬통/, /게임/][choice])
+          if (truth === 'rumor' && i === 2) assert.match(bus.result.then, /셋이 보자고/)
+          assert.equal(e.pastChoice(resume(next), 'w-moms-later'), i)
+          if (gap === 11 && choice === 2) {
+            next.turn = 119
+            next.style = {}
+            const last = e.epilogue(next, -1)
+            const words = last.since + last.ten.last
+            assert.doesNotMatch(words, /모임 사람을 마트에서 만나면 서로 다른 줄/)
+            if (/학부모 모임/.test(words)) {
+              assert.match(words, [/계산대까지/, /장은 각자/, /묵은 얘기/][i])
+              endings.add(i)
+            }
+          }
+          total++
+        }
+      }
+    }
+  }
+  assert.equal(endings.size, 3)
+  console.log('통과 · 단톡방에서 한 실수와 세 집의 모임, 아이에게 한 말, 화해하기까지 걸린 시간과 결말 ' + total + '가지')
 }
