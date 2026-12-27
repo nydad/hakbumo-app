@@ -4624,3 +4624,27 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
 }
 console.log('통과 · 대학 구경을 미룬 집, 같이 간 집, 혼자 가 본 두 결과와 나중에 들른 날')
+
+// 평촌 벼룩시장은 달력에 직접 적힌 선택이 없어도 동네와 첫 봄의 추첨으로 열린다.
+{
+  const s = e.startFamily({ girl: 0, mom: 1, diff: 1, name: '도현', area: 8 }, 1770)
+  const id = 'ho-t-flea'
+  for (let n = 0; n < 160 && s.turn < 28; n++) {
+    const q = e.current(s)
+    if (q?.id === id) break
+    if (q) e.autoItem(s, q)
+    else e.weekTick(s)
+  }
+  assert.equal(e.current(s)?.id, id)
+  assert(s.turn < 28)
+  const first = e.openStory(s, e.current(s))
+  assert.match(first.text, /평촌 중앙공원/)
+  for (const [i, now, after] of [[0, /풀어 주셨다/, /매일 차고/], [1, /베개 밑/, /치킨/], [2, /중고|6만 원/, /할아버지/]]) {
+    const z = resume(s)
+    const answer = e.choose(z, e.current(z), i)
+    assert.match(answer.then, now)
+    const h = resume(z)
+    assert.match(e.sceneLine(h, 'after', e.afterBook[id][i]).text, after)
+  }
+}
+console.log('통과 · 평촌의 첫 봄에 실제로 열린 벼룩시장과 시계를 팔아 버린 뒤 세 갈래')
