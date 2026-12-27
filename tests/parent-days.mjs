@@ -85,6 +85,7 @@ try {
         s = startFamily({ name: '민준' }, 1)
         Object.assign(s, { turn: 96, week: 0, dir: 'like', role: 'near', 현금: -62, wishDir: 'easy', queue: [{ kind: 'season', week: 0 }] })
         s.since = { ...snapshot(s), turn: 93 }
+        s.door = [{ y: 8, way: 'near', neat: true }] // 3월 2일 현관은 벌써 봤다
         s.flags.vowed = []
         s.board = planBoard(s, 'like')
         const rows = seasonDirs(s), pick = forks.now(s, rows.filter((d) => d.only)).picks[0]

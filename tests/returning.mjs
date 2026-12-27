@@ -125,6 +125,12 @@ const cases = {
   '해가 바뀌는 주에 새로 고쳐도 3월 2일 현관이 나온다': [휴대폰, { slot: march }, async (page, press) => {
     await press('.st-resume', /이어하기/)
     await page.waitForFunction(() => (s.door || []).some((d) => d.y === 3), null, { timeout: 15000 }).catch(() => assert.fail('현관을 건너뛰었다'))
+    // 현관을 넘기면 하던 데로 돌아간다.
+    for (let k = 0; k < 8 && (await page.evaluate(() => view === 'flow')); k++) {
+      await page.evaluate(() => [...document.querySelectorAll('#under button')].find((b) => /다음/.test(b.innerText) && b.offsetParent)?.click())
+      await page.waitForTimeout(1300)
+    }
+    assert.equal(await page.evaluate(() => view), 'yr-asks', '현관 다음에 올해의 부탁으로 안 넘어간다')
   }],
   // 한 번 끊긴 인물 그림을 아무도 다시 안 불러서 장면에 사람이 없었다.
   '한 번 끊긴 그림은 스스로 다시 받는다': [휴대폰, { slot: going, cut: /\/(home|kids|momdad1)[-\w]*\.webp/ }, async (page) => {
