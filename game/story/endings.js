@@ -3483,7 +3483,7 @@ const {
       !afterYears.apart(tie) || livedAs(s).apart
         ? ''
         : once(s, 'partAfter')
-          ? '{아이}이/가 졸업하고 나서 {짝}과/와 나는 잠깐만 따로 살아 보기로 했다. 그런데 그대로 몇 해가 지났다. '
+          ? (year(s) < 10 ? '{아이}이/가 졸업하고 나서 ' : '{아이}이/가 재수를 마치고 나서 ') + '{짝}과/와 나는 잠깐만 따로 살아 보기로 했다. 그런데 그대로 몇 해가 지났다. '
           : '{아이}이/가 스무 살 되던 가을에 {짝}이랑/랑 따로 살기로 했다. 이번에는 싸우고 나간 게 아니라 둘이 의논해서 정했다. '
     const later = homeLater.page(s, {
       m: metrics,
@@ -3544,7 +3544,11 @@ const {
       // 졸업할 때는 같이 살고 있던 집이면 그 뒤 일을 한 줄 먼저 알려 준다.
       scene: later.scene,
       // 왜 이 결말이 됐나 한 줄(homelater.js). 옛 기록에는 없다.
-      why: homeLater.why(s, { tie, m: metrics, c, home, hated: disliked(s, home), pushy: pushyHome(home) }),
+      // 따로 살아 보겠다고 해 놓고 그대로 같이 산 집에는 그 얘기가 어떻게 됐는지도 적는다.
+      why: [
+        homeLater.why(s, { tie, m: metrics, c, home, hated: disliked(s, home), pushy: pushyHome(home) }),
+        once(s, 'partAfter') && !afterYears.apart(tie) && !home.apart && tell(s, '한때 잠깐 따로 살아 보자던 얘기는 {짝}도 나도 다시 꺼내지 않았다.'),
+      ].filter(Boolean).join(' '),
       choices: afterYears.scenes(s, tie),
       choiceNote: afterYears.counted(s, tie),
       // 그 집에서 있던 일이 지금 어떻게 남았나(homelater.js). 옛 기록에는 없다.

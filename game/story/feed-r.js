@@ -114,7 +114,7 @@ const linesR = [
     t: '{과학친구}이/가 영재원에 붙었다. 축하한다고 했더니 이제 토요일에 못 논다는 답이 왔다. {아이}은/는 그건 축하 취소라고 보냈다.' },
   { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-12', 'before'), place: 'wayHome', who: 'friend', face: 'focus', run: 'walk', emote: '땀', light: 'night',
     t: '과학고를 준비하는 {과학친구}이/가 걸으면서 문제를 풀다가 전봇대에 부딪혔다. {아이}이/가 이마는 괜찮냐니까 답이 나왔다고 했단다.' },
-  { act: 'pal', pal: 'sci', if: palIn('sci', '고1-3', '고1-6', 'before'), place: 'train', who: 'friend', face: 'uneasy', run: 'ride', emote: '...',
+  { act: 'pal', pal: 'sci', if: (s) => highKind(s) !== 'sci' && palIn('sci', '고1-3', '고1-6', 'before')(s), place: 'train', who: 'friend', face: 'uneasy', run: 'ride', emote: '...',
     t: '{과학친구}이/가 다니는 과학고는 기숙사라 주말에만 집에 온다. 거기는 다 {과학친구} 같은 애들뿐이라고 한다. {아이}이/가 그럼 거기서는 보통이겠다고 했다.' },
   { act: 'pal', pal: 'sci', if: palIn('sci', '고1-9', '고3-6', 'a'), place: 'lab', who: 'friend', face: 'proud', run: 'rest', emote: '♪',
     t: '과학고에 남은 {과학친구}이/가 밤새 실험을 하다가 {아이}한테 전화했다. 실험은 망했다면서 목소리는 신나 있었다.' },

@@ -947,7 +947,8 @@ const forks = (() => {
       if (dinner === 0) return '토요일에 둘이 나갔다 왔더니 {아이}이/가 라면을 먹고 있다. 한 젓가락 얻어먹었는데 간이 딱 맞는다. “{나} 거 끓일 때만 물 많이 넣지. 좋아하잖아.”'
       return t
     } : ['grade1', 'way2', 'start3'].includes(f.id) ? (s) => gradeReturn(s, f.id, i, t) : t
-    return { t: text, fx, place, who: alone ? 'meOnly' : 'child', face, run: 'rest' }
+    // 기숙사에서 온 전화나 사진은 기숙사에 있는 동안에만 온다. 방학과 수능을 앞두고 짐을 싸 온 달, 수능이 끝난 뒤에는 안 온다.
+    return { t: text, fx, place, who: alone ? 'meOnly' : 'child', face, run: 'rest', ...(f.dorm && { if: (s) => dormTerm(s) && !s.sat }) }
   })
   const textOf = (f) => f.ask + f.picks.map((p) => p.slice(0, 3)).flat().join(' ')
   const priceOf = (p) => Math.max(0, -(readEffects(p[5]).find(([k]) => k === '현금')?.[1] || 0))

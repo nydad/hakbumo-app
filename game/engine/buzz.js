@@ -101,7 +101,9 @@ const buzz = (() => {
     if (last && last.back == null && !last.shut) {
       const t = talkOf(last.id)
       if (last.late ? now - last.late >= 4 : now - last.week >= (t?.quick ? 1 : lateAfter(s))) {
-        if (last.late || !t || t.late === false || byRobot() || !canText(s) || s.hush > 0 || tired(s)) last.shut = true
+        // 집에서 보낸 문자를 기숙사에 가서, 기숙사에서 보낸 문자를 집에 와서 재촉하지 않는다.
+        const moved = dormTerm(s) !== dormTerm({ ...s, turn: last.turn })
+        if (last.late || moved || !t || t.late === false || byRobot() || !canText(s) || s.hush > 0 || tired(s)) last.shut = true
         else {
           last.late = now
           last.said.push(...written(s, last, t.late ?? nagWords(s, last.seen)))

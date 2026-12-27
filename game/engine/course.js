@@ -1921,7 +1921,7 @@ function examNewsLine(s, slip) {
     way = diff == null ? 'first' : diff >= 2 && gap(up) > 0 ? 'up' : diff <= -2 && gap(down) < 0 ? 'down' : gap(up) >= 6 && gap(down) <= -6 ? 'mixed' : 'same',
     // 다 쓴 말은 처음부터 다시 돈다. 집마다 다른 데서 시작한다.
     next = (key) => {
-      const list = examNewsLines[key].filter((t) => !(on(s, 'separate') && t.includes('{다른부모}')) && !(dormTerm(s) && /부터 봐|티 나/.test(t)) && !(now < 60 ? /수능 공부하던 게/ : /찍은 게 맞은/).test(t)),
+      const list = examNewsLines[key].filter((t) => !(on(s, 'separate') && t.includes('{다른부모}')) && !(!hasSmart(s) && t.includes('휴대폰')) && !(dormTerm(s) && /부터 봐|티 나/.test(t)) && !(now < 60 ? /수능 공부하던 게/ : /찍은 게 맞은/).test(t)),
         id = 'exam/' + key,
         n = (s.count[id] = (s.count[id] || 0) + 1)
       return list[(n - 1 + Math.floor(roll(s, id, 0) * list.length)) % list.length]

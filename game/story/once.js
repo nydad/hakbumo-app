@@ -274,6 +274,7 @@ const onceDirs = [
   },
   {
     key: 'teach',
+    home: true,
     when: (s) => s.turn === 102,
     name: '동네 5학년을 가르친다',
     line: '토요일마다 {아이}이/가 초등학생 수학을 봐 준다. 동네 도서관 둘째 열람실에서 한다.',

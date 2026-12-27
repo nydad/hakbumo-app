@@ -15,6 +15,7 @@ const flow = {
   seed: null, // 어느 가족의 화면인지
   skipped: -1e4, // 글을 눌러 넘긴 마지막 때
   tapped: -1e4, // 그 손이 마지막으로 닿은 때
+  opened: -1e4, // ‘자세히’나 ‘간단히’를 마지막으로 누른 때
   since: 0, // 흐르는 화면이 뜬 때
   shownAt: 0,
   warp: 1, // 시험할 때만 줄인다
@@ -1398,9 +1399,16 @@ function setPickHints(v) {
   }
 }
 // 체력이 위험한 선택은 간단히와 자세히를 오가도 놓치지 않게 한다.
-const exhaustedBy = (p) => (sureChips(p) || []).find((c) => c.key === '체력' && c.n < 0 && s.체력 + c.n < 25)
+// 결과가 둘로 갈리는 보기(p.tolls)와 승부수는 더 많이 빠지는 쪽을 알린다. 덜 빠지는 쪽만 적으면 고른 뒤에 말이 다르다.
+function exhaustedBy(p) {
+  const drop = (chips) => (chips || []).find((c) => c.key === '체력')?.n || 0,
+    ways = p.dare ? [drop(p.dare.win), drop(p.dare.lose)] : p.tolls || [drop(p.chips)],
+    n = Math.min(...ways),
+    low = (n) => n < 0 && s.체력 + n < 25
+  return low(n) ? { n, may: ways.some((w) => w !== n), sure: ways.every(low) } : null
+}
 const exhaustionTag = (c, short = false) => {
-  const text = short ? '내 체력이 바닥나요' : '내 체력이 ' + Math.max(0, Math.round(s.체력 + c.n)) + '까지 떨어져요'
+  const text = short ? `내 체력이 ${c.sure ? '바닥나요' : '바닥날 수 있어요'}` : `내 체력이 ${Math.max(0, Math.round(s.체력 + c.n))}까지 ${c.may ? '떨어질 수 있어요' : '떨어져요'}`
   return `<span class="fl-tag warn">${icon('alert', 16)} ${text}</span>`
 }
 function topMarks(p) {
@@ -1416,8 +1424,9 @@ function topMarks(p) {
   // 월 지출과 중요한 경고, 이미 알게 된 아이 반응은 짧은 줄에서도 빼지 않는다.
   const thought = p.thought && !p.ask && !p.hidden ? { full: '<span class="fl-tag dim">' + p.thought + '</span>' } : null
   const gain = thought && (!get || get.w < 75) ? thought : get
-  const payment = cost?.exhausted && top(parent.filter((m) => m.payment))
-  const shown = (payment ? [cost, payment] : kid ? [kid, cost || get || thought]
+  // 체력 경고가 붙어도 돈이 드는 말과 중요한 경고 가운데 가장 큰 것, 이미 아는 아이 반응은 그 옆에 남는다.
+  const also = cost?.exhausted && top(parent.filter((m) => !m.get && !m.exhausted && (m.payment || m.w >= 80)))
+  const shown = (also ? [cost, also, kid?.w > 50 && kid] : kid ? [kid, cost || get || thought]
     : cost?.w >= 90 ? [cost, gain] : [gain, cost]).filter(Boolean)
   const draw = (brief) => shown.map((m) => (brief ? m.brief || m.full : m.full)).join(''),
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
@@ -1488,7 +1497,7 @@ function marksOf(p) {
   if (p.clue) add(gets, 82, tag('clue', `${icon('bookmark', 16)} 까닭을 알 수 있어요`))
   if (p.risk) {
     const [note, short] = riskNote(p)
-    add(costs, 75, tag('warn', alarm + ' ' + note), tag('warn', alarm + ' ' + short))
+    add(costs, 75, tag('warn', alarm + ' ' + note), tag('warn', alarm + ' ' + short), { mine: true, payment: moneyKeys.includes(p.loss?.chip?.key) })
   }
   const kid = { kid: true }
   // 큰일에서 아이 성격에 갈리는 보기는 커질지 잦아들지가 안 적힌다. 빈칸으로 두면 아무 일도 없는 보기처럼 보인다.
@@ -1508,7 +1517,7 @@ function marksOf(p) {
     return n >= 50 ? 76 : n >= 10 ? 59 : 35
   }
   for (const c of openChips(p) || []) {
-    if (c === spent) continue
+    if (spent && c.key === '체력') continue
     // 아이 앞에서 무엇을 할지 묻는 평소의 보기. 위험선에 닿지 않는 내 피로와 기분은 ‘자세히’에 그대로 둔다.
     // 체력·예민이 이미 나쁘거나 이번 선택으로 나빠지는 집, 큰 변화와 큰일에서는 짧은 줄에도 남긴다.
     if (!p.heavy && p.thought?.endsWith('?') && c.level < 3 && (c.key === '체력' || c.key === '예민')) {
@@ -1583,9 +1592,10 @@ function darePick(p, fn, n) {
   const size = (c) => (moneyKeys.includes(c.key) && !c.good && Math.abs(c.n) >= 50 ? 9 : c.level) + Math.min(0.9, Math.abs(c.n) / 100),
     rank = (chips) => chips.toSorted((a, b) => size(b) - size(a)),
     main = (chips, good) => rank(chips.filter((c) => c.good === good))[0] || rank(chips)[0],
+    spent = !p.why && exhaustedBy(p),
     fork = (draw) => `<span class="win"><i>통하면</i> ${draw(p.dare.win, true)}</span><span class="lose"><i>안 통하면</i> ${draw(p.dare.lose, false)}</span>`
   return btn(
-    `<span class="fl-n">${icon('dice', 22)}</span><span class="fl-body"><b>${quoted(p.say)}</b><span class="fl-odds"><strong>${p.dare.say}</strong> <small>${p.dare.why}</small></span>` +
+    `<span class="fl-n">${icon('dice', 22)}</span><span class="fl-body"><b>${quoted(p.say)}</b><span class="fl-odds"><strong>${p.dare.say}</strong> <small>${p.dare.why}</small>${spent ? exhaustionTag(spent) : ''}</span>` +
       `<span class="fl-fork one">${fork((chips, good) => [main(chips, good)].filter(Boolean).map((c) => `<span class="${c.good ? 'good' : 'bad'}">${moveWords(c)}</span>`).join(''))}</span><span class="fl-fork all">${fork((chips) => chipRow(rank(chips)))}</span>${p.why ? `<small class="fl-why">${p.why}</small>` : ''}</span>`,
     fn,
     'fl-pick dare more',
@@ -2937,7 +2947,15 @@ function flowBoot() {
         return e.preventDefault()
       }
       // ‘자세히’는 선택하지 않고 설명만 여닫는다. 글을 방금 넘긴 손으로도 바로 읽을 수 있게 한다.
-      if (e.target.closest('#under button.fl-detail')) return
+      if (e.target.closest('#under button.fl-detail')) {
+        flow.opened = now
+        return
+      }
+      // 설명이 펴지면 단추가 있던 자리에 보기가 온다. 두 번 누른 손이 그 답을 고르지 않게 한다.
+      if (e.detail && now - flow.opened < 600 * flow.warp && e.target.closest('#under .fl-pick')) {
+        e.stopPropagation()
+        return e.preventDefault()
+      }
       if (view === 'flow' || !e.detail || $('pop').open || (since > 700 && !drum)) return
       flow.tapped = now
       e.stopPropagation()

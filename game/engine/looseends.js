@@ -33,6 +33,11 @@ const looseEnds = (() => {
         if (s.after) s.after = s.after.filter((x) => affairIdOf(x.id) !== 'debt')
       },
     },
+    // 졸업하면 잠깐 따로 살아 보겠다고 아이한테 말했는데(e-until-after) 재수를 하게 된 집. 왜 아직 한집에 사는지 한 번은 말한다.
+    apart: {
+      if: (s) => year(s) === 10 && s.flags?.partAfter != null && s.seen?.['e-until-after'] < 119 && !on(s, 'separate'),
+      row: () => ({ t: '{아이}이/가 졸업하면 잠깐 따로 살아 보기로 했던 건 두 번째 수능이 끝날 때까지 미뤘다. {짝}이/가 먼저 말했고 나도 그러자고 했다. {아이}한테 얘기하니 “그럼 올해까지는 셋이네” 했다.', place: 'kitchenNight', who: 'couple', face: 'quiet', run: 'talk' }),
+    },
     // 좋아하던 아이를 두고 전학한 집. 말없이 사라지지 않게 한다. 좋아한다는 말을 안 한 집(silent)에는 문자가 올 일이 없다. 여름에 옮기기로 한 집은 2학기에 첫날이 온다.
     love: {
       if: (s) => {

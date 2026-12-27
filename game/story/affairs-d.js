@@ -215,7 +215,7 @@
     scar: ['아직 힘든 아침', '{아이}이/가 아직 아침마다 배가 아파요. ‘아이 옆에 있어 준다’나 ‘쉬엄쉬엄 간다’를 고르면 나아져요.'],
     wake: {
       good: [
-        { t: '아침마다 배가 아파 학교에 못 가던 {아이}이/가 오늘은 배를 문지르면서도 밥을 먹고 나갔다. 교실에 들어왔다고 문자까지 보내 줬다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk', if: inSchool },
+        { t: '아침마다 배가 아파 학교에 못 가던 {아이}이/가 오늘은 배를 문지르면서도 밥을 먹고 나갔다. 교실에 들어왔다고 문자까지 보내 줬다.', place: 'kitchen', who: 'child', face: 'home', run: 'walk', if: (s) => inSchool(s) && hasCell(s) },
         { t: '알람이 울리고 바로 {아이} 방에서 커튼 걷는 소리가 났다. 한동안 아침마다 방문 앞에 서 있었는데 요즘은 부엌에서 밥만 한다.', place: 'shutDoor', who: 'meOnly', face: 'home', run: 'walk', if: inSchool },
         { t: '{친구}이/가 아침에 오늘 오냐고 전화했다. {아이}은/는 양말을 신으면서 벌써 가고 있다고 했다. 아직 집인데 거짓말도 잘한다.', place: 'door', who: 'child', face: 'home', run: 'phone', if: inSchool },
         { t: '밥을 먹던 {아이}이/가 배를 문지르길래 또 학교에 못 가던 때처럼 아픈가 싶어 깜짝 놀랐다. 많이 먹어서 배부른 거라고 한다.', place: 'dinner', who: 'me', face: 'giggle', run: 'rest' },

@@ -735,7 +735,7 @@ const homeLines = [
   // 중학생
   { act: 'mood', mood: '사이-', st: [1], place: 'living', who: 'me', face: 'quiet', run: 'walk', emote: '...',
     t: '{아이}이/가 텔레비전을 보고 있어서 옆에 앉았다. 리모컨을 나한테 주고 들어가 버린다. 나랑 같이 있기 싫은 거다.' },
-  { act: 'mood', mood: '사이-', st: [1], place: 'moms', who: 'moms', run: 'talk', emote: '...',
+  { act: 'mood', mood: '사이-', st: [1], if: hasSmart, place: 'moms', who: 'moms', run: 'talk', emote: '...',
     t: '{친구} 엄마 휴대폰에는 {아이} 프로필 사진이 보이는데 내 휴대폰에는 안 뜬다. 나한테만 안 보이게 해 놓은 거다.' },
   { act: 'mood', mood: '사이-', st: [1], place: 'dinner', who: 'family', face: 'quiet', run: 'rest', emote: '땀',
     light: 'night',
@@ -752,7 +752,7 @@ const homeLines = [
   { act: 'mood', mood: '사이-', st: [1], months: [5], place: 'living', who: 'meOnly', run: 'phone',
     emote: '...',
     t: '담임 선생님이 애들이 쓴 어버이날 편지를 받으셨냐고 물으셨다. 받은 적이 없는데 잘 받았다고 했다. 집에 오는 내내 속상했다.' },
-  { act: 'mood', mood: '사이-', st: [1], place: 'shutDoor', who: 'couple', run: 'phone', emote: '땀',
+  { act: 'mood', mood: '사이-', st: [1], if: hasSmart, place: 'shutDoor', who: 'couple', run: 'phone', emote: '땀',
     t: '밥 먹으라고 {아이} 방문을 두드렸는데 대답이 없다. 이따 먹는다는 카톡이 {짝}한테 왔다. 나는 문 앞에 서 있는데.' },
 
   // 고등학생
@@ -995,7 +995,7 @@ const homeLines = [
   { act: 'mood', mood: '스트레스-', st: [1], place: 'dinner', who: 'family', face: 'sulky', run: 'rest',
     emote: '땀',
     t: '밥상에서 {아이}이/가 씹는 소리 좀 내지 말라고 짜증을 냈다. {짝}은/는 깍두기를 내려놨다. 셋 다 말없이 국만 먹었다.' },
-  { act: 'mood', mood: '스트레스-', st: [1], place: 'chat', who: 'meOnly', run: 'phone', emote: '땀',
+  { act: 'mood', mood: '스트레스-', st: [1], if: hasSmart, place: 'chat', who: 'meOnly', run: 'phone', emote: '땀',
     t: '{아이}한테 저녁에 뭐 먹을 거냐고 카톡을 보냈는데 왜 자꾸 물어보냐고 답이 왔다. 오늘 처음 물은 거다.' },
   { act: 'mood', mood: '스트레스-', st: [1], place: 'room', who: 'me', face: 'sulky', run: 'talk', emote: '욱',
     t: '{아이}이/가 글을 보여 줬는데 좋다고만 하면 될 걸 여기만 고치라고 했다. {아이}이/가 바로 가져가 버렸다. 말을 참을 걸 그랬다.' },
@@ -1529,7 +1529,7 @@ const homeLines = [
   { act: 'grew', lean: 'social', st: [0], sub: 0, lv: 4, place: 'kitchen', who: 'me', face: 'giggle', run: 'write',
     emote: '♪',
     t: '{아이}이/가 놀부 편에서 흥부 놀부를 다시 썼다. 두 장이나 된다. 반에서 돌려 읽었다고 신이 났다.' },
-  { act: 'grew', st: [1], sub: 0, lv: 4, place: 'living', who: 'family', face: 'proud', run: 'talk',
+  { act: 'grew', st: [1], if: hasSmart, sub: 0, lv: 4, place: 'living', who: 'family', face: 'proud', run: 'talk',
     emote: '!', light: 'night',
     t: '도서관에서 {아이}이/가 두꺼운 추리 소설을 빌려 오더니 이틀 만에 다 읽었다. 휴대폰을 안 보고 있는 걸 오랜만에 봤다.' },
   { act: 'grew', st: [2, 3], sub: 0, lv: 4, if: (s) => s.repeatMode !== 3 || s.sat, place: 'room', who: 'me',

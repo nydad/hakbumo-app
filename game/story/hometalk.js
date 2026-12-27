@@ -634,7 +634,7 @@
   // 같은 시기여도 아이가 무슨 일로 말을 걸지는 저마다 다르다.
   const classmates = [
     {
-      id: 'senddraft', st: [1, 2], ...now, once: '지운 톡', day: 'school', low: true, dorm: true, at: '저녁 8:16',
+      id: 'senddraft', st: [1, 2], ...now, once: '지운 톡', day: 'school', low: true, at: '저녁 8:16',
       lines: ['내일 같이 등교할 사람', ['삭제'], '아 여기다 보냄', ['나', '난 되는데'], '아니 반 단톡에 보내려고 ㅠ'],
       back: [
         r('연습은 했네. 이제 보내 볼까?', ['보냈어', '아 읽는 숫자만 줄어', '잠깐만'], '스스로+2 신뢰+1', [

@@ -32,8 +32,9 @@
 
   // 1. 고른 일의 뒷이야기. 이달에 줄을 선 것도 아직 안 왔으면 앞으로 올 일이다.
   // 줄은 [고른 날 줄, 계절이 끝날 때 줄] 이다. 고른 날 줄을 안 썼으면 계절 끝에는 둘째 줄만 쓴다. 첫 줄은 그날에만 맞을 수 있다.
+  // 그 뒤에 겪은 큰일 때문에 이제 안 올 일(affairs 의 skips)은 말하지 않는다.
   const waiting = (s) =>
-    [...(s.queue || []).filter((q) => q.kind === 'story' && q.from?.say && !q.from.sign).map((q) => ({ ...q, turn: s.turn })), ...(s.due || []).filter((d) => d.from?.say && d.turn <= s.turn + reach + 1)].sort((a, b) => a.turn - b.turn)
+    [...(s.queue || []).filter((q) => q.kind === 'story' && q.from?.say && !q.from.sign).map((q) => ({ ...q, turn: s.turn })), ...(s.due || []).filter((d) => d.from?.say && d.turn <= s.turn + reach + 1 && !affairSkips(s, d))].sort((a, b) => a.turn - b.turn)
   function ofDue(s) {
     for (const d of waiting(s)) {
       const row = lines().due[d.id]?.[1],

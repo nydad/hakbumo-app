@@ -1052,7 +1052,7 @@ function paceStory(s, here) {
       const week = storyWeek(s, e)
       return week == null || week === s.week
     },
-    may = (e) => now(e) && (!away || adultsOnly.has(castOf(s, e)) || homeWeek.has(e.id)) && !(s.hush > 0 && sunny(e)),
+    may = (e) => now(e) && (!away || (adultsOnly.has(castOf(s, e)) && !homeWeek.has(e.id))) && !(s.hush > 0 && sunny(e)),
     put = (e, more) => {
       const item = { kind: 'story', id: e.id, week: s.week, paced: true, ...more }
       slipIn(s, null, item)
@@ -1424,6 +1424,8 @@ function hideMood(s, p, raw) {
     chips = p.chips.filter((c) => !gone(c))
   return { ...p, chips, hidden: { key: '신뢰', chips: p.chips.filter(gone), say: tell(s, '{아이}이/가 어떻게 받아들일지 아직 몰라요') } }
 }
+// 아이 성격에 따라 갈리는 두 결과에서 내 체력이 움직이는 만큼. 체력 경고는 더 많이 빠지는 쪽을 본다(flow.js 의 exhaustedBy).
+const tollsOf = (s, p) => [p.fx, p.miss.fx ?? p.fx].map((fx) => effectChips(s, fx).find((c) => c.key === '체력')?.n || 0)
 // 아이 성격을 모르는 보기는 어느 쪽이든 똑같이 움직이는 것만, 덜 움직이는 만큼 화면에 적는다(flow.js 의 sureChips). 자동 부모는 chips 를 보고 어림한다.
 const eitherChips = (s, p) => {
   const other = effectChips(s, p.miss.fx ?? p.fx)
@@ -1471,7 +1473,7 @@ function openStory(s, item) {
       ...(raw.thought && { thought: tell(s, raw.thought) }),
       mark: p.mark,
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
-      ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5) } : {}),
+      ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5), tolls: tollsOf(s, p) } : {}),
       why: pickReason(s, p),
       ...(riskOf(s, p) > 0.02 ? riskDetails(s, p.risk, p.fx) : { risk: false }),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
@@ -1856,8 +1858,9 @@ function tickRules(s) {
 // 약속을 지키느라 벌어진 일 한 줄(한 번만)과, 흐지부지된 날의 한 줄
 function ruleLine(s) {
   if (s.hush > 0) return null
+  // 짝이 집에 없는 동안에는 셋이 지키던 약속 얘기를 말없이 넘긴다.
   const say = (row, text, face) =>
-    row && text
+    row && text && !(on(s, 'separate') && /\{(짝|다른부모)\}|셋이|셋 다|둘이/.test(text))
       ? {
           act: 'rule',
           text: tell(s, text),

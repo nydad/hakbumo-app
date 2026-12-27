@@ -7880,4 +7880,278 @@ test('정기 점검에서 찾은 것: 따돌림, 이어폰, 야간 대학원의 
   yard.temper = { ...yard.temper, social: 1, detail: 0 }
   assert.match(say(yard, e.storyOf('i-parcel').pick[1].then), /대문 앞에서/)
 })
+// 보기에 붙는 표시를 화면 없이 읽는다. flow.js 에서 그 자리만 떼어 오고, 그림과 단추는 글만 남긴다.
+function pickMarks(s, id) {
+  const code = codeOf('flow.js'),
+    part = code.slice(code.indexOf('const likeFace = '), code.indexOf('// 선택지에 손을 올리면')) + /const notYet = [\s\S]*?\nfunction surely[\s\S]*?\n\}/.exec(code)[0],
+    draw = runInThisContext(`((s, document, innerWidth, lying, icon, quoted, bareText, btn, current, chipRow) => { ${part}; return { setPickHints, weighPicks, hardPick, topMarks, pickButton } })`),
+    pen = { getContext: () => ({ measureText: (t) => ({ width: t.length * 9 }) }) },
+    bare = (html) => html.replace(/<[^>]*>/g, ' ').replace(/ +/g, ' '),
+    f = draw(s, { createElement: () => pen }, 390, () => false, () => '', (t) => t, bare, (body) => body, () => s.queue[0], () => ''),
+    item = { kind: 'story', id, week: 0 }
+  s.queue = [item]
+  const v = e.openStory(s, item)
+  f.setPickHints(v)
+  f.weighPicks(v.picks, f.hardPick(v))
+  return (i) => {
+    const p = v.picks.find((p) => p.i === i)
+    return { brief: bare(f.topMarks(p).html), all: bare(f.pickButton(p, null, 1)) }
+  }
+}
+test('정기 점검에서 찾은 것: 자세히를 두 번 눌러도 밀려 올라온 답을 고르지 않는다', () => {
+  const code = codeOf('flow.js'),
+    [, body] = /document\.addEventListener\(\s*'click',\s*(\(e\) => \{[\s\S]*?\n    \}),\s*true,/.exec(code)
+  let now = 5000
+  const flow = { skipped: -1e4, tapped: -1e4, opened: -1e4, since: 0, warp: 1 },
+    hear = runInThisContext(`((flow, performance, tapOn, view, $) => ${body})`)(flow, { now: () => now }, () => true, 'story', () => ({ open: false })),
+    press = (kind, detail = 1) => {
+      let held = false
+      hear({ detail, target: { closest: (q) => q.includes(kind) }, preventDefault: () => (held = true), stopPropagation() {} })
+      return !held
+    }
+  assert(press('.fl-pick'))
+  assert(press('.fl-detail'))
+  now += 250
+  assert(!press('.fl-pick'), '이어 누른 손이 답을 골랐다')
+  assert(press('.fl-detail'), '자세히는 바로 다시 접을 수 있다')
+  assert(press('.fl-pick', 0), '키보드로 고르는 것은 막지 않는다')
+  now += 700
+  assert(press('.fl-pick'))
+})
+test('정기 점검에서 찾은 것: 지친 집의 짧은 줄에도 달마다 나갈 돈과 잘못됐을 때 드는 돈이 남는다', () => {
+  const home = (turn) => Object.assign(e.startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, 20261226), { turn, 체력: 30, 예민: 20, 현금: 900 })
+  assert.match(pickMarks(home(30), 'a-game-pay')(0).brief, /내 체력.*28만 원/)
+  assert.match(pickMarks(home(42), 'w-hakwon-teacher')(1).brief, /내 체력.*달마다 16만 원/)
+  assert.match(pickMarks(home(60), 'h-return')(0).brief, /내 체력.*달마다 6만 원/)
+})
+test('정기 점검에서 찾은 것: 지친 집의 짧은 줄에도 이미 아는 아이 반응이 남는다', () => {
+  const s = e.startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, 11),
+    st = e.storyOf('b-ankle')
+  Object.assign(s, { turn: e.turnOf([st.at || st.from].flat()[0]), 체력: 28, 현금: 900 })
+  s.known[st.pick[1].mark] = -1
+  assert.equal(e.likes(s, st.pick[1].mark), -1)
+  assert.match(pickMarks(s, 'b-ankle')(1).brief, /내 체력.*1만 원.*싫어할 거예요/)
+})
+test('정기 점검에서 찾은 것: 결과가 갈리는 보기는 체력이 더 많이 빠지는 쪽을 알린다', () => {
+  const home = (id, seed, energy) => {
+    const s = e.startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, seed),
+      st = e.storyOf(id)
+    Object.assign(s, { turn: e.turnOf([st.at || st.from].flat()[0]), 체력: energy, 현금: 900 })
+    if (s.turn >= 84) s.school = '은평고'
+    return s
+  }
+  // 고른 뒤의 체력이 적힌 수보다 낮아지는 집이 없다. u-report 는 성격에 안 맞을 때 더 많이 빠진다.
+  for (const [id, i] of [['u-wall', 0], ['u-boiler', 0], ['u-report', 2]])
+    for (const seed of [11, 12, 13, 14, 15, 16]) {
+      const s = home(id, seed, 30),
+        said = pickMarks(s, id)(i).all.match(/체력이 (\d+)까지 떨어(?:질 수 있어요|져요)/)
+      assert(said, `${id} ${seed} 경고가 없다`)
+      e.choose(s, s.queue[0], i)
+      assert(s.체력 >= +said[1] - 0.5, `${id} ${seed} ${said[1]} / ${s.체력}`)
+    }
+  // 덜 빠지는 쪽이 27 이어도 더 빠지는 쪽이 25 밑이면 알린다.
+  assert.match(pickMarks(home('u-wall', 11, 40), 'u-wall')(0).all, /23까지 떨어질 수 있어요/)
+})
+test('정기 점검에서 찾은 것: 승부수도 내 체력이 위험해지면 알린다', () => {
+  const dare = Object.assign(e.startFamily({ mom: 1, girl: 1, area: 0, name: '하린', diff: 1 }, 20261226), { turn: 62, 체력: 26, 현금: 900 })
+  const i = e.openStory(dare, { kind: 'story', id: 's-author', week: 0 }).picks.find((p) => p.dare).i
+  assert.match(pickMarks(dare, 's-author')(i).all, /체력이 23까지 떨어질 수 있어요/)
+  dare.체력 = 60
+  assert.doesNotMatch(pickMarks(dare, 's-author')(i).all, /체력이 \d+까지/)
+})
+// 네 걸음 이야기의 마지막 글. how 는 앞의 세 걸음에서 고른 보기다.
+function yarnEnd(id, how) {
+  const s = Object.assign(e.makeFamily({ mom: 1 }, 100), { turn: 32 })
+  s.yarn = { id, step: 4, how }
+  return e.tell(s, e.storyOf(`z2-${id}-4`).text(s))
+}
+test('정기 점검에서 찾은 것: 할머니 신발의 마지막 글은 레고를 안 판 집에도 신발을 벗어 놓으신 날을 적는다', () => {
+  for (const how of [[0, 1, 0], [1, 1, 1], [2, 1, 2], [0, 0, 0], [0, 2, 0]]) assert.match(yarnEnd('shoes', how), /시장에서.*벗어 놓으신/)
+})
+test('정기 점검에서 찾은 것: 회사 숙제의 마지막 글은 별표를 어디에 쳤는지 적는다', () => {
+  assert.match(yarnEnd('work', [1, 0, 0]), /별표를 친 지도도 있다/)
+})
+// 폰과 단톡방: at 과 달리 깃발을 바로 얹은 집
+const phoneHome = (turn, flags = {}) => {
+    const z = Object.assign(e.makeFamily({ area: 1 }, 5), { turn, week: 1 })
+    Object.assign(z.flags, flags)
+    return z
+  },
+  phoneSay = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+test('폰이 없거나 단톡방에서 나온 아이는 물총 대회를 반 단톡방에 올리지 않는다', () => {
+  const water = e.storyOf('u-water'),
+    game = (z) => phoneSay(z, water.text) + phoneSay(z, water.pick.find((p) => /넷만/.test(p.say)).then),
+    left = phoneHome(40, { phone: true })
+  assert.match(game(left), /반 단톡방에 올렸더니.*단톡방에서 누구만/)
+  left.seen['w-meme-bad'] = 39
+  assert.doesNotMatch(game(left), /단톡방/)
+  // 학년이 바뀌면 새 반이다.
+  left.seen['w-meme-bad'] = 33
+  assert.match(game(left), /단톡방/)
+  for (const flags of [{}, { folder: true }]) assert.doesNotMatch(game(phoneHome(40, flags)), /단톡방/)
+})
+test('사진 놀림으로 반 사진을 무서워한 학년에는 이마를 내놓고 웃는 단체 사진이 오지 않는다', () => {
+  const s = phoneHome(44),
+    bangs = e.storyOf('s-bangs')
+  assert(e.fits(s, bangs))
+  for (const id of ['w-meme-shoot', 'w-meme-bad']) {
+    s.seen = { [id]: 44 }
+    assert(!e.fits(s, bangs), id)
+  }
+  s.seen = {}
+  s.affair = { id: 'meme', heat: 20 }
+  assert(e.affairHushes(s, bangs))
+})
+test('워터파크에 간 아이가 없는 폰으로 문자를 보내지 않는다', () => {
+  const pool = e.storyOf('u-pool').pick[0],
+    screen = e.afterBook['u-pool'][0].t,
+    own = new RegExp(phoneHome(53).name + '이? 휴대폰')
+  assert.match(phoneSay(phoneHome(52), pool.say), /폰으로 두 시간마다/)
+  assert.doesNotMatch(phoneSay(phoneHome(52, { folder: true }), pool.say), /폰/)
+  assert.match(phoneSay(phoneHome(53, { phone: true }), screen), own)
+  for (const flags of [{}, { folder: true }]) assert.doesNotMatch(phoneSay(phoneHome(53, flags), screen), own)
+})
+test('폰 없는 집에는 제 휴대폰을 보거나 문자를 보내거나 단톡방에 쓰는 글이 오지 않는다', () => {
+  const s = phoneHome(56),
+    dinner = e.storyOf('s-party').pick.find((p) => /외식/.test(phoneSay(s, p.say)))
+  assert.match(phoneSay(s, e.storyOf('f-busy').pick[0].then), /모르는 번호로/)
+  assert.doesNotMatch(phoneSay(s, dinner.then), /폰/)
+  for (const flags of [{}, { folder: true }]) assert.doesNotMatch(phoneSay(phoneHome(50, flags), e.afterBook['ho-back-support'][1].t), /그 아래에 덧붙였다/)
+  assert(!e.affairs.skip.wake.good.find((r) => /문자까지/.test(r.t)).if(s))
+  assert(!e.slides.bond.over.find((r) => /누워서 휴대폰만/.test(r.t)).if?.(s) && e.slides.bond.over.some((r) => /누워서 휴대폰만/.test(r.t) && r.if))
+  for (const words of [/베개 밑에 넣는다/, /볼 밑에 휴대폰/, /책상 위에는 휴대폰만/, /셋 다 휴대폰을/, /출석만 찍고 나온/, /카톡이 63개/, /‘일어남\?’/]) {
+    const row = e.feedLines.find((r) => words.test(r.t))
+    assert(row.if && !row.if(s), String(words))
+  }
+  for (let i = 0; i < 6; i++) {
+    const cold = Object.assign(phoneHome(56), { 신뢰: 30 }),
+      rows = [30, 60, 60, 60, 60].map((score) => ({ sub: 0, score, diff: -20 }))
+    cold.count['exam/cold'] = i
+    assert.doesNotMatch(e.examNewsLine(cold, { name: '기말고사', rows, mean: 54, diff: -20, turn: 56 }).text, /휴대폰/)
+  }
+})
+test('못 오게 된 뒷이야기는 계절 끝에 예고하지 않는다', () => {
+  const s = Object.assign(phoneHome(35, { phonepromise: true }), {
+    affair: null, omen: null, affairPlan: [], teased: [],
+    due: [{ id: 'a-red', turn: 36, from: { title: '전화', say: '약속', turn: 30 } }],
+  })
+  assert.equal(tease.of(s)?.id, 'a-red')
+  // 사진 놀림을 못 막아 단톡방에서 나온 집과 따돌림을 겪은 집에는 이 이야기가 다시 안 온다.
+  for (const affairs of [{ meme: 'bad' }, { left: 'good' }]) assert.notEqual(tease.of({ ...s, affairs })?.id, 'a-red')
+  assert.equal(tease.of({ ...s, affairs: { meme: 'good' } })?.id, 'a-red')
+})
+test('태블릿으로 단톡방을 보던 아이는 저만 단톡방에 없다고 하지 않고, 없는 휴대폰의 케이스도 찾지 않는다', () => {
+  const s = phoneHome(37),
+    line = () => e.storyOf('a-phone').lines(s).at(-1)[1]
+  s.temper = { ...s.temper, detail: false, social: true }
+  assert.match(line(), /나만 단톡방에 없잖아/)
+  s.seen['w-meme-open'] = 28
+  assert.doesNotMatch(line(), /단톡방/)
+  assert(!/휴대폰 케이스/.test(JSON.stringify(e.hearing.rows['w-meme-open'])) && /필통/.test(JSON.stringify(e.hearing.rows['w-meme-open'])))
+})
+// 과학고와 영재학교 아이는 학기 중에 기숙사에 살고 둘째 주와 넷째 주에만 집에 온다.
+const dormHome = (turn, week = 0, k = 7) => Object.assign(e.makeFamily({ mom: 1, name: '도현' }, k), { turn, week, school: e.highNames.sci }),
+  readAt = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
+test('기숙사: 아이가 집에 있어야 하는 어른 이야기는 집에 오는 주로 옮기고, 빈 주에도 당겨 오지 않는다', () => {
+  for (const [id, turn] of [['d-laundry', 114], ['v-ai', 96], ['f-rooftop', 96], ['h-echo', 86], ['l-secret-meet', 99], ['e-pray', 115], ['s-reunion', 100], ['s-glasses', 100]])
+    for (const week of [0, 2]) {
+      const s = dormHome(turn)
+      s.queue = [{ kind: 'story', id, week }]
+      e.dormShift(s)
+      assert(!e.dormWeek({ ...s, week: s.queue[0].week }), `${id} ${s.queue[0].week}주`)
+    }
+  // 빈 주를 채우는 자리도 같은 표를 본다.
+  for (let k = 0; k < 120; k++) {
+    const s = Object.assign(dormHome(96, 0, 100 + k), { queue: [], lastStop: 0 }),
+      item = e.paceStory(s, [])
+    assert(!item || !e.homeWeek.has(item.id), item?.id)
+  }
+})
+test('기숙사: 토요일마다 동네에서 가르치는 카드와 평일 아침 등굣길 이야기는 안 온다', () => {
+  const card = e.onceDirs.find((c) => c.key === 'teach')
+  assert(card.home)
+  for (let k = 0; k < 40; k++) assert(!e.onceOffers(dormHome(102, 0, k)).some((c) => c.key === 'teach'))
+  assert(e.highMisses(dormHome(92, 3), e.storyOf('z-mok-park')))
+})
+test('기숙사: 과학고 아이는 과학고에 간 친구를 딴 세상 일처럼 말하지 않는다', () => {
+  const s = dormHome(88, 1),
+    local = Object.assign(dormHome(88, 1), { school: '' })
+  for (const id of ['r-sci', 'r-sci-back']) assert(e.highMisses(s, e.storyOf(id)) && !e.highMisses(local, e.storyOf(id)), id)
+  s.turn = 86
+  assert(!e.linesR.find((l) => l.t.includes('다니는 과학고는 기숙사라')).if(s))
+})
+test('기숙사: 집에서 보낸 문자를 기숙사에 가서 재촉하지 않고, 기숙사에서 보낸 문자를 집에 와서 재촉하지 않는다', () => {
+  const nag = (from, to, id) => {
+    const s = Object.assign(dormHome(to, 0), { flags: { phone: 80 } }),
+      t = e.buzzTalks.find((x) => x.id === id)
+    s.buzz = [{ id: t.id, turn: from, week: from * 4, at: t.at, from: s.name, said: [[0, '…']], sent: 1, back: null }]
+    return e.buzz.week(s), s.buzz[0]
+  }
+  const talk = e.buzzTalks.find((x) => x.late !== false && x.dorm).id
+  assert.equal(nag(89, 90, talk).late, undefined)
+  assert(nag(89, 90, talk).shut)
+  assert.equal(nag(115, 116, talk).late, undefined)
+  // 같은 데 있으면 예전처럼 재촉한다.
+  assert(nag(90, 91, talk).late)
+})
+test('기숙사: 날마다 집에서 다니는 아이의 말을 하지 않고, 일반고 집의 글은 그대로다', () => {
+  const s = dormHome(98, 1),
+    local = Object.assign(dormHome(98, 1), { school: '' })
+  for (const [id, i, words] of [['r-stairs', 0, /학교 가는/], ['m-back', 2, /저녁은 거의 배달/], ['l-refuse-bus', 1, /십 분 빨라졌다/], ['l-eraser-forgot', 0, /다시 같이 집에/], ['h-fight', 1, /학교에 늦을 뻔/], ['d-banner', 1, /기숙사에 사는 옆 반/]]) {
+    const then = [e.storyOf(id).pick[i].then].flat()[0]
+    assert.doesNotMatch(readAt(s, then), words, id)
+    assert.match(readAt(local, then), words, id)
+  }
+  const foam = e.stageDays.flatMap((d) => d.acts).find((a) => a.key === 'foam')
+  assert.doesNotMatch(foam.win, /늦게 오더니/)
+  assert(!e.buzzTalks.find((t) => t.id === 'senddraft').dorm)
+  // 기숙사에서 온 사진과 전화는 기숙사에 있는 동안에만 온다.
+  const photo = e.afterBook['only-fork-dorm3'][1]
+  assert(photo.if(dormHome(115, 1)) && !photo.if(dormHome(116, 1)) && !photo.if(dormHome(106, 1)))
+  assert.equal(e.afterBook['only-fork-home3']?.[0]?.if, undefined)
+})
+test('기숙사: 담임 선생님은 집에서 재워 줬다고 하지 않고 주말에 재워 줬다고 한다', () => {
+  const row = (key, more) => ({ key, y: 8, who: 'teacher', need: 8, got: 7, ...more }),
+    ask = (s, r) => globalThis.askTalk.near(s, r, { kind: 'close', got: 7, more: 1, left: 4, by: 1, can: 4, cut: 0 }).text
+  const s = dormHome(102, 1),
+    local = Object.assign(dormHome(102, 1), { school: '' })
+  for (const r of [row('tired'), row('subject', { sub: 2 })]) {
+    assert.match(ask(s, r), /주말에 /)
+    s.flags.askNear = null
+    assert.match(ask(local, r), /집에서 /)
+    local.flags.askNear = null
+  }
+  assert.doesNotMatch(globalThis.askTalk.said(s, row('tired', { ok: true })), /집에서 잘 재워/)
+})
+test('따로 살기로 한 말: 재수하면 왜 미뤘는지 한 번 말하고, 끝내 같이 산 집의 결말에도 그 얘기가 남는다', () => {
+  const s = Object.assign(e.makeFamily({ mom: 1 }, 5), { turn: 121, week: 1, repeatMode: 0, queue: [] })
+  assert.equal(e.looseEnds.line(copy(s)), null)
+  s.flags.partAfter = 118
+  s.seen['e-until-after'] = 118
+  assert.match(e.looseEnds.line(s).text, /두 번째 수능이 끝날 때까지 미뤘다/)
+  assert.equal(e.looseEnds.line(s), null)
+  // 사이가 나아져서 같이 사는 집
+  const near = ready({ trust: 80 })
+  near.부부 = 80
+  near.flags.partAfter = 118
+  const r = endingAfter([], near)
+  assert(!e.afterYears.apart(r.tie), r.tie)
+  assert.match(r.why, /다시 꺼내지 않았다/)
+})
+test('파견과 별거: 짝이 집에 없는 달의 급한 고비와 냉장고 약속은 짝이 집에 있는 것처럼 말하지 않는다', () => {
+  const s = Object.assign(e.makeFamily({ mom: 1 }, 5), { turn: 104, week: 2 }),
+    away = copy(s)
+  away.flags.separate = 109
+  const doze = e.storyOf('h-doze'),
+    early = e.storyOf('h-early')
+  assert.match(readAt(s, doze.pick[1].risk.then), /세차를 하러/)
+  assert.doesNotMatch(readAt(away, doze.pick[1].risk.then), /세차를 하러/)
+  assert.doesNotMatch(readAt(away, doze.pick[2].then), /운전은 .*다 했고/)
+  assert.doesNotMatch(readAt(away, early.pick[1].then[1]), /저녁에 들어와서는/)
+  const rule = (z, id) => ((z.ruleEnd = { id, pick: 0, at: z.turn }), e.ruleLine(z))
+  for (const id of ['d-gosam', 'd-hongsam']) {
+    assert(rule(copy(s), id).text)
+    assert.equal(rule(copy(away), id), null)
+  }
+})
 finish()

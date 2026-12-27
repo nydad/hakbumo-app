@@ -334,6 +334,10 @@ function pastChoice(s, id) {
 const hasCell = (s) => on(s, 'phone') || on(s, 'folder') || s.turn >= 60
 // 카톡이 되는 휴대폰이 있나
 const hasSmart = (s) => on(s, 'phone') || s.turn >= 60
+// 이번 학년에 겪은 이야기인가
+const thisGrade = (s, id) => s.seen?.[id] != null && Math.floor(s.seen[id] / 12) === Math.floor(s.turn / 12)
+// 반 단톡방에 글을 쓰는 아이인가. 사진 놀림을 못 막은 집(affairs-l.js 의 w-meme-bad)의 아이는 단톡방에서 나와 그 학년에는 다시 안 들어간다.
+const inClassChat = (s) => hasSmart(s) && !thisGrade(s, 'w-meme-bad')
 // 희망퇴직한 {짝}은 새 회사 첫 월급날(f-newcard)이 올 때까지 쉬는 중이다. 뒷이야기가 밀리면 월급이 반으로 주는 여섯 달보다 길어진다.
 const jobHunting = (s) =>
   s.seen?.['f-threepm'] != null && [...(s.due || []), ...(s.queue || [])].some((d) => ['f-apron', 'f-library', 'f-newcard'].includes(d.id))

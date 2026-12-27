@@ -56,7 +56,7 @@ const linesN = (() => {
     // ── 아침과 학교
     { act: 'morning', st: [0], if: home, place: 'door', who: 'child', face: 'home', run: 'walk', emote: '♪', light: 'day', t: '{아이}이/가 {형} 실내화 가방을 물려받아 들고 갔다. 이름표를 떼지 않아서 선생님이 누구 거냐고 물으셨단다.' },
     { act: 'morning', st: [1], if: home, place: 'door', who: 'me', face: 'sleepy', run: 'talk', emote: '...', light: 'day', t: '{첫째}은/는 세 번 부르면 일어났다. {아이}은/는 한 번만 불러야 한다. 두 번 부르면 이불을 뒤집어쓴다. 나는 그걸 1년이 지나서야 알았다.' },
-    { act: 'morning', st: [1, 2], if: near, place: 'kitchen', who: 'child', face: 'giggle', run: 'phone', emote: '♪', light: 'day', t: '아침마다 {첫째}이/가 {아이}한테 ‘일어남?’ 하고 문자를 보낸다. 내가 깨우는 것보다 빨리 일어난다.' },
+    { act: 'morning', st: [1, 2], if: (s) => near(s) && hasCell(s), place: 'kitchen', who: 'child', face: 'giggle', run: 'phone', emote: '♪', light: 'day', t: '아침마다 {첫째}이/가 {아이}한테 ‘일어남?’ 하고 문자를 보낸다. 내가 깨우는 것보다 빨리 일어난다.' },
     { act: 'morning', st: [2], if: home, place: 'door', who: 'me', face: 'home', run: 'talk', emote: '...', light: 'day', t: '{첫째} 때는 아침마다 빠뜨린 게 없는지 하나하나 물었다. {아이}한테는 안 묻기로 했더니 체육복을 두고 갔다.' },
     { act: 'school', st: [0], if: home, place: 'classroom', who: 'child', face: 'proud', run: 'talk', emote: '♪', t: '가족 소개 시간에 {아이}이/가 {형} 얘기만 하고 왔단다. 나는 뭐라고 소개했냐고 물으니 시간이 모자랐다고 한다.' },
     { act: 'school', st: [1], if: (s) => home(s) && big(s).area === s.area, place: 'hallway', who: 'child', face: 'shy', run: 'walk', emote: '!', t: '{아이}이/가 학교 복도에 걸린 옛날 사진에서 {첫째}을/를 찾았다. 눈을 감고 있더란다. 친구들한테는 아직 말 안 했다고 한다.' },
@@ -98,7 +98,7 @@ const linesN = (() => {
     { act: 'vacation', lean: '-order', st: [0], if: home, place: 'desk', who: 'child', face: 'proud', run: 'write', emote: '♪', t: '{아이}이/가 {첫째} 초5 방학 일기를 찾아냈다. 날씨까지 똑같이 베끼려다가 올해 날씨랑 다르다는 걸 알고 그만뒀다.' },
     { act: 'vacation', st: [1, 2], if: far, place: 'train', who: 'child', face: 'cheer', run: 'ride', emote: '♪', fx: '의욕+1', t: '{아이}이/가 혼자 기차를 타고 {첫째}한테 다녀왔다. 빈손으로 간 줄 알았는데 우리 집 김치 통이 하나 없어졌다.' },
     { act: 'exam', st: [1, 2], if: home, place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '...', t: '{아이}이/가 {첫째} 문제집을 물려받아 푼다. 앞의 스무 쪽에만 {첫째} 글씨가 있고 그 뒤는 새 책이다. {첫째}이/가 어디까지 풀고 그만뒀는지 이제야 알았다.' },
-    { act: 'exam', st: [1, 2], if: near, place: 'chat', who: 'child', face: 'home', run: 'phone', emote: '♥', fx: '스트레스-1', t: '시험 전날 {첫째}이/가 {아이}한테 ‘다 찍어도 됨’ 하고 문자를 보냈다. 뭐라고 하려다가 {아이}이/가 웃길래 그냥 뒀다.' },
+    { act: 'exam', st: [1, 2], if: (s) => near(s) && hasCell(s), place: 'chat', who: 'child', face: 'home', run: 'phone', emote: '♥', fx: '스트레스-1', t: '시험 전날 {첫째}이/가 {아이}한테 ‘다 찍어도 됨’ 하고 문자를 보냈다. 뭐라고 하려다가 {아이}이/가 웃길래 그냥 뒀다.' },
     { act: 'exam', st: [1, 2], if: home, place: 'dinner', who: 'me', face: 'uneasy', run: 'talk', emote: '땀', t: '시험 얘기를 하다가 {아이}이/가 “{형}은/는 이때 몇 점이었어?” 하고 물었다. 기억이 안 난다고 했는데 얼굴에 다 쓰여 있었나 보다.' },
 
     // ── 저녁
