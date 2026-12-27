@@ -2959,7 +2959,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       <span class="sm-who">${r.key === '피로' ? face('child', hot ? 'sleepy' : 'home', 24) : pic(r.img, 20)}<b>${r.name}${r.cash ? ', 지금' : ''}</b></span>
       <span class="sn-say">${told}</span>
       <span class="sm-num" aria-hidden="true">${r.cash ? `<b>${num(r.now)}</b><small>만 원</small>` : `<i>${num(r.was)}</i><u>→</u><b>${num(r.now)}</b>`}</span>
-      <span class="sm-went" data-good="${good}" data-down="${d < 0 ? 1 : ''}" aria-hidden="true"><em class="sn-delta" data-good="${r.cash ? '' : good}">${!d ? '그대로' : r.cash ? `${agoShort()} ${num(r.was)}만 원` : (d > 0 ? '▲' : '▼') + sizeOf(d)}</em>${gauges[r.key] ? gaugeFrame(r.key) : ''}</span>
+      <span class="sm-went" data-good="${good}" data-down="${d < 0 ? 1 : ''}" aria-hidden="true"><em class="sn-delta" data-good="${r.cash ? '' : good}">${!d ? '그대로' : r.cash ? `${agoShort()} ${num(r.was)}만` : (d > 0 ? '▲' : '▼') + sizeOf(d)}</em>${gauges[r.key] ? gaugeFrame(r.key) : ''}</span>
     </li>`
   }
   // 한 줄만 적는다. 급한 것부터: 위험한 피곤함, 다시 묻는 까닭, 이어지는 큰일, 지킨 약속, 새로 안 것.

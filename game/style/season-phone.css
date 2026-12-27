@@ -415,6 +415,15 @@
   line-height: 19px;
   color: #5c4740;
 }
+/* 통장은 앞의 값이 길다. 좁은 화면에서 옆 단추 밑으로 들어가지 않게 줄을 바꾼다. */
+.sm-tile[data-cash='1'] .sn-delta {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  letter-spacing: -0.4px;
+  white-space: normal;
+  word-break: keep-all;
+}
 .sm-box .sn-delta[data-good='good'] {
   color: #0b5f52;
   background: #d5eee0;
