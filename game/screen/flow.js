@@ -957,7 +957,7 @@ function takePile() {
     list = (s.pile || []).filter((l) => weekNo(s) - l.at < 10 && (!air || l.air === air))
   s.pile = null
   // ‘이번 달은 아직’ 같은 덧말은 달이 바뀌면 맞지 않는다.
-  for (const l of list) if (Math.floor(l.at / 4) !== s.turn && !l.healed) delete l.note
+  for (const l of list) if (Math.floor(l.at / 4) !== s.turn && !l.healed && !l.beside) delete l.note
   return list
 }
 // 별일 없는 주는 한꺼번에 지난다. 작은 줄은 초등과 중학교에서 세 줄, 고등학교에서 두 줄까지 한 장에 모은다.
@@ -1626,7 +1626,7 @@ function pickButton(p, fn, n, past = '') {
       // 아이가 제 힘으로 나서는 보기. 얼마나 쌓아서 열렸는지 적는다.
       p.gift ? `<span class="fl-gift">${icon(slotIcon('hobby:' + p.gift.hobby), 20)} <strong>${p.gift.text}</strong> <small>${p.gift.small}</small></span>` : ''
     }${tags && `<span class="fl-tags">${tags}</span>`}${
-      p.why ? `<small class="fl-why">${p.why}</small>` : p.hint ? `<small>${p.hint}</small>` : ''
+      p.why ? `<small class="fl-why">${p.why}</small>` : (p.close ? '<small class="fl-close"><i aria-hidden="true">♥</i> 사이가 좋아서 할 수 있어요</small>' : '') + (p.hint ? `<small>${p.hint}</small>` : '')
     }${past}${typeof chipRow === 'function' ? chipRow(openChips(p)) : ''}${brief.html && `<span class="fl-marks${brief.two ? ' two' : ''}">${brief.html}</span>`}</span>`,
     fn,
     'fl-pick' + (brief.hid ? ' more' : '') + (p.gift ? ' gift' : ''),

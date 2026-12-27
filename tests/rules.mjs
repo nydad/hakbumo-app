@@ -8233,4 +8233,27 @@ test('두 번째 아이를 키울 때 흐르는 줄은 거의 다 처음 보는 
   assert(all > 180, `흐르는 줄이 줄었다: ${all}`)
   assert(again <= 14, `두 번째 판의 ${all}줄 가운데 ${again}줄이 본 줄이다`)
 })
+test('사이가 좋은 집: 석 달 넘게 가까우면 지친 주에 아이가 먼저 나서고, 한 학년에 한 번뿐이다', () => {
+  const close = (turn, more = {}, near = 80, weeks = 14) => {
+    const s = Object.assign(at(turn, 7), { affair: null, omen: null, nap: null, hush: 0, queue: [], week: 1, 신뢰: near, 체력: 60, 예민: 20, 스트레스: 40, ...more })
+    s.streak.close = weeks
+    return s
+  }
+  for (const [key, bad, high] of [['체력', 38], ['예민', 48, true], ['스트레스', 62, true]]) for (const turn of [32, 56, 92]) {
+    const s = close(turn, { [key]: bad }), line = e.beside.line(s)
+    assert(line?.text && !/[{}]|undefined|NaN/.test(line.text + line.note), key + turn)
+    assert(high ? s[key] < bad : s[key] > bad, key + ' 가 좋아지지 않았다')
+    assert(line.note.includes(String(bad)) && line.note.includes(String(Math.round(s[key]))) && line.note.includes('덕분에'))
+    s[key] = bad
+    assert.equal(e.beside.line(s), null, '같은 학년에 두 번 왔다')
+    s.turn += 12
+    const next = e.beside.line(s)
+    assert(next && next.text !== line.text, '다음 해에 같은 장면이 왔다')
+  }
+  assert.equal(e.beside.line(close(56, { 체력: 38 }, 60)), null, '사이가 보통인 집에 왔다')
+  assert.equal(e.beside.line(close(56, { 체력: 38 }, 80, 4)), null, '가까워진 지 얼마 안 된 집에 왔다')
+  assert.equal(e.beside.line(close(56)), null, '아무도 안 지친 주에 왔다')
+  const pick = (near) => e.openStory(close(28, {}, near), { kind: 'story', id: 'a-cat' }).picks
+  assert(pick(80).some((p) => p.close && !p.why) && !pick(30).some((p) => p.close))
+})
 finish()

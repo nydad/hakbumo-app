@@ -1081,6 +1081,13 @@
 #under .fl-why {
   color: #7a2f2b;
 }
+#under .fl-close {
+  color: #8a2f4a;
+}
+.fl-close i {
+  font-style: normal;
+  color: #c8406a;
+}
 .fl-tags {
   display: flex;
   flex-wrap: wrap;

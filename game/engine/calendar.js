@@ -1475,6 +1475,8 @@ function openStory(s, item) {
       chips: effectChips(s, p.fx + ' ' + liked(p)).filter((c) => Math.abs(c.n) > 0.5),
       ...(p.miss && !s.known[p.mark] ? { either: eitherChips(s, p).filter((c) => Math.abs(c.n) > 0.5), tolls: tollsOf(s, p) } : {}),
       why: pickReason(s, p),
+      // 사이가 좋아서 고를 수 있게 된 보기
+      close: /^신뢰>=(5\d|[6-9]\d)$/.test(p.need || '') && !pickReason(s, p),
       ...(riskOf(s, p) > 0.02 ? riskDetails(s, p.risk, p.fx) : { risk: false }),
       // 열 번에 몇 번 탈이 나나. 벌어질 일의 크기와 함께 적어야 걸어 볼 만한지 견줄 수 있다.
       slips: p.risk && !p.dare && riskOf(s, p) > 0.02 && typeof bold !== 'undefined' ? `열 번에 ${bold.often(riskOf(s, p) * 100)} ${p.risk.everyday || '탈이 나요'}` : '',
