@@ -221,7 +221,7 @@
 | --- | --- | --- |
 | `mini.js`의 `navigator.vibrate` | 아이폰 사파리에는 이 기능이 없다. ([MDN 호환표](https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Navigator.json)) | Capacitor 진동 도구(Haptics) |
 | `share.js`, `keepsafe.js`의 내려받기 링크 | 앱 안 웹 화면에서는 이런 내려받기가 안 된다는 신고가 있다(검색 요약으로 봄, [웹킷 신고](https://bugs.webkit.org/show_bug.cgi?id=216918)). Capacitor 9 소스에도 내려받기를 받아 주는 코드가 없었다. 눌러도 아무 일이 없을 수 있다. | 파일로 적은 뒤 공유 창(Share)으로 보낸다. ‘내려받은 파일을 보세요’라는 말도 바꾼다. |
-| `fresh.js` | 웹에 새 판이 있는지 보고 새로 고치라고 한다. | 앱에 넣는 판에서는 뺀다(`data-live` 표시를 안 붙이면 꺼진다). |
+| `fresh.js` | 웹에 새 판이 있는지 보고 새로 고치라고 한다. | 앱에 넣는 판에서는 뺀다(`data-live` 표시를 안 붙이면 꺼진다). 웹에 올리는 판에는 `build/site.mjs` 가 붙인다. |
 | `pwa/` | 홈 화면 앱과 오프라인 저장용이다. 앱에는 쓸모가 없다. | 앱에 넣는 판에서는 뺀다. |
 | 소리 | 무음 스위치를 켰을 때 소리가 나는지, 전화가 온 뒤 소리가 돌아오는지 **확인 못 함**. | 아이폰에서 들어 보고 맞춘다. |
 
