@@ -3876,3 +3876,34 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 우산, 된장국과 핸드크림을 기억하고 미용실에 간 다음에는 같은 말을 거둔다', count)
 }
+
+// 수시 발표 전후, 전문대, 정시 접수, 마지막 전화를 서로 바꾸지 않는다.
+{
+  const endings = [
+    [117, '', {}, '없음'],
+    [117, '수시', { offers: [0] }, '없음'],
+    [117, '수시', { registered: 0 }, '합격'],
+    [118, '수시', { juniorBid: { year: 9, state: 'win' } }, '합격'],
+    [118, '수시', { juniorBid: { year: 9, state: 'lose' } }, '접수 전'],
+    [118, '정시', { regular: [0] }, '없음'],
+    [119, '정시', { regular: [0], queue: [{ kind: 'decisions' }] }, '대기'],
+    [119, '정시', { regular: [0] }, '끝'],
+    [119, '정시', { juniorBid: { year: 9, state: 'win' } }, '합격'],
+    [119, '추가모집', {}, '끝'],
+    [119, '추가모집', { registered: 2 }, '합격'],
+  ]
+  const groups = {
+    '합격': /합격증을|신입생 단톡방/,
+    '접수 전': /정시를 써야|정시가 남았|정시 모의지원/,
+    '대기': /추가 합격은 전화/,
+    '끝': /한 해 더 하면/,
+  }
+  for (const [turn, admission, more, got] of endings) {
+    const b = Object.assign(family(), { turn, week: 2, admission, picks: [0], queue: [], sat: {} }, more)
+    for (const [stage, line] of Object.entries(groups)) {
+      const result = e.feedLine(resume(b), 'result', { only: (r) => line.test(r.t) })
+      assert.equal(!!result, got === stage, [turn, admission, got, stage, result?.text].join(' '))
+    }
+  }
+  console.log('○ 수시·전문대·정시·추가모집 발표와 접수 시점이 맞는 집에서만 그 얘기를 한다', endings.length * 4)
+}
