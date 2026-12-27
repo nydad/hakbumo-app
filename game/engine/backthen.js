@@ -70,6 +70,8 @@ const backThen = (() => {
   afterBook.late = [
     { t: '{짝}이/가 대학원을 마쳤다. 학위복을 입고 셋이 사진을 찍었다. {아이}이/가 {다른부모}도 졸업 선물 받아야 한다며 제 용돈으로 볼펜을 사 왔다.', place: 'living', who: 'family', face: 'proud', run: 'rest', emote: '♪', light: 'day' },
     { t: '반장 엄마를 재활용장에서 또 만났다. 네 명 뽑던 과 얘기를 누가 먼저 꺼내나 하다가 둘 다 웃었다. 두 집 다 갈 데가 정해졌다. 그제야 어디로 가는지 물었다.', place: 'playground', who: 'leader', face: 'home', run: 'talk', if: (s) => s.registered != null && s.flags.moved == null },
+    { t: '{짝}이/가 대학원 시험을 보고 밤 열한 시에 왔다. {아이}이/가 몇 점 같냐고 물었다. {짝}은/는 배고프다면서 밥부터 찾았다.', place: 'kitchenNight', who: 'family', face: 'sleepy', run: 'rest', light: 'night', if: (s) => !on(s, 'separate') && !inDorm(s) && year(s) < 10 },
+    { t: '{짝}이/가 대학원에 다닌 지 1년이 넘었다. 내가 맡은 날 카레는 이제 안 탄다. {아이}은/는 {다른부모}한테는 아직 탄다고 하란다. 그래야 {다른부모}이/가 일찍 온다고.', place: 'dinner', who: 'me', face: 'giggle', run: 'talk', if: (s) => !on(s, 'separate') && !inDorm(s) && year(s) < 10 },
   ]
   const later = (s, i, turn, ago, title) => (s.after ||= []).push({ id: 'late', i, at: turn * 4, from: weekNo(s), title: tell(s, title), ago, keep: 12 })
   // 그때 고른 말이 남아 있을 때만 구체적으로 기억한다. 어릴 때 혼자 못 했다고 단정하지 않는다.

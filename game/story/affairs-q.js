@@ -441,6 +441,8 @@
 
     affairs.cast = {
       name: '깁스한 팔',
+      // 한 달은 깁스를 한다고 했으니 네 주 안에는 안 푼다.
+      least: 4,
       who: 'child',
       short: true,
       kind: 'self',

@@ -13,10 +13,10 @@ Object.assign(afterBook, {
     { t: '폴더폰을 계속 쓰는 값으로 첫 3만 원을 줬더니 {아이}이/가 {친구}한테 떡볶이를 샀다. 쉬는 시간마다 단톡방을 보여 주는 게 고맙다더니 하루 만에 반을 썼다.', place: 'snack', who: 'friend', face: 'giggle', run: 'rest', emote: '돈' },
   ],
   'b-cars': [
-    { t: '학원 앞에 차 댈 데가 없어서 오늘도 두 바퀴를 돌았다. {아이}은/는 이제 내가 늦을 줄 알고 그동안 {친구}이랑/랑 컵라면을 먹고 나온다. 데리러 다니는 기름값도 만만치 않다.', place: 'carsNight', who: 'meOnly', face: 'sleepy', run: 'ride', emote: '땀', light: 'night' },
+    { t: '학원 앞에 차 댈 데가 없어서 오늘도 두 바퀴를 돌았다. {아이}은/는 이제 내가 늦을 줄 알고 그동안 컵라면을 먹고 나온다. 데리러 다니는 기름값도 만만치 않다.', place: 'carsNight', who: 'meOnly', face: 'sleepy', run: 'ride', emote: '땀', light: 'night' },
     { t: '학원 앞에 차를 대자 {아이}이/가 바로 탔다. 2분 안에 나오라고 한 뒤로는 컵라면 먹을 틈이 없다. 집에 오는 동안 {아이} 배에서 소리가 나서 미안했다.', place: 'carBack', who: 'child', face: 'quiet', run: 'ride', light: 'night' },
     {
-      t: '학원 끝날 때 편의점에 가니 {친구}이/가 내 컵라면에도 물을 부어 놨다. 밤마다 애들이랑 먹었더니 바지 단추가 안 잠긴다. 다음 주부터는 정말 안 먹기로 했다.', place: 'store', who: 'friend', face: 'giggle', run: 'rest', emote: '♪', light: 'night',
+      t: (s) => '학원 끝날 때 편의점에 가니 ' + (s.affairs?.three === 'bad' ? '새 친구가' : '{친구}이/가') + ' 내 컵라면에도 물을 부어 놨다. 밤마다 애들이랑 먹었더니 바지 단추가 안 잠긴다. 다음 주부터는 정말 안 먹기로 했다.', place: 'store', who: 'friend', face: 'giggle', run: 'rest', emote: '♪', light: 'night',
       slip: { t: '라면을 먹다가 주차 과태료 4만 원을 낸 뒤로는 먹으면서도 차만 쳐다보게 된다. 단속 차 비슷한 게 지나가면 {아이}이/가 먼저 뛰어나간다.', place: 'store', who: 'child', face: 'focus', run: 'rest', emote: '!', light: 'night' },
     },
   ],
@@ -174,7 +174,7 @@ Object.assign(afterBook, {
   ],
   'h-info-2': [
     { t: '설명회에서 옆자리에 앉았던 아저씨가 다음 설명회는 목요일이라고 문자를 보내셨다. 혼자 가면 어색한데 같이 갈 사람이 생겨서 잘됐다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '정보+1' },
-    { t: '이제는 안 보는 시험인 줄 모르고 문제집을 다 풀게 한 뒤로 {아이}이/가 내 말을 잘 안 믿는다. 새 문제집을 사 왔더니 이건 지금도 보는 시험이냐고 묻는다.', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '...' },
+    { w: 9, t: '이제는 안 보는 시험인 줄 모르고 문제집을 다 풀게 한 뒤로 {아이}이/가 내 말을 잘 안 믿는다. 새 문제집을 사 왔더니 이건 지금도 보는 시험이냐고 묻는다.', place: 'living', who: 'me', face: 'shy', run: 'rest', emote: '...' },
     { t: '고등학교 얘기를 꺼냈더니 {아이}이/가 그건 확실한 거냐고 묻는다. 없어진 시험을 준비시킨 뒤로 이런다. 할 말이 없어서 둘이 같이 찾아봤다.', place: 'living', who: 'me', face: 'giggle', run: 'talk', emote: '땀' },
   ],
   'h-info-3': [

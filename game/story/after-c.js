@@ -312,7 +312,7 @@ Object.assign(afterBook, {
   'f-radish': [
     { t: '{단짝}네 가게에서 이번에는 콜라값을 다 받으셨다. {단짝} 아빠가 저번에는 고마워서 뺀 거라고 하신다. 얻어먹은 것 같아 미안했는데 차라리 편하다.', place: 'snack', who: 'family', face: 'home', run: 'rest' },
     { t: '{아이}이/가 토요일마다 {단짝}네 가게에 가서 치킨 무 담는 걸 돕는다. 이제 뚜껑을 한 번에 닫는다. 집에서는 물컵 하나 안 치우면서 거기서는 잘도 한다.', place: 'snack', who: 'friend', face: 'proud', run: 'rest', fx: '친구+1' },
-    { t: '길에서 {단짝}을/를 만났는데 고개만 까딱하고 지나갔다. 저번에 가게에서 내가 모르는 척하고 나온 게 서운했던 거다. 다음에 오면 좋아하는 반찬이라도 해 줘야겠다.', place: 'street', who: 'friend', face: 'quiet', run: 'walk', emote: '...', light: 'dusk' },
+    { t: (s) => (s.flags.moved != null ? '{단짝}이/가 버스를 타고 새 동네에 놀러 왔다. 저번에 가게에서 모르는 척한 게 걸려서 이번에는 길 건너에서부터 손을 흔들었다. {단짝}이/가 꾸벅 인사했다. {아이}은/는 창피하다며 먼저 걸어갔다.' : '길에서 {단짝}을/를 만났는데 고개만 까딱하고 지나갔다. 저번에 가게에서 내가 모르는 척하고 나온 게 서운했던 거다. 다음에 오면 좋아하는 반찬이라도 해 줘야겠다.'), place: 'street', who: 'friend', face: 'quiet', run: 'walk', emote: '...', light: 'dusk' },
   ],
   'f-offer': [
     { t: '먼 회사로 옮겨서 새벽에 나가는 {짝}이/가 양말을 짝짝이로 신고 갔다. 식탁에 남은 두 짝을 사진 찍어 보냈더니 회사에서 신발 벗을 일은 없으니 괜찮다고 한다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'phone', light: 'dusk' },

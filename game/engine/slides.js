@@ -268,15 +268,17 @@ const slides = {
       { t: '{아이}이/가 밥을 같이 안 먹겠다고 해서 방 앞에 갖다 뒀다. 밤에 보니 빈 그릇만 나와 있었다. 오늘은 그릇만 보고 하루가 갔다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', emote: '...' },
       { t: '{아이}이/가 3일째 안 왔다고 학원에서 전화가 왔다. 어제 저녁에 학원 어땠냐고 물었을 때는 재밌었다고 했는데, 기가 막혔다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '!', if: (s) => has(s, 'academy') },
       { t: '빨래를 하려고 보니 {아이} 주머니에 보건실에 누워 있었다는 확인증이 세 장이나 있었다. 다 이번 달이다. 그렇게 아팠으면서 말을 안 해서 속상했다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '!', if: slideSchool },
-      { t: '밤 열 시가 넘어도 {아이}이/가 안 들어왔다. 전화를 세 번이나 안 받더니 오고 있다고 문자만 왔다. 들어와서는 어디 있었는지 묻는 나를 그냥 지나쳐 갔다.', place: 'door', who: 'meOnly', face: 'uneasy', run: 'phone', light: 'night', emote: '땀', if: (s) => year(s) > 3 && hasCell(s) },
+      { t: '밤 열 시가 넘어도 {아이}이/가 안 들어왔다. 전화를 세 번이나 안 받더니 오고 있다고 문자만 왔다. 들어와서는 어디 있었는지 묻는 나를 그냥 지나쳐 갔다.', place: 'door', who: 'meOnly', face: 'uneasy', run: 'phone', light: 'night', emote: '땀', if: (s) => year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
       { t: '{아이}한테 무슨 고민 있냐고 물었더니 말해 봤자 {나}은/는 모른다고 한다. 뭐라고 해야 할지 몰라서 알았다고만 하고 나왔다.', place: 'room', who: 'me', face: 'quiet', run: 'talk', emote: '...' },
+      // 새벽에 폰을 봐서 내가 폰을 맡아 둔 집
+      { t: '밤 열 시가 넘어도 {아이}이/가 안 들어왔다. 폰은 내 서랍에 있어서 전화를 걸 데가 없었다. 현관에 서 있는데 문이 열렸다. 어디 있었는지 묻는 나를 그냥 지나쳐 갔다.', place: 'door', who: 'meOnly', face: 'uneasy', run: 'rest', light: 'night', emote: '땀', if: (s) => on(s, 'nightTook') },
     ],
     deepWhy:
       '{아이}이랑/랑 나 사이가 28 아래라 더 빨리 멀어진다(지금 {값}). 무슨 일이 생겨도 내가 늦게 알게 되니 ‘아이 옆에 있어 준다’부터 골라야 한다.',
     low: [
       { t: '현관에서 마주쳤는데 {아이}이/가 고개만 까딱하고 지나갔다. 옆집 어른한테 하는 것 같았다. 불러 세우려다가 말았다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
       { t: '이번 주에 {아이}한테 들은 말이 비키라는 말밖에 없다. 혼을 내야 하는데 또 싸울까 봐 그냥 비켜 줬다.', place: 'fridge', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 저장도 안 해 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => year(s) > 3 && hasCell(s) },
+      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 저장도 안 해 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
       { t: '부모를 인터뷰하는 숙제를 {아이}이/가 나한테 안 묻고 혼자 다 써 놨다. 내 꿈이 뭐냐는 칸에는 ‘모름’이라고 적혀 있었다.', place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', if: (s) => slideSchool(s) && year(s) < 7 },
       { t: '밥 먹으라고 세 번을 불러도 {아이}이/가 대답을 안 했다. 문을 열었더니 노크하라고 소리부터 질러서, 나 혼자 먹고 상을 치웠다.', place: 'shutDoor', who: 'meOnly', face: 'uneasy', run: 'rest', light: 'night', emote: '...' },
       { t: '{아이} 생일에 뭘 갖고 싶냐고 물었더니 돈으로 달라고 한다. 저녁이라도 같이 먹자고 했는데 벌써 친구들이랑 약속을 잡아 놨다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...', if: (s) => year(s) > 3 && month(s) === 10 },

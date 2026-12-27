@@ -1034,7 +1034,10 @@ const forks = (() => {
   for (const f of book) afterBook['only-fork-' + f.id] = f.picks.map(([, , , , , , , t, fx, place = 'living', face = 'home'], i) => {
     // 회사와 단톡방, 마트에 있는 줄은 아이 없이 내가 겪은 일이다.
     const alone = /^(office|store|paper|chat|kitchenNight)$/.test(place) && !/^\{아이\}/.test(t)
-    const text = f.id === 'couple6' && i === 0 ? (s) => {
+    const text = f.id === 'far1' && i === 0 ? (s) => {
+      // 첫 버스를 탄 뒤로 버스로 다니는 집(a-bus 의 셋째와 넷째 꼴)에는 매일 태워 준다고 하지 않는다.
+      return s.faced?.['a-bus'] >= 2 ? '봄에 매일 태워 주기로 했는데 {아이}은/는 버스로 다닌다. 오늘은 비가 와서 오랜만에 차로 갔다. 신호에 걸려서 식빵을 한입 베어 물었다. {아이}이/가 고개를 돌리더니 반쪽을 가져갔다. “나도 아침 못 먹었어.”' : t
+    } : f.id === 'couple6' && i === 0 ? (s) => {
       const dinner = pastChoice(s, 's-ramen')
       if (dinner === 2) return '토요일에 둘이 나갔다 왔더니 식탁에 주먹밥이 두 개 남아 있었다. 쪽지에 ‘불 안 썼음’이라고 적혀 있다. 저녁을 먹고 왔는데도 하나씩 다 먹었다.'
       // 그동안 싱거웠다는 걸 안 뒤로는(stories-ho.js 의 냄비 쪽지) 내 것만 물을 많이 잡지 않는다.

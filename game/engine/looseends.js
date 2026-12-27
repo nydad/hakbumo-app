@@ -42,6 +42,11 @@ const looseEnds = (() => {
         if (s.after) s.after = s.after.filter((x) => affairIdOf(x.id) !== 'debt')
       },
     },
+    // 아직 사이가 안 좋아서 못 합친 집. 나중에 사이가 나아지면 위의 debt 줄이 이어서 온다.
+    still: {
+      if: (s) => split(s) && s.turn - s.seen?.['w-debt-bad'] >= 6 && s.부부 < 62 && !on(s, 'separate') && ![...s.queue, ...(s.due || [])].some((q) => q.id === 'w-debt-half'),
+      row: () => ({ t: '냉장고에 붙인 종이가 누렇게 바랬다. 전기세는 아직 내 쪽이고 관리비는 {짝} 쪽이다. 빚은 {짝}이/가 다달이 갚고 있다. 얼마 남았냐고 물으려다가 물만 마셨다.', place: 'fridge', who: 'couple', face: 'quiet', run: 'rest' }),
+    },
     // 졸업하면 잠깐 따로 살아 보겠다고 아이한테 말했는데(e-until-after) 재수를 하게 된 집. 왜 아직 한집에 사는지 한 번은 말한다.
     apart: {
       if: (s) => year(s) === 10 && s.flags?.partAfter != null && s.seen?.['e-until-after'] < 119 && !on(s, 'separate'),
@@ -115,7 +120,7 @@ const looseEnds = (() => {
     if (s.hush > 0 || s.week < 1 || examPhase(s) === 0 || awayNow(s)) return null
     for (const [key, end] of Object.entries(ends)) {
       // 아이가 기숙사에 있는 동안에는 부부 둘의 일만 매듭짓는다.
-      if (told(s, key) || (key !== 'debt' && dormTerm(s)) || !end.if(s)) continue
+      if (told(s, key) || (!['debt', 'still'].includes(key) && dormTerm(s)) || !end.if(s)) continue
       ;(s.looseEnds ||= {})[key] = s.turn
       end.then?.(s)
       return sceneLine(s, 'after', end.row(s))

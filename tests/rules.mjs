@@ -8060,7 +8060,7 @@ test('태블릿으로 단톡방을 보던 아이는 저만 단톡방에 없다�
   assert.match(line(), /나만 단톡방에 없잖아/)
   s.seen['w-meme-open'] = 28
   assert.doesNotMatch(line(), /단톡방/)
-  assert(!/휴대폰 케이스/.test(JSON.stringify(e.hearing.rows['w-meme-open'])) && /필통/.test(JSON.stringify(e.hearing.rows['w-meme-open'])))
+  assert(!/휴대폰 케이스/.test(JSON.stringify(e.hearing.rows['w-meme-open'])) && /충전기/.test(JSON.stringify(e.hearing.rows['w-meme-open'])))
 })
 // 과학고와 영재학교 아이는 학기 중에 기숙사에 살고 둘째 주와 넷째 주에만 집에 온다.
 const dormHome = (turn, week = 0, k = 7) => Object.assign(e.makeFamily({ mom: 1, name: '도현' }, k), { turn, week, school: e.highNames.sci }),

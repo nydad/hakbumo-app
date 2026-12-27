@@ -1637,9 +1637,10 @@ function putFlags(s, text) {
 }
 // 짝에게 맡길 수 있는 작은 일. 짝이 봐 준 날의 글이 따로 있는 이야기(handed.js)만 맡긴다.
 // 내가 겪는 글을 그대로 쓰면 짝이 간 자리에 내가 앉아 있게 된다.
-const handedRow = (e) => (typeof handedBook !== 'undefined' && e && handedBook[e.id]) || null
+// 다른 꼴로 온 이야기에는 처음 꼴의 말을 쓰지 않는다.
+const handedRow = (e) => (typeof handedBook !== 'undefined' && e && !e.worn && handedBook[e.id]) || null
 function canHand(s, item) {
-  const e = item?.kind === 'story' && storyOf(item.id),
+  const e = item?.kind === 'story' && faceTale(s, storyOf(item.id)),
     row = handedRow(e)
   if (row?.pick == null || e.big || e.crisis) return false
   // 처음 두 달은 직접 고르며 익힌다. 따로 지내는 동안에는 맡길 사람이 집에 없다.

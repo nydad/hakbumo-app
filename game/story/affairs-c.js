@@ -750,6 +750,8 @@
       chain: true,
       week: 1,
       if: (s) => !on(s, 'separate') && schoolDay(s),
+      // 졸업식이 있는 2월과 기말고사 달에는 체험학습을 안 간다.
+      months: [3, 4, 5, 6, 9, 10, 11],
       topic: '가족',
       place: 'kitchen',
       who: 'family',
@@ -805,7 +807,7 @@
     ],
     'w-debt-half': [
       { t: '{아이}이/가 돈 들 데가 생기면 나한테만 말한다. 이번 주에는 실내화값이었다. 옆에서 듣던 {짝}이/가 좀 서운해했다.', w: 3, place: 'living', who: 'family', face: 'uneasy', run: 'talk' },
-      { t: '체험학습비랑 준비물값을 모으기로 한 통장에 첫 달 돈이 들어왔다. 내가 넣으려고 보니 {짝} 몫이 먼저 와 있었다. 이건 안 밀리고 낼 것 같다.', w: 4, place: 'bank', who: 'couple', face: 'home', run: 'phone' },
+      { t: '체험학습비랑 준비물값을 모으기로 한 통장에 첫 달 돈이 들어왔다. 내가 넣으려고 보니 {짝} 몫이 먼저 와 있었다. 체험학습을 다녀온 {아이}이/가 셋이 같이 먹으라고 과자를 한 상자 사 왔다.', w: 4, place: 'bank', who: 'couple', face: 'home', run: 'phone' },
       { t: '체험학습을 다녀온 {아이}이/가 {짝} 것하고 내 것 열쇠고리를 하나씩 사 왔다. 요즘은 이런 것만 봐도 애한테 미안하다.', w: 3, place: 'living', who: 'family', face: 'quiet', run: 'rest' },
     ],
   })
