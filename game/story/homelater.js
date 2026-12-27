@@ -189,6 +189,17 @@ const homeLater = (() => {
     return affair.debt.bad
   }
   function why(s, { tie, m, c, home, hated, pushy }) {
+    if (tie === 'keys' && s.seen?.['h-near-2'] != null) {
+      const call = s.storyAnswers?.['h-near-2']
+      const before = call?.slipped && call.turn === s.seen['h-near-2']
+        ? '중학교 때 꼭 받겠다던 전화를 두 번이나 놓쳤다. 그 뒤로는 {아이}이/가 혼자 해 보겠다고 할 때마다 한마디를 붙였다. “안 되면 전화해.”'
+        : [
+            '중학교 때 {아이}이/가 선생님 전화를 빌려 나한테 걸어 봤다. “…진짜 받네?” 그 목소리가 아직도 생각난다.',
+            '체험학습 날 배가 아픈 {아이}을/를 데리러 간 건 다른 집 엄마였다. 그때 비상 연락처에서 나는 3번이었다.',
+            '중학교 때 내 비상 연락처 1번에 {아이} 이름을 썼다. 오늘은 거꾸로다.',
+          ][pastChoice(s, 'h-near-2')]
+      if (before) return tell(s, before)
+    }
     if (afterYears.homes[tie]) return tell(s, afterYears.homes[tie].why)
     // 고른 것 가운데 제일 많은 것. 하나도 안 골랐으면 빈 글이다.
     const best = (...keys) => keys.filter((k) => s.style?.[k] > 0).sort((a, b) => s.style[b] - s.style[a])[0] || '',

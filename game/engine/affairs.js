@@ -74,7 +74,7 @@ const awaySchool = (s) => awayTerm(s) && !isVacation(s) && !schoolOut(s)
 // 학교에 못 가는 아침이 한창인가. 교실에 거의 못 들어가는 아이가 오늘 체육을 했다거나 내일 모둠 숙제를 한다고 하면 어긋난다.
 const skipsNow = (s) => s.affair?.id === 'skip' && s.affair.heat >= 46 && !isVacation(s) && !schoolOut(s)
 // 교실에 있어야 벌어지는 이야기인가. 첫머리의 글만 본다.
-const classWords = /급식|교생|수련회|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사/
+const classWords = /급식|교생|수련회|체험학습|수학여행|칠판|수업을 하나 고른|학교에 폰|짝꿍|모둠|반장|체육 ?(시간|대회)|체육복|수행평가|숙제|(우리|같은|저희|옆) 반|반 애|교실|쉬는 시간|시험 범위|담임|[1-7]교시|동아리|축제|매점|교문|지각|조퇴|하굣길|등굣길|교복|수업 시간|학교에서|학교까지|학교에 (늦|남)|(^|\s)반에 |야자|중간고사|기말고사/
 const ofClass = (e) => (e.classTold ??= classWords.test([e.title, e.text, e.lines].map(String).join(' ')))
 // 교실에 안 가는 아이의 집에서는 그런 이야기를 돌아갈 때까지 미룬다. 그 일 자체의 이야기, 달력에 적힌 날, 한 번뿐인 입시와 졸업은 그대로 온다.
 function classWaits(s, e) {
@@ -614,7 +614,7 @@ const staleBy = (e, turn) => (!!e.at && turn > Math.max(...[e.at].flat().map(tur
 // 달을 열 때 잡아 둔 이야기라도 그사이 큰일이 커졌거나 막 못 막고 끝났으면 다음 달로 미룬다.
 function hushQueue(s, now) {
   if (typeof gifts !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'gift' || !gifts.hurt(s, q.key))
-  // 달초에 잡아 둔 수련회도 그사이 아이에게 큰일이 터졌으면 가방을 싸지 않는다.
+  // 달초에 잡아 둔 체험학습도 그사이 아이에게 큰일이 터졌으면 가방을 싸지 않는다.
   if (typeof playDays !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'camp' || playDays.campOn(s.turn, s))
   const shifted = s.queue.filter((q) => q.kind === 'story' && q.id !== now && !q.affair && !q.crisis && storyOf(q.id) && affairHushes(s, storyOf(q.id)))
   if (!shifted.length) return

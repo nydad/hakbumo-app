@@ -35,8 +35,12 @@
     맡기기: ['{아이}은/는 혼자 하라고 하면 헤매요', '{아이}은/는 맡겨 두면 더 잘해요'],
   }
   const signed = (list) => list.toSorted((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0]?.[1] || ''
+  // 수첩의 같은 제안 비교도 이 셈을 쓴다. 짝을 향한 제안에는 아이와의 신뢰를 섞지 않는다.
+  const baseChance = 45
+  const bondBonus = (trust) => trust >= trustLevels.close ? 10 : trust < trustLevels.distant ? -10 : 0
+  const example = (trust) => baseChance + bondBonus(trust)
   function odds(s, p) {
-    let n = 45
+    let n = baseChance
     const says = []
     if (p.to === 'partner') {
       if (s.부부 >= 62) (n += 20), says.push([20, '요즘 우리 부부 사이가 좋아요'])
@@ -52,8 +56,10 @@
       const known = natureKnow(s)
       if (known > 3) (n += 10), says.push([13, '{아이}이/가 어떤 아이인지 이제 잘 알아요'])
       else if (known > 1.5) (n += 5), says.push([5, '{아이}이/가 어떤 아이인지 조금 알아요'])
-      if (s.신뢰 >= 65) (n += 10), says.push([10, '{아이}과/와 나 사이가 좋아요'])
-      if (s.신뢰 < 40) (n -= 10), says.push([-14, '{아이}과/와 나 사이가 서먹해요'])
+      const benefit = bondBonus(s.신뢰)
+      n += benefit
+      if (benefit > 0) says.push([10, '{아이}과/와 나 사이가 좋아요'])
+      if (benefit < 0) says.push([-14, '{아이}과/와 나 사이가 서먹해요'])
     }
     n = limit(n, 20, 85)
     return { n, say: `열 번에 ${often(n)} 통해요`, why: tell(s, signed(says)) }
@@ -73,5 +79,5 @@
     if (!row || e.worn || !e.pick[row.over] || s.sat || (row.if && !row.if(s)) || (on(s, 'separate') && both(row))) return null
     return e.pick.map((p, i) => (i === row.over ? pickOf(row) : p))
   }
-  globalThis.bold = { pick, odds, times, often }
+  globalThis.bold = { pick, odds, times, often, example }
 }

@@ -762,7 +762,7 @@ const soonLines = (() => {
     { id: 'y3-6', if: at(3, 6, has('holiday')), t: '이번 여름방학에 어디 가냐고 {아이}이/가 물었다. 아직 모른다고 하니 “그럼 내가 정해도 돼?” 했다.', scene: 'dinner|child|cheer' },
     { id: 'y3-9', if: at(3, 9, has('grad')), t: '졸업 앨범 사진을 10월에 찍는다. {아이}은/는 앞머리를 자를까 말까를 저녁마다 묻는다.', scene: 'room|child|shy' },
     { id: 'y3-12', if: at(3, 12), t: '중학교 배정이 1월에 나온다. {친구}이랑/랑 다른 학교면 어떡하냐고 {아이}이/가 자기 전에 물었다.', scene: 'room|child|uneasy|night' },
-    { id: 'y4-3', if: at(4, 3, has('camp')), t: '5월에 가는 수련회 안내문이 왔다. {아이}이/가 ‘개인 간식’ 줄에만 형광펜을 칠했다.', scene: 'paper|child|cheer' },
+    { id: 'y4-3', if: at(4, 3, has('camp')), t: '5월에 이틀 자고 오는 체험학습 안내문이 왔다. {아이}이/가 ‘개인 간식’ 줄에만 형광펜을 칠했다.', scene: 'paper|child|cheer' },
     { id: 'y4-6', if: at(4, 6), t: '{아이}이/가 여름방학이 며칠 남았는지 반 칠판에 적는 당번이 됐다. 아침마다 숫자부터 말해 준다.', scene: 'classroom|child|cheer' },
     { id: 'y4-9', if: at(4, 9, test), t: '{아이}이/가 태어나서 처음 보는 중간고사라면서 볼펜을 세 자루 샀다. 답안지에 칠하는 사인펜이 따로 있다는 건 아직 모른다.', scene: 'store|child|focus' },
     { id: 'y4-12', if: at(4, 12, test), t: '기말고사가 코앞인데 {아이}이/가 책상부터 치우겠다고 했다. 두 시간째 책상만 치우고 있다.', scene: 'desk|child|home' },

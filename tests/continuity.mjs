@@ -4177,3 +4177,231 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 초등 때 맡았던 일과 중학교 때 야근한 날, 퇴직을 알게 된 때와 새 직장 첫 월급 54가지')
 }
+
+// 수첩에서 비교하는 주사위 확률을 실제 초등학교 앞머리 보기와 대조한다.
+{
+  const preview = (s, id) => scene(s, id === 's-bangs' ? 36 : 89, id).picks.find((p) => p.dare).dare.n
+  const s = family(1409)
+  s.known = {}
+  s.natures = {}
+  const spouse = preview(s, 'f-threepm')
+  for (const [trust, chance] of [[0, 35], [39.9, 35], [40, 45], [64.9, 45], [65, 55], [100, 55]]) {
+    s.신뢰 = trust
+    assert.equal(preview(s, 's-bangs'), chance)
+    assert.equal(globalThis.bold.example(trust), chance)
+    assert.equal(preview(s, 'f-threepm'), spouse)
+  }
+  // 좋아하는 방법과 알아낸 성향까지 같을 때, 관계가 더해져도 확률은 20~85 안에 든다.
+  s.known = { 웃기: 1 }
+  s.natures = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i, 1]))
+  assert.equal(preview(s, 's-bangs'), 85)
+  s.신뢰 = 20
+  s.known = { 웃기: -1 }
+  s.natures = {}
+  assert.equal(preview(s, 's-bangs'), 20)
+  console.log('○ 수첩의 35·45·55%와 앞머리를 같이 자르는 보기, 아이의 신뢰와 무관한 영화 보기, 확률 상한과 하한')
+}
+
+// 비상 연락처 3번. 중1 때 이틀 자고 온 체험학습을 되풀이하지 않고, 전화를 받은 날만 그렇게 기억한다.
+{
+  const keep = (s) => {
+    const copy = resume(s)
+    copy.log = copy.album = []
+    return copy
+  }
+  let total = 0
+  for (const first of [0, 1, 2]) for (const cell of ['none', 'folder', 'phone']) {
+    const seen = new Set()
+    for (let seed = 70; seed <= 110 && seen.size < 4; seed++) {
+      const s = family(seed, first % 2, seed % 2)
+      scene(s, 37, 'h-near-1', first)
+      if (cell !== 'none') s.flags[cell] = true
+      for (const i of [0, 1, 2]) {
+        const a = keep(s)
+        a.role = 'work'
+        const trip = scene(a, 53, 'h-near-2', i)
+        const missed = trip.result.slipped
+        const index = missed ? 3 : i
+        if (seen.has(index)) continue
+        seen.add(index)
+        assert.match(trip.text, [/월요일/, /계단/, /스피커/][first])
+        assert.doesNotMatch(trip.text + trip.lines.join(' ') + trip.result.then, /수련회/)
+        if (i === 2) {
+          assert.equal(trip.result.then.includes('회사에서 정말'), cell !== 'none')
+          assert.equal(trip.result.then.includes('방문 두 번'), cell === 'none')
+        }
+        const b = keep(a)
+        const coat = scene(b, 93, 'h-near-3')
+        assert.match(coat.text, [/그냥 한번 걸어/, /배 아플 땐/, /비상 연락처 1번/, /두 번 걸어도/][index])
+        const why = e.homeLater.why(b, { tie: 'keys' })
+        assert.match(why, [/진짜 받네/, /3번/, /이름을 썼다/, /두 번이나 놓쳤다/][index])
+        assert(!/[{}]/.test(why))
+        total++
+      }
+    }
+    assert.equal(seen.size, 4)
+  }
+  const old = family()
+  old.seen['h-near-2'] = 60
+  assert.doesNotMatch(scene(old, 90, 'h-near-3').text, /체험관|1번|두 번/)
+  assert.doesNotMatch(e.homeLater.why(old, { tie: 'keys' }), /놓쳤다|3번|1번|진짜 받네/)
+  for (const i of [0, 1, 2]) {
+    const s = family()
+    scene(s, 62, 'h-info-2', i)
+    const b = keep(s)
+    const q = b.after.find((a) => a.id === 'h-info-2')
+    assert(q)
+    if (i === 1) assert(q.at - q.from >= 8)
+    b.turn = Math.floor(q.at / 4)
+    b.week = q.at % 4
+    const line = e.afterLine(b, (a) => a.id === 'h-info-2')
+    assert.match(line.text, [/목요일/, /또 아깝다고/, /세 개 맞힌/][i])
+    assert.doesNotMatch(line.text, /모르고 문제집|시험을 준비시킨/)
+    assert.match(scene(b, 88, 'h-info-3').text, [/설명회/, /다 풀라더니/, /내가 이겼/][i])
+    total++
+  }
+  console.log('○ 스피커와 비상 연락처, 받지 못한 전화와 이삿날, 두 달 걸린 문제집과 다음 입시 ' + total + '가지')
+}
+
+// 뒷말을 한 아이, 뒤에서 제 흉을 들은 아이, 하지도 않은 말을 했다고 오해받은 아이.
+{
+  let count = 0
+  const keep = (s) => {
+    const copy = resume(s)
+    copy.log = copy.album = []
+    return copy
+  }
+  for (const cause of ['said', 'heard', 'added']) for (const first of [0, 1, 2]) {
+    const s = family(108 + first, first % 2, cause === 'heard' ? 0 : 1)
+    s.truths = { talk: cause }
+    s.flags.phone = true
+    scene(s, 61, 'w-talk-open', first)
+    const door = scene(keep(s), 62, 'w-talk-hurt-me', 0)
+    assert.match(door.result.then, { said: /흉본 건 맞아/, heard: /내 흉본 건/, added: /싫다고 안 했어/ }[cause])
+    const wrote = keep(s)
+    scene(wrote, 62, 'w-talk-hurt-me', 1)
+    assert.match(scene(keep(wrote), 63, 'w-talk-hurt-you').text, /다시 전화/)
+    for (const eat of [false, true]) for (const reply of [-1, 0, 1, 2]) {
+      const a = keep(s)
+      if (eat) scene(a, 62, 'w-talk-hurt-you', 1)
+      if (reply >= 0) {
+        const say = scene(a, 63, 'w-talk-sorry', reply)
+        assert.equal(say.text.includes('휴지 줬잖아'), eat)
+        assert.equal(!!a.flags.talkSorry, reply === 0 && cause !== 'added')
+      }
+      const b = keep(a)
+      const good = scene(keep(b), 65, 'w-talk-good').text
+      const bad = scene(keep(b), 65, 'w-talk-bad').text
+      const letter = (side) => e.tell({ ...b, turn: 119 }, e.affairs.talk.letter[side])
+      if (cause === 'said') {
+        assert.equal(good.includes('사과해 줘서'), reply === 0)
+        assert.equal(good.includes('네 흉본 거 미안해'), reply !== 0)
+        assert.equal(letter('good').includes('모퉁이'), reply !== 0)
+        assert.equal(bad.includes('다음 주'), reply === 1)
+        assert.equal(letter('bad').includes('알았어'), reply === 0)
+      } else if (cause === 'heard') {
+        assert.equal(good.includes('요만큼'), reply === 0)
+        assert.equal(good.includes('나도 뒤에서'), reply !== 0)
+        assert.equal(letter('good').includes('요만큼'), reply === 0)
+        assert.equal(bad.includes('서로 사과는'), reply === 0)
+        assert.equal(letter('bad').includes('서로 사과'), reply === 0)
+      } else {
+        assert.equal(good.includes('못 믿어서'), reply === 0)
+        assert.equal(good.includes('놀이터'), reply === 1)
+        assert.equal(letter('bad').includes('안 한 말까지'), reply === 0)
+      }
+      count++
+    }
+    const away = keep(s)
+    scene(away, 64, 'w-talk-away', 0)
+    assert.match(e.tell(keep(away), e.affairs.talk.letter.bad), /답이 안 와서/)
+    if (cause !== 'added') continue
+    const teacher = keep(s)
+    scene(teacher, 62, 'w-talk-teacher', 0)
+    assert(teacher.flags.talkClear)
+    assert.match(scene(keep(teacher), 65, 'w-talk-good').text, /두 개 먹어도 돼/)
+    assert.match(scene(keep(teacher), 63, 'w-talk-third').text, /아직 안 괜찮은데/)
+    for (const i of [0, 1, 2]) {
+      const a = keep(teacher)
+      scene(a, 63, 'w-talk-third', i)
+      assert.match(scene(keep(a), 65, 'w-talk-good').text, [/아직 화는/, /피자/, /놀지 말라고/][i])
+      count++
+    }
+  }
+  console.log('○ 뒷말의 세 속사정, 부모가 만난 날과 아이가 사과한 날, 화해와 졸업 편지 ' + count + '가지')
+}
+
+// 중1 5월의 체험학습. 넣어 준 물건, 같은 해의 방 배정, 갈 수 없었던 집과 다음 해 여행.
+{
+  const p = e.playDays
+  const photos = e.storyOf('b-photos340')
+  const rooms = e.affairs.three.beats.find((b) => b.id === 'w-three-room')
+  const clues = { game: '보드게임 상자', torch: '저 손전등', wear: '같은 티셔츠', umbrella: '같이 쓴 우산' }
+  const terms = new Set()
+  let n = 0
+  for (let seed = 72; seed < 83; seed++) {
+    const s = family(seed, seed % 2, seed % 3 === 0 ? 1 : 0)
+    s.turn = 50
+    s.week = 2
+    assert(p.campOn(50, s))
+    assert(rooms.if(s))
+    const now = scene(resume(s), 50, 'b-gyosaeng', 0, 0)
+    assert.doesNotMatch(now.text + now.result.then, /수련회|체험학습/)
+    assert.match(now.result.then, /문틈으로 손만/)
+    s.queue = [{ kind: 'camp', week: 2 }]
+    assert(!rooms.if(s))
+    for (const id of ['game', 'torch', 'wear', 'umbrella']) {
+      const t = resume(s)
+      const r = p.keepBag(t, 'camp', id === 'wear' ? {} : { [id]: 0 })
+      const a = resume(t)
+      a.queue = []
+      assert(!rooms.if(a))
+      const expect = id === 'umbrella' && !r.rains ? 'wear' : id
+      terms.add(expect)
+      assert.equal(a.flags.campBag.photo, expect)
+      for (const turn of [51, 54, 55]) {
+        a.turn = turn
+        assert(photos.if(a))
+        assert(!rooms.if(a))
+        const v = scene(resume(a), turn, photos.id)
+        assert(v.text.includes(clues[expect]))
+        assert(v.text.startsWith(turn === 51 ? '지난달에' : '봄에'))
+        assert.doesNotMatch(v.title + v.text, /수련회|수학여행/)
+        n++
+      }
+      delete a.flags.campBag.photo
+      assert.doesNotMatch(scene(resume(a), 55, photos.id).text, /보드게임|손전등|티셔츠|우산/)
+      a.turn = 61
+      assert(rooms.if(a))
+      assert(photos.if(a))
+      const next = scene(a, 61, photos.id, 0)
+      assert.match(next.text, /수학여행/)
+      assert.doesNotMatch(next.text, /보드게임|손전등|티셔츠|우산/)
+      a.turn = 66
+      assert(!rooms.if(a))
+    }
+    const gone = resume(s)
+    gone.turn = 51
+    assert(!photos.if(gone))
+  }
+  assert.equal(terms.size, 4)
+  for (const t of [50, 61]) for (const cause of ['left', 'cut', 'mid']) for (const phone of [false, true]) {
+    const s = family(111)
+    s.flags.phone = phone
+    s.truths = { three: cause }
+    const stayed = scene(s, t, 'w-three-room', 2)
+    assert.equal(stayed.result.then.includes('내 폰'), !phone)
+    assert(s.flags.threeStay)
+    const a = resume(s)
+    if (t === 50) assert(!p.campOn(50, a))
+    a.turn++
+    assert(!photos.if(a))
+    const post = scene(a, t + 1, 'w-three-monday', 1)
+    assert(post.text.includes(t === 50 ? '체험학습' : '수학여행'))
+    assert(post.result.then.includes(t === 50 ? '체험학습' : '수학여행'))
+    a.turn = 66
+    assert.equal(photos.if(a), t === 50)
+    n++
+  }
+  console.log('○ 5월 가방과 단체 사진, 빠진 여행과 이듬해 일정 ' + n + '가지')
+}
