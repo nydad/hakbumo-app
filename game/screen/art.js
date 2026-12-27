@@ -4237,7 +4237,7 @@ const {
       speaker: scene.speaker || '',
       caller,
       hold: holding(how, spot.key, scene.text || ''),
-      names: s?.family && typeof tell === 'function' ? { moms: tell(s, '{이웃} 엄마'), ...(mother && { leader: mother }), ...(story.includes('같은 반 아빠') && { neighborDad: '같은 반 아빠' }), ...(firstborn && { elder: tell(s, '{첫째}') }) } : {},
+      names: s?.family && typeof tell === 'function' ? { moms: tell(s, '{이웃} 엄마'), ...((mother || (who === 'leader' && story.includes('같은 반 엄마'))) && { leader: mother || '같은 반 엄마' }), ...(story.includes('같은 반 아빠') && { neighborDad: '같은 반 아빠' }), ...(firstborn && { elder: tell(s, '{첫째}') }) } : {},
       pal: casting.palOf(s, (typeof scene.caller === 'string' ? scene.caller : '') + ' ' + story),
       first: firstborn && { girl: !!firstborn.girl, look: casting.firstLook({ ...scene, text: story, tone: caller?.role === 'elder' ? 'call' : tone }) },
       kin: s?.elder?.kind === 'next' ? (raisedByMom(s) ? 2 : 6) : 0,

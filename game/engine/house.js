@@ -117,9 +117,9 @@ const bulletinChecks = [
 // 학부모 모임이 갈라진 동안에도 말이 없다.
 const neighborQuiet = (s) =>
   neighborApart(s) || highKind(s) !== 'local' || s.seen['f-rumor'] != null || affairMutes(s).some((m) => m.test('{이웃}'))
-// 단톡방에서 말하는 사람. {이웃} 엄마가 없는 방과 우리 아이가 반장인 해(반장 엄마가 나다)에는 다른 엄마가 말한다.
+// 단톡방에서 말하는 사람. {이웃} 엄마가 없는 방과 단짝과 절교한 동안의 단짝 엄마 자리에는 다른 엄마가 말한다.
 const roomName = (s, who) =>
-  (who === '{이웃} 엄마' && neighborQuiet(s)) || (who === '{친구} 엄마' && palSoreNow(s)) || (who === '반장 엄마' && thisGrade(s, 'c-burger')) ? '반 엄마' : who
+  (who === '{이웃} 엄마' && neighborQuiet(s)) || (who === '{친구} 엄마' && palSoreNow(s)) ? '반 엄마' : who
 // 이 학년에 맞고 아직 못 본 소문부터 고른다.
 function bulletinOf(s, n = 3) {
   const away = neighborQuiet(s)
@@ -274,7 +274,7 @@ function verificationView(item) {
     line: turnTo([
       '설거지를 하고 왔더니 새 메시지가 47개다. 반은 “넵”이다.',
       '회의 중에 휴대폰이 자꾸 울려서 박 부장 눈치가 보였다. 저녁에 열어 보니 다 이 단톡방이다.',
-      '밤 11시 40분에 ' + roomName(s, '반장 엄마') + '가 “주무시는 분 없죠?” 하고 올렸다. 자다가 깼는데 벌써 답이 줄줄이 달려 있다.',
+      '밤 11시 40분에 반장 엄마가 “주무시는 분 없죠?” 하고 올렸다. 자다가 깼는데 벌써 답이 줄줄이 달려 있다.',
       '방 이름이 ‘정보만 올려요’로 바뀌었는데 첫 글이 강아지 사진이다. 그 밑으로 다들 자기네 강아지 사진만 줄줄이 올린다.',
       '한 엄마가 방을 나갔다가 금방 다시 들어왔다. “잘못 눌렀어요 ㅎㅎ” 하는데 다들 모르는 척한다.',
       '누가 “우리 반만 그런가요?”라고 올려 놓고 말이 없다. 뭐가 그렇다는 건지 저녁 내내 궁금했다.',

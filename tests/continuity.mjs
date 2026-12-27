@@ -4993,12 +4993,30 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     return [e.tell(s, how.what), e.takePass(s, q, how).then]
   }
   let n = 0
-  for (const [first, drawer, recall] of [[0, -1, /네 말 믿어/], [1, -1, /담임께/], [2, -1, /손잡이/], [2, 0, /그냥 물어봐/], [2, 1, /손잡이/], [2, 2, /손잡이/]]) {
+  for (const [first, drawer, recall] of [[0, -1, /네 말 믿어/], [1, -1, /담임께/], [2, -1, /손잡이/], [2, 0, /사과한 적이 있다.*그 주말.*그냥 물어봐/], [2, 1, /손잡이/], [2, 2, /손잡이/]]) {
     const s = family(992 + first, 1, first % 2)
     s.truths = { lost: 'clean' }
     scene(s, 38, 'w-lost-open', first)
     if (drawer >= 0) scene(s, 40, 'w-lost-drawer', drawer)
     scene(s, 42, 'w-lost-good', 1)
+    // 돈을 꺼냈냐고 묻는 데 통장 잔액은 필요 없다. 예전에 믿어 준 집과 사과한 집만 그 말을 듣는다.
+    for (const cash of [-151, 0, 200]) {
+      const z = resume(s)
+      z.현금 = cash
+      const { result } = scene(z, 56, 'b-wallet', 0)
+      assert.equal(z.현금, cash)
+      assert.equal(result.then.includes('믿는다며'), first === 0)
+      assert.equal(result.then.includes('따진 거잖아'), drawer === 0)
+      assert.equal(result.then.includes('한테는 물어봤어'), first !== 0 && drawer !== 0)
+      assert.match(result.then, /축의금.*생일 선물.*미안/)
+    }
+    const archive = resume(s)
+    delete archive.storyAnswers
+    const remembered = scene(resume(archive), 56, 'b-wallet', 0).result.then
+    assert.equal(remembered.includes('믿는다며'), first === 0)
+    assert.equal(remembered.includes('따진 거잖아'), drawer === 0)
+    archive.log = archive.album = []
+    assert.doesNotMatch(scene(archive, 56, 'b-wallet', 0).result.then, /이어폰|믿는다며|따진 거잖아/)
     for (const hand of [false, true]) {
       const [text, then] = ask(s, hand)
       assert.match(text, recall)
@@ -5025,7 +5043,7 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
       n++
     }
   }
-  console.log('통과 · 서랍, 담임과 설거지 값이 지갑에서 없어진 돈으로 이어지는 직접 선택과 배우자의 대답 ' + n + '가지')
+  console.log('통과 · 지갑에서 없어진 돈과 옛 기록, 잔액별 대화 18가지, 직접 물은 날과 배우자가 답한 날 ' + n + '가지')
 }
 
 // 재수 첫 3월. 노트북을 두고 한 말, 실제로 꺼낸 돈, 독서실과 기숙 학원의 저녁은 서로 다르다.
@@ -5111,13 +5129,73 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   const lead = family(311)
   lead.turn = 75
-  assert.equal(e.roomName(lead, '반장 엄마'), '반장 엄마')
+  // 우리 아이가 반장인 해에는 어느 글에서도 나 자신을 만나지 않고, 다음 해에는 다시 반장 엄마가 나온다.
+  const met = '반장 엄마가 {아이} 얘기를 했다. 반장네도 온단다.'
+  assert.match(e.tell(lead, met), /^반장 엄마가 .*반장네도/)
   lead.seen['c-burger'] = 73
-  assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
+  assert.match(e.tell(lead, met), /^같은 반 엄마가 .*같은 반 친구네도/)
+  const mart = scene(lead, 74, 'z-bong-mart', 0)
+  assert.match(mart.text, /같은 반 엄마를 차례로/)
+  assert.doesNotMatch(mart.text + mart.result.then, /반장/)
+  lead.turn = 85
+  assert.match(e.tell(lead, met), /^반장 엄마가/)
   const sore = family(312)
   sore.turn = 40
   assert.equal(e.roomName(sore, '{친구} 엄마'), '{친구} 엄마')
   sore.palSore = 40 * 4 + 8
   assert.equal(e.roomName(sore, '{친구} 엄마'), '반 엄마')
   console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
+}
+
+// 441건 중 무작위 진행으로 보기 힘든 두 장면은 앞의 조건부터 밟아 본다.
+{
+  // 분당에서 학원에 다니고 문자만 되는 폴더폰이 있는 초6. 달력이 실제로 골라 준 주에 연다.
+  const s = e.makeFamily({ name: '가은', girl: 1, mom: 1, area: 3, diff: 1 }, 77)
+  s.turn = 39
+  s.flags.folder = true
+  s.board = e.planBoard(s, 'balance')
+  s.board[0] = 'academy:1'
+  const id = 'z-bun-duck', ok = e.storyOf(id).if
+  assert(ok(s))
+  assert(!ok({ ...s, flags: {} }))
+  assert(!ok({ ...s, board: ['rest'] }))
+  assert(!ok({ ...s, area: 0 }))
+  e.issueMonth(s)
+  const duck = s.queue.find((q) => q.id === id)
+  assert(duck)
+  for (const i of [0, 1, 2]) {
+    const a = resume(s)
+    a.week = duck.week
+    a.queue = [duck]
+    const view = e.openStory(a, duck)
+    assert.match(view.text, /탄천.*오리/)
+    assert(!view.text.includes('친구 폰'))
+    assert.match(view.lines.at(-1)[1], /생물/)
+    const reply = e.choose(a, duck, i)
+    assert.match(reply.then, [/나무 옆으로/, /학원으로 들여/, /세 통/][i])
+  }
+  // 합격한 대학과 등록한 대학이 다른 집에 "나 거기 가는 거 진짜 맞지?"가 뜨면 안 된다.
+  for (const accepted of [false, true]) {
+    const z = family(904)
+    Object.assign(z, { turn: 118, week: 1, goal: { id: 3, turn: 85 }, admission: '수시',
+      registered: accepted ? 3 : 7, offers: [3, 7], picks: [3, 7], outcomes: [{ id: 3, win: true }, { id: 7, win: true }],
+      queue: [{ kind: 'wait', regular: false, week: 1 }] })
+    e.collegeNights(z)
+    assert.equal(z.queue[0].kind, 'wait')
+    z.queue = []
+    e.collegeNights(z)
+    const current = z.queue[0]
+    assert.equal(current.id, accepted ? 'q2-dream-go' : 'q2-dream-won')
+    const view = e.openStory(z, current)
+    assert.equal(view.text.includes('진짜 맞지'), accepted)
+    assert(view.text.includes(e.colleges[3].school))
+    for (const p of view.picks.filter((p) => !p.why)) {
+      const home = resume(z)
+      const result = e.choose(home, home.queue[0], p.i)
+      assert(result.then && !/[{}]|undefined/.test(result.then))
+      e.collegeNights(home)
+      assert(!home.queue.some((q) => q.id?.startsWith('q2-dream-')))
+    }
+  }
+  console.log('통과 · 분당에서 실제로 열린 탄천 문자 세 가지와 대학 발표 대기, 합격만 한 밤과 등록까지 한 밤')
 }

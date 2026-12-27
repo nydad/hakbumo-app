@@ -313,8 +313,13 @@ const nookWords = [
 // 할머니 댁이나 아랫집의 안방, 시험 상으로 안방을 걸던 이야기는 그대로 둔다.
 const otherRoom = /할머니 댁 안방|아기|안방 준다|안방을 내준다|안방은 됐|안방도 별거|안방을 받|천둥만 치면 베개/
 const nookTold = (text) => (text.includes('안방') && !otherRoom.test(text) ? nookWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
+// 우리 아이가 반장인 해에는 반장 엄마가 나거나 {짝}이다. 그 해의 글에는 같은 반 엄마가 대신 나온다.
+const leadTold = (s, text) =>
+  text.includes('반장') && s?.seen && thisGrade(s, 'c-burger')
+    ? text.replaceAll('반장 엄마', '같은 반 엄마').replaceAll('반장네', '같은 반 친구네')
+    : text
 function tell(s, text, extra = null) {
-  const raw = String((typeof text === 'function' ? text(s) : text) ?? ''),
+  const raw = leadTold(s, String((typeof text === 'function' ? text(s) : text) ?? '')),
     home = s?.flags?.small ? nookTold(raw) : raw,
     body = s?.area === 5 ? yardTold(home) : home
   return body.replace(tagPattern, (whole, tag, pair, stem) => {
