@@ -1440,7 +1440,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       if (clingMonths(s) >= 11) return '혼자 해 보고 싶은 나이라 계속 따라다니면 조금씩 부담스러워해요.'
       if (!jobKid() && !passed() && !allDay() && rideDays().length)
         return '아이는 오가는 길에 덜 지쳐요. 자주 데리러 갈수록 나는 더 피곤해져요.'
-      return '아이와 가까워져요. 내가 쉴 시간은 조금 줄어요.'
+      if (!jobKid() && !passed() && !allDay())
+        return s.신뢰 < trustLevels.talk
+          ? '저녁에 얘기를 들어 주면 가까워져요. 나를 믿게 되면 무슨 일 있냐고 물을 때 속을 털어놔요. 내 체력은 더 들어요.'
+          : '내가 곁에 있으면 혼자 공부하는 날에도 더 잘 배워요. 대신 내가 쉴 시간은 줄어요.'
+      return '함께 보내는 시간이 늘어요. 내가 쉴 시간은 조금 줄어요.'
     }
     if (role === 'work') return '내 체력이 떨어지고 아이와 얘기할 시간이 줄어요.'
     if (role === 'info') return jobKid() || passed() ? '밖에서 보내는 시간이 늘어 부부가 함께할 시간이 줄어요.' : '입시 정보를 얻고 학원을 고르는 눈이 생겨요. 부부가 함께할 시간은 줄어요.'

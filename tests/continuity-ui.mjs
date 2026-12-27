@@ -137,6 +137,53 @@ try {
     }
   }
   console.log('통과 · 냉장고의 부탁은 누르면 시간표에서 세는 법과 기한이 보이고, 확인해야 별이 붙는다')
+
+  // 신뢰를 높인 보람은 수첩과 실제로 아이한테 물어봤을 때 모두 확인할 수 있다.
+  for (const [width, height, trust] of [[320, 568, 38], [390, 740, 70], [1280, 800, 50]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate((n) => {
+      if ($('pop').open) $('pop').close()
+      flowClear()
+      s = startFamily({ name: '하린', mom: 1, girl: 1 }, 697)
+      view = 'game'
+      Object.assign(s, { turn: 26, week: 1, 신뢰: n, 피로: n < 45 ? 74 : 34, 스트레스: 42 })
+      notebook()
+    }, trust)
+    if (width <= 810) {
+      const link = page.locator('.fp-page .fp-part-go').filter({ hasText: '버릇과 마음' })
+      assert.match(await link.innerText(), /나랑 사이/)
+      await link.tap()
+    }
+    const part = page.locator('.fp-part').filter({ hasText: '버릇과 마음' })
+    const summary = await part.innerText()
+    assert.equal(await part.locator('li .fp-n').first().innerText(), String(trust))
+    assert.match(summary, trust < 45 ? /꺼내기 어려워/ : trust >= 60 ? /첫사랑의 단서/ : /걱정스러운 일이/)
+    assert.match(summary, /피곤함과 스트레스는 낮을수록/)
+    await part.locator('summary').tap()
+    assert.match(await part.innerText(), /같은 시간을 공부해도/)
+    assert(await part.evaluate((node) => node.scrollWidth <= node.clientWidth + 1))
+    const shown = await page.evaluate(() => {
+      $('pop').close()
+      s.omen = { id: 'lend', asked: 0, used: [0] }
+      flow.lines = []
+      askNow()
+      const reply = $('caption').textContent
+      const note = (trust, change, stress = 0) => {
+        const next = { ...s, 신뢰: trust, 스트레스: 72 }
+        const list = document.createElement('div')
+        list.innerHTML = gaugeRows(next, [['신뢰', change], ['스트레스', stress]])
+        return list.querySelector('.fl-gnote')?.textContent || ''
+      }
+      return { reply, rose: note(48, 6), extra: note(61, 4), ordinary: note(64, 1), warn: note(48, 6, 9) }
+    })
+    assert.equal(shown.reply.includes('나를 믿고 꺼낸 얘기'), trust >= 45, shown.reply)
+    assert.match(shown.rose, /속얘기/)
+    assert.match(shown.extra, /한마디 더/)
+    assert.equal(shown.ordinary, '')
+    assert.match(shown.warn, /스트레스/)
+    assert.deepEqual(errors, [])
+  }
+  console.log('통과 · 수첩의 사이와 실제로 물어본 대답, 두 문턱을 넘을 때만 붙는 안내와 스트레스 경고 우선')
 } finally {
   await browser.close()
   await site.close()

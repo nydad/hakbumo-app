@@ -395,7 +395,7 @@ function drawLines(hint = '', fresh = false) {
           here = i >= head,
           mark = l.out == null ? '' : `<em class="out${l.out}">${nightMarks[l.out][1]}</em>`,
           // 아이가 어떤 아이인지 알려 주는 줄. 나중에 고를 때 다시 떠오른다.
-          clue = here && l.clue ? `<small class="fl-clue">${icon('bookmark', 16)} ${tell(s, '{아이}은/는 어떤 아이일까')}</small>` : now && l.heard ? `<small class="fl-clue">${icon('bookmark', 16)} 하나 알게 됐다</small>` : ''
+          clue = here && l.clue ? `<small class="fl-clue">${icon('bookmark', 16)} ${tell(s, '{아이}은/는 어떤 아이일까')}</small>` : now && l.heard ? `<small class="fl-clue">${icon('bookmark', 16)} ${l.childAnswer ? '나를 믿고 꺼낸 얘기' : '하나 알게 됐다'}</small>` : ''
         // 흐르는 줄에서 오른 것은 예체능이라고 적는다. 저절로 지나간 발표 이야기만 말하기라고 적는다.
         const chips =
           here && l.moved?.length && typeof chipRow === 'function'
@@ -452,6 +452,7 @@ function glide(trail, then) {
 // 누구한테 묻는지는 그 일을 겪는 사람을 따른다.
 const askWords = (s) => (signNow(s)?.who === 'child' ? tell(s, '{아이}한테 무슨 일 있냐고 묻기') : tell(s, '{짝}한테 얘기 꺼내기'))
 function askNow() {
+  const childAnswer = signNow(s)?.who === 'child'
   const r = askSign(s)
   if (!r) return
   save()
@@ -464,7 +465,7 @@ function askNow() {
       if (!flow.held) flowArm(j)
     }
   // 물어본 줄 밑에 돌아온 대답이 바로 붙는다. 자리가 모자라면 대답만 남긴다.
-  const said = { text: r.text, moved: r.moved, sign: true, heard: r.open, with: true }
+  const said = { text: r.text, moved: r.moved, sign: true, heard: r.open, childAnswer, with: true }
   flow.lines = [...flow.lines, said]
   drawLines('', true)
   if (!sceneFits()) {
