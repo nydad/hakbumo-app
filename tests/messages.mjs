@@ -42,6 +42,7 @@ function fixture(t, n = 0, at = t.st[0]) {
     s.week = week % 4
     if (e.stage(s) !== at || (t.done && ![11, 12, 1, 2].includes(e.month(s)))) continue
     if (t.done) s.sat = { mean: 65 }
+    if (t.exam) s.marksLog = [{ turn: s.turn, rows: [{ sub: '수학', score: 68 }, { sub: '국어', score: 91 }] }]
     if (days[id]) s.since = { parentDay: days[id], turn: s.turn }
     if (e.buzz.fits(s, t)) return s
   }
