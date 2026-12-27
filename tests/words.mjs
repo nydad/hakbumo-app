@@ -510,6 +510,10 @@ for (const options of homes) {
   const slept = ready({}, { offers: [3], registered: 3 }, options)
   slept.seen['h-burnout'] = 104
   readEnding(slept, 'breath')
+  // 사이는 무난한데 힘든 말을 안 하는 아이의 집
+  const still = ready({ trust: 58, other: 58 }, { offers: [3], registered: 3 }, options)
+  still.temper.candor = false
+  readEnding(still, 'quiet')
   const child = e.makeFamily(options, 12)
   for (const [id, rows] of Object.entries(e.afterYears.replies))
     for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)
