@@ -208,6 +208,7 @@
       'b-pimple', 'b-iron', 'b-reply', 'b-gyosaeng', 'b-homework', 'b-manual', 'b-photos340', 'b-bike', 'b-demerit', 'b-bookshelf',
       'b-marry', 'b-dayoff', 'b-checkup', 'b-wronged', 'b-witness', 'b-flu5', 'b-pants', 'b-phish', 'b-skipmeal', 'f-informant',
       'c-nowadays', 'c-dropout', 'c-twopoints', 'g-near', 'g-ride', 'g-far', 'g-lab', 'g-doze',
+      'b-insa', 'b-noexam', 'b-muin', 'b-gift', 'b-walk', 'b-shorts', 'b-kickout', 's-textbook', 'r-dad',
     ],
     // 배가 아프다는 말이나 지각을 가볍게 넘기는 글은 이 집에 안 맞는다.
     skips: ['b-pimple', 'b-marry', 'c-dropout'],

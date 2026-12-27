@@ -7209,6 +7209,25 @@ test('이어짐: 배움터에 다니는 동안 교실 이야기와 고등학교 
   // 8월에 정한 아이는 2학기에만 다닌다.
   assert(!e.awaySchool({ ...s, turn: 86 }) && !e.affairHushes({ ...s, turn: 86 }, tale))
 })
+test('이어짐: 학교에 못 가는 아침이 한창이면 교실 이야기와 수련회 가방이 오지 않고, 잦아들면 다시 온다', () => {
+  const s = at(50, 5)
+  const sweat = e.storyOf('s-sweat'),
+    photos = e.storyOf('b-photos340')
+  assert(!e.affairHushes(s, sweat), '큰일이 없는데 막는다')
+  s.affair = { id: 'skip', from: 200, last: 200, heat: 66, first: 66, peak: 66, step: 0 }
+  assert(['s-sweat', 'b-insa', 'r-dad'].every((id) => e.affairHushes(s, e.storyOf(id))))
+  assert(!e.affairHushes({ ...s, affair: { ...s.affair, heat: 34 } }, sweat))
+  // 가방 싸는 날을 달초에 잡아 둔 뒤에 큰일이 터졌다.
+  s.queue = [{ kind: 'camp', week: 2 }, { kind: 'season', week: 0 }]
+  e.hushQueue(s)
+  assert.deepEqual([...s.queue].map((q) => q.kind), ['season'])
+  // 못 간 해에는 다녀온 사진도 없다. 간 집에는 온다.
+  const june = { ...s, turn: 51, affair: null, flags: { ...s.flags } }
+  delete june.flags.campBag
+  assert(e.playDays.hides(june, photos))
+  june.flags.campBag = { turn: 50, missed: [], lines: [] }
+  assert(!e.playDays.hides(june, photos))
+})
 test('이어짐: 큰일에 밀려 늦게 온 뒷이야기는 글 속의 달수도 늦은 만큼 적는다', () => {
   const s = at(76, 7),
     open = (late) => e.openStory(s, { kind: 'story', id: 'c-mistake', from: { turn: s.turn - 2 - late, i: 0 } })

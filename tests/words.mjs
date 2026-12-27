@@ -132,6 +132,9 @@ function particleFlaws(s, raw, extra) {
   }
   const twice = /\{(아이|이름|친구|친구이름|그애|그애이름|이웃|이웃이름)\}이(가|는|를|와|랑|도|만|한테|의|네)(?![가-힣/])/.exec(raw)
   if (twice) found.push(`'${twice[0]}' 는 이름에 따라 '이' 가 겹치거나 남는다`)
+  // 부를 때는 ‘하린아’다. {아이}아/야 로 적으면 ‘하린이야’가 된다.
+  const called = /\{(아이|친구|그애|이웃|단짝|셋째|첫째)\}아\/야/.exec(raw)
+  if (called) found.push(`'${called[0]}' 는 '{이름}아/야' 처럼 부르는 이름으로 적는다`)
   return found
 }
 function read(where, s, text, extra = null) {

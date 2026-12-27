@@ -278,7 +278,7 @@ Object.assign(afterBook, {
     { t: (s) => s.flags.moved >= s.seen['z-child-no'] ? '{아이}이/가 {친구}한테 새 동네까지 버스 타고 오는 법을 알려 줬다. 갈아타는 정류장 이름을 두 번이나 불러 줬다.' : '{아이}이/가 {친구}한테 이사 갈지도 모르는 동네까지 버스 타고 오는 법을 알려 줬다. 이사한다는 말은 아직 못 했다고 한다. 마음이 짠했다.', place: 'street', who: 'friend', face: 'quiet', run: 'talk' },
   ],
   'f-leader': [
-    { t: '목요일 밤 아홉 시, 내 퇴근에 맞춰 {아이}이/가 밥을 해 놨다. 물이 모자라서 설익은 밥을 둘이 한참 씹어 먹었다.', place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
+    { t: (s) => '목요일 밤 아홉 시, 내 퇴근에 맞춰 {아이}이/가 밥을 해 놨다. ' + (s.seen['h-flu-back'] != null ? '물은 딱 맞는데 반찬이 김뿐이다. 둘이 밥을 두 그릇씩 김에 싸 먹었다.' : '물이 모자라서 설익은 밥을 둘이 한참 씹어 먹었다.'), place: 'kitchenNight', who: 'me', face: 'proud', run: 'rest', emote: '♪', fx: '신뢰+1' },
     { t: '박 부장이 회의에서 새 팀장 후보로 후배 이름을 불렀다. 내가 거절한 자리다. 내가 고른 건데도 여섯 시에 나오면서 마음이 좀 복잡했다.', place: 'office', who: 'boss', face: 'uneasy', run: 'walk', light: 'dusk' },
     { t: '토요일 낮에 택배가 오자 {아이}이/가 {짝} 깬다고 벨이 울리기 전에 뛰어나갔다. {짝}이/가 저녁을 맡은 대신 토요일 낮잠은 안 깨우기로 약속했다.', place: 'door', who: 'me', face: 'startled', run: 'walk', emote: '땀', light: 'day' },
   ],
