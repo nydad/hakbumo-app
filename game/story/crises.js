@@ -29,7 +29,8 @@ function crisisReplies(s, id, i, slipped = false) {
 // 돈이 바닥난 집이 살림을 줄이는 길(h-broke-again, h-evict). 이사를 닫아 두어서 다른 동네로는 안 간다.
 // 처음에는 같은 동네의 작은 집으로 옮기고(보증금 600은 달이 바뀔 때 빠진다), 벌써 작은 집이면 보증금을 바로 뺀다.
 const smallerHome = {
-  no: (s) => (s.flags.smallDone ? (s.보증금 < 600 ? '더 뺄 보증금이 없어요.' : '') : s.flags.small ? '옮긴 지 얼마 안 됐어요.' : ''),
+  no: (s) =>
+    s.flags.small && !s.flags.smallDone ? '옮긴 지 얼마 안 됐어요.' : s.보증금 >= 600 ? '' : s.flags.smallDone ? '더 뺄 보증금이 없어요.' : '보증금이 적어서 옮겨도 남는 돈이 없어요.',
   flag: 'small',
   deposit: (s) => (s.flags.smallDone ? -600 : 0),
 }

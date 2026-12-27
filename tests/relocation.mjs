@@ -298,5 +298,10 @@ console.log('통과 · 옛집에서 고치던 방문은 두고 오고, 새 집�
     assert.match(view.picks.find((p) => p.i === 0).why, /보증금/)
     n++
   }
+  // 보증금이 500만 원인 남해 집에서 600만 원을 빼 주지 않는다.
+  const sea = home(54, 5)
+  sea.현금 = -4000
+  assert(sea.보증금 < 600)
+  assert.match(play(sea, 'h-broke-again').picks.find((p) => p.i === 0).why, /보증금이 적어서/)
   console.log('통과 · 이사를 닫아도 집 얘기 ' + n + '가지가 끝까지 이어지고 돈이 바닥난 집은 같은 동네에서 줄인다')
 }
