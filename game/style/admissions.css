@@ -1010,6 +1010,11 @@ button.ad-env,
   font-style: normal;
   white-space: nowrap;
 }
+.ad-env .ad-rank {
+  color: #0f5a4d;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .ad-env em {
   position: absolute;
   white-space: nowrap;

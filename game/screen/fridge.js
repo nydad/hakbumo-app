@@ -2,7 +2,7 @@
 // 냉장고 문. 배치표에는 아직 갈 수 있는 칸에만 불이 켜져 있고, 하트 자석은 부모의 욕심이다.
 // 옆에는 요즘 우리 집이 어떤 철인지 적은 쪽지가 붙는다.
 // 중학생이 가고 싶은 고등학교를 정하면 그 쪽지가 맨 앞에 붙는다. 아이가 학교 쪽으로 얼마나 걸어갔는지가 그림으로 보인다.
-const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt } = (() => {
+const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, collegeChart, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt } = (() => {
   // 자석이 지금 자리에서 얼마나 떨어져 있나: [어디에, 그래서 아이가 어떤지]
   const words = {
     '-2': ['지금 자리보다 한참 아래', '{아이} 마음은 편한데 의욕이 떨어져요.'],
@@ -493,11 +493,49 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
             ? '<p class="fr-help">칸마다 작년에 붙은 아이들의 성적을 적었어요. 내신 등급은 1이 가장 좋고 5까지 있어요. 백분위 75는 100명 가운데 75명보다 잘했다는 뜻이에요.</p>'
             : '')
         : '') +
-      `</div><ol class="fr-list">${rows(s)}</ol></div>`
+      `</div><div><ol class="fr-list">${rows(s)}</ol><button type="button" class="fr-more" data-fr="all">대학 이름 모두 보기</button></div></div>`
     )
   }
   function fridgeSheet() {
     modal('냉장고에 붙은 배치표', sheet(s))
+  }
+  // 대학 이름은 지어낸 것이라 이름만 봐서는 어디쯤인지 모른다. 모든 대학을 급마다 적은 표. 냉장고, 수첩, 원서 화면에서 연다.
+  // 의대와 약대는 어느 학교든 맨 위 칸이라, 한 대학이 여러 칸에 나올 수 있다.
+  function schoolRows(s, i) {
+    const list = new Map()
+    for (const c of colleges) {
+      // 우리 집이 못 쓰는 지역인재와 농어촌 자리는 적지 않는다.
+      if (rungAt(c) !== i || (c.special === '농어촌 6년' ? !countryside(s) : c.special && regions[c.area] !== regions[s.area])) continue
+      const row = list.get(c.school) || list.set(c.school, { tag: collegeTag(c).split(',')[0], tier: c.tier, best: 0, majors: [] }).get(c.school)
+      row.best = Math.max(row.best, c.pct)
+      row.majors.push(c.major + (c.special ? `<i>${c.special === '지역인재' ? '지역' : '농어촌'}</i>` : ''))
+    }
+    return [...list]
+      .sort(([, a], [, b]) => b.best - a.best)
+      .map(([name, r]) => `<li><b>${name}</b><em>${r.tag}</em><small>${r.majors.join(', ')}</small></li>`)
+      .join('')
+  }
+  function collegeChart() {
+    const look = ladder(s),
+      still = !finished(s) && s.registered == null,
+      ours = countryside(s) || regions[s.area] !== '수도권'
+    modal(
+      '대학 배치표',
+      '<div class="fr-all"><p>대학 이름은 이 게임에서 지어낸 이름이에요. 위에 있을수록 들어가기 어려워요. 학과마다 합격선이 달라서 한 대학이 여러 칸에 나오기도 해요.</p>' +
+        (ours ? `<p>${countryside(s) ? '<i>농어촌</i>은 시골에서 중학교와 고등학교를 다닌 학생만, ' : ''}<i>지역</i>은 이 지역에서 학교를 다닌 학생만 쓸 수 있어요.</p>` : '') +
+        rungs
+          .map(([name], i) => {
+            const here = still && pinned(s) && look.clear && i === look.now
+            return (
+              `<section${here ? ' data-now' : ''}><h3>${name}${here ? `<em>${year(s) < 7 ? '이대로 크면 여기쯤' : '지금 이대로면 여기쯤'}</em>` : ''}</h3>` +
+              (i ? `<p class="fr-need">${needOf(i)}</p><ul>${schoolRows(s, i)}</ul>` : '<p class="fr-need">집에서 다니는 전문대가 세 곳 있어요. 내신이 낮아도 쓸 수 있어요.</p>') +
+              '</section>'
+            )
+          })
+          .reverse()
+          .join('') +
+        '</div>',
+    )
   }
 
   // 쪽지를 누르면 열리는 종이. 그 학교가 무엇을 보는지, 우리는 어디까지 왔는지, 붙으면 집이 어떻게 달라지는지 적는다.
@@ -574,6 +612,9 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
       } else if (what === 'aim') {
         if (typeof sfx === 'function') sfx('page')
         aimSheet()
+      } else if (what === 'all') {
+        if (typeof sfx === 'function') sfx('page')
+        collegeChart()
       } else if (what === 'shut') setClose()
       else if (what === 'off') {
         const box = document.querySelector('.fr-plan'),
@@ -601,5 +642,5 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
         if (typeof panelRefresh === 'function') panelRefresh()
       }
     })
-  return { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt }
+  return { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet, collegeChart, slideNote, caresOf, aimOf, aimThen, aimWay, aimMoved, aimSheet, schoolArt }
 })()

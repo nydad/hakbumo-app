@@ -1536,6 +1536,10 @@ main:is([data-view='start'], [data-view='prologue']) #paper:before {
   font-size: 16px;
   line-height: 1.6;
 }
+.st-about .st-rural {
+  color: #2f7a5b;
+  font-size: inherit;
+}
 .st-ride {
   margin: 9px 20px 0;
   font-size: 16px;

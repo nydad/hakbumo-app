@@ -1747,7 +1747,8 @@ const { home, prologue, help, careerStep, startKit } = (() => {
       }
       const late = 22 * 60 + v[3]
       $$('.st-about h2').textContent = pins[i][4]
-      $$('.st-about p').textContent = v[6]
+      // 이사는 닫아 두어서 농어촌 전형을 쓸 수 있는 시골은 여기서만 고를 수 있다.
+      $$('.st-about p').innerHTML = v[6] + (ruralTown(i) ? ' <b class="st-rural">대학에 농어촌 전형으로 원서를 낼 수 있다.</b>' : '')
       $$('.st-ride p').innerHTML =
         `큰 학원가까지 <b>${v[3]}분</b>. 밤 10시에 끝나면 집에 <b>${late < 23 * 60 ? 10 : 11}시 ${late % 60}분</b>에 와요.`
       // 월급 한 줄을 생활비와 월세가 차례로 먹고, 남는 만큼이 학원비다. 모자라면 월세가 줄 밖으로 넘친다.

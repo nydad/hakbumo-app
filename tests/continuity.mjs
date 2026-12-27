@@ -5329,3 +5329,26 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert(n >= 20, '본 보기 ' + n)
   console.log('통과 · 수학 학원을 새로 등록해도 누른 보기의 글이 결과에 그대로 남는다 ' + n + '가지')
 }
+// 시골에서 여섯 해를 다닌 아이는 서울 최상위부터 지방 국립까지 농어촌 전형으로 쓸 수 있고, 도시 아이는 하나도 못 쓴다.
+{
+  const rural = e.colleges.filter((c) => c.special === '농어촌 6년')
+  assert(rural.some((c) => c.tier === 0) && new Set(rural.map((c) => c.tier)).size >= 5, '농어촌으로 쓸 급이 좁다')
+  assert.equal(new Set(e.colleges.map((c) => c.title)).size, e.colleges.length, '이름이 같은 학과가 둘이면 결과 글에서 구분이 안 된다')
+  const lives = (area) => {
+    const s = e.startFamily({ name: '하린', girl: 1, mom: 1, diff: 1, area }, 77)
+    e.fastForward(s, 114)
+    return s
+  }
+  const sea = lives(5), city = lives(0)
+  for (const c of rural) {
+    assert.equal(e.eligibility(sea, c), '', c.title)
+    assert.match(e.eligibility(city, c), /시골/, c.title)
+    // 같은 급의 일반 전형보다 합격선이 낮아야 시골에서 다닌 뜻이 있다.
+    const plain = e.colleges.filter((x) => !x.special && x.tier === c.tier && x.field !== 3 && !/의예|약학/.test(x.major))
+    if (plain.length && !/의예/.test(c.major)) assert(c.pct < Math.max(...plain.map((x) => x.pct)), c.title)
+  }
+  const young = e.startFamily({ name: '하린', area: 5 }, 5), town = e.startFamily({ name: '하린', area: 0 }, 5)
+  assert.match(e.qualificationNotes(young).join(' '), /여기서 계속 다니면 쓸 수 있어요/)
+  assert.match(e.qualificationNotes(town).join(' '), /우리 동네는 해당이 없어요/)
+  console.log('통과 · 농어촌 전형 ' + rural.length + '곳은 시골에서 다닌 집만 쓰고, 첫날부터 어떤 자리가 있는지 안다')
+}

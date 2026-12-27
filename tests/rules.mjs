@@ -678,7 +678,7 @@ test('원서를 낸 날의 점수로 굳고, 시험에 안 가면 떨어지고, 
   assert(e.validRegular(s, [0]), '예비만 있으면 정시를 쓸 수 있다')
 })
 test('합격선: 등급과 백분위가 실제 입시의 폭 안에 있고, 높은 곳은 겨루는 자리도 높고, 작년 선은 표와 같은 글로 적힌다', () => {
-  assert.equal(e.colleges.length, 70)
+  assert.equal(e.colleges.length, 84)
   for (const c of e.colleges) {
     assert(c.grade >= 1 && c.grade <= 5, `${c.title} ${c.grade}등급`)
     assert(c.pct >= 0 && c.pct <= 100, `${c.title} 백분위 ${c.pct}`)
@@ -799,8 +799,8 @@ test('추가모집은 정시까지 끝나고 등록한 곳이 없을 때만', ()
   assert(e.extraResults(s, e.lastVacancies(s)[0]))
   assert.equal(e.extraResults(s, 0), null, '자리가 안 난 곳')
 })
-test('일흔 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진다', () => {
-  assert.equal(e.colleges.length, 70)
+test('여든네 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진다', () => {
+  assert.equal(e.colleges.length, 84)
   let checked = 0
   for (const c of e.colleges)
     for (const high of [true, false]) {
@@ -832,7 +832,7 @@ test('일흔 학과: 만점이면 모두 붙고 바닥이면 모두 떨어진다
         assert(e.eligibility(s, c) && !e.validRegular(s, [c.id]) && !e.evaluateOffers(s)[0].win, '기록이 빠지면 못 쓴다')
       }
     }
-  assert.equal(checked, 280)
+  assert.equal(checked, 336)
 })
 test('아이가 가져온 원서: 약속을 지켰는지는 붙었는지가 아니라 썼는지로 본다', () => {
   assert(e.colleges.every((c) => e.wishLines[c.major]?.length === 2), '학과마다 아이가 하는 말이 두 줄')

@@ -2742,6 +2742,7 @@ const {
       section('지난 시험', tests) +
       (high ? (high.tested ? '' : high.mocks) + high.terms : '') +
       (cards.length ? section('중학교 성적표', cards.join('')) : '') +
+      section('대학 배치표', soft('대학 이름은 이 게임에서 지어낸 이름이에요. 어느 대학이 어디쯤인지 급마다 적어 뒀어요.') + btn('대학 이름 모두 보기', () => collegeChart(), 'wide')) +
       livedIn(s) +
       (!s.school
         ? ''

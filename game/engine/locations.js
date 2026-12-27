@@ -30,6 +30,9 @@ const localCities = [
   '광주',
 ]
 const cityZone = (i) => localCities[i] === '서울'
+// 읍면에 사는 집. 아파트 대신 마당 있는 집이고, 중1부터 고3까지 다니면 농어촌 전형을 쓸 수 있다.
+const ruralTown = (i) => ['남해'].includes(localCities[i])
+const countryside = (s) => ruralTown(s.area)
 const nearby = (a, b) => localCities[a] === localCities[b]
 function recordLocation(s) {
   const t = s.turn
@@ -49,7 +52,7 @@ function eligibility(s, c) {
   for (let t = 48; t <= Math.min(s.turn, 119); t++) if (!present.has(t)) return '그동안 산 곳이 다 적혀 있지 않아요'
   if (c.special === '농어촌 6년') {
     // 한 집에 함께 사는 부모와 아이. 학생만 전입하는 경우는 지원하지 않는다.
-    if (!a.every((row) => row.area === 5 && row.school === 5)) return '중1부터 남해에 살아야 쓸 수 있어요'
+    if (!a.every((row) => ruralTown(row.area) && ruralTown(row.school))) return '중1부터 시골에 살아야 쓸 수 있어요'
     return ''
   }
   const middle = a.filter((row) => row.turn < 84),
@@ -85,6 +88,14 @@ function openTracks(rows) {
 }
 function qualificationNotes(s) {
   const y = year(s)
+  if (y < 4 && !movingOpen)
+    return [
+      '지방 의대와 약대에는 그 지역에서 자란 학생만 뽑는 자리가 따로 있어요(지역인재). ' +
+        (regions[s.area] === '수도권' ? '우리 집은 수도권이라 못 써요.' : '중학교와 고등학교를 여기서 다니면 쓸 수 있어요.'),
+      '시골에서 중학교와 고등학교를 다닌 학생만 뽑는 자리도 있어요(농어촌). ' +
+        (countryside(s) ? '여기서 계속 다니면 쓸 수 있어요. 서울에 있는 대학에도 그 자리가 있어요.' : '우리 동네는 해당이 없어요.'),
+      '중1 3월부터 고3 졸업까지 산 곳만 봐요.',
+    ]
   if (y < 4)
     return [
       '지방 의대와 약대에는 그 지역에서 자란 학생만 뽑는 자리가 따로 있어요(지역인재).',
@@ -102,9 +113,9 @@ function qualificationNotes(s) {
     '<b>농어촌 전형</b> ' +
       (farm
         ? y < 10
-          ? '아직 쓸 수 있어요. 고3 졸업까지 남해에 살아야 해요.'
-          : '쓸 수 있어요. 중1부터 고3까지 남해에서 살고 다녔어요.'
-        : '못 써요. 중1부터 고3까지 남해에서 살고 다녀야 해요.'),
+          ? '아직 쓸 수 있어요. 고3 졸업까지 시골에 살아야 해요.'
+          : '쓸 수 있어요. 중1부터 고3까지 시골에서 살고 다녔어요.'
+        : '못 써요. 중1부터 고3까지 시골에서 살고 다녀야 해요.'),
     y >= 10
       ? '졸업한 날까지 산 곳만 봐요.' + (movingOpen ? ' 재수하는 동안에는 이사해도 괜찮아요.' : '')
       : local || farm

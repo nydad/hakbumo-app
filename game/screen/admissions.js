@@ -18,10 +18,10 @@ const admitKit = (() => {
   // 휴대폰에서는 제목 옆 빈자리에 작은 제목을 놓아 한 줄을 아낀다(admissions.css).
   // more 는 휴대폰의 한 장(arrange)에 붙이는 이름표다. solo 는 나누지 않는 화면, mute 는 아이 말을 다시 안 적는 화면이다.
   // base 는 이 화면의 그림이다. 장마다 말하는 사람이 바뀌는 화면(sceneMark)에서만 적는다. help 는 제목 옆에서 여는 풀이다.
-  const head = (tag, title, more = '', { base = null, help = '' } = {}) => {
+  const head = (tag, title, more = '', { base = null, help = '', chart = false } = {}) => {
     scenes = { base }
     if (phone()) arrangeSoon()
-    return '<div class="ad-head ' + more + '">' + header(tag, title) + (help ? btn('무슨 뜻?', () => modal('무슨 뜻이에요?', '<div class="ad-means">' + help + '</div>'), 'text small ad-q') : '') + '</div>'
+    return '<div class="ad-head ' + more + '">' + header(tag, title) + (help ? btn('무슨 뜻?', () => modal('무슨 뜻이에요?', '<div class="ad-means">' + help + '</div>'), 'text small ad-q') : '') + (chart ? btn('대학 배치표', () => collegeChart(), 'text small ad-q') : '') + '</div>'
   }
   const small = (text) => '<p class="ad-small">' + text + '</p>'
   // 고르기 전에는 크기만, 고른 뒤에는 정말 움직인 만큼 보여 준다.
@@ -2478,7 +2478,7 @@ function applicationDesk(regular) {
       return
     }
     write(
-      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), packet) +
+      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), packet, '', { chart: true }) +
         '<div class="ad-envs ad-lay" id="ad-lay">' +
         envelopes(regular ? slots(-1) : seatRow(-1), laying ? null : change, true) +
         '</div>' +
@@ -3027,7 +3027,7 @@ function applicationDesk(regular) {
       )
     }
     write(
-      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), regular ? '나온 점수로 어디에 쓸까' : '첫째 원서') +
+      K.head(regular ? '1월, 정시 원서' : K.span(d.apply), regular ? '나온 점수로 어디에 쓸까' : '첫째 원서', '', { chart: true }) +
         (regular ? '' : lineup(0)) +
         K.visit() +
         '<div class="ad-sides">' +
@@ -3158,7 +3158,10 @@ function applicationDesk(regular) {
           (c.school.length > 4 ? c.school.slice(0, -1) : c.school) +
           '</b><i>' +
           c.major +
-          '</i><em class="' +
+          '</i>' +
+          // 지어낸 이름이라 어느 정도 학교인지 급을 같이 적는다.
+          (mood ? '<small class="ad-rank">' + K.rankTag(c).split(',')[0] + '</small>' : '') +
+          '<em class="' +
           v.fit[1] +
           '">' +
           v.fit[0] +
@@ -3520,7 +3523,7 @@ function applicationDesk(regular) {
     )
     K.music('autumn')
     write(
-      K.head(K.span(d.apply), order[i] + ' 원서') +
+      K.head(K.span(d.apply), order[i] + ' 원서', '', { chart: true }) +
         hint(list) +
         '<div class="ad-offers">' +
         list
@@ -3589,11 +3592,14 @@ function applicationDesk(regular) {
   function blockedBy(c) {
     return regular ? (c.special && eligibility(s, c) ? c.special + ' 학생만 쓸 수 있어요.' : '') : K.blockLine(c, false, [])
   }
+  // 농어촌 전형은 도시에서 자란 아이에게 하나도 해당이 없다. 못 쓰는 곳을 볼 때는 한 줄로 묶는다.
   function blocked() {
-    return colleges.filter((c) => (!regular || c.group === groups[item.g ?? 0]) && blockedBy(c))
+    const all = colleges.filter((c) => (!regular || c.group === groups[item.g ?? 0]) && blockedBy(c)),
+      far = all.find((c) => c.special === '농어촌 6년' && eligibility(s, c))
+    return all.filter((c) => c === far || c.special !== '농어촌 6년')
   }
   function shutList() {
-    modal('원서를 못 쓰는 곳', '<div class="ad-means">' + blocked().map((c) => '<p><b>' + c.title + '</b><br>' + blockedBy(c) + '</p>').join('') + '</div>')
+    modal('원서를 못 쓰는 곳', '<div class="ad-means">' + blocked().map((c) => '<p><b>' + (c.special === '농어촌 6년' && eligibility(s, c) ? '농어촌 전형 학과 모두' : c.title) + '</b><br>' + blockedBy(c) + '</p>').join('') + '</div>')
   }
   // 스스로 찾아보는 긴 목록. ‘내가 찾아본다’를 눌렀을 때만 연다.
   function find() {
@@ -3688,7 +3694,7 @@ function applicationDesk(regular) {
     )
     K.music('autumn')
     write(
-      K.head(K.span(d.apply), order[i] + ' 원서') +
+      K.head(K.span(d.apply), order[i] + ' 원서', '', { chart: true }) +
         help() +
         K.small(
           K.known()
@@ -3721,6 +3727,7 @@ function applicationDesk(regular) {
   }
   function helpBody() {
     return (
+      btn('대학 배치표 보기', () => collegeChart(), 'small wide') +
       (regular
         ? '<p>정시는 수능 성적으로 내는 원서예요. 대학이 가군, 나군, 다군으로 나뉘어 있고, ' +
           '군마다 한 장씩, 세 장까지 내요.</p>' +
@@ -4229,7 +4236,7 @@ function applicationDesk(regular) {
       return
     }
     write(
-      K.head('1월, 정시 원서', order[n] + ' 원서, ' + g + '군') +
+      K.head('1월, 정시 원서', order[n] + ' 원서, ' + g + '군', '', { chart: true }) +
         (item.more
           ? help() +
             K.small(K.known() ? K.meaning(all, true) : rumorLine) +
@@ -4249,7 +4256,7 @@ function applicationDesk(regular) {
                 .join(''),
             ) +
             (locked.length
-              ? K.small('원서를 못 내는 곳: ' + locked.map((c) => c.title + '(' + c.special + ')').join(', '))
+              ? K.small('이 군에서 우리 집이 못 쓰는 전형: ' + [['지역인재', '지역인재'], ['농어촌 6년', '농어촌']].flatMap(([k, name]) => { const n = locked.filter((c) => c.special === k).length; return n ? [name + ' ' + n + '곳'] : [] }).join(', '))
               : '')
           : hint(list) +
             '<div class="ad-offers">' +
