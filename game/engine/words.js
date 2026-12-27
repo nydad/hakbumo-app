@@ -279,8 +279,13 @@ const yardWords = [
 ]
 const flatWord = /베란다|아파트|경비 아저씨|엘리베이터|1층|우리 층|지금 역 앞|역 앞까지 같이|역에서 받은/
 const yardTold = (text) => (flatWord.test(text) ? yardWords.reduce((t, [from, to]) => t.replaceAll(from, to), text) : text)
+// 우리 아이가 반장인 해에는 반장 엄마가 나거나 {짝}이다. 그 해의 글에는 같은 반 엄마가 대신 나온다.
+const leadTold = (s, text) =>
+  text.includes('반장') && s?.seen && thisGrade(s, 'c-burger')
+    ? text.replaceAll('반장 엄마', '같은 반 엄마').replaceAll('반장네', '같은 반 친구네')
+    : text
 function tell(s, text, extra = null) {
-  const raw = String((typeof text === 'function' ? text(s) : text) ?? ''),
+  const raw = leadTold(s, String((typeof text === 'function' ? text(s) : text) ?? '')),
     body = s?.area === 5 ? yardTold(raw) : raw
   return body.replace(tagPattern, (whole, tag, pair, stem) => {
     const word = extra?.[tag] ?? nameTags[tag]?.(s)

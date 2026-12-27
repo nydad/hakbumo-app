@@ -5127,9 +5127,16 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   }
   const lead = family(311)
   lead.turn = 75
-  assert.equal(e.roomName(lead, '반장 엄마'), '반장 엄마')
+  // 우리 아이가 반장인 해에는 어느 글에서도 나 자신을 만나지 않고, 다음 해에는 다시 반장 엄마가 나온다.
+  const met = '반장 엄마가 {아이} 얘기를 했다. 반장네도 온단다.'
+  assert.match(e.tell(lead, met), /^반장 엄마가 .*반장네도/)
   lead.seen['c-burger'] = 73
-  assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
+  assert.match(e.tell(lead, met), /^같은 반 엄마가 .*같은 반 친구네도/)
+  const mart = scene(lead, 74, 'z-bong-mart', 0)
+  assert.match(mart.text, /같은 반 엄마를 차례로/)
+  assert.doesNotMatch(mart.text + mart.result.then, /반장/)
+  lead.turn = 85
+  assert.match(e.tell(lead, met), /^반장 엄마가/)
   console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
 }
 
