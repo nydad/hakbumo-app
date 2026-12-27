@@ -7216,6 +7216,19 @@ test('이어짐: 집 여덟 곳을 읽고 고친 것이 그대로 있다', () =>
   // 다시 가까워진 부부에게 말없이 윷을 치우는 줄이 오지 않는다.
   const cold = e.afterBook['only-fork-cold1']
   assert(cold[1].if({ ...at(52), 부부: 30 }) && !cold[1].if({ ...at(52), 부부: 70 }))
+  // 서랍을 열어 봤던 부모는 열어 본 적이 없다고 하지 않는다.
+  const shoes = e.storyOf('z2-shoes-1'),
+    w = at(54)
+  w.temper.candor = true
+  assert.match(shoes.text(w), /열어 본 적도 없는데/)
+  w.seen['w-lost-drawer'] = 50
+  assert.doesNotMatch(shoes.text(w), /열어 본 적도 없는데/)
+  // 교실에서 벌어지는 일은 방학에 오지 않는다.
+  for (const id of ['w-cut-own', 'w-newkid-own', 'w-leak-own', 'w-vote-own']) assert(e.storyOf(id).if(at(51, 1)) && !e.storyOf(id).if(at(46, 1)), id)
+  // 자전거로 다니던 아이에게 여태 차로 데려다줬다고 하지 않는다.
+  const bike = at(49, 1)
+  bike.seen['b-bike'] = 48
+  assert.match(e.middleBus.start(bike), /자전거로 다니다가/)
   // 처음 버스를 타 보는 날에는 여태 어떻게 다녔는지부터 말한다.
   assert.match(e.middleBus.practice(at(48, 1)), /첫 주는 차로 데려다줬다/)
   assert.match(e.middleBus.practice(at(49, 1)), /여태 차로 데려다줬다/)

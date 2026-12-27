@@ -1432,6 +1432,8 @@ const storiesS = (() => {
       ],
     }),
     small('late', '중1-4', '중3-11', '학교', {
+      // 매일 차로 데려다주기로 한 집에는 안 온다.
+      if: (s) => s.forks?.far1?.i !== 0,
       months: [4, 5, 6, 9, 10],
       place: 'gate',
       who: 'child',
@@ -1439,7 +1441,7 @@ const storiesS = (() => {
       tone: 'awkward',
       light: 'day',
       title: '지각 세 번에 화단 물 주기',
-      text: '{아이}이/가 이번 달에 세 번 지각해서 일주일 동안 아침 일곱 시 반에 화단에 물을 줘야 한다. 늦잠을 자서 걸린 벌인데 더 일찍 일어나야 한다. 첫날인 내일은 비가 온다고 한다.',
+      text: '{아이}이/가 벌써 세 번이나 지각해서 일주일 동안 아침 일곱 시 반에 화단에 물을 줘야 한다. 늦잠을 자서 걸린 벌인데 더 일찍 일어나야 한다. 첫날인 내일은 비가 온다고 한다.',
       pick: [
         {
           say: '일주일은 내가 깨워 준다',
@@ -2378,6 +2380,7 @@ const storiesS = (() => {
       ],
     }),
     small('napday', '초5-3', '초6-12', '집', {
+      months: term,
       place: 'roomDay',
       who: 'child',
       face: 'startled',

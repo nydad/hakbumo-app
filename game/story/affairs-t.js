@@ -6,6 +6,7 @@
   const page = (id, e) => ({ id, chain: true, alarm: 'talk', ...e, pick: e.pick.map((p, i) => ({ heat: [-22, -10, -8][i], ...p })) })
   affairStories.push(
     page('w-cut-own', {
+      if: (s) => classWeek(s),
       topic: '친구', place: 'gate', who: 'child', face: 'focus', tone: 'listen',
       title: '{아이}이/가 먼저 말을 걸었다',
       text: '{아이}이/가 절교한 {친구}한테 먼저 말을 걸었다고 한다. “지우개 빌려줘.” 그 한마디였다. {친구}은/는 빌려줬고 둘 다 다른 말은 안 했단다. {아이}은/는 내일은 무슨 말을 할지 벌써 고르고 있다.',
@@ -26,6 +27,7 @@
       ],
     }),
     page('w-newkid-own', {
+      if: (s) => classWeek(s),
       topic: '학교', place: 'dinner', who: 'child', face: 'focus', tone: 'listen',
       title: '급식실에서 자리를 옮긴 {아이}',
       text: '새 반에서 혼자 밥을 먹던 {아이}이/가 오늘은 식판을 들고 옆 줄로 옮겨 앉았다고 한다. “여기 자리 있어?” 하니까 {셋째}이/가 가방을 치워 줬단다. {아이}은/는 그 말을 하면서 귀가 빨개졌다.',
@@ -46,6 +48,7 @@
       ],
     }),
     page('w-leak-own', {
+      if: (s) => classWeek(s),
       topic: '사랑', place: 'classroom', who: 'child', face: 'shy', tone: 'listen',
       title: '“응, 좋아해. 근데 왜?”',
       text: '쉬는 시간에 한 애가 또 {그애} 얘기로 놀리자 {아이}이/가 말했다고 한다. “응, 좋아해. 근데 왜?” 놀리던 애가 할 말이 없어서 그냥 갔단다. {아이}은/는 그 말을 하고 화장실에 가서 손을 씻었다고 한다.',
@@ -69,6 +72,7 @@
       ],
     }),
     page('w-vote-own', {
+      if: (s) => classWeek(s),
       topic: '학교', place: 'classroom', who: 'child', face: 'focus', tone: 'smile',
       title: '{아이}이/가 손을 들고 말했다',
       text: '회장 선거에서 떨어진 {아이}이/가 오늘 학급 회의에서 손을 들었다고 한다. 점심시간에 쓸 공이 모자라니 요일마다 돌아가며 쓰자고 했단다. 회장인 {상대}이/가 그걸 칠판에 적었고 애들이 그러자고 했다.',

@@ -632,7 +632,7 @@ const yarnKeys = {
   // 학교에 가는 날이 있어야 한다. 겨울방학 전에 끝나게 10월까지만 연다. 짝꿍이 부산으로 가는 얘기라 부산 집에는 안 온다.
   // 같은 해에 짝꿍이 배가 아파 학교를 빠지는 집(w-skip-mate)에도 안 온다. 전학 간 짝꿍이 다음 주에 우리 학교를 또 빠지게 된다.
   desk: (s) => month(s) < 11 && s.area !== 6 && ![...s.due, ...s.queue].some((d) => d.id === 'w-skip-mate') && !(s.seen['w-skip-mate'] != null && year({ turn: s.seen['w-skip-mate'] }) === year(s)),
-  work: (s) => !on(s, 'onLeave'),
+  work: (s) => !on(s, 'onLeave') && s.seen['z-bun-work'] == null,
   // {친구} 저녁을 챙겨 준 집(a-snack-tab)에는 저녁을 혼자 먹는 친구 얘기를 또 하지 않는다.
   meal: (s) => pastChoice(s, 'a-snack-tab') !== 2,
   book: () => true,

@@ -1037,7 +1037,7 @@ function photoReply(s, page) {
         { t: '{아이}이/가 {친구} 사진을 찍어 주더니 올려도 되냐고 먼저 물어봤다고 한다. 단톡방에 제 사진이 돌았던 게 싫었던 만큼 조심하나 보다.', place: 'street', who: 'friend', face: 'home', run: 'phone', if: (s) => pastChoice(s, 'w-meme-good') !== 1 },
       ],
       bad: [
-        { t: '할머니가 {아이} 사진을 보내 달라고 하셨는데 올해 찍은 게 없다. 단톡방 일 뒤로 카메라만 들면 피해서, 뒷모습 사진을 보내 드렸다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'phone' },
+        { t: '할머니가 {아이} 사진을 보내 달라고 하셨는데 요즘 찍은 게 없다. 단톡방 일 뒤로 카메라만 들면 피해서, 뒷모습 사진을 보내 드렸다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'phone' },
         { t: '단톡방에서 나온 뒤로 {아이}은/는 준비물을 자꾸 놓친다. 오늘도 혼자만 색지를 안 가져갔다고 해서 점심시간에 갖다줬다.', place: 'gate', who: 'me', face: 'uneasy', run: 'walk', if: (s) => atSchool(s) && s.turn % 12 > 2 },
       ],
     },

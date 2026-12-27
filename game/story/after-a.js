@@ -188,8 +188,8 @@ Object.assign(afterBook, {
     { t: '저녁마다 폰을 서랍에 넣었더니 {이웃} 엄마가 벨을 눌렀다. 일곱 시만 되면 답이 없어서 와 봤다길래 온 김에 저녁을 같이 먹었다.', place: 'dinner', who: 'moms', run: 'talk' },
   ],
   'a-red': [
-    { t: '밤 열 시에 {아이}이/가 단톡방에서 내일은 다 줄무늬를 입기로 했다고 한다. 옷장을 다 뒤져도 줄무늬가 없어서 비슷한 걸로 입혀 보냈다. 이런 건 좀 일찍 말해 주면 좋겠다.', place: 'roomDay', who: 'me', face: 'startled', run: 'walk', emote: '땀' },
-    { t: '{아이} 짝이 저녁마다 전화로 학교 소식을 알려 주는데, 오늘은 {아이}이/가 코피를 흘렸단다. 나한테는 말도 안 했다. 가 보니 휴지로 코를 막고 만화를 보고 있었다.', place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night' },
+    { t: '밤 열 시에 {아이}이/가 단톡방에서 내일은 다 줄무늬를 입기로 했다고 한다. 옷장을 다 뒤져도 줄무늬가 없어서 비슷한 걸로 입혀 보냈다. 이런 건 좀 일찍 말해 주면 좋겠다.', if: (s) => classWeek(s), place: 'roomDay', who: 'me', face: 'startled', run: 'walk', emote: '땀' },
+    { t: '{아이} 짝이 저녁마다 전화로 학교 소식을 알려 주는데, 오늘은 {아이}이/가 코피를 흘렸단다. 나한테는 말도 안 했다. 가 보니 휴지로 코를 막고 만화를 보고 있었다.', if: (s) => classWeek(s), place: 'room', who: 'me', face: 'home', run: 'rest', light: 'night' },
     { t: '반 단체 사진에서 {아이}만 파란 옷이라 속상해했다. 그런데 {친구}이/가 냉장고에 붙인 사진을 보고 눈에 띄어 멋있다고 했다. {아이}은/는 그 사진을 떼어 제 방에 붙였다.', place: 'fridge', who: 'friend', face: 'shy', run: 'talk' },
   ],
   'a-chongmu': [

@@ -559,6 +559,8 @@ const twins = [
   ['h-fridge', 'h-big-summer'], // 고장 난 가전
   ['u-uncle', 'h-big-loan'], // 돈을 빌려 달라는 부탁
   ['r-cram', 'd-quitall'], // 학원을 다 끊은 아이
+  ['z-bun-work', 'z2-work-1'], // {나} 회사가 뭐 하는 데냐고 묻는 아이
+  ['a-race', 's-relay'], // 초등학교 운동회 날
   ['b-pimple', 'w-meme-shoot'], // 반 사진을 찍기 전날 학교에 안 가겠다던 날
 ]
 // 한 달치 이야기를 고르는 중에는 다음 주에 잡힌 일도 이미 고른 일이다.
@@ -2062,7 +2064,8 @@ function choose(s, item, i, by = '') {
   if (e.id === 'h-shingles' && slipped && s.week < 3) {
     for (const q of s.queue) {
       const x = q !== item && q.kind === 'story' && !q.crisis && !q.affair && (q.week ?? 0) <= s.week && storyOf(q.id)
-      if (x && /\{(짝|다른부모)\}/.test([x.text, x.lines, ...(x.pick || []).flatMap((p) => [p.say, p.then])].map(String).join(' '))) q.week = s.week + 1
+      // 개학 이틀 전 밤처럼 주가 정해진 이야기는 옮기지 않는다.
+      if (x && x.week == null && /\{(짝|다른부모)\}/.test([x.text, x.lines, ...(x.pick || []).flatMap((p) => [p.say, p.then])].map(String).join(' '))) q.week = s.week + 1
     }
     s.queue.sort((a, b) => (a.week ?? 0) - (b.week ?? 0))
   }
