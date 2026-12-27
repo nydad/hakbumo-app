@@ -75,6 +75,13 @@ for (const pick of [0, 1, 2]) for (const to of [null, 5, 9]) {
   if (to != null) move(s, to)
   const z = resume(s), line = e.afterLine(z)
   assert(line && line.text.includes(old), JSON.stringify(line))
+  if (to != null) {
+    // 이사한 달만 남아 있는 예전 저장도, 이사 전에 본 줄은 그때의 이웃 이름으로 읽는다.
+    const legacy = structuredClone(s)
+    delete legacy.flags.neighborsBefore
+    for (const row of legacy.after) delete row.beforeMove
+    assert.equal(e.afterLine(resume(legacy)).text, line.text)
+  }
   assert.equal(line.pick, first.result.say)
   assert.deepEqual(flaws(line.text), [], line.text)
   if (to != null) {
@@ -232,4 +239,3 @@ for (const id of ['z-owner-son', 'z-far-talk']) {
   assert(!e.afterLine(resume(s)), id + ' 이사 뒤에도 전 집의 뒷이야기가 남음')
 }
 console.log('통과 · 월세를 올린 집과 10곳으로 이사한 집의 다음 달 납부액, 전 집주인과 집 보러 다니던 이야기')
-
