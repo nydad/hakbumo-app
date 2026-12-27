@@ -328,7 +328,7 @@ const {
         : r.i === 4 && (on(s, 'separate') || s.holiday?.tripScene?.id === 'w-trip-two')
           ? ['둘이 간 여행이라 사진을 번갈아 찍었다. 한 장씩 넘기면 나는 자꾸 나타났다 사라진다.']
           : r.i === 4 && s.holiday?.tripScene
-            ? ['짐을 다 풀고 나니 가방 바닥에서 모래가 조금 나왔다. {아이}이/가 손바닥으로 쓸어 모았다.', '집에 와서 사진을 넘기다 둘 다 같은 데서 멈췄다. “그거 나한테도 보내 줘.”']
+            ? [s.holiday.tripScene.id === 'w-trip-rain' && s.holiday.tripScene.place !== 'moments6:9' ? '짐을 푸니 덜 마른 양말이 한 뭉치 나왔다. {아이}이/가 코를 대 보더니 “비 냄새 나” 했다.' : '짐을 다 풀고 나니 가방 바닥에서 모래가 조금 나왔다. {아이}이/가 손바닥으로 쓸어 모았다.', '집에 와서 사진을 넘기다 둘 다 같은 데서 멈췄다. “그거 나한테도 보내 줘.”']
             : aftermath[r.i] || [''],
       mood = r.quiet ? 'quiet' : look.face || 'cheer',
       // 같은 여름을 두 번 보내도 뒷이야기는 다르다.

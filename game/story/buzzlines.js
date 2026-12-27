@@ -94,7 +94,7 @@ const { buzzTalks, buzzWords } = (() => {
       lines: ['{나} 나 할머니 집이야', '할머니가 떡볶이 해 주신대', '나 오늘 자고 가면 안 돼?'],
       back: [
         r('그래, 양치는 꼭 하고', ['응!!', '할머니도 똑같은 말 했어'], '신뢰+2'),
-        r('준비물 집에 있는데 어떡해', ['할머니가 아침에 데려다주신대', '지금 할머니가 {나}한테 전화한대 ㅋㅋ'], '신뢰-1 스스로+1'),
+        r('내일 입을 옷은 어떡해', ['할머니가 아침에 데려다주신대', '지금 할머니가 {나}한테 전화한대 ㅋㅋ'], '신뢰-1 스스로+1'),
         r('{나}도 떡볶이 먹고 싶다', ['그럼 와!!', '할머니가 떡 더 넣는대'], '신뢰+2 체력+1'),
       ],
     },
@@ -184,7 +184,7 @@ const { buzzTalks, buzzWords } = (() => {
     },
     {
       id: 'taller', st: [0], phone: 'any', if: grade(3), months: [10, 11, 12, 1, 2], at: '오후 3:44',
-      lines: ['편의점에서 중학생 봤는데', '완전 어른이야', '나도 내년에 저렇게 커?'],
+      lines: ['편의점에서 중학생 봤는데', '완전 어른이야', '나도 중학교 가면 저렇게 커?'],
       back: [
         r('너는 더 클 거야', ['교복 큰 거 사야겠다 ㅋㅋ'], '의욕+2'),
         r('하룻밤에 크는 건 아니야', ['그럼 언제 커 ㅠㅠ'], '스트레스+1 신뢰+1'),
@@ -269,7 +269,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: false,
     },
     {
-      id: 'oops', st: [1], at: '저녁 8:36',
+      id: 'oops', st: [1], at: '저녁 8:36', quick: true,
       lines: ['아 우리 {나} 또 시작임', '내 방 앞에서 전화하는 척하면서 다 듣고 있어 ㅋㅋㅋ', '헐', '{나} 이거 보지 마', '친구한테 보내려던 거야'],
       back: [
         m('웃기', '진짜 전화한 거였는데 ㅋㅋ', ['ㅋㅋㅋㅋㅋ 아', '미안'], '신뢰+3', ['지금 웃는 거 더 무서워'], '스트레스+1'),
@@ -288,7 +288,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'lastpage', st: [1], when: 0, exam: (rows) => rows.some((r) => r.sub === '수학' && r.score < 80), low: true, at: '낮 12:10', quick: true,
+      id: 'lastpage', st: [1], when: 0, exam: (rows) => rows.some((r) => r.sub === '수학' && r.score < 80 && !(r.diff > 0)), low: true, at: '낮 12:10', quick: true,
       lines: ['{나}', '수학 망했어', '마지막 장을 안 넘김'],
       back: [
         r('저녁에 뭐 먹고 싶어?', ['떡볶이', '화 안 나?'], '신뢰+2 스트레스-2', [
@@ -330,7 +330,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['택배 벌써 뜯었구나', '{나} 생일 선물이었는데'],
     },
     {
-      id: 'fringe', st: [1], at: '오후 5:47',
+      id: 'fringe', st: [1], at: '오후 5:47', quick: true,
       lines: ['나 앞머리 잘랐는데', '집에 가면 아무 말도 하지 마'],
       back: [
         r('알았어, 안 쳐다볼게', ['쳐다는 봐'], '신뢰+2'),
@@ -340,7 +340,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['내 앞머리 얘기 왜 답이 없어', '{친구}이/가 벌써 말했어? 많이 이상하대?'],
     },
     {
-      id: 'carnation', st: [1, 2], months: [5], soon: true, warm: true, if: (s) => s.week < 2, at: '오후 4:58', quick: true,
+      id: 'carnation', st: [1, 2], months: [5], soon: true, warm: true, if: (s) => s.week < 2 && ['b-parents', 'b-parents-borrow', 'c-may', 'c-may2'].every((id) => s.seen[id] !== s.turn && !s.queue.some((q) => q.id === id)), at: '오후 4:58', quick: true,
       lines: ['오늘 몇 시에 와', '이유는 묻지 마'],
       back: [
         r('일찍 갈게', ['여섯 시 반 넘어서 와', '케이크가 아직 안 옴', '아 말해 버렸다'], '신뢰+3'),
@@ -380,7 +380,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['내일 급식은 애들이랑 같이 먹기로 했어', '걱정 안 해도 돼'],
     },
     {
-      id: 'window', st: [1], day: 'school', at: '오후 3:12',
+      id: 'window', st: [1], day: 'school', at: '오후 3:12', quick: true,
       lines: ['담임쌤이 전화할 거야', '받아도 되는데 놀라지만 마'],
       back: [
         m('기다리기', '네 얘기부터 들을게', ['축구하다 창문 깼어', '근데 내가 먼저 쌤한테 말함'], '신뢰+3 현금-3', ['그렇게 말하니까 더 무서워', '창문 깼어'], '스트레스+1 현금-3'),
@@ -390,8 +390,9 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['담임쌤이 전화했지, 나 유리창 깬 거', '유리값은 내 용돈에서 뺄게'],
     },
     {
-      id: 'dataout', st: [1], at: '저녁 7:33',
-      lines: ['나 데이터 다 씀', '아직 11일인데'],
+      id: 'dataout', st: [1], at: '저녁 7:33', quick: true,
+      if: (s) => s.week < 3,
+      lines: (s) => ['나 데이터 다 씀', '아직 ' + [5, 11, 18][s.week] + '일인데'],
       back: [
         r('뭘 그렇게 봤어?', ['수학 인강', '은 아니고 {친구}이/가 보낸 고양이 영상'], '신뢰+1'),
         r('이번만 만 원어치 채워 줄게', ['이번만이라고 했다 분명', '사랑해'], '현금-1 신뢰+2 집중-1'),
@@ -420,7 +421,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['내 계정 들어와서 봤네', '하트까지 눌렀네'],
     },
     {
-      id: 'cafe', st: [1], when: -1, at: '오후 4:05',
+      id: 'cafe', st: [1], when: -1, at: '오후 4:05', quick: true,
       lines: ['스터디카페 끊어도 돼?', '네 시간에 만 원이래', '{친구}이랑/랑 갈 건데 진짜 공부만 할 거야'],
       back: [
         r('그래, 보냈어', ['한 시간은 떠들고 세 시간은 함', '솔직하지?'], '현금-1 집중+1 친구+1'),
@@ -430,7 +431,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['스터디카페 말고 도서관 왔어', '여기는 공짜네'],
     },
     {
-      id: 'anything', st: [1, 2], far: true, once: '늦은 저녁', phone: 'any', low: true, at: '오후 5:25',
+      id: 'anything', st: [1, 2], far: true, once: '늦은 저녁', phone: 'any', low: true, at: '오후 5:25', quick: true,
       lines: [['나', '저녁에 뭐 먹을래?'], ['나', '고기 구울까?'], '아무거나'],
       back: [
         r('그럼 삼겹살 굽는다', ['ㅇㅇ'], '신뢰+1'),
@@ -474,7 +475,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['데리러 안 와도 돼 버스 탔어'],
     },
     {
-      id: 'thumb', st: [2], when: -1, at: '저녁 8:44',
+      id: 'thumb', st: [2], when: -1, at: '저녁 8:44', quick: true,
       lines: [['나', '시험 범위 나왔어?'], 'ㅇㅇ', ['나', '많아?'], 'ㅇㅇ', ['나', '밥은 먹고 하는 거지?'], 'ㅇㅇ', '나 지금 왼손으로 ㅇㅇ만 치는 중', '오른손은 문제 풀어'],
       back: [
         r('방해 안 할게', ['ㅇㅇ', '이건 진심 ㅇㅇ'], '신뢰+2 집중+1'),
@@ -484,7 +485,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['나 시험공부 중이니까 답 안 해도 돼 ㅇㅇ'],
     },
     {
-      id: 'tenk', st: [2], day: 'school', at: '저녁 5:50',
+      id: 'tenk', st: [2], day: 'school', at: '저녁 5:50', quick: true,
       lines: ['만 원만 보내 줘', ['나', '왜?'], '저녁 사 먹게', '오늘 석식 뭔지 모르겠는 거 나옴'],
       back: [
         r('보냈어', ['ㄱㅅ'], '현금-1 신뢰+1'),
@@ -494,7 +495,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['저녁은 {친구} 거 뺏어 먹음'],
     },
     {
-      id: 'oops2', st: [2], months: [3, 6, 9, 10], if: (s) => s.turn > 87 && !on(s, 'hired'), at: '밤 10:47',
+      id: 'oops2', st: [2], months: [3, 6, 9, 10], if: (s) => s.turn > 87 && !on(s, 'hired'), at: '밤 10:47', quick: true,
       lines: ['우리 {나} 진짜 연기 못함', '어제 모의고사 보여 줬는데 잘했다면서 눈이 안 웃어', '아', '잘못 보냄'],
       back: [
         r('들켰네. 사실 좀 놀랐어', ['그러게 티가 났어', '…나도 놀랐어'], '신뢰+3 스트레스-1'),
@@ -514,17 +515,17 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['아까 그 문제 틀렸어', '집 가는 중'],
     },
     {
-      id: 'firstweek', st: [2], if: (s) => year(s) === 7 && s.turn < 88, day: 'school', low: true, dorm: true, at: '저녁 6:30',
+      id: 'firstweek', st: [2], if: (s) => year(s) === 7 && s.turn < 86, day: 'school', low: true, dorm: true, at: '저녁 6:30',
       lines: ['여기 애들 다 잘하는 거 같아', '옆자리는 고2 수학까지 하고 왔대'],
       back: [
         r('너는 너대로 하면 되지', ['그 말 할 줄 알았어'], '신뢰-1 스트레스+1'),
         r('옆자리 말고는 어떤 애들이야?', ['뒷자리 애가 웃김', '내일 같이 급식 먹기로 함'], '친구+2 신뢰+1'),
         m('밀기', '너도 할 수 있어, 해 보자', ['ㅇㅇ', '오늘 문제집 하나 샀어'], '의욕+3', ['벌써 숨 막혀'], '스트레스+2 의욕-1'),
       ],
-      late: ['애들 다 잘해도 3월만 지나면 괜찮겠지'],
+      late: ['우리 학교 애들 다 잘하긴 하는데', '이제 좀 적응됨'],
     },
     {
-      id: 'allnight', st: [2], if: (s) => year(s) < 9, at: '저녁 7:41',
+      id: 'allnight', st: [2], if: (s) => year(s) < 9, at: '저녁 7:41', quick: true,
       lines: ['오늘 {친구}네서 밤새 공부함', ['나', '공부?'], '공부', '아마'],
       back: [
         r('문제집은 가져갔지?', ['가방에는 있음'], '친구+2 신뢰+1 피로+2'),
@@ -543,7 +544,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'birthday', st: [2], months: [6], warm: true, dorm: true, at: '아침 7:58',
+      id: 'birthday', st: [2], months: [6], warm: true, dorm: true, at: '아침 7:58', quick: true,
       lines: ['{나} 생일 축하', '선물은 시험 끝나고', '외상임'],
       back: [
         r('이자 붙는다', ['ㅋㅋ 몇 퍼'], '신뢰+2'),
@@ -553,7 +554,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['오늘 바빠?', '{나} 생일 케이크는 내가 사 갈게'],
     },
     {
-      id: 'black', st: [2], at: '오후 3:26',
+      id: 'black', st: [2], at: '오후 3:26', quick: true,
       lines: ['옷 골라 줘', '1번 검정', '2번 검정'],
       back: [
         r('1번', ['2번 샀어'], '신뢰+1'),
@@ -602,7 +603,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['주민등록증 사진 그냥 이걸로 냈어', '평생 이 얼굴임'],
     },
     {
-      id: 'justfriend', st: [2], soon: true, if: (s) => dating(s) && year(s) < 10, at: '오후 2:44',
+      id: 'justfriend', st: [2], soon: true, if: (s) => dating(s) && year(s) < 10, at: '오후 2:44', quick: true,
       lines: ['토요일에 늦어', ['나', '누구 만나?'], '친구', ['나', '어떤 친구?'], '그냥 친구'],
       back: [
         r('재밌게 놀다 와', ['끝?', '더 안 물어봐?'], '신뢰+2 의욕+1'),
@@ -612,7 +613,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['토요일에 열 시까지 들어갈게', '그냥 친구 만나는 거야'],
     },
     {
-      id: 'door', st: [2], far: true, once: '늦은 저녁', low: true, at: '저녁 7:20',
+      id: 'door', st: [2], far: true, once: '늦은 저녁', low: true, at: '저녁 7:20', quick: true,
       lines: ['문 앞에 밥 두지 마', '나가서 먹을게'],
       back: [
         r('그래, 데워 놓을게', ['ㅇㅇ'], '신뢰+3'),
@@ -710,7 +711,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'hundred', st: [2], if: (s) => year(s) === 9 && !on(s, 'hired'), months: [8], soon: true, at: '낮 12:42',
+      id: 'hundred', st: [2], if: (s) => year(s) === 9 && s.week < 2 && !on(s, 'hired'), months: [8], soon: true, at: '낮 12:42',
       lines: ['수능 100일 남았다고 독서실에서 떡 줌', '떡 먹으니까 진짜 100일 같아'],
       back: [
         r('떡은 맛있었어?', ['ㅇㅇ 두 개 먹음', '{친구}은/는 못 먹겠대서 내가'], '신뢰+2 스트레스-1'),
@@ -719,7 +720,7 @@ const { buzzTalks, buzzWords } = (() => {
       ],
     },
     {
-      id: 'ceiling', st: [2], if: (s) => year(s) === 9 && !on(s, 'hired'), low: true, at: '저녁 9:16',
+      id: 'ceiling', st: [2], if: (s) => year(s) === 9 && !on(s, 'hired'), low: true, at: '저녁 9:16', quick: true,
       lines: ['독서실인데', '한 시간째 천장만 봄'],
       back: [
         m('쉬게', '오늘은 그만하고 와', ['ㅇㅇ', '가방 싸는 중'], '피로-2 스트레스-2 신뢰+1', ['여기서 가면 진짜 끝날 거 같아', '더 있을래'], '스트레스+1 꾸준+1'),
@@ -748,7 +749,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['한숨도 못 잤는데 해 떴다'],
     },
     {
-      id: 'lunchbox', st: [2], if: (s) => s.turn === suneungMonth && !s.sat && !on(s, 'hired'), soon: true, low: true, at: '저녁 8:10',
+      id: 'lunchbox', st: [2], if: (s) => s.turn === suneungMonth && !s.sat && !on(s, 'hired'), soon: true, low: true, quick: true, at: '저녁 8:10',
       lines: ['수능 날 도시락 있잖아', '평소랑 똑같이 싸 줘', '특별한 거 하지 마'],
       back: [
         r('계란말이랑 김치볶음밥?', ['ㅇㅇ', '국은 쏟을까 봐 빼 줘'], '스트레스-2 신뢰+2'),
@@ -806,7 +807,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['{나} 바쁘구나', '심심해서 보낸 거야'],
     },
     {
-      id: 'manual', st: [2], done: true, months: [11, 12], low: true, at: '오후 4:18',
+      id: 'manual', st: [2], done: true, months: [11, 12], low: true, at: '오후 4:18', quick: true,
       lines: ['세탁기 어떻게 돌려', '스무 살 되기 전에 배워 두려고'],
       back: [
         r('왼쪽 버튼 누르고 가운데 돌려', ['세제는 얼마나', '넣었다', '많이'], '스스로+2'),
@@ -818,7 +819,7 @@ const { buzzTalks, buzzWords } = (() => {
   ]
   const dorm = [
     {
-      id: 'pink', st: [2], dorm: true, if: (s) => dormTerm(s), at: '저녁 8:28',
+      id: 'pink', st: [2], dorm: true, if: (s) => dormTerm(s), at: '저녁 8:28', quick: true,
       lines: ['기숙사에서 빨래했는데', '체육복이 분홍색 됨', '빨간 양말 내 거 아니야'],
       back: [
         r('흰옷은 따로 돌려야지', ['이제 앎'], '스스로+1 신뢰-1'),
@@ -838,7 +839,7 @@ const { buzzTalks, buzzWords } = (() => {
       late: ['김은 할머니한테 부탁했어', '스무 봉지 보내신대'],
     },
     {
-      id: 'rollcall', st: [2], dorm: true, warm: true, if: (s) => dormTerm(s), at: '밤 10:55',
+      id: 'rollcall', st: [2], dorm: true, warm: true, if: (s) => dormTerm(s), at: '밤 10:55', quick: true,
       lines: ['기숙사 점호 끝났어', '보고 싶다', '집 침대가'],
       back: [
         r('침대만?', ['냉장고도'], '신뢰+2'),
@@ -974,13 +975,13 @@ const { buzzTalks, buzzWords } = (() => {
         : back === 1
           ? '“친구랑 같이 쓰고 오라 그랬잖아. 그날 둘 다 없었어.” 비가 온다니까 {아이}이/가 접는 우산을 하나 더 챙긴다.'
           : '“유치원 우산 또 쓰기 싫어.” {아이}이/가 학교에서 빌렸던 우산이 얼마나 작았는지 두 손으로 동그라미를 만들어 보였다.'
-      if (t) return { place: 'gate', t }
+      if (t) return { place: back ? 'door' : 'gate', t }
     },
     recorder: (s, { back }) => {
       if (stage(s) || !schoolToday(s)) return
       return { place: 'door', t: [
         '학교 가던 {아이}이/가 도로 뛰어왔다. 가방을 열어 리코더를 보여 준다. “오늘은 후문까지 안 와도 돼.”',
-        '가방에 리코더가 두 개다. “옆 반에 빌리러 다녀 보니까 알겠더라. 하나 더 있으면 좋겠어.” 작은 건 예전에 쓰던 거다.',
+        '가방에 리코더가 두 개다. “옆 반에 빌리러 다녀 보니까 하나 더 있어야겠더라.” 작은 건 예전에 쓰던 거다.',
         '“오늘은 청소 안 해도 되겠다.” {아이}이/가 리코더를 챙겼다. 지난번에 잊고 왔다고 선생님께 솔직히 말씀드렸더니 빗자루를 주셨단다.',
       ][back] }
     },
@@ -990,8 +991,8 @@ const { buzzTalks, buzzWords } = (() => {
       if (follow === 1) return { t: '“나 저번에 줄넘기 뒤로 한 번 넘겼다고 축하받았잖아.” {아이}이/가 손가락 세 개를 폈다. 오늘은 세 번 따로 축하해 달란다.' }
     },
     crooked: (s, { back, follow }) => {
-      if (back === 0 && follow === 1) return { face: 'giggle', t: '줄넘기하는 {아이} 옆에서 나도 맨손으로 뛰었다. “{나}도 실격!” 줄 없이 뛰던 체육 선생님이랑 똑같은 판정을 받았다.' }
-      if (back === 2) return { t: '“오늘은 {나}이/가 세 줘. 저번엔 세던 애가 지쳐서 앉았어.” 줄넘기를 시작한 {아이} 앞에 나는 아예 의자부터 갖다 놨다.' }
+      if (back === 0 && follow === 1) return { place: 'playground', face: 'giggle', t: '줄넘기하는 {아이} 옆에서 나도 맨손으로 뛰었다. “{나}도 실격!” 줄 없이 뛰던 체육 선생님이랑 똑같은 판정을 받았다.' }
+      if (back === 2) return { place: 'playground', t: '“오늘은 {나}이/가 세 줘. 저번엔 세던 애가 지쳐서 앉았어.” 줄넘기를 시작한 {아이} 앞에 나는 아예 의자부터 갖다 놨다.' }
     },
     spoon: (s, { back }) => ({ place: 'dinner', t: [
       '밥상에 수저가 두 벌 놓여 있다. 휴대폰을 내려놓으니 {아이}이/가 고개를 젓는다. “여기 말고. 저번처럼 방에 두고 오기.”',
@@ -1009,7 +1010,7 @@ const { buzzTalks, buzzWords } = (() => {
   }
   // 두 번 이어서 답을 안 했을 때 저녁에 흐르는 줄
   const lines = [
-    { st: [0], place: 'dinner', t: '저녁상을 치우는데 {아이}이/가 내 휴대폰을 들고 왔다. 내가 답을 안 한 문자가 그대로 쌓여 있다. “이거 다 본 거지?” 할 말이 없었다.' },
+    { st: [0], read: true, place: 'dinner', t: '저녁상을 치우는데 {아이}이/가 내 휴대폰을 들고 왔다. 내가 답을 안 한 문자가 그대로 쌓여 있다. “이거 다 본 거지?” 할 말이 없었다.' },
     { st: [0], place: 'chat', t: '“이거 봐. 회사 사람한테는 1분 만에 답했네.” {아이}이/가 내 휴대폰을 들고 와서 자기가 보낸 문자를 보여 줬다.' },
     { st: [1], place: 'chat', t: '{아이}이/가 {다른부모}한테만 문자를 보낸다. 나한테는 왜 안 보내냐고 물었더니 “어차피 답 안 하잖아.” 한다.' },
     { st: [1], read: true, place: 'dinner', t: '저녁을 먹는데 {아이}이/가 물었다. “{나}은/는 내 문자 읽기는 해?” 읽기만 하고 답을 안 한 게 두 번이다.' },
@@ -1018,7 +1019,7 @@ const { buzzTalks, buzzWords } = (() => {
     // 제 폰이 없어서 남의 폰으로 문자를 보낸 아이. 본 줄은 자리 번호로 적어 두니 끝에 붙인다.
     { st: [0, 1], none: true, read: true, place: 'dinner', t: '{아이}이/가 저녁을 먹다 말고 왜 문자에 답을 안 하냐고 물었다. 제 폰이 없어서 겨우 보낸 문자인데 나는 읽기만 하고 답을 안 했다.' },
     { st: [0, 1], none: true, place: 'kitchen', t: '폰이 없는 {아이}이/가 이번에는 문자 대신 종이를 들고 왔다. ‘오늘 저녁 뭐야? 1번 카레 2번 카레 아님.’ 이건 그 자리에서 답을 했다.' },
-    { st: [0, 1], none: true, place: 'door', t: '집에 들어서자 {아이}이/가 내 휴대폰을 가져갔다. “여기부터 여기까지가 나야.” 제 폰이 없어서 어디서 보냈는지 하나씩 짚어 줬다.' },
+    { st: [0, 1], none: true, place: 'door', t: '집에 들어서자 {아이}이/가 내 휴대폰을 가져갔다. “이것도 나고 이것도 나야.” 제 폰이 없어서 다른 데서 보낸 문자다. 둘 다 내가 답을 안 했다.' },
     { st: [0, 1], none: true, place: 'fridge', t: '폰이 없는 {아이}이/가 냉장고에 쪽지를 붙여 놨다. ‘문자 답 안 해도 됨. 여기에 O, X만 쳐 주세요.’ 뭘 물어본 건지 몰라서 문자부터 찾아봤다.' },
     { st: [0], place: 'living', t: '{아이}이/가 바로 앞에 앉아서 나한테 문자를 보냈다. 열어 보니 ‘답장 좀’이라고 쓰여 있다. 그 자리에서 답을 보냈더니 그제야 웃었다.' },
   ]

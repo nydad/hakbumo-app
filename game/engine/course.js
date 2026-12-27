@@ -1392,7 +1392,7 @@ const amissBook = [
 const amissOf = (t) => amissBook.flatMap(([words], i) => (words.test(t) ? [i] : []))
 const amiss = (s, t, list = amissOf(t)) => list.some((i) => amissBook[i][1](s, t))
 // 첫사랑 이야기(stories-f.js)를 지나 지금도 사귀고 있나
-const dating = (s) => s.seen['f-hangup'] != null && !['w-breakup-open', 'e-enlist'].some((id) => s.seen[id] != null) && !(s.flags.moved >= s.seen['f-hangup'])
+const dating = (s) => s.seen['f-hangup'] != null && !['f-july', 'w-breakup-open', 'e-enlist'].some((id) => s.seen[id] != null) && !(s.flags.moved >= s.seen['f-hangup'])
 // 고등학교에 가기 전. 이때는 멈추는 일도 글도 적게 한다.
 const early = (s) => year(s) < 7
 // 사이나 의욕이 내리막에 들어서거나 멈춘 주에는 그 얘기부터 한다. 쓸 줄을 다 쓴 집에서는 그 주의 다른 줄 밑에 숫자만 붙인다.
@@ -1596,6 +1596,11 @@ function otherLines(s, nights, must) {
   if (dormTerm(s)) return dormLines(s)
   if (!must && put(healLine(s))) return lines
   if (!must && typeof hearts !== 'undefined' && put(hearts.summer(s))) return lines
+  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다. 뒤에 두면 다른 줄에 밀려 졸업할 때까지 한 번도 안 나온다.
+  if (!must && year(s) === 9 && month(s) > 4 && dating(s) && s.turn - (s.flags.loveLine ?? 0) > 2 && !s.omen && !(s.hush > 0) && !affairLow(s) && !awayNow(s) && examPhase(s) !== 0 && put(feedLine(s, 'love'))) {
+    s.flags.loveLine = s.turn
+    return lines
+  }
   // 기숙사에 살던 고3은 수능 달에 짐을 싸서 집에 온다.
   if (s.turn === suneungMonth && s.week === 0 && highs[highKind(s)].dorm && put(feedLine(s, 'dormback'))) return lines
   // 수능만 보기로 한 집이 원서를 쓰기 전에 마음을 바꾸는 날. 원서 화면보다 먼저 나와야 한다(senior.js).
@@ -1681,8 +1686,6 @@ function otherLines(s, nights, must) {
   }
   // 냉장고에 고등학교를 붙여 둔 집과 원서를 낸 집은 그 얘기가 저녁 얘기를 대신할 때가 있다. 다른 줄에 밀리는 주가 많아서 실제로는 한 해에 두어 번 나온다.
   if (highTalk(s) && roll(s, 'aim/' + s.week) < 0.3 && put(feedLine(s, 'aim', { when: examPhase(s) }))) return lines
-  // 사귀는 아이가 있는 고3. 만나는 얘기가 고2에서 끊기지 않게 서너 달에 한 번 보인다.
-  if (year(s) === 9 && dating(s) && roll(s, 'love/' + s.week) < 0.09 && put(feedLine(s, 'love'))) return lines
   // 수능이 끝난 겨울에는 대학이 어떻게 됐는지가 두 주에 한 번쯤 보인다.
   if (year(s) === 9 && s.sat && s.turn >= 117 && !on(s, 'hired') && roll(s, 'result/' + s.week) < 0.55 && put(feedLine(s, 'result'))) return lines
   if (calm) return lines

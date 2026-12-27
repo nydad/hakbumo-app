@@ -37,7 +37,7 @@ const buzz = (() => {
   const silent = (s) => s.turn < s.cruxMute?.until
   // 문자가 올 수 있는 때인가. 폰을 맡아 두었거나, 기숙 학원과 캠프와 연수에 가 있으면 안 온다.
   const canText = (s) =>
-    !(silent(s) || on(s, 'nightTook') || atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn) || (year(s) === 10 && s.repeatMode === 3 && !s.sat))
+    !(silent(s) || on(s, 'nightTook') || on(s, 'phoneHeld') || atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn === s.turn) || (year(s) === 10 && s.repeatMode === 3 && !s.sat))
   // 학년이 오를수록 자주 온다. 한 판에 서른 번쯤이다.
   const gapOf = (s) => (year(s) >= 9 ? [6, 5] : stage(s) > 1 ? [8, 6] : stage(s) ? [10, 7] : [8, 6])
   // 이만큼 답이 없으면 아이가 재촉하고, 그러고도 네 주가 지나면 그 얘기는 끝난다.
@@ -55,7 +55,7 @@ const buzz = (() => {
     if (t.slot && !has(s, t.slot)) return false
     if (t.phone === 'none' ? phone : !t.phone ? phone < 2 : t.phone === 'any' && !phone) return false
     if (t.exam && !t.exam(thisExam(s))) return false
-    if (t.when != null ? ![t.when].flat().includes(when) : when === 0) return false
+    if (t.when != null ? ![t.when].flat().includes(when) || crux.away(s) : when === 0) return false
     if ((t.day === 'school' && !schoolToday(s)) || (t.day === 'break' && !isVacation(s))) return false
     if (!!t.done !== finished(s) || !!t.work !== field || (dormTerm(s) && !t.dorm)) return false
     if (on(s, 'separate') && /\{(짝|다른부모)\}/.test(words)) return false
@@ -102,7 +102,7 @@ const buzz = (() => {
     if (last && last.back == null && !last.shut) {
       const t = talkOf(last.id)
       if (last.late ? now - last.late >= 4 : now - last.week >= (t?.quick ? 1 : lateAfter(s))) {
-        if (last.late || !t || t.late === false || byRobot() || !canText(s) || s.hush > 0 || tired(s)) last.shut = true
+        if (last.late || !t || t.late === false || !!t.done !== finished(s) || byRobot() || !canText(s) || s.hush > 0 || tired(s)) last.shut = true
         else {
           last.late = now
           last.said.push(...written(s, last, t.late ?? nagWords(s, last.seen)))

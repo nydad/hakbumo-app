@@ -40,6 +40,12 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     here = (s) => on(s, 'grannyHome'),
     grandpa = (s) => s.seen['r-licence'] != null,
     there = (s) => !here(s),
+    // 큰집이 벌써 아는 집. 왜 우리만 늦게 듣냐고 따지러 올 집(affairs-s.js 의 w-granny-hurt-kin)에서는 그 전화를 받은 뒤부터다.
+    kinKnow = (s) => s.seen['w-granny-hurt-kin'] != null || (s.affair?.due !== 1 && (told(s) || pastChoice(s, 'w-granny-open') === 1)),
+    // 세 집이 날을 나누기로 한 집
+    shared = (s) => on(s, 'grannyShare') || pastAffairChoice(s, 'w-granny-hurt-kin') === 1,
+    // 병원 다니는 얘기는 검사를 받은 뒤에만 흐른다.
+    tested = (s) => s.seen['w-granny-test'] != null,
     // 요양등급은 신청하고 한 달쯤 지나야 나온다.
     graded = (s) => s.seen['w-granny-grade'] != null && s.turn > s.seen['w-granny-grade'],
     byWhy = (texts) => (s) => texts[why(s)]
@@ -59,7 +65,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     help: { role: ['us', 'work'] },
     aid: '‘우리 둘을 챙긴다’나 ‘돈을 더 번다’를 고르면 잦아들어요.',
     why: '할머니를 챙기느라 매주 내 체력이 떨어지고 짜증이 는다. ‘우리 둘을 챙긴다’를 골라 {짝}과/와 나눠 맡거나, 돈을 더 벌어서 병원비 걱정을 덜면 잦아든다.',
-    hint: '할머니가 같은 걸 자꾸 물으셨다',
+    hint: '할머니가 요즘 자꾸 깜빡하셨다',
     signs: [
       { t: '할머니가 전화로 {아이} 저녁은 먹였냐고 물으셨다. 끊고 5분도 안 돼서 또 전화하셔서 똑같은 걸 물으셨다.', place: 'kitchen', who: 'meOnly', face: 'uneasy', run: 'phone' },
       { t: '할머니 댁 싱크대 밑에서 바닥이 까맣게 탄 냄비가 두 개 나왔다. 버리려고 했더니 할머니가 닦으면 쓴다며 도로 넣으셨다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'talk' },
@@ -83,10 +89,10 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'hot', if: there, t: '할머니가 새벽 다섯 시에 전화하셔서 오늘이 무슨 요일이냐고 물으셨다. 일요일이라고 말씀드리고 나니 잠이 다 깼다.', place: 'living', who: 'meOnly', face: 'sleepy', run: 'phone', light: 'night' },
       { when: 'hot', if: there, t: '{아이} 저녁이 3일째 배달이다. 퇴근하고 할머니 댁에 들렀다 오면 여덟 시가 넘는다. {아이}은/는 괜찮다는데 혼자 먹었을 걸 생각하니 속상했다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
       { when: 'hot', if: there, t: '할머니가 지갑이 없어졌다고 전화하셔서 저녁을 먹다 말고 갔다. 지갑은 김치냉장고 위에 있었다. 집에 오니 열 시가 넘었다.', place: 'wayHome', who: 'meOnly', face: 'sleepy', run: 'walk', light: 'night' },
-      { when: 'hot', t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
-      { when: 'hot', t: '주말에 할머니 댁에 누가 갈지를 두고 {짝}이랑/랑 말다툼을 했다. 둘 다 회사 일이 밀려 있었다. 결국 내가 간다고 하고 먼저 누웠다.', place: 'living', who: 'couple', face: 'sulky', run: 'talk', emote: '욱', light: 'night', if: there },
+      { when: 'hot', if: (s) => tested(s) && kinKnow(s), t: '할머니 병원에 같이 갈 사람을 형제 단톡방에서 찾았더니 큰집에서 ‘고생이 많네’ 하고만 답이 왔다. 화가 나서 휴대폰을 엎어 놨다.', place: 'chat', who: 'meOnly', face: 'sulky', run: 'phone', emote: '욱' },
+      { when: 'hot', t: '주말에 할머니 댁에 누가 갈지를 두고 {짝}이랑/랑 말다툼을 했다. 둘 다 회사 일이 밀려 있었다. 결국 내가 간다고 하고 먼저 누웠다.', place: 'living', who: 'couple', face: 'sulky', run: 'talk', emote: '욱', light: 'night', if: (s) => there(s) && !on(s, 'jobless') },
       { when: 'hot', if: ill, t: '할머니 약통을 열어 보니 3일 치가 그대로 있었다. 여쭤보면 드셨다고만 하신다. 요일마다 칸이 나뉜 약통을 새로 샀다.', place: 'pharmacy', who: 'grandmaMe', face: 'uneasy', run: 'down', fx: '현금-1' },
-      { when: 'hot', if: told, t: '할머니 검사비랑 약값이 15만 원 나와서 세 집이 5만 원씩 나눠 냈다. 영수증은 내가 형제 단톡방에 올렸다. 숫자만 덜렁 올린 게 치사해 보일까 봐 할머니 사진도 한 장 붙였다.', place: 'paper', who: 'meOnly', face: 'quiet', run: 'write', emote: '돈', fx: '현금-5' },
+      { when: 'hot', if: (s) => told(s) && kinKnow(s), t: '할머니 검사비랑 약값이 15만 원 나와서 세 집이 5만 원씩 나눠 냈다. 영수증은 내가 형제 단톡방에 올렸다. 숫자만 덜렁 올린 게 치사해 보일까 봐 할머니 사진도 한 장 붙였다.', place: 'paper', who: 'meOnly', face: 'quiet', run: 'write', emote: '돈', fx: '현금-5' },
       { when: 'hot', if: here, t: '밤 두 시에 할머니가 집에 가야 한다며 가방을 싸고 계셨다. 날이 밝으면 모셔다 드리겠다고 하고 이불을 다시 펴 드렸다.', place: 'living', who: 'grandmaMe', face: 'sleepy', run: 'talk', light: 'night' },
       { when: 'hot', if: here, t: '할머니께 안방을 내드리고 나는 거실에서 잔다. 허리도 아프고, 할머니가 화장실에 가시는 소리만 나도 잠이 깬다.', place: 'living', who: 'meOnly', face: 'sleepy', run: 'sleep', light: 'night' },
       { when: 'hot', if: here, t: '낮에 회사로 할머니 전화가 왔다. 현관문이 안 열린다고 하셨다. 반대로 돌리시면 된다고 전화로 열 번쯤 말씀드렸다.', place: 'office', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '땀' },
@@ -98,11 +104,11 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       { when: 'mid', if: there, t: '토요일에 막내네가 할머니를 모시고 갔다. 나는 밀린 빨래를 돌리고 {아이}이랑/랑 점심을 해 먹었다. 이런 토요일이 오랜만이다.', place: 'kitchen', who: 'me', face: 'home', run: 'rest' },
       { when: 'mid', t: '길에서 모르는 할머니가 같은 걸 두 번 물으시는데 하나도 안 귀찮았다. 우리 할머니 전화에는 왜 그렇게 짜증을 냈나 싶었다.', place: 'street', who: 'meOnly', face: 'quiet', run: 'walk' },
       { when: 'mid', if: ill, t: '보건소에서 받은 이름표를 할머니 외투 안쪽에 붙였다. 길을 잃으셔도 이걸 보고 식구한테 연락해 준다고 한다. 할머니도 별말씀 없이 입으셨다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'write' },
-      { when: 'mid', t: '밤에 {짝}이랑/랑 할머니 병원에 갈 사람을 달력에 나눠 적었다. 다 내 이름만 있던 달력에 {짝} 이름이 들어가니 숨이 좀 트였다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', light: 'night' },
-      { when: 'mid', if: told, t: '큰집에서 이번 달 할머니 병원비라며 15만 원을 보냈다. 못 가 봐서 미안하다는 말도 같이 왔다. 속으로 서운해하던 참이라 좀 찔렸다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '현금+15' },
+      { when: 'mid', if: tested, t: '밤에 {짝}이랑/랑 할머니 병원에 갈 사람을 달력에 나눠 적었다. 내 이름만 가득하던 달력에 {짝} 이름이 들어가니 숨이 좀 트였다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'write', light: 'night' },
+      { when: 'mid', if: (s) => told(s) && kinKnow(s), t: '큰집에서 이번 달 할머니 병원비라며 15만 원을 보냈다. 못 가 봐서 미안하다는 말도 같이 왔다. 속으로 서운해하던 참이라 좀 찔렸다.', place: 'chat', who: 'meOnly', face: 'home', run: 'phone', fx: '현금+15' },
       { when: 'mid', if: here, t: '{아이}이/가 할머니랑 텔레비전을 보는데 할머니가 같은 걸 또 물으셨다. {아이}이/가 처음 듣는 것처럼 대답해 드렸다.', place: 'living', who: 'grandma', face: 'home', run: 'rest' },
       { when: 'mid', if: (s) => on(s, 'grannyMeds') && there(s), t: '할머니 약 봉지가 세 개에서 하나로 줄었다. 아침에 전화드리니 목소리는 또렷하신데, 어제 한 얘기를 또 하시기는 한다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone' },
-      { when: 'mid', t: '할머니 병원 때문에 이번 달에 반차를 세 번 냈다. 박 부장은 자기 어머니도 그러셨다면서 내일 아침 회의는 빠지라고 했다.', place: 'office', who: 'boss', face: 'home', run: 'talk' },
+      { when: 'mid', if: tested, t: '할머니 병원 때문에 이번 달에 반차를 세 번 냈다. 박 부장은 자기 어머니도 그러셨다면서 내일 아침 회의는 빠지라고 했다.', place: 'office', who: 'boss', face: 'home', run: 'talk' },
       { when: 'mid', if: before, t: '할머니가 오늘은 전화를 한 번만 하셨다. {아이} 시험이 언제인지도 정확히 아신다. 이런 날은 내가 괜히 걱정했나 싶다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'phone' },
       // 잦아들 때
       { when: 'ease', if: (s) => there(s) && on(s, 'grannySeven'), t: '저녁 여섯 시에 {아이}이/가 먼저 전화를 드린 뒤로 할머니 전화가 하루 한두 통으로 줄었다. {아이}도 이제 알람 없이 전화를 건다.', place: 'roomDay', who: 'child', face: 'home', run: 'phone' },
@@ -151,10 +157,10 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
       ],
       bad: [
         { t: '밤에 모르는 번호로 전화가 오면 가슴이 내려앉는다. 할머니가 길을 잃으신 뒤로 그렇다. 오늘은 잘못 걸린 전화였다.', place: 'living', who: 'meOnly', face: 'startled', run: 'phone', light: 'night' },
-        { t: '큰집하고는 이제 할머니 일 말고는 말을 안 한다. 형제 단톡방에는 병원 날짜만 올라온다. 명절에 어떻게 보나 벌써 걱정이다.', place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone' },
+        { if: (s) => !shared(s) && pastChoice(s, 'w-granny-hurt-her') !== 1, t: '큰집하고는 이제 할머니 일 말고는 말을 안 한다. 형제 단톡방에는 병원 날짜만 올라온다. 명절에 어떻게 보나 벌써 걱정이다.', place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone' },
         { if: (s) => s.turn - s.seen['w-granny-bad'] <= 3 && !(s.seen['r-stairs'] >= s.seen['w-granny-bad']), t: '큰집에서 지내시던 할머니가 댁으로 돌아오셨다. 냉장고를 채워 드리고 나오는데 “내일도 오냐” 하고 물으셔서 그러겠다고 했다.', place: 'grandma', who: 'grandmaMe', face: 'quiet', run: 'talk' },
-        { t: '할머니 댁에 들렀다 와서 지친 김에 {아이}한테 괜히 소리를 질렀다. {아이}은/는 대꾸도 안 하고 방에 들어갔다. 미안하다는 말을 못 했다.', place: 'shutDoor', who: 'me', face: 'sulky', run: 'rest', light: 'night' },
-        { t: '감기가 3주째 안 낫는다. 병원에서는 며칠 푹 쉬라는데 주말에는 할머니 댁에 가야 한다. 약만 받아서 나왔다.', place: 'clinic', who: 'meOnly', face: 'sleepy', run: 'rest' },
+        { t: '할머니를 뵙고 와서 지친 김에 {아이}한테 괜히 소리를 질렀다. {아이}은/는 대꾸도 안 하고 방에 들어갔다. 미안하다는 말을 못 했다.', place: 'shutDoor', who: 'me', face: 'sulky', run: 'rest', light: 'night' },
+        { t: '감기가 3주째 안 낫는다. 병원에서는 며칠 푹 쉬라는데 주말에는 할머니를 뵈러 가야 한다. 약만 받아서 나왔다.', place: 'clinic', who: 'meOnly', face: 'sleepy', run: 'rest' },
         // 초5, 초6에 강아지 보리를 할머니께 맡긴 집(thinglist.js 의 t-dog)
         { t: '할머니는 약 드시는 건 잊으셔도 보리 밥은 하루도 안 거르신다. 두 번 주시는 날도 있어서 보리가 뚱뚱해졌다. {아이}이/가 밥그릇에 ‘먹었음’이라고 쓴 팻말을 걸어 놨다.', place: 'grandma', who: 'child', face: 'home', run: 'talk', if: (s) => on(s, 'dogGranny') },
       ],
@@ -673,11 +679,11 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         '할머니가 저녁에 나가셨다가 길을 잃어서 밤 열한 시에야 찾았다. 다치신 데는 없는데 기운이 하나도 없으셔서 응급실에 왔다. ' +
         // 안방까지 내드린 집에 서로 미뤘다고 하지 않는다.
         (here(s) && why(s) !== 'pills' ? '우리 집에 모셔 왔는데 그날은 ' + (apart(s) ? '내가' : '나도 {짝}도') + ' 늦어서 저녁까지 혼자 계셨다. ' : ({
-          real: on(s, 'grannyShare') ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 알고도 서로 미루다가 이렇게 됐다. ',
-          knew: on(s, 'grannyShare') ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 할머니는 벌써 알고 혼자 숨기셨고, 우리는 알고 나서도 서로 미뤘다. ',
+          real: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 알고도 저녁마다 들를 사람을 못 정하다가 이렇게 됐다. ',
+          knew: shared(s) ? '세 집이 날을 나눴는데도 아무도 못 간 저녁에 이런 일이 났다. ' : '초기 치매인 걸 할머니는 벌써 알고 혼자 숨기셨고, 우리는 알고 나서도 저녁마다 들를 사람을 못 정했다. ',
           pills: on(s, 'grannyMeds') ? '치매가 아니라 약이 겹쳐서 그러신 건데, 줄인 뒤에도 남은 약을 몰래 드신 걸 몰랐다. ' : '치매가 아니라 약이 겹쳐서 그러신 건데 여태 약을 못 줄여 드렸다. ',
         })[why(s)]) +
-        '당분간은 큰집에서 모시기로 했다. 나도 며칠째 몸살이다.',
+        (on(s, 'dogGranny') && !grandpa(s) ? '당분간은 할머니도 보리도 큰집에서 지내기로 했다.' : '당분간은 큰집에서 모시기로 했다.') + ' 나도 며칠째 몸살이다.',
       pick: [
         {
           say: '휴가를 내고 며칠 할머니 옆에서 잔다',
@@ -745,7 +751,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
     why: '아랫집에서 인터폰이 올 때마다 내 짜증이 늘고 {아이}도 눈치를 본다. 저녁에 {아이} 옆에 있어 주거나 쉬엄쉬엄 가며 일찍 재우면 잦아든다.',
     hint: '밤에 바닥에서 똑똑 소리가 났다',
     signs: [
-      { t: '밤에 누워 있는데 바닥 밑에서 똑똑 두드리는 소리가 들렸다. 물 내려가는 소리인가 하고 그냥 잤다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'sleep', light: 'night' },
+      { first: true, t: '밤에 누워 있는데 바닥 밑에서 똑똑 두드리는 소리가 들렸다. 물 내려가는 소리인가 하고 그냥 잤다.', first: true, place: 'living', who: 'meOnly', face: 'quiet', run: 'sleep', light: 'night' },
       { t: '엘리베이터에서 만난 아랫집 아주머니가 {아이}한테 “요즘 늦게 자나 봐?” 하셨다. 웃으면서 하신 말씀이라 그냥 인사만 하고 내렸다.', place: 'elevator', who: 'me', face: 'shy', run: 'talk' },
       { t: '밤에는 뛰거나 가구를 끌지 말아 달라고 관리실에서 방송이 나왔다. 이번 주에만 두 번째다. 우리 집 얘기는 아니겠지 했다.', place: 'living', who: 'family', face: 'quiet', run: 'rest', light: 'night' },
     ],
@@ -896,7 +902,7 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         '밖에서 들어온 {아이}이/가 현관문에 붙어 있던 아랫집 쪽지를 내밀었다. 옆집 사람이 읽고 있었단다. ' +
         (heardBelow(s) ? '의자 발에 고무까지 끼웠는데 아직도 들리나 보다. “나 어제는 안 뛰었는데.”'
           : floorRecord(s).below ? { next: '저번에 아저씨랑 옆집 쪽 소리를 같이 들었는데 아주머니는 아직 못 들으셨나 보다.', baby: '어제는 나도 일찍 누웠는데, 저번에 안방에서 울던 아기가 또 깼나 보다.' }[cause(s)] + ' “이거 우리 집 얘기야?”'
-          : '어제는 나도 일찍 누워서 무슨 소리가 났는지 모르겠다. “이거 우리 집 얘기야?”'),
+          : '어제는 나도 일찍 누워서 무슨 소리가 났는지 모르겠다. ' + (cause(s) === 'ours' && floorRecord(s).open === 0 ? '“이거 또 나 때문이야?”' : '“이거 우리 집 얘기야?”')),
       pick: [
         {
           say: '관리실 분과 아랫집에 내려가 들어 본다',
@@ -1081,7 +1087,9 @@ const grannyIll = (s) => ['good', 'bad'].includes(s.affairs?.granny) && truthOf(
         ({
           ours: '쿵쿵 소리는 {아이}이/가 밤에 의자를 끌고 뛰어다니는 소리가 맞았다. 제때 못 고쳐서 아랫집은 벌써 마음이 상했다. 이제 조심하는데도 아주머니는 우리를 보면 고개를 돌리신다. {아이}은/는 집에서 발끝으로 걷는다.',
           next: '쿵쿵 소리는 우리 집이 아니라 옆집에서 밤마다 타는 운동 기구 소리였다. 관리실에서 그걸 알아냈을 때는 벌써 아랫집이랑 얼굴을 붉힌 뒤였다. 아주머니는 미안하다는 말도 없이 고개만 돌리신다. {아이}이/가 억울해한다.',
-          baby: on(s, 'floorVisit') || floorRecord(s).heard
+          baby: on(s, 'floorVisit')
+            ? '아랫집 큰딸이 아기를 데리고 일찍 돌아갔다고 한다. 작은 소리에도 아기가 자꾸 깨서다. 과일을 들고 갔을 때는 서로 미안하다고 했는데, 그 뒤에도 소리가 났던 모양이다. 아주머니는 이제 나를 봐도 인사를 안 받으신다.'
+            : floorRecord(s).heard
             ? '아랫집에서 울던 아기는 아주머니 외손주였다. 작은 소리에도 아기가 깨니까 큰딸이 아이를 데리고 일찍 돌아갔다고 한다. 우리 때문인가 싶어 마음이 무겁다. 아주머니는 나를 봐도 인사를 안 받으신다.'
             : '아랫집에 갓난아기가 와 있었다는 걸 경비 아저씨한테 들었다. 큰딸이 친정에서 몸조리를 했는데 아기가 자꾸 깨서 일찍 돌아갔다고 한다. 진작 알았으면 우리도 달리 했을 거다. 아주머니는 나를 봐도 인사를 안 받으신다.',
         })[cause(s)],

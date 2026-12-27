@@ -32,7 +32,8 @@ const looseEnds = (() => {
             '준비물값만 모으던 통장에 생활비도 같이 넣기로 했다.',
             '체험학습비를 14만 원씩 내라며 애가 계산기부터 내밀던 날 얘기를 했다.',
           ][pastChoice(s, 'w-debt-half')] || '전기세와 관리비를 나눠 적은 자리엔 자석 자국만 두 개 남았다.') +
-          ' 빚은 남았지만 다음 달부터는 한 통장에서 낸다.',
+          // 5년을 나눠 갚기로 한 빚이다. 그보다 늦게 합친 집에는 남은 빚이 없다.
+          (s.turn - s.seen?.['w-debt'] > 58 ? '' : ' 빚은 남았지만') + ' 다음 달부터는 한 통장에서 낸다.',
         place: 'fridge', who: 'couple', face: 'home', run: 'talk',
       }),
       then(s) {
@@ -68,7 +69,7 @@ const looseEnds = (() => {
     },
     // 고2 때 진로 칸을 두고 싸우다 아이가 져 준 집(hx-paper-lost)
     paper: {
-      if: (s) => sent(s) && s.cruxes?.paper?.end === 'lost',
+      if: (s) => sent(s) && s.cruxes?.paper?.end === 'lost' && !s.picks.some((id) => colleges[id]?.major.includes(dreamMajor(s).slice(0, 2))),
       row: (s) => ({ t: `원서를 다 냈는데 ${dreamMajor(s)}는 한 장도 없다. 괜찮냐고 물으니 {아이}이/가 “이제 됐어” 했다.`, place: 'desk', who: 'child', face: 'quiet', run: 'rest' }),
     },
     // 진로 칸 싸움이 풀렸거나 ‘미정’으로 끝난 집(hx-paper-good, scar). 그렇게 가고 싶어 하던 과를 왜 안 썼는지 한 번은 말한다.

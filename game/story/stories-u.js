@@ -441,7 +441,8 @@ const storiesU = (() => {
     tale('seat', '고2-9', '고3-4', '친구', {
       odds: 0.75,
       months: [9, 10, 11, 12, 3, 4],
-      if: (s) => !(s.flags?.parted != null),
+      // 필기 일로 단짝이 자리를 옮긴 집(affairs-n.js 의 notes)에 자리 다툼이 또 오지 않는다.
+      if: (s) => !(s.flags?.parted != null) && s.seen?.['w-notes-open'] == null,
       place: 'outside:4',
       who: 'friend',
       face: 'uneasy',
