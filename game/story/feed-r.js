@@ -177,7 +177,7 @@ const linesR = [
   { act: 'pal', pal: 'move', if: palIn('move', '초5-6', '초5-12', 'before'), place: 'classroom', who: 'friend', face: 'giggle', run: 'write', emote: '?',
     t: '{아이} 지우개가 자꾸 반 토막이 된다. 옆자리 {이사친구}이/가 안 가져와서 그때마다 잘라 준단다. 벌써 네 번째 지우개다.' },
   { act: 'pal', pal: 'move', if: palIn('move', '초6-1', '중1-6', 'before'), place: 'moving', who: 'friend', face: 'uneasy', run: 'talk', emote: '...',
-    t: '{이사친구}이/가 강릉으로 이사 갔다. 떠나는 날 {아이}이/가 주머니에 그것밖에 없어서 지우개를 줬단다. 이번에는 안 자르고 하나를 다 줬다고 한다.' },
+    t: '{이사친구}이/가 강릉으로 이사 갔다. 떠나는 날 {아이}이/가 지우개를 줬단다. 맨날 반씩 잘라 주다가 통째로 준 건 처음이라고 한다.' },
   { act: 'pal', pal: 'move', if: palIn('move', '중2-9', '고1-12', 'after'), place: 'door', who: 'me', face: 'cheer', run: 'cheer', emote: '♪', months: [10, 11, 12],
     t: '강릉에 사는 {이사친구}이/가 오징어 한 상자를 보냈다. 위에 {아이} 앞으로 쓴 편지가 있는데 편지에서도 오징어 냄새가 난다.' },
   { act: 'pal', pal: 'move', if: palIn('move', '고1-3', '고2-12', 'after'), place: 'chat', who: 'child', face: 'quiet', run: 'phone', emote: '...',

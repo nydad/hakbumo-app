@@ -8407,6 +8407,19 @@ test('새 줄기 둘: 헌책 주인과 서명 끝에 남는 것이 앞에서 고
     assert.match(say(z, read()), words)
   }
 })
+test('부산으로 전학 간 짝꿍과 배가 아파 학교를 빠지는 짝꿍은 같은 해에 오지 않는다', () => {
+  const s = Object.assign(at(e.turnOf('중2-10'), 3), { area: 0, due: [], queue: [], yarn: null }),
+    mate = e.storyOf('w-skip-mate')
+  delete s.seen['z2-desk-1']
+  delete s.seen['w-skip-mate']
+  assert(e.yarnKeys.desk(s) && mate.if(s))
+  assert(!e.yarnKeys.desk({ ...s, due: [{ id: 'w-skip-mate', turn: s.turn }] }))
+  assert(!e.yarnKeys.desk({ ...s, seen: { ...s.seen, 'w-skip-mate': s.turn - 1 } }))
+  assert(!mate.if({ ...s, yarn: { id: 'desk', step: 2, at: 0, how: [0] } }))
+  assert(!mate.if({ ...s, seen: { ...s.seen, 'z2-desk-1': s.turn - 1 } }))
+  // 지난해 짝꿍은 다른 아이다.
+  assert(e.yarnKeys.desk({ ...s, seen: { ...s.seen, 'w-skip-mate': s.turn - 12 } }) && mate.if({ ...s, seen: { ...s.seen, 'z2-desk-1': s.turn - 12 } }))
+})
 test('줄기 둘을 다시 읽고 고친 것: 전학, 방학, 돌려받은 서명지, 다음 세대, 뒤의 해에 하는 말', () => {
   const say = (z, t) => e.tell(z, typeof t === 'function' ? t(z) : t)
   const yarnHome = (id, step, how, turn = e.turnOf('초6-10')) => {

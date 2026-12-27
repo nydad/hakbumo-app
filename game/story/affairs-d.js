@@ -831,7 +831,8 @@
       id: 'w-skip-mate',
       chain: true,
       week: 1,
-      if: inSchool,
+      // 짝꿍이 부산으로 전학 가는 해(z2-desk)에는 안 온다. 그 짝꿍은 학교를 빠지는 애가 아니다.
+      if: (s) => inSchool(s) && s.yarn?.id !== 'desk' && !(s.seen['z2-desk-1'] != null && year({ turn: s.seen['z2-desk-1'] }) === year(s)),
       topic: '친구',
       place: 'living',
       who: 'child',
