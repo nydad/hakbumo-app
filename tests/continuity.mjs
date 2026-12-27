@@ -5114,3 +5114,56 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert.equal(e.roomName(lead, '반장 엄마'), '반 엄마')
   console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
 }
+
+// 441건 중 무작위 진행으로 보기 힘든 두 장면은 앞의 조건부터 밟아 본다.
+{
+  // 분당에서 학원에 다니고 문자만 되는 폴더폰이 있는 초6. 달력이 실제로 골라 준 주에 연다.
+  const s = e.makeFamily({ name: '가은', girl: 1, mom: 1, area: 3, diff: 1 }, 77)
+  s.turn = 39
+  s.flags.folder = true
+  s.board = e.planBoard(s, 'balance')
+  s.board[0] = 'academy:1'
+  const id = 'z-bun-duck', ok = e.storyOf(id).if
+  assert(ok(s))
+  assert(!ok({ ...s, flags: {} }))
+  assert(!ok({ ...s, board: ['rest'] }))
+  assert(!ok({ ...s, area: 0 }))
+  e.issueMonth(s)
+  const duck = s.queue.find((q) => q.id === id)
+  assert(duck)
+  for (const i of [0, 1, 2]) {
+    const a = resume(s)
+    a.week = duck.week
+    a.queue = [duck]
+    const view = e.openStory(a, duck)
+    assert.match(view.text, /탄천.*오리/)
+    assert(!view.text.includes('친구 폰'))
+    assert.match(view.lines.at(-1)[1], /생물/)
+    const reply = e.choose(a, duck, i)
+    assert.match(reply.then, [/나무 옆으로/, /학원으로 들여/, /세 통/][i])
+  }
+  // 합격한 대학과 등록한 대학이 다른 집에 "나 거기 가는 거 진짜 맞지?"가 뜨면 안 된다.
+  for (const accepted of [false, true]) {
+    const z = family(904)
+    Object.assign(z, { turn: 118, week: 1, goal: { id: 3, turn: 85 }, admission: '수시',
+      registered: accepted ? 3 : 7, offers: [3, 7], picks: [3, 7], outcomes: [{ id: 3, win: true }, { id: 7, win: true }],
+      queue: [{ kind: 'wait', regular: false, week: 1 }] })
+    e.collegeNights(z)
+    assert.equal(z.queue[0].kind, 'wait')
+    z.queue = []
+    e.collegeNights(z)
+    const current = z.queue[0]
+    assert.equal(current.id, accepted ? 'q2-dream-go' : 'q2-dream-won')
+    const view = e.openStory(z, current)
+    assert.equal(view.text.includes('진짜 맞지'), accepted)
+    assert(view.text.includes(e.colleges[3].school))
+    for (const p of view.picks.filter((p) => !p.why)) {
+      const home = resume(z)
+      const result = e.choose(home, home.queue[0], p.i)
+      assert(result.then && !/[{}]|undefined/.test(result.then))
+      e.collegeNights(home)
+      assert(!home.queue.some((q) => q.id?.startsWith('q2-dream-')))
+    }
+  }
+  console.log('통과 · 분당에서 실제로 열린 탄천 문자 세 가지와 대학 발표 대기, 합격만 한 밤과 등록까지 한 밤')
+}
