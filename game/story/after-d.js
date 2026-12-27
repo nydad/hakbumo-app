@@ -111,7 +111,7 @@ Object.assign(afterBook, {
   ],
   'm-tax': [
     { t: '봄옷을 사 달라던 {아이}한테 작년 걸 한 해만 더 입자고 했다. 소매가 짧긴 짧다. 연말정산으로 세금을 더 낸 것만 아니면 그냥 사 줬을 거다.', place: 'hallway', who: 'me', face: 'sulky', run: 'talk', fx: '스트레스+1' },
-    { t: '연말정산에서 세금을 더 내게 돼서 이번 달 월급에서도 80만 원이 빠졌다. 다음 달까지는 이렇게 가야 한다. 점심은 구내식당에서 먹고 커피는 집에서 타 간다.', place: 'cafeteria', who: 'meOnly', face: 'home', run: 'rest', emote: '돈', w: 4 },
+    { t: (s) => '연말정산에서 세금을 더 내게 돼서 이번 달 월급에서' + (month(s) === 2 ? '' : '도') + ' 80만 원이 빠졌다. ' + (month(s) >= 4 ? '이번 달이 마지막이다.' : month(s) === 3 ? '다음 달까지는 이렇게 가야 한다.' : '4월까지는 이렇게 가야 한다.') + ' 점심은 구내식당에서 먹고 커피는 집에서 타 간다.', place: 'cafeteria', who: 'meOnly', face: 'home', run: 'rest', emote: '돈', w: 4 },
     { t: '주말에 물류 창고 일을 나간 다음 날은 둘 다 점심때까지 못 일어난다. {아이}이/가 라면을 세 개 끓여서 불렀다. 셋이 오랜만에 같이 앉아서 먹었다.', place: 'kitchen', who: 'family', face: 'home', run: 'rest', light: 'day', w: 2 },
   ],
   'm-back': [

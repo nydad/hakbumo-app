@@ -25,6 +25,11 @@ Object.assign(afterBook, {
     { t: '내가 {친구} 엄마한테 애가 우리 집에서 저녁을 먹는다고 전화한 뒤로 {친구}이/가 안 온다. 눈치가 보였나 보다. {아이}을/를 보내 다시 오라고 했다.', place: 'fridge', who: 'me', face: 'uneasy', run: 'walk', emote: '...' },
     { t: '{아이}이/가 영어 학원 단어 시험을 반이나 틀려 혼자 남았다. 그사이 애들은 컵라면을 먹고 갔단다. 그 재미로 다니는 학원이라 많이 속상해했다.', place: 'academy', who: 'child', face: 'sulky', run: 'write', emote: '...', light: 'night' },
   ],
+  'b-skipmeal': [
+    { t: '저녁에 {아이}이/가 먼저 밥그릇을 꺼냈다. 두 그릇이다. “{나}도 먹을 거지?” 살 얘기는 둘 다 안 했다. 국은 내가 더 펐다.', place: 'dinner', who: 'me', face: 'home', run: 'rest' },
+    { t: '보건 선생님과 셋이 만났다. 선생님은 몸무게 얘기를 한 번도 안 하셨다. 요즘 잠은 자냐고 물으셨다. 그 주 토요일에 {아이}이/가 계란밥을 다 먹었다. 휴지통은 안 열어 봤다.', place: 'nurse', who: 'me', face: 'quiet', run: 'talk', fx: '신뢰+1' },
+    { t: '보건 선생님 말씀대로 그냥 같이 먹은 지 한 달이 됐다. 오늘 {아이}은/는 한 공기를 다 먹었다. 병원에는 안 가도 되겠다. 나도 이제 고구마로 때우지 않는다.', place: 'dinner', who: 'me', face: 'home', run: 'rest', w: 4 },
+  ],
   'b-noexam': [
     { t: '지난번에 본 모의시험 때문에 상담을 오라고 학원 최 실장이 또 전화했다. 다음 주에 간다고 해 놓고 아직 날짜를 못 잡았다.', place: 'living', who: 'me', face: 'uneasy', run: 'phone', emote: '돈' },
     null,
@@ -423,7 +428,7 @@ Object.assign(afterBook, {
   'z-far-talk': [
     { t: '일요일에 보고 온 월세 집에는 우리 식탁이 안 들어간다. {짝}이/가 줄자로 몇 번을 다시 쟀다. {아이}은/는 식탁은 버리지 말자고 했다.', place: 'dinner', who: 'family', face: 'sulky', run: 'talk', emote: '욱' },
     { t: '{짝}이/가 저녁을 먹다가 부동산 알림을 또 눌러 봤다. {아이}이/가 이사 가냐고 묻는데 아니라고 해도 안 믿는 눈치다.', place: 'dinner', who: 'family', face: 'startled', run: 'rest', emote: '...' },
-    { t: '보고 온 싼 월세 집이 벌써 나갔다고 {짝}이/가 말했다. {아이}이/가 이사 안 가서 다행이라고 하니까 {짝}은/는 밥을 남기고 일어났다. 나도 뭐라고 해야 할지 몰랐다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk', emote: '...', light: 'night', fx: '부부-1' },
+    { t: '사진으로만 보던 그 월세 집이 벌써 나갔다고 {짝}이/가 말했다. {아이}이/가 이사 안 가서 다행이라고 하니까 {짝}은/는 밥을 남기고 일어났다. 나도 뭐라고 해야 할지 몰랐다.', place: 'kitchenNight', who: 'family', face: 'quiet', run: 'talk', emote: '...', light: 'night', fx: '부부-1' },
   ],
   'z-owner-son': [
     { t: '아들이 살 거라고 나가라던 집주인이 욕실 타일을 보러 왔다. 아들 얘기는 한마디도 안 한다. 2년 뒤에는 또 무슨 말을 할지 벌써 걱정이다.', place: 'living', who: 'landlord', run: 'talk', emote: '!' },

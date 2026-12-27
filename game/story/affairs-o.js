@@ -54,7 +54,7 @@
     signs: [
       { t: '학부모 모임 방이 조용하다. 하루에도 몇십 개씩 올라오던 글이 뚝 끊겼다. 이틀 전에 내가 ‘이번 달은 언제 볼까요?’ 하고 물었는데 아직 아무도 답이 없다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', if: (s) => s.family.mom },
       { t: '엄마 다섯에 아빠는 나 하나인 학부모 모임 방이 조용하다. 이틀 전에 내가 ‘이번 달은 언제 볼까요?’ 하고 물었는데 아직 아무도 답이 없다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', if: (s) => !s.family.mom },
-      { t: '마트에서 {이웃} 엄마를 봤다. 손을 흔들었는데 눈이 마주치자마자 다른 줄로 갔다. 흔들던 손으로 머리만 만지다가 나왔다.', place: 'store', who: 'moms', face: 'uneasy', run: 'walk' },
+      { t: '길 건너에 {이웃} 엄마가 있어서 손을 흔들었다. 눈이 마주쳤는데 바로 골목으로 들어갔다. 흔들던 손으로 머리만 만지다가 왔다.', place: 'street', who: 'moms', face: 'uneasy', run: 'walk' },
       { t: '{셋째} 엄마 프로필 사진이 바뀌었다. 모임 엄마들이 카페에 둘러앉은 사진인데, 나는 그날 모인 줄도 몰랐다.', place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone' },
       { t: '{이웃} 엄마한테 학원 설명회에 같이 가자고 했더니 이번에는 안 간다고 했다. 가 보니 맨 앞줄에 앉아 있었다. 나는 뒤쪽에 앉았다가 먼저 나왔다.', place: 'academyDesk', who: 'moms', face: 'uneasy', run: 'rest' },
       { t: '{이웃} 엄마랑은 반찬을 자주 나눠 먹었는데 요즘은 통 소식이 없다. 지난번에 보낸 반찬통만 빈 채로 문 앞에 돌아와 있었다.', place: 'door', who: 'meOnly', face: 'quiet', run: 'walk' },
@@ -152,7 +152,7 @@
         { t: '{셋째} 엄마가 길에서 먼저 아는 척을 했다. 모임 일 뒤로 처음이다. 웃으면서 인사는 했지만 속 얘기는 이제 {친구} 엄마하고만 한다.', place: 'street', who: 'moms', face: 'quiet', run: 'talk' },
       ],
       bad: [
-        { t: '마트에서 {이웃} 엄마를 봤는데 서로 못 본 척하고 다른 줄에 섰다. 모임이 갈라지기 전에는 여기서 한 시간씩 떠들던 사이다.', place: 'store', who: 'moms', face: 'quiet', run: 'walk', if: (s) => !on(s, 'momsDish') && s.seen['w-moms-later'] == null },
+        { t: '은행에서 번호표를 뽑고 앉았더니 옆자리가 {이웃} 엄마였다. 둘 다 번호판만 봤다. 모임이 갈라지기 전에는 떠들다가 차례를 놓치던 사이다.', place: 'bank', who: 'moms', face: 'quiet', run: 'rest', if: (s) => !on(s, 'momsDish') && s.seen['w-moms-later'] == null },
         { t: '{약한과목} 학원을 알아보는데 물어볼 사람이 없다. 예전에는 모임 방에 한 줄만 쓰면 됐는데 이제는 하나하나 전화를 돌린다.', place: 'academyDesk', who: 'meOnly', face: 'uneasy', run: 'phone' },
         { t: '{아이}이/가 {이웃}이랑/랑 놀다 와도 되냐고 내 눈치를 보면서 물었다. 그럼 되지 왜 안 되냐고 했더니 얼른 신발을 신었다.', place: 'door', who: 'me', face: 'uneasy', run: 'walk', if: (s) => !on(s, 'momsPlay') && s.seen['w-moms-later'] == null },
         { t: '학교 행사에 갔더니 모임 엄마들이 한 줄로 앉아 있었다. 빈자리가 있었지만 나는 뒤에 서서 보고 끝나자마자 나왔다.', place: 'hall', who: 'meOnly', face: 'quiet', run: 'rest', if: (s) => atSchool(s) && s.seen['w-moms-later'] == null },

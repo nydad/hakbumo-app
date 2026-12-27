@@ -119,7 +119,7 @@
     { mark: '속마음', like: -1, st: [1], if: atHome, place: 'room', who: 'child', face: 'quiet', run: 'rest', light: 'night',
       t: '{아이}이/가 방문을 한 뼘쯤 열어 두었다. 아무 일 없다고는 했는데, 문을 저렇게 열어 둔 날은 꼭 할 말이 있다.',
       say: '할 말이 있는 날이면 {아이}은/는 말 대신 방문을 한 뼘 열어 두었다.' },
-    { mark: '속마음', like: -1, st: [1], if: hasCell, place: 'phone', who: 'child', face: 'uneasy', run: 'phone',
+    { mark: '속마음', like: -1, st: [1], if: (s) => on(s, 'phone') || on(s, 'folder'), place: 'phone', who: 'child', face: 'uneasy', run: 'phone',
       t: '{아이}이/가 보낸 문자는 ‘ㅇㅇ’ 하나였다. 평소에는 ‘웅’이라고 한다. 집에 와서 물으니 한참 있다가 그날 일을 말했다.',
       say: '기분이 안 좋은 날 {아이}의 답은 ‘웅’이 아니라 ‘ㅇㅇ’이었다.' },
     { mark: '속마음', like: -1, st: [2, 3], if: atHome, place: 'kitchenNight', who: 'child', face: 'quiet', run: 'rest',

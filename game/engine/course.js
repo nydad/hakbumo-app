@@ -1399,7 +1399,7 @@ const amissBook = [
   [/붕어빵|귤|목도리|뜨개질|군고구마|손난로|핫팩/, (s) => month(s) > 3 && month(s) < 10],
   [/모기|선풍기|에어컨|수박|팥빙수|매미/, (s, t) => (month(s) > 10 || month(s) < 4) && !/지난여름|작년 여름|여름에/.test(t)],
   // 텔레비전을 팔고 도로 살 때까지(a-tv)
-  [/텔레비전|리모컨/, (s, t) => on(s, 'tvSold') && !/할머니|팔았더니/.test(t)],
+  [/텔레비전|리모컨/, (s, t) => (on(s, 'tvSold') || s.after?.some((x) => x.id === 'a-tv' && x.i === 0)) && !/할머니|팔았더니/.test(t)],
   [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|조별 과제|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망[쳤친]|축제 포스터|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
@@ -1449,7 +1449,7 @@ const phoneSays = [
 ]
 // 폰을 사 준다는 약속을 끝까지 미룬 집도 중2에는 폰을 산다. 그때부터는 어느 집이나 폰이 있는 것으로 친다(hasCell).
 function phoneLine(s) {
-  if (year(s) !== 5 || on(s, 'phone') || s.hush > 0 || affairHeavy(s) || awayNow(s)) return null
+  if (year(s) !== 5 || on(s, 'phone') || s.hush > 0 || (s.turn === 60 && affairHeavy(s)) || awayNow(s)) return null
   if ([...s.due, ...s.queue].some((d) => /^b-(phone-due|firstphone|folder)/.test(d.id))) return null
   s.flags.phone = true
   return sceneLine(s, 'me', {
@@ -1475,7 +1475,7 @@ function pickOnce(s, words) {
 }
 function weekLines(s, nights) {
   const lines = linesNow(s, nights),
-    seat = lines.length < 2 && !lines.some((l) => l.why) && ((!lines.length && phoneLine(s)) || seatLine(s))
+    seat = lines.length < 2 && !lines.some((l) => l.why) && (((!lines.length || s.turn > 60) && phoneLine(s)) || seatLine(s))
   if (seat) lines.push(seat)
   // 본 시험은 다른 글에 밀려도 다음 주에는 꼭 나온다.
   if (s.examNews && lines.length < 2) {

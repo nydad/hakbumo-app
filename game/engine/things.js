@@ -100,7 +100,7 @@ const homeThings = (() => {
     if (come) {
       s.thingAt = now
       const got = keep(s, come)
-      return say(s, 'family', come.come, { thing: got })
+      return say(s, 'family', lineForm(s, 'thing:' + come.id, come.come), { thing: got })
     }
     if (since < (early(s) ? 5 : 7)) return null
     const old = (s.things || []).find((row) => {

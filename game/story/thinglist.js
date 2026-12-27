@@ -248,7 +248,7 @@ const { thingList, petKinds, petLines, storiesPet } = (() => {
     {
       id: 'novel', name: '소설 공책', at: ['shelf', 'desk'],
       got: '{아이}이/가 쓰다 만 소설 공책이다. 주인공이 3화에서 죽었다가 5화에 멀쩡하게 나온다.',
-      come: { from: '초5-11', to: '초6-9', odds: 0.9, if: likes(0), place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '♪', fx: '국어+0.3', t: '{아이}이/가 쓰는 소설을 읽어 봤다. 3화에서 죽은 주인공이 5화에 나온다. 물어보니 인기가 많아서 살렸단다.' },
+      come: { from: '초5-11', to: '초6-9', odds: 0.9, if: likes(0), place: 'desk', who: 'child', face: 'focus', run: 'write', emote: '♪', fx: '국어+0.3', t: '{아이}이/가 쓰는 소설을 읽어 봤다. 3화에서 죽은 주인공이 5화에 나온다. 물어보니 인기가 많아서 살렸단다.', forms: [{ t: '{아이}이/가 소설 공책을 보여 줬다. 3화에서 죽은 주인공이 5화에 걸어 들어온다. “얘 죽었잖아.” “독자가 울어서 다시 넣었어.” 독자는 {친구} 하나다.' }] },
       later: { after: 38, place: 'room', who: 'child', face: 'shy', run: 'rest', t: '초등학교 때 쓴 소설 공책을 읽어 줬더니 {아이}이/가 이불을 뒤집어썼다. 그래 놓고 다음 권은 어디 있냐고 물었다.' },
     },
     {

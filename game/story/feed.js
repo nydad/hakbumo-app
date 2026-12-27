@@ -8332,6 +8332,8 @@ const feedLines = [
   { act: 'weather', lean: 'social', st: [1, 2], months: [11], if: (s) => s.week === 1, place: 'door', face: 'shy',
     run: 'walk', emote: '?',
     t: '11월 11일이라고 {아이}이/가 막대 과자를 아홉 통이나 받아 왔다. 누가 줬냐고 물으니 그냥 애들이라고 한다.' },
+  { act: 'weather', st: [1, 2], months: [11], if: (s) => s.week === 1, place: 'kitchen', face: 'giggle', run: 'rest', emote: '♪',
+    t: '11월 11일 저녁, {아이} 가방에서 부러진 막대 과자가 한 줌 나왔다. 체육 시간에 가방을 깔고 앉았단다. 둘이 부스러기까지 털어 먹었다.' },
   { act: 'weather', st: [0, 1, 2], months: [2], if: (s) => s.week === 1, place: 'kitchenNight', who: 'family',
     face: 'home', run: 'rest', emote: '?',
     t: '2월 14일이라 마트에서 초콜릿을 싸게 팔았다. {짝}한테 하나 주고 {아이}한테 하나 주고 나도 하나 먹었다.' },

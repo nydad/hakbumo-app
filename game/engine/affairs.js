@@ -392,8 +392,11 @@ function affairDraw(s, turn, short, taken, salt, now = false) {
   const met = s.flags.met || [],
     kinds = taken.map((id) => affairs[id]?.kind),
     beside = [s.lastAffair, s.affairPlan?.[1]?.id]
-  const list = Object.keys(affairs)
+  const may = Object.keys(affairs)
     .filter((id) => !affairs[id].senior && !!affairs[id].short === short && !taken.includes(id) && !affairFull(s, id, taken) && !affairBarred(s, id) && !roughTwice(s, id, turn) && affairMay(s, id, turn) && (!now || (!dormMisses(s, storyOf(affairs[id].open)) && (!affairs[id].when || affairs[id].when(s)))))
+  // 형편이 안 맞아 일을 바꿀 때도 중학교까지는 앞의 아이 때 못 본 일부터 온다.
+  const fresh = turn < 84 ? may.filter((id) => !met.includes(affairs[id].open)) : []
+  const list = (fresh.length ? fresh : may)
     .map((id) => {
       const e = affairs[id],
         same = kinds.filter((k) => k === e.kind).length
@@ -533,8 +536,8 @@ function startAffair(s) {
   if (!senior && !long && rest < (s.affairRest ?? (early(s) ? 16 : 12))) return
   const plan = (s.affairPlan ||= planAffairs(s))
   while (plan.length && (!affairs[plan[0].id] || s.affairs?.[plan[0].id] != null)) plan.shift()
-  // 아이가 많이 지쳤거나 사이가 틀어진 집에는 그 형편에서 나올 일이 먼저 온다.
-  let id = senior || long || (s.week === 0 ? Object.keys(affairs).find((k) => affairs[k].urge?.(s) && !affairBarred(s, k) && !roughTwice(s, k) && ready(k) && roll(s, 'urge/' + k) < (s.flags.met?.includes(affairs[k].open) ? 0.06 : 0.4)) || '' : '')
+  // 아이가 많이 지쳤거나 사이가 틀어진 집에는 그 형편에서 나올 일이 먼저 온다. 달마다 한 번씩 뽑으므로, 앞의 아이 때 겪은 일은 중학교까지 이 길로 오지 않는다.
+  let id = senior || long || (s.week === 0 ? Object.keys(affairs).find((k) => affairs[k].urge?.(s) && !affairBarred(s, k) && !roughTwice(s, k) && ready(k) && roll(s, 'urge/' + k) < (!s.flags.met?.includes(affairs[k].open) ? 0.4 : s.turn < 84 ? 0 : 0.06)) || '' : '')
   if (!id) {
     const next = plan[0]
     if (!next || next.turn > s.turn) return
