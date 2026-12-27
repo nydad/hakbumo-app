@@ -53,6 +53,7 @@ export function suite(name) {
   const failed = [],
     [part, parts] = (optionOf('--part') || '1/1').split('/').map(Number),
     only = optionOf('--only')
+  if (!/^\d+\/\d+$/.test(optionOf('--part') || '1/1') || part < 1 || part > parts) stop('--part 는 2/3 처럼 적는다: ' + optionOf('--part'))
   return {
     test(title, work) {
       if (only ? !title.includes(only) : count++ % parts !== part - 1) return

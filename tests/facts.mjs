@@ -55,7 +55,7 @@ const rules = [
   ['일을 줄이고 여섯 시에 나오는 집인데 둘 다 야근이라고 한다', (s, t) => [1, 2].includes(e.pastChoice(s, 'h-work-1')) && /둘 다 야근/.test(t)],
   ['차로 데려다주는 집인데 아침에 버스를 탄다', (s, t, x, at) => at === '매주 줄 morning' && s.turn < 84 && [...(s.due || []), ...(s.queue || [])].some((d) => d.id === 'a-bus') && /버스/.test(t)],
 ]
-if (!(part >= 1 && part <= parts && parts <= homes)) {
+if (!/^\d+\/\d+$/.test(asked) || part < 1 || part > parts || parts > homes) {
   console.log(`--part 는 1/3 처럼 적는다(나누는 수는 ${homes}까지): ${asked}`)
   process.exit(1)
 }
