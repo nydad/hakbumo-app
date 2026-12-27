@@ -139,7 +139,7 @@ try {
   console.log('통과 · 냉장고의 부탁은 누르면 시간표에서 세는 법과 기한이 보이고, 확인해야 별이 붙는다')
 
   // 신뢰를 높인 보람은 수첩과 실제로 아이한테 물어봤을 때 모두 확인할 수 있다.
-  for (const [width, height, trust] of [[320, 568, 38], [390, 740, 70], [1280, 800, 50], [360, 640, 39.9], [375, 667, 44.9], [390, 740, 64.9]]) {
+  for (const [width, height, trust] of [[320, 568, 38], [390, 740, 70], [1280, 800, 50], [360, 640, 39.9], [375, 667, 44.9], [390, 740, 64.9], [320, 568, 71.9], [360, 640, 72], [390, 740, 78], [390, 740, 80]]) {
     await page.setViewportSize({ width, height })
     const onHeart = await page.evaluate((n) => {
       if ($('pop').open) $('pop').close()
@@ -147,6 +147,8 @@ try {
       s = startFamily({ name: '하린', mom: 1, girl: 1 }, 697)
       view = 'game'
       Object.assign(s, { turn: 26, week: 1, 신뢰: n, 피로: n < 45 ? 74 : 34, 스트레스: 42 })
+      s.streak.close = n === 72 ? 11 : 12
+      if (n === 80) s.flags.beside = { year: year(s) }
       const frame = document.createElement('div')
       frame.innerHTML = familyPanel(s)
       const hearts = [...frame.querySelectorAll('.fp-heart[data-k="신뢰"]')]
@@ -166,24 +168,40 @@ try {
     assert.match(summary, trust < 45 ? /꺼내기 어려워/ : trust >= 60 ? /첫사랑의 단서/ : /걱정스러운 일이/)
     assert.match(summary, /피곤함과 스트레스는 낮을수록/)
     await part.locator('summary').tap()
-    assert.match(await part.innerText(), /같은 시간을 공부해도/)
+    const help = await part.innerText()
+    assert.match(help, /같은 시간을 공부해도/)
+    assert.match(help, /72 이상으로 12주.*한 학년에 한 번/)
+    assert.equal(help.includes('11주 이어졌어요'), trust === 72)
+    assert.equal(help.includes('지금은 이 조건을 채웠어요'), trust === 78)
+    assert.equal(help.includes('이미 아이가 먼저 나섰어요'), trust === 80)
     assert.equal(await part.locator('.fp-bond [aria-current]').innerText(), '지금 ' + (trust < 40 ? 35 : trust >= 65 ? 55 : 45) + '%')
     assert(await part.evaluate((node) => node.scrollWidth <= node.clientWidth + 1))
-    const shown = await page.evaluate(() => {
+    // 같은 칸이라도 앞의 한 줄과 대답이 함께 들어갈 때와 대답만 남을 때 높이가 다르다.
+    await page.evaluate(() => {
       $('pop').close()
-      s.omen = { id: 'lend', asked: 0, used: [0] }
-      flow.lines = []
-      askNow()
-      const reply = $('caption').textContent
+      Object.assign(s, { board: planBoard(s, 'balance'), queue: [], omen: { id: 'lend', asked: 0, used: [] } })
+      flowView()
+      flowClear()
+      flow.heading = ''
+      showLine(signLine(s))
+    })
+    await page.locator('#caption .fl-ask').tap()
+    const shown = await page.evaluate(() => {
+      const cap = $('caption'), reply = cap.textContent
+      const box = cap.getBoundingClientRect(), next = document.querySelector('.fl-go').getBoundingClientRect()
+      const clue = cap.querySelector('.now .fl-clue')?.getBoundingClientRect()
+      const visible = !!clue && clue.height > 0 && clue.top >= box.top && clue.bottom <= box.bottom
       const note = (trust, change, stress = 0) => {
         const next = { ...s, 신뢰: trust, 스트레스: 72 }
         const list = document.createElement('div')
         list.innerHTML = gaugeRows(next, [['신뢰', change], ['스트레스', stress]])
         return list.querySelector('.fl-gnote')?.textContent || ''
       }
-      return { reply, rose: note(48, 6), extra: note(61, 4), chance: note(65, 1), ordinary: note(64, 1), warn: note(48, 6, 9) }
+      return { reply, visible, fits: cap.scrollHeight <= cap.clientHeight + 2 && box.bottom <= next.top + 1 && next.bottom <= innerHeight + 1, rose: note(48, 6), extra: note(61, 4), chance: note(65, 1), ordinary: note(64, 1), warn: note(48, 6, 9) }
     })
     assert.equal(shown.reply.includes('나를 믿고 꺼낸 얘기'), trust >= 45, shown.reply)
+    assert.equal(shown.visible, trust >= 45, width + 'px ' + shown.reply)
+    if (width <= 810) assert(shown.fits, width + 'px ' + shown.reply)
     assert.match(shown.rose, /속얘기/)
     assert.match(shown.extra, /한마디 더/)
     assert.match(shown.chance, /주사위/)
@@ -191,7 +209,7 @@ try {
     assert.match(shown.warn, /스트레스/)
     assert.deepEqual(errors, [])
   }
-  console.log('통과 · 수첩의 사이와 실제로 물어본 대답, 세 문턱에서의 안내, 승부수의 확률 차이와 스트레스 경고 우선')
+  console.log('통과 · 수첩의 12주와 먼저 돕는 날, 아이에게 묻기와 작은 화면의 답, 승부수의 확률 차이와 스트레스 경고 우선')
   // 등록할 학교가 달랐던 밤은 자동 부모가 건너뛴다. 화면으로 대답하고 저장을 다시 열어 2월을 맞는다.
   await page.setViewportSize({ width: 390, height: 664 })
   await page.goto(site.url, { timeout: 90000 })

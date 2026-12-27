@@ -1028,7 +1028,7 @@ function countStreaks(s) {
   mark('rift', s.부부 <= 30)
   mark('red', s.현금 < 0)
   // 나와 아이가 오래 가까운 집에는 아이가 먼저 나서는 날이 온다(story/beside.js).
-  mark('close', s.신뢰 >= 72)
+  mark('close', s.신뢰 >= trustLevels.help)
   mark('good', s.피로 <= 45 && s.신뢰 >= 65 && s.열정 >= 60)
 }
 // 지금 집안이 어떤지. 흐르는 줄(feed-home.js 의 mood)이 이 이름을 보고 고른다. 걱정스러운 것이 앞에 온다.
