@@ -7512,7 +7512,7 @@ test('이어짐: 때와 앞에서 고른 일에 따라 글이 갈리고, 표시�
     text = (id, turn, more = {}) => e.tell(Object.assign(s, { turn }, more), e.storyOf(id).text),
     then = (id, i) => e.tell(s, e.storyOf(id).pick[i].then)
   s.seen['f-shampoo'] = 60
-  assert(/시험이 끝나자마자/.test(text('f-date', 67)) && !/시험이 끝나자마자/.test(text('f-date', 70)))
+  assert(/시험이 끝나면/.test(text('f-date', 67)) && !/시험이 끝나면/.test(text('f-date', 70)))
   assert(/첫 시험/.test(text('r-sci', 86)) && /1학기 시험/.test(text('r-sci', 92)))
   // 중3은 기말고사가 11월 첫 주에 끝나 있다.
   s.현금 = 500
