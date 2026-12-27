@@ -699,7 +699,7 @@ function purseWeek(s) {
   const sore = ['h-broke', 'h-broke-again', 'h-limit', 'h-ring'].some((id) => s.turn - (s.seen[id] ?? -99) < 4)
   if (s.streak.red <= 3 || s.현금 > -30 || s.turn - last < 8 || sore) return false
   // 학원에 다니는 동안에만 오는 장면은 조금 앞에 세운다. 밤마다 배달하던 걸 벌써 들킨 집(h-rider)에는 같은 장면(red-mate)이 또 오지 않는다.
-  const rank = (id) => roll(s, 'purse/' + id, 0) * (id === 'z2-red-fee' ? 0.5 : 1)
+  const rank = (id) => roll(s, 'purse/' + id, 0) * (id === 'z2-red-fee' ? 0.5 : 1) + (s.flags.met?.includes(id) ? 1 : 0)
   const [id] = purseTales
     // 학원비를 계산해 놓은 종이(h-enough)를 벌써 본 집에는 학원비 안내문 장면(red-fee)이 오지 않는다.
     .filter((id) => !met.includes(id) && taleFits(s, id) && (id !== 'z2-red-fee' || s.seen['h-enough'] == null) && (id === 'z2-red-mate' ? !on(s, 'moonlight') && s.seen['h-rider'] == null : !dormTerm(s)))

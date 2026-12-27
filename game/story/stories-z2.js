@@ -5,7 +5,10 @@
 //   z2-work-1~4   회사가 어디냐고 묻는 아이   z2-meal-1~4  자꾸 없어지는 반찬
 //     1 조짐 → 2 사건 → 3 속마음 → 4 진실. 어느 걸음에서 몇 번째 보기를 골랐는지는 s.yarn.how 에 남고, 뒤의 글이 그것을 읽는다
 //   z2-red-       통장이 세 달 넘게 마이너스인 집에 오는 장면 셋        z2-black  다 갚은 달
-const storiesZ2 = (() => {
+// 네 걸음 이야기를 쓰는 틀. stories-z3.js 와 stories-z4.js 도 같이 쓴다.
+//   did(s, 걸음)  그 걸음에서 고른 자리. 모르면 -1       by(걸음, 첫째, 둘째, 셋째, 모를 때)  고른 자리에 맞는 글
+//   yarn(이름, 주제, [쪽 넷])  이름표와 기록을 붙인다
+const yarnKit = (() => {
   // 기록이 비어 있는 옛 저장은 앞에서 어떤 보기를 골랐는지 단정하지 않는다.
   const did = (s, step) => s.yarn?.how?.[step - 1] ?? -1,
     by = (step, first, second, third, unknown = '') => (s) => [first, second, third][did(s, step)] ?? unknown,
@@ -21,7 +24,11 @@ const storiesZ2 = (() => {
         },
       })),
     }),
-    yarn = (id, topic, pages) => pages.map((e, n) => keep(id, n + 1)({ id: `z2-${id}-${n + 1}`, mine: true, chain: true, topic, plain: true, alarm: 'talk', ...e })),
+    yarn = (id, topic, pages) => pages.map((e, n) => keep(id, n + 1)({ id: `z2-${id}-${n + 1}`, mine: true, chain: true, topic, plain: true, alarm: 'talk', ...e }))
+  return { did, by, yarn }
+})()
+const storiesZ2 = (() => {
+  const { did, by, yarn } = yarnKit,
     purse = (id, more) => ({ id: 'z2-' + id, mine: true, chain: true, topic: '돈', plain: true, alarm: 'talk', ...more }),
     won = (s) => Math.max(1, Math.abs(Math.round(s.현금 || 0))).toLocaleString('ko-KR') + '만 원',
     saw = (s, id) => s.seen?.[id] != null,

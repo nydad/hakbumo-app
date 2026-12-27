@@ -56,6 +56,8 @@ const known = {
   'stories-w.js': 'storiesW',
   'stories-q2.js': 'storiesQ2',
   'stories-z2.js': 'storiesZ2',
+  'stories-z3.js': 'storiesZ3',
+  'stories-z4.js': 'storiesZ4',
   'stories-hx.js': 'storiesHx',
   'stories-ho.js': 'storiesHo',
   'stories-i.js': 'storiesI',
@@ -426,7 +428,7 @@ for (const file of files.filter((f) => !isLines(f))) {
   const prefix = { 'crises.js': 'h-', 'once.js': 'o-', 'fund.js': 'u-', 'thinglist.js': 't-' }[file] || (file.match(/stories-(\w)/)?.[1] || 'w') + '-',
     // 예전 이야기에서 옮겨 온 두 갈래는 예전 id 를 그대로 쓴다.
     // stories-q.js 는 고등학교에 들어간 뒤의 이야기라 stories-g.js 와 같은 앞글자를 쓴다.
-    ours = (id) => id.startsWith(file === 'stories-q.js' ? 'g-' : file === 'stories-q2.js' ? 'q2-' : file === 'stories-z2.js' ? 'z2-' : file === 'stories-hx.js' ? 'hx-' : file === 'stories-ho.js' ? 'ho-' : file === 'stories-gm.js' ? 'gm-' : prefix) || (file.startsWith('affairs-') && /^(a-left|c-bully)/.test(id))
+    ours = (id) => id.startsWith(file === 'stories-q.js' ? 'g-' : file === 'stories-q2.js' ? 'q2-' : /^stories-z[234]\.js$/.test(file) ? 'z2-' : file === 'stories-hx.js' ? 'hx-' : file === 'stories-ho.js' ? 'ho-' : file === 'stories-gm.js' ? 'gm-' : prefix) || (file.startsWith('affairs-') && /^(a-left|c-bully)/.test(id))
   // 집마다 다른 일로 시작하는 이야기(base.js 의 faceStory)는 꼴마다 따로 검사한다.
   for (const e of list.flatMap((e) => [e, ...(e.faces || []).map((_, i) => get('faceStory')(e, i + 1))])) {
     const at = `${file} ${e.id}${e.worn ? ' 꼴 ' + e.worn.n : ''}`

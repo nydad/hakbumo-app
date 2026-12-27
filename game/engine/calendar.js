@@ -45,6 +45,8 @@ function storyBook() {
     typeof storiesQ2 === 'undefined' ? [] : storiesQ2,
     // z2 는 큰일이 없는 2학기의 짧은 줄기와 통장이 오래 마이너스인 집의 이야기다. affairs.js 의 yarnWeek 가 연다.
     typeof storiesZ2 === 'undefined' ? [] : storiesZ2,
+    typeof storiesZ3 === 'undefined' ? [] : storiesZ3,
+    typeof storiesZ4 === 'undefined' ? [] : storiesZ4,
     // hx 는 고등학교의 위기 다섯이다. senior.js 의 crux 가 연다.
     typeof storiesHx === 'undefined' ? [] : storiesHx,
     // ho 는 첫 봄에 그 동네와 그 형편의 집에만 나는 이야기다. 아래 issueMonth 가 homeTale 로 부른다.
