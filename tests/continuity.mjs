@@ -4476,3 +4476,69 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   }
   console.log('○ 젤리와 문방구와 알림장, 털신과 새 폰을 주고받은 순서 ' + n + '가지')
 }
+
+// 이어폰값 23만 원은 한 번만 돌려받는다. 먼저 한 사과와 서랍을 뒤진 뒤 나눈 얘기도 남긴다.
+{
+  const keep = (s) => {
+    const c = resume(s)
+    c.log = c.album = []
+    return c
+  }
+  const read = (s, side) => e.tell({ ...keep(s), turn: 119 }, e.affairs.lost.letter[side])
+  const setup = (cause, i) => {
+    const s = family(992 + i, i % 2, cause !== 'planted' ? 1 : 0)
+    s.truths = { lost: cause }
+    s.현금 = 300
+    scene(s, 38, 'w-lost-open', i)
+    return keep(s)
+  }
+  let n = 0
+  for (const i of [0, 1, 2]) {
+    const z = setup('clean', i)
+    for (const reply of [-1, 0, 1, 2]) {
+      const a = keep(z)
+      scene(a, 39, 'w-lost-mom', 1)
+      assert.equal(a.현금, 277)
+      if (reply !== -1) scene(a, 40, 'w-lost-refund', reply)
+      assert.equal(a.현금, reply === -1 ? 277 : 300)
+      for (const end of ['good', 'bad', 'away']) for (const j of [0, 1]) {
+        const b = keep(a)
+        const v = scene(b, 42, 'w-lost-' + end, j)
+        const cost = end === 'bad' && j === 1 ? 6 : 0
+        const cash = v.picks.find((p) => p.i === j).chips.find((k) => k.key === '현금')?.n || 0
+        assert.equal(cash, (reply === -1 ? 23 : 0) - cost)
+        assert.equal(b.현금, 300 - cost)
+        assert.equal(v.text.includes('23만 원'), reply === -1)
+        if (end === 'good') assert.equal(v.text.includes('놀이터에서'), reply === 2)
+        if (end === 'away' && reply === 0) assert.doesNotMatch(v.text, /이제야/)
+        if (end !== 'away' && reply === 1) assert.match(read(b, end), /돈보다/)
+        n++
+      }
+    }
+    for (const cause of ['took', 'planted', 'clean']) {
+      const a = setup(cause, 2)
+      if (cause !== 'clean') scene(a, 39, 'w-lost-found', 0)
+      scene(a, 40, 'w-lost-drawer', i)
+      for (const end of ['good', 'bad']) {
+        const b = keep(a)
+        scene(b, 42, 'w-lost-' + end, 1)
+        const letter = read(b, end)
+        assert.match(letter, [/마트 가는 길/, /미안하다는 말이 먼저/, /영수증이랑 충전기/][i])
+        assert.doesNotMatch(letter, /들어 줘서/)
+        n++
+      }
+    }
+    const b = setup('took', 0)
+    scene(b, 39, 'w-lost-found', i)
+    scene(b, 40, 'w-lost-back', 0)
+    for (const later of [-1, 0, 1]) {
+      const x = keep(b)
+      if (later >= 0) scene(x, 41, 'w-lost-late', later)
+      assert.match(scene(keep(x), 42, 'w-lost-good').text, [/화냈던/, /그만 미안해해/, /선생님 없이/][later + 1])
+      assert.match(read(x, 'good'), [/같이 연습/, /세 글자/, /선생님 앞에서/][later + 1])
+      assert.match(scene(keep(x), 42, 'w-lost-bad').text, /사과는 했지만/)
+      n++
+    }
+  }
+  console.log('○ 이어폰 사과, 서랍과 졸업 편지, 환불 전후의 전학과 잔액 ' + n + '가지')
+}
