@@ -356,7 +356,7 @@ Object.assign(afterBook, {
   'f-who-goes': [
     { t: '할머니가 퇴원하시면서 내 손에 5만 원을 쥐여 주셨다. 수술 날 내가 굶고 온 게 계속 걸리셨던 거다. 안 받겠다고 실랑이를 하다가 결국 받아 왔다.', place: 'grandma', who: 'grandmaMe', face: 'home', run: 'rest' },
     { t: '간병비를 세 집이 나눈 뒤로 가족 단톡방에 영수증이 올라온다. 사과값 8천 원은 누가 내냐는데 아무도 답이 없어서 그냥 내가 보냈다.', place: 'chat', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '돈' },
-    { t: '{아이}이/가 할머니 병실에 문제집을 들고 갔다. 할머니가 옆 침대 분한테 우리 애가 중3이라고 자랑하셨다. {아이}은/는 창피하다면서도 그 옆에 앉아 두 쪽을 풀고 왔다.', place: 'er', tag: '할머니 병실', who: 'grandma', face: 'proud', run: 'rest', fx: '의욕+1' },
+    { t: '무릎 수술을 받고 아직 재활 병원에 계신 할머니한테 {아이}이/가 문제집을 들고 갔다. 할머니가 옆 침대 분한테 우리 애가 중3이라고 자랑하셨다. {아이}은/는 창피하다면서도 그 옆에 앉아 두 쪽을 풀고 왔다.', place: 'er', tag: '할머니 병실', who: 'grandma', face: 'proud', run: 'rest', fx: '의욕+1' },
   ],
   'f-envelopes': [
     { t: '양가 봉투를 똑같이 삼십만 원으로 맞췄더니 양쪽에서 요새 형편이 폈냐고 전화가 왔다. 좋아하시니 됐는데 이번 달은 10만 원이 모자란다.', place: 'living', who: 'couple', face: 'uneasy', run: 'phone', emote: '돈' },
@@ -543,7 +543,7 @@ Object.assign(afterBook, {
     {
       t: '{아이}이/가 원서 얘기는 {짝}한테 직접 하겠다더니 4일째 말을 못 꺼낸다. 욕실 앞까지 따라갔다가 그냥 돌아온다. 보고 있는 내가 다 답답하다.',
       w: 1, if: (s) => month(s) === 9 && s.week < 3, place: 'living', who: 'me', face: 'uneasy', run: 'rest', emote: '땀',
-      slip: { t: '{아이}이/가 가고 싶다는 과 때문에 한바탕한 뒤로 {짝}이/가 그 과를 몰래 찾아본다. 검색한 걸 안 지워서 알았다. {아이}한테는 말을 꺼내려다 만다.', place: 'screen', who: 'partnerOnly', face: 'quiet', run: 'rest', light: 'night' },
+      slip: { t: '{아이}이/가 적어 놓은 대학 때문에 한바탕한 뒤로 {짝}이/가 그 대학을 몰래 찾아본다. 검색한 걸 안 지워서 알았다. {아이}한테는 말을 꺼내려다 만다.', place: 'screen', who: 'partnerOnly', face: 'quiet', run: 'rest', light: 'night' },
     },
     { t: '교복을 직접 빨겠다고 해서 맡겼더니 {아이}이/가 세제를 반 통이나 부었다. 욕실 바닥까지 거품이 넘쳤다. 주머니는 먼저 뒤졌다고 동전을 보여 준다.', place: 'house:8', who: 'me', face: 'startled', run: 'rest', emote: '땀', fx: '스스로+1' },
     { t: '{짝}이/가 검은 티셔츠에 붙은 흰 가루를 떼면서 뭘 같이 빨았냐고 투덜댔다. 그게 {아이} 성적표라는 건 나랑 {아이}만 안다.', place: 'house:7', who: 'family', face: 'giggle', run: 'rest' },

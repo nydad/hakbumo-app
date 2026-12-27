@@ -51,11 +51,13 @@
   // ── 오랜만에 나온 친구 ──
   const old = (s) => (stage(s) ? '초등학교 때 같은 반이던' : year(s) > 2 ? '작년에 같은 반이던' : '')
   const fresh = (s) => s.flags?.newSchool != null && newBuddy(s) && !!s.named && s.named[calledName(buddyName(s))] == null
+  // 셋이 다니다 갈라진 뒤(w-three-bad)로 처음 나오는 단짝. 그사이에 다시 친해진 것으로 말해 준다.
+  const remade = (s) => s.named?.[nameTags.친구(s)] <= s.seen?.['w-three-bad'] + 3
   // 이름표마다 붙일 말. 빈 글이면 안 붙인다.
   const intros = {
     ...Object.fromEntries(Object.values(paths.tags).map((tag) => [tag, old])),
     // 전학 와서 사귄 단짝은 처음 나올 때 누구인지 말해 준다.
-    친구: (s) => (palGone(s) ? '' : fresh(s) ? '새 학교에서 사귄' : '단짝'),
+    친구: (s) => (palGone(s) ? '' : fresh(s) ? '새 학교에서 사귄' : remade(s) ? '다시 친해진' : '단짝'),
     // {이웃}네는 같은 동 8층이다. 옆집인 것은 시골집으로 이사한 집뿐이다.
     이웃: (s) => (!countryside(s) ? '같은 동 사는' : s.flags.moved == null ? '' : '옆집 사는'),
     // 말문을 닫은 집의 부모는 아직 누구를 좋아하는지 모른다.

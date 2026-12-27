@@ -31,7 +31,7 @@ Object.assign(afterBook, {
   ],
   'g-leave': [
     { t: '전학 갈 학교 교복을 맞추러 갔다. {아이}이/가 전에 입던 교복은 어떻게 하냐고 물었다. 몇 달 안 입어서 새것 같은데 물려줄 데도 없다.', place: 'store', who: 'me', face: 'quiet', run: 'walk', if: (s) => !!s.high?.left || s.flags.leftJasa != null },
-    { t: '{아이}이/가 방학 보충을 하루도 안 빠지고 나간다. 한 학기만 더 다녀 보기로 했더니 자기도 급한 모양이다. 방학인데도 여섯 시에 일어난다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', emote: '땀' },
+    { t: '{아이}이/가 방학 보충을 하루도 안 빠지고 나간다. 한 학기만 더 다녀 보기로 했더니 자기도 급한 모양이다. 방학인데도 여섯 시에 일어난다.', place: 'door', who: 'child', face: 'sleepy', run: 'walk', emote: '땀', if: (s) => !restSummer(s) },
     { t: '전학 가는 {아이} 반 친구가 문제집을 여러 권 주고 갔다고 한다. {아이}은/는 받아 와서 꽂아만 놨다. {짝}은/는 그걸 보고 우리도 갔어야 하나 또 고민한다.', place: 'desk', who: 'child', face: 'quiet', run: 'rest' },
   ],
   'g-leave2': [

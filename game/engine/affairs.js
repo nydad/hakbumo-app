@@ -1332,7 +1332,8 @@ function slideLine(s) {
         way = slideWay(s, id, kind),
         mark = 'slide/' + id + (way === 'held' ? 'start' : way),
         n = (s.count[mark] = (s.count[mark] || 0) + 1),
-        r = unseenRow(s, 'slide/' + id + shelf, e[shelf], ((s.slideUsed ||= {})[id + shelf] ||= [])),
+        // 진로 칸 싸움에 져서 아이가 존댓말만 하는 세 달(senior.js 의 cruxMute)에는 아이가 먼저 말을 거는 줄을 빼고 숫자만 말한다.
+        r = unseenRow(s, 'slide/' + id + shelf, id !== 'couple' && s.cruxMute ? [] : e[shelf], ((s.slideUsed ||= {})[id + shelf] ||= [])),
         was = st?.said ?? now
       if (st) Object.assign(st, { told: week, said: now })
       s.whyAt = week

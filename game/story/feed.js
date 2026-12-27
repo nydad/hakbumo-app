@@ -5546,7 +5546,7 @@ const feedLines = [
     t: '{아이}이랑/랑 나란히 서서 양치를 했다. 거울 보고 웃기는 바람에 치약이 다 튀었다.' },
   { act: 'rest', st: [1], if: (s) => !s.family.girl, place: 'shutDoor', who: 'child', face: 'home',
     run: 'rest', emote: '♪',
-    t: '방에서 {아이}이/가 노래를 부르는데 목소리가 많이 굵어졌다. 전화도 이제 {짝}인 줄 아는 사람이 있다.' },
+    t: '방에서 {아이}이/가 노래를 부르는데 목소리가 많이 굵어졌다. 이제 전화를 받으면 어른인 줄 아는 사람도 있다.' },
   { act: 'rest', lean: 'love5', st: [1, 2], place: 'shutDoor', who: 'child', face: 'giggle', run: 'cheer', emote: '♪',
     t: '{아이}이/가 노래를 녹음하는데 내가 밥 먹으라고 부르는 바람에 망쳤다. 다시 한다고 저녁이 늦어졌다.' },
   { act: 'rest', st: [0, 1, 2], place: 'kitchen', who: 'family', face: 'home', run: 'rest', emote: '♪',

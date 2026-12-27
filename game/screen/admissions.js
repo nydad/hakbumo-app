@@ -1845,7 +1845,7 @@ function termView(item = s.queue[0]) {
       grade != null && paper?.rows?.length && s.turn - paper.turn <= 2 && paper.rows.every((v) => v.band) && gradeText(mean(paper.rows.map((v) => v.band))) !== gradeText(grade)
         ? '수행평가와 다른 과목까지 넣은 이번 학기 등급이에요. 시험 때 본 다섯 과목 평균과는 달라요.'
         : ''
-  const core = r.rows.filter((v) => !v.art),
+  const core = r.rows.filter((v, i) => !v.art && !(i === 1 && mathOff(s))),
     best = core.reduce((a, b) => (b.score > a.score ? b : a)),
     worst = core.reduce((a, b) => (b.score < a.score ? b : a)),
     // 바로 옆 보기도 이 성적표에 찍힌 과목으로 묻는다.

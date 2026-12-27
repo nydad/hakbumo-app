@@ -994,7 +994,7 @@ const handedBook = {
   'c-refund3': { me: true, what: '200일을 다 들으면 수강료를 돌려주는 인강을 {아이}이/가 다 들었다. 세금을 빼고 38만 2천 원이 나온다. 돈은 내 카드로 냈는데 {아이}은/는 자기 돈인 줄 안다.' },
   'c-ticket2': { me: true, what: '공연 표를 판다고 속여 {아이} 세뱃돈 14만 원을 가져간 사기범이 잡혔다. {아이}과/와 동갑이라는데, 그 애 엄마가 돈을 돌려주겠다고 전화해서 자꾸 죄송하다고 한다.' },
   'c-critic2': { me: true, what: '{아이}이/가 내 계정으로 떡볶이 후기를 하도 많이 써서, 사장님이 새로 만든 로제를 먹어 보라고 토요일에 초대하셨다. 쓴 사람이 학생인 건 모르신다.' },
-  'd-fine-jar': { me: true, what: '일요일 저녁에 빠지면 만 원씩 내기로 한 벌금통을 열었다. 내가 낸 게 17만 원으로 제일 많고 {아이}은/는 한 번도 안 빠졌다.' },
+  'd-fine-jar': { me: true, what: '일요일 저녁에 빠지면 만 원씩 내기로 한 벌금통을 열었다. 내가 낸 게 17만 원으로 제일 많고 {아이}은/는 한 번도 안 냈다.' },
   'e-grannyknows': { me: true, what: '{아이}이/가 재수하는 걸 할머니께 숨기고 두 달째 학교에서 돈가스를 먹었다고만 했다. 그런데 할머니가 전화해서 시험이 11월이 맞냐고 물으신다. 눈치채신 것 같다.' },
   'f-formal': { me: true, what: '{단짝}이/가 요리 학교로 간 뒤로 둘이 얼굴 볼 일이 줄었다. 오늘 {단짝}네 가게에 치킨을 시키는데 {단짝}이/가 받아서 {아이}이/가 존댓말로 주문했다.' },
   'f-approval': { me: true, what: '팀장이 된 뒤로 늦는 날이 많다. 밤에 들어오니 용돈을 2만 원만 올려 달라는 {아이} 메모가 식탁에 있다. 답은 밑에 써 놓으란다.' },
@@ -1063,7 +1063,7 @@ const passScreens = (() => {
         was = termGrade(z, z.academic.at(-2)),
         grade = termGrade(z, r),
         way = termWay(z, z.academic.length - 1),
-        core = r.rows.filter((v) => !v.art).toSorted((a, b) => b.score - a.score),
+        core = r.rows.filter((v, i) => !v.art && !(i === 1 && mathOff(s))).toSorted((a, b) => b.score - a.score),
         name = '고' + (year(s) - 6) + ' ' + (month(s) === 7 ? 1 : 2) + '학기 성적표'
       if (grade != null && was != null ? grade - was >= 0.5 : r.score - s.academic.at(-1).score <= -5) return null
       // 영재학교 성적표에는 등급이 없어서 점수로 말한다.

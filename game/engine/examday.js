@@ -101,7 +101,9 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       .map((r, i) => ({ ...(typeof r === 'string' ? { t: r } : r), i }))
       .filter((r) => (!r.if || r.if(s, x)) && !(on(s, 'separate') && /[{](짝|다른부모)[}]/.test(r.t)) && !(hidden(s) && /할머니(한테|께)/.test(r.t)) &&
         // 수행평가 0점을 숨기다 싸우는 동안(stories-hx.js 의 report)과 진로 칸 싸움 뒤에 말을 안 하는 동안에는 껴안고 노래하는 글이 안 맞는다.
-        !((s.crux?.id === 'report' || s.cruxMute) && box.startsWith('aim-won') && !r.sore))
+        !((s.crux?.id === 'report' || s.cruxMute) && box.startsWith('aim-won') && !r.sore) &&
+        // 존댓말만 하는 동안에는 반말이 적힌 글도 뺀다.
+        !(s.cruxMute && ['aim-far', 'aim-near'].includes(box) && /“/.test(r.t)))
     // 목표 쪽지를 떼고 붙이는 말은 한 판에 한 번이면 된다. 그다음부터는 쪽지가 안 나오는 말부터 고른다.
     const slips = (r) => box.startsWith('aim-') && /쪽지|포스트잇/.test(r.t)
     const news = open.filter((r) => !words.includes(r.i)),
@@ -903,7 +905,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
       bands = (r) => sum(r.map((q) => q.band))
     const listOf = {
       avg: () => Array.from({ length: mock ? 36 : 16 }, (_, i) => i + 5).map((want) => ({ type: 'avg', want, odds: rate((r) => bands(r) <= want) })),
-      sub: () => five.flatMap((_, sub) => Array.from({ length: mock ? 7 : 4 }, (_, i) => ({ type: 'sub', sub, want: i + 1, odds: rate((r) => r[sub].band <= i + 1) }))),
+      sub: () => five.flatMap((_, sub) => sub === 1 && mathOff(s) ? [] : Array.from({ length: mock ? 7 : 4 }, (_, i) => ({ type: 'sub', sub, want: i + 1, odds: rate((r) => r[sub].band <= i + 1) }))),
       score: () =>
         five.flatMap((_, sub) => [...new Set(rows.map((r) => r[sub].score))].filter((n) => n < 100).map((want) => ({ type: 'score', sub, want, odds: rate((r) => r[sub].score >= want) }))),
     }

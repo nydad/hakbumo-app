@@ -175,7 +175,7 @@ const slides = {
       { t: '{아이} 일로 속이 타던 차에 {짝}이/가 잠깐 나가자고 했다. 동네를 두 바퀴 돌면서 얘기하고 나니 혼자 끙끙댈 때보다는 나았다.', place: 'shadows', who: 'couple', face: 'quiet', run: 'walk', light: 'night', if: slideHurt },
       { t: '수능 볼 때까지는 집에서 큰소리 내지 말자고 {짝}과/와 약속했다. 그 얘기를 하다가 옛날 얘기까지 나와서 맥주를 한 캔씩 더 땄다.', place: 'kitchenNight', who: 'couple', face: 'home', run: 'talk', light: 'night', emote: '♪', if: (s) => year(s) >= 9 && !finished(s) },
       { t: '주말에 장 보러 가는데 {짝}이/가 따라나섰다. 카트를 밀면서 쓸데없는 걸 자꾸 담아도 혼자 다닐 때보다는 낫다.', place: 'outside:1', who: 'couple', face: 'home', run: 'walk', light: 'day', emote: '♪' },
-      { t: '올해 {짝} 생일에는 미역국을 끓였다. 작년에는 둘 다 바빠서 그냥 넘어갔다. {짝}이/가 먹기 전에 사진부터 찍어서 자기 어머니한테 보냈다.', place: 'dinner', who: 'couple', face: 'home', run: 'rest', emote: '♪', if: (s) => s.seen['c-miyeok'] == null && [9, 10].includes(month(s)) },
+      { t: '올해 {짝} 생일에는 미역국을 끓였다. 작년에는 둘 다 바빠서 미역국까지는 못 끓였다. {짝}이/가 먹기 전에 사진부터 찍어서 자기 어머니한테 보냈다.', place: 'dinner', who: 'couple', face: 'home', run: 'rest', emote: '♪', if: (s) => s.seen['c-miyeok'] == null && [9, 10].includes(month(s)) },
     ],
     holdWhy: [
       '‘우리 둘을 챙긴다’를 골라서 부부 사이가 더 멀어지지 않는다(지금 {값}). 54가 되기 전에 그만두면 다시 내려간다.',

@@ -1043,7 +1043,8 @@ const storiesU = (() => {
     tale('fake', '고2-4', '고3-4', '학원', {
       odds: 0.8,
       months: [4, 7, 12, 1],
-      if: (s) => cram(s) && Math.min(s.국어, s.수학, s.영어, s.사회, s.과학) < 72,
+      // 쓰러진 뒤 병실에서 제일 약한 과목을 같이 접기로 한 집(hx-empty-lost)에서는 그 점수를 숨길 까닭이 없다.
+      if: (s) => cram(s) && Math.min(s.국어, s.수학, s.영어, s.사회, s.과학) < 72 && pastChoice(s, 'hx-empty-lost') !== 1,
       place: 'chat',
       who: 'me',
       face: 'uneasy',

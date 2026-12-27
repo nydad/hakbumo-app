@@ -27,7 +27,8 @@ const cruxText = {
       [s.seen['f-mail'] != null || s.flags.contestKind === 0 ? '국어국문학과' : '사학과', '경영학과'],
       ['천문학과', '컴퓨터공학과'],
       ['동물자원학과', '약학과'],
-      ['영상학과', '간호학과'],
+      // 그림을 배우러 예고까지 보낸 집에서는 나도 그림 쪽 과를 적는다.
+      ['영상학과', highKind(s) === 'art' && artOf(s) === 0 ? '시각디자인과' : '간호학과'],
     ][(s.crux?.id === 'paper' ? s.crux : s.cruxes?.paper)?.track ?? mainTrack(s)] || ['사학과', '경영학과'],
 }
 const storiesHx = (() => {
@@ -165,7 +166,7 @@ const storiesHx = (() => {
       {
         place: 'counsel', who: 'teacher', face: 'uneasy', tone: 'awkward', alarm: 'phone',
         title: '되돌릴 수 없는 0점',
-        text: (s) => `담임 선생님이 나를 학교로 부르셨다. 이번 학기 ${sub(s)} 수행평가 가운데 네 개가 0점이란다. “이제는 받아 줄 수가 없습니다. ${sub(s, '은/는')} 이번 학기에 한 등급 내려갈 거예요. 이대로면 다음 학기도 마찬가지고요. 대학에 내는 기록에 그대로 남습니다.”`,
+        text: (s) => `담임 선생님이 나를 학교로 부르셨다. 그동안 본 ${sub(s)} 수행평가 가운데 네 개가 0점이란다. “이제는 받아 줄 수가 없습니다. ${sub(s, '은/는')} 다음 성적표에서 한 등급 내려갈 거예요. 그다음 학기도 마찬가지고요. 대학에 내는 기록에 그대로 남습니다.”`,
         pick: [
           { say: '“남은 거라도 하게 도와주세요” 한다', mark: '나서기', fx: '꾸준+5 신뢰-9 스트레스+9 정보+3', then: '선생님이 다음 학기 날짜를 표로 뽑아 주셨다. {아이}은/는 표를 받아서 접었다. “어차피 늦었잖아.” 내려간 등급은 안 돌아온다. 그래도 고2부터 올리면 뒤의 성적이 더 많이 들어간다고 하셨다.', who: 'child', face: 'quiet' },
           { say: '집에 와서 {아이} 옆에 말없이 앉는다', mark: '기다리기', fx: '신뢰-5 의욕-8 짜증+7', then: '{아이}은/는 벽을 보고 누워 있었다. “대학 기록에 남는대?” 그렇다고 했다. 이불이 한 번 들썩였다. 등을 쓸어 주니 밀어내지는 않았다. 내려간 성적은 어쩔 수 없으니 지금은 {아이}부터 챙겨야겠다.', place: 'room', who: 'child', face: 'quiet' },
@@ -281,7 +282,7 @@ const storiesHx = (() => {
       {
         place: 'counsel', who: 'child', face: 'sulky', tone: 'upset',
         title: '선생님 앞에서 싸웠다',
-        text: (s) => `상담실에서 내가 ${majors(s)[1]} 얘기를 꺼내자 {아이}이/가 소리쳤다. ` + ear('paper', '“{나}은/는 내 얘기 끝까지 들은 적 한 번도 없잖아! 맨날 중간에 끊잖아!”', '“{나}도 하고 싶은 거 못 해서 후회한다며! 나는 하고 싶은 거 하라며! 초등학교 때 그랬잖아!”')(s) + ' 선생님이 물컵을 밀어 주셨다. 진로 칸은 아직 비어 있다.',
+        text: (s) => `상담실에서 내가 ${majors(s)[1]} 얘기를 꺼내자 {아이}이/가 소리쳤다. ` + ear('paper', '“{나}은/는 내 얘기 끝까지 들은 적 한 번도 없잖아! 맨날 중간에 끊잖아!”', '“{나}도 하고 싶은 거 못 해서 후회한다며! 나는 하고 싶은 거 하라며! 전에 그랬잖아!”')(s) + ' 선생님이 물컵을 밀어 주셨다. 진로 칸은 아직 비어 있다.',
         pick: [
           { n: -2, say: '“취직은 어떻게 할 건데?” 하고 되묻는다', mark: '밀기', fx: '집중+4 신뢰-8 짜증-3', then: '{아이}이/가 대답을 못 했다. 이긴 것 같았는데 {아이} 얼굴을 보니 아니었다. 선생님이 일주일 뒤에 다시 보자고 하셨다. 집에 가는 길에 {아이}은/는 나보다 열 걸음 앞에서 걸었다.', place: 'wayHome', face: 'quiet' },
           { n: 1, say: '“일주일만 더 생각하고 올게요” 한다', mark: '기다리기', fx: '신뢰+3 짜증+5 스트레스-3', then: '선생님이 달력에 동그라미를 치셨다. 마감까지는 아직 시간이 있다. {아이}은/는 복도에서 “어차피 또 내 말 안 들을 거면서” 했다. 화가 난 말투였는데 엘리베이터는 나를 기다렸다가 같이 탔다.', place: 'hallway', face: 'uneasy' },
@@ -659,7 +660,7 @@ const cruxBook = {
   empty: {
     // 책을 펴도 안 읽히는 동안 미루는 이야기. 제 발로 공부를 더 하거나 대학 얘기로 들뜬다. h-burnout 은 같은 일이다.
     clash:
-      ('d-idcard d-lasttrip u-campus u-four u-four-spoon u-three u-major u-nosusi u-count u-short u-report u-nightcar d-seat31 d-ingang d-stream d-stream-sleep d-quitall d-mydream d-noise d-notes d-seteuk d-sleepcafe d-cleanup d-chongmu d-run d-elective d-cherry d-bongtu d-live-queue ' +
+      ('d-idcard d-lasttrip u-campus u-four u-four-spoon u-three u-major u-nosusi u-count u-short u-report u-nightcar d-seat31 d-ingang d-stream d-stream-sleep d-quitall d-mydream d-noise d-notes d-seteuk d-sleepcafe d-ambulance d-cleanup d-chongmu d-run d-elective d-cherry d-bongtu d-live-queue ' +
         's-eggs s-legshake s-coffee s-pen s-phonemath s-listening s-swap v-ai v-top v-contest v-contest-end v-top-why v-sigh v-sigh-count h-burnout h-answer h-jump').split(' '),
     name: '한 글자도 안 들어온다', tip: '쉬엄쉬엄 가는 카드나 {아이} 옆에 있어 주는 카드를 고르면 조금 수월해져요.',
     lean: (s) => 1 + (s.피로 > 52 ? 0.9 : 0) + (s.temper.detail || s.temper.competitive ? 0.4 : 0),

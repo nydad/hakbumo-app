@@ -176,7 +176,8 @@ const homeLines = [
   { act: 'town', town: 2, st: [1], months: [3, 4, 5, 6, 9, 10, 11], place: 'hallway', who: 'friend',
     face: 'giggle', run: 'walk',
     t: '이 동네 중학교는 한 학년이 열다섯 반이나 된다. {아이}은/는 {친구}과/와 반이 끝에서 끝이라 쉬는 시간에 만나기도 힘들다고 한다.' },
-  { act: 'town', town: 2, st: [1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat, place: 'gate',
+  // 버스를 타고 먼 고등학교에 다니는 아이는 자전거로 안 간다.
+  { act: 'town', town: 2, st: [1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat && (stage(s) === 1 || onFoot(s)), place: 'gate',
     face: 'uneasy', run: 'walk', emote: '?', light: 'day',
     t: '목동 애들은 자전거로 학교에 다닌다. 교문 앞에 이백 대는 서 있다. {아이} 자전거에는 찾기 쉽게 안장에 테이프를 붙여 줬다.' },
   { act: 'town', town: 2, st: [1, 2], if: (s) => !s.sat, place: 'street', who: 'me', face: 'home',
@@ -1971,7 +1972,7 @@ const homeLines = [
     t: '{아이} 방에서 흥얼거리는 소리가 났다. {짝}이/가 설거지하다 말고 물을 잠갔다. 오랜만이라 둘이 서서 들었다.' },
   { act: 'hush', st: [1, 2], if: (s) => !s.sat, place: 'room', who: 'me', face: 'quiet', run: 'talk',
     emote: '...', light: 'night',
-    t: '“내일은 여섯 시 반에 깨워 줘.” 며칠을 누워만 있던 {아이}이/가 자기 전에 말했다. 내 휴대폰 알람까지 같이 맞춰 놨다.' },
+    t: '“내일은 여섯 시 반에 깨워 줘.” 며칠 말이 없던 {아이}이/가 자기 전에 말했다. 내 휴대폰 알람까지 같이 맞춰 놨다.' },
   { act: 'hush', st: [2], place: 'living', who: 'me', face: 'quiet', run: 'phone', emote: '...',
     t: '{아이}이/가 전화를 끊고 할머니 목이 쉬셨다고 걱정한다. 자기도 힘들 텐데 그런다. 할머니 댁에 배를 한 상자 보냈다.' },
   { act: 'hush', st: [0, 1, 2], place: 'dinner', who: 'meOnly', run: 'rest', emote: '...',

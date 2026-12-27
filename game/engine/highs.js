@@ -59,6 +59,8 @@ const highName = (s, key) => (key === 'art' && artOf(s) === 2 ? highs.art.also :
 // 학교 이름으로 갈래를 안다. 졸업한 뒤에도 나온 학교를 물을 때 쓴다.
 const wentTo = (s) => (s.school && highKinds.find((k) => k !== 'local' && [highs[k].name, highs[k].also].includes(s.school))) || 'local'
 const highKind = (s) => (year(s) >= 7 && year(s) < 10 ? wentTo(s) : 'local')
+// 수학은 접기로 하고 문제집까지 버린 예고 아이(stories-q.js 의 g-art-study). 수학 등급을 목표로 걸거나 수학을 제일 잘했다고 하지 않는다.
+const mathOff = (s) => highKind(s) === 'art' && pastChoice(s, 'g-art-study') === 0
 // 옛 저장에서 별마루고에 다니던 집은 그때 낸 대로 한 달에 45만 원이다.
 function highOf(s) {
   const kind = highKind(s),

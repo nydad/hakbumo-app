@@ -17,7 +17,8 @@ const linesR = [
     t: '할머니가 윷가락 하나를 방석 밑에 숨기셨다가 {아이}한테 들켰다. 결국 할머니 편이 져서 같은 편이던 내가 설거지를 했다.' },
   { act: 'grandma', st: [0], place: 'outside:1', face: 'proud', run: 'walk', emote: '♪', light: 'day', fx: '스스로+1',
     t: '할머니 심부름으로 두부를 사러 간 {아이}이/가 콩나물까지 들고 왔다. 두부 파는 아주머니가 할머니 손주인 걸 알아보고 덤으로 주셨단다.' },
-  { act: 'grandma', st: [1, 2], if: (s) => !s.sat && !on(s, 'hired'), place: 'grandma', who: 'grandmaMe', run: 'rest', emote: '♥',
+  { act: 'grandma', st: [1, 2], if: (s) => s.turn > 53 && !s.sat && !on(s, 'hired'), place: 'grandma', who: 'grandmaMe', run: 'rest', emote: '♥',
+    // 중1 1학기는 시험이 없는 자유학기다.
     t: '할머니 댁 달력을 보니 {아이} 시험 날짜에 동그라미가 쳐져 있다. 나는 말씀드린 적이 없는데 {아이}한테 직접 물어보셨다고 한다.' },
   { act: 'grandma', st: [1], months: [3, 4], place: 'chat', who: 'grandma', face: 'shy', run: 'phone', emote: '♪',
     t: '할머니가 보고 싶다고 하셔서 {아이}이/가 교복 입은 사진을 보내 드렸다. 할머니는 소매를 두 번 접어 줘야겠다고 답을 보내셨다.' },

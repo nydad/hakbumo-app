@@ -1154,7 +1154,7 @@
     wake: {
       good: [{ t: '그 사기 전화가 온 뒤로 할머니는 우리가 전화를 걸면 진짜인지 시험부터 하신다. 오늘은 {아이}이/가 싫어하는 반찬이 뭐냐길래 가지라고 했더니 그제야 안심하셨다.', place: 'living', who: 'meOnly', face: 'giggle', run: 'phone' }],
       bad: [
-        { t: '{아이}이/가 전화를 두 번 못 받았는데 그사이에 나는 학원까지 뛰어갔다. 사기 전화를 받은 뒤로는 나도 내가 유난스럽다.', place: 'street', who: 'me', face: 'uneasy', run: 'walk' },
+        { t: '학원에 도착했다는 {아이} 전화가 십 분 늦었는데 그사이에 나는 학원까지 뛰어갔다. 사기 전화를 받은 뒤로는 나도 내가 유난스럽다.', place: 'street', who: 'me', face: 'uneasy', run: 'walk' },
         { t: '사기 전화를 받은 뒤로 돈을 보낼 때마다 겁이 난다. 은행에서 받는 사람 이름을 몇 번이나 다시 보느라 뒤에 줄이 길어졌다.', place: 'bank', who: 'meOnly', face: 'uneasy', run: 'rest' },
       ],
     },

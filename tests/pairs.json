@@ -360,5 +360,18 @@
   {"after": "r-class", "then": "r-party", "not": "초5 때 생일잔치", "pick": 0},
   {"after": "z-hae-typhoon", "then": "z-hae-typhoon", "area": 6, "not": "바다를 구경"},
   {"after": "u-three", "pick": 0, "then": "hx-empty-1", "not": "저녁 일곱 시부터"},
-  {"after": "hx-empty-4", "then": "u-sat", "not": "겨울에 울면서"}
+  {"after": "hx-empty-4", "then": "u-sat", "not": "겨울에 울면서"},
+  {"after": "w-granny-result", "pick": 0, "then": "w-granny-bad", "truth": "pills", "affair": "granny", "not": "여태 약을 못 줄여 드렸다"},
+  {"after": "p-name", "pick": 1, "then": "p-check-mine", "not": "나한테 했던 말과 똑같다"},
+  {"after": "h-broke", "pick": 0, "then": "e-alarm", "not": "천장에 옛날에"},
+  {"after": "f-oldcomic", "then": "hx-paper-2", "not": "초등학교 때 그랬잖아"},
+  {"after": "r-run", "then": "s-longrun", "not": "첫날은 둘 다"},
+  {"after": "c-dots", "pick": 0, "then": "d-ambulance", "not": "위치 공유를 켜"},
+  {"after": "d-bet", "pick": 0, "then": "d-bet-july", "not": "점수는 엉망"},
+  {"after": "d-first-me", "pick": 2, "then": "d-checkup", "not": "미루고 미루던"},
+  {"after": "d-winter-camp", "pick": 1, "then": "d-fine-jar", "not": "한 번도 안 빠졌다"},
+  {"after": "hx-report-5", "then": "hx-report-lost", "not": "이번 학기에 한 등급"},
+  {"after": "w-newkid-open", "then": "a-group", "not": "애들 다섯이 왔는데", "blocked": true},
+  {"after": "v-track", "then": "s-longrun", "not": "긴 건 싫어하는"},
+  {"after": "hx-empty-lost", "pick": 1, "then": "u-fake", "not": "2등급이었다", "blocked": true}
 ]
