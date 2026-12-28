@@ -6904,6 +6904,37 @@ test('다음 회차: 부모의 얼굴은 이어진 나이대로이고, 앞에서
     same(e.epilogue(copy(s), -1), two)
   }
 })
+test('결말의 기억: 책상 밑에서 함께 본 만화 한 컷이 십 년 뒤에도 그 집 것인 채로 돌아온다', () => {
+  const play = (s, turn, id, i) => {
+    s.turn = turn
+    const item = { kind: 'story', id, week: 0 }
+    s.queue = [item]
+    e.openStory(s, item)
+    return e.choose(s, item, i).then
+  }
+  const pages = [/손전등/, /장래 희망/, /지우개만/], echoes = new Set()
+  for (const [i, page] of pages.entries()) {
+    const s = e.startFamily({ name: '하린', mom: 1, girl: 1 }, 22)
+    play(s, 25, 'ho-r-desk', i)
+    delete s.flags.springPick
+    assert.match(play(s, 35, 'ho-back-r-desk', 1), page)
+    const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+    z.turn = 119
+    for (const far of [false, true]) {
+      const echo = e.afterYears.echo(z, far)
+      assert.match(echo.text, page)
+      assert.match(echo.text, far ? /다음 것도 보여 줄래/ : /다음 편은 언제 나와/)
+      assert(!flaws(echo.text).length && !/[{}]|undefined/.test(echo.text))
+      echoes.add(echo.text)
+    }
+    delete z.seen['ho-r-desk']
+    assert.match(e.afterYears.echo(z, false).text, /만화를 보는 내 옆모습/)
+    assert.doesNotMatch(e.afterYears.echo(z, true).text, /손전등|장래 희망|지우개만/)
+    z.flags.first.spring[1] = 0
+    assert.match(e.afterYears.echo(z, false).text, /결혼/)
+  }
+  assert.equal(echoes.size, 6)
+})
 test('결말의 기억: 첫 봄에 고른 대사와 날짜가 졸업 십 년 뒤까지 가고 사이에 따라 다른 장면이 된다', () => {
   const keys = Object.keys(e.afterYears.spring)
   assert.equal(keys.length, 7)
