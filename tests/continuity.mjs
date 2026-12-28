@@ -23,6 +23,51 @@ function scene(s, turn, id, i, week = 0) {
   return { ...view, result }
 }
 
+// 김밥으로 저녁을 때우던 주. 수업은 다섯 번이어도 학원에는 한 번만 다닐 수 있다.
+{
+  const id = 'h-full', story = e.storyOf(id)
+  const home = (seed, board) => Object.assign(family(seed), { turn: 17, week: 0, seasonAt: 15, board })
+  const mixed = ['academy:1', 'tutor:2', 'tutor:1', 'tutor:3', 'tutor:4', 'rest', 'rest']
+  const starts = new Set()
+  for (const seed of [69, 70, 71]) {
+    const s = home(seed, [...mixed])
+    assert(story.crisis(s))
+    const text = e.tell(s, story.text)
+    starts.add(text)
+    assert.match(text, /과외까지 합치면 저녁 수업이 일주일에 다섯 번/)
+    assert.match(text, /김밥/)
+    s.board = Array(6).fill('academy:1').concat('rest')
+    assert.match(e.tell(s, story.text), /학원에만 일주일에 여섯 번/)
+    s.turn = 86
+    s.board[0] = 'live:2'
+    assert.match(e.tell(s, story.text), /현장 강의까지 합치면 저녁 수업이 일주일에 여섯 번/)
+    s.board = Array(7).fill('tutor:1')
+    assert(!story.crisis(s))
+  }
+  assert.equal(starts.size, 3)
+  function later(i, fatigue, autonomy, stop = false) {
+    const s = home(71, [...mixed]), item = { id, kind: 'story', week: 0 }
+    s.queue = [item]
+    e.openStory(s, item)
+    e.choose(s, item, i)
+    if (!i) assert(!s.board.includes('academy:1'))
+    const a = resume(s)
+    if (stop) a.board = Array(7).fill('rest')
+    Object.assign(a, { 자율: autonomy, 피로: fatigue, 스트레스: 28, week: a.after.find(x => x.id === id).at % 4 })
+    const r = e.afterLine(a)
+    assert.equal(e.afterLine(a), null)
+    return r.text
+  }
+  assert.match(later(0, 38, 62), /국을 끓였더니/)
+  assert.match(later(1, 42, 72), /노란색.*저녁.*밥그릇/)
+  assert.match(later(1, 70, 51), /화살표/)
+  assert.match(later(1, 70, 51, true), /밥그릇/)
+  assert.match(later(2, 70, 51), /안전띠/)
+  assert.match(later(2, 70, 51, true), /그날 학원 안 가고/)
+  assert.match(later(2, 41, 51), /그날 학원 안 가고/)
+  console.log('통과 · 김밥 먹는 세 저녁과 학원·과외·현장 강의, 아이가 시간표에 그려 넣은 저녁과 학원을 그만둔 집')
+}
+
 // 초5 때 같은 숙제가 밀려도 꺼내는 말은 달라진다. 붙는 상장에는 같은 여든네 장이 남는다.
 {
   const worksheets = new Set(), pants = new Set(), notebooks = new Set()

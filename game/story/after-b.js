@@ -204,9 +204,13 @@ Object.assign(afterBook, {
     { t: '밤 열 시에 {아이}이/가 늦는다고 문자를 보냈다. 전화는 켜 놨는데 어디냐고 물어도 답이 없었다. 열한 시 반에 들어오는 소리를 듣고서야 누웠다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', light: 'night', fx: '체력-1' },
   ],
   'h-full': [
-    { t: '학원 하나를 끊고 나서 일주일에 하루는 {아이}이/가 식탁에서 저녁을 먹는다. 오랜만에 국을 끓였더니 간이 안 맞는데도 다 먹었다.', place: 'dinner', who: 'me', face: 'home', run: 'rest' },
-    { t: '{아이} 방에 붙인 색깔 시간표는 벌써 반도 못 지킨다. 밀린 걸 다음 날로 옮기다 보니 쉬는 시간이 제일 먼저 없어졌다. 괜히 붙여 줬나 싶다.', place: 'desk', who: 'child', face: 'sleepy', run: 'write', emote: '...', fx: '스트레스+1' },
-    { t: '학원에 갈 때마다 {아이}이/가 오늘도 그냥 집에 가면 안 되냐고 묻는다. 한 번 학원을 빼 준 뒤로 이런다. 오늘은 도착하고도 안 내려서 애를 먹었다.', place: 'carFront', who: 'me', face: 'sulky', run: 'ride', emote: '...' },
+    { t: '학원 하나를 끊고 비운 저녁에 {아이}이/가 식탁에 앉았다. 오랜만에 국을 끓였더니 싱겁다. 소금을 가지러 일어났는데 그새 그릇을 들고 다 마셨다.', place: 'dinner', who: 'me', face: 'home', run: 'rest' },
+    { t: '색칠한 시간표 옆에 화살표가 잔뜩 그려져 있다. 밀린 걸 다음 날로 옮기다 보니 쉬는 시간이 제일 먼저 없어졌다. 괜히 붙여 줬나 싶다.', place: 'desk', who: 'child', face: 'sleepy', run: 'write', emote: '...', fx: '스트레스+1', forms: [
+      { if: (s) => (s.자율 >= 65 && s.피로 < 60 && s.스트레스 < 60) || lessonsOf(s) < 5, prefer: true, t: '시간표에 내가 안 쓰던 노란색이 늘었다. “노란색은 무슨 과목이야?” “저녁.” {아이}이/가 그 칸에 밥그릇이랑 숟가락까지 그려 놨다. 제일 넓은 칸이다.', place: 'desk', who: 'child', face: 'home', run: 'write', emote: '', fx: '' },
+    ] },
+    { t: '“우리 그날 학원 안 가고 집에 왔잖아.” 또 빼 달라는 얘긴가 싶어 대답을 망설였다. “그때 되게 좋았는데. 집에 와도 잘 때까지 한참 남아서.”', place: 'living', who: 'child', face: 'quiet', run: 'rest', forms: [
+      { if: (s) => has(s, 'academy') && s.피로 >= 60, prefer: true, t: '학원 앞에 다 왔는데 {아이}이/가 안전띠를 안 푼다. “오늘도 그냥 집에 가면 안 돼?” 시동을 끄고 옆을 봤더니 벌써 눈을 감고 있다.', place: 'carFront', who: 'me', face: 'sleepy', run: 'ride', emote: '...' },
+    ] },
   ],
   'h-burnout': [
     { t: '{아이}이/가 부엌에 나와서 계란을 부쳤다. 상담을 다니고 나서 뭘 하겠다고 한 건 처음이다. 껍데기가 씹혔지만 맛있다고 다 먹었다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', fx: '의욕+1', w: 6 },
