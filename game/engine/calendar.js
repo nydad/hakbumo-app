@@ -2050,7 +2050,9 @@ function choose(s, item, i, by = '') {
   // 결과가 정보나 친구 사이를 바꾸기 전, 고를 때 실제로 쓴 확률을 결과 화면에도 남긴다.
   const chance = riskOf(s, p)
   const slipped = roll(s, 'risk/' + e.id + i + '/' + times) < chance
-  const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next } : p,
+  // 부모가 온 집을 뒤진 보기와 아이가 세탁기에서 양말을 찾은 결말은 숫자는 같아도 배경과 표정이 다르다.
+  const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next }
+    : told?.scene ? { ...p, ...told.scene } : p,
     share = his ? hisShare : by === 'child' ? kidShare : (fx) => fx || '',
     fx = share(r.fx)
   // 책상 앞에 붙은 대학은 결과가 마음을 움직이기 전에 정한다. 뒤에 정하면 방금 화면에서 읽은 이름과 달라진다.

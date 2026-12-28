@@ -5405,6 +5405,10 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     [26, 'i-remote'], [29, 'i-shower'], [30, 'i-socks'], [33, 'i-gyul'], [34, 'i-bungeo'],
     [50, 'b-parents'], [51, 'b-mic'], [60, 'b-myself'], [61, 'b-insa'],
   ]
+  const rooms = {
+    'a-worksheet': ['door', 'roomDay'], 'i-socks': ['house:7', 'roomDay'],
+    'b-mic': ['club', 'cafeteria'], 'b-myself': ['living', 'room'], 'b-insa': ['dinner', 'living'],
+  }
   for (const [turn, id] of days) {
     const s = family()
     s.자율 = 95
@@ -5417,6 +5421,17 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     assert.deepEqual(e.passOf(resume(s), item), way, id)
     const r = e.takePass(s, item, way)
     assert.equal(r.then, e.tell(before, e.handedBook[id].kid.did), id)
+    if (rooms[id]) {
+      const [room, together] = rooms[id]
+      assert.equal(r.place, room, id)
+      assert.equal(r.face, e.handedBook[id].kid.scene.face, id)
+      assert.equal(s.log.find((x) => x.body === r.then)?.place, room, id)
+      const manual = structuredClone(before)
+      manual.queue[0].mine = true
+      const mine = e.choose(manual, manual.queue[0], way.pick)
+      assert.equal(mine.place, together, id)
+      assert.notEqual(mine.then, r.then, id)
+    }
     assert(!r.slipped && !/[{}]|undefined/.test(r.then), id)
     for (const k of ['체력', '예민', '배우자', 'style']) assert.deepEqual(s[k], before[k], id + ' ' + k)
     if (id === 'a-materials') assert.equal(r.thing?.id, 'scope')
