@@ -208,3 +208,71 @@ for (const kind of ['기숙', '영재', '빠듯', '별거', '학원 없이', '�
   assert.equal(e.forks.now(s).ask, first)
 }
 console.log('두 기숙학교·생활비·별거·학원 약속·수능 준비의 계절별 선택과 초6에서 중1로 넘어오는 버스 대화 통과')
+
+// 같은 보기를 찍은 기록만으로는 그 뒤 아이가 한 일까지 증명되지 않는다.
+// 보았던 날과 큰일에 가려 못 본 날, 그때 다른 걸 고른 집과 예전 저장을 나란히 읽는다.
+{
+  function select(s, turn, id, i) {
+    Object.assign(s, { turn, week: 0 })
+    const f = e.forks.book.find((r) => r.id === id)
+    assert(f.at.includes(turn), id)
+    const p = f.picks[i]
+    e.forks.take(s, f, { i, name: p[0], fx: p[5] })
+    return s.after.find((x) => x.id === 'only-fork-' + id)
+  }
+  function later(s, x) {
+    for (let at = x.at; at < x.at + 26; at++) {
+      Object.assign(s, { turn: Math.floor(at / 4), week: at % 4 })
+      const line = e.afterLine(s, (k) => k.id === x.id)
+      if (!line) continue
+      assert(line.back.includes(x.title))
+      assert.doesNotMatch(line.text, /[{}]|undefined|NaN|이\/가|은\/는/)
+      assert.equal(e.afterLine(s, (k) => k.id === x.id), null)
+      return line
+    }
+    assert.fail('돌아오지 않은 일 ' + x.id)
+  }
+  const chains = [
+    [[27, 'pool5', 0], /천천히 와/, [33, 'ski5', 0], /수영장에서/],
+    [[27, 'pool5', 0], /천천히 와/, [45, 'swim6', 0], /5학년 여름/],
+    [[48, 'free1', 2], /사십 분/, [54, 'exam1', 2], /사십 분/],
+    [[27, 'lunch56', 1], /설거지할 사람/, [66, 'work2', 0], /설거지는 내 몫/],
+  ]
+  for (const [first, a, second, b] of chains) for (const mode of ['seen', 'unread', 'other', 'old']) {
+    const s = home(62)
+    s.after = []
+    const x = select(s, ...first)
+    if (mode === 'unread') {
+      s.turn = Math.ceil((x.at + x.keep) / 4)
+      assert.equal(e.afterLine(s), null)
+    } else {
+      assert.match(later(s, x).text, a)
+      if (mode === 'old') delete s.forks[first[1]].memory
+      if (mode === 'other') s.forks[first[1]].i = -1
+    }
+    const z = e.mendSave(resume(s))
+    const line = later(z, select(z, ...second))
+    assert.equal(b.test(line.text), mode === 'seen', mode + ' / ' + line.text)
+    if (mode === 'seen') assert(line.moved.some(([, n]) => n > 0))
+  }
+  for (const [id, turn, i, state, good, other] of [
+    ['door2', 60, 0, { 신뢰: 70 }, /발가락/, /다리를 삐/],
+    ['camp2', 63, 0, { 자율: 65, 성실: 54 }, /포크/, /모래/],
+    ['game1', 27, 0, { 자율: 57, 성실: 52 }, /벌써 껐다/, /새벽/],
+    ['late5', 30, 2, { 자율: 54, 신뢰: 62 }, /웃는 얼굴/, /냉장고/],
+    ['high2', 69, 0, { 자율: 65 }, /오르막길/, /고등학교|설명회|학교/],
+  ]) {
+    const s = home(14)
+    s.after = []
+    const x = select(s, turn, id, i)
+    for (const helped of [true, false]) {
+      const z = e.mendSave(resume(s))
+      Object.assign(z, { 신뢰: 50, 자율: 45, 성실: 50 }, helped && state)
+      const line = later(z, x)
+      assert.match(line.text, helped ? good : other)
+      if (helped) assert(line.moved.some(([, n]) => n > 0))
+      assert.equal(z.queue.length, s.queue.length)
+    }
+  }
+  console.log('계절을 건너오는 네 가지 기억과 지나친 장면·옛 저장, 신뢰·자율·성실에 따라 달라진 뒷일 대조 통과')
+}
