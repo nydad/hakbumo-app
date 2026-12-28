@@ -104,7 +104,7 @@ Object.assign(afterBook, {
   'b-parents': [
     { t: '{아이}한테 올 때 우유 좀 사 오라고 카톡을 보냈더니 하트만 하나 왔다. 어버이날에 내가 하트를 잔뜩 보낸 뒤로 이런다. 우유는 안 사 왔다.', place: 'chat', who: 'me', face: 'giggle', run: 'phone', emote: '♥' },
     { t: '서랍에 둔 작년 어버이날 카네이션을 꺼내 식탁에 세웠다. {아이}이/가 보더니 그건 학교 숙제였다고 또 말했다. 그러거나 말거나 나는 계속 세워 둘 거다.', place: 'kitchen', who: 'me', face: 'sulky', run: 'rest', emote: '...' },
-    { t: '{아이}한테 사랑한다는 카톡을 받은 {짝}이/가 그걸 휴대폰 첫 화면으로 해 놓고 회사에서도 자랑했다. {아이}은/는 창피하다며 요즘 꼭 필요한 말만 보낸다.', place: 'living', who: 'partner', face: 'shy', run: 'phone', emote: '♪', light: 'night' },
+    { t: '{아이}한테 사랑한다는 카톡을 받은 {짝}이/가 그걸 휴대폰 첫 화면으로 해 놨다. 시간 좀 알려 달랬더니 휴대폰을 통째로 내민다. {아이}은/는 창피하다며 요즘 꼭 필요한 말만 보낸다.', place: 'living', who: 'partner', face: 'shy', run: 'phone', emote: '♪', light: 'night' },
   ],
   'f-bowls': [
     { t: '엘리베이터에서 만난 {이웃} 엄마가 이제 차에서 김밥 대신 밥을 먹인다며 보온 도시락을 보여 줬다. 뒤에 선 {이웃}이/가 기운이 없어 보여서 안쓰러웠다.', place: 'elevator', who: 'moms', face: 'quiet', run: 'rest', emote: '...' },

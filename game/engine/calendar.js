@@ -2054,7 +2054,8 @@ function choose(s, item, i, by = '') {
   const r = slipped ? { ...p.risk, flag: p.risk.flag ?? p.flag, next: p.risk.next ?? p.next }
     : told?.scene ? { ...p, ...told.scene } : p,
     share = his ? hisShare : by === 'child' ? kidShare : (fx) => fx || '',
-    fx = share(r.fx)
+    // 아이가 먼저 해낸 일에는 부모가 시킨 보기와 다른 결과가 있을 수 있다.
+    fx = share(by === 'child' && !slipped ? told?.fx ?? r.fx : r.fx)
   // 책상 앞에 붙은 대학은 결과가 마음을 움직이기 전에 정한다. 뒤에 정하면 방금 화면에서 읽은 이름과 달라진다.
   const goal = r.goal && { id: goalOf(s), turn: s.turn, ...(r.goal === 'near' ? { near: nearGoal(s) } : {}) }
   // 성향은 부모가 이렇게 하자고 했을 때의 반응이다. 혼자 귤을 나눠 준 아이한테

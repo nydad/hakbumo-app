@@ -5436,8 +5436,12 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     }
     assert(!r.slipped && !/[{}]|undefined/.test(r.then), id)
     for (const k of ['체력', '예민', '배우자', 'style']) assert.deepEqual(s[k], before[k], id + ' ' + k)
-    if (id === 'a-materials') assert.equal(r.thing?.id, 'scope')
+    if (id === 'a-materials') {
+      assert.equal(r.thing?.id, 'scope')
+      assert.equal(s.스트레스, before.스트레스)
+    }
     if (id === 'b-parents') {
+      assert.equal(s.스트레스, before.스트레스)
       const copy = resume(s), next = copy.after.find((x) => x.id === id)
       copy.turn = Math.floor(next.at / 4)
       copy.week = next.at % 4
@@ -5462,4 +5466,27 @@ for (const social of [true, false]) {
   assert.equal(s.스트레스, 26)
   assert.equal(s.친구, 53)
   assert.equal(s.자율, 67)
+}
+
+// 아이가 먼저 톡을 보낸 어버이날과 헌 폰을 담임이 직접 발견한 날.
+for (const mom of [1, 0]) {
+  const s = family(71, 1, mom), other = mom ? '아빠' : '엄마'
+  s.flags.phone = 1
+  scene(s, 50, 'b-parents')
+  const otherBefore = s.다른신뢰, stress = s.스트레스
+  const text = e.choose(s, s.queue[0], 2, 'child').then
+  assert(text.includes(other + '도 사랑해.') && text.includes(other + '는 초성 퀴즈 못 풀잖아.'), text)
+  assert(s.다른신뢰 > otherBefore)
+  assert.equal(s.스트레스, stress)
+  const a = family(71, 1, mom)
+  a.flags.phone = 1
+  scene(a, 86, 'c-fakephone')
+  const plain = structuredClone(a), trust = a.신뢰, before = a.스트레스
+  const phone = e.choose(a, a.queue[0], 0, 'child')
+  assert.match(phone.then, /선생님이 충전.*앞니 빠진 사진/)
+  assert.equal(a.신뢰, trust)
+  assert(a.스트레스 > before)
+  const rule = e.choose(plain, plain.queue[0], 0)
+  assert.match(rule.then, /배신자/)
+  assert(plain.신뢰 < trust)
 }
