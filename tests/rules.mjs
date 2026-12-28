@@ -4028,6 +4028,98 @@ test('부탁: 세 장의 어려움과 상이 다르고, 잊고 살면 셋에 하
     sizeOf = (fx) => e.readEffects(fx).reduce((n, [, v]) => n + v, 0)
   for (const who of asks.people) for (const lv of [1, 2]) assert(sizeOf(asks.giftOf(s, who, true, lv)) < sizeOf(asks.giftOf(s, who, true, lv + 1)))
 })
+test('부탁: 다 채워도 목표가 늘지 않는다. 계속 하던 집은 학년 말에 덤을 받는다', () => {
+  const { asks, askTalk } = globalThis
+  const s = at(25, 1, { mom: true })
+  s.history = []
+  s.papers = []
+  const row = { who: 'child', key: 'hobby', need: 48, lv: 1 }
+  asks.take(s, 0, [row])
+  assert.match(askTalk.why(s, row), /엄마 가르쳐 줄게/)
+  for (let t = 24; t < 36; t++) {
+    s.turn = t
+    s.history.push({ turn: t, board: ['hobby:3', 'hobby:3', 'rest', 'rest', 'rest', 'rest', 'family'] })
+    asks.month(s)
+    if (t === 29) {
+      const a = asks.now(copy(s))
+      assert.equal(a.got, row.need)
+      assert.equal(a.more, 0)
+      assert.equal(a.state, 'done')
+      assert(!a.hot)
+      assert.equal(s.asks.up, 96)
+      assert.match(a.brief, /약속 지켰어요/)
+      assert.doesNotMatch(a.brief + asks.strip(s), /더 하면|지켜야|주에 저녁|남았고/)
+      assert.equal(asks.tag(s, 'dir', 'like'), '')
+      const paper = s.papers.find((p) => /다 채웠다/.test(p.title))
+      assert.match(paper.text, /손등/)
+      assert.doesNotMatch(paper.text, /더 하면|더 해|더 부탁/)
+    }
+  }
+  assert.equal(s.papers.filter((p) => /다 채웠다/.test(p.title)).length, 1)
+  const [done] = asks.settle(s)
+  assert(done.ok && done.far === 96 && done.sub === 3)
+  assert.match(askTalk.said(s, done), /운동 96번.*엄마도 배울래/)
+  assert.deepEqual(asks.settle(s), [done])
+  assert.doesNotMatch(askTalk.fact(s, { ...done, got: 60, far: null }), /모자라|더 하기로/)
+  s.turn = 36
+  s.hobbyPick = 5
+  assert.match(asks.thanks(copy(s)), /운동 배울 거면.*떡볶이/)
+  delete s.askLog.at(-1).list[0].sub
+  assert.doesNotMatch(asks.thanks(copy(s)), /운동|그림|배울 거면/)
+  s.askLog.at(-1).list[0].ok = false
+  assert.equal(asks.thanks(s), '')
+})
+test('부탁: 저축과 과목은 중간에 넘겼어도 마감 때 다시 본다. 고3은 수능 때의 실력으로 닫는다', () => {
+  const { asks } = globalThis
+  for (const key of ['save', 'subject']) {
+    const money = key === 'save', field = money ? '현금' : e.skills[0], s = at(51)
+    s.monthStart = s.현금
+    s.papers = []
+    asks.take(s, 0, [{ key, who: money ? 'partner' : 'teacher', sub: 0, need: money ? 50 : 4, lv: 1 }])
+    const before = s[field]
+    s[field] += money ? 55 : 5
+    asks.month(s)
+    assert(s.asks.up)
+    const paper = s.papers[0]
+    assert.match(paper.text, money ? /55만 원/ : /국어.*5점/)
+    assert.deepEqual(flaws(paper.text), [])
+    assert.doesNotMatch(paper.title + paper.text, /다 채웠|다 했|다 해|이번 상은/)
+    assert.match(asks.now(s).brief, /2월까지 유지/)
+    const kept = copy(s)
+    s[field] = before
+    assert(asks.now(s).more > 0)
+    assert(!asks.settle(s)[0].ok)
+    assert(asks.settle(kept)[0].ok)
+  }
+  const s = at(116)
+  asks.take(s, 0, [{ key: 'subject', who: 'teacher', sub: 0, need: 4, lv: 1 }])
+  s.국어 += 5
+  asks.month(s)
+  s.국어 -= 10
+  assert.equal(asks.now(s).state, 'done')
+  assert(asks.settle(s)[0].ok)
+})
+test('부탁: 운동과 그림을 따로 세고 앞서던 취미가 바뀔 때도 남은 횟수가 맞는다', () => {
+  const { asks } = globalThis
+  const board = (k, n) => [...Array(n).fill('hobby:' + k), ...Array(7 - n).fill('rest')]
+  const s = at(58)
+  s.week = 1
+  s.history = Array.from({ length: 10 }, (_, i) => ({ turn: 48 + i, board: board(3, 1) }))
+  asks.take(s, 0, [{ key: 'hobby', who: 'child', lv: 1, need: 48 }])
+  s.hobbyPick = 5
+  assert.equal(asks.tag(s, 'dir', 'like'), '')
+  s.hobbyPick = 3
+  assert.match(asks.tag(s, 'dir', 'like'), /같은 취미/)
+  for (const [k, n, short] of [[5, 1, true], [3, 1, false], [5, 6, false]]) {
+    const z = copy(s)
+    z.board = board(k, n)
+    const line = asks.line(z)
+    assert.match(line.why, short ? /8번 모자라요/ : /2월까지 채워요/)
+    for (; z.turn < 60; z.turn++) z.history.push({ turn: z.turn, board: z.board })
+    z.turn = 59
+    assert.equal(asks.settle(z)[0].ok, !short)
+  }
+})
 test('부탁: 다 채우면 한 걸음 더, 못 채우게 되면 줄여 준다. 막바지에는 그 사람이 말하고, 예전 저장도 이어진다', () => {
   const { asks, askTalk } = globalThis
   // 가족 저녁을 일주일에 몇 번씩 넣은 집

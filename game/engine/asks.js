@@ -25,7 +25,7 @@
     apart = (s) => on(s, 'separate'),
     hobbyOf = (rows) => {
       const n = [1, 2, 3, 4, 5].map((k) => sum(rows.map((r) => nightsOf(r.board, (x) => x === 'hobby:' + k) * weeks)))
-      return { n: Math.max(...n), k: indexMax(n) + 1 }
+      return { n: Math.max(...n), k: indexMax(n) + 1, totals: n }
     }
   // 중학교와 고등학교에 막 간 해. 학원이 늘고 쉬는 저녁과 취미가 줄어서, 작년 것을 그대로 바라면 아무도 못 한다.
   const fresh = (y) => [4, 7].includes(y),
@@ -158,22 +158,27 @@
   function standingOf(s, a) {
     const y = s.asks.y,
       rows = rowsOf(s, y),
-      got = countOf(s, full(s, a), rows),
+      hobby = a.key === 'hobby' ? hobbyOf(rows) : null,
+      got = hobby ? hobby.n : countOf(s, full(s, a), rows),
       // 고3 과목은 수능 본 달의 실력으로 센다. 그 뒤로는 남은 달이 없다.
-      left = a.key === 'subject' && y === 9 ? Math.max(0, 117 - s.turn) : monthsOf(y) - rows.length,
+      left = a.key === 'subject' && y === 9 ? (s.asks.sat ? 0 : Math.max(0, 117 - s.turn)) : monthsOf(y) - rows.length,
       months = inMonths(a),
       more = Math.max(0, a.need - got),
       // 돈은 한 달에 250만 원을 넘게 모아야 하면 안 되는 것으로 본다.
       far = months ? more > left : more > left * { 번: 7 * weeks, 점: 6, 돈: left < 4 ? 250 : 1e9 }[kinds[a.key].unit]
-    return { got, more, left, state: !more && (counted(a) || !left) ? 'done' : far ? 'lost' : months && more === left ? 'tight' : 'on' }
+    return { got, more, left, hobby, state: !more && (counted(a) || !left) ? 'done' : far ? 'lost' : months && more === left ? 'tight' : 'on' }
   }
   function now(s) {
     if (!s.asks || s.asks.y !== year(s) || s.asks.done || s.turn > lastOf(s.asks.y)) return null
     const row = s.asks.list[s.asks.star],
       at = standingOf(s, row),
       up = s.asks.up
-    // 다 채운 뒤에는 한 걸음 더 간 자리까지 본다.
-    if (up && !at.more) Object.assign(at, { up, more: Math.max(0, up - at.got), state: at.got >= up ? 'top' : 'up' })
+    // 부탁을 들어줬다고 목표를 바꿔 달지 않는다. 덤은 학년 말에 따로 챙긴다.
+    // 저축과 과목 실력은 마감 전까지 도로 내려갈 수 있다.
+    if (up && at.state === 'done') {
+      at.up = up
+      if (at.got >= up) at.state = 'top'
+    }
     // 못 채우게 된 해에는 줄여 준 만큼을 본다.
     const { cut } = s.asks
     if (cut && at.state === 'lost') Object.assign(at, { cut, more: Math.max(0, cut - at.got) }, cut - at.got <= at.left * (inMonths(row) ? 1 : 7 * weeks) && { state: at.got >= cut ? 'half' : 'cut' })
@@ -183,11 +188,16 @@
   }
   // 한 달만 더 하면 되는 만큼
   const nearly = (a, at) => at.got > 0 && at.more <= { 달: 1, 번: 8, 점: 2, 돈: 50 }[kinds[a.key].unit]
-  // 지금 시간표와 내 할 일로 이번 달을 보내면 얼마나 채우나. 알 수 없는 것은 null 이다.
-  function pace(s, a) {
-    const k = kinds[a.key]
-    if (k.unit === '번') return k.fits(s.board) * weeks
-    return k.each ? +!!k.each(liveRow(s), a) : null
+  // 운동을 40번 한 뒤에 그림을 8번 그려도 ‘같은 취미’는 여전히 40번이다.
+  // 지금까지의 횟수에 같은 취미끼리 더한 다음, 가장 자주 한 것만 연말과 똑같이 센다.
+  function added(at, board, months) {
+    const n = weeks * months
+    if (!at.hobby) return kinds[at.row.key].fits(board) * n
+    return Math.max(...at.hobby.totals.map((v, i) => v + nightsOf(board, (x) => x === 'hobby:' + (i + 1)) * n)) - at.got
+  }
+  function pace(s, at) {
+    const k = kinds[at.row.key]
+    return k.unit === '번' ? added(at, s.board, 1) : k.each ? +!!k.each(liveRow(s), at.row) : null
   }
   // 거의 다 됐거나, 모자라거나, 마지막 달인 때. 한 해에 한 번씩만 말한다. 줄여 준 뒤에 남은 달을 다 해야 하면 그것도 tight 다.
   function moment(s) {
@@ -195,7 +205,7 @@
     if (!at || at.up || (!at.more && !at.cut)) return null
     const said = s.asks.said || []
     // 다섯 달 이상 남았는데 벌써 한 달도 빠지면 안 된다고 하면 바로 다음 달에 못 채우게 됐다는 말이 잇따른다.
-    const full = at.left < 5 && pace(s, at.row) !== 0 && (at.state === 'tight' || (at.cut && inMonths(at.row) && at.more === at.left))
+    const full = at.left < 5 && pace(s, at) !== 0 && (at.state === 'tight' || (at.cut && inMonths(at.row) && at.more === at.left))
     const kind =
       at.state === 'lost' || (at.cut && !said.includes('lost')) ? 'lost' : !at.more ? '' : at.left === 1 ? 'last' : at.left > 9 ? '' : full ? 'tight' : nearly(at.row, at) ? 'close' : at.left < 4 ? 'late' : ''
     return kind && !said.includes(kind) ? { ...at, kind } : null
@@ -210,8 +220,8 @@
     if (at.row.key === 'table' && supperPlans.care(s) && pastChoice(s, 'm-sitter') === 1) return null
     ;(s.asks.said ||= []).push(at.kind)
     s.asks.saidAt = s.turn
-    const by = pace(s, at.row),
-      can = by == null ? null : by * at.left
+    const by = pace(s, at),
+      can = kinds[at.row.key].unit === '번' ? added(at, s.board, at.left) : null
     const said = askTalk.near(s, at.row, { ...at, by, can })
     return said && { act: 'ask', out: null, day: null, key: '', run: 'talk', emote: '', light: '', moved: [], ...said }
   }
@@ -222,7 +232,8 @@
     if (at.left < 2) return null
     const unit = kinds[a.key].unit
     if (unit === '달') return at.got + Math.max(1, Math.round(at.left * 0.8))
-    if (unit === '번') return at.got + Math.max(4, Math.round((at.got / Math.max(1, passed)) * at.left * 0.3) * 4)
+    // 한 달치에는 이미 네 주가 들어 있다. 같은 저녁을 계속 보내면 추가로 셀 수 있는 횟수다.
+    if (unit === '번') return at.got + weeks * Math.max(1, Math.floor(at.got * at.left / (Math.max(1, passed) * weeks)))
     return unit === '점' ? at.got + Math.max(2, Math.round(at.left * 0.7)) : Math.ceil((at.got + 100) / 50) * 50
   }
   function month(s) {
@@ -233,11 +244,12 @@
         at = standingOf(s, row)
       // 올해 안에 못 채우게 됐는데 달이 세 달 넘게 남았으면, 남은 달에 할 만큼으로 줄여 준다. 상은 쉬움의 절반쯤이다.
       if (at.state === 'lost' && !s.asks.cut && at.left > 2 && counted(row)) s.asks.cut = at.got + (inMonths(row) ? Math.ceil(at.left * 0.6) : Math.round(at.left * 1.5) * weeks)
-      // 별 붙인 부탁을 미리 다 채운 달에는 냉장고 앞에서 한 장면을 보고, 남은 달에 할 것을 하나 더 받는다.
+      // 처음 닿은 달의 쪽지는 한 번만. 남은 기간에도 자연스럽게 이어 가면 상을 더 받는다.
       if (!s.asks.told && !at.more && !s.asks.cut && at.left > 1 && at.got > 0 && s.turn < lastOf(s.asks.y) - 1) {
         s.asks.told = s.turn
         s.asks.up = beyond(row, at, monthsOf(s.asks.y) - at.left)
-        ;(s.papers ||= []).push({ kind: 'note', title: '별 붙인 부탁을 다 채웠다', text: askTalk.full(s, { ...full(s, row), up: s.asks.up, got: at.got }) })
+        const title = counted(row) ? '별 붙인 부탁을 다 채웠다' : '냉장고 쪽지를 다시 봤다'
+        ;(s.papers ||= []).push({ kind: 'note', title, text: askTalk.full(s, { ...full(s, row), got: at.got }) })
       }
       if (s.turn === lastOf(s.asks.y)) {
         const list = settle(s)
@@ -297,7 +309,11 @@
       }
       return r
     })
-    ;(s.askLog ||= []).push({ y: a.y, from: a.from, list: a.done.map(({ who, key, need, got, ok, star, lv, far }) => ({ who, key, need, got, ok, star, ...(lv && { lv }), ...(far && { far }) })) })
+    // 새 학년 현관에서는 지금 좋아하는 것 대신 지난 학년에 제일 자주 했던 취미를 말한다.
+    const list = a.done.map(({ who, key, need, got, ok, star, lv, far, sub }) => ({
+      who, key, need, got, ok, star, ...(lv && { lv }), ...(far && { far }), ...(key === 'hobby' && { sub }),
+    }))
+    ;(s.askLog ||= []).push({ y: a.y, from: a.from, list })
     return a.done
   }
   // 어느 계절에 제일 많이 빠졌나. 두 계절이 똑같이 빠졌으면 말하지 않는다.
@@ -312,10 +328,13 @@
   let kept = null
   function boardsOf(s, at) {
     const k = kinds[at.row.key],
-      id = s.seed + '/' + s.turn + '/' + at.row.key
+      id = [s.seed, s.turn, at.row.key, at.left, at.hobby?.totals, at.hobby && favoriteHobby(s)].join('/')
     if (kept?.id !== id) {
       const z = { ...s, flags: { ...s.flags } },
-        fits = Object.fromEntries(Object.keys(childDirs).map((dir) => [dir, k.fits(planBoard({ ...z, dir }, dir), at.row)])),
+        fits = Object.fromEntries(Object.keys(childDirs).map((dir) => {
+          const board = planBoard({ ...z, dir }, dir)
+          return [dir, k.unit === '번' ? added(at, board, Math.min(3, at.left)) : k.fits(board, at.row)]
+        })),
         top = Math.max(...Object.values(fits))
       kept = { id, fits, dirs: top > Math.min(...Object.values(fits)) ? Object.keys(fits).filter((dir) => fits[dir] === top) : [] }
     }
@@ -367,7 +386,7 @@
     const at = now(s),
       { row } = at,
       months = Math.min(3, at.left),
-      n = kinds[row.key].unit === '번' ? boardsOf(s, at).fits[key] * weeks * months : row.key === 'us' || (kinds[row.key].fits && boardsOf(s, at).fits[key]) ? months : 0
+      n = kinds[row.key].unit === '번' ? boardsOf(s, at).fits[key] : row.key === 'us' || (kinds[row.key].fits && boardsOf(s, at).fits[key]) ? months : 0
     return `<em class="ye-tag">★ ${!n ? '부탁에 도움' : kinds[row.key].unit === '번' ? `${askTalk.name(s, row)} ${askTalk.amount(row, n)}` : `부탁 ${askTalk.amount(row, n)} 지킴`}</em>`
   }
   function strip(s) {

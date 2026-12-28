@@ -2543,11 +2543,12 @@ function learnedRow(s, r) {
 // 별 붙인 부탁은 반쯤 왔을 때와 다 됐을 때만 결과에 한 줄로 알린다. 해마다 한 번씩이다.
 function starRow(s) {
   const at = typeof asks === 'undefined' ? null : asks.now(s),
-    need = at && (at.up || at.cut || at.row.need),
-    step = !at || at.state === 'lost' ? 0 : at.more <= 0 || at.up ? 2 : at.got * 2 >= need ? 1 : 0
+    need = at && (at.cut || at.row.need),
+    step = !at || at.state === 'lost' ? 0 : at.more <= 0 ? 2 : at.got * 2 >= need ? 1 : 0
   if (step <= (s.asks?.half || 0)) return ''
   s.asks.half = step
-  return `<p class="fl-extra star"><span><b>★ ${askTalk.name(s, at.row)}</b> ${step > 1 ? '다 됐어요!' : '반쯤 왔어요.'}</span></p>`
+  const word = step === 1 ? '반쯤 왔어요.' : at.state === 'on' ? askTalk.due(s, at.row) + ' 유지하면 돼요.' : at.state === 'half' ? '줄인 만큼 채웠어요.' : '다 됐어요!'
+  return `<p class="fl-extra star"><span><b>★ ${askTalk.name(s, at.row)}</b> ${word}</span></p>`
 }
 // 결과 글에서 아이가 한 말 하나를 크게 적는다. 앞뒤 글에 아이 이름이 있거나, 아이와 둘이 있는 자리에서 다른 어른 얘기가 없을 때만 고른다.
 const otherVoice = /남편|아내|엄마가|아빠가|할머니|할아버지|선생님|부장|실장|아저씨|아주머니|이모|삼촌|의사|기사님|사장님|코치|관장/

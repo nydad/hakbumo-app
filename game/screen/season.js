@@ -3219,7 +3219,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     })
     // 별 붙인 부탁이 재는 것은 셋 안에 꼭 넣는다. 시간표를 바꿀 때마다 부탁에 가까워지는지 멀어지는지 보여야 한다.
     const wish = !passed() && typeof asks !== 'undefined' ? globalThis.asks.now(s) : null,
-      star = wish && wish.state !== 'top' ? wish.row : null
+      star = wish && !['done', 'top', 'half', 'lost'].includes(wish.state) ? wish.row : null
     if (!passed() && !jobKid()) {
       const [grown, i] = f.growth.map((g, i) => (star?.key === 'subject' && i === star.sub ? [Math.max(g, 0), i, 1] : [g, i, 0])).reduce((a, b) => (b[2] > a[2] || (b[2] === a[2] && b[0] > a[0]) ? b : a)),
         now = s[skills[i]]

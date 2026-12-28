@@ -120,8 +120,8 @@
         '나가던 {아이}이/가 현관에서 돌아봤다. “{약속}, 이제 {남은} 남았어. 나만 세고 있는 거 아니지?”',
       ],
       tight: [
-        '“{약속}, 이제부터는 한 번도 어기면 안 돼.” {아이}이/가 쪽지에 동그라미를 크게 쳤다.',
-        '{아이}이/가 달력에 남은 {남은}을/를 미리 색칠해 놨다. {약속}, 이제부터는 봐주는 거 없단다.',
+        '“{약속}, 달력 보니까 딱 맞아.” {아이}이/가 쪽지 옆에 연필을 매달아 놨다. 바로바로 그어 버리게.',
+        '{아이}이/가 달력에 남은 {남은}을/를 미리 색칠해 놨다. “{약속}, 나도 안 잊어버리려고.”',
       ],
       last: [
         '{아이}이/가 아침을 먹다가 냉장고를 가리켰다. “{약속}, 이번 달이 마지막이야. 조금만 더 하면 돼.”',
@@ -151,7 +151,7 @@
         '“{약속}, 잊은 거 아니지?” {짝}이/가 달력을 넘겨 보면서 이제 {남은} 남았다고 한다.',
       ],
       tight: [
-        '{짝}이/가 달력에 남은 {남은}을/를 묶어서 표시해 놨다. {약속}, 이제부터는 한 번도 어기면 안 된다고 한다.',
+        '{짝}이/가 달력에 남은 {남은}을/를 묶어서 표시해 놨다. “{약속}, 우리 둘이 신경 쓰면 되겠다.”',
         '“이제부터는 한 달이라도 어기면 끝이야.” {짝}이/가 냉장고 쪽지를 가리켰다. 웃으면서 말하는데 눈은 안 웃었다.',
       ],
       last: [
@@ -191,7 +191,7 @@
     away: {
       close: ['{짝}한테 문자가 왔다. “{약속}, 거의 다 했더라. 나도 여기서 세고 있어.”'],
       late: ['{짝}한테 문자가 왔다. “{약속}, {남은} 남았지? 나도 여기서 신경 써 볼게.”'],
-      tight: ['{짝}이/가 전화로 물었다. “{약속}, 이제 한 번도 어기면 안 되는 거지?” 그렇다고 했다.'],
+      tight: ['{짝}이/가 전화를 걸어 왔다. “{약속}, 남은 {남은} 동안 나도 같이 챙길게.”'],
       last: ['{짝}한테 문자가 왔다. “{약속}, 이번 달까지야.”'],
       lost: ['{짝}한테 3월에 한 부탁은 올해 안 되겠다고 문자를 보냈다. 두 시간 있다가 “그래, 수고했어.” 하고 답이 왔다.'],
       cut: ['{짝}한테 3월에 한 부탁은 올해 다 못 하겠다고 문자를 보냈다. 두 시간 있다가 “그럼 다 합쳐서 {줄임}만 채우자.” 하고 답이 왔다.'],
@@ -276,7 +276,7 @@
       if (u === '점') return r.got > 0 ? `${r.got}점 올랐어요${r.ok ? '' : `. ${r.need - r.got}점 모자랐어요`}` : '안 올랐어요'
       const short = r.need - r.got
       if (r.half) return `${amount(r, r.got)} 했어요. ${amount(r, r.cut)}${particle(amount(r, r.cut), '으로/로')} 줄인 만큼은 채웠어요`
-      if (r.ok) return `${amount(r, r.got)} 했어요${r.far ? '. 더 하기로 한 것까지 다 했어요' : r.up ? `. 더 하기로 한 것은 ${amount(r, r.up - r.got)} 모자랐어요` : ''}`
+      if (r.ok) return `${amount(r, r.got)} 했어요${r.far ? '. 꾸준히 이어 가서 상도 하나 더 받았어요' : ''}`
       // 도중에 줄인 부탁은 줄인 만큼으로 견준다. ‘다섯 달로 줄이자’고 해 놓고 마지막에 여덟 달에서 모자란 만큼을 적으면 어긋난다.
       if (r.cut) return `${r.got ? amount(r, r.got) + ' 했어요' : '한 ' + (u === '달' ? '달' : '번') + '도 못 했어요'}. ${amount(r, r.cut)}${particle(amount(r, r.cut), '으로/로')} 줄였는데 ${amount(r, r.cut - r.got)} 모자랐어요`
       return `${r.got ? amount(r, r.got) + ' 했어요' : '한 ' + (u === '달' ? '달' : '번') + '도 못 했어요'}. ${amount(r, short)} 모자랐어요${r.worst != null ? `. ${seasons[r.worst]}에 제일 많이 빠졌어요` : ''}`
@@ -289,13 +289,12 @@
         out = (text, brief) => ({ name, text: star + text, brief: brief && star + brief }),
         // 돈은 자리가 좁은 줄에서 ‘원’을 뗀다.
         short = (n) => amount(r, n).replace(/ 원$/, '')
-      if (state === 'top') return out('더 하기로 한 것까지 다 했어요', '더 하기로 한 것도 다 함')
-      if (state === 'up') return out(`다 했어요. ${amount(r, more)} 더 하면 상이 하나 더 있어요`, `다 함, ${short(more)} 더 하면 상 하나 더`)
-      if (state === 'done') return out('부탁한 만큼 다 했어요', '다 했어요')
+      if (state === 'top') return out('약속한 것보다 더 해냈어요. 상도 하나 더 받아요', '상 하나 더!')
+      if (state === 'done') return out('약속을 지켰어요' + (up ? `. 올해 모두 ${amount(r, up)}이면 상이 하나 더 있어요` : ''), '약속 지켰어요')
       if (state === 'half') return out(`${amount(r, cut)}${particle(amount(r, cut), '으로/로')} 줄인 만큼은 했어요`, '줄인 만큼은 했어요')
       if (state === 'cut' && left > 3) return out(`올해는 다 못 해서 ${amount(r, cut)}${particle(amount(r, cut), '으로/로')} 줄였어요. ${amount(r, more)} 더 하면 돼요`, `${got}/${cut}${u}`)
       if (state === 'lost') return out('올해는 다 못 해요', '')
-      if (!more) return out(`지금은 됐어요. ${dueWord(s, r)} 지키면 돼요`, `${dueWord(s, r)} 지키면 돼요`)
+      if (!more) return out(`지금은 충분해요. ${dueWord(s, r)} 유지하면 돼요`, `${dueWord(s, r)} 유지하면 돼요`)
       // ‘두 달 남았는데 한 달 모자라요’는 달이 둘이라 무엇이 모자란지 헷갈린다. 얼마 안에 얼마를 더 하는지로 적는다.
       const lack = `${amount(r, more)} 더 ${{ 돈: '늘리면', 점: '올리면' }[u] || '하면'} 돼요`
       if (left === 1) return out(u === '달' ? '이번 달만 하면 돼요' : `이번 달 안에 ${lack}`, `이번 달에 ${short(more)} 더`)
@@ -314,14 +313,14 @@
       const u = unitOf(r),
         { text, name } = askTalk.now(s, r, at),
         counts = ['달', '번'].includes(u) && at.more > 0,
-        goal = counts ? `<i>${at.got}/${at.up || at.cut || r.need}${u}</i> ` : ''
+        goal = counts ? `<i>${at.got}/${at.cut || r.need}${u}</i> ` : ''
       if (!counts || (u === '달' && at.left < 4)) return text.replace('</b> ', `</b> ${goal}`)
-      const rest = u === '달' ? (at.more === at.left ? `남은 ${monthsText(at.left)}을 다 지켜야 돼요` : `${monthsText(at.left)} 남았고 ${monthsText(at.more)} 더 하면 돼요`) : `${at.left < 4 ? monthsText(at.left) + ' 남았고 ' : ''}${at.more / at.left / 4 > 6 ? '날마다 저녁을 다 써야' : `일주일에 저녁 ${['한', '두', '세', '네', '다섯', '여섯'][Math.ceil(at.more / at.left / 4) - 1]} 번씩이면`} 돼요`
+      const rest = u === '달' ? (at.more === at.left ? `남은 ${monthsText(at.left)}을 채우면 돼요` : `${monthsText(at.left)} 남았고 ${monthsText(at.more)} 더 하면 돼요`) : `${at.left < 4 ? monthsText(at.left) + ' 남았고 ' : ''}${at.more / at.left / 4 > 6 ? '날마다 저녁을 다 써야' : `일주일에 저녁 ${['한', '두', '세', '네', '다섯', '여섯'][Math.ceil(at.more / at.left / 4) - 1]} 번씩이면`} 돼요`
       return `<b>★ ${name}</b> ${goal}${rest}`
     },
     // 통장 부탁은 카드마다 이번 세 달에 몇 달을 놓치는지 견준다. lost 는 지금 고른 방향에 네 가지 내 일을 붙였을 때, best 는 돈을 아낄 때다.
     purse(s, r, at, kind, lost, best) {
-      const head = `<b>★ ${askTalk.name(s, r)}</b> <i>${at.got}/${at.up || at.cut || r.need}달</i> `,
+      const head = `<b>★ ${askTalk.name(s, r)}</b> <i>${at.got}/${at.cut || r.need}달</i> `,
         all = Object.values(lost),
         bad = r.key === 'even' ? '적자예요' : '마이너스예요'
       if (kind === 'dir')
@@ -367,52 +366,55 @@
         whyTone: !sure ? '' : (u === '번' ? can >= more : by) ? 'good' : 'bad',
       }
     },
-    // 별 붙인 부탁을 2월이 오기 전에 다 채운 달. 남은 달에 할 것(up)이 하나 더 붙는다.
+    // 종이에 동그라미를 친 날에는 그 일로 기뻐한다. 통장과 과목은 마지막에 다시 잰다.
     full: (s, r) => {
-      const more = r.up ? amount(r, r.up - r.got) : '',
-        away = r.who === 'partner' && on(s, 'separate'),
-        box = away ? 'away' : r.who,
+      if (r.key === 'save')
+        return fill(s, r, '냉장고에 적어 둔 액수랑 통장을 번갈아 봤다. {때}보다 {지금껏} 늘었다. {마감} 이만큼 남아 있으면 약속을 지킨다.', { 지금껏: amount(r, r.got), 마감: dueWord(s, r) })
+      if (r.key === 'subject')
+        return fill(s, r, '선생님이 부탁하신 {과목}, {때}보다 실력이 {지금껏} 올랐다. {마감} 이대로만 가면 된다.', { 지금껏: amount(r, r.got), 마감: dueWord(s, r) })
+      const box = r.who === 'partner' && on(s, 'separate') ? 'away' : r.who,
         texts = {
-          away: [`{짝}한테 문자가 왔다. “{약속}, 벌써 다 했네. 고마워.”${more ? ' 조금 있다 하나가 더 왔다. “{더} 더 하면 진짜 인정.”' : ''}`],
+          away: ['{짝}한테 문자가 왔다. “{약속}, 벌써 다 했네. 고마워.”'],
           child: [
-            `{아이}이/가 냉장고에 붙은 제 쪽지에 동그라미를 크게 쳤다. {약속}, 벌써 다 했다는 뜻이다. ${more ? '“봐, 되잖아. 그럼 {더} 더 해 볼까?”' : '“봐, 되잖아.”'}`,
-            `“{나}, 올해 부탁은 끝났어.” {아이}이/가 쪽지를 떼지 않고 그 위에 ‘끝’이라고만 썼다.${more ? ' 그러더니 옆에 작게 ‘{더} 더?’라고 또 적었다.' : ''}`,
-            `{약속}, 다 했다. {아이}이/가 달력에 표시한 걸 처음부터 다시 세어 보고 맞다고 했다.${more ? ' “{더} 더 하면 어떻게 되는지 볼래?”' : ''}`,
+            '{아이}이/가 냉장고 쪽지에 동그라미를 크게 쳤다. “{나}, 손 줘 봐.” 내 손등에도 하나 그려 줬다. 샤워할 때 그 손만 번쩍 들었다.',
+            '“{나}, 올해 부탁은 끝났어.” {아이}이/가 쪽지를 떼지 않고 그 위에 ‘끝’이라고 썼다. 느낌표가 옆 쪽지까지 넘어갔다.',
+            '{약속}, 다 했다. {아이}이/가 달력에 표시한 걸 다시 세어 보더니 고개를 끄덕였다. “맞네. 괜히 의심했네.”',
           ],
           partner: [
-            `{짝}이/가 냉장고 앞에서 나를 불렀다. 3월에 부탁한 걸 벌써 다 했다고 한다. ${more ? '“여기서 {더} 더 하면 내가 저녁 산다.”' : '쪽지 귀퉁이에 웃는 얼굴이 하나 그려져 있다.'}`,
-            `“{약속}, 우리 진짜 했네.” {짝}이/가 쪽지를 사진으로 찍어 뒀다.${more ? ' “기왕 한 거 {더} 더 해 보자.”' : ''}`,
+            '{짝}이/가 냉장고 앞에서 나를 불렀다. {때}에 부탁한 걸 벌써 다 했단다. 쪽지 귀퉁이에 웃는 얼굴이 하나 그려져 있다.',
+            '“{약속}, 우리 진짜 했네.” {짝}이/가 쪽지를 사진으로 찍어 뒀다.',
           ],
           teacher: [
-            `담임 선생님이 3월에 부탁하신 걸 다 했다. 선생님께 문자를 드렸더니 ${more ? '바로 답이 왔다. ‘벌써요? 그럼 {더}만 더 부탁드려도 될까요?’' : '고맙다는 말 뒤에 느낌표가 세 개 붙어 왔다.'}`,
-            `담임 선생님이 전화하셨다. 부탁한 걸 벌써 다 해 주셨다고 고맙다고 하신다.${more ? ' “혹시 {더}만 더 해 주실 수 있을까요?” 웃으면서 물으셔서 그러겠다고 했다.' : ''}`,
+            '담임 선생님이 {때}에 부탁하신 걸 다 했다. 선생님께 문자를 드렸더니 고맙다는 말 뒤에 느낌표가 세 개 붙어 왔다.',
+            '담임 선생님이 전화하셨다. 부탁한 걸 벌써 다 해 주셨다고 고맙다고 하신다.',
           ],
         }[box],
-        // 몇 해 뒤에 또 다 채워도 지난번과 다른 말로 한다.
         n = ((s.flags.askFull ||= {})[box] = (s.flags.askFull[box] ?? -1) + 1)
-      return (
-        fill(s, r, (r.y ?? year(s)) === 2 ? texts[0].replaceAll('3월에', '4월에') : texts[n % texts.length], { 약속: fill(s, r, promised[r.key] || ''), 더: more }) +
-        (more ? ` ${dueWord(s, r)} ${more} 더 하면 상이 하나 더 있어요. 못 해도 이번 상은 그대로예요.` : '')
-      )
+      return fill(s, r, texts[n % texts.length], { 약속: fill(s, r, promised[r.key] || '') })
     },
     closing(s, list) {
       const good = list.filter((r) => r.ok).length,
         star = list.find((r) => r.star)
       return `냉장고에 붙은 부탁 ${['', '한', '두', '세'][list.length]} 장 가운데 ${good ? timesText(good).replace(' 번', ' 장') + '을 해냈다' : '해낸 것이 없다'}. 별을 붙인 ${quoted(askTalk.name(s, star), '은/는')} ${star.ok ? '해냈다' : '못 채웠다'}. ${askTalk.said(s, star)}`
     },
-    thanks: (s, r) =>
-      tell(
+    thanks(s, r) {
+      if (r.key === 'hobby' && r.sub >= 1 && r.sub <= 5 && Number.isInteger(r.sub))
+        return fill(s, r, '{나}, {취미} 배울 거면 나한테 와. 수업료는 떡볶이야.')
+      if (r.key === 'table' && year(s) === 3)
+        return tell(s, '작년엔 밥 먹을 때 내가 얘기 다 했지? 올해는 {나}도 한 그릇만큼 얘기해.')
+      return tell(
         s,
         pickOne(
           s,
           'asks/thanks',
           {
-            child: ['작년에 내 부탁 들어줬으니까 올해 양말은 내가 찾을게.', '작년 부탁 들어준 거 안 까먹었어. 올해는 하나만 더 하자.'],
+            child: ['작년에 내 부탁 들어줬으니까 올해 양말은 내가 찾을게.', '작년 부탁 들어준 거 안 까먹었어. 쪽지도 아직 갖고 있어.'],
             partner: ['작년에 내 부탁 들어줘서 고마웠어. 오늘 아침 설거지는 내가 할게.', '작년에 부탁한 거 진짜 해 줄 줄은 몰랐어. 올해는 내 차례야.'],
-            teacher: ['작년 담임 선생님이 교문에서 나 보고 먼저 손 흔드셨어.', '작년 담임 선생님이 {나} 잘 계시냐고 물어보셨어.'],
+            teacher: ['작년 선생님이 부탁한 거 우리 해냈잖아. 선생님도 기억하실까?', '작년 담임 선생님이 {나} 잘 계시냐고 물어보셨어.'],
           }[r.who],
         ),
-      ),
+      )
+    },
   }
   globalThis.askTalk = askTalk
 }
