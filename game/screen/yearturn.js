@@ -81,11 +81,11 @@
     )
   }
 
-  // ── 3월의 부탁 ────────────────────────────────────────
-  // 누르면 별이 붙고, 그 부탁이 무엇을 세는지와 해냈을 때 좋아지는 것이 바로 아래에 나온다.
-  const memo = (r, i, extra = '', under = '') =>
-    `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${whose(r)}의 부탁${extra}</small><b>“${askTalk.why(s, r)}”</b><span class="ye-goal">${askTalk.goal(s, r)}</span>${under}</span>`
-  // 어려움과 상. 세 장을 견주고 별을 고르라고 누르기 전부터 쪽지마다 적어 둔다.
+  // ── 새 학년의 부탁 (초5는 4월, 나머지는 3월) ──────────────
+  // 처음엔 식구가 쓴 말만 읽는다. 학년 말에 도장을 뒤집어 볼 때는 약속한 양도 같이 적는다.
+  const memo = (r, stamp = false) =>
+    `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${whose(r)}의 부탁</small><b>“${askTalk.why(s, r)}”</b>${stamp ? `<span class="ye-goal">${askTalk.goal(s, r)}</span>` : ''}</span>`
+  // 쪽지를 눌러도 자리가 바뀌지 않도록 세부 조건은 아래 한곳에서 바꿔 보여 준다.
   const prizeNames = { 신뢰: '나와의 관계', 열정: '의욕', 부부: '부부 사이', 체력: '내 체력', 성실: '꾸준함', 자율: '스스로 하기' }
   const prize = (r) =>
     `<span class="ye-prize"><em data-lv="${r.lv}">${askTalk.level(r)}</em>${readEffects(asks.giftOf(s, r.who, true, r.lv)).map(([k, n]) => `<i>${prizeNames[k] || k} <b>+${n}</b></i>`).join('')}</span>`
@@ -102,8 +102,10 @@
         n.classList.toggle('on', k === i)
         n.setAttribute('aria-pressed', k === i)
       })
+      const goal = askTalk.goal(s, r), due = askTalk.due(s, r), was = askTalk.was(r)
       box.querySelector('.ye-tell').innerHTML =
-        `<p>${askTalk.rule(s, r)}</p><small>${askTalk.due(s, r)} · 별 없이 지키면 ${readEffects(asks.giftOf(s, r.who, false, r.lv)).map(([k, n]) => `${prizeNames[k] || k} +${n}`).join(', ')}</small>`
+        `<p><strong class="ye-goal">${goal.includes(due) ? goal : due + ' ' + goal}</strong>${was ? ` <small>${was}</small>` : ''}</p>` +
+        `<p>${askTalk.rule(s, r)}</p>${prize(r)}<small>별 없이 지키면 ${readEffects(asks.giftOf(s, r.who, false, r.lv)).map(([k, n]) => `${prizeNames[k] || k} +${n}`).join(', ')}</small>`
       const go = box.querySelector('.yr-go')
       go.disabled = false
       go.textContent = '이 부탁에 별 붙이기'
@@ -119,14 +121,15 @@
     }
     write(
       `<div class="ye-fridge"><h1>${s.askLog?.length ? '올해의 부탁' : '냉장고에 붙은 부탁 ' + ['', '한', '두', '세'][list.length] + ' 장'}</h1>` +
-        `<p class="ye-lead">별을 붙인 부탁을 지키면 보상이 더 커요.</p>` +
+        `<p class="ye-lead">못 지켜도 점수가 깎이지 않아요.</p>` +
         `<div class="ye-memos">${list
-          .map((r, i) => btn(memo(r, i, askTalk.was(r) ? `<em>${askTalk.was(r)}</em>` : '', prize(r)) + starShape, () => pick(i), `ye-memo ye-${r.who}`))
+          .map((r, i) => btn(memo(r) + starShape, () => pick(i), `ye-memo ye-${r.who}`))
           .join('')}</div>` +
-        '<div class="ye-tell" aria-live="polite"><p>어느 부탁을 들어줄까요?</p><small>못 지켜도 점수가 깎이지 않아요.</small></div>' +
-        btn('별 붙일 부탁을 눌러 주세요', go, 'yr-go gold', true) +
+        '<div class="ye-tell" aria-live="polite" aria-atomic="true"><p>올해는 어떤 부탁에 별을 붙여 둘까요?</p><small>별을 붙인 부탁을 지키면 보상이 더 커요.</small></div>' +
+        btn('쪽지를 한 장 골라 보세요', go, 'yr-go gold', true) +
         '</div>',
     )
+    $('paper').querySelectorAll('.ye-memo').forEach((n) => n.setAttribute('aria-pressed', false))
     music(affairHeavy(s) ? seasonTune(s) : 'warm')
     sound('page')
   }
@@ -250,11 +253,11 @@
     const list = asks.settle(s),
       good = list.filter((r) => r.ok).length
     save()
-    const cards = list.map((r, i) => ({
+    const cards = list.map((r) => ({
       good: r.ok,
       star: r.star,
       cls: `ye-${r.who}${r.star ? ' ye-starred' : ''}`,
-      front: memo(r, i) + (r.star ? starShape : ''),
+      front: memo(r, true) + (r.star ? starShape : ''),
       back:
         `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${r.star ? '별 붙인 부탁, ' : ''}${askTalk.name(s, r)}</small><strong>${askTalk.fact(s, r)}</strong>` +
         `<b>${quote(askTalk.said(s, r))}</b>${r.moved ? `<span class="ye-moved">${movedRow(r.moved)}</span>` : ''}</span>${seal(r)}`,

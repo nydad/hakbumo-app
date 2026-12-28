@@ -111,16 +111,33 @@ try {
           view = 'game'
           render()
           window.scrollTo(0, 0)
-          return { n, need: rows[n].need }
+          return { n, need: rows[n].need, why: askTalk.why(s, rows[n]), goals: rows.map((r) => askTalk.goal(s, r)) }
         }
       }, key)
       assert(offer)
-      const note = page.locator('.ye-memo').nth(offer.n)
-      assert((await note.innerText()).includes(offer.need + '번'))
+      const notes = page.locator('.ye-memo'), note = notes.nth(offer.n)
+      // 첫눈에 읽는 것은 부탁한 사람의 말이다. 조건과 상은 눌러 본 쪽지 한 장만, 수락하기 전에.
+      assert((await note.innerText()).includes(offer.why))
+      assert.equal(await page.locator('.ye-fridge .ye-prize, .ye-fridge .ye-goal').count(), 0)
+      assert.equal(await page.locator('.ye-memo[aria-pressed="true"]').count(), 0)
+      assert(await page.locator('.ye-fridge .yr-go').isDisabled())
+      assert(await page.locator('.ye-lead').isVisible())
+      assert.doesNotMatch(await notes.allInnerTexts().then((a) => a.join(' ')), /싸우고 말도 안 하고|[+]\d/)
+      const before = await note.boundingBox()
+      for (let j = 0; j < offer.goals.length; j++) {
+        await notes.nth(j).tap()
+        assert.equal(await notes.nth(j).getAttribute('aria-pressed'), 'true')
+        assert.equal(await page.locator('.ye-memo[aria-pressed="true"]').count(), 1)
+        assert((await page.locator('.ye-tell .ye-goal').innerText()).includes(offer.goals[j]))
+        assert.match(await page.locator('.ye-tell .ye-prize').innerText(), /[+]\d/)
+        assert(!await page.evaluate(() => s.asks?.y === 2))
+      }
+      assert(Math.abs((await note.boundingBox()).y - before.y) < 4, '다른 부탁을 보는 중에 쪽지가 밀렸다')
       await note.tap()
       const tell = await page.locator('.ye-tell').innerText()
+      assert(tell.includes(offer.need + '번'), tell)
       assert.match(tell, /주 2번.*한 달에 8번/)
-      assert.match(tell, /2월까지.*별 없이 지키면/)
+      assert.match(tell, /2월까지.*별 없이 지키면/s)
       assert(!await page.evaluate(() => s.asks?.y === 2))
       const go = page.locator('.ye-fridge .yr-go')
       if (await page.locator('#down').isVisible()) {

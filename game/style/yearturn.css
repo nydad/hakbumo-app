@@ -142,17 +142,11 @@
   line-height: 1.4;
   color: #22483f;
 }
-.ye-words small em {
-  float: right;
-  padding: 0 6px 1px;
-  font-style: normal;
-  color: #7a4a33;
-  background: #fff9;
-}
-/* 쪽지에 적힌 어려움과 상 */
+/* 고른 쪽지의 조건과 상 */
 .ye-prize {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 3px 9px;
   align-items: center;
   margin-top: 4px;
@@ -199,15 +193,10 @@
   text-align: center;
   text-wrap: balance;
 }
-.ye-tell > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  align-items: center;
-  justify-content: center;
-}
 .ye-tell small {
   font-size: 14px;
+  text-align: center;
+  text-wrap: balance;
 }
 #paper .ye-foot {
   display: flex;
@@ -621,7 +610,7 @@
     font-size: 15px;
   }
 }
-/* 세 쪽지를 비교하는 동안 목표와 기한이 모두 보이도록 빈 곳부터 줄인다. */
+/* 세 쪽지와 고른 부탁의 조건, 확인 단추가 다 보이도록 빈 곳부터 줄인다. */
 @media (max-width: 810px) and (max-height: 740px) {
   .ye-fridge {
     gap: 5px;
@@ -640,7 +629,7 @@
   .ye-memo .ye-words b {
     line-height: 1.28;
   }
-  .ye-memo .ye-goal {
+  .ye-tell .ye-goal {
     text-wrap: balance;
     line-height: 1.32;
   }
@@ -692,7 +681,8 @@
     gap: 11px;
   }
   #paper .ye-fridge .ye-lead {
-    display: none;
+    font-size: 13px;
+    line-height: 1.25;
   }
   .ye-memos {
     gap: 7px;
