@@ -2624,10 +2624,12 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     // 내가 본 고민과 카드. 다 못 보여 준 카드는 다음 회차에 처음 보는 것으로 나온다.
     v.item.fork = v.fork.id
     for (const p of v.fork.picks) if (p.only) sawCard(p.only.key)
+    v.wishes = forkWishes(v.fork)
     // 같은 고민과 같은 답일 때만 따로 고른 하루를 복원한다. 보기 순서가 바뀌어도 번호로 찾는다.
     const saved = v.item.pick
     if (saved?.forkId === v.fork.id && parentDays.get(s, saved.role, saved.parentDay)) {
-      const p = v.fork.picks.find((q) => q.i === saved.answer && q.role === saved.role && q.dir === saved.dir && (q.only?.key || '') === saved.once)
+      const picks = v.childPlan ? [...v.fork.picks, v.childPlan] : v.fork.picks
+      const p = picks.find((q) => q.i === saved.answer && q.role === saved.role && q.dir === saved.dir && (q.only?.key || '') === saved.once)
       if (p) layFork(p, saved.parentDay)
     }
     show(stand({ place: v.place, who: 'child', face: nowFace() }), v.o.label, `<p>${v.o.open}</p>`, '', { view: 'season' })
@@ -2639,14 +2641,41 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     return true
   }
   // 그 보기대로 짠 세 달. 추천 시간표에서 시작해 보기에 적힌 저녁을 넣는다.
-  const forkBoard = (p) => (p.only ? boardOf(p.dir, p.only.key) : withNight(usable(forks.plan(s, dressed(withNight(tip(p.dir))), p))))
+  const forkBoard = (p) => p.board || (p.only ? boardOf(p.dir, p.only.key) : withNight(usable(forks.plan(s, dressed(withNight(tip(p.dir))), p))))
+  // 방향 이름만 같아도 저녁이 너무 빡빡하면 서운해하고, 한정 카드라도 반기는 게 있다.
+  // 이번 고민과 지난 시간표가 다 어긋난 날에만 아이의 부탁대로 짜 본다. 따로 정한 시간표와 마찬가지로
+  // 이 집은 그 고민을 읽었지만 어느 답도 고르지 않았다(i=-1). 안 고른 보기의 비용과 뒷이야기를 붙이지 않는다.
+  function forkWishes(fork) {
+    const heard = fork.picks.map((p) => heart({ ...p, once: p.only?.key, board: forkBoard(p) }).heard)
+    v.childPlan = null
+    if (heard.some(Boolean) || heart({ ...v.o.now, board: boardOf(v.o.now.dir) }).heard) return heard
+    const dir = v.o.wish.dir, card = v.o.dirs.find((d) => d.key === dir)
+    if (card) {
+      const board = boardOf(dir), role = v.o.now.role
+      if (heart({ dir, role, board }).heard) {
+        const { name, good, bad, line } = words(card)
+        const evenings = [...new Set(board.filter((k) => k.startsWith('hobby:') || k === 'rest'))].map((key) => {
+          const days = board.flatMap((k, i) => k === key ? [weekdays[i]] : [])
+          return days.join('·') + '요일엔 ' + (key === 'rest' ? '쉬기' : slotName(s, key))
+        })
+        v.childPlan = { i: -1, dir, role, board, name, good, bad, line: evenings.join(' / ') || line }
+      }
+    }
+    return heard
+  }
+  function forkTab(p, heard) {
+    if (p.only) return heard
+      ? `<em class="sf-tab" data-wish="1"><span>이번 </span>${nowSeason()}만 · 아이도 찬성</em>`
+      : `<em class="sf-tab">이번 ${nowSeason()}에만</em>`
+    return heard ? `<em class="sf-tab" data-wish="1">${say('{이름}이/가 바라던 쪽')}</em>` : ''
+  }
   function layFork(p, parentDay = '') {
     Object.assign(v, { fk: 'gist', chosen: p, dir: p.dir, role: p.role, parentDay, once: p.only?.key || '', keep: false, board: forkBoard(p), step: 'sure', look: 'role', told: {} })
   }
   const answerPick = () => v.chosen && v.parentDay ? { forkId: v.fork.id, answer: v.chosen.i } : {}
   function chooseFork(at) {
     if (performance.now() < v.hold) return
-    const p = v.fork.picks[at]
+    const p = at === 'wish' ? v.childPlan : v.fork.picks[at]
     if (!p) return
     layFork(p)
     sfx('pick')
@@ -2693,6 +2722,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const aidName = ([kind, key]) => `‘${words(cardsOf(kind).find((c) => c.key === key)).name}’`
   function askPage() {
     const { fork } = v,
+      heard = v.wishes,
       [kind, label, text, bad] = pastNote(v.o.report),
       aid = missingAid(bad, fork.picks),
       note = aid
@@ -2707,9 +2737,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       body: `<p class="sm-ask sf-quote" data-who="child">${face('child', nowFace(), 40)}<q>${askedBy('dir')}</q></p>${pastStrip()}${note || ''}
         <div class="sf-ask"><h1>${say('{이름}')}${particle(s.name, '이')}의 ${grades[year(s)]} ${nowSeason()}</h1><p>${fork.ask}</p></div>
         <div class="sf-picks" role="group" aria-label="이번 계절에 할 것">${fork.picks
-          .map((p, i) => knob('sf-pick', 'fork', i, `<b>${p.name}</b>${p.only ? `<em class="sf-tab">이번 ${nowSeason()}에만</em>` : p.dir === v.o.wish.dir ? `<em class="sf-tab" data-wish="1">${say('{이름}이/가 바라던 쪽')}</em>` : ''}<span class="sf-get"><i role="img" aria-label="얻는 것">▲</i>${named(p.good)}</span><span class="sf-lose"><i role="img" aria-label="포기하는 것">▼</i>${named(p.bad)}</span>`))
+          .map((p, i) => knob('sf-pick', 'fork', i, `<b>${p.name}</b>${forkTab(p, heard[i])}<span class="sf-get"><i role="img" aria-label="얻는 것">▲</i>${named(p.good)}</span><span class="sf-lose"><i role="img" aria-label="포기하는 것">▼</i>${named(p.bad)}</span>`))
           .join('')}</div>`,
-      acts: `${sameKnob()}${knob('sn-side', 'hand', '', handWords)}`,
+      acts: `${sameKnob()}${knob('sn-side', 'hand', v.childPlan ? 'wish' : '', handWords())}`,
       n: 2,
       rest: typeof visit === 'undefined' ? '' : knob('sm-rest', 'rest', '', '오늘은 여기까지'),
     }
@@ -2720,18 +2750,24 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     v.still = true
     const week = v.board.map((k, d) => tile(k, d, false)).join('')
     v.still = false
+    const rides = rideDays()
+    const role = p.role === 'near' && year(s) < 7 && !parentDays.away(s)
+      ? rides.length ? rides.join('·') + '요일에 데리러 간다' : '간식 먹으며 얘기를 듣는다'
+      : words(pickedOf('role')).name
     return {
       sm: 'gist',
       step: 'sure',
       scene: { place: v.place, who: 'child', face: childFace(f) },
       said: forkSaid(),
       body: `<p class="sm-ask sf-quote" data-who="child">${face('child', childFace(f), 40)}<q>${forkSaid()}</q></p><div class="sf-gist"><h1>${p.name}</h1>${p.line ? `<p class="sf-line" data-drop="2">${p.line}</p>` : ''}
-          <p class="sf-row" data-kind="get"><small>얻는 것</small><span>${named(p.good)}</span></p>
-          <p class="sf-row" data-kind="lose"><small>포기하는 것</small><span>${named(p.bad)}</span></p>
-          <div class="sf-row sf-role"><small>그동안 나는</small>${knob('sf-how', 'how', 'role', `<span>${words(pickedOf('role')).name}</span><b>${howLabel('role', p.role)}</b>`, 'aria-haspopup="dialog"')}</div>
+          <div class="sf-row sf-role"><small>그동안 나는</small>${knob('sf-how', 'how', 'role', `<span>${role}</span><b>${howLabel('role', p.role)}</b>`, 'aria-haspopup="dialog"')}</div>
           <div class="sf-moves"><small>정하면 바로</small>${forkMoves()}${p.only && onceCost(p.only) ? `<span class="sn-price">${costOf(p.only)}</span>` : ''}</div></div>
-        <div class="sm-box sf-week"><p class="sm-key">매주 이렇게 보내요</p><div class="sm-days">${week}</div></div>
-        ${warnRows(f, true)}`,
+        ${warnRows(f, true)}
+        <details class="sm-glance"><summary>일주일 시간표와 장단점</summary>
+          <div class="sm-box sf-week"><div class="sm-days">${week}</div></div>
+          <div class="sf-terms"><p class="sf-row" data-kind="get"><small>얻는 것</small><span>${named(p.good)}</span></p>
+            <p class="sf-row" data-kind="lose"><small>포기하는 것</small><span>${named(p.bad)}</span></p></div>
+        </details>`,
       acts: `${knob('sn-side', 'unfork', '', '다시 고르기')}${knob('sn-main', 'main', '', sureWords())}`,
       n: 2,
       rest: knob('sm-rest', 'hand', '', '시간표 직접 고치기'),
@@ -2752,10 +2788,12 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     write(`<div class="sm sf" data-step="${p.step}" data-page="${p.sm}">${p.body}</div>`)
     // 넓은 화면에서도 단추는 그림 아래에 있다. 보기 셋과 고른 뒤의 요약이 한눈에 다 들어와야 한다.
     $('under').innerHTML = foot
-    $('caption').innerHTML = small ? '' : `<p>${v.o.open}</p>`
+    // 예컨대 특강을 고른 뒤에는 수영장에 갈 날짜부터 잡자는 철 첫날의 인사를 되풀이하지 않는다.
+    $('caption').innerHTML = small ? '' : `<p>${v.fk === 'gist' ? v.fork.ask : v.o.open}</p>`
     $('stamp').innerHTML = `<div class="sn-bubble sm-said" data-who="child"><small>${say('{아이}')}</small><p>${p.said}</p></div>`
     setScene(s, stand(p.scene))
     fitFork()
+    fitGlance()
     // 글꼴이 조금 늦게 오면 줄 수가 달라진다. 잠깐 뒤에 한 번 더 잰다.
     const mine = v,
       at = v.fk
@@ -2786,16 +2824,19 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (v.fk !== 'ask' || !v.aided || !side) return
     const hid = !!v.root.querySelector('.sf-aid')?.hidden,
       [key, name, good] = v.aided
-    side.dataset.key = hid ? key : ''
+    side.dataset.key = hid ? key : v.childPlan ? 'wish' : ''
     side.toggleAttribute('data-aid', hid)
     // 카드 이름을 큰 글씨로 적으면 세 줄이 되어 단추가 보기를 가린다. 이름은 작은 글씨에 적는다.
-    side.innerHTML = hid ? `<span>시간표 직접 고치기</span><small>${name}를 고르면 ${good}</small>` : handWords
+    side.innerHTML = hid ? `<span>시간표 직접 고치기</span><small>${name}를 고르면 ${good}</small>` : handWords()
   }
-  const handWords = '<span>시간표 직접 고치기</span><small>방향, 저녁, 내 일을 하나씩</small>'
+  const handWords = () => v.childPlan
+    ? `<span>${say('{아이} 뜻대로 보기')}</span><small>시간표도 바꿀 수 있어요</small>`
+    : '<span>시간표 직접 고치기</span><small>방향, 저녁, 내 일을 하나씩</small>'
   // 고민을 두고 예전처럼 카드와 시간표를 하나씩 고친다. 고른 보기가 있으면 그대로 들고 간다.
   // 붉은 줄의 단추로 왔으면(want 는 'dir:easy' 꼴) 그 카드를 미리 골라 놓는다.
   function byHand(want = '') {
     if (performance.now() < v.hold) return
+    if (v.fk === 'ask' && want === 'wish') return chooseFork('wish')
     if (v.fk === 'ask') {
       const [kind, card] = want.split(':'),
         next = { dir: v.o.now.dir, role: v.o.now.role, ...(card && { [kind]: card }) }
@@ -2885,6 +2926,23 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (scene) setScene(s, stand(scene))
     if (at === 'dir' || at === 'role') startLane(at)
     fitPage()
+    fitGlance()
+  }
+  function fitGlance() {
+    const box = v.root.querySelector('.sm-glance')
+    if (!box) return
+    box.addEventListener('toggle', () => {
+      if (!box.isConnected || view !== 'season') return
+      if (v.fk) fitFork()
+      else fitPage()
+      // 아래 고정 단추에 가린 곳은 직접 밀지 않아도 보이게 한다. 접었을 때는 처음처럼 아이 얼굴이 보인다.
+      if (!box.open) window.scrollTo(0, 0)
+      else if (phone()) {
+        const { top, bottom } = box.getBoundingClientRect()
+        const over = bottom - $('under').getBoundingClientRect().top + 6
+        if (over > 0) window.scrollBy(0, Math.min(over, Math.max(0, top - 60)))
+      }
+    })
   }
   // 키가 작은 휴대폰에서는 덜 급한 줄(data-drop 이 큰 것)부터 접는다. 접은 것은 모두 ‘자세히’에 있다.
   // more 는 카드를 바꿔 펼쳤을 때다. 접었던 줄을 다시 펴면 누를 때마다 카드가 위아래로 튀므로 더 접기만 한다.
@@ -2910,7 +2968,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (over()) v.root.firstElementChild.dataset.tight = 1
     // 작은 휴대폰에 자동 플레이 띠까지 떠 있으면 급한 한 줄도 안 들어간다. 단추 밑에 깔려 못 읽느니 접고 ‘자세히’에 표를 붙인다.
     if (last && over()) last.dataset.slim = 1
-    if (last && over()) last.hidden = true
+    const glance = v.root.querySelector('.sm-glance')
+    if (last && over() && !glance?.open) last.hidden = true
+    glance?.toggleAttribute('data-alert', !!last?.hidden)
     v.root.querySelector('.sm-more:not(.sm-edit)')?.classList.toggle('sm-alert', !!last?.hidden)
     // 이번 계절에만 나온 카드를 알리는 줄까지 접었으면 아래 단추가 대신 알린다.
     $('under').classList.toggle('sm-tight', extras.some((n) => n.hidden && n.dataset.drop === '1'))
@@ -3228,10 +3288,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (locks('week'))
       return {
         scene: { place: v.place, who: together ? 'family' : 'child', face: childFace(f) },
-        head: headRow(v.quick ? '우리 이렇게 할까?' : '<span class="sm-long">마지막으로 </span>취미 하나', true),
+        head: headRow(v.quick ? '<span class="sm-long">우리 </span>이렇게 할까?' : '<span class="sm-long">마지막으로 </span>취미 하나', true),
         body: `${v.quick ? plan : ''}<div class="sm-box sm-first"><div class="sm-hobby">${strip}</div></div>
-          <div class="sm-box sm-ahead">${threeHtml(f)}</div>
+          ${v.quick ? '' : `<div class="sm-box sm-ahead">${threeHtml(f)}</div>`}
           ${warnRows(f)}
+          ${v.quick ? `<details class="sm-glance"><summary>세 달 뒤 예상 변화</summary><div class="sm-box sm-ahead">${threeHtml(f)}</div></details>` : ''}
           <p class="sm-soon" data-drop="2">그대로 시작해도 돼요. 여름부터는 저녁마다 뭘 할지 직접 바꿀 수 있어요.</p>`,
         foot: `<div class="sn-acts" data-n="1">${knob('sn-main', 'main', '', sureWords())}</div>`,
       }
