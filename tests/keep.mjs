@@ -112,6 +112,32 @@ try {
     '내가 정하겠다고 한 일은 새로고침해도 저절로 지나가지 않는다',
     await until(page, () => view === 'story'),
   )
+  // 지난주 작은 일을 봤어도 아이가 해결한 일은 지나치지 않는다.
+  // 직접 고르면 아까 붙은 점수와 기록을 거두고, 읽는 도중 다시 열면 한 번만 반영한다.
+  const socks = async () => {
+    await page.evaluate(() => put(handKey, null))
+    await settle(page, 30, `
+      s.board = planBoard(s, 'balance')
+      Object.assign(s, { 자율: 95, 신뢰: 55, dir: 'like', passAt: weekNo(s) - 1 })
+      s.queue = [{ kind: 'story', id: 'i-socks', week: 0 }]
+    `)
+    await page.reload()
+    await goOn(page)
+    check('지난주에도 작은 일이 있었지만 양말을 혼자 찾은 아이가 보인다',
+      await until(page, () => document.querySelector('.fl-pass')?.textContent.includes('알아서 했다') && s.unsaid))
+    return page.evaluate(() => ({ trust: s.신뢰, log: s.log.length }))
+  }
+  const found = await socks()
+  check('찾은 뒤 사이가 좋아졌다', found.trust > 55)
+  await page.getByRole('button', { name: '내가 정하기' }).click()
+  check('아이 결과를 되돌리면 신뢰와 수첩 기록도 되돌아간다',
+    await until(page, (n) => view === 'story' && current(s)?.mine && s.신뢰 === 55 && s.log.length === n - 1, found.log))
+  const seen = await socks()
+  await page.reload()
+  await goOn(page)
+  check('다시 열어도 그 아이의 대답과 한 번만 받은 점수가 남는다',
+    await until(page, ({ trust, log }) => document.querySelector('.fl-lines')?.innerText.includes('아직 씹고') &&
+      s.신뢰 === trust && s.log.length === log, seen))
   // 4. 한 주에 줄이 둘일 때 첫 줄만 읽고 닫아도 둘째 줄부터 다시 나온다.
   await page.evaluate(() => put(handKey, false))
   // 초등과 중학교는 짧은 줄을 몇 주 모았다가 한 번에 보인다. 바로 보이는 고등학교에서 본다. 처음 한 번 나오는 안내도 끈다.

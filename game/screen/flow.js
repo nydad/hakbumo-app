@@ -724,7 +724,8 @@ function flowView() {
   if (opened) Object.assign(flow, { seed: s.seed, hush: 0, yearShown: -1 })
   // 이야기를 닫고 돌아오면 아까 읽은 글은 치운다. 아직 안 읽은 글은 showUnsaid 가 다시 보여 준다.
   flow.lines = []
-  const first = !s.history.length && s.week === 0 && flow.hush < 1,
+  // 첫 달이어도 읽다 닫은 아이의 대답이 있으면 날짜를 넘기는 법보다 먼저 읽는다.
+  const first = !s.unsaid && !s.history.length && s.week === 0 && flow.hush < 1,
     tap = tapOn()
   if (!first && !(opened && s.history.length)) quietLine()
   else drawLines(
@@ -1807,11 +1808,14 @@ function passing(item, way) {
       if (next) arrive(next)
       else runWeek()
     }
-  // 자동 플레이에서는 식구들이 알아서 한 일이 다른 일과 바로 붙어 오면 넘어간다. 아이를 새로 알게 된 일은 꼭 보여 준다.
+  // 아이가 직접 해결한 일은 작아도 보여 준다. 알아서 한 결과만 수첩에 남으면 부모 눈에는 아무 일도 없던 날이다.
+  // 자동 플레이에서도 아이 차례는 기다리지 않고, 그다음의 자잘한 일을 건너뛴다.
   // 눌러서 넘기는 초등과 중학교에서도 두 달에 한 번쯤만 멈춰서 보여 준다. 나머지는 수첩에 적힌다. 전에 고른 일의 뒷이야기와 집에 물건이 생긴 날, 돈이 나간 날은 꼭 보여 준다.
   const often = tapOn() && stage(s) < 2 && s.passAt != null && weekNo(s) - s.passAt < 8,
-    must = r.learned || item.from || r.thing || r.moved?.some(([k, n]) => moneyKeys.includes(k) && n <= -5)
-  if (e && ((autoOn() && flow.speed && !r.learned && !smallRoom(stage(s) < 2 ? 5 : 3)) || (often && !must))) {
+    child = way.who === 'child',
+    must = child || r.learned || item.from || r.thing || r.moved?.some(([k, n]) => moneyKeys.includes(k) && n <= -5),
+    gap = child ? 0 : stage(s) < 2 ? 5 : 3
+  if (e && ((autoOn() && flow.speed && !r.learned && !smallRoom(gap)) || (often && !must))) {
     save()
     if (typeof panelMoved === 'function') panelMoved(r.moved)
     return leave()
@@ -1864,7 +1868,7 @@ function passing(item, way) {
   // 처음 한 번은 이것이 무엇이고 어떻게 끼어드는지 알려 준다.
   let teach =
       open && !now.why && !told
-        ? { why: `작은 일은 이렇게 식구들이 알아서 하고 지나가요. 내가 고르고 싶으면 ‘${open}’${particle(open, '을/를')} 누르세요. 그러면 방금 한 일은 없던 일이 되고 새로 고를 수 있어요.` }
+        ? { why: `작은 일은 식구들이 알아서 해요. ‘${open}’${particle(open, '을/를')} 누르면 방금 일을 되돌리고 직접 골라요.` }
         : null
   sfx(noise)
   const wait = span(letters(now) + (teach?.why.length || 0))

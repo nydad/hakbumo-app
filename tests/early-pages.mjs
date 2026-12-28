@@ -18,14 +18,50 @@ function readHome(n) {
   const policy = autoPolicy('balance'), generated = new Map(), read = new Map(), missed = []
   const key = (at, line) => at + '/' + line.text
   const norm = (t) => t.replace(/[\s\u2060]/g, '')
-  const count = { 집: 1, 글화면: 0, 첫봄: 0, 행운: 0, 행운을만난집: 0, 회상: 0, 계절: 0, 좋은변화: 0, 아이가해결: 0 }
+  const count = { 집: 1, 글화면: 0, 첫봄: 0, 행운: 0, 행운을만난집: 0, 회상: 0, 계절: 0, 좋은변화: 0, 아이가해결: 0, 아이장면: 0, 놓친일: 0 }
+  // 작은 일을 건너뛰는지까지 실제 화면으로 확인한다. 다음 일을 여는 것만 바깥 반복문에 맡긴다.
+  function passPage(q, way) {
+    const call = arrive, go = runWeek, what = norm(tell(s, way.what))
+    childAnswer = ''
+    try {
+      arrive = runWeek = () => {}
+      flowClear()
+      $('week').innerHTML = weekStrip(s.board)
+      passing(q, way)
+      const seen = []
+      for (let i = 0; flow.gate && i < 3; i++) {
+        const box = $('caption')
+        if (box.offsetHeight) seen.push(norm(box.textContent))
+        const next = flow.gate.fn
+        flowShut()
+        next()
+      }
+      if (flow.gate || s.unsaid) throw Error('넘기지 못한 작은 일 ' + q.id)
+      if (way.who !== 'child') return
+      const text = norm(childAnswer || '')
+      if (!seen.length) {
+        count.놓친일++
+        missed.push('수첩에만 남은 아이의 답 ' + q.id + ' ' + text)
+      } else if (!text || seen.filter((p) => p.includes(text)).length !== 1 || !seen.some((p) => p.includes(what))) {
+        missed.push('아이의 답 ' + q.id + ' ' + text + ' / ' + what + ' / ' + seen.join(','))
+      } else count.아이장면++
+    } finally {
+      arrive = call
+      runWeek = go
+      flowClear()
+    }
+  }
+  let childAnswer = ''
   const tick = weekTick, pick = choose
   globalThis.replaySeason = ['first', 'wish', 'last'][n % 3]
   try {
     choose = (z, item, i, by) => {
       if (z === s) meetStory(item.id)
       const r = pick(z, item, i, by)
-      if (z === s && by === 'child' && r) count.아이가해결++
+      if (z === s && by === 'child' && r) {
+        count.아이가해결++
+        childAnswer = r.then
+      }
       return r
     }
     weekTick = (z) => {
@@ -38,8 +74,11 @@ function readHome(n) {
       if (q?.kind === 'season') {
         seasonView(q)
         if (s.queue.includes(q)) s.queue.splice(s.queue.indexOf(q), 1)
-      } else if (q) autoItem(s, q, policy)
-      else {
+      } else if (q) {
+        const way = q.kind === 'story' && passNow(q)
+        if (way) passPage(q, way)
+        else autoItem(s, q, policy)
+      } else {
         if (!tapOn()) throw Error('손으로 넘기기 설정이 풀렸다')
         const beat = runWeeks()
         if (!beat.lines.length) continue
@@ -113,11 +152,12 @@ try {
     const r = await page.evaluate(readHome, n)
     for (const [k, v] of Object.entries(r.count)) sum[k] = (sum[k] || 0) + v
     errors.push(...r.missed.map((t) => r.seed + ' ' + t))
-    if ((n + 1) % 12 === 0) console.log(n + 1, '판, 빠지거나 겹친 일', errors.length)
+    if ((n + 1) % 12 === 0 || n === 5) console.log(n + 1, '판, 아이가 해결하고 읽은 일', sum.아이장면 + '/' + sum.아이가해결, '빠지거나 겹친 일', errors.length)
   }
   console.log('초5~중2', sum)
   assert(sum.첫봄 && sum.행운 && sum.회상 && sum.계절 && sum.아이가해결)
   assert.deepEqual(errors, [])
+  assert.equal(sum.아이장면, sum.아이가해결)
 } finally {
   await browser.close()
   site.close()
