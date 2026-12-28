@@ -165,7 +165,11 @@
     // 아이가 친구 일로 힘들 때 친구가 많다는 말을 하지 않는다.
     // 점심을 두 달째 혼자 먹었다고 털어놓은 겨울(c-dropout)에도 미룬다.
     // 새 반에서 혼자가 될 조짐이 보이는 동안에도 마찬가지다.
-    quiet = (s, key) => (key === 'mix' && (shunned(s) || affairs[s.omen?.id]?.shun || s.turn - s.flags.newSchool < 2 || (on(s, 'lunchAlone') && s.turn - s.seen['c-dropout'] < 3))) || hurt(s, key)
+    quiet = (s, key) => {
+      // 깁스를 푼 뒤에도 철봉을 바로 놓았다는 뒷이야기가 남아 있다. 팔을 다 쓰는 자랑은 그 뒤로 미룬다.
+      if (key === 'run' && (s.omen?.id === 'cast' || (s.wake?.id === 'cast' && weekNo(s) - (s.wake.from ?? s.affairEnd) <= 12) || (s.scar?.id === 'cast' && scarOf(s)))) return true
+      return (key === 'mix' && (shunned(s) || affairs[s.omen?.id]?.shun || s.turn - s.flags.newSchool < 2 || (on(s, 'lunchAlone') && s.turn - s.seen['c-dropout'] < 3))) || hurt(s, key)
+    }
   const lineOf = (s, key, r, more) => ({
     act: 'grew',
     text: tell(s, r.t, words(s, key)),
@@ -181,9 +185,9 @@
   }
   function choose(s, list, tag, idea = '') {
     const told = ((s.giftSeen ||= {}).said ||= []),
-      open = list.map((r, i) => ({ r, id: tag + i })).filter(({ r, id }) => !told.includes(id) && suits(s, r))
+      open = list.map((r, i) => ({ r, id: tag + i })).filter(({ r, id }) => (!idea || r.ask === idea) && !told.includes(id) && suits(s, r))
     if (!open.length) return null
-    const got = (idea && open.find(({ r }) => r.ask === idea)) || pickOne(s, 'giftline/' + tag, unmetRows(s, 'grew', open, (x) => x.r), 0)
+    const got = pickOne(s, 'giftline/' + tag, unmetRows(s, 'grew', open, (x) => x.r), 0)
     told.push(got.id)
     lineRead('grew', got.r)
     return got.r
@@ -193,9 +197,13 @@
     if (finished(s) || s.turn > lastTurnIn || s.hush > 0 || affairLow(s)) return null
     const seen = (s.giftSeen ||= {})
     // 열두 번째 저녁. 아직 힘은 아니지만 아이가 먼저 해 보인다. 셈은 움직이지 않는다.
-    const budding = keys.find((key) => !level(s, key) && !seen[key + 'First'] && count(s, kinds[key].hobby) >= firstSign && !quiet(s, key)),
-      idea = s.turn < START + 12 && s.flags.springIdea,
-      bud = budding && choose(s, giftLines[budding].first, budding + 'first', idea)
+    // 다치거나 친구와 틀어질 조짐 때문에 못 한 자랑을 다른 글로 때우지 않는다. 무사히 지나간 뒤 같은 해 안에 듣는다.
+    const idea = s.turn < START + 12 && s.flags.springIdea,
+      promised = idea && keys.find((key) => !seen[key + 'First'] && giftLines[key].first.some((r) => r.ask === idea)),
+      ready = (key) => !seen[key + 'First'] && count(s, kinds[key].hobby) >= firstSign && !quiet(s, key),
+      budding = promised && ready(promised) && !s.omen && !s.affair && !awayNow(s) ? promised
+        : keys.find((key) => key !== promised && !level(s, key) && ready(key)),
+      bud = budding && choose(s, giftLines[budding].first, budding + 'first', budding === promised ? idea : '')
     if (bud) {
       seen[budding + 'First'] = 1
       return { ...lineOf(s, budding, bud), act: 'child', ...(idea && bud.ask === idea && { back: '첫봄에 했던 말 “' + idea + '”' }) }

@@ -2145,7 +2145,8 @@ function choose(s, item, i, by = '') {
     if (Math.abs(n) >= 5) (s.why ||= {})[k] = { say: affair.name, by: n, from: s.turn, until: s.turn + 2 }
   }
   const clue = affairClue(s, r.clue ?? p.clue)
-  if (!told && !swapped) afterChoice(s, e, i, slipped, view.title, !!by, p, say)
+  // 아이가 알아서 한 일은 부모가 고른 보기와 다르다. 그날 실제로 한 일을 따로 적은 경우에만 이어 준다.
+  if ((!told || told.echo) && !swapped) afterChoice(s, e, i, slipped, view.title, !!by, p, told ? tell(s, told.echo) : say)
   let later = false
   if (r.next) {
     const [id, months] = r.next.split(':'),

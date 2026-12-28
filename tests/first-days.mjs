@@ -321,6 +321,14 @@ console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 
     z.hush = 2
     assert.equal(gifts.line(z), null)
     z.hush = 0
+    z.omen = { id: hobby === 3 ? 'cast' : 'party' }
+    assert.equal(gifts.line(z), null)
+    z.omen = null
+    if (hobby === 3) {
+      z.wake = { id: 'cast', how: 'good', used: 0, from: e.weekNo(z) - 2 }
+      assert.equal(gifts.line(z), null, '회복 중인데 벌써 철봉이나 줄넘기를 잘한다')
+      z.wake = null
+    }
     const line = gifts.line(z)
     assert(line.back.includes(idea.ask))
     assert.equal(line.text, e.tell(z, idea.t))

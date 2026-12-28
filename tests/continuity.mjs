@@ -5352,3 +5352,36 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   assert.match(e.qualificationNotes(town).join(' '), /우리 동네는 해당이 없어요/)
   console.log('통과 · 농어촌 전형 ' + rural.length + '곳은 시골에서 다닌 집만 쓰고, 첫날부터 어떤 자리가 있는지 안다')
 }
+
+// 아이가 해낸 일을 부모의 선택으로 기억하거나, 그날 만든 물건이 달라지지 않는다.
+{
+  const days = [
+    [26, 'a-intro'], [26, 'a-materials'], [28, 'a-group'], [30, 'a-worksheet'],
+    [26, 'i-remote'], [29, 'i-shower'], [30, 'i-socks'], [33, 'i-gyul'], [34, 'i-bungeo'],
+    [50, 'b-parents'], [51, 'b-mic'], [60, 'b-myself'], [61, 'b-insa'],
+  ]
+  for (const [turn, id] of days) {
+    const s = family()
+    s.자율 = 95
+    s.dir = 'like'
+    if (id === 'b-parents') s.flags.phone = 1
+    scene(s, turn, id)
+    const before = structuredClone(s), item = s.queue[0], way = e.passOf(s, item)
+    assert.equal(way?.who, 'child', id)
+    assert.equal(e.passOf(s, { ...item, mine: true }), null)
+    assert.deepEqual(e.passOf(resume(s), item), way, id)
+    const r = e.takePass(s, item, way)
+    assert.equal(r.then, e.tell(before, e.handedBook[id].kid.did), id)
+    assert(!r.slipped && !/[{}]|undefined/.test(r.then), id)
+    for (const k of ['체력', '예민', '배우자', 'style']) assert.deepEqual(s[k], before[k], id + ' ' + k)
+    if (id === 'a-materials') assert.equal(r.thing?.id, 'scope')
+    if (id === 'b-parents') {
+      const copy = resume(s), next = copy.after.find((x) => x.id === id)
+      copy.turn = Math.floor(next.at / 4)
+      copy.week = next.at % 4
+      const line = e.afterLine(copy, (x) => x.id === id)
+      assert(line.by && line.pick.includes('보낸 어버이날 카톡') && line.text.includes('첫 화면'))
+    }
+  }
+  console.log('통과 · 작은 일 ' + days.length + '가지에서 아이가 나서는 날과 부모가 직접 고르는 날, 만든 물건과 나중의 대답')
+}
