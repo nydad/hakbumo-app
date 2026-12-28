@@ -5506,12 +5506,33 @@ test('부부 사이: 우리 둘을 챙긴다만 고른 집보다 가족 저녁�
     more = grow({ board: ['self:1', 'self:0', 'self:2', 'family', 'family', 'rest', 'rest'], touch: { 부부: 66 * 4 + 5 } })
   assert(more > card + 1, `카드만 ${card}, 더 챙기면 ${more}`)
 })
-test('높은 자리: 처음 올라선 주에 왜 조금씩만 오르는지 한 번 알려 준다', () => {
+test('높은 자리: 사이가 좋아진 소식은 한 번만 알린다', () => {
   const s = Object.assign(at(66), { 신뢰: 84, 피로: 30, 스트레스: 30, 친구: 60, 체력: 70, 현금: 900 }),
     said = e.edgeNote(s)
   assert(/사이가 요즘 참 좋다/.test(said.why) && said.whyTone === 'good' && !/[{}]/.test(said.why), JSON.stringify(said))
   s.week = 3
   assert(!e.edgeNote(s)?.why?.includes('사이가 요즘 참 좋다'), '같은 말을 또 한다')
+})
+test('높은 자리: 아이의 좋은 소식이 겹치면 나중에 말하고, 다급한 일은 바로 알려 준다', () => {
+  for (const [key, first] of [['신뢰', /근데 있잖아/], ['열정', /나도 해 볼래/], ['자율', /했어/], ['부부', /눈만 마주쳐도/]]) {
+    const s = Object.assign(at(39), { 신뢰: 62, 자율: 63, 열정: 61, 부부: 65, 피로: 29, 스트레스: 30, 친구: 56, 체력: 61, 현금: 942, [key]: 85 })
+    for (const line of [{ back: '첫봄에 했던 말' }, { lucky: true }, { act: 'ask' }, { face: 'cry' }]) {
+      assert.equal(e.edgeNote(s, [line]), null)
+      assert.equal(s.flags['edge_높은' + key], undefined)
+    }
+    const high = e.edgeNote(s, [{ face: 'home' }])
+    assert.equal(high.whyTone, 'good')
+    assert.match(high.why, first)
+    s.turn += 18
+    const later = e.edgeNote(s)
+    assert.equal(later.whyTone, 'good')
+    assert.notEqual(later.why, high.why)
+    assert.doesNotMatch(high.why + later.why, /해야|이틀|있어야|다시|[{}]/)
+    s.turn += 18
+    assert.equal(e.edgeNote(s), null)
+  }
+  const risk = Object.assign(at(39), { 열정: 85, 피로: 68, 스트레스: 32 })
+  assert.equal(e.edgeNote(risk, [{ lucky: true }]).whyTone, 'bad')
 })
 test('배치표 불: 방금 본 시험이 크게 올랐으면 두 달은 불이 꺼졌다고 하지 않는다', () => {
   const told = (diff, ago) => {

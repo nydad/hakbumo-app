@@ -1423,10 +1423,14 @@ function troublesOf(s) {
 
 // ── 처음 선을 넘은 수치 ──
 // 흐르는 줄 밑에 내레이션으로 한 번 알려 준다. 한 해 반이 지나면 짧게 한 번 더 알려 주고, 그 뒤로는 가족 판의 숫자로만 본다.
-function edgeNote(s) {
+function edgeNote(s, lines = []) {
   if (s.turn < START + 2 || weekNo(s) - (s.whyAt ?? -9) < 2) return null
   for (const [key, past, text, again, tone = 'bad'] of edgeNotes)
     if (past(s) && s.turn - (s.flags['edge_' + key] ?? -99) >= 18 && !(s.count['edge/' + key] > 0)) {
+      // 소원에 답이 왔거나 큰일이 있던 주는 그대로 끝낸다. 위험한 변화는 바로 알린다.
+      if (tone === 'good' && (s.hush > 0 || s.omen || s.affair || s.crux || gloomy(s) ||
+        lines.some((l) => l.back || l.gift || l.lucky || l.slide || l.grew || l.act === 'ask' ||
+          /uneasy|sulky|upset|tired|nag|awkward|cry|sleepy/.test(l.face)))) continue
       const first = s.flags['edge_' + key] == null
       if (!first) s.count['edge/' + key] = 1
       s.flags['edge_' + key] = s.turn

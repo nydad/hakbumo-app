@@ -2106,6 +2106,22 @@ const {
       : weeks ? ` 지금까지 ${weeks}주 이어졌어요.` : ''
     return soft(`‘나랑 사이’가 ${trustLevels.help} 이상으로 ${beside.weeks}주 이어지면 지친 날 아이가 먼저 나설 수 있어요. 집안일을 도와 내 체력을 채워 주거나, 속얘기를 꺼내 자기 스트레스를 덜어요. 한 학년에 한 번까지예요.` + progress)
   }
+  // 좋은 소식 뒤에 새 숙제를 붙이지 않는다. 궁금할 때만 실제 letGo에 쓰는 저녁과 역할을 펴 본다.
+  function keepingClose(s) {
+    if (year(s) > 9 || finished(s)) return ''
+    const hints = {
+      신뢰: `‘${meRoles.near.name}’를 고르거나 일주일에 이틀 이상 가족과 저녁을 먹어요.`,
+      열정: `‘${childDirs.like.name}’나 ‘${childDirs.easy.name}’를 골라요. 취미를 일주일에 이틀 이상 해도 돼요.`,
+      자율: '혼자 공부와 인강을 합쳐 일주일에 이틀 이상 해요.',
+      부부: `‘${meRoles.us.name}’를 골라요.`,
+    }
+    const keys = Object.keys(hints).filter((k) =>
+      (s[k] > 75 || s.flags['edge_높은' + k] != null) && !(k === '부부' && on(s, 'separate')))
+    if (!keys.length) return ''
+    return more('잘 지내는데 왜 조금씩 내려갈까?',
+      soft('고3까지는 75를 넘은 만큼 매주 조금씩 줄어들어요. 이렇게 지내면 덜 줄어요. 최근 6주 안에 그 수치가 오른 사건이 있어도 도움이 돼요.') +
+      keys.map((k) => soft(`<b>${meta[k][1]}</b> · ${hints[k]}${holdCare[k](s) ? ' <strong>지금도 이렇게 하고 있어요.</strong>' : ''}`)).join(''))
+  }
   function childHabits(s, ways) {
     const close = trait(s, '신뢰', bondHint(s))
     const why = more('아이와 가까워지면 뭐가 좋을까?',
@@ -2118,7 +2134,7 @@ const {
       trait(s, '피로', s.피로 > 56 ? '지금은 같은 시간을 공부해도 덜 배워요. 쉬는 저녁을 만들어 보세요.' : '덜 피곤할수록 수업을 따라가기 쉬워요.'),
       trait(s, '스트레스', s.스트레스 > 50 ? '지금은 스트레스가 의욕을 깎아요. 일정에 쉴 틈을 주세요.' : '마음에 여유가 있으면 의욕을 지키기 쉬워요.'),
     ]
-    return section('버릇과 마음', list('fp-list', [close]) + why + list('fp-list', [...today, ...ways]),
+    return section('버릇과 마음', list('fp-list', [close]) + why + list('fp-list', [...today, ...ways]) + keepingClose(s),
       today.length ? '피곤함과 스트레스는 낮을수록, 나머지는 높을수록 좋아요.' : '')
   }
   // 버릇마다 지금 어느 정도인지 [이 값부터, 말]

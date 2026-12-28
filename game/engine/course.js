@@ -2147,7 +2147,7 @@ function weekTick(s) {
   if (vowed) beat.lines.push(vowed)
   // 처음 위험한 선을 넘은 주에는 그 줄 밑에 무슨 뜻인지 적어 준다.
   if (beat.lines.length && !beat.lines.some((l) => l.why)) {
-    const why = edgeNote(s)
+    const why = edgeNote(s, beat.lines)
     if (why) Object.assign(beat.lines.at(-1), why)
   }
   vows.week(s)

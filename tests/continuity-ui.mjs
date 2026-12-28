@@ -164,6 +164,7 @@ try {
       s = startFamily({ name: '하린', mom: 1, girl: 1 }, 697)
       view = 'game'
       Object.assign(s, { turn: 26, week: 1, 신뢰: n, 피로: n < 45 ? 74 : 34, 스트레스: 42 })
+      if (n === 80) Object.assign(s, { role: 'near', dir: 'balance', 자율: 82, 부부: 79, 열정: 84, board: ['self:0', 'online:1', 'hobby:1', 'rest', 'rest', 'rest', 'rest'] })
       s.streak.close = n === 72 ? 11 : 12
       if (n === 80) s.flags.beside = { year: year(s) }
       const frame = document.createElement('div')
@@ -184,7 +185,7 @@ try {
     assert.equal(await part.locator('li .fp-n').first().innerText(), String(Math.floor(trust)))
     assert.match(summary, trust < 45 ? /꺼내기 어려워/ : trust >= 60 ? /첫사랑의 단서/ : /걱정스러운 일이/)
     assert.match(summary, /피곤함과 스트레스는 낮을수록/)
-    await part.locator('summary').tap()
+    await part.locator('summary').filter({ hasText: '아이와 가까워지면' }).tap()
     const help = await part.innerText()
     assert.match(help, /같은 시간을 공부해도/)
     assert.match(help, /72 이상으로 12주.*한 학년에 한 번/)
@@ -192,6 +193,15 @@ try {
     assert.equal(help.includes('지금은 이 조건을 채웠어요'), trust === 78)
     assert.equal(help.includes('이미 아이가 먼저 나섰어요'), trust === 80)
     assert.equal(await part.locator('.fp-bond [aria-current]').innerText(), '지금 ' + (trust < 40 ? 35 : trust >= 65 ? 55 : 45) + '%')
+    if (trust === 80) {
+      const guidance = part.locator('details').filter({ hasText: '잘 지내는데' })
+      assert.doesNotMatch(help, /인강을 합쳐/)
+      await guidance.locator('summary').tap()
+      assert.match(await guidance.innerText(), /혼자 공부와 인강을 합쳐/)
+      assert.match(await guidance.innerText(), /쉬엄쉬엄 간다/)
+      const marked = await guidance.locator('p:has(strong) b').allTextContents()
+      assert.deepEqual(marked, ['나랑 사이', '스스로 하기'])
+    }
     assert(await part.evaluate((node) => node.scrollWidth <= node.clientWidth + 1))
     // 같은 칸이라도 앞의 한 줄과 대답이 함께 들어갈 때와 대답만 남을 때 높이가 다르다.
     await page.evaluate(() => {
