@@ -261,11 +261,53 @@
     return { sheet: mini ? `mini-${girl ? 'girl' : 'boy'}${y < 4 ? 1 : y < 7 ? 2 : 3}` : sheet, cell: cell + (mini || girl ? 0 : sheet === 'grow' ? 4 : 1), tall, still: !mini }
   }
 
+  // 대화창에는 방금 끝난 통화나 방문 너머로 들은 통화도 나온다.
+  // 지금 이 자리에서 받는 전화에만 발신자 얼굴을 띄운다.
+  function liveCall({ form, caller, text = '', place }) {
+    if (!caller || form !== 'call') return caller
+    return place === 'shutDoor' || /^(전화를 끊고|전화를 받고 바로 뛰어|그러고는 전화가 뚝 끊겼)/.test(text) ? '' : caller
+  }
+
+  // 폰을 귀에 대는 사람과 화면을 들여다보는 사람을 구분한다.
+  // 실제 통화 도중에 다른 문자가 올 수도 있다. 화면을 크게 찍은 장면은 그대로 둔다.
+  function messageReader({ form, text = '', caller, who, key, act, tone }) {
+    if (caller || form === 'call' || key === 'chat') return ''
+    const solo = who === 'meOnly' ? 'me' : who === 'partnerOnly' ? 'partner' : ''
+    if (form === 'chat') {
+      if (who === 'me' && key === 'clinic' && /접수대 앞에서 카톡/.test(text)) return 'me'
+      return /회사 메신저|노트북|태블릿을 켰|옛날 폰/.test(text) ? '' : solo
+    }
+    if (tone === 'video' || (act === 'phone' && /영상 통화를 건다|영상 통화를 걸/.test(text))) return solo
+    if (/전화로|전화[가를]? ?(걸|받|끊|했|왔|와서|드리|하[셨셔니])|통화|수화기|여보세요|목소리가|끊기 전에/.test(text)) return ''
+    if (who === 'couple' && /문자를 보여 줬/.test(text)) return 'partner'
+    if (who === 'couple' && /마지막 톡은 녹음이었다/.test(text)) return 'me'
+    if (!solo) return ''
+    if (/메시지를 보냈다|문자가 왔다|은행 앱을 열/.test(text)) return solo
+    if (act !== 'phone' && tone !== 'call') return ''
+    return /문자[가를에로도 ]|메시지|단톡|카톡|톡이|톡을|톡으로|답장|휴대폰이 .+사진|휴대폰에 번호/.test(text) ? solo : ''
+  }
+
+  // 주간 장면의 기본 표정은 'giggle'이라 급한 문자까지 웃는 얼굴이 된다.
+  // 반가운 소식이거나 아이의 농담을 읽는 순간에만 웃는다.
+  const happyMessage = (text, tone) =>
+    tone === 'smile' || tone === 'video' ||
+    /오늘 탕수육 나옴|하나는 바로 답이 왔다|7년 전 오늘 사진|같이 좋아했는데 다시 보니|영상 통화를 (건다|걸)/.test(text)
+
+  // 잠이 오는 것과 이미 잠든 모습, 마스크를 쓰는 것과 벗는 것을 가른다.
+  function childPose({ key, face, text = '', act }) {
+    if (key === 'clinic' && /마스크를 쓰고 내 어깨에/.test(text)) return 'masked'
+    if (key === 'door' && /마스크를 쓰고 학교에 간다/.test(text)) return 'masked'
+    if (!/^(room|roomDay|desk|kitchenNight|kitchen|dinner|living)$/.test(key)) return ''
+    if (act === 'sleep' && /자는 척/.test(text)) return 'asleep'
+    if (face === 'sleepy' && /엎드려 (잠들|자고 있|잤)|식탁에서 잠들/.test(text)) return 'asleep'
+    return ''
+  }
+
   // ── 부모의 나이 ── 아빠는 고1에, 엄마는 고3에 흰머리와 안경이 생긴다. 무대와 얼굴 사진, 첫날이 다 여기에 물어본다.
   // 둘째를 키우는 집은 첫째가 졸업한 뒤라 초5부터 나이 든 얼굴이다. 여덟 해를 거꾸로 젊어지면 안 된다.
   // 다음 세대의 나는 앞 회차의 그 아이다. 흰머리가 날 때까지는 별 머리핀이나 안경이 있는 그 얼굴로 산다.
   const parentLook = ({ elder, family }, mum, year) =>
     elder?.kind === 'second' || year >= (mum ? 9 : 7) ? 'old' : elder?.kind === 'next' && mum === !!family.mom ? 'grown' : 'young'
 
-  globalThis.casting = { parentLook, placeOf, viewOf, palOf, firstLook, troubleOf, troubles, bodyOf, mealOf, dice }
+  globalThis.casting = { parentLook, liveCall, messageReader, happyMessage, childPose, placeOf, viewOf, palOf, firstLook, troubleOf, troubles, bodyOf, mealOf, dice }
 }

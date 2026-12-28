@@ -3082,7 +3082,7 @@ const {
     const f = faceOf(sheet, idx),
       [body, cell] = partsOf([sheet, idx])[0],
       mini = body.startsWith('mini-') || body === 'grow' || body === 'examcrowd',
-      home = /^(home|giggle|uneasy|sulky|sleepy|homefocus|bowed)$/.test(body),
+      home = /^(home|giggle|uneasy|sulky|sleepy|asleep|masked|homefocus|bowed)$/.test(body),
       // 단짝은 웃을 때와 걱정할 때(buddy3) 그림이 다르다. 둘 다 갈아입혀야 표정이 바뀌어도 같은 옷이다.
       pal = body === 'buddy' || body === 'buddy3',
       plain = /^mini-(girl|boy)[14]$/.test(body) || home || (pal && cell % 4 === 0) || (/^(kids|cheer|quiet)$/.test(body) && cell % 4 === 1) ||
@@ -3502,7 +3502,7 @@ const {
       look = tone === 'call' ? (worry ? 1 : 3) : tone === 'tired' ? 2 : !glad && (sad.has(tone) || tone === 'nag') ? 1 : 0
     return [...(key === 'office' && !look ? [suit] : []), ['elder', row + look, tone === 'tears' && { tear: true }], suit]
   }
-  function parentArt(o, mine, { key, face, worry }, tone) {
+  function parentArt(o, mine, { key, face, worry, reader, happyMessage }, tone) {
     if (mine && o.grown) return grownArt(o, { key, face, worry }, tone)
     const mum = mine === o.mom,
       i = (mum ? 0 : 2) + ((mum ? o.lateMom : o.lateDad) ? 1 : 0),
@@ -3512,6 +3512,10 @@ const {
       weep = mood === 'tears' && { tear: true },
       // 그 표정을 받는 동안에는 웃거나 언짢은 옛 얼굴로 선다.
       old = [sad.has(mood) || mood === 'nag' ? 'years' : 'family', i]
+    if (reader === (mine ? 'me' : 'partner') && listed('momdad6')) {
+      const row = happyMessage && listed('momdad7') ? 'momdad7' : 'momdad6'
+      return [[row, i + (key === 'office' ? 4 : 0)], ['momdad1', i], old]
+    }
     if (key === 'office' && mood === 'call' && listed('momdad5')) return [['momdad5', i + 4], cell, old]
     if (key === 'office') return [...(coat ? dressed(['momdad4', i + 4], [coat, i], weep) : []), cell, old]
     // 학교나 다른 집에서 온 걱정스러운 전화는 웃으면서 받지 않는다.
@@ -3526,7 +3530,7 @@ const {
   const outdoors = new Set(words(`street wayHome busStop playground river riverBike beach shadows umbrella gate univ univSpring dorm
     stars title carsNight graduation places:1 places:2 places:8 outside:3 outside:6 moments4:9`))
   const inPadding = (o, key) => o.year === 9 && !!o.sat && (o.month > 10 || o.month < 3) && (outdoors.has(key) || /^regions2?:/.test(key))
-  function childArt(o, { face, tone, hold, key }, uniform) {
+  function childArt(o, { face, tone, hold, key, childPose }, uniform) {
     const row = o.girl ? 0 : 4,
       at = o.now + row,
       was = o.old + row,
@@ -3558,6 +3562,7 @@ const {
     const old = mirror[face] ? 'quiet' : /giggle|proud|cheer/.test(face) ? 'cheer' : 'kids',
       look = { shy: { blush: true }, tears: { tear: true } }[face],
       padded = inPadding(o, key) ? [['winter', row + (/sleepy|quiet/.test(face) ? 1 : mirror[face] ? 3 : /giggle|cheer|proud/.test(face) ? 2 : 0)]] : []
+    if (childPose && listed(childPose)) return [[childPose, at], ...show('sleepy'), [old, was]]
     if (padded.length && listed('winter')) return [...padded, [old, was]]
     return [...(drawn[face] || (() => show('home')))(), [old, was]].map(([a, b]) => [a, b, look])
   }
@@ -3904,6 +3909,8 @@ const {
     hops(role, act, face) ? [0, 1, 5] : (role === 'child' ? poses[act] : parentPoses[act]) || [0, 1]
   // 온몸 그림으로 보여 줄 장면이면 자리의 이름을, 아니면 빈 글을 준다.
   function fitsSmall(t, cast) {
+    // 온몸 그림의 부모는 통화 중이다. 문자를 읽을 때는 손에 든 폰이 보이는 그림을 쓴다.
+    if (t.reader || t.childPose) return ''
     const g = groundOf(t),
       kid = cast.length === 1 && cast[0].role === 'child',
       call = cast.length === 1 && !kid && t.act === 'phone',
@@ -3955,6 +3962,9 @@ const {
       t.hold,
       t.emote,
       t.light,
+      t.reader,
+      t.happyMessage,
+      t.childPose,
       t.caller?.name,
       t.job,
       t.pal,
@@ -4290,15 +4300,16 @@ const {
     if (!firstborn) who = { firstMe: 'meOnly', firstKid: 'child', firstAll: 'family' }[who] || who
     // 첫째한테서 온 전화는 첫째 얼굴이 뜬다. 문자와 사진 얘기는 전화가 아니다.
     const ring = !scene.caller && firstborn && (scene.tone === 'call' || how.act === 'phone') && /Only$|^me$/.test(who) && /전화|통화|끊/.test(story) && story.includes(tell(s, '{첫째}')),
-      caller = ring ? { name: tell(s, '{첫째}'), role: 'elder' } : callerOf(s, scene.caller)
+      caller = ring ? { name: tell(s, '{첫째}'), role: 'elder' } : callerOf(s, casting.liveCall(scene))
     const mother = who === 'moms' ? otherMom(s, story) : ''
     if (mother) who = 'leader'
     if (who === 'me' && yellow && listed('crush2') && /물들인 애/.test(story)) who = 'crush'
     // 나이가 든 부모는 집에서 집 옷으로 돌아다닌다. 그 그림은 둘 다 나이 든 모습이라 고3부터 쓴다.
     o.homey = o.lateMom && homey.has(spot.key)
-    const tone =
-        scene.tone || (scene.upset ? 'upset' : toneFor(oldWho[who] || who, scene.face || how.face, how.act)),
-      worry = worryOf({ ...scene, who, tone, act: how.act, key: spot.key })
+    const onLine = caller && scene.form === 'call' && (who === 'meOnly' || who === 'partnerOnly'),
+      tone = onLine ? 'call' : scene.tone || (scene.upset ? 'upset' : toneFor(oldWho[who] || who, scene.face || how.face, how.act)),
+      worry = worryOf({ ...scene, who, tone, act: how.act, key: spot.key }),
+      reader = casting.messageReader({ form: scene.form, text: scene.text, caller, who, key: spot.key, act: how.act, tone })
     const t = {
       ...how,
       key: spot.key,
@@ -4308,6 +4319,9 @@ const {
       worry,
       speaker: scene.speaker || '',
       caller,
+      reader,
+      happyMessage: !!reader && casting.happyMessage(scene.text, tone),
+      childPose: casting.childPose({ key: spot.key, face: how.face, text: scene.text, act: how.act }),
       hold: holding(how, spot.key, scene.text || ''),
       names: s?.family && typeof tell === 'function' ? { moms: tell(s, '{이웃} 엄마'), ...((mother || (who === 'leader' && story.includes('같은 반 엄마'))) && { leader: mother || '같은 반 엄마' }), ...(story.includes('같은 반 아빠') && { neighborDad: '같은 반 아빠' }), ...(firstborn && { elder: tell(s, '{첫째}') }) } : {},
       pal: casting.palOf(s, (typeof scene.caller === 'string' ? scene.caller : '') + ' ' + story),
