@@ -391,7 +391,7 @@
   }
   function strip(s) {
     const at = now(s)
-    return !at || at.state === 'lost' ? '' : askTalk.strip(s, at.row, { ...at, tagged: Object.keys(childDirs).some((k) => helps(s, 'dir', k)) || Object.keys(meRoles).some((k) => helps(s, 'role', k)) })
+    return !at || at.state === 'lost' ? '' : askTalk.strip(s, at.row, at)
   }
 
   function thanks(s) {

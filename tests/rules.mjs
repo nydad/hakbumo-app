@@ -4028,6 +4028,45 @@ test('부탁: 세 장의 어려움과 상이 다르고, 잊고 살면 셋에 하
     sizeOf = (fx) => e.readEffects(fx).reduce((n, [, v]) => n + v, 0)
   for (const who of asks.people) for (const lv of [1, 2]) assert(sizeOf(asks.giftOf(s, who, true, lv)) < sizeOf(asks.giftOf(s, who, true, lv + 1)))
 })
+test('부탁: 마감 직전에도 월별 조건과 달성한 개월 수를 구분하고 현강과 줄여 준 목표를 센다', () => {
+  const { asks, askTalk } = globalThis
+  const rows = {
+    light: '학원·과외 주 2회 이하', rest: '쉬는 저녁 주 2회 이상',
+    drive: '의욕 56 이상', bond: '부부 사이 56 이상', tired: '피곤함 56 미만', stress: '스트레스 56 미만',
+    us: '우리 둘을 챙긴다', black: '월말 잔액 0원 이상', even: '지난달만큼 남기기',
+  }
+  for (const [key, name] of Object.entries(rows)) {
+    const r = { key, need: 7, per: 2, line: 56, lv: 1 }
+    for (const left of [1, 2, 4]) {
+      const s = at(60 - left)
+      const info = { left, state: left === 1 ? 'tight' : 'on', got: 6, more: 1 }
+      const { text, brief } = askTalk.now(s, r, info)
+      assert(brief.includes(name) && brief.includes('6/7개월'), brief)
+      assert.equal(askTalk.strip(s, r, info), text)
+      assert(!/한 달 더|달 안에|undefined|[{}]/.test(brief + text), text)
+      assert.match(text, left === 1 ? /이번 달/ : /2월까지/)
+      const cut = askTalk.now(s, r, { ...info, cut: 5, got: 4, state: 'cut' })
+      assert.match(cut.brief, /4\/5개월/)
+      assert.match(cut.text, /목표를 줄였어요/)
+    }
+    if (asks.kinds[key].field) {
+      const hit = (n) => asks.kinds[key].each({ [key]: n }, r)
+      assert.equal(hit(56), name.endsWith('이상'))
+      assert.equal(hit(55), name.endsWith('미만'))
+    }
+  }
+  const s = at(116), r = { key: 'light', need: 7, per: 2, lv: 1 }
+  const { text, brief } = askTalk.now(s, r, { left: 2, state: 'on', got: 6, more: 1 })
+  assert.match(text, /1월까지/)
+  for (const t of [brief, askTalk.goal(s, r), askTalk.rule(s, r)]) assert.match(t, /학원·과외·현강/)
+  assert(!asks.kinds.light.each({ board: ['academy:1', 'tutor:2', 'live:1'] }, r))
+  assert(asks.kinds.light.each({ board: ['academy:1', 'tutor:2', 'online:1'] }, r))
+  for (const key of ['hobby', 'table']) {
+    const at = askTalk.now(s, { key, need: 60 }, { left: 1, state: 'on', got: 32, more: 28 })
+    assert.match(at.brief, /32\/60번 · 1월까지/)
+    assert.match(at.text, /주 7번/)
+  }
+})
 test('부탁: 다 채워도 목표가 늘지 않는다. 계속 하던 집은 학년 말에 덤을 받는다', () => {
   const { asks, askTalk } = globalThis
   const s = at(25, 1, { mom: true })

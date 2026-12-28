@@ -16,10 +16,10 @@
     },
     light: {
       name: '학원 줄이기',
-      rule: '학원과 과외를 합쳐 일주일에 {주}을 넘지 않은 달을 세요.',
-      memo: ['학원 갔다 오면 놀 시간이 없어.|학원·과외 합쳐 주 {주} 이하 · 총 {달}', '학원 숙제까지 하면 너무 늦게 자.|학원·과외 합쳐 주 {주} 이하 · 총 {달}', '혼자 공부할 시간도 있어야 돼.|학원·과외 합쳐 주 {주} 이하 · 총 {달}'],
-      done: ['“학원 안 가는 날에 뭐 했는지 알아? 그냥 누워 있었어. 그게 좋았어.”', '“다른 애들이 나보고 좋겠대. 그래서 좋다고 했지.”', '“혼자 풀어 보니까 내가 뭘 모르는지 딱 보이더라.”'],
-      miss: ['“학원 차 아저씨가 나보고 집보다 여기 더 오래 있는 것 같대.”', '“쪽지에 {주}까지라고 썼는데. {나}, 내 글씨 못 읽어?”'],
+      rule: '{사교육} 합쳐서 일주일에 {주} 이하인 달을 세요.',
+      memo: ['수업 끝나면 놀 시간이 없어.|{사교육} 합쳐 주 {주} 이하 · 총 {달}', '숙제하고 나면 잘 시간이야.|{사교육} 합쳐 주 {주} 이하 · 총 {달}', '혼자 공부할 시간도 있어야 돼.|{사교육} 합쳐 주 {주} 이하 · 총 {달}'],
+      done: ['“저녁에 뭐 했는지 알아? 그냥 누워 있었어. 그게 좋았어.”', '“다른 애들이 나보고 좋겠대. 그래서 좋다고 했지.”', '“혼자 풀어 보니까 내가 뭘 모르는지 딱 보이더라.”'],
+      miss: ['“저녁 수업 끝나면 잘 시간이라니까.”', '“쪽지에 {주}까지라고 썼는데. {나}, 내 글씨 못 읽어?”'],
     },
     hobby: {
       name: '같은 취미',
@@ -61,7 +61,7 @@
       rule: '지난달 말보다 통장 잔액이 줄지 않은 달을 세요.',
       memo: ['돈이 어디로 나가는지 모르겠어. 배달은 내가 끊을게.|지난달만큼 잔액 남기기 · 총 {달}', '우리 번 만큼만 쓰고 살자.|지난달만큼 잔액 남기기 · 총 {달}', '돈 나갈 데가 계속 생겨서 걱정이야.|지난달만큼 잔액 남기기 · 총 {달}'],
       done: ['“배달 앱을 지웠더니 통장이 안 줄더라. 앱은 어제 다시 깔았어.”', '“월말마다 통장 보는 게 재미있었어. 이런 날도 오네.”', '“지난달보다 조금이라도 남으면 됐다. 그걸 {한} 했잖아.”'],
-      miss: ['“학원비가 나가고 나면 남는 달이 별로 없더라.”', '“명절이랑 여름이 문제야. 내년에는 그 두 달부터 챙기자.”'],
+      miss: ['“분명히 아꼈는데. 어디다 다 썼지, 우리?”', '“명절이랑 여름이 문제야. 내년에는 그 두 달부터 챙기자.”'],
     },
     save: {
       name: '통장 늘리기',
@@ -185,7 +185,7 @@
       ],
       last: ['담임 선생님이 ‘3월에 부탁드린 건 이번 달까지예요. {해} 주세요’ 하고 문자로 알려 주셨다. 답장을 쓰다가 냉장고 쪽지에 남은 빈칸을 세어 봤다.', '냉장고에 붙은 담임 선생님 쪽지를 다시 읽었다. ‘{해} 주세요.’ 이번 달이 마지막인데 아직 조금 모자란다.'],
       lost: ['올해는 부탁하신 만큼 못 하겠다고 담임 선생님께 문자를 드렸다. ‘애쓰신 거 알아요’ 하고 답이 왔다.', '담임 선생님이 부탁하신 걸 올해는 다 못 했다. 냉장고에서 종이를 떼는데 {아이}이/가 봤다. “그거 아직도 붙어 있었어?”'],
-      cut: ['부탁하신 걸 올해는 다 못 하겠다고 담임 선생님께 문자를 드렸다. ‘그럼 올해 다 합쳐서 {줄임}만 채워 주세요’ 하고 답이 왔다.', '상담 전화에서 부탁하신 걸 올해 다 못 채운다고 말씀드렸다. 담임 선생님이 그럼 3월부터 쳐서 {줄임}만 채워 보자고 하셨다.'],
+      cut: ['부탁하신 걸 올해는 다 못 하겠다고 담임 선생님께 문자를 드렸다. ‘그럼 올해 다 합쳐서 {줄임}만 채워 주세요’ 하고 답이 왔다.', '상담 전화에서 부탁하신 걸 올해 다 못 채운다고 말씀드렸다. 담임 선생님이 그럼 여태 한 것도 쳐서 {줄임}만 채워 보자고 하셨다.'],
     },
     // 따로 사는 짝은 문자로 한다.
     away: {
@@ -200,7 +200,7 @@
   // 아이와 짝이 부탁을 부르는 말
   const promised = {
     table: '저녁 같이 먹기로 한 거',
-    light: '학원이랑 과외는 일주일에 {주}까지만 하기로 한 거',
+    light: '저녁 수업은 일주일에 {주}까지만 하기로 한 거',
     hobby: '취미 하나 계속하기로 한 거',
     drive: '공부가 좀 재밌어지면 좋겠다고 한 거',
     us: '우리 둘이 시간 내기로 한 거',
@@ -216,14 +216,14 @@
   const inDormYear = (s, r) => (r.y ?? year(s)) >= 7 && !!highOf(s).dorm
   // 이번 달을 아직 못 셀 때, 무엇이 되면 세는지
   const howTo = {
-    light: '학원이랑 과외를 일주일에 {주}까지 줄이면 세어요.',
+    light: '{사교육} 합쳐서 일주일에 {주} 이하면 세요.',
     rest: '저녁 시간표에 ‘쉬는 저녁’을 일주일에 {주} 넣으면 세어요.',
     us: '내가 할 일을 ‘우리 둘을 챙긴다’로 바꾸면 세어요.',
     drive: '의욕이 {선}은/는 돼야 하는데 지금 {지금}이에요/예요.',
     bond: '부부 사이가 {선}은/는 돼야 하는데 지금 {지금}이에요/예요.',
     tired: '피곤함이 {선}보다 낮아야 하는데 지금 {지금}이에요/예요.',
     stress: '스트레스가 {선}보다 낮아야 하는데 지금 {지금}이에요/예요.',
-    black: '통장이 0원 위로 올라오면 세어요.',
+    black: '월말에 통장 잔액이 0원이어도 돼요.',
   }
   const monthsText = (n) => ['한 달도 없음', '한 달', '두 달', '세 달', '네 달', '다섯 달', '여섯 달', '일곱 달', '여덟 달', '아홉 달', '열 달', '열한 달', '열두 달'][n] || n + '달',
     timesText = (n) => ['', '한 번', '두 번', '세 번', '네 번'][n] || n + '번',
@@ -241,6 +241,7 @@
         선: r.line ?? { drive: 55, bond: 50, tired: 55, stress: 60 }[r.key] ?? '',
         지금: Math.round(s[{ drive: '열정', bond: '부부', tired: '피로', stress: '스트레스' }[r.key]] ?? 0),
         주: timesText(r.per),
+        사교육: (r.y ?? year(s)) >= 7 ? '학원·과외·현강' : '학원·과외',
         과목: r.sub != null && r.key === 'subject' ? skills[r.sub] : '',
         취미: r.key === 'hobby' ? hobbies[r.sub || 1][0] : '',
         때: (r.y ?? year(s)) === 2 ? '4월' : '3월',
@@ -292,31 +293,34 @@
       if (state === 'top') return out('약속한 것보다 더 해냈어요. 상도 하나 더 받아요', '상 하나 더!')
       if (state === 'done') return out('약속을 지켰어요' + (up ? `. 올해 모두 ${amount(r, up)}이면 상이 하나 더 있어요` : ''), '약속 지켰어요')
       if (state === 'half') return out(`${amount(r, cut)}${particle(amount(r, cut), '으로/로')} 줄인 만큼은 했어요`, '줄인 만큼은 했어요')
-      if (state === 'cut' && left > 3) return out(`올해는 다 못 해서 ${amount(r, cut)}${particle(amount(r, cut), '으로/로')} 줄였어요. ${amount(r, more)} 더 하면 돼요`, `${got}/${cut}${u}`)
-      if (state === 'lost') return out('올해는 다 못 해요', '')
+      if (state === 'lost') return out('이번에 못 채워도 점수는 깎이지 않아요', '')
       if (!more) return out(`지금은 충분해요. ${dueWord(s, r)} 유지하면 돼요`, `${dueWord(s, r)} 유지하면 돼요`)
-      // ‘두 달 남았는데 한 달 모자라요’는 달이 둘이라 무엇이 모자란지 헷갈린다. 얼마 안에 얼마를 더 하는지로 적는다.
+      // 마감까지의 달과 채울 달을 겹쳐 말하지 않는다. 매달 무엇을 세는지와 이미 해낸 몫을 나란히 적는다.
+      if (u === '달') {
+        const rule = fill(s, r, {
+          light: `{사교육} 주 ${r.per}회 이하`, rest: `쉬는 저녁 주 ${r.per}회 이상`,
+          drive: '의욕 {선} 이상', bond: '부부 사이 {선} 이상', tired: '피곤함 {선} 미만', stress: '스트레스 {선} 미만',
+          us: '우리 둘을 챙긴다', black: '월말 잔액 0원 이상', even: '지난달만큼 남기기',
+        }[r.key] || name)
+        const progress = `<b>★ ${rule}</b> ${got}/${cut || r.need}개월`
+        const due = left === 1 ? '이번 달이 마지막이에요' : more === left ? `이번 달부터 ${dueWord(s, r)} 매달 지키면 돼요` : `${dueWord(s, r)}예요`
+        const current = asks.kinds[r.key].field ? fill(s, r, '지금 {지금} · ') : ''
+        return { name, text: progress + ' · ' + current + (cut ? '목표를 줄였어요. ' : '') + due, brief: progress }
+      }
+      if (u === '번') {
+        const total = cut || r.need, progress = `${got}/${total}번`
+        const pace = Math.ceil(more / (left * 4))
+        return out(`${progress} · ${cut ? '목표를 줄였어요. ' : ''}${dueWord(s, r)} 주 ${pace}번씩이면 돼요`, progress + (left < 4 ? ' · ' + dueWord(s, r) : ''))
+      }
       const lack = `${amount(r, more)} 더 ${{ 돈: '늘리면', 점: '올리면' }[u] || '하면'} 돼요`
-      if (left === 1) return out(u === '달' ? '이번 달만 하면 돼요' : `이번 달 안에 ${lack}`, `이번 달에 ${short(more)} 더`)
-      if (state === 'tight') return out(`남은 ${monthsText(left)}을 채우면 돼요`, `${monthsText(left)} 연속이면 돼요`)
+      if (left === 1) return out(`이번 달 안에 ${lack}`, `이번 달에 ${short(more)} 더`)
       if (left < 4) return out(`${monthsText(left)} 안에 ${lack}`, `${monthsText(left)} 안에 ${short(more)} 더`)
       if (u === '돈') return out(`${got > 0 ? `${moneyText(got)} 늘었어요` : got < 0 ? `${moneyText(got)} 줄었어요` : '아직 그대로예요'}. 목표는 ${moneyText(r.need)}이에요`, `${got < 0 ? '−' : '+'}${moneyText(got).replace(' 원', '')}`)
-      if (u === '점') return out(`${more}점 더 올리면 돼요`, `${Math.max(0, got)}/${r.need}점`)
-      if (u === '번') return out(`${got ? `${got}번 했어요. ` : ''}일주일에 ${Math.ceil(more / (left * 4))}번씩 하면 ${r.need}번을 채울 수 있어요`, `${got}/${r.need}번`)
-      // 재는 숫자가 있는 부탁은 지금 얼마인지와 얼마부터 세는지를 적는다. 그래야 이번 달을 세는지 안다.
-      const gauge = { drive: '{지금} ({선} 이상이면 돼요)', bond: '{지금} ({선} 이상이면 돼요)', tired: '{지금} ({선} 아래면 돼요)', stress: '{지금} ({선} 아래면 돼요)' }[r.key]
-      if (gauge) return out(`${got}/${r.need}달, 지금 ${fill(s, r, gauge)}`, `${got}/${r.need}달`)
-      return out(got ? `${amount(r, got)} 했어요, ${amount(r, more)} 더 하면 돼요` : `1년에 ${amount(r, r.need)}이면 돼요`, `${got}/${r.need}달`)
+      return out(`${more}점 더 올리면 돼요`, `${Math.max(0, got)}/${r.need}점`)
     },
-    // 계절 방향을 정하기 전에 보는 한 줄. 이번 계절에 얼마를 채워야 하는지까지 적는다.
+    // 계절을 정할 때에도 가족 판과 같은 목표와 기한을 보여 준다.
     strip(s, r, at) {
-      const u = unitOf(r),
-        { text, name } = askTalk.now(s, r, at),
-        counts = ['달', '번'].includes(u) && at.more > 0,
-        goal = counts ? `<i>${at.got}/${at.cut || r.need}${u}</i> ` : ''
-      if (!counts || (u === '달' && at.left < 4)) return text.replace('</b> ', `</b> ${goal}`)
-      const rest = u === '달' ? (at.more === at.left ? `남은 ${monthsText(at.left)}을 채우면 돼요` : `${monthsText(at.left)} 남았고 ${monthsText(at.more)} 더 하면 돼요`) : `${at.left < 4 ? monthsText(at.left) + ' 남았고 ' : ''}${at.more / at.left / 4 > 6 ? '날마다 저녁을 다 써야' : `일주일에 저녁 ${['한', '두', '세', '네', '다섯', '여섯'][Math.ceil(at.more / at.left / 4) - 1]} 번씩이면`} 돼요`
-      return `<b>★ ${name}</b> ${goal}${rest}`
+      return askTalk.now(s, r, at).text
     },
     // 통장 부탁은 카드마다 이번 세 달에 몇 달을 놓치는지 견준다. lost 는 지금 고른 방향에 네 가지 내 일을 붙였을 때, best 는 돈을 아낄 때다.
     purse(s, r, at, kind, lost, best) {
