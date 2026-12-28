@@ -130,6 +130,18 @@ try {
     assert.deepEqual(stage, {
       seen: ['kitchen', 'room'], pages: ['전화가 왔다.', '당첨!'], done: 1, saved: false, auto: [false, true, true, true],
     })
+    // 한 줄로 돌아온 작년 선택에 긴 덧말이 붙으면 선택의 이름부터 없어졌다.
+    const back = await page.evaluate(() => {
+      showLine({
+        act: 'after', back: '지난겨울, 버스를 타고 그 학원에 간다',
+        text: '버스에서 저녁을 먹는 날이 많던 지우가 배가 자주 아프다고 한다. 병원에서는 밥을 천천히 먹으라고 했다.',
+        note: '지우가 요즘 뭐든 해 보겠다고 한다. 이 의욕이 이어지려면 좋아하는 걸 하는 저녁이 일주일에 이틀은 있어야 한다.',
+        moved: [['피로', 3], ['현금', -3]],
+      })
+      const box = $('caption'), label = box.querySelector('.fl-back')
+      return [label?.innerText, !!label?.offsetHeight, box.scrollWidth <= box.clientWidth + 2]
+    })
+    assert.deepEqual(back, ['지난겨울, 버스를 타고 그 학원에 간다', true, true])
     assert.deepEqual(errors, [])
     console.log(width, '화면에서', results.length, '가지 주차 표시, 첫봄 약속과 행운, 큰일 직전의 회상과 이어 보기 확인')
     await page.close()

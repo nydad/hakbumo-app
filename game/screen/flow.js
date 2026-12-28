@@ -431,8 +431,10 @@ function drawLines(hint = '', fresh = false) {
       .join('') +
     (hint ? `<li class="now soft">${hint} ${more}</li>` : '') +
     '</ul>'
-  // 물어보는 단추와 속얘기 표시는 글 칸을 늘려서 보여 준다. 긴 대답만 따로 남는 작은 화면에서도 단서를 지키자.
-  $('caption').classList.toggle('asks', !!$('caption').querySelector('.fl-ask, .now.sign .fl-clue'))
+  // 지난 선택의 결과가 혼자 놓인 날도 두 줄을 모은 날처럼 글 칸을 늘린다.
+  // 의욕이나 피로 덧말이 길다고 ‘지난겨울, 버스를 타고 그 학원에 간다’를 먼저 지우지 않는다.
+  const keepBack = !scene && tapOn() && flow.lines.at(-1)?.back
+  $('caption').classList.toggle('asks', !!keepBack || !!$('caption').querySelector('.fl-ask, .now.sign .fl-clue'))
   fitLines()
 }
 // 읽을 글이 없는 동안. 이미 읽은 글을 남겨 두면 새 일로 읽힌다. 글 대신 달력을 둔다. 누를 것이 아니라서 ‘눌러서 계속’도 붙지 않는다.

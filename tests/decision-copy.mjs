@@ -16,7 +16,7 @@ page.on('pageerror', (e) => errors.push(e.message))
 try {
   await page.goto(server.url, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => typeof view !== 'undefined' && view === 'start')
-  const { money, when } = await page.evaluate(() => {
+  const { money, when, fees } = await page.evaluate(() => {
     const family = () => startFamily({ name: '하람', girl: 1, mom: 0, diff: 1 }, 510007)
     const z = family(), trip = storyOf('d-lasttrip')
     const when = [
@@ -32,7 +32,20 @@ try {
       const a = forecast(h)
       return [monthMoney(h, true).net, a.net, a.warns.join(' ')]
     })
-    return { money, when }
+    // 첫날 잔액으로 전달되는 특강비와, 정하고 나서 내는 한정 카드 값을 각각 한 번만 센다.
+    const fees = [
+      [144, -31, 22], [144, -31, 0], [130, -31, 0], [131, -31, 0],
+      [15, 60, 18], [4200, -22, 18], [4200, -22, 0, 'pastpaper'], [4200, -22, 0, 'market'],
+    ].map(([cash, net, cost, card]) => {
+      const h = family()
+      h.현금 = cash
+      h.board = Array(7).fill('rest')
+      h.salary[0] += net - monthMoney(h, true).net
+      const f = forecast(h, { 현금: cash - cost, ...onceWith(h, card) })
+      if (h.현금 !== cash) throw Error('미리 보면서 돈을 썼다')
+      return [f.net, f.red, f.budget]
+    })
+    return { money, when, fees }
   })
   assert.doesNotMatch(when[0], /내년 수능/)
   assert.match(when[1], /첫 주말.*11월 20일/)
@@ -58,6 +71,15 @@ try {
     }
     console.log('○ 평소', due, '월평균', net, warning)
   }
+  assert.deepEqual(fees.map(([net]) => net), [-51, -44, -44, -44, 40, -41, -39, -15])
+  assert.deepEqual(fees.map(([, red]) => !!red), [true, false, true, false, true, false, false, false])
+  assert.match(fees[4][1], /지금 18만 원.*바로 마이너스/)
+  for (const [i, total] of [[5, 122], [6, 116], [7, 44]]) {
+    const f = fees[i][2]
+    assert(f.short.includes(total + '만 원') && f.detail.includes(total + '만 원'))
+    assert.match(f.detail, /어버이날과 생일에 38만 원/)
+  }
+  console.log('○ 특강비, 한정 카드, 물건을 판 돈, 잔액 0원과 고르는 순간의 마이너스')
   await page.evaluate(() => {
     const h = startFamily({ name: '하람', girl: 1, mom: 0 }, 14)
     fastForward(h, turnOf('고3-9'))

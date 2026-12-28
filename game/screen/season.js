@@ -1072,8 +1072,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     // 이대로 정하면 깨지는 다짐이 있으면 그 말이 먼저다.
     const vowed = vowCard.warns({ dir: v.dir, role: v.role, board: v.board?.length === 7 ? v.board : null, heard: v.sheet || !v.dir ? null : () => heart().heard, tired: f.after?.피로 })
     const told = [...vowed, ...lines.filter(fits)].slice(0, tall() ? 3 : 2)
-    // 통장이 마이너스인 집에는 까닭과 나올 길을 적은 줄이 다른 말에 밀려 빠지지 않게 한다.
-    if (f.red && s.현금 < 0 && !told.includes(f.red)) told[told.length - 1] = f.red
+    // 이미 마이너스인 집과 이번 선택으로 마이너스가 되는 집 모두 주의할 줄을 잃지 않는다.
+    if (f.red && !told.includes(f.red)) told[told.length - 1] = f.red
     return told
   }
   // 한 번 넘기는 부탁은 무엇이었는지만 적는다. 같은 부탁을 연달아 두 번 넘길 때만 얼마나 서운해할지 적는다.
@@ -1083,7 +1083,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (h.heard || (!h.twice && !h.fx)) return ''
     const cost = pangs().join(', '),
       told = h.twice ? '같은 부탁을 두 번 넘겨서 {아이}이/가 많이 서운해해요' : '쉬는 날이 없어서 {아이}이/가 힘들어해요'
-    return { nay: true, text: say(told) + (cost ? '. ' + cost : '') }
+    const why = say(told)
+    return { nay: true, why, text: why + (cost ? '. ' + cost : '') }
   }
   // 겁줄 일이 없을 때 하는 말. [아이콘, 글]
   function calmLine(f) {
@@ -1858,7 +1859,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       ? '쓰러질 수 있어요'
       : f.after.피로 >= danger
         ? '많이 지쳐요'
-        : spentWords(f) || (s.현금 < 0 ? '통장이 마이너스' : s.현금 + f.net * 3 < 0 ? '통장이 비어요' : '')
+        : spentWords(f) || (s.현금 < 0 ? '통장이 마이너스' : f.red ? '통장이 비어요' : '')
   // 아이가 바란 것과 같은지, 그래서 마음이 얼마나 움직이는지부터 적는다. 몸이나 통장이 탈 날 일은 그다음이다.
   function lastTime() {
     const gaps = refill(),
@@ -2751,9 +2752,13 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const week = v.board.map((k, d) => tile(k, d, false)).join('')
     v.still = false
     const rides = rideDays()
-    const role = p.role === 'near' && year(s) < 7 && !parentDays.away(s)
-      ? rides.length ? rides.join('·') + '요일에 데리러 간다' : '간식 먹으며 얘기를 듣는다'
-      : words(pickedOf('role')).name
+    const actions = {
+      near: !parentDays.away(s) && (rides.length ? rides.join('·') + '요일에 데리러 간다' : '간식 먹으며 얘기를 듣는다'),
+      info: '설명회와 모임에 나간다',
+      us: away() ? '토요일마다 만나 밥을 먹는다' : '둘이 걷고 같이 밥을 먹는다',
+      work: '야근과 주말 일을 더 한다',
+    }
+    const role = (year(s) < 7 && actions[p.role]) || words(pickedOf('role')).name
     return {
       sm: 'gist',
       step: 'sure',
@@ -2764,6 +2769,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
           <div class="sf-moves"><small>정하면 바로</small>${forkMoves()}${p.only && onceCost(p.only) ? `<span class="sn-price">${costOf(p.only)}</span>` : ''}</div></div>
         ${warnRows(f, true)}
         <details class="sm-glance"><summary>일주일 시간표와 장단점</summary>
+          ${budgetNote(f)}
           <div class="sm-box sf-week"><div class="sm-days">${week}</div></div>
           <div class="sf-terms"><p class="sf-row" data-kind="get"><small>얻는 것</small><span>${named(p.good)}</span></p>
             <p class="sf-row" data-kind="lose"><small>포기하는 것</small><span>${named(p.bad)}</span></p></div>
@@ -3234,8 +3240,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       .map((r) => `<li data-good="${r.good}"><small>${r.name}</small><b>${r.text}</b><em class="sn-delta" data-good="${r.good}">${r.mark}</em></li>`)
       .join('')}</ul>`
   // 넓은 화면은 세 달 뒤 판에 세 줄까지 적는다. 여기서는 가장 급한 한 줄이고, 자리가 남으면 둘째 줄까지다.
+  const budgetNote = (f) => f.budget ? `<p class="sf-terms">${f.budget.detail}</p>` : ''
   function warnRows(f, quiet = false) {
-    const bad = warnLines(f).sort((a, b) => !!b.nay - !!a.nay),
+    const priority = (w) => w === f.red ? 2 : w.nay ? 1 : 0
+    const bad = warnLines(f).sort((a, b) => priority(b) - priority(a)),
       list = bad.length ? bad : [calmLine(f)]
     // 아이가 바란 대로면 좋아지는 것도 적는다.
     const yes = !quiet && !passed() && heart().heard ? pangs().join(', ') : '',
@@ -3243,7 +3251,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     return (glad || '') + list
       .map((w, i) => {
         const drop = i ? 'data-drop="3"' : bad.length ? 'data-last="1"' : 'data-drop="2"'
-        if (w.nay) return `<p class="sm-warn" data-kind="nay" ${drop}>${face('child', 'sulky', 24)}<span>${w.text}</span></p>`
+        // ‘정하면 바로’에 합쳐 적은 마음을 또 숫자로 쓰면 그만큼 한 번 더 깎이는 것으로 읽힌다.
+        if (w.nay) return `<p class="sm-warn" data-kind="nay" ${drop}>${face('child', 'sulky', 24)}<span>${quiet ? w.why : w.text}</span></p>`
+        if ((quiet || (v.quick && locks('week'))) && w === f.budget?.detail)
+          return `<p class="sm-warn" data-kind="budget" data-drop="2">${pic('현금', 20)}<span>${f.budget.short}</span></p>`
         return `<p class="sm-warn" data-kind="${bad.length ? 'bad' : ''}" ${drop}>${pic(bad.length ? 'alert' : w[0], 20)}<span>${bad.length ? w : w[1]}</span></p>`
       })
       .join('')
@@ -3292,7 +3303,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
         body: `${v.quick ? plan : ''}<div class="sm-box sm-first"><div class="sm-hobby">${strip}</div></div>
           ${v.quick ? '' : `<div class="sm-box sm-ahead">${threeHtml(f)}</div>`}
           ${warnRows(f)}
-          ${v.quick ? `<details class="sm-glance"><summary>세 달 뒤 예상 변화</summary><div class="sm-box sm-ahead">${threeHtml(f)}</div></details>` : ''}
+          ${v.quick ? `<details class="sm-glance"><summary>세 달 뒤 예상 변화</summary><div class="sm-box sm-ahead">${threeHtml(f)}</div>${budgetNote(f)}</details>` : ''}
           <p class="sm-soon" data-drop="2">그대로 시작해도 돼요. 여름부터는 저녁마다 뭘 할지 직접 바꿀 수 있어요.</p>`,
         foot: `<div class="sn-acts" data-n="1">${knob('sn-main', 'main', '', sureWords())}</div>`,
       }

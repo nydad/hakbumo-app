@@ -747,15 +747,16 @@ function forecast(s, choice = {}, weeks = 12) {
   z.turn = s.turn
   z.week = 0
   const money = monthMoney(z, true),
-    months = Math.round(weeks / 4)
-  // 이번에 새로 넣어 보는 한정 카드의 값도 세 달 안에 나갈 돈이다.
-  const only = z.once !== s.once && typeof onceNow === 'function' ? onceNow(z)?.price || 0 : 0
-  const due = [...Array(months).keys()].map((i) => yearlyBills[month({ turn: s.turn + i })]).filter(Boolean)
-  if (only > 0) due.push(['이번에 고른 카드', only])
-  // 물건을 파는 카드는 거꾸로 돈이 들어온다.
-  const bills = sum(due.map(([, n]) => n)) + Math.min(0, only)
-  // 명절과 보험료처럼 그동안 나갈 돈까지 넣어 다달이 얼마가 남는지 말한다.
-  const net = Math.round(money.net - bills / months)
+    months = Math.max(1, Math.round(weeks / 4))
+  // 시간표대로 살 때 드는 돈과, 오늘 바로 내는 특강비는 다르다. 첫날 선택의 효과는
+  // choice.현금에 들어 있고, 한정 카드의 일시금(price)은 실제로 정할 때 따로 낸다.
+  const only = z.once !== s.once && typeof onceNow === 'function' ? onceNow(z)?.price || 0 : 0,
+    nowCost = only + s.현금 - (choice.현금 ?? s.현금),
+    due = [...Array(months).keys()].map((i) => yearlyBills[month({ turn: s.turn + i })]).filter(Boolean),
+    yearly = sum(due.map(([, n]) => n)),
+    bills = yearly + nowCost,
+    balance = Math.round(money.net * months - bills),
+    net = Math.round(money.net - bills / months)
   // 한 해를 내다볼 때도 책 더미는 세 달 치로 센다. 그래야 방향끼리 견줄 수 있다.
   const growth = skills.map((k, i) => round(((z[k] - start[i]) * 12) / weeks))
   const warns = []
@@ -776,7 +777,9 @@ function forecast(s, choice = {}, weeks = 12) {
         : '저녁마다 수업이에요. 아이와 멀어져요.',
     )
   // 통장이 마이너스거나 곧 그렇게 될 집에는 왜 모자라고 무엇을 바꾸면 되는지 말한다.
-  const red = s.현금 < 0 || s.현금 + net * months < 0 ? redWords(z, s.현금, net, money, bills / months, months) : ''
+  // 한 달 평균을 반올림한 값으로는 잔액이 0원 근처인 집에서 마이너스를 놓친다.
+  const red = s.현금 >= 0 && nowCost > s.현금 ? `지금 ${nowCost}만 원을 내면 통장이 바로 마이너스가 돼요.`
+    : s.현금 < 0 || s.현금 + balance < 0 ? redWords(z, s.현금, net, money, bills / months, months) : ''
   if (red) warns.push(red)
   if (z.피로 < 72 && leak && lessons <= ok + 1 && !job)
     warns.push(z.피로 >= 50 ? '너무 지쳐서 배워도 절반은 흘려들어요.' : '아이 마음이 딴 데 가 있어서 배워도 절반은 흘려들어요.')
@@ -786,7 +789,8 @@ function forecast(s, choice = {}, weeks = 12) {
   if (z.체력 < 38) warns.push(z.체력 < 27 ? '내가 먼저 쓰러지겠어요.' : '내 체력이 바닥나요. 나도 하루는 쉬어야 해요.')
   if (![2, 3].includes(s.repeatMode) && !highOf(s).dorm && z.board.filter((k) => /^(self|online)/.test(k)).length > 4)
     warns.push('혼자 공부하는 저녁이 너무 많아요. 금방 지루해져요.')
-  if (s.현금 >= 0 && s.현금 + net * months >= 0 && net < 0) {
+  let budget
+  if (!red && balance < 0) {
     // 다달이 새는 집과, 보통 달에는 남는데 보험이나 명절이 끼어 모자라는 계절은 다르다.
     // 어느 집이든 큰돈의 이름을 적는다. 안 적으면 한 달에 드는 돈과 모자라는 돈이 왜 다른지 알 수 없다.
     const each = Math.round(money.net),
@@ -801,9 +805,15 @@ function forecast(s, choice = {}, weeks = 12) {
             ? `${names}에 모두 ${bills}만 원`
             : `${big[0]}에 모두 ${bills}만 원`
     // 통장 칸의 한 달 평균에 다시 3을 곱하면 반올림 때문에 합계가 어긋난다. 세 달 합계는 반올림하기 전의 돈으로 셈한다.
-    if (months === 3 && big && only >= 0) {
-      const usual = each ? `평소에는 한 달에 ${Math.abs(each)}만 원 ${each > 0 ? '남아요' : '모자라요'}.` : '평소에는 남는 돈이 없어요.'
-      warns.push(`${usual} ${due.length > 1 ? names : big[0]}에 ${bills}만 원이 나가서 세 달 동안 ${Math.round(bills - money.net * months)}만 원이 줄어요.`)
+    if (months === 3 && big) {
+      const usual = each ? `평소에는 한 달에 ${Math.abs(each)}만 원 ${each > 0 ? '남아요' : '모자라요'}.` : '평소에는 남는 돈이 없어요.',
+        events = due.length > 1 ? names : big[0],
+        paid = nowCost ? `지금 ${Math.abs(nowCost)}만 원을 ${nowCost > 0 ? '내고' : '받고'} ` : '',
+        detail = `${usual} ${paid}${events}에 ${yearly}만 원을 쓰면 세 달 동안 ${-balance}만 원이 줄어요.`
+      warns.push(detail)
+      // 생활비에 여유가 있으면 확인 화면에서는 합계만 먼저 보여 준다.
+      if (s.현금 + balance >= 200 && s.현금 + 4 * balance >= 0)
+        budget = { detail, short: `${events}까지 합쳐 세 달에 ${-balance}만 원 줄어요.` }
     } else
       warns.push(
         !extra
@@ -834,6 +844,7 @@ function forecast(s, choice = {}, weeks = 12) {
     load: limit(Math.round(((z.피로 - 25) / 55) * 100)),
     warns: warns.slice(0, 2),
     red,
+    budget,
   }
 }
 // 해마다 그달이면 어김없이 나가는 돈. 이 게임의 설날은 1월 넷째 주, 추석은 9월 넷째 주다(2028년 설날이 1월 27일이다).
