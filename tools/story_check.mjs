@@ -296,8 +296,8 @@ vm.runInContext(prelude + codeOf('words.js').replace("'use strict'", ''), sandbo
 const get = (code) => vm.runInContext(code, sandbox)
 const tell = get('tell')
 const loaded = {}
-// 고등학교 입시(highs.js)는 이야기의 글과 조건이 묻는 함수라 엔진 없이도 읽어 둔다.
-for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'things.js', 'hearts.js', 'plays.js', 'play-match.js', 'outlook.js']) {
+// 이야기의 글과 조건에서 직접 부르는 함수들. 첫 취미를 회상할 때는 실제로 본 글까지 확인한다.
+for (const file of ['highs.js', 'slides.js', 'affairs.js', 'forms.js', 'afteryears.js', 'paths.js', 'things.js', 'hearts.js', 'plays.js', 'play-match.js', 'outlook.js', 'gifts.js', 'giftlines.js']) {
   try {
     vm.runInContext(codeOf(file).replace("'use strict'", ''), sandbox, { filename: file })
   } catch (e) {
@@ -541,6 +541,19 @@ for (const file of files.filter((f) => !isLines(f))) {
       // 같은 달에 폰 유무, 지역, 학교가 한 값으로 고정되지 않도록 달마다 연속된 씨앗을 쓴다.
       for (const [j, turn] of times.entries())
         for (let i = 0; i < 12; i++) states.push(historySample(turn, j * 12 + i, reads))
+      // 지역은 15가지, 폰은 세 집에 하나라 같은 씨앗만 쓰면 초등 때 폰을 가진 집이 없는 동네가 생긴다.
+      // 같은 동네와 달에 폰 유무와 학원 수를 따로 바꿔, 맞는 집에서 실제 글까지 읽는다.
+      if (file === 'stories-z.js') {
+        for (let area = 0; area < 15; area++) {
+          for (const phone of [false, true]) for (const lessons of [0, 1, 2]) {
+            const s = sampleState(lived[0], area)
+            s.elder = null
+            if (phone) s.flags.phone = true
+            s.board = [lessons ? 'academy:1' : 'rest', 'self:2', lessons > 1 ? 'academy:2' : 'rest', 'hobby:3', 'rest', 'family', 'rest']
+            states.push(s)
+          }
+        }
+      }
     }
     // 첫사랑의 뒤 편은 그 줄거리를 겪고 있는 집에서만 온다. 말문이 열린 집과 닫힌 집, 사귀는 집과 헤어진 집을 섞는다.
     const plot = /^l-([a-z]+)-/.exec(e.id)?.[1],
