@@ -172,11 +172,18 @@
     ...{ out: null, day: null, key: '', place: r.place || 'living', who: r.who || 'child', face: r.face || '', run: r.run || 'walk', emote: r.emote || '', light: r.light || '', moved: [] },
     ...more,
   })
-  function choose(s, list, tag) {
+  // 첫봄에 아이가 직접 꺼낸 말. 화면을 다시 열거나 다른 취미를 둘러봐도 바뀌지 않는다.
+  function idea(s, hobby) {
+    const key = keyOf(hobby)
+    if (!key || s.turn !== START || hobby !== s.wish || quiet(s, key) || s.hush > 0 || affairLow(s)) return null
+    const open = giftLines[key].first.filter((r) => r.ask && suits(s, r))
+    return pickOne(s, 'gift/idea/' + key, unmetRows(s, 'grew', open), 0) || null
+  }
+  function choose(s, list, tag, idea = '') {
     const told = ((s.giftSeen ||= {}).said ||= []),
       open = list.map((r, i) => ({ r, id: tag + i })).filter(({ r, id }) => !told.includes(id) && suits(s, r))
     if (!open.length) return null
-    const got = pickOne(s, 'giftline/' + tag, unmetRows(s, 'grew', open, (x) => x.r), 0)
+    const got = (idea && open.find(({ r }) => r.ask === idea)) || pickOne(s, 'giftline/' + tag, unmetRows(s, 'grew', open, (x) => x.r), 0)
     told.push(got.id)
     lineRead('grew', got.r)
     return got.r
@@ -187,10 +194,11 @@
     const seen = (s.giftSeen ||= {})
     // 열두 번째 저녁. 아직 힘은 아니지만 아이가 먼저 해 보인다. 셈은 움직이지 않는다.
     const budding = keys.find((key) => !level(s, key) && !seen[key + 'First'] && count(s, kinds[key].hobby) >= firstSign && !quiet(s, key)),
-      bud = budding && choose(s, giftLines[budding].first, budding + 'first')
+      idea = s.turn < START + 12 && s.flags.springIdea,
+      bud = budding && choose(s, giftLines[budding].first, budding + 'first', idea)
     if (bud) {
       seen[budding + 'First'] = 1
-      return { ...lineOf(s, budding, bud), act: 'child' }
+      return { ...lineOf(s, budding, bud), act: 'child', ...(idea && bud.ask === idea && { back: '첫봄에 했던 말 “' + idea + '”' }) }
     }
     for (const key of keys) {
       const lv = level(s, key)
@@ -291,5 +299,5 @@
     // 글을 쓰게 한 집은 달마다 말하기가 조금씩 는다.
     if (has(s, 'read', 'b') && !finished(s)) adjust(s, '표현', 0.3)
   }
-  globalThis.gifts = { hurt, steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, line, echo, nick, nickRow, pick, near, month: passMonth }
+  globalThis.gifts = { hurt, steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, idea, line, echo, nick, nickRow, pick, near, month: passMonth }
 }

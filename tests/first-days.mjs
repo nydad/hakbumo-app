@@ -288,3 +288,44 @@ for (const role of ['near', 'info', 'work', 'us']) {
   assert.equal(labels.size, 4, role)
 }
 console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 별명 비교 통과')
+
+// 아이가 첫봄에 해 보겠다고 한 일은 직접 고른 취미로 열두 저녁을 보냈을 때 한 번만 이어진다.
+{
+  const asks = new Set()
+  for (let seed = 1; seed < 96; seed++) {
+    const s = e.startFamily({ ...opts, mom: seed % 2 }, seed)
+    const hobby = s.wish, idea = gifts.idea(s, hobby)
+    if (!idea || asks.has(idea.ask)) continue
+    asks.add(idea.ask)
+    const item = s.queue.find((q) => q.kind === 'season')
+    const choice = { dir: s.wishDir, role: 'near', board: e.planBoard(s, s.wishDir), hobby, idea: idea.ask }
+    assert(choice.board.includes('hobby:' + hobby), seed)
+    assert.equal(gifts.idea(s, hobby % 5 + 1), null)
+    assert.equal(s.flags.springIdea, undefined)
+    e.holdSeason(s, item, choice)
+    const out = e.setSeason(s, choice)
+    assert.equal(s.flags.springIdea, idea.ask)
+    assert.equal(out.child, '“' + idea.reply + '”')
+    const z = e.mendSave(JSON.parse(JSON.stringify(s)))
+    assert(e.undoSeason(s, item))
+    assert.equal(s.flags.springIdea, undefined)
+    const other = { ...choice, hobby: hobby % 5 + 1 }
+    other.board = other.board.map((key) => key === 'hobby:' + hobby ? 'hobby:' + other.hobby : key)
+    e.setSeason(s, other)
+    assert.equal(s.flags.springIdea, undefined)
+    z.turn += 3
+    const night = { turn: e.START, board: ['hobby:' + hobby] }
+    z.history = [night, night]
+    assert.equal(gifts.line(z), null, '아직 여덟 번 ' + seed)
+    z.history.push(night)
+    z.hush = 2
+    assert.equal(gifts.line(z), null)
+    z.hush = 0
+    const line = gifts.line(z)
+    assert(line.back.includes(idea.ask))
+    assert.equal(line.text, e.tell(z, idea.t))
+    assert.equal(gifts.line(z), null)
+  }
+  assert.equal(asks.size, 10)
+  console.log('첫봄 취미 열 가지 제안과 대답, 취소·저장·다른 취미·열두 번째 저녁 대조 통과')
+}

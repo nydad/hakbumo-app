@@ -470,9 +470,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       : ['“…알았어. 그렇게 할게.”', '“그럼 그냥 그렇게 해.”', '“응. 뭐, 할 수 없지.”'])[Math.floor(s.turn / 3) % 3]
   // 새 가족과 재수 첫 달에는 되풀이할 지난 계절이 없다.
   const repeats = () => !v.first && s.turn !== 120
-  // 두 번째 계절부터, 그리고 2회차 집은 바꿀 카드만 고른다. 자동 플레이는 하던 대로 한 걸음씩 짚는다.
+  // 첫날 아이와 얘기를 나눈 집은 그 아이가 내민 안에서 바꿀 카드만 고른다. 자동 플레이는 한 걸음씩 짚는다.
   const veteran = () => typeof roundOf === 'function' && roundOf(s) > 1
-  const brisk = () => (repeats() || veteran()) && !autoOn()
+  const brisk = () => (repeats() || veteran() || (s.turn === START && (s.flags.survey || s.flags.beganWith))) && !autoOn()
   // 지난 세 달을 한정 카드로 보냈으면 그 이름. 이번에는 그 카드가 없으니 ‘지난여름처럼’이라고 하지 않는다.
   const lastOnce = () => (typeof onceNow === 'function' ? onceNow(s) : null)
   const kindOf = (key) => (lessonKind(key) ? 'lesson' : /^(study|online|self)/.test(key) ? 'self' : 'free')
@@ -535,6 +535,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   }
   // 그 취미를 몇 번 했고 몇 번 더 하면 무엇이 좋아지나. [앞줄, 뒷줄]
   function hobbyWords(now) {
+    const idea = gifts.idea(s, now)
+    if (idea) return [`“${idea.ask}”`, say('{아이}이/가 고른 취미예요. 의욕이 3 올라요.')]
     const r = gifts.rows(s).find((r) => r.hobby === now),
       months = Math.max(0, Math.min(v.keep ? 12 : 3, 117 - s.turn)),
       nights = v.board.filter((k) => k === 'hobby:' + now).length * 4 * months,
@@ -2518,7 +2520,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       place: placeNow(),
       later: () => $('under').querySelector('.sn-later'),
     }
-    // 2회차 집의 첫 계절. 아이가 바라는 카드를 붙여 놓고 한 화면에서 묻는다. 그대로 가도 되고 바꿔도 된다.
+    // 첫날 말을 건넨 아이가 바라는 대로 두 장을 붙여 둔다. 시작하기 전까지는 아무것도 정해지지 않는다.
     if (first && brisk() && o.dirs.some((d) => d.key === o.wish.dir)) Object.assign(v, { dir: o.wish.dir, role: 'near', quick: true })
     if (v.dir) v.board = [...plannedBoard()]
     v.last = repeats() ? ahead() : null
@@ -3198,7 +3200,9 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
         late = old && ['near', 'us'].includes(old.key) && old
       const day = kind === 'role' && parentDays.get(s, c.key, v.parentDay)
       // 새 집에서 방향·역할 두 장을 건너뛴 사람도 누구의 뜻이며 실제로 뭘 하는지 본다.
-      const asKid = v.quick && kind === 'dir' && !c.only && `“${cardSaid(kind, c, 0)}”`
+      const hobby = v.quick && kind === 'dir' && !c.only && hobbyIn(v.board)
+      const days = hobby && v.board.flatMap((key, i) => key === 'hobby:' + hobby ? ['월화수목금토일'[i]] : [])
+      const asKid = days ? days.join('·') + '요일엔 ' + hobbies[hobby][0] : v.quick && kind === 'dir' && !c.only && `“${cardSaid(kind, c, 0)}”`
       const near = v.quick && c.key === 'near' && !c.only
       const duty = near && (rideDays().length ? '끝나면 데리러 가기' : '간식 먹으며 얘기 듣기')
       const hint = day?.name || (late && late.key !== c.key && `‘${words(late).name}’ ${longAgo(late.since).replace('달째', '달')} 안 고름`) || asKid || duty
@@ -3224,11 +3228,11 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     if (locks('week'))
       return {
         scene: { place: v.place, who: together ? 'family' : 'child', face: childFace(f) },
-        head: headRow(v.quick ? '이번 봄은 이렇게?' : '<span class="sm-long">마지막으로 </span>취미 하나', true),
+        head: headRow(v.quick ? '우리 이렇게 할까?' : '<span class="sm-long">마지막으로 </span>취미 하나', true),
         body: `${v.quick ? plan : ''}<div class="sm-box sm-first"><div class="sm-hobby">${strip}</div></div>
           <div class="sm-box sm-ahead">${threeHtml(f)}</div>
           ${warnRows(f)}
-          <p class="sm-soon" data-drop="2">${say('학원 가는 날은 {짝}이랑/랑 같이 짜 뒀어요. 여름부터는 요일마다 직접 바꿀 수 있어요.')}</p>`,
+          <p class="sm-soon" data-drop="2">그대로 시작해도 돼요. 여름부터는 저녁마다 뭘 할지 직접 바꿀 수 있어요.</p>`,
         foot: `<div class="sn-acts" data-n="1">${knob('sn-main', 'main', '', sureWords())}</div>`,
       }
     return {
@@ -3365,7 +3369,8 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     // 자동 플레이는 아이가 바라는 대로 바꿔 가며 시킨다. 내가 고른 집은 다음 계절에도 그 취미를 잇는다.
     const hobby = choice.once || passed() || (moments.delegated() && !v.hobby) ? 0 : hobbyIn(choice.board)
     const hid = onceCards().map((c) => c.only.key).filter((k) => !v.item.saw?.includes(k))
-    const r = setSeason(s, { ...choice, mine, hobby, hid })
+    const idea = !moments.delegated() && gifts.idea(s, hobby)?.ask
+    const r = setSeason(s, { ...choice, mine, hobby, hid, idea })
     // 보기에 적힌 만큼은 계절을 정한 뒤에 움직인다. 그래야 세 달 뒤 결과에 이번 계절의 일로 잡힌다.
     if (straight && fork) forks.take(s, fork, chosen || { i: -1 })
     // 고민을 읽고 나서 시간표를 직접 고친 집도 그 고민은 본 것이다. 안 적으면 형편이 그대로인 다음 계절에 똑같이 또 묻는다.

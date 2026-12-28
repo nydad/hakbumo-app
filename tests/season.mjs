@@ -83,6 +83,42 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
   }
   // 큰일에 도움이 되는 카드가 보기에 없으면 붉은 줄(작은 휴대폰은 아래 단추)이 그 카드를 골라 놓은 시간표를 연다.
   if (round === 1) {
+    // 첫 이야기를 나눈 새 가족은 아이의 제안대로 한 번에 시작하거나 한 장만 바꿀 수 있다.
+    w.at(`${name} 첫봄 제안`)
+    try {
+      await page.goto(site.url)
+      await page.waitForTimeout(600)
+      const idea = await page.evaluate(() => {
+        s = firstSpring.openDay(startFamily({ name: '유진', girl: 1, mom: 1, diff: 1, area: 3 }, 3))
+        s.round = 1
+        firstSpring.sign(s, '하고 싶은 거')
+        s.flags.vowed = []
+        while (current(s)?.kind !== 'season') current(s) ? autoItem(s, current(s), autoPolicy('balance')) : weekTick(s)
+        view = 'game'
+        render()
+        const { ask, reply } = gifts.idea(s, s.wish)
+        return { ask, reply, hobby: s.wish }
+      })
+      await page.waitForTimeout(800)
+      await w.inspect()
+      check((await page.locator('.sn-giftsay:visible').first().innerText()).includes(idea.ask), '아이의 제안이 안 보인다')
+      check(await page.evaluate(() => !s.flags.springIdea && s.seasonAt !== s.turn), '눌러 보기도 전에 정해졌다')
+      if (kind === '휴대폰') {
+        await press('[data-sn=turn][data-key=role]')
+        await press('[data-sn=role][data-key=work]')
+        await press('#under .sn-main')
+        await press('[data-sn=hobby][data-key="4"]')
+        await press('[data-sn=hobby][data-key="' + idea.hobby + '"]')
+        check((await page.locator('.sn-giftsay:visible').first().innerText()).includes(idea.ask), '둘러보니 다른 제안으로 바뀌었다')
+      }
+      await press('.sn-main:visible')
+      check(await page.evaluate(({ ask, role }) => s.flags.springIdea === ask && s.role === role && s.dir === s.wishDir && s.board.includes('hobby:' + s.wish),
+        { ask: idea.ask, role: kind === '휴대폰' ? 'work' : 'near' }), '확인한 제안과 실제 첫봄이 다르다')
+      check((await page.locator('body').innerText()).includes(idea.reply), '제안한 취미와 아이 대답이 다르다')
+    } catch (error) {
+      check(false, String(error).split('\n')[0])
+    }
+
     // 첫날 고른 장래 희망이 겨울의 선택지보다 위에 보이고, 누르면 표를 내리지 않아도 읽힌다.
     w.at(`${name} 첫 겨울`)
     try {

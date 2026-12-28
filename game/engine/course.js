@@ -2864,6 +2864,10 @@ function setSeason(s, choice = {}) {
   if (choice.hobby) s.hobbyPick = choice.hobby
   // 아이가 지금 제일 하고 싶어 하는 취미를 시켜 준 계절
   const wished = choice.hobby && choice.hobby === s.wish && s.board.includes('hobby:' + s.wish)
+  // 첫봄 화면에서 직접 들은 말만 잇는다. 다시 정하면 holdSeason이 이 말도 함께 되돌린다.
+  const first = wished && choice.idea && gifts.idea(s, choice.hobby)
+  const promised = first && first.ask === choice.idea
+  if (promised) s.flags.springIdea = first.ask
   s.seasonAt = s.turn
   // 마음이 움직이는 것과 카드값이 나가는 것까지 이 계절의 일로 친다.
   const before = snapshot(s),
@@ -2891,6 +2895,8 @@ function setSeason(s, choice = {}) {
     ? forks.hurt(s, true)
     : only
     ? tell(s, only.child)
+    : heard && promised
+    ? tell(s, '“' + first.reply + '”')
     : heard
     ? tell(
         s,

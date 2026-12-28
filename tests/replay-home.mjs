@@ -15,7 +15,8 @@ function inject(path, code) {
     const board = p ? forkBoard(p) : boardOf(dir, '')
     const hid = cards.map((c) => c.only.key).filter((k) => !seen.includes(k))
     const event = { t: s.turn, id: fork?.id, ask: fork?.ask, seen, choices: fork?.picks.map((choice) => choice.name) || [] }
-    setSeason(s, { dir, board, hid, role: p?.role || 'near', once: p?.only?.key || '', hobby: p?.only ? 0 : hobbyIn(board) })
+    const hobby = p?.only ? 0 : hobbyIn(board)
+    setSeason(s, { dir, board, hid, role: p?.role || 'near', once: p?.only?.key || '', hobby, idea: gifts.idea(s, hobby)?.ask })
     if (fork) forks.take(s, fork, p)
     return event
   }
