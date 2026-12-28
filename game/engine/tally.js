@@ -124,7 +124,7 @@ const tally = (() => {
       list = [],
       add = (good, size, stem) => list.push({ key: stem, good, size, stem: tell(s, stem) }),
       level = (v, key, high, low) => (v >= high[0] ? add(true, v - high[0] + 6, high[1]) : v < low[0] && add(false, low[0] - v + 6, low[1]))
-    level(s.신뢰, '신뢰', [66, '{아이}과/와는 끝까지 가깝게 지냈'], [46, '{아이}과/와는 많이 서먹해졌'])
+    level(s.신뢰, '신뢰', [66, '{아이}과/와는 가까운 사이로 남았'], [46, '{아이}과/와는 많이 서먹해졌'])
     if (on(s, 'separate')) add(false, 22, '우리 부부는 따로 살게 됐')
     else level(s.부부, '부부', [68, '우리 부부는 전보다 가까워졌'], [42, '우리 부부는 많이 서먹해졌'])
     level(s.친구, '친구', [72, '{아이} 곁에는 친구가 많이 남았'], [34, '{아이} 친구는 몇 안 남았'])

@@ -62,7 +62,8 @@ const storiesU = (() => {
     tale('nosusi', '고3-3', '고3-4', '입시', {
       must: true,
       // 고2 때 내신을 버리겠다고 한 집은 벌써 겪은 일이다.
-      if: (s) => s.seen['d-bet'] == null && (!s.academic?.length || grade(s) >= 2.1),
+      // 책상 앞에 붙인 대학의 작년 합격 등급에 벌써 드는 집에서는 내신 때문에 못 넣는다고 하지 않는다.
+      if: (s) => s.seen['d-bet'] == null && (!s.academic?.length || (grade(s) >= 2.1 && !(grade(s) <= colleges[s.goal?.id]?.grade))),
       place: 'door',
       who: 'child',
       face: 'uneasy',
@@ -497,7 +498,7 @@ const storiesU = (() => {
       tone: 'smile',
       alarm: 'academy',
       title: '학원에서 권한 겨울 특강 셋',
-      text: '학원에 갔더니 선생님이 겨울 특강 안내문 세 장을 펴셨다. 수학 52만 원, 영어 38만 원, 과학 44만 원이다. {아이}한테는 셋 다 필요하단다. 다 들으면 8주 동안 하루도 못 쉰다. 신청은 내일까지다.',
+      text: '학원에 갔더니 선생님이 겨울 특강 안내문 세 장을 펴셨다. 수학 52만 원, 영어 38만 원, 과학 44만 원이다. {아이}한테는 셋 다 필요하단다. 다 들으면 새 학년이 될 때까지 하루도 못 쉰다. 신청은 내일까지다.',
       pick: [
         {
           say: '셋 다 신청한다',
@@ -763,7 +764,8 @@ const storiesU = (() => {
     tale('four', '고2-1', '고3-3', '몸', {
       must: true,
       // 겨울에 한 글자도 안 읽히던 아이(stories-hx.js 의 empty)가 곧바로 잠부터 줄이겠다고 하지는 않는다.
-      if: (s) => s.cruxes?.empty == null,
+      // 글자가 눈에 안 들어온다던 날(h-burnout)이 한 해 안에 있던 집도 같다.
+      if: (s) => s.cruxes?.empty == null && !(s.turn - s.seen['h-burnout'] < 12),
       odds: 0.8,
       months: [1, 2, 3],
       place: 'room',
@@ -902,6 +904,8 @@ const storiesU = (() => {
     }),
     tale('major', '고2-12', '고3-3', '꿈', {
       odds: 0.8,
+      // 진로 칸을 두고 싸운 집(hx-paper-)에는 안 온다. 가고 싶은 과를 두고 벌써 다섯 번을 싸웠다.
+      if: (s) => s.seen['hx-paper-1'] == null,
       place: 'fridge',
       who: 'child',
       face: 'cheer',

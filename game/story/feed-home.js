@@ -1354,7 +1354,8 @@ const homeLines = [
   { act: 'spell', spell: 'money', phase: 1, place: 'door', who: 'meOnly', run: 'rest', emote: '...',
     light: 'night',
     t: '{짝} 외투 주머니에서 주말 일자리 전단지가 나왔다. 모르는 척 도로 넣어 놨다. 나도 뭘 더 알아봐야 하나 싶다.' },
-  { act: 'spell', spell: 'money', phase: 1, st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11, 12],
+  // {짝}의 빚 얘기를 {아이}이/가 벌써 들었거나 체험학습비를 셋이 같이 정한 집에는 안 맞는다.
+  { act: 'spell', spell: 'money', phase: 1, st: [0, 1], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => s.seen['w-debt-kid'] == null && s.seen['w-debt-half'] == null,
     place: 'living', who: 'me', face: 'uneasy', run: 'talk', emote: '돈',
     t: '{아이}이/가 체험 학습비 안내문을 나한테만 줬다. {다른부모}이/가 요즘 힘들어 보여서 그랬단다. 애도 다 알고 있었다.' },
   { act: 'spell', spell: 'money', phase: 2, place: 'office', who: 'meOnly', run: 'rest', emote: '♥',

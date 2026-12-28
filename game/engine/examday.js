@@ -100,6 +100,8 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
     const open = list
       .map((r, i) => ({ ...(typeof r === 'string' ? { t: r } : r), i }))
       .filter((r) => (!r.if || r.if(s, x)) && !(on(s, 'separate') && /[{](짝|다른부모)[}]/.test(r.t)) && !(hidden(s) && /할머니(한테|께)/.test(r.t)) &&
+        // 희망퇴직하고 쉬는 {짝}은 늦게 퇴근하지 않는다.
+        !(on(s, 'jobless') && /늦게 들어온 [{]짝[}]/.test(r.t)) &&
         // 수행평가 0점을 숨기다 싸우는 동안(stories-hx.js 의 report)과 진로 칸 싸움 뒤에 말을 안 하는 동안에는 껴안고 노래하는 글이 안 맞는다.
         !((s.crux?.id === 'report' || s.cruxMute) && box.startsWith('aim-won') && !r.sore) &&
         // 존댓말만 하는 동안에는 반말이 적힌 글도 뺀다.
@@ -243,7 +245,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
         { first: true, if: (s, x) => x.과목 === '국어', t: '“문학은 {나}가 읽어 줘.” 옛날 시를 소리 내서 읽다가 모르는 말이 절반이라 둘 다 웃었다. 뜻은 {아이}이/가 나한테 가르쳐 줬다.' },
         { first: true, if: (s, x) => x.과목 === '수학', t: '{아이}이/가 수학 한 문제에 40분을 썼다. 나는 옆에서 사과만 깎다가, 답이 맞았다는 소리에 같이 손바닥을 마주쳤다.' },
         { first: true, if: (s, x) => x.과목 === '영어', t: '영어 지문 일곱 개를 통째로 외운다고 한다. {아이}이/가 외우고 나는 책을 보면서 빠뜨린 낱말을 짚어 줬다.' },
-        { first: true, if: (s, x) => x.과목 === '사회', t: '사회 책에 전셋값이 나왔다. 우리 집 계약서 얘기로 설명했더니 {아이}이/가 처음으로 내 말을 받아 적었다.' },
+        { first: true, if: (s, x) => x.과목 === '사회', t: '사회 책에 집 보증금 얘기가 나왔다. 우리 집 계약서 얘기로 설명했더니 {아이}이/가 처음으로 내 말을 받아 적었다.' },
         { first: true, if: (s, x) => x.과목 === '과학', t: '{아이}이/가 과학 그림을 안 보고 다섯 번 그렸다. 네 번째까지는 화살표가 거꾸로였는데 다섯 번째는 책이랑 똑같았다.' },
         { first: true, if: (s) => s.피로 > 70, t: '{과목} 문제를 읽다가 {아이}이/가 같은 줄을 두 번 읽었다. 그래도 한 단원은 끝냈다. 새벽에 보니 교복을 입은 채로 책상에 엎드려 있었다.' },
         '고등학교 {과목}은/는 나도 무슨 말인지 모르겠다. 가르쳐 줄 수는 없으니까 옆에 앉아서 휴대폰으로 시간을 재 줬다.',

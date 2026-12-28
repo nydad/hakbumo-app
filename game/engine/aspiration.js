@@ -422,7 +422,8 @@ function dreamEnd(s) {
   const c = colleges[s.goal?.id]
   if (!c || year(s) !== 9 || s.turn < 117 || !s.outcomes || hiredNow(s)) return ''
   // 정시에서는 추가 합격을 기다리는 줄이 마지막 주까지 간다. 그 대학의 예비 번호가 남은 집만 더 기다린다.
-  const hoping = (q) => !q.regular || s.outcomes.some((r) => r.wait && colleges[r.id].school === c.school)
+  // 붙은 곳이 있는데 등록할 대학을 아직 안 정한 집도 정할 때까지 기다린다.
+  const hoping = (q) => !q.regular || (s.registered == null && s.offers?.length) || s.outcomes.some((r) => r.wait && colleges[r.id].school === c.school)
   if (s.queue.some((q) => q.kind === 'decisions' || (q.kind === 'wait' && hoping(q)))) return ''
   if (s.offers?.includes(c.id)) return s.registered === c.id ? 'go' : 'won'
   // 수시에 다 떨어진 집은 정시 발표까지 남았다.

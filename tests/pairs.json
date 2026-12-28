@@ -377,5 +377,16 @@
   {"after": "c-parttime", "pick": 0, "then": "c-payday", "not": "손이 다 텄다"},
   {"after": "f-latecomer", "then": "f-dizzy", "not": "오래 하고 싶어 하던"},
   {"after": "u-four", "pick": 1, "then": "w-rival-hurt-me", "not": "밤마다 두 시에"},
-  {"after": "r-swim", "pick": 0, "then": "r-four", "not": "화요일마다"}
+  {"after": "r-swim", "pick": 0, "then": "r-four", "not": "화요일마다"},
+  {"after": "s-subway", "pick": 0, "then": "s-subway", "not": "갈아타는 역", "area": 9},
+  {"after": "w-account-buy", "pick": 2, "then": "w-account-bad", "truth": "passed", "not": "연락을 끊었다"},
+  {"after": "p-check-mine", "pick": 0, "then": "p-work-form", "not": "혼자 다른 데 가는 게 무서웠단다"},
+  {"after": "l-refuse-after", "pick": 0, "then": "l-refuse-used", "not": "겨우 거절했던"},
+  {"after": "l-refuse-letter", "pick": 2, "then": "l-refuse-after", "not": "100일", "later": 12},
+  {"after": "a-basic-again", "pick": 2, "then": "s-ramen", "not": "들여다봤다. 물을 얼마나"},
+  {"after": "w-cast-open", "then": "h-answer", "blocked": true, "affair": "cast"},
+  {"after": "w-three-bad", "then": "f-apprentice", "not": "저녁때 {단짝}"},
+  {"after": "hx-paper-1", "then": "u-major", "blocked": true},
+  {"after": "d-first-me", "pick": 2, "then": "d-checkup", "not": "지난주에 피 검사를 했다"},
+  {"after": "f-paper", "then": "f-rumor", "not": "전교 1등"}
 ]

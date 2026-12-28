@@ -223,7 +223,7 @@ const slides = {
     if: (s) => !slideBoards(s),
     start: [
       { t: '{아이}이/가 집에 오자마자 방으로 들어가서 문을 닫았다. 왔냐고 말할 틈도 없었다. 요즘 거의 날마다 이런다.', place: 'shutDoor', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '오늘 어땠냐고 물으면 {아이}은/는 “똑같지 뭐.” 한다. 월요일부터 금요일까지 날마다 물었는데 날마다 똑같이 대답했다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
+      { t: '오늘 어땠냐고 물으면 {아이}은/는 “똑같지 뭐.” 한다. 월요일부터 금요일까지 날마다 물었는데 날마다 똑같이 대답했다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...', if: (s) => s.seen['h-collapse'] !== s.turn },
       { t: '주말에 영화 보러 가자고 했더니 {아이}이/가 누구랑 가냐고 묻는다. 나랑 가자니까 그날은 바쁘다고 한다. 좀 서운했다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...' },
       { t: '{아이}한테 전화했더니 “왜” 하고 받는다. 밥 먹었냐고 물으니 “어” 하고는, 다른 말을 꺼내기도 전에 끊었다.', place: 'living', who: 'meOnly', face: 'uneasy', run: 'phone', emote: '...', if: hasCell },
       { t: '{아이}이/가 잠깐 나갔다 온다면서 신발을 신는다. 누구랑 가는지, 언제 오는지 물어봐도 대답을 안 해서 늦지만 말라고 했다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
@@ -284,7 +284,7 @@ const slides = {
       { t: '{아이} 생일에 뭘 갖고 싶냐고 물었더니 돈으로 달라고 한다. 저녁이라도 같이 먹자고 했는데 벌써 친구들이랑 약속을 잡아 놨다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...', if: (s) => year(s) > 3 && month(s) === 10 },
       { t: '{친구} 엄마한테 {아이} 얘기를 들었다. 요즘 잠을 잘 못 잔다는데 나는 처음 듣는 말이라, 알고 있던 척하느라 진땀을 뺐다.', place: 'street', who: 'meOnly', face: 'uneasy', run: 'talk', emote: '땀' },
       { t: '저녁을 먹다가 {아이}이/가 나중에 집에서 제일 먼 대학에 가겠다고 한다. 웃으면서 농담이냐고 물었는데 대답도 안 하고 일어났다.', place: 'dinner', who: 'me', face: 'quiet', run: 'rest', emote: '...', if: (s) => year(s) >= 6 && !finished(s) },
-      { t: '새벽 한 시가 다 돼서 {아이}을/를 놀이터에서 찾았다. 집에 들어오기 싫어서 앉아 있었다는데, 화부터 낸 걸 나중에 후회했다.', place: 'playground', who: 'me', face: 'uneasy', run: 'rest', light: 'night', emote: '...', if: slideHigh },
+      { t: '새벽 한 시가 다 돼서 {아이}을/를 놀이터에서 찾았다. 집에 들어오기 싫어서 앉아 있었다는데, 화부터 낸 걸 나중에 후회했다.', place: 'playground', who: 'me', face: 'uneasy', run: 'rest', light: 'night', emote: '...', if: (s) => slideHigh(s) && !(s.turn - s.seen['h-runaway'] < 12) },
     ],
     lowWhy: [
       '{아이}이랑/랑 나 사이가 {값}까지 내려와서 더 멀어질 것도 없다. 저절로 돌아오지는 않지만 ‘아이 옆에 있어 준다’를 고르면 여기서도 매주 오른다.',

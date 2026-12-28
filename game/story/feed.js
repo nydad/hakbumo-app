@@ -8236,7 +8236,8 @@ const feedLines = [
     t: '방학 특강 시간표가 학교 시간표보다 빽빽하다. {아이}이/가 방학인데 왜 더 힘드냐고 한다. 신청한 게 나라서 뜨끔했다.' },
   { act: 'vacation', st: [1, 2], if: (s) => !classAllDay(s), place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'day',
     t: '방학이라 점심 반찬을 세 가지 만들어 놓고 나갔다. 저녁에 보니 반찬은 그대로고 {아이}은/는 식빵만 먹었다.' },
-  { act: 'vacation', st: [2], if: (s) => !s.sat && s.board.some((k) => /^(academy|study)/.test(k)) && !restSummer(s),
+  // 겨울방학에 아침부터 거실에서 공부하기로 한 집(d-winter-call)의 아이는 일찍 나가지 않는다.
+  { act: 'vacation', st: [2], if: (s) => !s.sat && s.board.some((k) => /^(academy|study)/.test(k)) && !restSummer(s) && !(s.turn - s.seen?.['d-winter-call'] < 3 && pastChoice(s, 'd-winter-call') === 2),
     place: 'door', face: 'sleepy', run: 'walk', emote: '...', light: 'day',
     t: '방학인데 {아이}이/가 학교 갈 때보다 일찍 나간다. {짝}이/가 이게 무슨 방학이냐고 한다. 나도 좀 미안하다.' },
   { act: 'vacation', lean: 'order', st: [2], if: (s) => !s.sat && s.board.some((k) => k.startsWith('study')) && !restSummer(s),

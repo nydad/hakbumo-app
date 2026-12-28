@@ -30,8 +30,8 @@
   const giveBack = (s) => on(s, 'debtKeep')
     ? (debtWhy(s) === 'wage' ? '맡아 둔 {짝} 통장을 돌려줬다. ' : '서랍 속 {짝} 통장과 카드를 돌려줬다. ')
     : ''
-  // 고등학생은 밤까지 학교에 남아 야간 자율학습을 한다. 중학생과 재수생만 독서실에 다닌다.
-  const nightSchool = (s) => stage(s) === 2 && !s.sat
+  // 고등학생은 밤까지 학교에 남아 야간 자율학습을 한다. 중학생과 재수생, 방학인 고등학생은 독서실에 다닌다.
+  const nightSchool = (s) => stage(s) === 2 && !s.sat && !isVacation(s)
   const earning = (s) => !on(s, 'jobless')
   // 5년을 갚으면 {아이}이/가 몇 학년이 되는가
   const fiveYears = (s) => (s.turn < 60 ? '5년 뒤면 {아이}이/가 고등학교 ' + (stage(s) ? 3 : 2) + '학년이다.' : '5년이면 {아이}이/가 대학에 가고도 남는다.')
