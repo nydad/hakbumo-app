@@ -45,6 +45,41 @@ function scene(s, turn, id, i, week = 0) {
     assert(!story.crisis(s))
   }
   assert.equal(starts.size, 3)
+  // 첫 주에 같은 아이를 두고 세 대답을 비교한다. 글에 적은 효과는 게임에 들어올 때 커진다.
+  const school = ['academy:2', 'academy:1', 'academy:0', 'academy:4', 'academy:3', 'rest', 'family']
+  for (const seed of [69, 70, 71]) {
+    const endings = [0, 1, 2].map((i) => {
+      const s = Object.assign(home(seed, [...school]), { turn: 39, seasonAt: 36, 성실: 64, 피로: 66, 스트레스: 55 })
+      const item = { id, kind: 'story', week: 0 }
+      s.queue = [item]
+      const preview = e.openStory(s, item).picks.find((p) => p.i === i)
+      if (i) assert.match(preview.thought, i === 1 ? /줄이지 않고/ : /오늘만/)
+      const r = e.choose(s, item, i)
+      assert.equal(s.성실 - 64, preview.chips.find((c) => c.key === '성실').n)
+      assert.deepEqual([...s.board], i ? school : school.with(4, 'rest'))
+      if (i === 2) {
+        assert.equal(r.light, 'night')
+        assert(s.피로 < 66 && s.스트레스 < 55)
+      }
+      return s.성실
+    })
+    const [quit, plan, homeToday] = endings
+    assert(quit < homeToday && homeToday >= 61 && homeToday < 64, endings.join('/'))
+    assert(plan > 64 && plan <= 71)
+  }
+  // 별거 중이고 아직 폰이 없는 집에서, 같은 보기를 다시 고른 뒤에도 저녁과 알림의 주인이 맞는다.
+  for (const i of [1, 2]) {
+    let s = home(71, [...school])
+    s.flags.separate = true
+    const first = scene(s, 26, id, i)
+    assert.doesNotMatch(first.result.then, /셋이|세 식구/)
+    s = resume(s)
+    s.turn = 56
+    assert(!e.hasCell(s))
+    const again = scene(s, 56, id, i)
+    assert.match(again.result.then, i === 1 ? /내 휴대폰.*저녁 먹으라는 건/ : /소파.*계란 내 거/)
+    assert.doesNotMatch(again.result.then, /셋이|세 식구|남편|아내/)
+  }
   function later(i, fatigue, autonomy, stop = false) {
     const s = home(71, [...mixed]), item = { id, kind: 'story', week: 0 }
     s.queue = [item]
