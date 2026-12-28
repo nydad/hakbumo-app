@@ -388,5 +388,11 @@
   {"after": "w-three-bad", "then": "f-apprentice", "not": "저녁때 {단짝}"},
   {"after": "hx-paper-1", "then": "u-major", "blocked": true},
   {"after": "d-first-me", "pick": 2, "then": "d-checkup", "not": "지난주에 피 검사를 했다"},
-  {"after": "f-paper", "then": "f-rumor", "not": "전교 1등"}
+  {"after": "f-paper", "then": "f-rumor", "not": "전교 1등"},
+  {"after": "v-parrot", "pick": 1, "then": "v-parrot-owner", "not": "한 달 만에"},
+  {"after": "hx-empty-lost", "then": "u-seat", "not": "두 달 동안"},
+  {"after": "w-sick-date", "then": "s-reunion", "blocked": true, "affair": "sick"},
+  {"after": "d-shiny", "pick": 2, "then": "s-chair", "blocked": true},
+  {"after": "w-newkid-open", "then": "s-pen", "not": "가져갔다고 한다"},
+  {"after": "l-eraser-half", "then": "l-eraser-again", "not": "4년 만"}
 ]

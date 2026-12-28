@@ -3481,7 +3481,8 @@ console.log('통과 · 가을 발표회 다섯 학년에서 신청 전후와 예
   }
   const s = family()
   scene(s, 53, 'v-parrot', 1)
-  assert.match(scene(resume(s), 54, 'v-parrot-owner').text, /한 달 만/)
+  // 7월 3주에 온 새의 주인이 8월 1주에 오기도 한다. 달이 바뀌었다고 한 달 만이라고 하지 않는다.
+  assert.doesNotMatch(scene(resume(s), 54, 'v-parrot-owner').text, /한 달 만/)
   assert.doesNotMatch(scene(resume(s), 58, 'v-parrot-owner').text, /한 달 만/)
 }
 

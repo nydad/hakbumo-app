@@ -34,9 +34,10 @@ Object.assign(afterBook, {
         '일곱 시 알람이 울리자 {아이}이/가 종이랑 연필을 내 앞에 갖다 놓는다. “알림장 불러 줘. 이번엔 한 글자씩.”',
         '냉장고에 붙인 공중전화 지도 옆에 {아이}이/가 달력을 걸었다. “입학식까지 이 동전으로 버텨야 되니까 하루에 한 통만 걸게.”',
       ][s.faced?.['a-phone']] ?? '중학교 가면 폰을 사 주기로 했더니 {아이}이/가 입학식까지 며칠 남았는지 달력을 펼쳐 놓고 센다.',
-      place: 'kitchen', who: 'me', face: 'giggle', run: 'write',
+      // 그사이 스마트폰을 사 준 집(a-red)에는 입학식을 기다리는 줄도 폴더폰 줄도 안 온다.
+      if: (s) => !on(s, 'phone'), place: 'kitchen', who: 'me', face: 'giggle', run: 'write',
     },
-    { t: '학교에서 애들이 {아이} 폴더폰을 신기해하면서 돌아가며 열어 본다고 한다. 놀림을 받을까 봐 걱정했는데 그걸로 새로 말을 튼 애도 생겼다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'talk', fx: '친구+1' },
+    { if: (s) => !on(s, 'phone'), t: '학교에서 애들이 {아이} 폴더폰을 신기해하면서 돌아가며 열어 본다고 한다. 놀림을 받을까 봐 걱정했는데 그걸로 새로 말을 튼 애도 생겼다.', place: 'classroom', who: 'friend', face: 'giggle', run: 'talk', fx: '친구+1' },
   ],
   'a-chart': [
     {

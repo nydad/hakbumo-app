@@ -228,7 +228,7 @@ const linesR = [
   { act: 'life', st: [1], place: 'living', who: 'meOnly', run: 'phone', emote: '?', light: 'night',
     t: '휴대폰이 7년 전 오늘 사진을 보여 줬다. {아이}은/는 앞니가 없고 나는 허리가 있다. 사진을 {짝}한테 보냈더니 누구냐고 답이 왔다.' },
   { act: 'life', st: [1, 2], place: 'desk', who: 'meOnly', run: 'rest', emote: '...',
-    t: '책장 뒤에서 기타를 배울 때 쓰던 악보가 나왔다. 세 곡까지 치고 {아이}이/가 태어나서 그만뒀다. 손가락으로 허공에 한 번 짚어 봤다.' },
+    t: '책장 뒤에서 기타를 배울 때 쓰던 악보가 나왔다. 세 곡까지 치고 {아이}을/를 키우느라 그만뒀다. 손가락으로 허공에 한 번 짚어 봤다.' },
   { act: 'life', if: (s) => !on(s, 'jobless') && year(s) >= 6, st: [0, 1, 2], place: 'office', who: 'meOnly', run: 'write', emote: '땀', light: 'day',
     t: '점심을 먹다가 올해 들어온 신입 사원이 내가 입사한 해에 태어났다는 걸 알았다. 신입 사원도 나도 말없이 국만 떠먹었다.' },
   { act: 'life', if: (s) => !on(s, 'separate') && !weddingTold(s), st: [0, 1], months: [10], place: 'street', who: 'couple', run: 'walk', emote: '♥', light: 'night',

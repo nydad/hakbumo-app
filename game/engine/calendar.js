@@ -2258,7 +2258,7 @@ function choose(s, item, i, by = '') {
     if (s.flags.rode) mini = ''
     s.flags.rode = true
   }
-  if (mini) s.queue.unshift({ kind: mini, week: s.week, from: e.id })
+  if (mini) s.queue.unshift({ kind: mini, week: s.week, from: e.id, ...(mini === 'talk' && s.flags.heard > 1 && { again: true }) })
   // 승부수가 안 통한 날에는 통했을 때의 장면을 이어받지 않는다.
   const q = p.dare && slipped ? {} : p
   return {

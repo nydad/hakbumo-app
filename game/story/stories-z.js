@@ -522,7 +522,8 @@ const storiesZ = [
     from: '초5-4',
     to: '고2-12',
     weight: 3.2,
-    if: (s) => s.area === 2,
+    // 걸어서 12분인 고등학교에 다니는 집은 차가 막혀도 버스를 타러 뛰지 않는다.
+    if: (s) => s.area === 2 && !(year(s) >= 7 && s.commute === 12),
     topic: '이웃',
     place: 'playground',
     tag: '아파트 주차장',

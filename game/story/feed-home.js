@@ -319,7 +319,7 @@ const homeLines = [
   { act: 'town', town: 4, st: [1, 2], months: [3, 4, 5, 6, 7, 9, 10, 11, 12], if: (s) => !s.sat,
     place: 'wayHome', who: 'me', face: 'uneasy', run: 'rest', emote: '...',
     atSchool: true, t: '택시 기사님이 교복을 보고 수성구 학교라며 공부 잘하는갑다 하셨다. 내가 얼른 아니라고 했는데 {아이}이/가 창밖만 본다. 괜히 말했다.' },
-  { act: 'town', town: 4, st: [1, 2], if: (s) => !s.sat, months: [12, 1, 2], place: 'subway', face: 'home',
+  { act: 'town', town: 4, st: [1, 2], if: (s) => hasSmart(s) && !s.sat, months: [12, 1, 2], place: 'subway', face: 'home',
     run: 'phone', light: 'snow', fx: '신뢰+1',
     atSchool: true, t: '대구에 모처럼 눈이 쌓였다. {아이}이/가 3호선에서 하얀 지붕 사진을 찍어 보냈다. 지각은 안 했나 걱정됐지만 예쁘다고 답했다.' },
   { act: 'town', town: 4, st: [2], if: (s) => year(s) > 7 && !s.sat, place: 'room', face: 'home',
@@ -433,7 +433,7 @@ const homeLines = [
     t: '대전 지하철은 노선이 하나라 반대로만 안 타면 된다. 그런데 내가 {아이}을/를 데리고 반대로 타서 종점 반석역까지 갔다.' },
   { act: 'town', town: 9, st: [0, 1], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => lessonsOf(s) > 1,
     place: 'street', who: 'me', face: 'quiet', run: 'talk', emote: '?', light: 'day',
-    t: '한밭수목원은 월요일에 동쪽이, 화요일에 서쪽이 쉰다. {아이}이/가 자기는 무슨 요일에 쉬냐고 묻는데 학원 없는 날이 없다.' },
+    t: '한밭수목원은 월요일에 동쪽이, 화요일에 서쪽이 쉰다. {아이}이/가 자기는 무슨 요일에 쉬냐고 물어서 냉장고에 붙은 시간표부터 봤다.' },
   { act: 'town', town: 9, st: [0], place: 'chat', who: 'meOnly', run: 'phone', emote: '땀', light: 'night',
     t: '대전은 연구소에 다니는 부모가 많다. 단톡방에 {아이} 과학 숙제를 한번 물었는데 새벽까지 답이 올라왔다. 나는 반도 못 알아들었다.' },
   { act: 'town', town: 9, st: [0, 1, 2], place: 'wayHome', who: 'me', face: 'startled', run: 'ride',
@@ -2595,7 +2595,8 @@ const homeLines = [
 
   // 아이가 기운을 차렸다 (피곤함 34 이하, 스트레스 30 이하)
   // 새벽 폰으로 낮밤이 바뀐 채 끝난 집은 늦잠으로 버스를 놓친 날(w-night-bus)이 지나야 일찍 일어난다.
-  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat && schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
+  // 아침마다 배가 아픈 동안(spell 의 body)에는 아침을 두 그릇 먹지 않는다.
+  { act: 'mood', mood: '피곤+', st: [0, 1, 2], months: [3, 4, 5, 6, 9, 10, 11], if: (s) => !s.sat && s.spell?.id !== 'body' && schoolToday(s) && !(s.affairs?.night === 'bad' && s.seen['w-night-bus'] == null), place: 'roomDay', who: 'me', face: 'school', run: 'rest', emote: '!', light: 'day',
     t: '깨우러 들어갔더니 {아이}이/가 벌써 일어나 가방을 싸고 있다. 어제 일찍 잤다고 한다. 아침도 두 그릇을 먹고 나갔다.' },
   { act: 'mood', mood: '피곤+', st: [1, 2], place: 'dinner', who: 'family', face: 'home', run: 'talk', emote: '♪', light: 'night', fx: '신뢰+1',
     t: '{아이}이/가 밥을 다 먹고도 안 일어난다. 식탁에 앉아서 반 애들 얘기를 30분 하고 들어갔다. 저녁마다 눈이 반쯤 감겨 있던 애다.' },

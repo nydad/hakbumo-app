@@ -473,7 +473,7 @@ Object.assign(afterBook, {
   'd-chuseok': [
     { t: '할머니가 동그랑땡을 한 상자 보내셨다. 전화로 {아이}이/가 하고 싶다던 게 뭔지 또 물으시는데, {아이}한테 직접 들으시라고 말씀드렸다.', place: 'kitchen', who: 'family', face: 'uneasy', run: 'rest', emote: '!' },
     { t: (s) => (s.family.mom ? '작은아버지가 사촌이 보던 문제집을 한 상자 보내셨다. 추석에 내가 부러워한 걸 기억하신 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화드릴 때는' : '{아이} 삼촌이 사촌이 보던 문제집을 한 상자 보냈다. 추석에 내가 부러워한 걸 기억한 거다. {아이}은/는 뜯지도 않고 방 앞에 그대로 뒀다. 전화할 때는') + ' 잘 풀고 있다고 했다.', place: 'desk', who: 'child', face: 'sulky', run: 'rest', emote: '욱', fx: '스트레스+1' },
-    { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 반에서 싸운 애들 얘기를 20분이나 하길래 식혜를 하나 더 사 줬다.', place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
+    { t: '추석에 둘이 나갔다 온 뒤로 {아이}이/가 편의점 앞에 앉으면 이 얘기 저 얘기 한다. 오늘은 반에서 싸운 애들 얘기를 20분이나 하길래 식혜를 하나 더 사 줬다.', atSchool: true, place: 'store', who: 'me', face: 'quiet', run: 'talk', light: 'dusk', fx: '신뢰+1' },
   ],
   'd-winter': [
     { t: '기숙 학원에서 준비물 목록이 왔다. 이불에 귀마개, 소리 안 나는 시계까지 한 상자다. 마트를 두 번 돌고 나니 정말 보내는구나 싶어 허전하다.', place: 'room', who: 'me', face: 'quiet', run: 'rest' },
@@ -542,7 +542,7 @@ Object.assign(afterBook, {
   'd-laundry': [
     {
       t: '{아이}이/가 원서 얘기는 {짝}한테 직접 하겠다더니 4일째 말을 못 꺼낸다. 욕실 앞까지 따라갔다가 그냥 돌아온다. 보고 있는 내가 다 답답하다.',
-      w: 1, if: (s) => month(s) === 9 && s.week < 3, place: 'living', who: 'me', face: 'uneasy', run: 'rest', emote: '땀',
+      w: 1, if: (s) => month(s) === 9 && s.week < 3 && !s.picks?.length, place: 'living', who: 'me', face: 'uneasy', run: 'rest', emote: '땀',
       slip: { t: '{아이}이/가 적어 놓은 대학 때문에 한바탕한 뒤로 {짝}이/가 그 대학을 몰래 찾아본다. 검색한 걸 안 지워서 알았다. {아이}한테는 말을 꺼내려다 만다.', place: 'screen', who: 'partnerOnly', face: 'quiet', run: 'rest', light: 'night' },
     },
     { t: '교복을 직접 빨겠다고 해서 맡겼더니 {아이}이/가 세제를 반 통이나 부었다. 욕실 바닥까지 거품이 넘쳤다. 주머니는 먼저 뒤졌다고 동전을 보여 준다.', place: 'house:8', who: 'me', face: 'startled', run: 'rest', emote: '땀', fx: '스스로+1' },

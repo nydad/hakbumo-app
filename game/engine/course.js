@@ -1451,7 +1451,7 @@ const amissBook = [
   [/태권도장|태권도 승급/, (s) => s.seen?.['a-taekwondo'] != null],
   // 텔레비전을 팔고 도로 살 때까지(a-tv)
   [/텔레비전|리모컨/, (s, t) => (on(s, 'tvSold') || s.after?.some((x) => x.id === 'a-tv' && x.i === 0)) && !/할머니|팔았더니/.test(t)],
-  [/시험 기간|시험이 다음 주/, (s) => [1, 2, 3, 8].includes(month(s))],
+  [/시험 기간|시험이 다음 주|이번 시험은 쉬/, (s) => [1, 2, 3, 8].includes(month(s))],
   // 고3을 앞두고 동창 모임을 그만둔 집(d-gosam)은 수능이 끝날 때까지 모임 얘기를 안 한다.
   [/동창 모임/, (s) => !s.sat && pastChoice(s, 'd-gosam') === 1],
   // 이달과 다음 달에 볼 시험이 없으면 시험이 언제냐고 묻지 않는다.
@@ -1471,8 +1471,12 @@ const amissBook = [
   [/가을 내내|가을에도? .*공책/, (s) => s.turn - s.cruxes?.quit?.turn < 6],
   // 한 글자도 안 읽히는 겨울(senior.js)에 제 발로 책을 펴는 줄은 안 나온다.
   [/독서실|스터디카페|공부하|시험공부|문제집|문제를|수업 시간|[1-7]교시|특강|수능|대학|기출|새 공책|유형의 문제|영어 단어를|풀이를|책에 코가/, (s) => (s.crux?.id === 'empty' && s.crux.step > 1) || s.turn - s.seen?.['hx-empty-lost'] < 2],
+  // 쓰러져서 책을 다 치운 두 달에는 숙제를 미룬다고 타박하는 줄도 안 나온다.
+  [/숙제|공부|인강|답지|별표|삼십 분째 같은 쪽|책상에 두 시간/, (s) => s.turn - s.seen?.['hx-empty-lost'] < 2],
   // 학교를 그만두겠다던 아이가 막 돌아온 때에는 그동안 교문에서 선생님을 피해 다녔다고 하지 않는다.
   [/교문에서 담임/, (s) => s.turn - s.cruxes?.quit?.turn < 6],
+  // 할머니께 방을 내드린 겨울(seasonasks.js 의 grand2)에는 {아이}이/가 제 방에 혼자 들어가 있지 않는다.
+  [/방문|\{아이\} 방|제 방|방 앞에|방에서 \{아이\}|방으로 들어가/, (s) => s.forks?.grand2?.i === 0 && on(s, 'grandHere')],
   // 쓰러진 뒤 휴직한 세 달(affairs-c.js 의 w-sick-bad). {짝}이 회사에 다니는 얘기는 그대로 나온다.
   [/월요일이 싫|내일 입을 셔츠|박 부장|회사|사무실|출근|퇴근|야근|회의|회식|지사/, (s, t) => on(s, 'onLeave') && !(/^\{짝\}/.test(t) && !/나도|둘 다/.test(t))],
 ]
@@ -1723,7 +1727,7 @@ function healLine(s) {
   const h = s.flags.healed
   if (!h || s.omen || s.hush > 0 || affairLow(s) || awayNow(s) || examPhase(s) === 0) return null
   // 쓰러져서 누워 있던 달에 장바구니를 들고 뛰어다녔다고 하지 않는다.
-  if (h.key === '체력' && s.seen['h-flu'] === s.turn) return null
+  if (h.key === '체력' && (s.seen['h-flu'] === s.turn || s.turn - s.seen['w-sick-ward'] < 2)) return null
   delete s.flags.healed
   if (weekNo(s) - h.at > 6) return null
   const line = feedLine(s, 'mood', { mood: h.mood })

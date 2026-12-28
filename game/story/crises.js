@@ -26,11 +26,13 @@ function crisisReplies(s, id, i, slipped = false) {
   return dates.size
 }
 
+// 아랫집 인터폰(affairs-p.js 의 floor)이 안 끝난 집은 옮기지 않는다. 옮긴 집에 예전 아랫집이 그대로 올라오게 된다.
+const floorOpen = (s) => s.affair?.id === 'floor' || s.nap?.id === 'floor'
 // 돈이 바닥난 집이 살림을 줄이는 길(h-broke-again, h-evict). 이사를 닫아 두어서 다른 동네로는 안 간다.
 // 처음에는 같은 동네의 작은 집으로 옮기고(보증금 600은 달이 바뀔 때 빠진다), 벌써 작은 집이면 보증금을 바로 뺀다.
 const smallerHome = {
   no: (s) =>
-    s.flags.small && !s.flags.smallDone ? '옮긴 지 얼마 안 됐어요.' : s.보증금 >= 600 ? '' : s.flags.smallDone ? '더 뺄 보증금이 없어요.' : '보증금이 적어서 옮겨도 남는 돈이 없어요.',
+    s.flags.small && !s.flags.smallDone ? '옮긴 지 얼마 안 됐어요.' : !s.flags.small && floorOpen(s) ? '아랫집 일부터 풀고 옮겨야 해요.' : s.보증금 >= 600 ? '' : s.flags.smallDone ? '더 뺄 보증금이 없어요.' : '보증금이 적어서 옮겨도 남는 돈이 없어요.',
   flag: 'small',
   deposit: (s) => (s.flags.smallDone ? -600 : 0),
 }
@@ -3272,7 +3274,9 @@ const crises = (() => {
     alarm: 'pay',
     title: '미뤄 둔 카드값이 돌아왔다',
     text: (s) =>
-      again(s, 'h-bill-back')
+      s.count['h-bill-back'] > 1
+        ? '또 미룬 카드값 73만 원이 이번에도 왔다. 이제는 봉투만 봐도 얼마인지 안다. {짝}이/가 이 돈은 도대체 언제 다 갚느냐고 묻는데 나도 할 말이 없다.'
+        : again(s, 'h-bill-back')
         ? '저번에 또 미룬 카드값 73만 원이 그대로 와 있다. {짝}은/는 이제 명세서를 뜯지도 않고 식탁에 올려만 놓는다. 봐야 속만 상한다는데, 나라고 보고 싶어서 보는 게 아니다.'
         : '세 달 전에 미룬 카드값 70만 원이 이자가 붙어 73만 원이 됐다. {짝}이/가 명세서를 끝까지 읽더니 묻는다. “연 19퍼센트가 원래 이렇게 큰 거였어?” 이번 달에 쓴 돈은 따로 또 나간다.',
     pick: [
@@ -4603,7 +4607,7 @@ const crises = (() => {
       {
         say: '방 하나 줄여서 이사한다',
         mark: '아끼기',
-        no: (s) => (s.flags.small ? '더 줄일 방이 없어요.' : s.turn - s.flags.moved < 4 ? '이사한 지 얼마 안 됐어요.' : ''),
+        no: (s) => (s.flags.small ? '더 줄일 방이 없어요.' : s.turn - s.flags.moved < 4 ? '이사한 지 얼마 안 됐어요.' : floorOpen(s) ? '아랫집 일부터 풀고 옮겨야 해요.' : ''),
         fx: '현금+600 부부-6 피로+8 의욕-6 신뢰-3',
         flag: 'small',
         then: (s) => '부동산에서 맨 나중에 보여 준 ' + (countryside(s) ? '옆 골목 작은 집' : '같은 동 작은 집') + '이다. 방이 모자라서 거실에 책장을 세우고 그 뒤에 우리 부부 이불을 폈다. {아이}이/가 자기가 거실에서 자겠다고 하는 걸 말렸다. 그날 밤에는 누웠는데도 잠이 안 왔다.',

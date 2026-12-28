@@ -150,10 +150,10 @@ const storiesL = (() => {
       face: 'startled',
       tone: 'smile',
       photo: true,
-      title: '4년 만에 만난 짝꿍',
+      title: '3년 만에 만난 짝꿍',
       text: (s) =>
         hearts.tells(s)
-          ? '“오늘 {그애} 봤어.” {아이}이/가 신발도 안 벗고 말했다. 초6 때 지우개를 잘라 준 짝꿍이 같은 ' + lesson(s) + '에 다니고 있었단다. 4년 만이라 서로 한 번에 못 알아봤다고 한다. {아이}은/는 인사하다가 필통을 떨어뜨렸다.'
+          ? '“오늘 {그애} 봤어.” {아이}이/가 신발도 안 벗고 말했다. 초6 때 지우개를 잘라 준 짝꿍이 같은 ' + lesson(s) + '에 다니고 있었단다. 3년 만이라 서로 한 번에 못 알아봤다고 한다. {아이}은/는 인사하다가 필통을 떨어뜨렸다.'
           : lesson(s) + ' 앞에 {아이}을/를 데리러 갔다가 누구랑 웃고 있는 걸 봤다. 초6 때 지우개를 잘라 준 짝꿍 {그애}이다. 키가 커져서 못 알아볼 뻔했다. 차에 탄 {아이}은/는 그 얘기를 한마디도 안 했다.',
       pick: [
         {
@@ -1073,7 +1073,8 @@ const storiesL = (() => {
       to: '고2-2',
       must: true,
       // 사귀는 걸 들킨 다음의 일이다. 겨울 내내 밤까지 특강을 듣는 집(feed.js 의 classAllDay)에는 토요일이 비지 않는다.
-      if: (s) => hearts.goes(s, 'secret') && s.heart.state !== 'like' && !classAllDay(s),
+      // 하루를 관리해 주는 독서실에 들어간 집(hx-empty-3 의 둘째 보기)도 밤까지 거기 있고 폰을 맡긴다.
+      if: (s) => hearts.goes(s, 'secret') && s.heart.state !== 'like' && !classAllDay(s) && pastChoice(s, 'hx-empty-3') !== 1,
       topic: '사랑',
       place: 'places:2',
       tag: '미용실 앞',
