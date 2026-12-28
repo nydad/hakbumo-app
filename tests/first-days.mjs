@@ -292,6 +292,14 @@ console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 
 // 아이가 첫봄에 해 보겠다고 한 일은 직접 고른 취미로 열두 저녁을 보냈을 때 한 번만 이어진다.
 {
   const asks = new Set()
+  const door = e.storyOf('s-doorcode').pick[1]
+  const fish = e.afterBook['only-fork-read5'][1].forms.find((r) => /종이 물고기/.test(r.t))
+  assert.doesNotMatch(door.miss.then, /물음표/)
+  assert.doesNotMatch(fish.t, /봄에 찍은/, '첫 작품이 여름이나 가을에 완성될 수도 있다')
+  function checkMemory(s, memory) {
+    assert.equal(door.then(s).includes('물음표'), memory === 'calendar')
+    assert.equal(fish.if(s), memory === 'fish')
+  }
   for (let seed = 1; seed < 96; seed++) {
     const s = e.startFamily({ ...opts, mom: seed % 2 }, seed)
     const hobby = s.wish, idea = gifts.idea(s, hobby)
@@ -317,6 +325,7 @@ console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 
     const night = { turn: e.START, board: ['hobby:' + hobby] }
     z.history = [night, night]
     assert.equal(gifts.line(z), null, '아직 여덟 번 ' + seed)
+    checkMemory(z)
     z.history.push(night)
     z.hush = 2
     assert.equal(gifts.line(z), null)
@@ -333,9 +342,16 @@ console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 
     assert(line.back.includes(idea.ask))
     assert.equal(line.text, e.tell(z, idea.t))
     assert.equal(gifts.line(z), null)
+    const saved = e.mendSave(JSON.parse(JSON.stringify(z)))
+    saved.log = []
+    saved.album = []
+    checkMemory(saved, /달력/.test(line.text) ? 'calendar' : /물고기/.test(line.text) ? 'fish' : undefined)
+    checkMemory({ ...saved, giftSeen: { ...saved.giftSeen, said: [] } })
+    checkMemory({ ...saved, flags: {} })
+    checkMemory({ ...s, giftSeen: saved.giftSeen })
   }
   assert.equal(asks.size, 10)
-  console.log('첫봄 취미 열 가지 제안과 대답, 취소·저장·다른 취미·열두 번째 저녁 대조 통과')
+  console.log('첫봄 취미 열 가지 제안과 대답, 취소·저장·다른 취미·열두 번째 저녁과 달력 및 영화 회상 대조 통과')
 }
 
 // 운 좋은 주말도 원래의 주말 한 줄이다. 새 창을 열거나 같은 보상을 두 번 주지 않는다.

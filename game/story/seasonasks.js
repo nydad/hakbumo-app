@@ -1136,8 +1136,8 @@ const forks = (() => {
   const remembers = (s, id, i) => took(s, id) === i && s.forks[id].memory === memories[id + '/' + i]
   const ownWay = {
     'read5/1': {
-      if: (s) => s.giftSeen?.makeFirst && s.flags.springIdea?.includes('만화 영화'),
-      t: '봄에 찍은 종이 물고기가 새 영상에도 나온다. 이번엔 작은 물고기가 뒤를 쫓는다. 내가 자막을 읽었다. “카메라 빌려주신 분, 다음 편엔 목소리도 부탁드립니다.”',
+      if: (s) => gifts.showed(s, 'make', 'fish'),
+      t: '지난번에 찍은 종이 물고기가 새 영상에도 나온다. 이번엔 작은 물고기가 뒤를 쫓는다. 내가 자막을 읽었다. “카메라 빌려주신 분, 다음 편엔 목소리도 부탁드립니다.”',
       fx: '표현+2', place: 'living', face: 'giggle',
     },
     'late5/2': {

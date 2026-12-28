@@ -192,6 +192,13 @@
     lineRead('grew', got.r)
     return got.r
   }
+  // 첫봄의 제안과 열두 번째 저녁에 보여 준 일이 둘 다 남아야 한다.
+  // 예전 저장에는 같은 자리에 종이 물고기가 아니라 냉장고 자석을 찍은 집도 있다.
+  function showed(s, key, memory) {
+    const seen = s.giftSeen
+    if (!s.flags?.springIdea || !seen?.[key + 'First']) return false
+    return giftLines[key].first.some((r, i) => r.memory === memory && r.ask === s.flags.springIdea && seen.said?.includes(key + 'first' + i))
+  }
   // 단계가 오른 주의 줄. 2단계는 멈춰서 고르므로 여기서는 1단계와 3단계만 알린다.
   function line(s) {
     if (finished(s) || s.turn > lastTurnIn || s.hush > 0 || affairLow(s)) return null
@@ -307,5 +314,5 @@
     // 글을 쓰게 한 집은 달마다 말하기가 조금씩 는다.
     if (has(s, 'read', 'b') && !finished(s)) adjust(s, '표현', 0.3)
   }
-  globalThis.gifts = { hurt, steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, idea, line, echo, nick, nickRow, pick, near, month: passMonth }
+  globalThis.gifts = { hurt, steps, kinds, keyOf, count, level, side, row, rows, gain, push, exam, stage: show, talk, calm, mend, tasks, open, settle, auto, idea, showed, line, echo, nick, nickRow, pick, near, month: passMonth }
 }
