@@ -24,7 +24,7 @@ try {
       s = startFamily({ name: '하람', girl: 1, mom: 1 }, 20260302)
       s.board = planBoard(s, 'balance')
       view = 'game'
-        flowView()
+      flowView()
       flowClear()
       const a = { text: '지난달 소식', week: '4월 넷째 주', with: false },
         b = { text: '새달 소식', week: '5월 첫째 주', with: true },
@@ -68,8 +68,70 @@ try {
         console.error(width, name, JSON.stringify(got), '기대', JSON.stringify(want[i]))
       }
     }
+    // 글이 생겼어도 모으는 사이에 큰일이 나면 못 읽었다. 같은 주와 같은 길이로 하나씩 바꿔 본다.
+    const kept = await page.evaluate(() => {
+      const tick = weekTick
+      function next(line, { id = 'h-umbrella', omen = '', season = false } = {}) {
+        s.turn = 26
+        s.week = season ? 3 : 0
+        s.omen = s.pile = null
+        s.queue = []
+        weekTick = () => {
+          if (season) s.turn++
+          s.week = season ? 0 : 1
+          if (omen) s.omen = { id: omen }
+          s.queue.push({ kind: 'story', week: s.week, id })
+          return { label: '초5 5월 첫째 주', lines: [{ text: '일요일 저녁', ...line }], slips: [] }
+        }
+        const b = runWeeks()
+        return [b.lines.length, s.pile?.length || 0]
+      }
+      try {
+        const after = { act: 'after', back: '지난봄, 도서관에서 책을 빌렸다' }
+        return [
+          next({}), next(after), next({ act: 'child', back: '첫봄에 했던 말' }), next({ lucky: true }),
+          next(after, { season: true }), next(after, { omen: 'night' }), next(after, { id: 'b-door' }),
+          next(after, { id: 'w-night-bad' }), next({ ...after, forkMemory: true }),
+        ]
+      } finally {
+        weekTick = tick
+      }
+    })
+    assert.deepEqual(kept, [[0, 1], [0, 1], ...Array(7).fill([1, 0])])
+    const stage = await page.evaluate(() => {
+      const idea = { text: '물컵을 젓가락으로 두드렸다.', act: 'child', back: '첫봄에 했던 말', place: 'kitchen', at: weekNo(s) },
+        second = { text: '전화가 왔다.', place: 'room', at: weekNo(s) },
+        lucky = { text: '당첨!', lucky: true, at: weekNo(s) }
+      const seen = [], draw = runScene
+      try {
+        runScene = (line) => seen.push(line.place)
+        showLine(idea)
+        showLine({ ...second, with: true })
+        showLine(second)
+      } finally {
+        runScene = draw
+      }
+      // 한 장에 못 들어가거나 껐다 켠 뒤 남은 줄도 모아 두던 칸으로 다시 떠밀지 않는다.
+      s.unsaid = { lines: [{ ...second, why: '혼자 보이는 줄' }, lucky] }
+      let done = 0
+      showUnsaid(() => done++)
+      const pages = []
+      for (let i = 0; i < 4 && flow.gate; i++) {
+        pages.push(flow.lines.at(-1).text)
+        const next = flow.gate.fn
+        flowShut()
+        next()
+      }
+      flowClear()
+      flow.small = weekNo(s)
+      const auto = [second, idea, lucky, { act: 'after', forkMemory: true }].map(autoLine)
+      return { seen, pages, done, saved: !!s.unsaid || !!s.pile?.length, auto }
+    })
+    assert.deepEqual(stage, {
+      seen: ['kitchen', 'room'], pages: ['전화가 왔다.', '당첨!'], done: 1, saved: false, auto: [false, true, true, true],
+    })
     assert.deepEqual(errors, [])
-    console.log(width, '화면에서', results.length, '가지 주차 표시 확인')
+    console.log(width, '화면에서', results.length, '가지 주차 표시, 첫봄 약속과 행운, 큰일 직전의 회상과 이어 보기 확인')
     await page.close()
   }
 } finally {
