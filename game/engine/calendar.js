@@ -142,7 +142,8 @@ const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-c
 const heldOnLeave = new Set('s-tenk s-grayhair b-marry b-speaker b-concert b-approve b-appnotice h-yell z-mok-park m-tax'.split(' '))
 const tellsOfDesk = (e) => (e.deskTold ??= heldOnLeave.has(e.id) || e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|회의하는 중|일찍 회의가|시 반 회의가|나는 회사라|일하는데 |퇴근길|퇴근하니|퇴근하고 |일찍 퇴근|출근하려고|박 부장/.test(String(e.text)))
 // 한 달만 쉬기로 한 집(w-sick-work 의 첫째 보기)은 그달과 다음 달까지 본다.
-const leaveMisses = (s, e) => (on(s, 'onLeave') || (on(s, 'sickRest') && s.turn <= s.seen['w-sick-work'] + 1)) && !e.chain && tellsOfDesk(e)
+const onWorkLeave = (s) => on(s, 'onLeave') || (on(s, 'sickRest') && s.turn <= s.seen['w-sick-work'] + 1)
+const leaveMisses = (s, e) => onWorkLeave(s) && !e.chain && tellsOfDesk(e)
 // 월초에 정한 일, 텅 빈 주로 당긴 일, 소소한 하루도 같은 집의 기억을 쓴다.
 const fits = (s, e) => !twinMet(s, e) && !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
 // 예전 화면이 쓰던 이름. 이야기 하나를 몇 달 뒤로 예약한다.
@@ -1596,7 +1597,12 @@ function openStory(s, item) {
   }
 }
 // 장소도 집마다 다를 수 있다. 걸어서 다니는 아이를 정류장에 세우지 않는다.
-const placeNow = (s, e) => (typeof e.place === 'function' ? e.place(s) : e.place)
+const placeNow = (s, e) => {
+  const place = typeof e.place === 'function' ? e.place(s) : e.place
+  // 학교에서 오는 전화처럼 휴직 중에도 이어지는 일은 집에서 받는다. 회사로 찾아간 장면은 그대로다.
+  if (place === 'office' && !e.tag && e.who === 'meOnly' && e.tone === 'call' && onWorkLeave(s)) return 'living'
+  return place
+}
 // 고른 뒤의 자리. 시골집에는 지하철도 아파트 엘리베이터도 없다. 이름표가 붙었거나 글에 그 말이 나오면 회사나 서울의 것이라 그대로 둔다.
 const placeThen = (s, key, who, tag, text) => (tag || /지하철|엘리베이터/.test(text) ? key : yardPlace(s, key, who))
 // 뒷이야기는 몇 달 뒤에 올지 정해 두고 글에도 ‘두 달 전’처럼 적는다. 큰일에 밀려 늦게 오면 그 말이 틀리니, 앞에서 고른 달을 세어 그 말만 고친다. 고른 뒤의 결과 글도 같다.

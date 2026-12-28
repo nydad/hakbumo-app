@@ -3982,7 +3982,10 @@ const {
     ].join('/')
     // 같은 장면을 다시 부르면 처음부터 다시 움직이지 않는다.
     if (last && last.mark === mark && !t.alarm) {
+      // 동작 줄이기에서는 다음 프레임이 없다. 같은 구도여도 바뀐 글에 맞춰 소품을 다시 그린다.
+      const refresh = last.still && last.tableau.text !== t.text
       last.tableau = t
+      if (refresh) draw(now)
       return
     }
     // 학년이 바뀌면 지난 학년의 얼굴은 다시 쓰지 않는다. 방금 마련한 것만 남긴다.

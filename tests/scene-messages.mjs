@@ -24,13 +24,19 @@ try {
   await page.goto(site.url)
   await page.waitForFunction(() => typeof view !== 'undefined' && view === 'start')
   const rows = await page.evaluate(() => {
-    function open(id, turn, { mom = 1, girl = 0, variant = 0, answer, shown = 1, week = 3, debt } = {}) {
+    function open(id, turn, { mom = 1, girl = 0, variant = 0, answer, shown = 1, week = 3, debt, rest, first } = {}) {
       s = startFamily({ name: girl ? '은서' : '준호', mom, girl, area: 2, diff: 0 }, 914905)
       firstSpring.openDay(s)
       firstSpring.sign(s, '하고 싶은 거')
       s.turn = turn
       s.week = week
       if (debt) s.truths = { ...s.truths, debt }
+      if (rest === 'leave') s.flags.onLeave = turn + 2
+      if (rest === 'sick' || rest === 'return') {
+        s.flags.sickRest = true
+        s.seen['w-sick-work'] = turn - (rest === 'sick' ? 1 : 2)
+      }
+      if (first != null) s.yarn = { id: 'petition', step: 4, how: [first, 0, 1], at: weekNo(s) - 3 }
       if (id === 'v-cold-voice') s.temper.order = false
       s.board = planBoard(s, 'balance')
       s.faced = { [id]: variant }
@@ -43,7 +49,26 @@ try {
       resultView(result)
       return { ...sceneInfo(), learned: result.learned?.text || '' }
     }
+    function paper(near = false, turn = s.turn) {
+      const pen = document.createElement('canvas').getContext('2d'), written = []
+      pen.fillText = (value) => written.push(value)
+      homeShelf.stage(pen, { s, spot: { key: 'fridge', sheet: 'moments', cell: 8 }, unit: 1, near, turn })
+      return written.join(' ')
+    }
+    function notice(first, mom) {
+      const shot = open('z2-petition-4', 32, { answer: 0, first, mom })
+      const now = paper(), front = paper(true), past = paper(false, s.turn - 1)
+      s = mendSave(JSON.parse(JSON.stringify(s)))
+      return { ...shot, now, front, past, restored: paper() }
+    }
     const shots = {
+      notices: [notice(0, 0), notice(1, 1), notice(1, 0), notice(2, 0)],
+      citrus: open('z2-petition-4', 32, { first: 1, answer: 2 }),
+      noPaper: paper(),
+      sheetBefore: open('z2-petition-1', 31),
+      leaveCalls: ['leave', 'sick', 'return', null].map((rest) => open('z2-petition-2', 31, { rest })),
+      skip: open('w-skip-call', 55, { rest: 'leave' }),
+      punch: open('w-punch-open', 55, { rest: 'leave', answer: 2 }),
       rice: open('ho-w-rice', 25),
       cab: open('ho-w-rice', 25, { answer: 0 }),
       video: open('ho-w-rice', 25, { answer: 1 }),
@@ -109,6 +134,14 @@ try {
     }
     runScene({ place: 'living', who: 'couple', run: 'phone', text: '아내가 카드값이 줄었다고 문자를 보여 줬다. 같이 좋아했는데 다시 보니 지난달 문자였다.', tag: '거실' })
     shots.partner = sceneInfo()
+    // 같은 집, 같은 냉장고, 같은 표정으로 결과만 바뀌어도 무대에 새 글씨가 찍혀야 한다.
+    const stage = document.querySelector('#stage').getContext('2d')
+    const write = stage.fillText.bind(stage)
+    stage.fillText = (value, ...args) => {
+      if (value === '☆' || value === '지각!') window.ink = value
+      write(value, ...args)
+    }
+    window.postNotice = (first) => open('z2-petition-4', 32, { first, answer: 0 })
     return { shots, cells }
   })
   const r = rows.shots
@@ -157,6 +190,19 @@ try {
   for (const x of [r.loan, r.other]) assert.equal(x.me[0], 'momdad6')
   for (const x of [...r.talkCall, r.workCall]) assert.equal(x.me[0], 'worried')
   assert.equal(r.workCall.partner[0], 'momdad1')
+  assert.deepEqual(r.leaveCalls.map((x) => x.place), ['living', 'living', 'office', 'office'])
+  assert.deepEqual([r.skip.place, r.punch.place], ['living', 'living'])
+  assert.doesNotMatch(r.skip.text, /출근/)
+  assert.equal(r.sheetBefore.place, 'kitchenNight')
+  assert(r.sheetBefore.me && r.sheetBefore.child)
+  for (const [i, x] of r.notices.entries()) {
+    assert.equal(x.place, 'fridge')
+    assert.match(x.now, [/똥.*☆/, /화장실 아님 엄마가 시킴/, /화장실 아님 아빠가 시킴/, /지각!/][i])
+    assert.match(x.text, [/별을 그렸다/, /엄마가 시킴/, /아빠가 시킴/, /지각!/][i])
+    assert.equal(x.restored, x.now)
+    assert.deepEqual([x.learned, x.past, x.front], ['', '', ''])
+  }
+  assert.deepEqual([r.noPaper, r.citrus.learned], ['', ''])
   for (const day of r.winter) assert.equal(day.place, 'beach')
   assert.deepEqual(r.replay[0].child, r.replay[1].child)
   assert.match(r.replay[1].text, /12월 25일.*강릉/)
@@ -194,8 +240,12 @@ try {
     else assert.deepEqual(me, [n % 3 ? 'momdad7' : 'momdad6', i])
   }
   assert.deepEqual(r.partner.partner, ['momdad7', 1])
+  await page.evaluate(() => postNotice(2))
+  await page.waitForFunction(() => window.ink === '지각!')
+  await page.evaluate(() => postNotice(0))
+  await page.waitForFunction(() => window.ink === '☆')
   assert.deepEqual(errors, [])
-  console.log('통과 · 저녁 톡과 세 선택, 이웃집과 우리 집, 아이가 잠들거나 자리를 비운 뒤, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
+  console.log('통과 · 서명지에 남은 선택과 이어하기, 휴직과 복직, 저녁 톡, 이웃집과 우리 집, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
 } finally {
   await browser.close()
   site.close()

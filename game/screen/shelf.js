@@ -113,11 +113,98 @@ const homeShelf = (() => {
     const other = others[spot.sheet + ':' + spot.cell]
     return other ? { room: 'living', cell, ...other } : null
   }
+  // 냉장고에 붙인 서명지. 첫날 저녁에 부모가 한 일은 서명지의 열두 번째 줄에 남는다.
+  function petition(pen, s, unit, first, sight) {
+    const ink = '#36446d', red = '#b73842', line = '#b2b1bb'
+    const box = (x, y, w, h, color) => {
+      pen.fillStyle = color
+      pen.fillRect(x, y, w, h)
+    }
+    const write = (value, x, y, size, color = ink) => {
+      pen.fillStyle = color
+      pen.font = `700 ${size}px Gal, sans-serif`
+      pen.fillText(value, x, y)
+    }
+    // 이름을 만들어 적지 않고, 서로 다른 필체로 휘갈긴 자국만 남긴다.
+    const sign = (x, y, n, w = 22) => {
+      const lift = n * 7 % 6
+      pen.save()
+      pen.translate(x, y)
+      pen.scale(w / 30, w > 30 ? 1.15 : 0.88)
+      pen.beginPath()
+      pen.moveTo(0, -5)
+      pen.bezierCurveTo(16, -14, 4 + lift, 3, 2, -1)
+      pen.lineTo(13, -8 - lift)
+      pen.lineTo(11, -1)
+      if (n % 2) pen.quadraticCurveTo(24, -17 + lift, 20, -2)
+      else pen.bezierCurveTo(22, -10, 21, 2, 15, -4)
+      pen.lineTo(25, -10 + lift)
+      pen.lineTo(23, -3)
+      pen.lineTo(30, -2 - lift)
+      pen.strokeStyle = ['#5f6278', '#484568', '#466799'][n % 3]
+      pen.lineWidth = 1.8
+      pen.stroke()
+      pen.restore()
+    }
+    pen.save()
+    pen.scale(unit, unit)
+    pen.translate(126, 35)
+    pen.rotate(-0.04)
+    // 무대 아래가 잘리는 비율에서는 마지막 서명까지 보이게 줄 간격만 좁힌다.
+    const step = Math.max(11, Math.min(16, ((sight?.floor ?? 313) - 195) / 6))
+    const height = 156 + 6 * step
+    box(4, 7, 244, height, '#4c2c5366')
+    box(0, 0, 244, height, '#97606a')
+    box(2, 2, 240, height - 5, '#fff1cd')
+    box(6, 5, 230, height - 16, '#fff9e6')
+    // 빨간 자석
+    box(108, -6, 28, 22, '#74364b')
+    box(111, -10, 22, 27, '#74364b')
+    box(109, -6, 25, 18, '#e55746')
+    box(113, -8, 17, 22, '#e55746')
+    box(114, -5, 8, 5, '#ffd6a6')
+    write('쉬는 시간 2분만 더', 24, 48, 23)
+    box(23, 55, 196, 2, '#e59760')
+    // 먼저 쓴 열한 명, 열두 번째 자리를 비웠는지에 따라 달라지는 나머지 서명, 마지막은 보일러 기사님.
+    for (const y of [79, 98]) box(15, y, 214, 1, line)
+    for (let i = 0; i < 11; i++) sign(19 + i % 6 * 35, i < 6 ? 76 : 95, i, 27 + i % 4)
+    pen.save()
+    pen.translate(0, 144)
+    pen.scale(1, step / 16)
+    for (let i = 0; i <= 6; i++) box(15, i * 16, 214, 1, line)
+    for (let i = 0; i < (first === 0 ? 40 : 41); i++) sign(17 + i % 8 * 26, 14 + Math.floor(i / 8) * 16, i + 12, 19 + i % 5)
+    sign(first === 0 ? 19 : 48, 94, 53, 34)
+    pen.restore()
+    if (first === 1) {
+      write('똥 (화장실)', 24, 130, 20)
+      for (let i = 0; i < 5; i++) box(47 + i % 3 * 4, 109 + i * 5, 81, 4, '#3a3545')
+      write('화장실 아님', 138, 118, 15, red)
+      write(tell(s, '{나}가 시킴'), 138, 138, 15, red)
+    } else {
+      write('12', 24, 128, 19)
+      sign(65, 127, 7, 42)
+      if (first === 0) {
+        write('똥', 140, 130, 24)
+        write('☆', 174, 129, 24, red)
+      } else {
+        pen.strokeStyle = ink
+        pen.lineWidth = 2
+        pen.strokeRect(57, 106, 60, 28)
+        write('지각!', 142, 129, 21, red)
+      }
+    }
+    pen.restore()
+  }
   // put 은 배경과 같은 확대와 밀기를 건 다음에 부른다. 1 은 배경 칸(557)의 한 칸이다.
   // near 가 참이면 사람 앞에 앉은 동물만 그린다.
   function stage(pen, { s, spot, night, now, still, unit, near, sight, busy, close, text = '', turn = s.turn }) {
     // 지난날의 장면에는 놓지 않는다. 그때는 없던 물건이다.
     if (!homeThings.rows || turn !== s.turn) return
+    if (!near && spot.key === 'fridge' && s.yarn?.id === 'petition' && s.yarn.how?.[3] === 0 && s.seen['z2-petition-4'] === turn) {
+      const first = s.yarn.how[0]
+      if ([0, 1, 2].includes(first)) petition(pen, s, unit, first, sight)
+      return
+    }
     const scene = sceneOf(spot, night)
     if (!scene) return
     // x 는 칸의 왼쪽, floor 는 발이나 바닥이 닿는 높이다.
