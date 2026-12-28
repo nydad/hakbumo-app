@@ -6,7 +6,7 @@
 //   klass.again(s, 글)   네 달 넘게 안 나온 친구의 이름표 앞에 누구인지 짧게 붙인 글. 이름표를 바꾸기 전에 부른다
 //   klass.spoke(s, 글)   화면에 나간 글에 이름이 나온 친구를 s.named = { 이름: 달 } 에 적는다. 예전 저장에는 없다
 //   klass.say(s, row)   이름표를 뒤집었을 때의 한 줄
-// s.klass 는 { turn, y, cls, list: [{ who, name, cls, same }] } 이고 y 는 그 반에서 지낼 학년이다.
+// y 는 그 반에서 지낼 학년. wasSame은 바로 전 배정표에 같은 단짝이 있을 때만 남긴다.
 {
   const dealt = [2, 4, 5, 7, 8]
   const counts = [6, 8, 9]
@@ -32,16 +32,19 @@
     if (!dealt.includes(y)) return null
     if (s.klass?.y === y + 1) return s.klass
     const total = counts[stage(s)],
+      buddy = buddyIn(s),
       cls = 1 + Math.floor(roll(s, 'klass/no', y) * total)
     const list = mates(s).map(({ who, name, odds }) => {
       const same = roll(s, 'klass/' + who, y) < odds,
         step = 1 + Math.floor(roll(s, 'klass/far/' + who, y) * (total - 1))
-      return { who, name, same, cls: same ? cls : ((cls - 1 + step) % total) + 1 }
+      const row = { who, name, same, cls: same ? cls : ((cls - 1 + step) % total) + 1 }
+      if (who === 'buddy' && buddy && buddy.name === name) row.wasSame = buddy.same
+      return row
     })
     s.klass = { turn: s.turn, y: y + 1, cls, list }
     return s.klass
   }
-  const buddyIn = (s) => (s.klass?.y === year(s) ? s.klass.list.find((r) => r.who === 'buddy' && r.name === buddyName(s)) : null)
+  const buddyIn = (s) => (s.klass?.y === year(s) ? s.klass.list?.find((r) => r.who === 'buddy' && r.name === buddyName(s)) : null)
   function push(s) {
     const row = buddyIn(s)
     return row ? (row.same ? 4 : -3) : 0
