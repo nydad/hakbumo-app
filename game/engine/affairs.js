@@ -406,6 +406,10 @@ function affairDraw(s, turn, short, taken, salt, now = false) {
     .filter((id) => !affairs[id].senior && !!affairs[id].short === short && !taken.includes(id) && !affairFull(s, id, taken) && !affairBarred(s, id) && !roughTwice(s, id, turn) && affairMay(s, id, turn) && (!now || (!dormMisses(s, storyOf(affairs[id].open)) && (!affairs[id].when || affairs[id].when(s)))))
   // 형편이 안 맞아 일을 바꿀 때도 중학교까지는 앞의 아이 때 못 본 일부터 온다.
   const fresh = turn < 84 ? may.filter((id) => !met.includes(affairs[id].open)) : []
+  // 학원을 그만둬 예정했던 일이 안 맞는 등, 대체 후보가 지난 판의 일뿐일 때가 있다.
+  // 중2 안에 아직 새 줄거리가 남아 있으면 같은 대화를 몇 주씩 다시 붙이지 않는다.
+  if (short && turn < 72 && !fresh.length && may.length &&
+      s.affairPlan?.some((p) => p.turn > turn && p.turn < 72 && affairs[p.id] && !met.includes(affairs[p.id].open))) return ''
   const list = (fresh.length ? fresh : may)
     .map((id) => {
       const e = affairs[id],
@@ -440,7 +444,7 @@ function planAffairs(s) {
     lived = (id) => met.includes(affairs[id].open),
     spare = order.filter((x) => !lived(x.id)).length >= 12
   // 작은 일이 둘도 못 앉은 집(must)은 꼴이나 갈래가 잇달아도 앉힌다.
-  const seat = (id, must = false) => {
+  const seat = (id, { must = false, otherMonth = false } = {}) => {
     // 첫봄에 먼저 앉힌 일은 다시 앉히지 않는다.
     if (plan.some((p) => p.id === id) || affairFull(s, id, plan.map((p) => p.id))) return false
     const apart = chance('quarrel/' + id) < 0.7,
@@ -457,12 +461,20 @@ function planAffairs(s) {
         return !(before && turn < before.turn + room(before.id, before.turn)) && !(after && after.turn < turn + room(id, turn))
       })
     if (!spots.length) return false
-    const turn = spots[Math.floor(chance('seat/' + id) * spots.length)],
-      { before, after } = near(turn)
-    // 꼴이 같은 일이 잇달아 오면 다른 자리를 찾는다. 드물게 오는 무거운 일은 횟수를 지키느라 그대로 앉는다.
-    if (!must && !(id in affairRare) && [before, after].some((p) => p && sameForm(p.id, id)) && chance('form/' + id) < 0.8) return false
-    // 같은 갈래가 잇달아 오는 자리는 셋에 둘을 비워 둔다.
-    if (!must && [before, after].some((p) => p && affairs[p.id].kind === affairs[id].kind && Math.abs(p.turn - turn) < 14) && chance('same/' + id) < 0.66) return false
+    // 다른 달을 보더라도 비슷한 갈래와 꼴을 연달아 놓지 않는 기준은 같다.
+    const distinct = (turn) => {
+      const { before, after } = near(turn)
+      for (const p of [before, after]) {
+        if (!p) continue
+        if (!(id in affairRare) && sameForm(p.id, id) && chance('form/' + id) < 0.8) return false
+        if (affairs[p.id].kind === affairs[id].kind && Math.abs(p.turn - turn) < 14 && chance('same/' + id) < 0.66) return false
+      }
+      return true
+    }
+    const choices = otherMonth ? spots.filter(distinct) : spots
+    if (!choices.length) return false
+    const turn = choices[Math.floor(chance('seat/' + id) * choices.length)]
+    if (!must && !otherMonth && !distinct(turn)) return false
     plan.push({ id, turn })
     plan.sort((a, b) => a.turn - b.turn)
     return true
@@ -481,13 +493,24 @@ function planAffairs(s) {
     }
   }
   // 큰일부터 앉히고 남은 틈에 작은 일이 들어간다.
-  for (const kind of ['big', 'small'])
-    for (const again of [false, true])
-      for (const { id } of order)
-        // 겪어 본 일은 큰 것이든 작은 것이든 둘이 안 될 때만 채운다.
-        if (left[kind] && !!affairs[id].short === (kind === 'small') && (spare && lived(id)) === again && !(again && plan.filter((p) => !!affairs[p.id].short === (kind === 'small')).length >= 2) && seat(id)) left[kind]--
+  for (const kind of ['big', 'small']) {
+    const sameSize = ({ id }) => !!affairs[id].short === (kind === 'small')
+    const pool = order.filter(sameSize)
+    for (const { id } of pool)
+      if (left[kind] && !(spare && lived(id)) && seat(id)) left[kind]--
+    // 둘이 안 될 때만 빈자리를 채운다. 새 사건이 처음 뽑은 달의 앞뒤와 겹쳤다면
+    // 다른 달을 먼저 찾아보고, 그래도 자리가 없는 집에만 지난 판의 사건을 돌려준다.
+    if (spare && met.length) {
+      for (const again of [false, true]) {
+        for (const { id } of pool) {
+          if (!left[kind] || plan.filter(sameSize).length >= 2) break
+          if (lived(id) === again && seat(id, { otherMonth: !again })) left[kind]--
+        }
+      }
+    }
+  }
   const shorts = () => plan.filter((p) => affairs[p.id].short).length
-  for (const { id } of order) if (shorts() < 2 && affairs[id].short && !plan.some((p) => p.id === id)) seat(id, true)
+  for (const { id } of order) if (shorts() < 2 && affairs[id].short && !plan.some((p) => p.id === id)) seat(id, { must: true })
   return plan
 }
 // 같은 일이라도 속사정은 집마다 다르다. 앞에 키운 아이 때와는 되도록 다른 사정이 온다.

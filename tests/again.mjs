@@ -27,16 +27,19 @@ function play({ device, round }) {
     s.flags.frontVoice = firstSpring.key(s)
     vows.start(s, [])
   }
-  // 이름만 다른 글은 같은 글이다.
-  const names = tell(s, '{아이}|{이름}|{친구}|{친구이름}|{단짝}|{반친구}|{상대}|{셋째}|{이웃}').split('|').filter(Boolean).sort((a, b) => b.length - a.length),
-    mask = (text) => names.reduce((x, name) => x.replaceAll(name, '○'), String(text || '')),
-    picked = [], lines = [], asks = [],
+  // 사건마다 상대와 반친구가 달라진다. 시작할 때의 이름만 가리면 같은 대사도 새 글이 된다.
+  const maskHere = () => {
+    const names = tell(s, '{아이}|{이름}|{친구}|{친구이름}|{단짝}|{반친구}|{상대}|{셋째}|{이웃}|{이웃이름}|{그애}|{그애이름}')
+      .split('|').filter(Boolean).sort((a, b) => b.length - a.length)
+    return (text) => names.reduce((x, name) => x.replaceAll(name, '○'), String(text || ''))
+  }
+  const picked = [], lines = [], asks = [],
     policy = autoPolicy('balance'), original = choose
   try {
     choose = function (z, item, i, by) {
       if (z !== s) return original(...arguments)
       meetStory(item.id)
-      const v = openStory(z, item), turn = z.turn,
+      const v = openStory(z, item), turn = z.turn, mask = maskHere(),
         o = original(z, item, i, by)
       if (!by && v.picks.filter((p) => !p.why).length > 1)
         picked.push({ id: item.id, turn, text: mask(v.text), say: mask(v.picks.find((p) => p.i === i)?.say), then: mask(o?.then) })
@@ -44,17 +47,18 @@ function play({ device, round }) {
     }
     for (let k = 0; k < 3000 && !s.end && s.turn < 72; k++) {
       const item = current(s), turn = s.turn
-      if (!item)
+      if (!item) {
+        const mask = maskHere()
         for (const l of weekTick(s)?.lines || []) {
           const text = typeof l === 'string' ? l : l.text || l.t
           if (text) lines.push({ turn, text: mask(text) })
         }
-      else {
+      } else {
         // 첫 봄에는 고민 없이 시작한다.
         if (item.kind === 'season' && turn > START) {
           const fork = forks.now(s)
           if (fork) {
-            asks.push({ turn, text: mask(fork.ask) })
+            asks.push({ turn, text: maskHere()(fork.ask) })
             // 화면에서는 고민을 고를 때 적는다. 자동으로 정할 때는 적지 않으므로 여기서 적는다.
             meetStory('fork:' + fork.id)
             if (fork.form) lineRead('ask', fork.form)

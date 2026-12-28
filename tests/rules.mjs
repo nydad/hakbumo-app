@@ -1494,6 +1494,20 @@ test('큰일 달력: 앞에 키운 아이가 겪은 일은 이번에 덜 온다'
   }
   assert(again / all < 0.3, `다시 온 일 ${Math.round((again / all) * 100)}%`)
 })
+test('큰일 달력: 아직 남은 새 이야기를 다른 달에도 찾아보고, 못 다니는 학원 대신 지난 판의 간식값을 다시 묻지 않는다', () => {
+  const s = e.startFamily({ name: '시우', mom: 1, girl: 0, diff: 2, area: 2 }, 20296623)
+  s.flags.met = ['lend', 'moms', 'account', 'meme', 'boss', 'scold'].map((id) => e.affairs[id].open)
+  const plan = e.planAffairs(s)
+  assert(plan.filter((p) => e.affairs[p.id].short).length >= 2)
+  assert(plan.some((p) => p.turn < 36))
+  assert(!plan.some((p) => s.flags.met.includes(e.affairs[p.id].open)))
+  // 학원에 다니지 않는 초5 11월. 두 달 기다린 뒤 가능한 짧은 사건은 둘 다 전 판에 봤다.
+  Object.assign(s, { turn: 32, week: 3, board: ['hobby:4', 'self:0', 'rest', 'hobby:4', 'rest', 'family', 'family'], affairPlan: plan })
+  const draw = () => e.affairDraw(s, s.turn, true, plan.map((p) => p.id), 'swap/' + s.turn, true)
+  assert.equal(draw(), '')
+  s.flags.met = s.flags.met.filter((id) => id !== 'w-lend-open')
+  assert.equal(draw(), 'lend')
+})
 test('큰일: 터지기 몇 주 앞에 조짐이 보이고, 그때 물어보면 덜 커진 채로 시작한다', () => {
   let tried = 0
   const groups = [e.affairFriends, e.adultAffairs], openedGroups = new Set()

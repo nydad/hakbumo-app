@@ -426,7 +426,15 @@ console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여�
     assert.notEqual(e.tripTale(s), third)
     s.seen = {}
     s.현금 = 149
+    s.flags.met = []
     assert.equal(e.tripTale(s), 'w-trip-room')
+    s.flags.met = ['w-trip-rain', 'w-trip-wave']
+    assert.equal(e.tripTale(s), 'w-trip-room')
+    // 같은 기기에서 다음 집도 잔액이 적다고 매번 주차장 보이는 방으로 보내지 않는다.
+    s.flags.met = ['w-trip-room']
+    const free = e.tripTale(s)
+    assert(['w-trip-wave', 'w-trip-rain'].includes(free))
+    assert(e.storyOf(free).pick.every((p) => !/현금-/.test(p.fx)))
     s.flags.separate = true
     assert.equal(e.tripTale(s), 'w-trip-two')
   }
