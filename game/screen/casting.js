@@ -191,8 +191,10 @@
     if (key === 'kitchen') return !late && light !== 'dusk' && half < 0.5 ? 'house2:4' : ''
     if (key === 'kitchenNight') return light !== 'dusk' && !day && half < 0.5 ? 'house2:3' : ''
     if (key === 'desk') {
-      if (o.now === 0) return !late && !/밤 (아홉|열)|전 밤|밤에|밤이 늦|열(한|두)? 시|저녁 내내|저녁까지/.test(text) && half < 0.7 ? 'house2:7' : ''
-      if (o.now === 1) return half < 0.5 && (day || late) ? (day ? 'house2:7' : 'house2:8') : ''
+      // 기본 책상의 창밖은 해 질 무렵이다. 밤이라고 명시한 장면에는 불 켜진 책상을 쓴다.
+      if (late) return 'house2:8'
+      if (o.now === 0) return !/밤 (아홉|열)|전 밤|밤에|밤이 늦|열(한|두)? 시|저녁 내내|저녁까지/.test(text) && half < 0.7 ? 'house2:7' : ''
+      if (o.now === 1) return half < 0.5 && day ? 'house2:7' : ''
       return o.now === 2 && !day && half < 0.7 ? 'house2:8' : ''
     }
     // 방문이 조금 열린 저녁 복도. 문을 닫았다는 글에는 안 맞는다.
@@ -265,7 +267,8 @@
   // 지금 이 자리에서 받는 전화에만 발신자 얼굴을 띄운다.
   function liveCall({ form, caller, text = '', place }) {
     if (!caller || form !== 'call') return caller
-    return place === 'shutDoor' || /^(전화를 끊고|전화를 받고 바로 뛰어|그러고는 전화가 뚝 끊겼)/.test(text) ? '' : caller
+    if (place === 'shutDoor' && /방에서 [^.]*통화하면서/.test(text)) return ''
+    return /^(전화를 끊고|전화를 받고 바로 뛰어|그러고는 전화가 뚝 끊겼)/.test(text) ? '' : caller
   }
 
   // 폰을 귀에 대는 사람과 화면을 들여다보는 사람을 구분한다.
@@ -277,7 +280,8 @@
       if (who === 'me' && key === 'clinic' && /접수대 앞에서 카톡/.test(text)) return 'me'
       return /회사 메신저|노트북|태블릿을 켰|옛날 폰/.test(text) ? '' : solo
     }
-    if (tone === 'video' || (act === 'phone' && /영상 통화를 건다|영상 통화를 걸/.test(text))) return solo
+    if (who === 'couple' && tone === 'video') return 'me'
+    if (tone === 'text' || tone === 'video' || (act === 'phone' && /영상 통화를 (건다|걸)/.test(text))) return solo
     if (/전화로|전화[가를]? ?(걸|받|끊|했|왔|와서|드리|하[셨셔니])|통화|수화기|여보세요|목소리가|끊기 전에/.test(text)) return ''
     if (who === 'couple' && /문자를 보여 줬/.test(text)) return 'partner'
     if (who === 'couple' && /마지막 톡은 녹음이었다/.test(text)) return 'me'
@@ -296,7 +300,8 @@
   // 잠이 오는 것과 이미 잠든 모습, 마스크를 쓰는 것과 벗는 것을 가른다.
   function childPose({ key, face, text = '', act }) {
     if (key === 'clinic' && /마스크를 쓰고 내 어깨에/.test(text)) return 'masked'
-    if (key === 'door' && /마스크를 쓰고 학교에 간다/.test(text)) return 'masked'
+    if (key === 'door' && /마스크를 쓰고 학교에 간다|마스크를 두 장 겹쳐 쓰고/.test(text)) return 'masked'
+    if (key === 'examRoom' && /마스크 쓴 여섯 명/.test(text)) return 'masked'
     if (!/^(room|roomDay|desk|kitchenNight|kitchen|dinner|living)$/.test(key)) return ''
     if (act === 'sleep' && /자는 척/.test(text)) return 'asleep'
     if (face === 'sleepy' && /엎드려 (잠들|자고 있|잤)|식탁에서 잠들/.test(text)) return 'asleep'

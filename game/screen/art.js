@@ -3584,6 +3584,8 @@ const {
     firstKid: 'elder child',
     firstAll: 'me child elder',
     rival: 'child rival',
+    rivalMe: 'me rival',
+    rivalMom: 'moms rival',
     mate: 'child mate',
     teacher: 'teacher child',
     teacherMe: 'teacher me',
@@ -3692,6 +3694,8 @@ const {
   // 말하는 사람. 따로 알려 주지 않으면 집에서는 아이, 부부끼리면 짝, 그 밖에는 찾아온 사람이다.
   function speakerOf(who, names, t) {
     if (t.speaker && names.includes(t.speaker)) return t.speaker
+    // 부부가 함께 있는 자리에서 '나'가 받은 전화는 내가 든다.
+    if (who === 'couple' && t.tone === 'call' && (t.caller || t.alarm === 'phone')) return 'me'
     if (t.tone === 'nag' || t.tone === 'call')
       return names.includes('me') && who !== 'couple' ? 'me' : 'partner'
     if (who === 'couple') return 'partner'
@@ -4308,7 +4312,7 @@ const {
     o.homey = o.lateMom && homey.has(spot.key)
     const onLine = caller && scene.form === 'call' && (who === 'meOnly' || who === 'partnerOnly'),
       tone = onLine ? 'call' : scene.tone || (scene.upset ? 'upset' : toneFor(oldWho[who] || who, scene.face || how.face, how.act)),
-      worry = worryOf({ ...scene, who, tone, act: how.act, key: spot.key }),
+      worry = onLine && scene.tone === 'tired' ? 'worry' : worryOf({ ...scene, who, tone, act: how.act, key: spot.key }),
       reader = casting.messageReader({ form: scene.form, text: scene.text, caller, who, key: spot.key, act: how.act, tone })
     const t = {
       ...how,
@@ -4335,6 +4339,7 @@ const {
       job: work?.[1],
       facts: o,
     }
+    if ((who === 'rivalMe' || who === 'rivalMom') && s?.family && typeof tell === 'function') t.names.rival = tell(s, '{이웃}')
     t.title = scene.tag || (spot.key === 'cafeteria' && /^(meOnly|boss|cook)$/.test(who) && !/급식/.test(story) ? '회사 식당' : o.view ? named.name : placeName(spot.key, s))
     return t
   }

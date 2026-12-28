@@ -804,7 +804,7 @@
       pick: [
         {
           say: '학원 건물에 가서 직접 알아본다',
-          mark: '묻기',
+          mark: '묻기', plain: true,
           fx: '체력-3 짜증+1 스트레스-3',
           heat: -6,
           board: '-academy',

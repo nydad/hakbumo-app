@@ -286,7 +286,8 @@ const storiesL = (() => {
           fx: '의욕+7 스트레스-4 집중-3',
           leave: eraser(1, { state: 'dating' }),
           then: '그날 밤에 바로 문자를 보냈다. ‘수능 끝나고 영화 보자’고 답이 왔다. {아이}은/는 이게 좋다는 뜻이냐고 다섯 번을 물었다. 그러고 나서 모의고사를 한 회 더 풀었다.',
-          face: 'cheer',
+          face: 'giggle',
+          light: 'night',
           miss: {
             fx: '집중-5 스트레스+6 스스로+2',
             leave: eraser(0, { state: 'friend' }),

@@ -206,7 +206,7 @@ const snackBill = (() => {
           fx: '친구-4 스트레스+2 짜증-4',
           heat: -5,
           who: 'meOnly',
-          tone: 'call',
+          tone: 'text',
           clue: {
             owed: '선생님은 {상대}이/가 다른 애한테도 돈을 빌리고 안 갚았다고 하셨다.',
             mixed: '선생님은 둘이 번갈아 사 주는 걸 자주 보셨다고 한다.',

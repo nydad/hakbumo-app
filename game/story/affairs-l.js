@@ -1761,7 +1761,7 @@ function photoReply(s, page) {
         },
         {
           say: '이만 원이니까 속는 셈 치고 보낸다',
-          mark: '돈',
+          mark: '돈', plain: true,
           fx: '현금-2 신뢰+2 의욕-4',
           heat: 9,
           face: 'startled',

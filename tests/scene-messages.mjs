@@ -24,15 +24,17 @@ try {
   await page.goto(site.url)
   await page.waitForFunction(() => typeof view !== 'undefined' && view === 'start')
   const rows = await page.evaluate(() => {
-    function open(id, turn, { mom = 1, girl = 0, variant = 0, answer } = {}) {
+    function open(id, turn, { mom = 1, girl = 0, variant = 0, answer, shown = 1, week = 3, debt } = {}) {
       s = startFamily({ name: girl ? '은서' : '준호', mom, girl, area: 2, diff: 0 }, 914905)
       firstSpring.openDay(s)
       firstSpring.sign(s, '하고 싶은 거')
       s.turn = turn
-      s.week = 3
+      s.week = week
+      if (debt) s.truths = { ...s.truths, debt }
+      if (id === 'v-cold-voice') s.temper.order = false
       s.board = planBoard(s, 'balance')
       s.faced = { [id]: variant }
-      s.queue = [{ id, week: s.week, kind: 'story', shown: 1 }]
+      s.queue = [{ id, week: s.week, kind: 'story', shown }]
       view = 'game'
       flowClear()
       storyView(s.queue[0])
@@ -60,6 +62,31 @@ try {
       report: open('hx-report-3', 90, { mom: 0, answer: 1 }),
       snack: open('w-rival-hurt-me', 112, { answer: 1 }),
       sleeping: open('d-stream-sleep', 101),
+      diary: open('a-vacation-end', 29, { girl: 1, week: 2, answer: 0 }),
+      teacher: open('a-vacation-end', 29, { girl: 1, week: 2, answer: 1 }),
+      neighbor: open('a-ramen', 33, { mom: 0 }),
+      noodle: open('a-ramen', 33, { mom: 0, answer: 0 }),
+      neighborMom: open('a-ramen', 33, { mom: 0, answer: 1 }),
+      essay: open('a-essay', 32, { mom: 0, girl: 1, answer: 0 }),
+      hero: open('f-latecomer', 76),
+      knock: open('f-latecomer', 76, { answer: 2 }),
+      ran: [0, 1].map((shown) => open('b-run', 53, { week: 0, shown })),
+      talkCall: [0, 1].map((shown) => open('w-talk-hurt-you', 54, { mom: 0, shown })),
+      workCall: open('w-sick-work', 86, { mom: 0 }),
+      seaCall: open('e-proof', 116, { answer: 2 }),
+      passedPhone: open('e-snore', 123, { answer: 0 }),
+      talk: open('w-talk-hurt-you', 54, { mom: 0, answer: 1 }),
+      other: open('w-insult-hurt-you', 55, { girl: 1 }),
+      counsel: open('w-insult-hurt-you', 55, { girl: 1, answer: 1 }),
+      loan: open('w-lend-class', 54, { answer: 1 }),
+      debt: ['coin', 'kin', 'wage'].map((debt) => open('w-debt-kid', 98, { girl: 1, answer: 2, debt })),
+      bank: open('w-fee-phone', 108, { mom: 0, answer: 0 }),
+      evening: open('w-fee-phone', 108, { mom: 0, answer: 2 }),
+      pay: open('h-broke', 54, { week: 0, mom: 0 }),
+      glasses: open('b-glasses', 55, { mom: 0, girl: 1, answer: 0 }),
+      exam: open('c-flu', 81, { mom: 0, girl: 1, answer: 0, week: 1 }),
+      cold: open('v-cold-voice', 114),
+      visit: open('v-cold-voice', 114, { answer: 2 }),
     }
     // 날짜와 어른만 바꾸고 같은 거실에서 같은 표정으로 문자와 통화를 번갈아 그린다.
     const cells = []
@@ -106,6 +133,48 @@ try {
   assert.deepEqual([r.report.place, r.report.light, r.report.who], ['room', 'night', 'me'])
   assert.deepEqual([r.snack.place, r.snack.light, r.snack.who], ['kitchenNight', 'night', 'me'])
   assert.deepEqual(r.sleeping.child, ['asleep', 6])
+  assert.deepEqual([r.diary.place, r.diary.light, r.diary.child[0]], ['desk', 'night', 'asleep'])
+  assert.deepEqual([r.teacher.place, r.teacher.light, r.teacher.who], ['classroom', 'day', 'teacher'])
+  assert.deepEqual([r.essay.place, r.essay.light], ['desk', 'night'])
+  // 편의점에 있던 아이와 데리러 온 엄마는 모두 옆집 식구다.
+  for (const x of [r.neighbor, r.noodle, r.neighborMom]) {
+    assert.equal(x.light, 'night')
+    assert(!x.child && x.rival)
+    assert.deepEqual(x.rival, r.neighbor.rival)
+  }
+  assert(r.neighbor.me && r.noodle.me && r.neighborMom.moms && !r.neighborMom.me)
+  assert.equal(r.hero.phone.length, 1)
+  assert.equal(r.hero.me[0], 'worried')
+  assert.deepEqual([r.knock.place, r.knock.who, r.knock.phone], ['shutDoor', 'meOnly', []])
+  for (const x of r.ran) {
+    assert.deepEqual(x.phone, ['grandma'])
+    assert.equal(x.me[0], 'worried')
+    assert.equal(x.partner[0], 'momdad1')
+  }
+  for (const x of [r.loan, r.other]) assert.equal(x.me[0], 'momdad6')
+  for (const x of [...r.talkCall, r.workCall]) assert.equal(x.me[0], 'worried')
+  assert.equal(r.workCall.partner[0], 'momdad1')
+  assert.deepEqual([r.seaCall.place, r.seaCall.light, r.seaCall.me[0]], ['living', 'night', 'momdad7'])
+  assert.match(r.seaCall.text, /셋이 온 거지.*녹음 지운다/)
+  assert.equal(r.seaCall.learned, '')
+  // 아이와 얘기하다가 짝에게 넘긴 수화기까지 내가 계속 들고 있으면 안 된다.
+  assert.equal(r.passedPhone.partner[0], 'momdad3')
+  assert.equal(r.talk.place, 'snack')
+  assert.equal(r.counsel.place, 'counsel')
+  for (const x of [r.talk, r.counsel]) assert(x.child && x.friend && !x.me && !x.phone.length)
+  for (const [i, x] of r.debt.entries()) {
+    assert.match(x.text, [/코인/, /사촌/, /월급/][i])
+    assert.deepEqual([x.place, x.light, x.who], ['living', 'night', 'partner'])
+    assert(x.child && x.partner && !x.me)
+  }
+  for (const x of [r.diary, r.talk, r.counsel, ...r.debt, r.glasses]) assert.equal(x.learned, '')
+  assert.deepEqual([r.pay.place, r.pay.light, r.pay.who], ['kitchen', 'day', 'couple'])
+  assert.deepEqual([r.bank.place, r.bank.me[0]], ['bank', 'momdad1'])
+  assert.deepEqual([r.evening.who, r.evening.light, r.evening.phone], ['couple', 'night', []])
+  assert.deepEqual(r.cold.phone, ['child'])
+  assert.equal(r.cold.me[0], 'worried')
+  assert.equal(r.exam.child[0], 'masked')
+  assert.equal(r.visit.child[0], 'masked')
   for (const [n, { mom, turn, place, me }] of rows.cells.entries()) {
     const i = (mom ? 0 : 2) + (turn === 110 ? 1 : 0) + (place === 'office' ? 4 : 0)
     if (n % 3 === 2) assert(!['momdad6', 'momdad7'].includes(me[0]))
@@ -113,7 +182,7 @@ try {
   }
   assert.deepEqual(r.partner.partner, ['momdad7', 1])
   assert.deepEqual(errors, [])
-  console.log('통과 · 저녁 톡과 세 선택, 통화·문자·마스크·잠든 아이, 집과 회사에서 부모가 폰을 보는 그림 16칸')
+  console.log('통과 · 저녁 톡과 세 선택, 이웃집과 우리 집, 아이가 잠들거나 자리를 비운 뒤, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
 } finally {
   await browser.close()
   site.close()
