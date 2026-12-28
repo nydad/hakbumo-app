@@ -43,11 +43,11 @@ const highAbout = {
 //   gap 다들 잘해서 성적이 밀리는 점수 · power 배우는 힘 · doc 대학 서류에서 쳐 주는 점수 · stage 실기 전형에서 쳐 주는 점수
 //   fee 다달이 나가는 돈 · first 들어갈 때 한 번 내는 돈 · commute 통학(분). 기숙사 학교는 0 · last 일반고로 옮길 수 있는 마지막 달
 const highs = {
-  // 동네 학교에서 남는 시간을 고루 쓴다. 한 과목에 특화된 학교보다 작게, 실제 고등학교에 다닐 때만 더한다.
-  local: { name: highNames.local, also: '', gap: [0, 0, 0, 0, 0], power: [1.03, 1.03, 1.03, 1.03, 1.03, 1.03], doc: [0, 0, 0, 0], stage: 0, fee: 0, first: 0, commute: 12, dorm: false, last: null },
+  // 동네 학교에서 남는 시간을 고루 쓴다. 과학고의 수학·과학이나 예고의 실기는 여전히 20% 이상 더 빨리 는다.
+  local: { name: highNames.local, also: '', gap: [0, 0, 0, 0, 0], power: [1.08, 1.08, 1.08, 1.08, 1.08, 1.08], doc: [0, 0, 0, 0], stage: 0, fee: 0, first: 0, commute: 12, dorm: false, last: null },
   jasa: { name: highNames.jasa, also: '', gap: [4, 4, 4, 4, 4], power: [1.12, 1.12, 1.12, 1.12, 1.12, 1], doc: [2, 2, 2, 0], stage: 0, fee: 70, first: 60, commute: 48, dorm: false, last: 113 },
-  sci: { name: highNames.sci, also: highNames.gift, gap: [5, 13, 5, 4, 13], power: [0.75, 1.25, 0.75, 0.75, 1.25, 1], doc: [-2, 8, -9, 0], stage: 0, fee: 45, first: 60, commute: 0, dorm: true, last: 101 },
-  lang: { name: highNames.lang, also: '', gap: [4, 2, 9, 3, 1], power: [1.12, 1, 1.25, 1.1, 0.92, 1], doc: [7, -2, -2, 0], stage: 0, fee: 70, first: 80, commute: 48, dorm: false, last: 101 },
+  sci: { name: highNames.sci, also: highNames.gift, gap: [5, 13, 5, 4, 13], power: [0.75, 1.3, 0.75, 0.75, 1.3, 1], doc: [-2, 8, -9, 0], stage: 0, fee: 45, first: 60, commute: 0, dorm: true, last: 101 },
+  lang: { name: highNames.lang, also: '', gap: [4, 2, 9, 3, 1], power: [1.12, 1, 1.3, 1.1, 0.92, 1], doc: [7, -2, -2, 0], stage: 0, fee: 70, first: 80, commute: 48, dorm: false, last: 101 },
   art: { name: highNames.art, also: '노을체고', gap: [0, -2, 0, 0, -2], power: [0.95, 0.9, 0.95, 0.95, 0.9, 1.3], doc: [0, -3, -3, 2], stage: 5, fee: 65, first: 80, commute: 48, dorm: false, last: 101 },
   work: { name: highNames.work, also: highNames.job, gap: [-3, -3, -3, -3, -3], power: [0.7, 0.7, 0.7, 0.7, 0.7, 1.05], doc: [-3, -3, -6, -3], stage: -3, fee: 0, first: 20, commute: 28, dorm: false, last: 93 },
 }
