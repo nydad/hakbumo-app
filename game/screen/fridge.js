@@ -214,7 +214,6 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
   // 휴대폰의 접힌 줄에 배치표 대신 들어간다. 중학생에게는 대학보다 이 학교가 먼저다.
   const aimRowOf = (s, a) =>
     `<span class="fr-go">${aimWay(s, a, 26, 36)}<span class="fr-near"><strong>${a.school}</strong>${aimWord(a)}</span></span>`
-  // 휴대폰의 접힌 가족 줄 맨 위에 늘 붙어 있는 한마디. 고등학교를 정한 중학생 집은 그 학교, 나머지 집은 배치표의 자리다.
   // 다섯 눈금. 다음 칸이 가까울수록 많이 찬다.
   const pips = (n) => `<i class="fr-pips" aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<u${k <= n ? ' class="on"' : ''}></u>`).join('')}</i>`
   const nearText = (near) => `다섯 과목 합쳐 ${near.gap}점쯤 더 오르면 <b>${near.name}</b>`
@@ -222,13 +221,17 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
   // 부탁은 늘 짧은 꼴이다. 다 적으면 휴대폰의 한 줄에서 끝이 잘린다. 긴 말은 펼친 판의 배치표 밑에 있다.
   function wayWord(s) {
     const ask = typeof asks === 'undefined' ? null : asks.now(s),
-      near = nearOf(s),
-      crowded = caresOf(s).length > 0,
       star = ask?.brief,
-      next = near && (crowded ? `성적 ${near.gap}점 더 오르면 <b>${near.name}</b>` : nearText(near)),
       // 몇 달 안 남은 부탁은 차례를 안 기다린다.
-      hot = ask?.hot && star,
-      turns = hot ? [hot] : [star, next || (star ? standing(s) : '')].filter(Boolean)
+      hot = ask?.hot && star
+    if (hot) return hot
+    // 초5~중2에는 학기 중 내내 대학까지 몇 점 남았는지 재촉하지 않는다.
+    // 별표는 새 계절에 짧게. 내가 정한 고등학교가 있으면 평소에도 그 학교를 보여 준다.
+    if (year(s) < 6) return betTag(s) || (s.turn % 3 === 0 && star) || (aimOf(s) ? standing(s) : '')
+    const near = nearOf(s),
+      crowded = caresOf(s).length > 0,
+      next = near && (crowded ? `성적 ${near.gap}점 더 오르면 <b>${near.name}</b>` : nearText(near)),
+      turns = [star, next || (star ? standing(s) : '')].filter(Boolean)
     return turns.length ? turns[s.turn % turns.length] : crowded && !ladder(s).clear && infoWord(s) ? '갈 대학은 아직 몰라요' : standing(s)
   }
   function standing(s) {
@@ -245,6 +248,8 @@ const { fridgeDoor, ladderRow, ladderStrip, wayWord, fridgeRefresh, fridgeSheet,
     if (!pinned(s)) return ''
     const aim = aimOf(s)
     if (aim) return `<span class="fr-head"><span>${aim.won ? '3월부터 다닐 학교' : aim.by ? aim.by.replace(/ 정함$/, ' 정한 고등학교') : '가고 싶은 고등학교'}</span>${betTag(s) || `<span class="fr-key"><small>${aim.left}</small></span>`}</span>${aimRowOf(s, aim)}`
+    // 초5~중2에도 아이와 한 약속은 남긴다. 대학 배치표와 부탁의 자세한 셈은 가족 판을 펴면 그대로 있다.
+    if (year(s) < 6) return ''
     const look = ladder(s)
     // 약속을 걸어 둔 동안에는 그 쪽지가 자석 설명 자리에 붙는다.
     return `<span class="fr-head"><span>${headline(s, look)}</span>${betTag(s) || key(s, look)}</span>${ladderRow(s)}${goals(s, wayWord(s))}`

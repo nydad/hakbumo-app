@@ -1480,7 +1480,7 @@ const {
       t = (bad.length ? bad : all)[bad.length > 1 ? s.week % 2 : 0]
     return t ? `<span class="fp-care" data-kind="${t.kind}" data-hot="${t.hot}"${t.ok ? ' data-ok' : ''}><b>${t.name}</b><span>${t.brief}</span></span>` : ''
   }
-  // 휴대폰의 접힌 줄 맨 위에는 이대로면 어디쯤인지가 늘 있고, 챙길 일이 있으면 그 이름이 옆에 붙는다.
+  // 어린 집에서는 챙길 일만 남기도 한다. 자세한 셈은 가족 판을 펴서 본다.
   const topLine = (s) => {
     const way = typeof wayWord === 'function' ? wayWord(s) : ''
     return (way && `<span class="fp-way">${way}</span>`) + careLine(s)

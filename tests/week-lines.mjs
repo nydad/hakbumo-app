@@ -142,6 +142,44 @@ try {
       return [label?.innerText, !!label?.offsetHeight, box.scrollWidth <= box.clientWidth + 2]
     })
     assert.deepEqual(back, ['지난겨울, 버스를 타고 그 학원에 간다', true, true])
+    // 초5~중2에는 접은 판에서 대학을 재촉하지 않는다. 펼치면 배치표와 자세한 부탁이 그대로 있다.
+    if (width <= 810) {
+      await page.setViewportSize({ width, height: width === 390 ? 764 : 915 })
+      const notes = await page.evaluate(() => {
+        s = startFamily({ name: '지우', girl: 1, mom: 1 }, 20260302)
+        s.turn = 31
+        s.정보 = 30
+        s.board = planBoard(s, 'balance')
+        s.history = []
+        asks.take(s, 0, [{ key: 'table', who: 'child', need: 60, lv: 2 }])
+        view = 'game'
+        flowView()
+        flowClear()
+        const z = structuredClone(s)
+        z.bet = { deed: '저녁 먹고 산책' }
+        const promise = wayWord(z)
+        z.bet = null
+        z.history = Array.from({ length: 7 }, (_, i) => ({ turn: 24 + i, board: ['family', 'family'] }))
+        const close = wayWord(z)
+        z.turn = 61
+        const junior = [wayWord(z), ladderStrip(z)]
+        setAim(z, 'sci', 'child')
+        const aim = [wayWord(z), ladderStrip(z)]
+        z.turn = 85
+        return { promise, close, junior, aim, high: ladderStrip(z) }
+      })
+      assert.match(notes.promise, /저녁 먹고 산책/)
+      assert.match(notes.close, /가족 저녁/)
+      assert.deepEqual(notes.junior, ['', ''])
+      assert.match(notes.aim[0], /과학고/)
+      assert.match(notes.aim[1], /fr-way/)
+      assert.match(notes.high, /fr-rungs/)
+      const fold = page.locator('.fp-strip')
+      assert.doesNotMatch(await fold.innerText(), /가족 저녁|대학|다섯 과목|서울 상위/)
+      await fold.tap()
+      await page.waitForSelector('.fp[data-open="true"] .fr-chart .fr-rungs')
+      assert.match(await page.locator('.fp-full .fr-goals').innerText(), /가족 저녁/)
+    }
     assert.deepEqual(errors, [])
     console.log(width, '화면에서', results.length, '가지 주차 표시, 첫봄 약속과 행운, 큰일 직전의 회상과 이어 보기 확인')
     await page.close()
