@@ -1,0 +1,124 @@
+// 초5 3월부터 중2 2월까지, 생긴 주간 글과 손으로 넘기는 화면에 실제로 실린 글을 한 집씩 맞춘다.
+// node tests/early-pages.mjs (6집), node tests/early-pages.mjs --all (108집)
+// 계절에는 첫 보기, 아이가 부탁한 방향 우선, 끝 보기를 번갈아 고른다. 나머지는 기본 자동 부모의 답이다.
+import assert from 'node:assert/strict'
+import { launch, serve } from './browser.mjs'
+import { inject } from './replay-home.mjs'
+
+function readHome(n) {
+  localStorage.clear()
+  const seed = 20261226 + 9703 * n
+  s = startFamily({
+    name: ['유진', '진서', '하은', '지우', '도윤', '윤서'][n % 6],
+    mom: (n >> 1) % 2, girl: n % 2, diff: Math.floor(n / 3) % 3, area: n % 15,
+  }, seed)
+  entryTest.openDay(s)
+  s.round = 1
+  firstSpring.sign(s, entryTest.taleOf(s, true)[1].picks[(n >> 2) % 3][0])
+  const policy = autoPolicy('balance'), generated = new Map(), read = new Map(), missed = []
+  const key = (at, line) => at + '/' + line.text
+  const norm = (t) => t.replace(/[\s\u2060]/g, '')
+  const count = { 집: 1, 글화면: 0, 첫봄: 0, 행운: 0, 행운을만난집: 0, 회상: 0, 계절: 0, 좋은변화: 0, 아이가해결: 0 }
+  const tick = weekTick, pick = choose
+  globalThis.replaySeason = ['first', 'wish', 'last'][n % 3]
+  try {
+    choose = (z, item, i, by) => {
+      if (z === s) meetStory(item.id)
+      const r = pick(z, item, i, by)
+      if (z === s && by === 'child' && r) count.아이가해결++
+      return r
+    }
+    weekTick = (z) => {
+      const at = weekNo(z), b = tick(z)
+      if (z === s) for (const l of b.lines) if (l.back || l.lucky) generated.set(key(at, l), l)
+      return b
+    }
+    for (let i = 0; i < 3600 && s.turn < 72 && !s.end; i++) {
+      const q = current(s)
+      if (q?.kind === 'season') {
+        seasonView(q)
+        if (s.queue.includes(q)) s.queue.splice(s.queue.indexOf(q), 1)
+      } else if (q) autoItem(s, q, policy)
+      else {
+        if (!tapOn()) throw Error('손으로 넘기기 설정이 풀렸다')
+        const beat = runWeeks()
+        if (!beat.lines.length) continue
+        if (!count.글화면) {
+          view = 'game'
+          flowView()
+          flowClear()
+        }
+        $('week').innerHTML = weekStrip(s.board)
+        $('stamp').innerHTML = ''
+        showWhy(null)
+        s.unsaid = { label: beat.label, lines: [...beat.lines] }
+        flow.lines = []
+        let done = false
+        const slip = beat.slips[0]
+        playScene(beat.lines, () => { done = true }, { slip: slip && !slip.small &&
+          (['exam', 'report', 'height', 'month'].includes(slip.kind) || (slip.kind === 'note' && !slip.diary)) ? slip : null })
+        // 기다리는 시간만 건너뛴다. 한 장에 못 넣어서 다음 장으로 넘어간 글도 다시 기다린다.
+        for (let step = 0; !done && step < 60; step++) {
+          if (flow.scene) {
+            flow.scene()
+            continue
+          }
+          count.글화면++
+          const rows = $('caption').querySelectorAll('.fl-lines > li')
+          flow.lines.forEach((l, j) => {
+            if (!l.back && !l.lucky) return
+            const row = rows[j], id = key(l.at, l)
+            if (!row?.offsetHeight || !norm(row.textContent).includes(norm(l.text)) ||
+                (l.back && !row.querySelector('.fl-back')?.offsetHeight)) missed.push('글칸: ' + id)
+            read.set(id, (read.get(id) || 0) + 1)
+          })
+          const next = flow.gate.fn
+          flowShut()
+          next()
+        }
+        flowClear()
+        if (!done || s.unsaid) throw Error('넘기지 못한 주 ' + beat.label)
+      }
+    }
+    if (s.turn !== 72) throw Error(seed + ' 진행이 멎었다')
+    for (const [id, line] of generated) {
+      if (read.get(id) !== 1) missed.push('나온 횟수 ' + (read.get(id) || 0) + ': ' + id)
+      if (line.lucky) count.행운++
+      if (line.back) count.회상++
+      if (line.act === 'child' && line.back) count.첫봄++
+      if (line.act === 'after' && /^지난(봄|여름|가을|겨울),/.test(line.back)) {
+        count.계절++
+        const change = line.moved.map(([k, x]) => ['피로', '스트레스', '짜증', '예민', '빚'].includes(k) ? -x : x)
+        if (change.some((x) => x > 0) && change.every((x) => x >= 0)) count.좋은변화++
+      }
+    }
+    count.행운을만난집 = Number(count.행운 > 0)
+    return { seed, count, missed }
+  } finally {
+    weekTick = tick
+    choose = pick
+    delete globalThis.replaySeason
+  }
+}
+
+const homes = process.argv.includes('--all') ? 108 : 6
+const site = await serve(undefined, inject), browser = await launch()
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 744 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+  const errors = [], sum = {}
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(site.url)
+  await page.waitForFunction(() => typeof entryTest === 'object' && typeof autoPolicy === 'function')
+  for (let n = 0; n < homes; n++) {
+    const r = await page.evaluate(readHome, n)
+    for (const [k, v] of Object.entries(r.count)) sum[k] = (sum[k] || 0) + v
+    errors.push(...r.missed.map((t) => r.seed + ' ' + t))
+    if ((n + 1) % 12 === 0) console.log(n + 1, '판, 빠지거나 겹친 일', errors.length)
+  }
+  console.log('초5~중2', sum)
+  assert(sum.첫봄 && sum.행운 && sum.회상 && sum.계절 && sum.아이가해결)
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+  site.close()
+}

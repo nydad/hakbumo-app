@@ -10,7 +10,9 @@ function inject(path, code) {
   return code.replace('if (openFork()) return', `if (globalThis.replaySeason) {
     const cards = onceCards(), fork = letsFork() ? forks.now(s, cards) : null
     const seen = (fork ? fork.picks.filter((p) => p.only) : cards).map((c) => c.only.key)
-    const p = fork && (fork.picks.find((choice) => choice.dir === s.wishDir) || fork.picks[0])
+    const p = fork && (globalThis.replaySeason === 'first' ? fork.picks[0]
+      : globalThis.replaySeason === 'last' ? fork.picks.at(-1)
+      : fork.picks.find((choice) => choice.dir === s.wishDir) || fork.picks[0])
     const dir = p ? p.dir : s.wishDir
     const board = p ? forkBoard(p) : boardOf(dir, '')
     const hid = cards.map((c) => c.only.key).filter((k) => !seen.includes(k))
