@@ -1321,6 +1321,7 @@ function feedLine(s, act, extra = {}) {
     said = (s.feedSaid ??= Object.fromEntries(Object.entries(s.feed).flatMap(([i, turn]) => (feedLines[i] ? [[feedMark(feedLines[i]), turn]] : []))))
   let best = null
   for (const [r, i, odd] of feedOf(act)) {
+    if (r.lucky !== extra.lucky) continue
     if ((r.st && !r.st.includes(st)) || (r.months && !r.months.includes(m))) continue
     if ((r.town != null && r.town !== s.area) || (r.mood && r.mood !== extra.mood)) continue
     if (
@@ -1364,7 +1365,7 @@ function feedLine(s, act, extra = {}) {
       // 앞의 아이 때 본 줄은 처음 보는 줄이 없을 때만 나온다. 싱거운 줄보다도 뒤다.
       (lineMet(s, odd.mark) ? 4 : 0) +
       (r.sub != null ? 0.25 : 0) +
-      (r.if || r.months ? 0.35 : 0) +
+      (!r.lucky && (r.if || r.months) ? 0.35 : 0) +
       // 앞 회차에서 이어진 집에만 나오는 줄(feed-n.js)
       (r.own || 0) +
       (r.st ? 0.15 : 0) -
@@ -1530,7 +1531,7 @@ function weekLines(s, nights) {
   // 줄이 하나뿐인 주에는 살림 얘기를 한 줄 곁들인다(전에 고른 일의 뒷모습, 초5 때 친구들 소식이 있으면 그것부터). 한 장면에 이어 나오므로 누르는 수는 그대로다.
   const one = lines.length === 1 && lines[0]
   if (one && !one.why && !one.sign && !one.grew && !one.gift && !one.nature && !one.thing && one.text.length < 105 && !awayNow(s) && !dormTerm(s)) {
-    const life = kinLine(s) || afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s, nights)
+    const life = kinLine(s) || afterLine(s) || (typeof paths !== 'undefined' && paths.line(s)) || lifeLine(s, nights, one)
     if (life) lines.push(life)
   }
   for (const l of lines) if (l.pick && !l.did && !pickOnce(s, l.pick)) l.pick = ''
@@ -1601,7 +1602,15 @@ function nightLine(s, nights, fresh) {
   }
   return null
 }
-function lifeLine(s, nights = []) {
+// 예고 없이 운 좋은 날. 주말 일상 한 줄과 자리를 바꿀 뿐, 멈추거나 새로 고르는 일은 없다.
+// 수능 날의 행운이나 집안 형편으로 당첨 확률이 달라지지 않는다. 같은 주 저장을 다시 열어도 같은 날이다.
+function luckyWeekend(s, before) {
+  if (weekNo(s) - (s.flags.luckyAt ?? -99) < 36 || roll(s, 'weekend/' + s.week) >= (early(s) ? 0.38 : 0.08)) return false
+  if (s.omen || s.hush > 0 || s.affair || s.crux || gloomy(s) || examPhase(s) != null || lastSprint(s) || finished(s) || year(s) >= 10) return false
+  if (awayNow(s) || dormTerm(s) || absentNow(s) || (s.wake?.id === 'cast' && weekNo(s) - (s.wake.from ?? s.affairEnd) <= 12)) return false
+  return !before || !(before.affair || before.slide || /quiet|uneasy|sulky|upset|tired|nag|awkward|cry/.test(before.face))
+}
+function lifeLine(s, nights = [], before = null) {
   if (s.omen || s.hush > 0 || examPhase(s) === 0 || weekNo(s) - (s.lifeAt ?? -9) < lifeGap(s)) return null
   const told = (s.lifeTold ||= {}),
     off = isVacation(s) ? 'vacation' : schoolOut(s) || (year(s) < 10 && !schoolToday(s)) ? 'sleep' : year(s) >= 10 ? 'morning' : 'school',
@@ -1620,12 +1629,19 @@ function lifeLine(s, nights = []) {
   }
   if (s.school && (schoolToday(s) || onField(s)) && (highKind(s) !== 'local' || cameFrom(s) || leftDay(s))) add('high')
   kinds.sort((a, b) => a[1] - b[1])
+  if (luckyWeekend(s, before)) kinds.unshift(['lucky'])
   // 다시 키우는 집에서는 처음 보는 줄이 있는 갈래를 먼저 다 돌아본다. 하나도 없을 때만 본 줄이 나온다.
   for (const [act, fresh] of [...(s.flags.met?.length ? kinds.map(([act]) => [act, true]) : []), ...kinds.map(([act]) => [act, false])]) {
-    const line = act === 'night' ? nightLine(s, nights, fresh) : feedLine(s, act, { ...extra, fresh })
+    const line = act === 'night' ? nightLine(s, nights, fresh)
+      : act === 'lucky' ? feedLine(s, 'weekend', { lucky: true, fresh })
+      : feedLine(s, act, { ...extra, fresh })
     if (!line) continue
     told[act] = (told[act] || 0) + 1
     s.lifeAt = weekNo(s)
+    if (act === 'lucky') {
+      s.flags.luckyAt = s.lifeAt
+      line.lucky = true
+    }
     if (act === 'town') s.townSeen = s.area
     return line
   }

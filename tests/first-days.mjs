@@ -337,3 +337,53 @@ console.log('부모 역할 하나씩 고정하고 여덟 아이의 공개수업 
   assert.equal(asks.size, 10)
   console.log('첫봄 취미 열 가지 제안과 대답, 취소·저장·다른 취미·열두 번째 저녁 대조 통과')
 }
+
+// 운 좋은 주말도 원래의 주말 한 줄이다. 새 창을 열거나 같은 보상을 두 번 주지 않는다.
+{
+  const family = (seed) => e.makeFamily(opts, seed)
+  const days = e.feedLines.filter((r) => r.lucky)
+  assert.equal(days.length, 14)
+  for (const r of days) {
+    const s = family(38)
+    s.turn = r.st.includes(0) ? 26 : 50 // 초5 또는 중1 5월
+    Object.assign(s, { 열정: 50, 신뢰: 50, 스트레스: 30, 표현: 30 })
+    const only = (x) => x === r
+    assert.equal(e.feedLine(s, 'weekend', { only }), null, '보통 주말에도 나옴 ' + r.t)
+    const offer = { lucky: true, only }
+    const [[stat, delta]] = e.readEffects(r.fx), was = s[stat]
+    const line = e.feedLine(s, 'weekend', offer)
+    assert(line, r.t)
+    assert.doesNotMatch(line.text, /[{}]|undefined|NaN|이\/가|은\/는/)
+    assert.deepEqual(line.moved, [[stat, delta]], r.t)
+    assert.equal(s[stat], was + delta, r.t)
+    assert.equal(e.feedLine(s, 'weekend', offer), null)
+    if (r.months) {
+      const winter = family(38)
+      winter.turn = 34
+      assert.equal(e.feedLine(winter, 'weekend', offer), null)
+    }
+  }
+  let seen = 0
+  for (let seed = 1; seed <= 96; seed++) {
+    const s = family(seed)
+    if (!e.luckyWeekend(s)) continue
+    const when = e.weekNo(s), replay = e.mendSave(JSON.parse(JSON.stringify(s)))
+    assert(e.luckyWeekend({ ...s, 현금: 0, 행운: 0 }))
+    for (const filter of [
+      { hush: 1 }, { omen: { id: 'cast' } }, { affair: { id: 'party' } },
+      { wake: { id: 'cast', from: when - 11 } }, { holiday: { kind: 3, turn: s.turn } },
+      { flags: { ...s.flags, luckyAt: when - 35 } },
+    ]) assert(!e.luckyWeekend({ ...s, ...filter }), JSON.stringify(filter))
+    for (const before of [{ face: 'uneasy' }, { slide: true }, { affair: true }])
+      assert(!e.luckyWeekend(s, before))
+    const len = s.queue.length, line = e.lifeLine(s)
+    assert(line?.lucky, seed)
+    assert.deepEqual(e.lifeLine(replay), line, seed)
+    assert.equal(s.flags.luckyAt, when)
+    assert.equal(s.queue.length, len)
+    assert.equal(e.lifeLine(s), null)
+    seen++
+  }
+  assert(seen > 0 && seen < 96, seen)
+  console.log('주말 행운 14가지의 효과·계절·저장 복원·중복과 큰일 직후의 예외 대조 통과')
+}
