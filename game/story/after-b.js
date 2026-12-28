@@ -208,7 +208,7 @@ Object.assign(afterBook, {
     { t: '색칠한 시간표 옆에 화살표가 잔뜩 그려져 있다. 밀린 걸 다음 날로 옮기다 보니 쉬는 시간이 제일 먼저 없어졌다. 괜히 붙여 줬나 싶다.', place: 'desk', who: 'child', face: 'sleepy', run: 'write', emote: '...', fx: '스트레스+1', forms: [
       { if: (s) => (s.자율 >= 65 && s.피로 < 60 && s.스트레스 < 60) || lessonsOf(s) < 5, prefer: true, t: '시간표에 내가 안 쓰던 노란색이 늘었다. “노란색은 무슨 과목이야?” “저녁.” {아이}이/가 그 칸에 밥그릇이랑 숟가락까지 그려 놨다. 제일 넓은 칸이다.', place: 'desk', who: 'child', face: 'home', run: 'write', emote: '', fx: '' },
     ] },
-    { t: '“우리 그날 학원 안 가고 집에 왔잖아.” 또 빼 달라는 얘긴가 싶어 대답을 망설였다. “그때 되게 좋았는데. 집에 와도 잘 때까지 한참 남아서.”', place: 'living', who: 'child', face: 'quiet', run: 'rest', forms: [
+    { t: '“우리 그날 학원 안 가고 집에 왔잖아. 나 뒤에서 이렇게 만세 했어.” {아이}이/가 무릎 위에 얹은 두 손을 딱 한 뼘 들었다. “들키면 차 돌릴까 봐.”', place: 'living', who: 'child', face: 'giggle', run: 'rest', forms: [
       { if: (s) => has(s, 'academy') && s.피로 >= 60, prefer: true, t: '학원 앞에 다 왔는데 {아이}이/가 안전띠를 안 푼다. “오늘도 그냥 집에 가면 안 돼?” 시동을 끄고 옆을 봤더니 벌써 눈을 감고 있다.', place: 'carFront', who: 'me', face: 'sleepy', run: 'ride', emote: '...' },
     ] },
   ],

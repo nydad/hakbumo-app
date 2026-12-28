@@ -63,8 +63,8 @@ function scene(s, turn, id, i, week = 0) {
   assert.match(later(1, 70, 51), /화살표/)
   assert.match(later(1, 70, 51, true), /밥그릇/)
   assert.match(later(2, 70, 51), /안전띠/)
-  assert.match(later(2, 70, 51, true), /그날 학원 안 가고/)
-  assert.match(later(2, 41, 51), /그날 학원 안 가고/)
+  assert.match(later(2, 70, 51, true), /그날 학원 안 가고.*만세/)
+  assert.match(later(2, 41, 51), /그날 학원 안 가고.*차 돌릴까 봐/)
   console.log('통과 · 김밥 먹는 세 저녁과 학원·과외·현장 강의, 아이가 시간표에 그려 넣은 저녁과 학원을 그만둔 집')
 }
 
@@ -5468,6 +5468,23 @@ for (const social of [true, false]) {
   assert.equal(s.자율, 67)
 }
 
+// 표가 풀린 그날 밤. 미리 돈을 챙긴 아이에게 부모가 뒤늦게 시킨 일의 대가가 붙지 않는다.
+for (const mom of [1, 0]) {
+  const s = Object.assign(family(71, mom, mom), { 자율: 70, 친구: 62, 피로: 33 })
+  const v = scene(s, 56, 'b-concert')
+  assert.match(v.text, /15만 4천 원/)
+  const manual = structuredClone(s)
+  const own = e.choose(s, s.queue[0], 2, 'child')
+  assert.match(own.then, /용돈 모아 놨어.*15만 5천 원.*천 원.*수고비/)
+  assert.equal(s.친구, 62)
+  assert.equal(s.피로, 33)
+  assert(s.자율 > 70)
+  const rule = e.choose(manual, manual.queue[0], 2)
+  assert.match(rule.then, /약속까지 취소.*밤 열한 시.*백 원짜리 열 개/)
+  assert(manual.친구 < 62 && manual.피로 > 33)
+  assert.equal(s.현금, manual.현금)
+  assert.doesNotMatch(own.then + rule.then, /두 달|[{}]/)
+}
 // 아이가 먼저 톡을 보낸 어버이날과 헌 폰을 담임이 직접 발견한 날.
 for (const mom of [1, 0]) {
   const s = family(71, 1, mom), other = mom ? '아빠' : '엄마'
