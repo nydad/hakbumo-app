@@ -49,6 +49,60 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
   } catch (error) {
     check(false, String(error).split('\n')[0])
   }
+  // 고3 여름, 한정 카드가 ‘골고루 한다’ 자리에 들어간 집이다. 고민에서 고른
+  // 일주일을 직접 고칠 때도, 그 자리에서 저장을 다시 열 때도 두 카드를 모두 고를 수 있어야 한다.
+  if (round === 1) {
+    w.at(`${name} 고3 6월 시간표 직접 고치기`)
+    try {
+      await page.goto(site.url)
+      const chosen = await page.evaluate(() => {
+        localStorage.clear()
+        s = startFamily({ name: '하람', girl: 1, mom: 0 }, 1)
+        s.round = 1
+        s.flags.vowed = []
+        fastForward(s, 111)
+        for (let i = 0; i < 28 && s.turn === 111 && current(s)?.kind !== 'season'; i++)
+          current(s) ? autoItem(s, current(s), autoPolicy('balance')) : weekTick(s)
+        const { dirs } = openSeason(s)
+        const fork = forks.now(s, dirs.filter((c) => c.only))
+        const pos = fork.picks.findIndex((p) => !p.only && !dirs.some((c) => c.key === p.dir))
+        if (pos < 0) throw Error('한정 카드에 자리를 내준 방향이 없다')
+        const { dir, role } = fork.picks[pos]
+        view = 'game'
+        render()
+        return { pos, dir, role }
+      })
+      await page.waitForTimeout(750)
+      await page.locator('.sf-pick').nth(chosen.pos).click()
+      await page.waitForTimeout(750)
+      if (!(await page.locator('[data-sn=hand]:visible').count())) await press('.sm-glance summary')
+      await press('[data-sn=hand]:visible')
+      if (phone) {
+        const same = await page.evaluate(({ dir, role }) => {
+          const pick = current(s).pick
+          if (pick?.dir !== dir || pick.role !== role || pick.board?.length !== 7) return false
+          s = mendSave(JSON.parse(JSON.stringify(s)))
+          view = 'game'
+          render()
+          return current(s).pick.board.join() === pick.board.join()
+        }, chosen)
+        if (!same) throw Error('직접 고치기에서 고른 방향이나 일주일을 잃었다')
+        await page.waitForTimeout(700)
+        await press('[data-sn=turn][data-key=dir]')
+      }
+      check(await page.locator(`[data-sn=dir][data-key="${chosen.dir}"][aria-pressed=true]`).count() === 1, '고민에서 고른 방향이 없다')
+      check(await page.locator('[data-sn=dir][data-key=once]').count() === 1, '한정 카드가 사라졌다')
+      if (phone) {
+        await press('#under .sn-main')
+        if (await page.locator('.sm-card[data-sn=role]').count()) await press('#under .sn-main')
+        const plan = await page.evaluate(() => current(s).pick.board)
+        await press('#under .sn-main')
+        check(await page.evaluate(({ dir, role, plan }) => s.seasonAt === 111 && s.dir === dir && s.role === role && s.board.join() === plan.join(), { ...chosen, plan }), '정한 시간표가 달라졌다')
+      }
+    } catch (error) {
+      check(false, String(error).split('\n')[0])
+    }
+  }
   // 두 번째 계절부터는 고민 하나가 첫 화면이다. 고르고 시작하는 두 번으로 끝나고, ‘지난번처럼’은 한 번이다.
   for (const way of round > 1 ? [] : ['고민', '지난번']) {
     w.at(`${name} ${way}`)

@@ -851,6 +851,16 @@
 .sm[data-tight='1'] .sm-text {
   padding-block: 1px 3px;
 }
+/* 고민에서 고른 방향을 한정 카드 옆에 되돌린 여섯 장. 낮은 창에서는
+   접힌 카드에 아이의 말만 남기고, 누른 카드의 장단점을 펼친다. */
+@media (max-height: 680px) {
+  .sm[data-tight='1'] .sm-lane:has(> :nth-child(6)) .sm-card[aria-pressed='false'] {
+    min-height: 44px;
+  }
+  .sm[data-tight='1'] .sm-lane:has(> :nth-child(6)) .sm-card[aria-pressed='false'] .sm-pair {
+    display: none;
+  }
+}
 /* 확인 화면 맨 위의 카드 두 장. 누르면 그 카드만 바꾼다. */
 .sm-picks {
   display: grid;

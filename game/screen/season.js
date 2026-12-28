@@ -574,6 +574,14 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   const sameDir = () => !v.once && v.dir === v.o.now.dir
   // 이번 계절에만 나온 카드는 한두 장이다. 화면에서는 once, once2 로 부르고 저장에는 카드 이름을 적는다.
   const onceCards = () => v.o.dirs.filter((d) => d.only)
+  const hiddenDirs = () => onceCards().map((c) => c.instead).filter((row) => !v.o.dirs.some((d) => d.key === row.key))
+  // 고민에서 고른 방향이 이번에 한정 카드에 자리를 내줬을 수 있다.
+  // 직접 고치기와 이어하기에서는 원래 방향도 한정 카드 옆에 되돌려 놓는다.
+  function showChosenDir() {
+    if (!v.dir || v.once || v.o.dirs.some((d) => d.key === v.dir)) return
+    const at = v.o.dirs.findIndex((d) => d.instead?.key === v.dir)
+    if (at >= 0) v.o.dirs.splice(at + 1, 0, { key: v.dir, ...childDirs[v.dir], board: planBoard(s, v.dir) })
+  }
   const onceCard = (key) => onceCards().find((d) => !key || d.only.key === key || d.key === key)
   const cardKey = (kind) => (kind === 'dir' && v.once ? onceCard(v.once).key : v[kind])
   const onceWord = () => (onceCards().length > 1 ? '두 장' : '한 장')
@@ -1618,7 +1626,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const line = c ? say(words(c).line) : ''
     put('.sn-what', c ? (c.only && phone() ? line.split('. ')[0].replace(/\.?$/, '.') : line) : mine ? '' : `<span>${v.o.open}</span>`)
     // 한정 카드가 온 계절에는 다섯 장 가운데 한 장이 빠진다. 무엇이 빠졌는지 넓은 화면은 줄 머리에, 휴대폰은 펼친 카드에 적는다.
-    const gone = mine ? [] : onceCards().map((d) => `‘${d.instead.name}’`)
+    const gone = mine ? [] : hiddenDirs().map((d) => `‘${d.name}’`)
     // 한정 카드를 짚으면 그 자리에 고른 날 움직이는 숫자를 적는다. 카드 안에 적으면 저녁 일곱 칸이 화면 밖으로 밀린다.
     put('.sn-gone', c?.only ? `<span class="sn-moves">고르면 바로 ${movesOf(c.only)}</span>` : gone.length ? `이번 ${nowSeason()}에는 ${gone.join(', ')} 카드가 빠졌어요` : '')
     const fact = (c && v.facts[kind][cardsOf(kind).indexOf(c)]) || {}
@@ -2396,7 +2404,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   // 이번 계절에 빠진 카드를 고르라고 하지 않는다. 다른 길이 같이 적혀 있을 때만 뺀다.
   function withoutGone(text) {
     if (!text) return text
-    return onceCards().reduce((line, { instead: { name } }) => line
+    return hiddenDirs().reduce((line, { name }) => line
       .replace(new RegExp(`‘${name}’(이나|나) (?=‘)`), '')
       .replace(new RegExp(`‘([^’]+)’(이나|나) ‘${name}’(을|를)`), (_, other) => `‘${other}’${particle(other, '을/를')}`), text)
   }
@@ -2773,6 +2781,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
           <div class="sm-box sf-week"><div class="sm-days">${week}</div></div>
           <div class="sf-terms"><p class="sf-row" data-kind="get"><small>얻는 것</small><span>${named(p.good)}</span></p>
             <p class="sf-row" data-kind="lose"><small>포기하는 것</small><span>${named(p.bad)}</span></p></div>
+          ${knob('sf-edit', 'hand', '', '시간표 직접 고치기')}
         </details>`,
       acts: `${knob('sn-side', 'unfork', '', '다시 고르기')}${knob('sn-main', 'main', '', sureWords())}`,
       n: 2,
@@ -2851,6 +2860,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     Object.assign(v, { fk: '', chosen: null, told: {} })
     v.item.byHand = true
     v.item.read = true
+    showChosenDir()
     if (v.item.pick) keepPick()
     v.near = { dir: cardKey('dir'), role: v.role }
     sfx('page')
@@ -2888,6 +2898,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
       sound = (!p.once || once) && (!p.dir || childDirs[p.dir]) && (!p.role || meRoles[p.role])
     if (!sound) return ''
     Object.assign(v, { dir: p.dir, once, role: p.role, keep: !!p.keep, hobby: p.hobby || 0 })
+    showChosenDir()
     v.parentDay = parentDays.get(s, v.role, p.parentDay)?.key || ''
     if (p.dir) v.board = p.board?.length === 7 ? withNight(usable(p.board)) : [...plannedBoard()]
     if (p.at === 'past') return v.o.report ? 'past' : 'dir'

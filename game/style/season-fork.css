@@ -332,6 +332,9 @@
 #book:not([data-sm]) .sf .sm-warn {
   color: var(--ink);
 }
+#book .sf-edit {
+  display: none;
+}
 @media (max-width: 810px) {
   #book[data-view='season']:is([data-sm='fork'], [data-sm='gist']) .frame {
     flex-basis: 88px;
@@ -399,9 +402,12 @@
   .sf[data-tight='1'] {
     gap: 7px;
   }
-  /* 보기를 다 보여 주는 것이 먼저다. ‘오늘은 여기까지’는 메뉴에도 있다. */
+  /* 아래 단추를 접어야 하는 화면에서도 시간표를 펼치면 직접 고칠 수 있다. */
   #book:has(.sf[data-tight='1']) #under .sm-rest {
     display: none;
+  }
+  #book .sf[data-tight='1'] .sf-edit {
+    display: block;
   }
   #book .sf[data-tight='1'] .sf-pick {
     position: relative;
@@ -451,6 +457,16 @@
 }
 
 /* 먼저 아이 대답을 듣는다. 같은 장단점과 요일별 표는 보고 싶은 날에만 펼친다. */
+@media (max-width: 810px) and (max-height: 430px) and (orientation: landscape) {
+  #book .sf .sf-edit {
+    display: block;
+  }
+}
+.sm-glance .sf-edit {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+}
 #book .sm-glance {
   min-width: 0;
   font: 400 15px/1.45 Gal, monospace;

@@ -3673,6 +3673,9 @@ dialog:has(.sn-none) {
 .sn-hand[data-n='4'] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.sn-hand[data-n='6'] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .sn-hand .sn-card {
   gap: 3px;
   padding: 0 7px 7px;
@@ -3847,7 +3850,7 @@ dialog:has(.sn-none) {
   .sn-hand:has(.sn-aid, .sn-once) .sn-card .sn-pic {
     min-height: 30px;
   }
-  .sn-hand[data-n='5'] .sn-aid {
+  .sn-hand:is([data-n='5'], [data-n='6']) .sn-aid {
     font-size: 11px;
     letter-spacing: -0.9px;
     white-space: nowrap;
@@ -4339,7 +4342,7 @@ dialog:has(.sn-none) {
     .sn-card :is(b, .sn-get, .sn-lose) {
       overflow-wrap: anywhere;
     }
-    .sn-hand[data-n='5'] .sn-card b {
+    .sn-hand:is([data-n='5'], [data-n='6']) .sn-card b {
       font-size: 13px;
       letter-spacing: -0.7px;
     }
