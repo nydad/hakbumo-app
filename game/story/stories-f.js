@@ -2586,7 +2586,8 @@ const storiesF = [
     arc: '사랑',
     chain: true,
     week: 1,
-    if: (s) => !(s.flags.moved >= s.seen['f-shampoo']),
+    // 걸어서 12분인 학교와 기숙사에서는 날마다 버스로 오지 않는다.
+    if: (s) => s.commute > 12 && !(s.flags.moved >= s.seen['f-shampoo']),
     topic: '사랑',
     place: 'door',
     who: 'me',
@@ -3243,7 +3244,7 @@ const storiesF = [
     tone: 'listen',
     alarm: 'talk',
     title: '피를 보면 어지럽다',
-    text: '간호대 체험에 다녀온 {아이}이/가 피 뽑는 걸 보다가 어지러워서 10분을 누워 있었다고 했다. 환자보다 먼저 침대에 누웠다며 웃는데 목소리가 떨린다. 오래 하고 싶어 하던 일이라 나도 덜컥했다.',
+    text: '간호대 체험에 다녀온 {아이}이/가 피 뽑는 걸 보다가 어지러워서 10분을 누워 있었다고 했다. 환자보다 먼저 침대에 누웠다며 웃는데 목소리가 떨린다. 쓰러진 어르신 옆을 끝까지 지키던 애라 나도 덜컥했다.',
     pick: [
       {
         say: '“처음부터 잘 보는 사람은 없어”',

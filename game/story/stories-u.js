@@ -1142,7 +1142,8 @@ const storiesU = (() => {
       keepAnswer: true,
       must: true,
       // 진로 칸 싸움에서 진 아이는 부모가 고집한 과를 제 발로 구경하러 가지 않는다.
-      if: (s) => s.cruxes?.empty?.end !== 'lost' && s.cruxes?.paper?.end !== 'lost',
+      // 고2 여름에 가고 싶은 대학을 벌써 둘러본 집(seasonasks.js 의 half2)에는 처음 가 보자는 말이 안 맞는다.
+      if: (s) => s.cruxes?.empty?.end !== 'lost' && s.cruxes?.paper?.end !== 'lost' && s.forks?.half2?.i !== 2,
       odds: 0.85,
       place: 'univ',
       who: 'child',

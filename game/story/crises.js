@@ -2147,6 +2147,8 @@ const crises = (() => {
       again(s, 'h-shoes') &&
       !on(s, 'separate') &&
       employed(s) &&
+      // 새 회사에서 첫 월급을 받은(f-newcard) 지 얼마 안 된 {짝}은/는 세 달 준비한 일을 끝낼 수 없다.
+      !(s.turn - s.seen['f-newcard'] < 6) &&
       strikes(s, 'h-shingles', 0.1),
     gap: 90,
     level: 3,

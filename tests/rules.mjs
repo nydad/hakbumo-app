@@ -9308,6 +9308,31 @@ test('기숙사에서 짐을 싸서 돌아온 날은 사귀는 아이가 있는 
 })
 
 // 동네를 하나 더하면서 표 하나를 빠뜨리면 그 동네를 고른 집에서만 지도나 그림이 깨진다.
+test('설에 큰집에 안 가기로 한 집에는 다 같이 모이는 설 이야기가 안 오고, 대학을 둘러본 집에는 처음 가 보자는 말이 안 온다', () => {
+  let drawn = 0
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = at(94, seed)
+    Object.assign(s, { turn: 94, week: 2 })
+    const bleach = e.storyOf('c-bleach')
+    s.forks = { seolhigh: { turn: 93, i: 0 } }
+    const open = e.playDays.yutOn(94, s)
+    drawn += open
+    for (const i of [1, 2]) {
+      s.forks.seolhigh.i = i
+      assert.equal(e.playDays.yutOn(94, s), false)
+      assert.equal(e.playDays.hides(s, bleach), true)
+    }
+    // 다음 해 설까지 막지는 않는다.
+    s.forks.seolhigh.turn = 82
+    assert.equal(e.playDays.yutOn(94, s), open)
+    const campus = e.storyOf('u-campus')
+    s.forks.half2 = { turn: 99, i: 0 }
+    assert.equal(campus.if(s), true)
+    s.forks.half2.i = 2
+    assert.equal(campus.if(s), false)
+  }
+  assert(drawn > 0)
+})
 test('동네마다 있는 표는 모두 동네 수만큼 있다', () => {
   const file = (name) => readFileSync(new URL('../game/screen/' + name, import.meta.url), 'utf8'),
     within = (name, from, to) => {

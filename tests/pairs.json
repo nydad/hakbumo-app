@@ -373,5 +373,9 @@
   {"after": "hx-report-5", "then": "hx-report-lost", "not": "이번 학기에 한 등급"},
   {"after": "w-newkid-open", "then": "a-group", "not": "애들 다섯이 왔는데", "blocked": true},
   {"after": "v-track", "then": "s-longrun", "not": "긴 건 싫어하는"},
-  {"after": "hx-empty-lost", "pick": 1, "then": "u-fake", "not": "2등급이었다", "blocked": true}
+  {"after": "hx-empty-lost", "pick": 1, "then": "u-fake", "not": "2등급이었다", "blocked": true},
+  {"after": "c-parttime", "pick": 0, "then": "c-payday", "not": "손이 다 텄다"},
+  {"after": "f-latecomer", "then": "f-dizzy", "not": "오래 하고 싶어 하던"},
+  {"after": "u-four", "pick": 1, "then": "w-rival-hurt-me", "not": "밤마다 두 시에"},
+  {"after": "r-swim", "pick": 0, "then": "r-four", "not": "화요일마다"}
 ]

@@ -509,9 +509,11 @@ const playDays = (() => {
   // 둘 다 먼저 내보내는 편이 이긴다. 떡국이 식기 전에 끝나게 여섯 번씩만 던지고, 그때는 앞선 편이 이긴다.
   const YUT = [46, 70, 94]
   // 한 판에 한 번. 초6, 중2, 고1 가운데 어느 설날인지는 집마다 다르다.
-  const yutOn = (turn, s) => YUT[Math.floor(roll(s, 'yut/year', 0) * 3)] === turn && (turn !== s.turn || calmHome(s))
+  // 고등학교 겨울에 큰집에 안 가기로 했거나 아이만 집에 남기로 한(forks 의 seolhigh) 설에는 다 같이 모이는 글이 안 온다.
+  const seolApart = (s) => s.forks?.seolhigh?.i > 0 && s.turn - s.forks.seolhigh.turn < 3
+  const yutOn = (turn, s) => YUT[Math.floor(roll(s, 'yut/year', 0) * 3)] === turn && (turn !== s.turn || (calmHome(s) && !seolApart(s)))
   // 윷놀이를 하는 설날에는 다른 명절 이야기가 자리를 비킨다. 체험학습 사진 얘기는 다녀온 뒤에 온다. 큰일 때문에 못 간 해에는 안 온다.
-  const hides = (s, e) => (e.topic === '명절' && month(s) === 1 && yutOn(s.turn, s)) || (e.id === 'b-photos340' && (s.turn <= 50 || (year(s) === 4 && !s.flags.campBag)))
+  const hides = (s, e) => (e.topic === '명절' && month(s) === 1 && (yutOn(s.turn, s) || seolApart(s))) || (e.id === 'b-photos340' && (s.turn <= 50 || (year(s) === 4 && !s.flags.campBag)))
 
   // 판. 0은 집 밖, 1~19는 바깥길, 20은 집이라 밟으면 나간 것으로 친다(99). 21~28은 지름길이고 23이 방이다. 99는 다 나간 말이다.
   const next = (at, from) => {
@@ -670,6 +672,6 @@ const playDays = (() => {
     seats, summerOn, gradOn, kinds, nameShot, bestOf, keep, autoShots, autoDay, summerPlace, rainyTrip, homeEarly,
     FILM, wordsOf, patience, speak, press, lookOf, faceName, filmOver, moodStart, wordNote, autoPress, gradRow, pinGrad, afterLine, pin, pageOf, pagesOf,
     bags, WIDE, TALL, cellsOf, roomFor, firstRoom, settleBag, keepBag, autoBag, campOn,
-    wantsOf, asked, metOf, yutOn, hides, walk, leftTo, leftOf, throws, yutWays, castYut, oddsOf, theirWay, throwAt, theirMove, granny, grannyWay, yutStart, moveYut, wonYut, spots, bestYut, aheadYut, yutSays, settleYut, autoYut,
+    wantsOf, asked, metOf, yutOn, seolApart, hides, walk, leftTo, leftOf, throws, yutWays, castYut, oddsOf, theirWay, throwAt, theirMove, granny, grannyWay, yutStart, moveYut, wonYut, spots, bestYut, aheadYut, yutSays, settleYut, autoYut,
   }
 })()

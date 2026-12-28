@@ -7474,7 +7474,7 @@ const feedLines = [
     fx: '친구+1',
     t: '밤 열한 시에 {친구}이/가 울면서 전화해서 {아이}이/가 한 시간 동안 들어 줬다. 무슨 일이냐고 물어도 {아이}은/는 말을 안 해 준다.' },
   // 원서를 쓰는 고3 가을부터와, 가고 싶은 과를 두고 싸운 집(hx-paper-)에는 안 나온다.
-  { act: 'friend', st: [2], if: (s) => !s.seen['f-culinary'] && !s.sat && s.turn < 114 && s.crux?.id !== 'paper' && !s.cruxes?.paper, place: 'studyCafe', who: 'friend', face: 'home',
+  { act: 'friend', st: [2], if: (s) => !s.seen['f-culinary'] && !s.sat && s.turn < 114 && s.crux?.id !== 'paper' && !s.cruxes?.paper && s.seen['c-goal'] == null, place: 'studyCafe', who: 'friend', face: 'home',
     run: 'talk', emote: '♪',
     t: '{친구}은/는 뭐 할지 벌써 정한 것 같다고 {아이}이/가 그런다. 자기는 아직 모르겠단다. 나도 그 나이에 몰랐다고 해 줬다.' },
   { act: 'friend', st: [2], place: 'street', who: 'friend', face: 'home', run: 'walk', emote: '♪',

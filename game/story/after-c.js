@@ -259,7 +259,7 @@ Object.assign(afterBook, {
   'h-umbrella': [
     { t: '비 오는 저녁에 버스에서 내리니 {아이}이/가 또 마중 나와 있었다. 이번에는 우산도 두 개 챙겨 왔다. 하루 피곤이 다 풀렸다.', place: 'busStop', who: 'me', face: 'home', run: 'walk', light: 'rain' },
     { t: '빗속에 분식집까지 뛴 날 {아이} 운동화가 덜 말랐는지 신발장에서 냄새가 난다. 신문지를 넣어 뒀다. 뛰자고 한 게 나라서 군말 없이 빨았다.', place: 'door', who: 'meOnly', face: 'uneasy', run: 'rest', emote: '땀' },
-    { t: '비 맞고 걸린 내 감기가 이제 {아이}한테 옮았다. {아이}이/가 코를 풀면서 말했다. “그날 우산 같이 썼으면 둘 다 안 걸렸잖아.”', place: 'living', who: 'me', face: 'sulky', run: 'rest', fx: '체력-1' },
+    { t: '비 맞고 걸린 내 감기가 오래가더니 {아이}한테까지 옮았다. {아이}이/가 코를 풀면서 말했다. “그날 우산 같이 썼으면 둘 다 안 걸렸잖아.”', place: 'living', who: 'me', face: 'sulky', run: 'rest', fx: '체력-1' },
   ],
   // ── 초6 · 중학교 ──
   'u-open': [

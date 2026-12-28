@@ -295,7 +295,7 @@ Object.assign(afterBook, {
   'f-comfy': [
     { t: '{아이}이/가 비빔면을 먹다가, 좋아하던 {그애}한테 편한 친구라는 말을 들었다고 털어놨었다. 그 뒤로 비빔면을 안 먹는다. 그때 생각이 나나 보다.', place: 'kitchen', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
     { t: '{아이}이/가 또 설거지를 하겠다고 했다. {그애}을/를 만나고 온 날에만 그런다. 무슨 일 있었는지 궁금한데 먼저 말할 때까지 기다리려고 한다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'rest', light: 'night' },
-    { t: '“고2 때 차여서 버스에서 우셨다면서요?” 놀러 온 {친구}이/가 나한테 물었다. {아이}이/가 내 얘기를 다 한 거다. 하필 {짝}도 듣고 있어서 진땀이 났다.', place: 'living', who: 'friend', face: 'giggle', run: 'talk', emote: '땀' },
+    { t: '“스무 살 때 차여서 지하철에서 우셨다면서요?” 놀러 온 {친구}이/가 나한테 물었다. {아이}이/가 내 얘기를 다 한 거다. 하필 {짝}도 듣고 있어서 진땀이 났다.', place: 'living', who: 'friend', face: 'giggle', run: 'talk', emote: '땀' },
   ],
   'c-noise': [
     { t: '아랫집 고3이 수능을 다 봤으니 이제 방에서 뛰어도 되는데, {아이}은/는 계속 놀이터로 줄넘기를 하러 간다. {친구}과/와 놀고만 오는 것 같기도 하다.', place: 'door', who: 'me', face: 'cheer', run: 'walk', emote: '♪' },

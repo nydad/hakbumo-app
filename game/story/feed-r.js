@@ -13,7 +13,7 @@ const linesR = [
   { act: 'grandma', st: [0, 1], place: 'kitchen', face: 'home', run: 'rest', emote: '♥',
     t: '할머니 댁에서 자고 온 {아이} 가방에 누룽지가 한 봉지 들어 있다. 지난번에 맛있다고 했더니 할머니가 밤에 밥 한 솥을 다 누르셨다.' },
   // 윷놀이를 직접 하는 설날(playdays.js)에는 이긴 집이 졌다는 글을 읽게 되므로 비킨다.
-  { act: 'grandma', st: [0, 1, 2], months: [1], if: (s) => typeof playDays === 'undefined' || !playDays.yutOn(s.turn, s), place: 'grandma', who: 'grandma', face: 'giggle', run: 'cheer', emote: '♪',
+  { act: 'grandma', st: [0, 1, 2], months: [1], if: (s) => typeof playDays === 'undefined' || (!playDays.yutOn(s.turn, s) && !playDays.seolApart(s)), place: 'grandma', who: 'grandma', face: 'giggle', run: 'cheer', emote: '♪',
     t: '할머니가 윷가락 하나를 방석 밑에 숨기셨다가 {아이}한테 들켰다. 결국 할머니 편이 져서 같은 편이던 내가 설거지를 했다.' },
   { act: 'grandma', st: [0], place: 'outside:1', face: 'proud', run: 'walk', emote: '♪', light: 'day', fx: '스스로+1',
     t: '할머니 심부름으로 두부를 사러 간 {아이}이/가 콩나물까지 들고 왔다. 두부 파는 아주머니가 할머니 손주인 걸 알아보고 덤으로 주셨단다.' },
@@ -114,7 +114,7 @@ const linesR = [
     t: '{아이}이/가 {과학친구}과/와 놀이터에서 개미를 한 시간 동안 봤단다. {과학친구}이/가 개미 이름을 네 가지나 알려 줬다길래 무슨 개미였냐고 물으니 “까만 거” 한다.' },
   { act: 'pal', pal: 'sci', if: (s) => hasCell(s) && palIn('sci', '초6-3', '중1-12', 'before')(s), place: 'chat', who: 'friend', face: 'uneasy', run: 'phone', emote: '...',
     t: '{과학친구}이/가 과학관 토요일 실험반에 뽑혔다. 축하한다고 했더니 이제 토요일에 못 논다는 답이 왔다. {아이}은/는 그건 축하 취소라고 보냈다.' },
-  { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-12', 'before'), place: 'wayHome', who: 'friend', face: 'focus', run: 'walk', emote: '땀', light: 'night',
+  { act: 'pal', pal: 'sci', if: palIn('sci', '중2-3', '중3-11', 'before'), place: 'wayHome', who: 'friend', face: 'focus', run: 'walk', emote: '땀', light: 'night',
     t: '과학고를 준비하는 {과학친구}이/가 걸으면서 문제를 풀다가 전봇대에 부딪혔다. {아이}이/가 이마는 괜찮냐니까 답이 나왔다고 했단다.' },
   { act: 'pal', pal: 'sci', if: (s) => highKind(s) !== 'sci' && palIn('sci', '고1-3', '고1-6', 'before')(s), place: 'busStop', who: 'friend', face: 'uneasy', run: 'rest', emote: '...',
     t: '{과학친구}이/가 다니는 과학고는 기숙사라 주말에만 집에 온다. 거기는 다 {과학친구} 같은 애들뿐이라고 한다. {아이}이/가 그럼 거기서는 보통이겠다고 했다.' },
@@ -191,7 +191,7 @@ const linesR = [
   // 부모 (⑨)
   { act: 'life', if: (s) => pastChoice(s, 'r-bread') === 0 && s.turn - s.seen['r-bread'] < 6 && !on(s, 'jobless'), st: [0, 1, 2], place: 'office', who: 'boss', run: 'talk', emote: '♪',
     t: '내가 구운 소금빵을 박 부장한테 하나 줬다. 그 뒤로 금요일마다 내일은 뭘 배우냐고 내 자리에 와서 묻는다. 결재도 빨라졌다.' },
-  { act: 'life', if: (s) => on(s, 'r-bread'), st: [0, 1, 2], place: 'kitchen', who: 'me', face: 'giggle', run: 'rest', emote: '땀',
+  { act: 'life', if: (s) => on(s, 'r-bread') && s.turn - s.seen['r-bread'] < 12, st: [0, 1, 2], place: 'kitchen', who: 'me', face: 'giggle', run: 'rest', emote: '땀',
     t: '빵을 배우고 나서 아침마다 빵만 나온다. {아이}이/가 밥이 먹고 싶다고 식탁에 숟가락을 먼저 갖다 놨다.' },
   { act: 'life', if: (s) => pastChoice(s, 'r-bread') === 0 && s.turn - s.seen['r-bread'] < 6, st: [1, 2], place: 'kitchen', who: 'meOnly', run: 'rest', emote: '♪', light: 'dusk',
     t: '토요일에 배운 크림빵을 열두 개 구웠다. 두 개는 가게에서 파는 것 같고 열 개는 내가 만든 것 같다. 잘된 두 개만 사진을 찍었다.' },

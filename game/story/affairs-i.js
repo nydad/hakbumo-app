@@ -96,7 +96,7 @@
       { when: 'mid', if: atSchool, place: 'roomDay', who: 'child', face: 'uneasy', run: 'rest',
         t: '{셋째}이/가 {아이}한테 싸운 날 자기가 옆에서 다 봤다고 했단다. 뭘 봤는지 물으니 {아이}은/는 “됐어” 하고 돌아누웠다.' },
       { when: 'mid', place: 'living', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...',
-        atSchool: true, t: '빨래를 개다가 보니 {아이} 축구 양말이 며칠째 깨끗하다. 점심시간에 아직 못 끼는 것 같아서 마음이 안 좋다.' },
+        atSchool: true, t: '빨래를 개다가 보니 {아이} 축구 양말이 며칠째 깨끗하다. 요즘은 점심시간에 축구를 안 하나 보다. 물어보려다가 그냥 개어 넣었다.' },
       { when: 'mid', if: (s) => waiting(s) && on(s, 'punchCourt'), place: 'elevator', who: 'meOnly', face: 'uneasy', run: 'walk',
         t: '집에 올 때마다 우편함을 열어 본다. 심의 날짜를 적은 편지가 온다는데 오늘도 관리비 고지서뿐이다.' },
 
