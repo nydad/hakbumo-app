@@ -11,7 +11,7 @@
   // 말은 <q>, 앞뒤의 글은 그대로 둔다.
   const quote = (text) => String(text).replace(/“[^”]*”/g, (q) => `<q>${q}</q>`)
   const whose = (r) => ({ child: tell(s, '{아이}'), partner: tell(s, '{짝}'), teacher: '담임 선생님' })[r.who]
-  const mood = (r) => ({ child: r.ok === false ? 'home' : 'cheer', partner: r.ok === false ? 'listen' : 'smile', teacher: '' })[r.who]
+  const mood = (r) => ({ child: r.ok === false && !r.half ? 'home' : 'cheer', partner: r.ok === false && !r.half ? 'listen' : 'smile', teacher: '' })[r.who]
   const starShape = '<svg class="ye-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 17.8l-6.3 3.5L7 14.1l-5.2-5 7.1-.9z"/></svg>'
 
   // ── 신발 ── 점을 찍어 그린, 위에서 내려다본 한 켤레다. 발이 해마다 크므로 그림 파일로 두지 않는다.
@@ -215,7 +215,7 @@
     draw()
     music(affairHeavy(s) ? seasonTune(s) : 'warm')
   }
-  const seal = (r) => `<span class="ye-seal${r.ok ? '' : ' ye-no'}"><span>${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span></span>`
+  const seal = (r) => `<span class="ye-seal${asks.fulfilled(r) ? '' : ' ye-no'}"><span>${r.ok ? '해냈<br>어요' : r.half ? '줄여서<br>해냄' : ['달', '번'].includes(asks.kinds[r.key].unit) ? `${r.got}<i>/${r.cut || r.need}</i>` : '못<br>해냄'}</span></span>`
   // 올해를 한 문장으로. 밑에는 나, 짝, 아이가 저마다 어땠는지와 내가 고른 일 가운데 가장 잘한 것, 가장 아쉬운 것을 하나씩 적는다.
   function sumPage(item) {
     const r = tally.year(s),
@@ -266,13 +266,13 @@
   }
   function stampPage(item) {
     const list = asks.settle(s),
-      good = list.filter((r) => r.ok).length,
+      good = list.filter(asks.fulfilled).length,
       first = s.신뢰 >= 45 && !gloomy(s) && !s.cruxMute && !awayNow(s)
-        ? list.findIndex((r) => r.who === 'child' && r.ok) : -1
+        ? list.findIndex((r) => r.who === 'child' && asks.fulfilled(r)) : -1
     save()
     const cards = list.map((r) => ({
       main: r.who === 'child',
-      good: r.ok,
+      good: asks.fulfilled(r),
       star: r.star,
       cls: `ye-${r.who}${r.star ? ' ye-starred' : ''}`,
       front: memo(r, true) + (r.star ? starShape : ''),
@@ -325,12 +325,14 @@
   function stampRow(r) {
     const list = r.asks || [],
       all = list.flatMap((y) => y.list),
-      done = all.filter((a) => a.ok).length
+      done = all.filter(asks.fulfilled).length,
+      adjusted = all.filter((a) => a.half).length
     if (!all.length) return ''
-    const kept = `부탁 ${all.length}장 가운데 ${done ? done + '장을 들어줬어요' : '들어준 것이 없어요'}`
+    const kept = `부탁 ${all.length}장 가운데 ${done ? done + '장을 들어줬어요' : '들어준 것이 없어요'}` +
+      (adjusted ? `. 그중 ${adjusted}장은 줄인 만큼 지켰어요` : '')
     return (
       `<div class="ye-log" role="img" aria-label="${kept}"><b>${r.short ? '고3 때' : '해마다'} 냉장고에 붙은 부탁</b><ol>` +
-      list.map((y) => `<li><span>${y.list.map((a) => `<i class="${a.ok ? 'on' : ''}${a.star ? ' star' : ''}">${a.star ? '★' : '●'}</i>`).join('')}</span><small>${grades[y.y]}</small></li>`).join('') +
+      list.map((y) => `<li><span>${y.list.map((a) => `<i class="${asks.fulfilled(a) ? 'on' : ''}${a.star ? ' star' : ''}">${a.half ? '☆' : a.star ? '★' : '●'}</i>`).join('')}</span><small>${grades[y.y]}</small></li>`).join('') +
       `</ol><p>${kept}.</p></div>`
     )
   }

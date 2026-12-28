@@ -4222,6 +4222,29 @@ test('부탁: 다 채우면 한 걸음 더, 못 채우게 되면 줄여 준다. 
   }
   assert(s.asks.cut < 8 && s.asks.done[0].half && !s.asks.done[0].ok && s.asks.done[0].moved)
   assert.deepEqual(flaws(askTalk.fact(s, s.asks.done[0])), [])
+  const [adjusted] = s.asks.done
+  assert.match(askTalk.said(s, adjusted), /동그라미/)
+  assert.match(askTalk.closing(s, [adjusted]), /한 장을 해냈다.*줄인 만큼 해냈다/)
+  assert.doesNotMatch(askTalk.closing(s, [adjusted]), /못 채웠다|저녁 수업 끝나면/)
+  assert.equal(asks.record(s)[0].list[0].half, true)
+  const saved = copy(s)
+  saved.turn++
+  assert.match(asks.thanks(saved), /동그라미/)
+  const before = [s.신뢰, s.열정, s.askLog.length]
+  assert.deepEqual(asks.settle(s), [adjusted])
+  assert.deepEqual([s.신뢰, s.열정, s.askLog.length], before)
+  // 예전 쪽지에만 적힌 결과는 그 학년의 같은 별에만 돌려준다.
+  delete saved.askLog[0].list[0].half
+  const restored = e.mendSave(copy(saved))
+  assert.equal(asks.record(restored)[0].list[0].half, true)
+  assert.match(asks.thanks(restored), /동그라미/)
+  for (const change of ['학년', '받은 횟수', '자료 없음']) {
+    const old = copy(saved)
+    if (change === '학년') old.askLog[0].y--
+    if (change === '받은 횟수') old.askLog[0].list[0].got--
+    if (change === '자료 없음') delete old.asks
+    assert(!asks.record(e.mendSave(old))[0].list[0].half)
+  }
   // 어려움도 선도 없이 적힌 예전 부탁
   const old = at(50)
   old.asks = { y: 4, star: 0, told: 49, from: { cash: 0, skills: e.skills.map((k) => old[k]) }, list: [{ who: 'child', key: 'drive', need: 4 }, { who: 'teacher', key: 'stress', need: 5 }] }
@@ -4229,6 +4252,47 @@ test('부탁: 다 채우면 한 걸음 더, 못 채우게 되면 줄여 준다. 
   assert.deepEqual(flaws(askTalk.rule(old, old.asks.list[1])), [])
   old.turn = 59
   assert.equal(asks.settle(old).length, 2)
+})
+test('부탁: 처음 목표, 다시 정한 약속, 모자랐을 때를 세 사람의 말과 졸업 기록에서 구분한다', () => {
+  const { asks, askTalk } = globalThis
+  for (const [who, key] of [['child', 'light'], ['partner', 'us'], ['teacher', 'rest']]) {
+    for (const [got, ok, half] of [[3, false, false], [4, false, true], [5, false, true], [8, true, false]]) {
+      const s = at(118)
+      const row = { who, key, star: true, per: 1, need: 8, lv: 3 }
+      const yes = key === 'us' ? 'us' : 'near'
+      s.asks = { y: 9, star: 0, from: {}, list: [row], ...(!ok && { cut: 4 }) }
+      s.history = Array.from({ length: 11 }, (_, i) => ({ turn: 108 + i, board: Array(7).fill(i < got ? 'rest' : 'academy:1'), role: i < got ? yes : 'near' }))
+      s.record = []
+      s.papers = []
+      asks.month(s)
+      const [end] = s.asks.done
+      const text = s.papers.find((p) => p.title === '올해의 부탁').text
+      assert.equal(end.got, got)
+      assert.equal(end.ok, ok)
+      assert.equal(!!end.half, half)
+      assert.equal(!!end.moved, ok || half)
+      assert.equal(text.includes('줄인 만큼 해냈다'), half)
+      assert.equal(text.includes('못 채웠다'), !ok && !half)
+      assert.deepEqual(flaws(text + askTalk.fact(s, end)), [])
+      const log = asks.record(s).at(-1).list[0]
+      assert.equal(asks.fulfilled(log), ok || half)
+      assert.equal(!!log.half, half)
+    }
+  }
+})
+test('부탁: 이미 고른 취미를 다시 고르자고 하지 않고, 함께 논 일과 연습한 일을 구분한다', () => {
+  const { askTalk } = globalThis
+  const s = at(25)
+  const row = { key: 'hobby', who: 'child', got: 48, need: 48, ok: true }
+  assert.doesNotMatch(askTalk.why(s, row), /하나 정할래/)
+  for (const [i, re] of [/놀았어/, /실험/, /운동/, /책 읽은/, /만든 거/].entries()) {
+    const done = { ...row, sub: i + 1 }
+    assert.match(askTalk.said(s, done), re)
+    assert.deepEqual(flaws(askTalk.said(s, done) + askTalk.thanks(s, done)), [])
+  }
+  assert.doesNotMatch(askTalk.said(s, row), /친구랑 놀기/)
+  assert.match(askTalk.said(s, { ...row, got: 44, ok: false }), /아깝다/)
+  assert.match(askTalk.said(s, { ...row, got: 0, ok: false }), /한 번도/)
 })
 test('다짐: 지킨 해마다 상이 커지고, 깨지면 그 상만 끊긴다. 학원 없는 집의 두 계절이 서로 다르다', () => {
   const { vows } = e,

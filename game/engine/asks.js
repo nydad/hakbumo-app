@@ -310,8 +310,8 @@
       return r
     })
     // 새 학년 현관에서는 지금 좋아하는 것 대신 지난 학년에 제일 자주 했던 취미를 말한다.
-    const list = a.done.map(({ who, key, need, got, ok, star, lv, far, sub }) => ({
-      who, key, need, got, ok, star, ...(lv && { lv }), ...(far && { far }), ...(key === 'hobby' && { sub }),
+    const list = a.done.map(({ who, key, need, got, ok, half, star, lv, far, sub }) => ({
+      who, key, need, got, ok, star, ...(half && { half }), ...(lv && { lv }), ...(far && { far }), ...(key === 'hobby' && { sub }),
     }))
     ;(s.askLog ||= []).push({ y: a.y, from: a.from, list })
     return a.done
@@ -394,12 +394,25 @@
     return !at || at.state === 'lost' ? '' : askTalk.strip(s, at.row, at)
   }
 
+  // 원래 목표(ok)는 보상 계산에 남긴다. 다시 정한 만큼 지킨 약속(half)도 기억한다.
+  const fulfilled = (row) => !!(row.ok || row.half)
+  // 예전 판에는 학년 말 쪽지에만 줄인 결과가 남았다. 그 학년의 같은 별이 확실할 때만 옮긴다.
+  function restore(s) {
+    const a = s.asks
+    if (!Array.isArray(a?.done) || !Array.isArray(s.askLog)) return
+    const last = s.askLog.at(-1)
+    if (last?.y !== a.y || !Array.isArray(last?.list)) return
+    const done = a.done.find((r) => r?.star && r.half && !r.ok)
+    if (!done) return
+    const row = last.list.find((r) => r?.star && !r.ok && r.key === done.key && r.who === done.who && r.got === done.got && r.need === done.need)
+    if (row) row.half = true
+  }
   function thanks(s) {
     const last = (s.askLog || []).at(-1),
-      row = last?.y === year(s) - 1 && last.list.find((r) => r.star && r.ok)
+      row = last?.y === year(s) - 1 && last.list.find((r) => r.star && fulfilled(r))
     return row ? askTalk.thanks(s, row) : ''
   }
-  const record = (s) => (s.askLog || []).map((r) => ({ y: r.y, list: r.list.map(({ who, key, ok, star }) => ({ who, key, ok, star: !!star })) }))
+  const record = (s) => (s.askLog || []).map((r) => ({ y: r.y, list: r.list.map(({ who, key, ok, star, half }) => ({ who, key, ok, star: !!star, ...(half && { half }) })) }))
 
-  globalThis.asks = { kinds, people, tasks, offers, take, auto, now, line, strip, leak, slip, standing: standingOf, month, settle, giftOf, helps, tag, thanks, record, askTurn }
+  globalThis.asks = { kinds, people, tasks, offers, take, auto, now, line, strip, leak, slip, standing: standingOf, month, settle, giftOf, helps, tag, fulfilled, restore, thanks, record, askTurn }
 }

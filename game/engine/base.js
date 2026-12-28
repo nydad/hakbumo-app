@@ -391,6 +391,7 @@ function mendSave(z) {
     beforeHighs = z.high === undefined
   healSave(z, fresh)
   for (const k of Object.keys(fresh)) if (z[k] === undefined) z[k] = fresh[k]
+  if (typeof asks !== 'undefined') asks.restore(z)
   // 나중에 생긴 성향은 그 집의 씨앗으로 정한다. 언제 열어도 같은 아이다.
   z.temper = { ...fresh.temper, ...z.temper }
   // 겪은 이야기 목록은 여러 곳에서 글자로 견준다. 깨진 칸이 하나라도 있으면 졸업하는 날 멈춘다.

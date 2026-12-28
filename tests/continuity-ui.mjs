@@ -203,6 +203,40 @@ try {
   }
   console.log('통과 · 해낸 부탁을 먼저 보여 준 아이와 쪽지 세 장, 한 번에 본 반 배정, 다시 읽어도 한 번만 받는 선물')
 
+  // 학원 줄이기 여덟 달을 못 채워 아이가 다섯 달로 고쳤다. 2월의 도장과 졸업식의 별이 같은 결과여야 한다.
+  await page.setViewportSize({ width: 320, height: 568 })
+  const adjusted = await page.evaluate(() => {
+    s = startFamily({ name: '진서', mom: 1, girl: 0 }, 71)
+    Object.assign(s, { 신뢰: 70, history: [], record: [], papers: [] })
+    asks.take(s, 0, [
+      { who: 'child', key: 'light', need: 8, per: 1, lv: 2 },
+      { who: 'partner', key: 'us', need: 4, lv: 1 },
+      { who: 'teacher', key: 'stress', need: 8, line: 60, lv: 3 },
+    ])
+    for (let t = 24; t <= 35; t++) {
+      s.turn = t
+      s.history.push({ turn: t, board: Array(7).fill(t < 31 ? 'academy:1' : 'rest'), role: 'near', cash: 80 })
+      s.record.push({ turn: t, stress: 30 })
+      asks.month(s)
+    }
+    s.week = 3
+    s.queue = [{ kind: 'yearend', page: yearTurn.pages().indexOf('stamps'), week: s.week }]
+    view = 'game'
+    render()
+    const book = document.createElement('div')
+    book.innerHTML = yearTurn.years(s, { asks: asks.record(s) })
+    return [s.asks.cut, book.querySelector('.ye-log p').textContent, book.querySelector('.ye-log .star.on')?.textContent]
+  })
+  assert.deepEqual(adjusted, [5, '부탁 3장 가운데 2장을 들어줬어요. 그중 1장은 줄인 만큼 지켰어요.', '☆'])
+  const letter = page.locator('.ye-stamps .ye-child.open.now')
+  assert.match(await letter.innerText(), /동그라미/)
+  assert.equal(await letter.locator('.ye-seal.ye-no').count(), 0)
+  await page.locator('.ye-stamps .yr-go').tap()
+  assert.match(await page.locator('.ye-after').innerText(), /두 장을 해냈어요/)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+  assert.deepEqual(errors, [])
+  console.log('통과 · 아이와 다시 약속한 다섯 달을 지키면 2월 도장과 졸업 앨범에 함께 남는다')
+
   // 신뢰를 높인 보람은 수첩과 실제로 아이한테 물어봤을 때 모두 확인할 수 있다.
   for (const [width, height, trust] of [[320, 568, 38], [390, 740, 70], [1280, 800, 50], [360, 640, 39.9], [375, 667, 44.9], [390, 740, 64.9], [320, 568, 71.9], [360, 640, 72], [390, 740, 78], [390, 740, 80]]) {
     await page.setViewportSize({ width, height })

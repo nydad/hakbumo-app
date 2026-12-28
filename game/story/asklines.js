@@ -12,7 +12,7 @@
       rule: '시간표에 ‘가족 저녁’을 주 2번 넣으면 한 달에 8번으로 세요.',
       memo: ['저녁 같이 먹자. 나 학교 얘기 하려면 밥 두 그릇은 걸려.|2월까지 저녁 {번} 같이 먹기', '밥 먹을 때 성적 얘기 말고 딴 얘기도 하고 싶어.|2월까지 저녁 {번} 같이 먹기', '급식 말고 집밥 먹고 싶어.|2월까지 저녁 {번} 같이 먹기'],
       done: ['“{한} 진짜 했네. 내가 달력에 다 세고 있었거든.”', '“나 이제 계란말이도 말 줄 알아. 옆에서 하도 봐서.”', '“급식보다 집밥이 나아. 이거 칭찬이야.”'],
-      miss: ['“내년엔 같이 먹는 날부터 달력에 동그라미 치자.”', '“내년에는 치킨이라도 셋이 먹자.”'],
+      miss: ['“내년엔 같이 먹는 날부터 달력에 동그라미 치자.”', '“내년엔 치킨 시키면 식기 전에 같이 먹자.”'],
     },
     light: {
       name: '학원 줄이기',
@@ -24,9 +24,9 @@
     hobby: {
       name: '같은 취미',
       rule: '저녁에 가장 자주 한 취미만 세요. 주 2번이면 한 달에 8번이에요.',
-      memo: ['나도 취미 하나 정할래. 나중엔 내가 {나} 가르쳐 줄게.|2월까지 같은 취미 {번} 하기', '이것저것 말고 하나만 제대로 해 보고 싶어.|2월까지 같은 취미 {번} 하기', '공부 말고도 계속하는 게 하나는 있으면 좋겠어.|2월까지 같은 취미 {번} 하기'],
-      done: ['“{취미} {한} 했어. {나}도 배울래? 난 숙제 안 내 줘.”', '“{취미} 하는 날은 숙제 먼저 끝냈어. 몰랐지?”', '“자기소개에 취미 쓰는 칸이 있잖아. 이제 안 지어내도 돼.”'],
-      miss: ['“하다 말다 해서 할 때마다 처음부터야.”', '“도구는 다 있는데. 먼지부터 닦아야 돼.”'],
+      memo: ['취미 하나는 쭉 해 보고 싶어. 나중엔 내가 {나} 가르쳐 줄게.|2월까지 같은 취미 {번} 하기', '이것저것 말고 하나만 제대로 해 보고 싶어.|2월까지 같은 취미 {번} 하기', '공부 말고도 계속하는 게 하나는 있으면 좋겠어.|2월까지 같은 취미 {번} 하기'],
+      done: ['“{취미} {한} 했어. {나}도 배울래? 난 숙제 안 내 줘.”', '“나 놀 시간 아까워서 숙제부터 후딱 끝냈어. 몰랐지?”', '“자기소개에 취미 쓰는 칸이 있잖아. 이제 안 지어내도 돼.”'],
+      miss: ['“하다 말다 해서 할 때마다 처음부터야.”', '“한참 재밌어질 때쯤 자꾸 끊겼잖아.”'],
     },
     drive: {
       name: '의욕 높은 달',
@@ -252,7 +252,7 @@
     quoted = (name, pair) => `‘${name}’${particle(name, pair)}`,
     level = (s) => Math.min(2, stage(s))
   // 같은 부탁을 두 번째 받으면 다음 말이 나온다.
-  const turnOfAsk = (s, r, ok) => (s.askLog || []).filter((y) => y.y < year(s) && y.list.some((x) => x.key === r.key && x.ok === ok)).length
+  const turnOfAsk = (s, r, ok) => (s.askLog || []).filter((y) => y.y < year(s) && y.list.some((x) => x.key === r.key && !x.half && x.ok === ok)).length
   const levels = ['', '쉬움', '보통', '어려움']
   const amount = (r, n) => (unitOf(r) === '돈' ? moneyText(n) : unitOf(r) === '달' ? monthsText(n) : unitOf(r) === '번' ? timesText(n) || '0번' : n + unitOf(r))
   const askTalk = {
@@ -268,15 +268,36 @@
     goal: (s, r) => fill(s, r, lines[r.key].memo[level(s)].split('|')[1]),
     // 작년에는 얼마였나. 처음 재는 것과, 학교가 바뀌어서 작년보다 낮게 부른 것은 적지 않는다.
     was: (r) => (r.was == null || (unitOf(r) !== '돈' && r.was >= r.need) ? '' : '작년에는 ' + { 돈: (n) => (Math.abs(n) < 1 ? '그대로였어요' : `${moneyText(n)} ${n < 0 ? '줄었어요' : '늘었어요'}`), 점: (n) => (Math.round(n) ? `${Math.abs(n)}점 ${n < 0 ? '떨어졌어요' : '올랐어요'}` : '안 올랐어요'), 달: (n) => (n ? monthsText(n) : '한 달도 없었어요'), 번: (n) => (n ? `${timesText(n)} 했어요` : '한 번도 안 했어요') }[unitOf(r)](r.was)),
-    // 따로 사는 동안에는 둘이 붙어 다닌 얘기를 하지 않는다.
-    said: (s, r) => ['us', 'bond'].includes(r.key) && on(s, 'separate') ? (r.ok ? '“따로 살게 됐어도 그 부탁은 지켰네. 고마워.”' : '“따로 살게 돼서 그 부탁은 못 했네. 내 탓도 있어.”') : fill(s, r, lines[r.key][r.ok ? 'done' : 'miss'][turnOfAsk(s, r, r.ok) % (r.ok ? 3 : 2)].replace('집에서 잘 재워', inDormYear(s, r) ? '주말마다 잘 재워' : '집에서 잘 재워')),
+    said(s, r) {
+      // 줄여서 지킨 약속에 실패한 날의 핀잔을 붙이지 않는다.
+      if (r.half) return {
+        child: '“조금 줄이긴 했어도 우리 약속 지킨 거지? 나 동그라미 크게 친다?”',
+        partner: '“우리 중간에 다시 정한 건 지켰네. 고마워.”',
+        teacher: '“중간에 다시 의논한 만큼은 다 해 주셨네요. 고맙습니다.”',
+      }[r.who]
+      if (['us', 'bond'].includes(r.key) && on(s, 'separate'))
+        return r.ok ? '“따로 살게 됐어도 그 부탁은 지켰네. 고마워.”' : '“따로 살게 돼서 그 부탁은 못 했네. 내 탓도 있어.”'
+      const n = turnOfAsk(s, r, r.ok) % (r.ok ? 3 : 2)
+      if (r.key === 'hobby') {
+        if (!r.ok && !r.got) return '“시간표에 한 번도 못 넣었네. 다음엔 하루만 먼저 비워 두자.”'
+        if (!r.ok && (r.cut || r.need) - r.got <= 4) return '“아깝다. 내가 세 번이나 다시 세어 봤어.”'
+        if (r.ok && !n) {
+          // 올해 가장 많이 한 취미를 쓴다. ‘친구랑 놀기’는 함께 논 횟수를 말한다.
+          if (r.sub === 1) return fill(s, r, '“친구들이랑 {한}이나 놀았어. {나}도 놀고 싶으면 손 들어. 내가 끼워 줄게.”')
+          if (r.sub === 4) return fill(s, r, '“책 읽은 날이 이렇게 많아? {나}, 한 권 골라 봐. 오늘은 내가 읽어 줄게.”')
+          if (r.sub === 5) return '“내가 만든 거 다 보여 줄까? 좀 걸려. 간식 가져와.”'
+          if (r.sub !== 2 && r.sub !== 3) return '“이렇게 많이 했어? 나도 내가 이럴 줄 몰랐어.”'
+        }
+      }
+      return fill(s, r, lines[r.key][r.ok ? 'done' : 'miss'][n].replace('집에서 잘 재워', inDormYear(s, r) ? '주말마다 잘 재워' : '집에서 잘 재워'))
+    },
     // 도장 옆에 적는 사실. 셈으로 확인된 것만 적는다.
     fact(s, r) {
       const u = unitOf(r)
       if (u === '돈') return r.got > 0 ? `${moneyText(r.got)} 늘었어요${r.ok || r.need <= 1 ? '' : `. ${moneyText(r.need - r.got)}이 모자랐어요`}` : r.got < 0 ? `${moneyText(r.got)} 줄었어요` : '그대로예요'
       if (u === '점') return r.got > 0 ? `${r.got}점 올랐어요${r.ok ? '' : `. ${r.need - r.got}점 모자랐어요`}` : '안 올랐어요'
       const short = r.need - r.got
-      if (r.half) return `${amount(r, r.got)} 했어요. ${amount(r, r.cut)}${particle(amount(r, r.cut), '으로/로')} 줄인 만큼은 채웠어요`
+      if (r.half) return `${amount(r, r.got)} 해냈어요. 다시 정한 약속은 ${amount(r, r.cut)}${particle(amount(r, r.cut), '이었어요/였어요')}`
       if (r.ok) return `${amount(r, r.got)} 했어요${r.far ? '. 꾸준히 이어 가서 상도 하나 더 받았어요' : ''}`
       // 도중에 줄인 부탁은 줄인 만큼으로 견준다. ‘다섯 달로 줄이자’고 해 놓고 마지막에 여덟 달에서 모자란 만큼을 적으면 어긋난다.
       if (r.cut) return `${r.got ? amount(r, r.got) + ' 했어요' : '한 ' + (u === '달' ? '달' : '번') + '도 못 했어요'}. ${amount(r, r.cut)}${particle(amount(r, r.cut), '으로/로')} 줄였는데 ${amount(r, r.cut - r.got)} 모자랐어요`
@@ -397,12 +418,20 @@
       return fill(s, r, texts[n % texts.length], { 약속: fill(s, r, promised[r.key] || '') })
     },
     closing(s, list) {
-      const good = list.filter((r) => r.ok).length,
+      const good = list.filter(asks.fulfilled).length,
         star = list.find((r) => r.star)
-      return `냉장고에 붙은 부탁 ${['', '한', '두', '세'][list.length]} 장 가운데 ${good ? timesText(good).replace(' 번', ' 장') + '을 해냈다' : '해낸 것이 없다'}. 별을 붙인 ${quoted(askTalk.name(s, star), '은/는')} ${star.ok ? '해냈다' : '못 채웠다'}. ${askTalk.said(s, star)}`
+      return `냉장고에 붙은 부탁 ${['', '한', '두', '세'][list.length]} 장 가운데 ${good ? timesText(good).replace(' 번', ' 장') + '을 해냈다' : '해낸 것이 없다'}. 별을 붙인 ${quoted(askTalk.name(s, star), '은/는')} ${star.ok ? '해냈다' : star.half ? '줄인 만큼 해냈다' : '못 채웠다'}. ${askTalk.said(s, star)}`
     },
     thanks(s, r) {
-      if (r.key === 'hobby' && r.sub >= 1 && r.sub <= 5 && Number.isInteger(r.sub))
+      if (r.half) return {
+        child: '작년 쪽지에 동그라미 내가 쳤어. 숫자 고친 데까지 덮이게 크게.',
+        partner: '작년에 우리, 무리하지 말자고 하길 잘했지? 다시 정한 건 지켰잖아.',
+        teacher: '작년 담임 선생님이랑 다시 정한 거 있잖아. 우리 그건 해냈어.',
+      }[r.who]
+      if (r.key === 'hobby' && r.sub === 1) return tell(s, '작년엔 {나}가 나 놀러 보내 줬잖아. 올해는 내가 보내 줄게.')
+      if (r.key === 'hobby' && r.sub === 4) return tell(s, '{나}, 오늘 밤에 내가 책 읽어 줄까? 졸리면 자도 돼. 나 안 삐져.')
+      if (r.key === 'hobby' && r.sub === 5) return '작년에 그린 거 정리하다가 첫 장 봤어. 나 진짜 많이 늘었더라.'
+      if (r.key === 'hobby' && (r.sub === 2 || r.sub === 3))
         return fill(s, r, '{나}, {취미} 배울 거면 나한테 와. 수업료는 떡볶이야.')
       if (r.key === 'table' && year(s) === 3)
         return tell(s, '작년엔 밥 먹을 때 내가 얘기 다 했지? 올해는 {나}도 한 그릇만큼 얘기해.')
