@@ -73,6 +73,9 @@ try {
       ran: [0, 1].map((shown) => open('b-run', 53, { week: 0, shown })),
       talkCall: [0, 1].map((shown) => open('w-talk-hurt-you', 54, { mom: 0, shown })),
       workCall: open('w-sick-work', 86, { mom: 0 }),
+      winter: [0, 1].map((answer) => open('d-lasttrip', 107, { answer })),
+      replay: [open('e-proof', 116), open('e-proof', 116, { answer: 1 })],
+      coast: ['e-sea', 'e-sea-late'].map((id) => [1, 2].map((answer) => open(id, 117, { answer }))),
       seaCall: open('e-proof', 116, { answer: 2 }),
       passedPhone: open('e-snore', 123, { answer: 0 }),
       talk: open('w-talk-hurt-you', 54, { mom: 0, answer: 1 }),
@@ -154,6 +157,16 @@ try {
   for (const x of [r.loan, r.other]) assert.equal(x.me[0], 'momdad6')
   for (const x of [...r.talkCall, r.workCall]) assert.equal(x.me[0], 'worried')
   assert.equal(r.workCall.partner[0], 'momdad1')
+  for (const day of r.winter) assert.equal(day.place, 'beach')
+  assert.deepEqual(r.replay[0].child, r.replay[1].child)
+  assert.match(r.replay[1].text, /12월 25일.*강릉/)
+  for (const [meal, waves] of r.coast) {
+    assert.match(meal.text, /두 그릇/)
+    assert.equal(meal.place, 'places:4') // 순두부집으로 바뀐 그림, 분식집 기본값과 구분한다.
+    assert.equal(waves.place, 'beach')
+    assert.doesNotMatch(waves.text, /앉아/)
+    assert.match(waves.text, /녹음/)
+  }
   assert.deepEqual([r.seaCall.place, r.seaCall.light, r.seaCall.me[0]], ['living', 'night', 'momdad7'])
   assert.match(r.seaCall.text, /셋이 온 거지.*녹음 지운다/)
   assert.equal(r.seaCall.learned, '')

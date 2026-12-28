@@ -52,6 +52,58 @@ try {
   assert.match(when[2], /11월 20일.*22일.*이틀/)
   assert.match(when[3], /12월 25일.*11월 20일/)
   console.log('○ 고2 1월 약속과 녹음, 11월과 12월 회상')
+  // 합격 직후에는 아직 등록 전이다. 여행이 '등록을 포기한 집'으로 분류되어 1월로 밀리면 안 된다.
+  const trips = await page.evaluate(() => {
+    const visit = (november, state) => {
+      const h = startFamily({ name: '하람', girl: 1, mom: 0, diff: 0 }, 510007)
+      h.현금 = 1200
+      h.turn = turnOf('고2-2')
+      h.week = 2
+      const pick = (id, i) => {
+        h.queue = [{ kind: 'story', id, week: h.week }]
+        return choose(h, h.queue[0], i)
+      }
+      pick('d-lasttrip', 2)
+      h.turn = turnOf('고3-11')
+      h.week = 3
+      if (!storyOf('e-proof').if(h)) throw Error('녹음이 사라졌다')
+      h.picks = state === 'none' ? [] : [0, 1]
+      pick('e-proof', november)
+      h.turn = turnOf('고3-12')
+      issueMonth(h)
+      if (november !== 1) return h.queue.some((q) => q.id === 'e-sea')
+      const day = h.queue.find((q) => q.id === 'e-sea')
+      if (!day) throw Error('달력에 여행이 없다')
+      h.offers = ['accept', 'decline', 'waiting'].includes(state) ? [0] : []
+      if (state === 'junior') h.juniorBid = { year: year(h), state: 'win' }
+      h.registered = null
+      h.week = 3
+      h.queue = [{ kind: 'wait', week: 3 }, day]
+      const z = mendSave(JSON.parse(JSON.stringify(h)))
+      holdBack(z)
+      const still = z.queue.find((q) => q.id === 'e-sea')
+      if (!still || z.due.some((d) => d.id === 'e-sea')) throw Error(state + ' · 등록을 고르기도 전에 여행이 사라졌다')
+      if (state !== 'waiting') z.queue.shift()
+      if (state === 'accept') z.registered = 0
+      holdBack(z)
+      if (!z.queue.includes(still)) throw Error(state + ' · 등록이 끝난 뒤 여행이 사라졌다')
+      const text = openStory(z, still).text
+      z.turn++
+      return { text, expired: !storyOf('e-sea').if(z) }
+    }
+    const versions = ['accept', 'decline', 'waiting', 'miss', 'none', 'junior']
+    return { others: [0, 2].map((a) => visit(a, 'accept')), ...Object.fromEntries(versions.map((state) => [state, visit(1, state)])) }
+  })
+  assert.deepEqual(trips.others, [false, false])
+  for (const x of [trips.accept, trips.decline, trips.waiting, trips.miss, trips.none, trips.junior]) {
+    assert(x.expired)
+    assert.match(x.text, /12월 25일/)
+  }
+  for (const x of [trips.accept, trips.junior]) assert.match(x.text, /합격자 조회/)
+  for (const x of [trips.decline, trips.waiting, trips.none]) assert.doesNotMatch(x.text, /붙은 데가 없다|합격자 조회/)
+  assert.match(trips.miss.text, /붙은 데가 없다/)
+  assert.doesNotMatch(trips.none.text, /발표/)
+  console.log('○ 고3 12월 강릉 여행과 등록 순서, 합격·포기·등록 전·미합격·미지원·전문대')
   // 검수 후보는 세 달 합계, 통합판은 큰돈과 평소의 차이를 문장으로 안내한다.
   // 한 빌드의 적자 사례는 모두 같은 방식이어야 한다. 금액 계산은 양쪽이 같다.
   const total = money[0][2].includes('세 달에 ')

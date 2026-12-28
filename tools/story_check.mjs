@@ -279,7 +279,8 @@ const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true,
 const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, faceTale = (s, e) => e
 const gradeNow = (s) => [1.8, 2.6, 3.4][s.turn % 3], forks = { took: (s, id) => s.forks?.[id]?.i ?? -1 }
 const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], menus = [0, 1, 2, 3].map((n) => ({ rank: n < 2 })), goalOf = () => 0, nearGoal = () => 0, dating = () => true
-const juniorWon = () => false, landed = (s) => s.registered != null
+const juniorBid = (s) => s.juniorBid?.year === year(s) ? s.juniorBid : null
+const juniorWon = (s) => juniorBid(s)?.state === 'win', landed = (s) => s.registered != null || juniorWon(s)
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
 const monthsSince = (s, role) => (s.role === role ? 0 : s.turn - (s.tended?.[role] ?? s.turn - 9))
 const tookBefore = (s, kind, from = 0, to = s.turn) => s.history.some((h) => h.turn >= from && h.turn < to && h.board.some((k) => kind.split('|').includes(k.split(':')[0])))
@@ -537,8 +538,8 @@ for (const file of files.filter((f) => !isLines(f))) {
       lived = turns.filter((t) => t != null).slice(0, 12)
     if (lived.length) for (let i = 0; i < 160; i++) states.push(livedState(lived[i % lived.length], i, reads))
     if (lived.length && e.if) {
-      // 시기가 따로 없는 뒷이야기에도 중3 원서·기숙사·수능 이후의 집을 포함한다.
-      const times = e.chain && !e.from && !e.at ? [30, 60, 81, 87, 99, 111, 118, 124] : lived
+      // 뒷이야기도 중3 원서·기숙사·수시 등록이 있는 고3 12월과 정시 이후를 따로 본다.
+      const times = e.chain && !e.from && !e.at ? [30, 60, 81, 87, 99, 111, 117, 118, 124] : lived
       // 같은 달에 폰 유무, 지역, 학교가 한 값으로 고정되지 않도록 달마다 연속된 씨앗을 쓴다.
       for (const [j, turn] of times.entries())
         for (let i = 0; i < 12; i++) states.push(historySample(turn, j * 12 + i, reads))
