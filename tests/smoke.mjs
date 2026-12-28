@@ -291,7 +291,14 @@ async function fold(w, label) {
     // 접힌 가족 줄은 방금 바뀐 값을 5초 보여 주고 원래 값으로 돌아간다. 그것도 끝난 뒤에 견준다.
     ready = () => until(page, () => !document.querySelector('#under .fl-result.hold') && ![...document.querySelectorAll('.fp-mini')].some((el) => el.busy), 15000),
     // 막대와 숫자는 돌리는 사이에도 차오르므로 글과 단추만 견준다.
-    seen = () => page.evaluate(() => [document.getElementById('caption'), ...document.querySelectorAll('#under button, #paper button')].map((n) => n.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ')),
+    // 계절 카드의 덜 급한 줄(season.js 의 data-drop)은 자리에 따라 접었다 편다. 카드를 누를 때는 접기만 하고 크기가 바뀌면 다시 재므로 빼고 견준다.
+    seen = () => page.evaluate(() => {
+      const spare = [...document.querySelectorAll('[data-drop]')].filter((n) => !n.hidden)
+      spare.forEach((n) => (n.hidden = true))
+      const text = [document.getElementById('caption'), ...document.querySelectorAll('#under button, #paper button')].map((n) => n.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ')
+      spare.forEach((n) => (n.hidden = false))
+      return text
+    }),
     spot = ({ view, turn, week, left, kind, id }) => [view, turn, week, left, kind, id].join()
   const from = spot(await stand(page))
   if (!(await ready())) return w.wrong('접기 전에 결과가 끝까지 나오지 않았다')
