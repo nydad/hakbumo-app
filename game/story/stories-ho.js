@@ -326,15 +326,17 @@ const storiesHo = (() => {
     // ── 맞벌이 집 ──
     tale('w-rice', '가족', {
       if: (s) => !on(s, 'separate'),
-      place: 'office', who: 'meOnly', face: 'startled', tone: 'call', alarm: 'phone', light: 'night',
+      place: 'office', who: 'meOnly', face: 'startled', tone: 'smile', alarm: 'chat', light: 'night',
       title: '메시지가 열한 통 와 있다',
       form: 'chat',
       lines: supperChat.lines,
       text: '저녁 회의가 끝났다. {아이}이/가 집 태블릿으로 보낸 톡이 열한 통. 랩을 씌운 밥그릇 세 개가 사진에 보인다. {짝}도 나도 아직 회사다.',
       pick: [
-        { say: '가방을 들고 택시를 잡는다', thought: '밥 식기 전에 갈 수 있을까?', mark: '나서기', fx: '신뢰+9 현금-2 체력-5 짜증+2', then: '집에 오니 {아이}이/가 식탁에 엎드려 자고 있었다. 랩을 벗기니 밥이 아직 따뜻했다. 조금 질었는데 두 그릇을 먹었다. 눈을 비비며 일어난 {아이}이/가 “{나}은/는 진밥 좋아하는구나” 했다. 다음부터 우리 집 밥은 진밥이 됐다.', place: 'dinner', who: 'me', face: 'cheer' },
-        { say: '셋이 영상 통화를 켜고 같이 먹는다', thought: '얼굴 보며 먹으면 좀 나을까?', mark: '함께', fx: '신뢰+5 부부+5 짜증-2 체력-3', then: supperChat.video, place: 'office', tag: '회의실', who: 'meOnly', face: 'giggle' },
-        { say: '“먼저 먹어. 금방 갈게” 하고 답한다', thought: '금방 간다는 말, 지킬 수 있을까?', mark: '기다리기', fx: '스스로+7 신뢰-5 스트레스+3', then: supperChat.late, place: 'kitchenNight', who: 'couple', face: 'quiet' },
+        // 택시를 잡아 서두른 건 아이가 해 놓은 밥을 같이 먹으려는 일이다.
+        { say: '가방을 들고 택시를 잡는다', thought: '밥 식기 전에 갈 수 있을까?', mark: '나서기', plain: true, fx: '신뢰+9 현금-2 체력-5 짜증+2', then: '집에 오니 {아이}이/가 식탁에 엎드려 자고 있었다. 랩을 벗기니 밥이 아직 따뜻했다. 조금 질었는데 두 그릇을 먹었다. 눈을 비비며 일어난 {아이}이/가 “{나}은/는 진밥 좋아하는구나” 했다. 다음부터 우리 집 밥은 진밥이 됐다.', place: 'kitchenNight', who: 'child', face: 'sleepy', light: 'night' },
+        { say: '셋이 영상 통화를 켜고 같이 먹는다', thought: '얼굴 보며 먹으면 좀 나을까?', mark: '함께', fx: '신뢰+5 부부+5 짜증-2 체력-3', then: supperChat.video, place: 'office', tag: '회의실', who: 'meOnly', face: 'giggle', tone: 'video', light: 'night' },
+        // 여기서는 아이가 부모를 기다렸다. 부모가 기다려 주면 좋아하는 아이인지 알 수 없다.
+        { say: '“먼저 먹어. 금방 갈게” 하고 답한다', thought: '금방 간다는 말, 지킬 수 있을까?', mark: '기다리기', plain: true, fx: '스스로+7 신뢰-5 스트레스+3', then: supperChat.late, place: 'kitchenNight', who: 'couple', face: 'quiet', tone: 'tired' },
       ],
     }),
     tale('w-reasons', '집', {

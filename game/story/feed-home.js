@@ -1407,7 +1407,7 @@ const homeLines = [
   { act: 'spell', spell: 'first', phase: 0, st: [2], place: 'kitchen', who: 'me', face: 'uneasy', run: 'talk',
     emote: '...', light: 'dusk',
     t: '시키지도 않은 설거지를 {아이}이/가 해 놨다. 욕실 청소도 하고 수건까지 반듯하게 갰다. 그러고 나서야 성적이 생각만큼 안 나와서 속상하다고 말했다.' },
-  { act: 'spell', spell: 'first', phase: 0, st: [2], place: 'living', who: 'me', face: 'shy', run: 'phone',
+  { act: 'spell', spell: 'first', phase: 0, st: [2], place: 'room', who: 'child', face: 'sleepy', run: 'sleep', light: 'night',
     emote: '땀',
     t: '할머니 전화가 오니까 {아이}이/가 얼른 자는 척을 했다. 성적 물으실까 봐 그런다. 할머니는 깻잎 다 먹었냐고만 하셨다.' },
   { act: 'spell', spell: 'first', phase: 1, st: [2], place: 'roomDay', who: 'meOnly', run: 'rest',
