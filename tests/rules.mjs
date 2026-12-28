@@ -4678,6 +4678,26 @@ test('박자: 옛 저장도 이어지고, 비어 있던 집에는 곧 고를 일
   }
   assert(found, '여섯 주가 지나도 고를 일이 없다')
 })
+test('박자: 아이의 소설에 내 말이 나온 날은 직접 대답하고, 중1 때 한 사과도 기억한다', () => {
+  const s = at(103, 71), id = 'f-villain', event = e.storyOf(id)
+  const item = { kind: 'story', id, week: 0 }
+  s.seen['f-mail'] = 53
+  s.queue = [item]
+  assert(event.if(s))
+  for (const lent of [null, true, false]) assert.equal(e.passOf(s, item, lent), null)
+  assert.equal(e.openStory(s, item).picks.filter((p) => !p.why).length, 3)
+  const read = (i) => e.tell(s, event.pick[i].then)
+  assert.match(read(0), /혼자 밥을 먹는/)
+  s.flags['mail-sorry'] = true
+  assert.match(read(0), /사과했다/)
+  assert.match(read(1), /새 글이 안 올라온다/)
+  assert.match(read(2), /내 말이 또 악당 대사가 됐다/)
+  s.crux = { id: 'paper', step: 4, how: [1, 0, 2] }
+  assert(!event.if(s) && e.crux.clashes(s, id))
+  s.crux = null
+  s.cruxMute = { until: 104 }
+  assert(!event.if(s) && e.crux.clashes(s, id))
+})
 test('박자: 큰돈이 들거나 마음이 크게 움직이는 일은 저절로 지나가지 않는다', () => {
   assert(!e.canPass(e.storyOf('b-shot')), '키 크는 주사')
   for (const story of e.storyBook().all.values())
@@ -7877,10 +7897,15 @@ test('이어짐: 진로 칸 싸움 뒤 석 달 동안은 존댓말로 답하고 
     assert.match(e.tell(s, read('d-gosam', 1, n).then), /저 때문에요/)
   }
   assert.match(e.tell(s, read('d-winter-call', 1).then), /“네.”/)
+  assert.match(e.tell(s, e.storyOf('h-cup').text), /가방을 내려/)
+  assert.match(e.tell(s, read('h-cup', 0).then), /끓여도 돼요/)
+  assert(e.feedOf('hush').find(([r]) => r.t.includes('여섯 시 반에 깨워 줘'))?.[2].talks)
   assert(!e.crux.firstWord(s))
   s.turn = s.cruxMute.until
   e.crux.tick(s)
   assert.equal(read('d-gosam', 2).face, 'home')
+  assert.match(e.tell(s, e.storyOf('h-cup').text), /“어, 왔어/)
+  assert.match(e.tell(s, read('h-cup', 0).then), /끓이면 안 돼/)
   assert.doesNotMatch(e.tell(s, read('d-gosam', 2).then), /목요일에 그거요/)
   assert(!e.crux.clashes(s, 'u-nightcar'))
   s.crux = { id: 'empty', step: 1 }

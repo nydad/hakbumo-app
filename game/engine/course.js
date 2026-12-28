@@ -1238,6 +1238,8 @@ function feedOf(act) {
             says(r, /\{(짝|다른부모)\}|셋이|셋 다|세 식구/, '부부') &&
             !gloom.test(r.face || ''),
           close: ['me', 'family'].includes(r.who) && /home|cheer|giggle|proud|shy/.test(r.face || '') && !String(r.if || '').includes('신뢰'),
+          // 표정이 조용해도 “내일은 깨워 줘”처럼 부모에게 먼저 편하게 말을 거는 줄이 있다.
+          talks: ['me', 'family', 'child'].includes(r.who) && says(r, /“|먼저 (말을 걸|전화|물었)/, 'cruxMute'),
           // {친구}과/와 싸웠다는 줄. 큰일로 이미 크게 싸운 집에는 한동안 안 나온다.
           spat: r.t.includes('{친구}') && /싸웠|싸우고|다투|다퉜|삐[졌쳤]|절교|가 버렸다|가 버려서/.test(r.t),
           // 한 반이어야 말이 되는 줄과 반이 갈려야 말이 되는 줄. 2월에 뒤집은 이름표(klass.js)와 어긋나면 안 나온다.
@@ -1351,7 +1353,7 @@ function feedLine(s, act, extra = {}) {
     if ((apart && odd.apart) || (odd.bed && on(s, 'rooms')) || (home && odd.home) || (extra.sub === 5 && odd.paper)) continue
     if ((countryside(s) && odd.flat) || (railless(s) && odd.rail) || (odd.brag && !strong)) continue
     // 진로 칸 싸움에 져서 아이가 존댓말만 하는 세 달(senior.js 의 cruxMute)에도 살가운 줄은 안 나온다.
-    if ((cold && odd.pair) || ((far || s.cruxMute) && odd.close) || (sore && odd.spat)) continue
+    if ((cold && odd.pair) || ((far || s.cruxMute) && odd.close) || (s.cruxMute && odd.talks) || (sore && odd.spat)) continue
     if (pal && (pal.same ? odd.split : odd.room)) continue
     // 새 반에서 혼자가 되는 일(newkid)을 앞둔 3월에도 단짝은 다른 반이다.
     if (odd.room && s.affairPlan?.some((p) => p.id === 'newkid' && Math.abs(p.turn - s.turn) < 3)) continue

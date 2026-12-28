@@ -2876,11 +2876,14 @@ const storiesF = [
   {
     id: 'f-villain',
     arc: '꿈',
-    // 중1 저녁에 한 말을 ‘사 년 전’이라고 한다. 고2 겨울로 넘기지 않는다.
+    // 4년 전 부모의 말이 소설에 돌아왔다. 댓글을 달지 다음 악당 대사를 보탤지는 직접 고른다.
+    mine: true,
+    // 가을 진로 희망서를 두고 다투기 전에 읽는다. 여름까지 자리가 없던 집만 10월까지 기다린다.
     from: '고2-4',
+    own: '고2-8',
     to: '고2-10',
     week: 0,
-    if: (s) => s.seen['f-mail'],
+    if: (s) => s.seen['f-mail'] && s.crux?.id !== 'paper' && !s.cruxMute,
     topic: '꿈',
     place: 'peek',
     tag: '아이 방',

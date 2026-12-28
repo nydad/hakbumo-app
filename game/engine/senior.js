@@ -346,7 +346,7 @@ const crux = (() => {
   const muteMiss = [
       'd-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook', 'z2-red-fee', 'z2-black', 'h-name',
       // 진로 희망서를 낸 바로 그 주에도 먼저 문제지를 뽑아 달라거나 차 안에서 속내를 털어놓지 않는다.
-      'v-tonight', 'u-nightcar', 'h-asked', 'h-lie',
+      'v-tonight', 'u-nightcar', 'h-asked', 'h-lie', 'f-villain',
     ],
     clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)) ||
       // 쓰러져서 책을 치운 두 달에도 그대로 미룬다.
