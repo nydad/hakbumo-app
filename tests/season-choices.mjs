@@ -246,7 +246,9 @@ console.log('두 기숙학교·생활비·별거·학원 약속·수능 준비�
       s.turn = Math.ceil((x.at + x.keep) / 4)
       assert.equal(e.afterLine(s), null)
     } else {
-      assert.match(later(s, x).text, a)
+      const firstScene = later(s, x)
+      assert.match(firstScene.text, a)
+      assert.equal(firstScene.forkMemory, true)
       if (mode === 'old') delete s.forks[first[1]].memory
       if (mode === 'other') s.forks[first[1]].i = -1
     }

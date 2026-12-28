@@ -1521,7 +1521,12 @@ function afterLine(s, only = null) {
     const ago = x.ago || agoWords(now - x.from),
       names = { ...(neighbor && { 이웃: calledName(neighbor), 이웃이름: neighbor }), ...(pal && { 친구: calledName(pal), 친구이름: pal }) },
       line = (neighbor || pal) && /\{(친구|이웃)(이름)?\}/.test(r.t) ? { ...r, t: tell(s, r.t, names) } : r
-    return sceneLine(s, 'after', line, { back: ago + ', ' + x.title, ago, by: x.by, pick: x.say || tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '', names) })
+    return sceneLine(s, 'after', line, {
+      back: ago + ', ' + x.title, ago, by: x.by,
+      pick: x.say || tell(s, faceTale(s, storyOf(x.id))?.pick?.[x.i]?.say || '', names),
+      // 다음 학년의 대사에 쓰일 일이면 빠르게 보는 집에도 이 줄은 먼저 들려준다.
+      ...(r.forkMemory && { forkMemory: true }),
+    })
   }
   return null
 }

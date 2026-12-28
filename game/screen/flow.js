@@ -207,12 +207,14 @@ function smallRoom(gap = 0) {
 }
 const heavyActs = ['affair', 'sign', 'cling'],
   tailActs = ['after', 'wake', 'hush', 'rule', 'fund', 'lamp', 'away']
+// 첫봄에 아이가 하겠다던 일, 뜻밖에 운이 따른 주말. 흘려보내면 뒤에 남는 게 숫자뿐이다.
+const brightLine = (l) => l.lucky || (l.act === 'child' && l.back)
 function autoLine(l) {
   const young = stage(s) < 2
   // 저절로 지나간 큰일은 두 줄이 한 벌이다. 한 줄만 남으면 무슨 일이었는지 모른다.
   // 배치표 자리가 바뀐 까닭도 건너뛰지 않는다.
   if (l.tale != null || l.rung != null) return true
-  if (l.why || l.slide || l.grew || l.out === -1 || ['grew', 'exam'].includes(l.act)) return smallRoom()
+  if (brightLine(l) || l.forkMemory || l.why || l.slide || l.grew || l.out === -1 || ['grew', 'exam'].includes(l.act)) return smallRoom()
   if (heavyActs.includes(l.act) || tailActs.includes(l.act)) return smallRoom(young ? 4 : 2)
   return smallRoom(young ? 5 : 4)
 }
@@ -334,7 +336,8 @@ function teachClue(line) {
 function showLine(line) {
   line = teachClue(line)
   putLine(line)
-  runScene(line)
+  // 아이가 물컵으로 연주한 바로 밑에 내 안부 전화가 붙어도 주인공은 아직 연주하는 아이다.
+  if (!line.with || brightLine(line) || !flow.lines.some(brightLine)) runScene(line)
   showWhy(line)
   drawLines('', true)
   flowFits()
@@ -361,7 +364,7 @@ function showLine(line) {
     return sfx('good')
   }
   if (line.out === -1) sfx('bad')
-  else if (line.out === 2) sfx('good')
+  else if (line.out === 2 || line.lucky) sfx('good')
 }
 // 성향 하나가 드러난 날. 결과 화면과 흐르는 화면에 같은 이름표가 붙는다.
 const natureStamp = (s, n) =>
@@ -877,7 +880,7 @@ function playScene(lines, done, { out, slip } = {}) {
         flow.lines.forEach((l) => delete l.sign)
         // 한 장에 다 못 들어온 작은 줄 때문에 한 번 더 누르게 하지 않는다. 다음 장에 싣는다.
         const rest = lines.slice(at)
-        if (at < lines.length && early(s) && !slip && rest.every((l) => l.at != null && canWait(l))) {
+        if (at < lines.length && early(s) && !slip && rest.every((l) => l.at != null && canWait(l) && !tellNow(l))) {
           s.pile = [...(s.pile || []), ...rest]
           rest.forEach(dropLine)
           at = lines.length
@@ -965,6 +968,15 @@ function beatSlips(beat) {
 // 곧 올 이야기에 쓸 단서는 미루지 않는다. 그사이 큰일이나 무거운 일이 생겼으면 버린다. 큰일이 난 집에서 지난달 우스운 얘기를 하지 않는다.
 const canWait = (l) => !l.lead && !loneLine(l) && !bigLine(l) && !l.clue
 const airOf = () => (s.affair?.id || s.omen?.id || '') + (s.hush > 0 ? '!' : '')
+// 지난 선택의 답을 한두 줄씩 모으되, 다음 계절을 고르거나 큰일이 벌어지기 전에는 먼저 읽는다.
+// 일을 겪은 뒤에 지난달 농담이 나오지도, 그걸 피하려다가 아이가 해낸 일까지 지워지지도 않게 한다.
+function tellNow(l) {
+  if (brightLine(l) || l.forkMemory) return true
+  if (!l.back) return false
+  if (s.end || l.air !== airOf() || weekNo(s) - l.at >= 7 || (!s.week && s.turn % 3 === 0)) return true
+  return s.queue.some((q) => q.kind === 'story' && (q.week ?? 0) <= s.week &&
+    (quietWeeks[storyOf(q.id)?.as || q.id] || affairIdOf(q.id)))
+}
 function takePile() {
   const air = airOf(),
     list = (s.pile || []).filter((l) => weekNo(s) - l.at < 10 && (!air || l.air === air))
@@ -1010,7 +1022,7 @@ function runWeeks() {
     current(s) || s.end || beat.slips.some((p) => !p.small) || beat.slips.marks || beat.story ||
     (beat.month && s.turn % 12 === 0) ||
     beat.lines.length >= most || size() > room * 0.75 ||
-    beat.lines.some((l) => loneLine(l) || bigLine(l)) ||
+    beat.lines.some((l) => brightLine(l) || loneLine(l) || bigLine(l)) ||
     // 고등학교의 줄은 달을 넘겨 묶지 않는다.
     (beat.lines.length && (young ? old() : beat.month))
   for (let left = 30; left > 0 && !stops(); left--) {
@@ -1043,7 +1055,7 @@ function runWeeks() {
   if (young && !arrived() && !beat.slips.some((p) => !p.small) && !beat.lines[0]?.lead) {
     const small = beat.lines.filter(canWait),
       rest = beat.lines.filter((l) => !canWait(l))
-    if (small.length < 3 && !old() && !rest.some((l) => l.clue)) {
+    if (small.length < 3 && !old() && !rest.some((l) => l.clue) && !small.some(tellNow)) {
       s.pile = small
       beat.lines = rest
     }
