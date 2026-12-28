@@ -882,6 +882,7 @@ const storiesA = [
     alarm: 'calendar',
     big: true,
     title: '반 대표 뽑는데 다들 눈을 피한다',
+    // 떡볶이 모임에 가고 못 가는 일은 친구 사이에 남긴다. 어른들 앞에서 손을 든 일로 아이 성격을 짐작하지 않는다.
     // 시골 집은 아파트가 아니라서 이웃을 옆자리 사람으로 소개한다.
     text: (s) =>
       '학부모 총회에서 선생님이 반 대표 맡아 주실 분 계시냐고 묻자 다들 고개를 숙이고 가정통신문만 들여다봤다. 작년에는 뽑힐 때까지 한 시간을 넘게 앉아 있었다고 한다. ' +
@@ -890,7 +891,7 @@ const storiesA = [
     pick: [
       {
         say: '“저… 제가 해 볼게요”',
-        mark: '나서기',
+        mark: '나서기', plain: true,
         fx: '정보+9 친구+3 체력-4 짜증+3',
         flag: 'chongmu',
         who: 'moms',
@@ -899,8 +900,8 @@ const storiesA = [
       },
       {
         say: '볼펜을 떨어뜨리고 줍는 척한다',
-        mark: '기다리기',
-        fx: '체력+3 짜증-2 친구-4',
+        mark: '기다리기', plain: true,
+        fx: '체력+3 짜증-2 친구-2',
         flag: 'pen',
         who: 'moms',
         next: 'a-green:1',
@@ -2129,7 +2130,7 @@ const storiesA = [
       },
       {
         say: '{이웃} 엄마에게 따로 전화한다',
-        mark: '묻기',
+        mark: '묻기', plain: true,
         fx: '짜증-2 친구+3 체력-4',
         place: 'kitchenNight',
         tone: 'call',
@@ -2598,7 +2599,7 @@ const storiesA = [
       },
       {
         say: '오늘 밤 열한 시에 주차장에 가 보라고 알려 준다',
-        mark: '나서기',
+        mark: '나서기', plain: true,
         fx: '체력-2 짜증+2 친구+3',
         then: '다음 날 만난 {이웃} 엄마는 울어서 눈이 부어 있었다. 따지러 내려갔는데 연애할 때 쳐 주던 노래를 연습하고 있어서, 숨어서 다 듣고 같이 올라왔다고 했다. 말해 주길 잘했다.',
       },
@@ -3062,7 +3063,7 @@ const storiesA = [
       },
       {
         say: '전화를 걸어 바로 사과한다',
-        mark: '나서기',
+        mark: '나서기', plain: true,
         fx: '짜증+2 체력-4 친구+4',
         place: 'chat',
         tone: 'call',
@@ -3344,7 +3345,7 @@ const storiesA = [
       },
       {
         say: '{이웃} 엄마에게 여기 있다고 알린다',
-        mark: '나서기',
+        mark: '나서기', plain: true,
         fx: '체력+3 짜증-3 친구-3',
         then: '{이웃} 엄마가 잠옷에 슬리퍼 바람으로 뛰어왔다. 혼낼 줄 알았는데 왜 밥을 이런 데서 먹냐고만 했다. {이웃}은/는 가면서 나를 한 번 봤는데 고맙다는 눈은 아니었다.',
       },
@@ -4365,7 +4366,7 @@ const storiesA = [
       },
       {
         say: '{짝}을/를 데리고 부엌으로 간다',
-        mark: '함께',
+        mark: '함께', plain: true,
         fx: '부부+6 신뢰+2 체력-4',
         place: 'kitchenNight',
         then: (s) =>

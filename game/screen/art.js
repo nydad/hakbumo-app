@@ -4314,7 +4314,8 @@ const {
       first: firstborn && { girl: !!firstborn.girl, look: casting.firstLook({ ...scene, text: story, tone: caller?.role === 'elder' ? 'call' : tone }) },
       kin: s?.elder?.kind === 'next' ? (raisedByMom(s) ? 2 : 6) : 0,
       yellow,
-      light: scene.light || '',
+      // 저녁에 나눈 이야기가 이튿날 현관에서 이어질 때는 문밖에 아침 빛이 든다.
+      light: scene.light || (where === 'door' && /^(?:다음 날 |이튿날 )?아침에 [^.]*현관/.test(scene.text || '') ? 'day' : ''),
       still: !!scene.still,
       text: scene.text || '',
       job: work?.[1],

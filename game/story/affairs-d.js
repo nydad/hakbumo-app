@@ -609,7 +609,7 @@
         },
         {
           say: '둘이 같이 상담 선생님을 만난다',
-          mark: '함께',
+          mark: '함께', plain: true,
           fx: '부부+4 체력-6 현금-6 스트레스-3',
           heat: -8,
           place: 'counsel',

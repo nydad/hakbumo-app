@@ -225,7 +225,7 @@
         },
         {
           say: '{이웃} 엄마한테 바로 전화한다',
-          mark: '나서기',
+          mark: '나서기', plain: true,
           fx: '친구+2 짜증+3',
           heat: 2,
           tone: 'call',
@@ -493,7 +493,7 @@
         },
         {
           say: '알림을 끄고 나가서 동네를 걷는다',
-          mark: '쉬게',
+          mark: '쉬게', plain: true,
           fx: '체력+3 부부+5 스트레스+5',
           heat: 4,
           place: 'shadows',
@@ -1182,7 +1182,7 @@
       pick: [
         {
           say: '전화를 끊고 학원에 먼저 걸어 본다',
-          mark: '묻기',
+          mark: '묻기', plain: true,
           fx: '체력-5 짜증+2 스트레스-3',
           heat: -9,
           tone: 'call',

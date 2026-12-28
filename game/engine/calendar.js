@@ -2090,7 +2090,9 @@ function choose(s, item, i, by = '') {
   // 내가 어떤 부모인지는 내가 고른 일로만 센다.
   if (!by) {
     s.style[p.mark] = (s.style[p.mark] || 0) + 1
-    s.lately = [...(s.lately || []), p.mark].slice(-5)
+    // 총회에서 손을 안 든 일도 내 선택이지만, 아이에게 말없이 기다려 준 횟수에는 들지 않는다.
+    // 다섯 번의 선택 중 한 자리는 지나가되 다음에 아이에게 한 행동이 벌써 세 번째가 되지 않게 한다.
+    s.lately = [...(s.lately || []), cares || half ? p.mark : ''].slice(-5)
   }
   putFlags(s, r.flag)
   // 낱말로 못 적는 것(수행평가 점수, 빌러 간 곳)은 함수로 남긴다.

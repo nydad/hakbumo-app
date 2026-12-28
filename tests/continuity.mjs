@@ -23,6 +23,53 @@ function scene(s, turn, id, i, week = 0) {
   return { ...view, result }
 }
 
+// 반 대표를 피하려고 볼펜을 떨어뜨린 날. 친구와의 약속은 놓쳤어도 아이에게 말없이 기다려 준 날로 세지 않는다.
+{
+  const make = () => e.makeFamily({ name: '우진', mom: 1, girl: 1, diff: 1, area: 2 }, 49731505 + 197 * 42793)
+  for (const knows of [true, false]) for (const i of [0, 1]) {
+    const s = make()
+    const mark = i ? '기다리기' : '나서기'
+    s.known = knows ? { [mark]: e.likes(s, mark) } : {}
+    const before = { ...s.known }
+    const day = scene(s, 24, 'a-chonghoe', i, 1)
+    assert(!day.picks.some((p) => p.like || p.hidden || p.stale))
+    assert(!day.result.learned)
+    assert.deepEqual(s.known, before)
+    assert.equal(s.style[mark], 1)
+    assert(!s.lately.includes(mark))
+    const delta = Object.fromEntries(day.result.moved)
+    assert(i ? delta.친구 < 0 && delta.친구 >= -4 : delta.친구 > 0)
+    assert(!delta.신뢰 && !delta.스트레스 && !delta.열정)
+    const saved = resume(s)
+    if (i) {
+      assert.match(day.result.then, /볼펜.*떡볶이/)
+      const gate = scene(saved, 25, 'a-green', 0, 1)
+      assert.match(gate.text, /총회 때 볼펜/)
+      assert.match(gate.result.then, /떡볶이.*이번엔 떨어뜨리지 말고/)
+    } else {
+      assert.doesNotMatch(scene(saved, 25, 'a-green', null, 1).text, /볼펜/)
+      assert.match(scene(saved, 26, 'a-chongmu', 2).text, /총무/)
+    }
+  }
+
+  // 이웃·담임과 나눈 말, 배우자에게 한 부탁을 아이에게 한 것으로 읽기 쉬운 보기들.
+  const apart = {
+    'a-chongmu': [2], 'a-guitar': [1], 'a-wrong-chat': [2], 'a-ramen': [1], 'a-sleep': [1],
+    'b-heart': [1], 'f-knee': [0], 'f-healthy': [0], 'f-paper': [1], 'w-skip-couple': [2],
+    'w-moms-open': [1], 'w-moms-post': [2], 'w-moms-hurt-one': [0], 'w-moms-hurt-two': [2],
+    'w-voice-open': [0], 'w-floor-hurt-them': [0, 1, 2],
+  }
+  for (const active of [true, false]) {
+    const s = make()
+    for (const key of Object.keys(s.temper)) s.temper[key] = active
+    for (const [id, picks] of Object.entries(apart)) for (const i of picks) {
+      const story = e.storyOf(id), p = story.pick[i]
+      assert(!e.childCares(s, story, p) && !e.halfWay(s, story, p), id + ' ' + i)
+    }
+  }
+}
+console.log('반 대표와 볼펜, 놓친 떡볶이 모임과 어른들 사이의 일을 아이의 성향과 구분했다')
+
 // 김밥으로 저녁을 때우던 주. 수업은 다섯 번이어도 학원에는 한 번만 다닐 수 있다.
 {
   const id = 'h-full', story = e.storyOf(id)
@@ -1452,14 +1499,26 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
     s = resume(s)
     Object.assign(s.temper, { competitive: k === 3, social: k === 2 })
     const one = scene(s, 33, 'h-secret', i)
+    assert.equal(one.result.place, ['living', 'room', 'room', 'door', 'door'][k])
+    assert.equal(one.result.who, i === 1 ? 'family' : 'me')
+    assert(!one.result.learned && !one.picks.some((p) => p.like || p.hidden))
+    const changes = Object.fromEntries(one.result.moved)
+    if (i === 1) {
+      assert(changes.신뢰 < 0 && !changes.다른신뢰)
+    } else {
+      assert(!changes.부부 && !changes.성실 && !changes.피로)
+      assert(changes.신뢰 > 0 && changes.스트레스 < 0)
+    }
     assert.match(one.text, word)
     assert.doesNotMatch(one.text, /저번에도|이번엔 진짜|차례야/)
     assert.match(one.result.then, reactions[i])
     s = resume(s)
     const next = scene(s, 69, 'h-secret', (i + 1) % 3)
+    assert.equal(next.result.place, 'kitchen')
     assert.match(next.text, [/저번에도/, /이번엔 진짜/, /차례야/][i])
     assert.match(next.text, /운동장/)
     const teen = scene(resume(s), 105, 'h-secret', i)
+    assert.equal(teen.result.place, 'kitchenNight')
     assert.match(teen.text, [/저번에도/, /이번엔 진짜/, /차례야/][(i + 1) % 3])
     assert.doesNotMatch(teen.text + teen.result.then, /지어낸|지금 회사|시험 시간/)
     const again = scene(resume(s), 126, 'h-secret', i)

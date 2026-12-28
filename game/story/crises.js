@@ -157,6 +157,14 @@ const crises = (() => {
     // 시골집에는 엘리베이터가 없다.
     return s.temper.competitive && !countryside(s) ? confidences.race : s.temper.social ? confidences.dark : confidences.hello
   }
+  // 같은 비밀을 털어놓는 장면과 다음 날의 대답에 쓴다. 현관에서 연습한 인사를 밤 부엌으로 옮기지 않는다.
+  function secretPlace(s) {
+    const story = confidence(s)
+    if (story === confidences.hello || story === confidences.race) return 'door'
+    if (story === confidences.photo) return 'living'
+    if (story === confidences.middle) return 'kitchen'
+    return stage(s) > 1 ? 'kitchenNight' : 'room'
+  }
   function confide(s) {
     const last = pastChoice(s, 'h-secret')
     const start = last === 1 ? '“이번엔 진짜 말하면 안 돼.” ' : last === 0 ? '“저번에도 비밀 지켜 줬잖아.” ' : last === 2 ? '“얘기하고 나면 {나} 차례야.” ' : ''
@@ -3904,36 +3912,37 @@ const crises = (() => {
     level: 1,
     photo: true,
     topic: '가족',
-    // 고등학생부터는 냉장고 앞이나 설거지하는 옆에서 말한다.
-    place: (s) => (stage(s) > 1 ? 'kitchenNight' : 'room'),
+    place: secretPlace,
     who: 'me',
     face: 'uneasy',
     tone: 'listen',
     alarm: 'talk',
     title: '“이거 비밀이야”',
     text: confide,
+    // 평소 사이가 좋아야 먼저 들려주는 비밀이다. 지켜 주면 신뢰가 쌓이고 내 이야기도 꺼내면 긴장이 더 풀린다.
+    // 옆에 붙어 있기를 좋아하는지 같은 성향은 짐작하지 않는다. 누구에게 말했는지는 다음 고백에 남는다.
     pick: [
       {
         say: '“알았어. 우리 둘만 아는 거야.”',
-        mark: '함께',
-        fx: '신뢰+8 스트레스-6 부부-5',
+        thought: '지켜 주면 다음에도 얘기해 줄까?',
+        mark: '함께', plain: true,
+        fx: '신뢰+6 스트레스-2',
         then: (s) => confidence(s)[1],
-        place: 'kitchenNight',
-        who: 'family',
+        face: 'shy',
       },
       {
         say: '{짝}에게만 살짝 말한다',
-        mark: '나서기',
-        fx: '부부+8 짝신뢰+5 신뢰-7',
+        thought: '내가 말한 걸 눈치채면 어쩌지?',
+        mark: '나서기', plain: true,
+        fx: '부부+3 신뢰-4',
         then: (s) => confidence(s)[2],
-        place: 'kitchenNight',
         who: 'family',
       },
       {
         say: '“그럼 나도 하나 말해 줄게”',
         thought: '내 얘기도 해 주면 안심할까?',
-        mark: '함께',
-        fx: '신뢰+6 스트레스-4 피로+5 꾸준-2',
+        mark: '함께', plain: true,
+        fx: '신뢰+3 스트레스-5',
         then: (s) => confidence(s)[3],
         face: 'cheer',
       },
