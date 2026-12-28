@@ -29,6 +29,7 @@
 //   aid      무엇을 하면 잦아드나(해요체 한 문장)         why   시작한 주에 내레이션으로 붙는 한두 문장
 //   say      { hot, mid, ease } 겪는 사람의 말풍선
 //   lines    [{ when: 'hot' | 'mid' | 'ease', t, place, who, face, run, emote, light, fx, if }]
+//   dueWeek  (s, a) 이번 주를 넘기면 철이 지나는 장면의 id. 앞에서 고른 일과 등교 여부는 다른 장면과 똑같이 확인한다.
 //   beats    [{ id, after: 앞 이야기 뒤로 몇 주, if: (s, a) => 올까, reveal: 결말 전에 꼭 볼 장면 }]
 //   good · bad  잘 넘긴 끝과 못 막은 끝의 이야기 id       min · max  아무리 빨라도, 아무리 끌어도 몇 주
 //   least    첫날로 거의 끝난 집도 이만큼은 지나야 맺는다(몇 주)
@@ -791,10 +792,13 @@ function affairWeek(s) {
   // 검사 결과를 듣고 모실 곳을 정하기도 전에 결말이 나지 않도록, 거기까지는 빈 주를 먼저 쓴다.
   const reveal = e.beats?.findIndex((b) => b.reveal) ?? -1,
     pending = reveal >= 0 && a.step <= reveal && s.seen[e.beats[reveal].id] == null,
+    dated = !a.moved && now > a.last && e.dueWeek?.(s, a),
+    reserved = dated ? e.beats.findIndex((b, i) => i >= a.step && b.id === dated && s.seen[b.id] == null) : -1,
+    due = reserved >= 0 && canBeat(s, a, e.beats[reserved]) ? reserved : -1,
     late = weeks >= max || (a.over != null && now - a.over >= 2) || now - a.last >= (a.form === 'clock' ? 2 : e.short ? 3 : pending ? 4 : 6),
     // 이달에 벌써 세 번 고르는 집에서는 다음 이야기가 한두 주 기다린다.
     // 날짜를 잡아 둔 일(soon)은 다른 일이 있어도 그 주에 온다.
-    busy = !e.beats?.[a.step]?.soon && ((!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q)))
+    busy = due < 0 && !e.beats?.[a.step]?.soon && ((!pending && monthFull(s)) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q)))
   // 가족 여행을 간 주에는 집에서 벌어지는 일이 한 주 기다린다.
   if ((busy && !late) || examWeek(s) === s.week || s.queue.some((q) => q.week === s.week && String(q.id).startsWith('w-trip-'))) return
   // 이야기가 올 수 있는 주에만 날을 센다. 시험이나 다른 일로 못 고른 주까지 세면 손도 못 써 보고 늦는다.
@@ -860,6 +864,7 @@ function affairWeek(s) {
     if (!call(e[ending], a.shape !== 'brief' || !early(s))) closeAffair(s, ending)
     return
   }
+  if (due >= 0) a.step = due
   while (e.beats?.[a.step] && !told) {
     // 골라 둔 장면을 기다리는 사이에 방학이 되어 그 장면이 못 오면, 건너뛴 장면까지 잃지 않게 거기서부터 다시 고른다.
     if (a.leapt != null && !canBeat(s, a, e.beats[a.step])) a.step = a.leapt
@@ -867,7 +872,9 @@ function affairWeek(s) {
     if (a.shape) nextBeat(s, a, e)
     const beat = e.beats[a.step]
     if (!beat) return
-    if (now - a.last < beat.after) {
+    // 약속한 날이 아직 안 왔거나 방학이라 못 만날 때는 그 자리를 넘기지 않는다.
+    if (a.step === reserved && due < 0) return
+    if (a.step !== due && now - a.last < beat.after) {
       if (a.step > from) a.leapt ??= from
       return
     }

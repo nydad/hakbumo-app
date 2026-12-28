@@ -23,7 +23,7 @@ const leftGrade = (s) => ['초5', '초6', '중1'][limit(Math.floor(leftAt(s) / 1
 // 지금 초등학교에 다니나
 const leftKid = (s) => s.turn < 48
 const leftLast = (s) => leftGrade(s) === '초6'
-// 아직 같은 반인가. 학년이 바뀌면 그 교실의 이야기는 더 오지 않는다. 2월에는 끝만 남긴다.
+// 아직 같은 반인가. 2월에는 방학을 넘긴 조사 결과와 끝 이야기만 남긴다.
 const leftSame = (s) => Math.floor(s.turn / 12) === Math.floor(leftAt(s) / 12)
 const leftOpen = (s) => leftSame(s) && month(s) !== 2
 const leftSchoolYear = (s) => leftSchool(s) && leftOpen(s)
@@ -73,6 +73,7 @@ function leftRelief(s) {
   }[leftWhy(s)]
   if (report === 2) return '“그때 편지 안 받길 잘했어.” 교실 끝으로 자리를 옮겨 주신 뒤로는 누가 뒤에 서도 안 놀란다고 했다.'
   if (leftPromise(s)) return '“우리 그 종이에 한 줄 더 썼잖아.” 단톡방을 만든 애가 먼저 말 걸지 않겠다던 약속을 지키고 있단다.'
+  if (pastAffairChoice(s, 'a-left-sign') === 1) return '“그날 나 이름 쓰는데 손 떨린 거 봤어?” 난 내 이름 쓰느라 몰랐다. “또 그러면 다시 얘기하라고 하셨잖아. 근데 이제 그럴 일 없어.”'
   // 신고만 하고 조사가 끝나기 전에 가라앉은 집
   if (on(s, 'leftReport') && !on(s, 'leftSign')) return '학교에서 조사가 거의 끝났다고 전화가 왔다. 애들이 한 명씩 불려 갔다 온 뒤로는 {아이}을/를 놀리는 애가 없단다.'
   if (on(s, 'leftSorry')) return '우리 집에서 울던 {친구}한테 {아이}이/가 먼저 전화했다. “네가 내 말 옮긴 건 아직도 속상해. 그래도 같이 놀자.”'
@@ -90,6 +91,7 @@ function leftUneasy(s) {
   if (s.seen['w-left-again'] != null) return '‘수학 숙제방’도 처음에는 그냥 숙제하는 방인 줄 알았다며, 이제는 방 이름만 봐도 가슴이 뛴다고 한다.'
   if (pastAffairChoice(s, 'a-left-report') === 2) return '사과 편지를 돌려준 뒤로는 “애들이 내가 안 받아 줬다고 뭐라고 하면 어떡해?” 하고 자꾸 묻는다.'
   if (leftPromise(s)) return '먼저 말을 걸지 말아 달라고 종이에 한 줄 더 적었지만, 그 애 웃음소리만 들려도 움찔한단다.'
+  if (s.seen['a-left-report'] == null && pastAffairChoice(s, 'a-left-sign') === 1) return '“우리 그날 그냥 이름 썼잖아. 나 아직 안 괜찮았는데.” {아이}이/가 내 눈치를 봤다. 빨리 끝내고 싶었던 건 나였나 보다.'
   if (on(s, 'leftReport') && !on(s, 'leftSign')) return '신고한 일은 아직 조사 중이다. 불려 갔다 온 애들이 이제 {아이}을/를 없는 사람처럼 대한단다.'
   if (s.seen['a-left-teacher'] != null) return '단톡방은 진작 없어졌다. “이제 아무도 말도 안 걸어.” 저녁 먹다 들은 그 말이 아직도 마음에 걸린다.'
   return {
@@ -112,7 +114,8 @@ affairs.left = {
   within: 'school',
   kind: 'peer',
   shun: true,
-  when: leftOnDays,
+  // 2월에는 곧 반이 바뀐다. 가을부터 기다린 조짐만으로 새 일을 시작하지 않는다.
+  when: (s) => leftOnDays(s) && month(s) !== 2,
   truths: { nick: 2, missed: 3, told: 2 },
   heat: 63,
   creep: 2.4,
@@ -152,6 +155,15 @@ affairs.left = {
   // 엔진은 beats 를 위에서부터 보고, 조건이 안 맞는 줄은 그 주에 바로 건너뛴다. after 는 앞 이야기를 고른 뒤로 몇 주인지다.
   // 방학에만 맞는 이야기(a-left-summer)는 방학이 낀 집에만 온다. 가을에 터진 집은 그 자리를 학교 이야기로 지난다.
   // 옛 저장에서 겪던 집은 몇 번째까지 봤는지(step)만 들고 온다. 줄의 차례를 크게 바꾸지 않고, 본 이야기는 엔진이 다시 부르지 않는다.
+  // 방학 전에 마지막으로 학교에 가는 주에는 첫 선택에 대한 답부터 듣는다.
+  // 늦게 신고한 집은 방학이 지나 개학한 뒤 조사 결과를 듣는다. 신고하지 않은 집에는 개학 전날이 남는다.
+  dueWeek: (s, a) => {
+    if (!leftSame(s) || a.count >= 2) return
+    const last = month(s) === 12 && s.week === 3
+    if (last && !a.count) return on(s, 'leftReport') ? 'w-left-ask' : on(s, 'leftTeacher') ? 'a-left-teacher' : 'a-left-wait'
+    if (a.count && on(s, 'leftReport') && (month(s) < 3 || (last && weekNo(s) - a.last >= 3))) return 'a-left-sign'
+    if (month(s) === 1) return 'w-left-eve'
+  },
   beats: [
     // 두세 주 뒤. 첫 선택마다 다르다. 7월에 터진 집은 방학 이야기가 먼저 오고 나머지는 개학하면 온다.
     { id: 'a-left-summer', after: 2, if: (s) => leftBreak(s) && !on(s, 'leftReport') },
@@ -159,13 +171,13 @@ affairs.left = {
     { id: 'a-left-teacher', after: 2, if: (s) => leftSchoolYear(s) && on(s, 'leftTeacher') && s.seen['a-left-wait'] == null },
     { id: 'w-left-ask', after: 2, if: (s) => on(s, 'leftReport') && s.seen['a-left-wait'] == null && s.seen['a-left-teacher'] == null },
     // 그 한 달 뒤. 신고한 집은 조사가 끝나고, 안 한 집은 방학을 맞거나 생일 초대에서 빠진다.
-    { id: 'a-left-sign', after: 4, if: (s) => leftOpen(s) && on(s, 'leftReport') },
+    { id: 'a-left-sign', after: 4, if: (s) => leftSame(s) && on(s, 'leftReport') },
     { id: 'a-left-summer', after: 4, if: (s) => leftBreak(s) && !on(s, 'leftReport') },
     { id: 'w-left-party', after: 4, if: (s) => leftSchoolYear(s) && !on(s, 'leftReport') },
     // 또 한 달 뒤
     { id: 'a-left-report', after: 4, if: (s) => leftOpen(s) && on(s, 'leftSign') },
     { id: 'w-left-panel', after: 4, if: (s) => leftOpen(s) && on(s, 'leftCourt') },
-    { id: 'a-left-sign', after: 4, if: (s) => leftOpen(s) && on(s, 'leftReport') && s.seen['a-left-sign'] == null },
+    { id: 'a-left-sign', after: 4, if: (s) => leftSame(s) && on(s, 'leftReport') && s.seen['a-left-sign'] == null },
     { id: 'a-left-summer', after: 4, if: (s) => leftBreak(s) && !on(s, 'leftReport') },
     // 개학 전날 밤. 그 주를 놓쳤거나 방학이 아니면 월요일 아침이 온다.
     { id: 'w-left-eve', after: 2, if: (s) => (month(s) === 8 && s.week === 2) || (month(s) === 1 && s.week === 3) },
@@ -382,7 +394,9 @@ affairStories.push(
         fx: '신뢰+4 스트레스+6 체력-5 짜증+3',
         heat: -2,
         flag: 'leftReport',
-        then: '더 심해지면 그것도 신고하겠다고 하니 {아이}이/가 고개를 끄덕였다. 학교폭력 신고 전화 117에 물어본 대로 학교에 캡처를 드렸고, 조사는 두 주 뒤에 한다. 밤에 {아이}이/가 자기가 뭘 잘못한 거냐고 물어서, 절대 아니라고 몇 번이나 말해 줬다.',
+        then: (s) => '더 심해지면 그것도 신고하겠다고 하니 {아이}이/가 고개를 끄덕였다. 학교폭력 신고 전화 117에 물어본 대로 학교에 캡처를 드렸다. ' +
+          (month(s) === 12 ? '방학 전에 조사관을 만나기로 했다. ' : '조사 날짜가 잡히면 연락을 주신단다. ') +
+          '밤에 {아이}이/가 자기가 뭘 잘못한 거냐고 물어서, 절대 아니라고 몇 번이나 말해 줬다.',
       },
       {
         say: '담임 선생님에게만 먼저 알린다',
@@ -429,8 +443,8 @@ affairStories.push(
     title: '{아이} 물건이 없어진 날',
     // 방학 바로 앞에 터진 집은 개학한 뒤에 온다. 중학교에서는 실내화 대신 체육복이 없어진다.
     text: (s) =>
-      '선생님께는 금요일까지만 말 안 하기로 했는데, ' +
-      (s.seen['a-left-summer'] != null ? '{아이}이/가 조금만 더, 조금만 더 하다가 방학까지 지나갔다. ' : s.turn - leftAt(s) > 1 ? '{아이}이/가 조금만 더, 조금만 더 하다가 두 달이 다 갔다. ' : '{아이}이/가 하루만 더, 하루만 더 하다가 두 주가 갔다. ') +
+      (s.seen['a-left-summer'] != null ? '금요일까지만 말 안 하기로 했는데, {아이}이/가 조금만 더 기다려 달라고 하다 방학까지 지나갔다. ' :
+        weekNo(s) - s.affair?.from === 1 ? '선생님께 말하지 않기로 약속한 금요일이 됐다. ' : '선생님께는 금요일까지만 말 안 하기로 했는데, {아이}이/가 하루만 더 기다려 달라고 한 게 벌써 몇 번째다. ') +
       (leftKid(s) ? '오늘은 실내화가 없어져서 종일 양말만 신고 지냈다고 한다. ' : '오늘은 체육복이 없어져서 체육 시간에 혼자 교복을 입고 서 있었다고 한다. ') +
       '놀리는 단톡방 캡처는 벌써 마흔 장이다. 저녁에 {아이}이/가 먼저 이제 선생님한테 말해도 된다고 했다.',
     pick: [
@@ -932,7 +946,11 @@ affairStories.push(
     alarm: 'knock',
     light: 'night',
     title: '개학 전날 밤에 싼 가방',
-    text: '내일이 개학이라 {아이}이/가 가방을 쌌다 풀었다 한다. 방학 동안 많이 나아진 줄 알았는데, 단톡방에서 자기를 놀린 애들이랑 또 같은 모둠이 되면 어떡하냐고 저녁 내내 묻는다.',
+    text: (s) =>
+      (on(s, 'leftTeacher') && s.seen['a-left-teacher'] == null && s.seen['a-left-wait'] == null
+        ? '개학 전날 밤, {아이}이/가 담임 선생님 얘기를 꺼냈다. “그때 선생님이 한 명씩 불러서 얘기하고 그 방은 없어졌거든. 근데 있잖아.” '
+        : '내일이 개학이라 {아이}이/가 가방을 쌌다 풀었다 한다. 다 챙겼다더니 다시 지퍼를 연다. ') +
+      '“내일 또 걔들이랑 같은 모둠 되면 어떡해?” 아까부터 세 번째다.',
     pick: [
       {
         say: '“내일 교문까지 같이 걸어가자”',

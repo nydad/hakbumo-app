@@ -3690,6 +3690,61 @@ console.log('통과 · 방학 28칸, 첫 시험 성취도 경계와 안방 약�
   console.log('통과 · 단톡방에서 한 실수와 세 집의 모임, 아이에게 한 말, 화해하기까지 걸린 시간과 결말 ' + total + '가지')
 }
 
+// 연말에 다른 일정이 꽉 차도 방학 전에 한 약속은 사라지지 않는다.
+{
+  const next = (s, t, week) => {
+    s.turn = t
+    s.week = week
+    s.acts = [t, 3]
+    s.queue = [{ kind: 'notice', week }]
+    e.affairWeek(s)
+    assert.equal(s.queue.at(-1).kind, 'notice')
+    return s.queue.find((q) => q.affair)
+  }
+  for (const dec of [33, 45, 57]) for (const first of [0, 1, 2]) for (const second of [0, 1, 2]) {
+    let s = family()
+    scene(s, dec, 'a-left-out', first, 2)
+    s = resume(s)
+    const follow = next(s, dec, 3)
+    assert.equal(follow?.id, ['w-left-ask', 'a-left-teacher', 'a-left-wait'][first])
+    if (first === 2) assert.doesNotMatch(e.openStory(s, follow).text, /두 주|두 달/)
+    e.choose(s, follow, second)
+    const reported = first === 0 || second === 0
+    for (let w = 0; w < 3; w++) assert(!next(s, dec + 1, w))
+    s = resume(s)
+    const eve = next(s, dec + 1, 3)
+    if (reported) assert(!eve)
+    const found = reported ? next(s, dec + 2, 0) : eve
+    assert.equal(found?.id, reported ? 'a-left-sign' : 'w-left-eve')
+    assert.equal(e.schoolToday(s), reported)
+    if (reported) assert.equal(e.openStory(s, found).text.includes('저쪽 집'), first === 0)
+    e.choose(s, found, 1)
+    assert.equal(s.affair.count, 2)
+    if (reported) {
+      assert.match(scene(resume(s), dec + 3, 'w-left-good').text, /손 떨린/)
+      assert.match(scene(resume(s), dec + 3, 'w-left-bad').text, /아직 안 괜찮았는데/)
+    }
+  }
+  // 11월에 이미 조사관을 만난 집은 12월 마지막 등교 주에 결과가 나온다.
+  const earlier = family(2540)
+  scene(earlier, 56, 'a-left-out', 0, 1)
+  scene(earlier, 56, 'w-left-ask', 1, 3)
+  earlier.affair.step = 4
+  earlier.affair.count = 1
+  assert.equal(next(resume(earlier), 57, 3)?.id, 'a-left-sign')
+  // 담임에게 알린 뒤 답을 못 듣고 방학까지 넘어간 옛 저장.
+  const old = family(2540)
+  scene(old, 57, 'a-left-out', 1, 2)
+  scene(old, 58, 'a-left-summer', 1)
+  old.affair.step = 1
+  old.affair.count = 1
+  const loaded = resume(old)
+  const eve = next(loaded, 58, 3)
+  assert.equal(eve?.id, 'w-left-eve')
+  assert.match(e.openStory(loaded, eve).text, /그때 선생님이 한 명씩/)
+  console.log('통과 · 따돌림을 처음 알게 된 겨울, 세 학년의 첫 선택과 그 뒤의 대답 27가지, 조사 결과와 예전 저장')
+}
+
 // 따돌림에 대처한 순서가 달라지면 저녁상에서 꺼내는 말과 졸업 편지도 달라진다.
 {
   const closed = e.storyOf('w-left-class')
