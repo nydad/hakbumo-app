@@ -146,6 +146,25 @@ function continuity() {
   const chat = e.buzz, ready = (id, n = 0) => fixture(chat.talkOf(id), n)
   const fits = (s, id) => chat.fits(s, chat.talkOf(id))
   const reload = (s) => e.moments.mend(e.mendSave(JSON.parse(JSON.stringify(s))))
+  // 고2의 회상은 그 집이 보관한 톡에서만 가져온다. 원문 두 줄을 이어도 다른 화자, 사진, 삭제, 재촉은 빼 둔다.
+  {
+    const old = chat.talkOf('oldphone')
+    const lines = chat.talkOf('lunchpair').lines
+    const quote = (said, sent) => {
+      const s = ready('oldphone')
+      Object.assign(s.buzz[0], { id: 'lunchpair', turn: 62, week: 251, said, sent })
+      const z = reload(s), before = copy(z.buzz)
+      const text = old.lines(z)
+      assert.deepEqual(z.buzz, before)
+      assert.match(text[1], /중2 때/)
+      assert.equal(text.at(-1), '이거 나 맞아?')
+      return text.slice(2, -1)
+    }
+    assert.deepEqual(quote(lines.map((t) => [0, t]), 3), ['‘밥 먹을 때마다 누구 옆에 앉을지’', '‘다들 언제 정하는 거야?’'])
+    for (const who of [1, 2, 3, 4]) assert.deepEqual(quote([[0, '옛날 첫 줄'], [who, '다른 말'], [0, '그 뒤의 말']], 3), ['‘옛날 첫 줄’'])
+    assert.deepEqual(quote([[0, '집이야'], [0, '왜 안 읽어']], 1), ['‘집이야’'])
+    assert.deepEqual(quote([[0, '저장된 말']], undefined), ['‘저장된 말’'])
+  }
   for (const id of ['goodnight', 'voicealarm', 'longway', 'onefork', 'onequestion']) {
     const s = ready(id)
     assert(fits(s, id))

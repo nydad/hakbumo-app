@@ -675,7 +675,12 @@ const { buzzTalks, buzzWords } = (() => {
     {
       id: 'oldphone', st: [2], soon: true, dorm: true, warm: true, at: '밤 10:25',
       if: (s) => s.turn >= 100 && !!buzz.first(s),
-      lines: (s) => ['옛날 문자 찾아보다가', grades[year(buzz.first(s))] + ' 때 내가 {나}한테 보낸 거 봐', '‘' + buzz.first(s).said[0][1] + '’', '이거 나 맞아?'],
+      lines: (s) => {
+        // “밥 먹을 때마다 누구 옆에 앉을지” 뒤에 바로 온 질문까지. 답장과 나중에 온 재촉은 붙이지 않는다.
+        const first = buzz.first(s), quote = [first.said[0][1]]
+        if (first.sent > 1 && first.said[1]?.[0] === 0) quote.push(first.said[1][1])
+        return ['옛날 문자 찾아보다가', grades[year(first)] + ' 때 내가 {나}한테 보낸 거 봐', ...quote.map((text) => '‘' + text + '’'), '이거 나 맞아?']
+      },
       back: [
         r('너 맞아. 그날 다 기억나', ['말 진짜 많았네', '귀엽긴 하다'], '신뢰+3'),
         r('그때는 하루에 열 번씩 보냈어', ['요즘은 내가 좀 짧지', '노력해 볼게 ㅇㅇ'], '신뢰+2'),
