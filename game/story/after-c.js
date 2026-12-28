@@ -238,9 +238,9 @@ Object.assign(afterBook, {
   ],
   // ── 아이와 나 ──
   'h-lie': [
-    { t: '{아이}이/가 {친구}네서 숙제하고 오겠다면서 {친구} 엄마한테 물어봐도 된다고 먼저 말했다. 이번엔 진짜인 것 같아서 전화는 안 했다.', place: 'door', who: 'me', face: 'uneasy', run: 'talk', fx: '신뢰+1' },
+    { if: (s) => !s.cruxMute, t: '{아이}이/가 {친구}네서 숙제하고 오겠다면서 {친구} 엄마한테 물어봐도 된다고 먼저 말했다. 이번엔 진짜인 것 같아서 전화는 안 했다.', place: 'door', who: 'me', face: 'uneasy', run: 'talk', fx: '신뢰+1' },
     { t: '{친구} 엄마랑 같이 PC방에 애들을 찾으러 간 뒤로 둘이 문자를 자주 한다. 애들이 집에 왔는지 서로 알려 준다. {아이}은/는 요즘 {친구}네 간다는 말을 안 한다.', place: 'chat', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...' },
-    { t: '목요일에만 놀기로 했는데 {아이}이/가 화요일 저녁에 신발을 신으면서 오늘 미리 놀면 안 되냐고 했다. 된다고 했더니 다음 주에 놀 것까지 미리 놀고 왔다.', place: 'door', who: 'me', face: 'cheer', run: 'walk', emote: '♪' },
+    { if: (s) => !s.cruxMute, t: '목요일에만 놀기로 했는데 {아이}이/가 화요일 저녁에 신발을 신으면서 오늘 미리 놀면 안 되냐고 했다. 된다고 했더니 다음 주에 놀 것까지 미리 놀고 왔다.', place: 'door', who: 'me', face: 'cheer', run: 'walk', emote: '♪' },
   ],
   'h-name': [
     { t: '전화해서 어디냐고 안 묻고 점심 뭐 먹었는지만 물었더니 요즘은 {아이}이/가 전화를 잘 받는다. 오늘도 어디냐고 물을 뻔했는데, 또 안 받을까 봐 참았다.', place: 'living', who: 'me', face: 'home', run: 'phone', fx: '신뢰+1' },

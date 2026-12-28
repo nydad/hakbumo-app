@@ -81,10 +81,25 @@ try {
         const question = v.picks.some((p) => topMarks(p).html.includes('fl-tag ask'))
         return { question, text: askLine(v), memory: s.flags.askTold || '' }
       })
-      return { meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      // 선생님 앞에서 한 말을 듣고 고르는 장면. 자동 진행용 점수로 아이 마음이나 체력을 예고하면 안 된다.
+      s = startFamily({ mom: 0, girl: 1, area: 0, name: '다은', diff: 1 }, 741209)
+      Object.assign(s, { turn: 99, 체력: 32, crux: { id: 'paper', how: [1, 2, 0], step: 4, track: 0, side: 0 } })
+      s.known.정보 = 1
+      const form = visible(openStory(s, story('hx-paper-4')))
+      s.crux.step = 5
+      const last = openStory(s, story('hx-paper-5')), crossroads = visible(last)
+      const costs = last.picks.map((p) => p.tolls)
+      return { form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     const { meal, low, rest, tense, secret } = result
+    assert.match(result.form[2], /누구 말투로 쓰게 될까/)
+    assert.doesNotMatch(Object.values(result.form).join(' '), /좋아할|싫어할|시큰둥/)
+    for (const word of Object.values(result.crossroads)) {
+      assert.doesNotMatch(word, /좋아할|싫어할|시큰둥/)
+      assert.match(word, /내 체력.*수 있어요/)
+    }
+    assert.deepEqual(result.costs, [[-10, -6], [-10, -6], [-10, -6]])
     assert.match(secret.titles[0], /지켜 주면 다음에도/)
     assert.match(secret.titles[1], /내가 말한 걸 눈치채면/)
     assert.match(secret.titles[2], /내 얘기도 해 주면/)

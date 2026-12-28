@@ -85,7 +85,7 @@ const homeThings = (() => {
     if (r.dorm && !(dormTerm(s) && dormWeek(s))) return false
     if (!!r.apart !== on(s, 'separate') && (r.apart || /\{(짝|다른부모)\}/.test(r.t))) return false
     // 큰일이 한창인 집에서는 웃는 줄을 쉰다.
-    return !(gloomy(s) && ['cheer', 'giggle', 'proud'].includes(r.face))
+    return !((gloomy(s) || s.cruxMute) && ['cheer', 'giggle', 'proud'].includes(r.face))
   }
   // 아이가 기숙사나 캠프에 가 있으면 그림에도 어른만 선다.
   const without = { me: 'meOnly', partner: 'partnerOnly', family: 'couple' },

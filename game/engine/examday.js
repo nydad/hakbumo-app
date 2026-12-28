@@ -105,7 +105,7 @@ const { examPlanned, examStops, examGuess, eveBest, eveView, marksView, autoExam
         // 수행평가 0점을 숨기다 싸우는 동안(stories-hx.js 의 report)과 진로 칸 싸움 뒤에 말을 안 하는 동안에는 껴안고 노래하는 글이 안 맞는다.
         !((s.crux?.id === 'report' || s.cruxMute) && box.startsWith('aim-won') && !r.sore) &&
         // 존댓말만 하는 동안에는 반말이 적힌 글도 뺀다.
-        !(s.cruxMute && ['aim-far', 'aim-near'].includes(box) && /“/.test(r.t)))
+        !(s.cruxMute && (['aim-far', 'aim-near'].includes(box) || box.startsWith('eve')) && /“/.test(r.t)))
     // 목표 쪽지를 떼고 붙이는 말은 한 판에 한 번이면 된다. 그다음부터는 쪽지가 안 나오는 말부터 고른다.
     const slips = (r) => box.startsWith('aim-') && /쪽지|포스트잇/.test(r.t)
     const news = open.filter((r) => !words.includes(r.i)),

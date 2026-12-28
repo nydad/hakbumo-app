@@ -937,7 +937,8 @@ const crises = (() => {
     id: 'h-buddy',
     // 단짝과 자고 온 지 얼마 안 된 집(c-allowed)이나 단짝이 막 다녀간 집(a-snail, f-fridge, f-informant)에서 요즘 왜 안 놀러 오냐고 하지 않는다.
     crisis: (s) => s.친구 <= 46 && has(s, 'academy') && lessonsOf(s) >= 3 && year(s) < 10 && studying(s) && ['c-allowed', 'f-fridge', 'f-informant', ...(pastChoice(s, 'a-snail') === 1 ? ['a-snail'] : [])].every((id) => s.turn - (s.seen[id] ?? -99) >= 2),
-    gap: 36,
+    // 같은 친구에게 사 둔 요구르트와 뒷자리 농담은 이 집에서 한 번만 꺼낸다.
+    gap: 120,
     level: 2,
     topic: '친구',
     place: 'kitchenNight',

@@ -550,6 +550,8 @@ function affairIdOf(id) {
 // miss 가 적힌 보기는 아이가 그 방식을 싫어하면 다른 결과가 된다.
 // 아이에게 맡기는 꼴의 일은 맡기느냐 나서느냐에 따라 세기가 다르게 움직인다(forms.js).
 const pickNow = (s, e, p) => {
+  // 날짜를 미룰 수 없는 약속은 서먹한 석 달 동안 대답과 표정을 함께 바꾼다.
+  if (s.cruxMute && p?.hushed) p = { ...p, ...p.hushed }
   // 고등학교의 위기에서 앞에 들은 말에 맞게 골랐는지로 갈리는 보기(stories-hx.js 의 forks)
   if (p?.forks) return { ...p, ...p.forks[crux.fits(s, e.id.split('-')[1], e.pick.indexOf(p)) ? 'right' : 'wrong'] }
   const row = p?.by?.[truthOf(s, affairIdOf(e.id))],

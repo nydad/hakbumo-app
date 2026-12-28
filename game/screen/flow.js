@@ -1424,6 +1424,13 @@ function setPickHints(v) {
   const alike = v.picks.every((p) => p.like === v.picks[0].like && p.stale === v.picks[0].stale)
   for (const p of v.picks) {
     if (alike) p.like = 0
+    // 고등학교 갈림길의 fx는 자동으로 고를 때 쓰는 어림값이다. 어느 쪽이든 드는 몫과 실제 체력 경고만 남긴다.
+    const fork = raws[p.i]?.forks
+    if (fork) {
+      const ways = { fx: fork.right.fx, miss: fork.wrong }
+      p.chips = eitherChips(s, ways)
+      p.tolls = tollsOf(s, ways)
+    }
     p.ask = notYet(source, raws[p.i])
     p.sure = p.ask || p.like || p.stale || p.dare || !childThere(s, source, raws[p.i]) ? 0 : surely(p.chips)
   }
@@ -1482,7 +1489,7 @@ function weighPicks(picks, heavy) {
   for (const p of open) p.same = same
 }
 // 되돌리기 어려운 이야기. 큰일, 고비, 큰돈, 학교나 원서가 바뀌는 보기가 있을 때다.
-const hardPick = (v) => v.big || (v.crisis && !v.warm) || !!v.dig || !!v.look || v.picks.some((p) => p.high || p.safe || (p.heat && p.heatShown) || p.chips.some((c) => moneyKeys.includes(c.key) && Math.abs(c.n) >= 100))
+const hardPick = (v) => v.big || /^hx-/.test(v.id) || (v.crisis && !v.warm) || !!v.dig || !!v.look || v.picks.some((p) => p.high || p.safe || (p.heat && p.heatShown) || p.chips.some((c) => moneyKeys.includes(c.key) && Math.abs(c.n) >= 100))
 // 자세히를 열지 않아도, 무슨 일이 생길 때 무엇을 조심해야 하는지는 알 수 있게 한다.
 function riskNote(p) {
   if (!p.loss) return [p.risk, p.risk]
@@ -2155,7 +2162,7 @@ function noteLine(v) {
     // 이야기의 결과와 어긋나는 버릇은 떠올리지 않는다. 믿고 골랐다가 거꾸로 되면 속은 것이 된다.
     known = v.picks
       .map(({ i, mark }) => ({ mark, like: s.known[mark] || 0, raw: raws[i] }))
-      .filter((p) => p.like && learnedLines[p.mark] && p.raw && agrees(p.raw, p.like) && childMood(p.raw.fx))
+      .filter((p) => p.like && learnedLines[p.mark] && p.raw && !p.raw.forks && agrees(p.raw, p.like) && childMood(p.raw.fx))
       .sort((a, b) => a.like - b.like)[0]
   if (known) return row(tell(s, '{아이}은/는 ' + learnedLines[known.mark][known.like > 0 ? 1 : 0]))
   if (v.hint) return row(quoted(v.hint.text))

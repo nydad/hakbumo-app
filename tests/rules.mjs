@@ -7833,6 +7833,60 @@ test('이어짐: 때와 앞에서 고른 일에 따라 글이 갈리고, 표시�
     assert.equal(when, 116 * 4 + 3, turn + '')
   }
 })
+test('이어짐: 책을 어떻게 했는지와 이어폰 얘기를 어디까지 털어놨는지가 다음 장면에 남는다', () => {
+  const s = at(99, 5)
+  s.crux = { id: 'paper', step: 4, how: [1, 2], track: 0, side: 0 }
+  const form = () => e.tell(s, e.storyOf('hx-paper-4').text)
+  assert.match(form(), /대답도 안 기다리고/)
+  for (const [i, phrase] of [/새벽에 읽던 책/, /책등이 죄다 벽/, /내가 이겼는데/].entries()) {
+    s.crux.how[2] = i
+    assert.match(form(), phrase)
+  }
+  const lost = Object.assign(at(75, 5), { affair: { id: 'lost', form: 'clock', got: [0, 2], turns: [] }, truths: { lost: 'took' } })
+  const letter = () => e.tell(lost, e.storyOf('w-lost-last').text)
+  lost.seen['w-lost-late'] = 74
+  lost.storyAnswers = { 'w-lost-late': { turn: 74, i: 0 } }
+  assert.match(letter(), /한번 껴 보고 싶었다고.*문자로/)
+  lost.truths.lost = 'clean'
+  assert.doesNotMatch(letter(), /껴 보고|문자로/)
+  lost.truths.lost = 'took'
+  lost.storyAnswers['w-lost-late'].i = 1
+  assert.match(letter(), /내가 본 건 아닌데/)
+  lost.affair.got = [0, 1]
+  assert.match(letter(), /통화 버튼/)
+})
+test('이어짐: 진로 칸 싸움 뒤 석 달 동안은 존댓말로 답하고 다음 큰일이 와도 처음 말을 놓은 날이 한 번 나온다', () => {
+  const s = Object.assign(at(104, 5), {
+    week: 2, due: [],
+    crux: { id: 'paper', step: 6, end: 'lost', from: 408, at: 418, how: [0, 0, 2, 0, 0], score: 0, k: 1 },
+    queue: [{ kind: 'story', id: 'v-tonight', week: 2 }, { kind: 'story', id: 'd-gosam', week: 3 }],
+  })
+  e.crux.chose(s, 'paper', 'lost', 0, 0, '', '')
+  assert.deepEqual(s.queue.map((q) => q.id), ['d-gosam'])
+  assert(!s.due.some((q) => q.id === 'v-tonight'))
+  for (const id of ['u-nightcar', 'h-asked', 'h-lie']) assert(e.crux.clashes(s, id))
+  const read = (id, i, n = 0) => {
+    const story = e.faceStory(e.storyOf(id), n)
+    return e.pickNow(s, story, story.pick[i])
+  }
+  for (const n of [0, 1, 2]) {
+    const tv = read('d-gosam', 2, n)
+    assert.equal(tv.face, 'quiet')
+    assert.match(e.tell(s, tv.then), /목요일에 그거요/)
+    assert.match(e.tell(s, read('d-gosam', 0, n).then), /아직 따뜻해요/)
+    assert.match(e.tell(s, read('d-gosam', 1, n).then), /저 때문에요/)
+  }
+  assert.match(e.tell(s, read('d-winter-call', 1).then), /“네.”/)
+  assert(!e.crux.firstWord(s))
+  s.turn = s.cruxMute.until
+  e.crux.tick(s)
+  assert.equal(read('d-gosam', 2).face, 'home')
+  assert.doesNotMatch(e.tell(s, read('d-gosam', 2).then), /목요일에 그거요/)
+  assert(!e.crux.clashes(s, 'u-nightcar'))
+  s.crux = { id: 'empty', step: 1 }
+  assert.match(e.crux.firstWord(s).text, /물 좀/)
+  assert(!e.crux.firstWord(s))
+})
 test('이어짐: 큰일에서 고른 말이 뒤의 글과 편지에 그대로 남고, 표시가 없는 저장은 예전 글이 나온다', () => {
   const s = at(107, 5),
     text = (id, z = s) => e.tell(z, e.storyOf(id).text),

@@ -343,7 +343,11 @@ const crux = (() => {
   const cold = (s) => past(s, 'pair') === 'scar' && year(s) === 9 && s.turn < 119 && s.looseEnds?.pal == null && (s.flags.parted ?? -1) <= s.cruxes.pair.turn
   // 이 위기와 말이 안 맞는 이야기. 첫 장면을 겪은 뒤부터 끝날 때까지 미룬다.
   // 말을 걸지 않는 석 달(cruxMute)에는 아이가 먼저 수다를 떠는 이야기도 미룬다.
-  const muteMiss = ['d-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook', 'z2-red-fee', 'z2-black', 'h-name'],
+  const muteMiss = [
+      'd-mydream', 's-eggs', 'u-short', 'd-chonghoe', 'd-yearbook', 'z2-red-fee', 'z2-black', 'h-name',
+      // 진로 희망서를 낸 바로 그 주에도 먼저 문제지를 뽑아 달라거나 차 안에서 속내를 털어놓지 않는다.
+      'v-tonight', 'u-nightcar', 'h-asked', 'h-lie',
+    ],
     clashes = (s, id) => (!!s.cruxMute && muteMiss.includes(id)) || (!!s.crux && s.crux.step > 1 && !!book()[s.crux.id]?.clash?.includes(id)) ||
       // 쓰러져서 책을 치운 두 달에도 그대로 미룬다.
       (s.turn - s.seen?.['hx-empty-lost'] < 2 && !!book().empty?.clash?.includes(id))
@@ -448,6 +452,16 @@ const crux = (() => {
     if (row.cut === 'late') return ` ${name} 이번에도 수행평가 점수가 낮아서 한 등급이 내려갔다.`
     return row.cut === 'report' ? ` ${name} 0점 받은 수행평가 때문에 한 등급이 내려갔다.` : ` ${name} 쓰러진 뒤로 시험을 제대로 못 봐서 한 등급이 내려갔다.`
   }
+  // 석 달 만에 처음으로 편하게 한 말은 새 위기에 덮이지 않게 한다.
+  // 존댓말로 대답하던 저녁을 미처 못 본 집도 이미 풀린 뒤에는 그 줄을 건너뛴다.
+  function firstWord(s) {
+    const w = s.cruxWake
+    if (s.cruxMute || w?.id !== 'paper' || w.end !== 'lost' || awayNow(s)) return null
+    const r = book().paper.after.lost.slice(w.used).find((row) => row.late)
+    if (!r) return null
+    s.cruxWake = null
+    return sceneLine(s, 'affair', r, { affair: true })
+  }
   // 다섯 장면 사이와 끝난 뒤에 흐르는 한 줄
   function line(s) {
     const now = weekNo(s),
@@ -547,5 +561,5 @@ const crux = (() => {
   }
   // 고3에 위기가 오는 집인가. 고2에 진로 칸을 두고 싸운 집에는 단짝과 같은 원서(pair)가 안 오므로, 겨울 위기가 없으면 고3의 큰일(위의 셋)에 자리를 내준다.
   const seated = (s) => senior(s) && (!s.cruxes?.paper || !!winter(s) || !!s.crux || !!s.cruxes.pair)
-  return { start, week, hold, early, tick, settleDrop, cutLine, line, heavy, away, cold, slump, weakest, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
+  return { start, week, hold, early, tick, settleDrop, cutLine, firstWord, line, heavy, away, cold, slump, weakest, clashes, senior: seated, side, sub, fits: fits5, chose, trouble, note, block, bars, bonus, desk, echo, past }
 })()
