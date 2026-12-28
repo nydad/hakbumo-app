@@ -238,6 +238,25 @@ console.log('두 기숙학교·생활비·별거·학원 약속·수능 준비�
     [[48, 'free1', 2], /사십 분/, [54, 'exam1', 2], /사십 분/],
     [[27, 'lunch56', 1], /설거지할 사람/, [66, 'work2', 0], /설거지는 내 몫/],
   ]
+  // 시험을 혼자 준비해도 10월에 이미 시험지를 두고 얘기한다. 같이 먹은 날을 없던 일로 만들지 않는다.
+  for (const id of ['b-exam-low', 'b-exam-mid', 'b-exam-high']) {
+    const s = home(47)
+    const x = select(s, 54, 'exam1', 2)
+    s.seen[id] = 55
+    const line = later(resume(s), x)
+    assert.doesNotMatch(line.text, /언제 끝났|같이 먹고 싶었|사십 분/)
+    assert.match(line.text, /내가 설명할 테니까/)
+    assert(line.moved.some(([k, n]) => k === '표현' && n > 0))
+  }
+  for (const [first, last] of [[90, 65], [89, 100], [null, 100]]) {
+    const s = home(36)
+    const x = select(s, 54, 'exam1', 0)
+    const slip = (turn, score) => ({ turn, rows: e.skills.slice(0, 5).map((sub) => ({ sub, score: sub === '사회' ? score : 95 })) })
+    s.marksLog = [first && slip(55, first), slip(57, last)].filter(Boolean)
+    const line = later(resume(s), x)
+    assert.equal(line.text.includes('사회가 A'), first === 90)
+    assert.equal(line.text.includes('공책을 못 폈단다'), first !== 90)
+  }
   for (const [first, a, second, b] of chains) for (const mode of ['seen', 'unread', 'other', 'old']) {
     const s = home(62)
     s.after = []
