@@ -155,6 +155,54 @@ try {
   }
   console.log('통과 · 냉장고의 부탁은 누르면 시간표에서 세는 법과 기한이 보이고, 확인해야 별이 붙는다')
 
+  // 이미 결정된 결과는 한 번에 펴도, 한 장씩 읽어도 같다. 작은 화면에서 앞의 대답을 다시 볼 수 있다.
+  for (const [width, height, seed, quiet] of [[320, 510, 71], [390, 664, 72], [390, 664, 71, true], [1280, 800, 71]]) {
+    await page.setViewportSize({ width, height })
+    const ready = await page.evaluate(({ seed, quiet }) => {
+      // 앞서 원서를 보려고 여덟 해를 넘긴 기록과 분리한다. 같은 아이가 간식값 문제를 겪는 날도 본다.
+      put(metKey, [])
+      s = startFamily({ name: '유진', mom: 0, girl: 1 }, seed)
+      fastForward(s, 35)
+      s.week = 3
+      if (quiet) s.affair = { id: 'lend', from: weekNo(s) - 1, last: weekNo(s) - 1, step: 0, heat: 74, peak: 74 }
+      s.queue = [{ kind: 'yearend', page: yearTurn.pages().indexOf('stamps'), week: s.week }]
+      view = 'game'
+      render()
+      return s.asks.done.find((r) => r.who === 'child').ok
+    }, { seed, quiet })
+    const value = () => page.evaluate(() => [s.신뢰, s.열정, s.부부, s.친구, s.체력, s.askLog?.length, s.asks.done])
+    const before = await value()
+    const notes = page.locator('.ye-stamps .ye-card')
+    assert.equal(await notes.count(), 3)
+    assert.equal(ready, seed === 71)
+    assert.equal(await page.locator('.ye-stamps .ye-child.open.now').count(), Number(ready && !quiet))
+    if (width < 810) await page.waitForFunction(() => $('roadmap')?.getAttribute('aria-label')?.includes('초6 첫날'))
+    if (!ready || quiet) {
+      await notes.nth(1).tap()
+      assert.equal(await page.locator('.ye-stamps .ye-card.open').count(), 1)
+    }
+    await page.locator('.ye-stamps .yr-go').tap()
+    assert.equal(await page.locator('.ye-stamps .ye-card.open').count(), 3)
+    for (const i of [0, 2, 0]) {
+      await notes.nth(i).tap()
+      assert(await notes.nth(i).locator('b').first().isVisible())
+      assert.equal(await page.locator('.ye-stamps .ye-card.now').count(), 1)
+    }
+    assert.deepEqual(await value(), before)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.locator('.ye-stamps .yr-go').tap()
+    const k = await page.evaluate(() => s.klass)
+    await page.locator('.ye-klass .yr-go').tap()
+    assert.equal(await page.locator('.ye-klass .ye-card.open').count(), k.list.length)
+    if (quiet) assert.doesNotMatch(await page.locator('.ye-klass .ye-cards').innerText(), /“|웃으면서/)
+    await page.locator('.ye-klass .ye-card').last().tap()
+    assert(await page.locator('.ye-klass .ye-card.now b').isVisible())
+    assert.deepEqual(await page.evaluate(() => s.klass), k)
+    assert.deepEqual(await value(), before)
+    assert.deepEqual(errors, [])
+  }
+  console.log('통과 · 해낸 부탁을 먼저 보여 준 아이와 쪽지 세 장, 한 번에 본 반 배정, 다시 읽어도 한 번만 받는 선물')
+
   // 신뢰를 높인 보람은 수첩과 실제로 아이한테 물어봤을 때 모두 확인할 수 있다.
   for (const [width, height, trust] of [[320, 568, 38], [390, 740, 70], [1280, 800, 50], [360, 640, 39.9], [375, 667, 44.9], [390, 740, 64.9], [320, 568, 71.9], [360, 640, 72], [390, 740, 78], [390, 740, 80]]) {
     await page.setViewportSize({ width, height })

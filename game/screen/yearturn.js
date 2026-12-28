@@ -168,34 +168,49 @@
       )
     )
   }
-  // 하나씩 뒤집는 장. 카드를 눌러도 되고 아래 단추를 되풀이해 눌러도 된다. 다 뒤집으면 단추가 바뀐다.
-  function flips(item, { title, lead, cards, word, cls, after }) {
-    // 다 뒤집어 보고 ‘오늘은 여기까지’에서 돌아온 장은 뒤집힌 채로 둔다.
-    const seen = item.seen === item.page
-    let open = seen ? cards.length : 0
+  // 한 장씩 골라 읽거나 아래 단추로 남은 장을 다 펼친다. 낮은 화면에서 접힌 말은 다시 눌러 읽는다.
+  function flips(item, { title, lead, cards, word, cls, after, first = -1 }) {
+    const seen = item.seen === item.page,
+      focus = cards.findIndex((c) => c.main),
+      start = seen ? (focus < 0 ? 0 : focus) : first
     enter('end', { place: 'living', who: 'none' })
     const draw = () => {
+      const open = $('paper').querySelectorAll('.ye-card.open').length
       $('paper').querySelector('.ye-end').dataset.open = open
-      $('paper').querySelector('.ye-foot').innerHTML = open < cards.length ? btn(word, next, 'yr-go') : foot(item)
+      if (open === cards.length) {
+        item.seen = item.page
+        if (after) $('paper').querySelector('.ye-after').innerHTML = after
+      }
+      $('paper').querySelector('.ye-foot').innerHTML = open === cards.length ? foot(item) :
+        btn(cards.length - open === 1 ? word : open ? '나머지 다 펼치기' : '한꺼번에 펼치기', () => flip(-1), 'yr-go')
+      showDown()
     }
     const flip = (i) => {
-      const n = $('paper').querySelectorAll('.ye-card')[i]
-      if (!n || n.classList.contains('open')) return
-      $('paper').querySelectorAll('.ye-card.now').forEach((c) => c.classList.remove('now'))
-      n.classList.add('open', 'now')
-      n.innerHTML = cards[i].back
+      const rows = [...$('paper').querySelectorAll('.ye-card')],
+        all = i === -1,
+        closed = (n) => !n.classList.contains('open')
+      if (all) i = rows[focus] && closed(rows[focus]) ? focus : rows.findIndex(closed)
+      if (!rows[i]) return
+      const fresh = closed(rows[i])
+      rows.forEach((n, k) => {
+        n.classList.toggle('now', k === i)
+        if ((all || k === i) && closed(n)) {
+          n.classList.add('open')
+          n.innerHTML = cards[k].back
+        }
+      })
+      if (!fresh) return showDown()
       sound(cards[i].good ? 'stamp' : 'page')
       if (cards[i].star && cards[i].good) later(260, () => sound('success'))
-      open = $('paper').querySelectorAll('.ye-card.open').length
-      if (open === cards.length) item.seen = item.page
-      if (open === cards.length && after) $('paper').querySelector('.ye-after').innerHTML = after
       draw()
     }
-    const next = () => flip([...$('paper').querySelectorAll('.ye-card')].findIndex((n) => !n.classList.contains('open')))
     write(
       `<div class="ye-end ${cls}"><h1>${title}</h1>${lead ? `<p class="ye-lead">${lead}</p>` : ''}` +
-        `<div class="ye-cards">${cards.map((c, i) => btn(seen ? c.back : c.front, () => flip(i), 'ye-card ' + (c.cls || '') + (seen ? ' open' : ''))).join('')}</div>` +
-        `<p class="ye-after">${(seen && after) || ''}</p><div class="ye-foot yr-two"></div></div>`,
+        `<div class="ye-cards">${cards.map((c, i) => {
+          const open = seen || i === start
+          return btn(open ? c.back : c.front, () => flip(i), 'ye-card ' + (c.cls || '') + (open ? ' open' : '') + (i === start ? ' now' : ''))
+        }).join('')}</div>` +
+        '<p class="ye-after"></p><div class="ye-foot yr-two"></div></div>',
     )
     draw()
     music(affairHeavy(s) ? seasonTune(s) : 'warm')
@@ -251,24 +266,28 @@
   }
   function stampPage(item) {
     const list = asks.settle(s),
-      good = list.filter((r) => r.ok).length
+      good = list.filter((r) => r.ok).length,
+      first = s.신뢰 >= 45 && !gloomy(s) && !s.cruxMute && !awayNow(s)
+        ? list.findIndex((r) => r.who === 'child' && r.ok) : -1
     save()
     const cards = list.map((r) => ({
+      main: r.who === 'child',
       good: r.ok,
       star: r.star,
       cls: `ye-${r.who}${r.star ? ' ye-starred' : ''}`,
       front: memo(r, true) + (r.star ? starShape : ''),
       back:
-        `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${r.star ? '별 붙인 부탁, ' : ''}${askTalk.name(s, r)}</small><strong>${askTalk.fact(s, r)}</strong>` +
+        `<span class="ye-face">${face(r.who, mood(r), 44)}</span><span class="ye-words"><small>${r.star ? '★ ' : ''}${whose(r)} · ${askTalk.name(s, r)}</small><strong>${askTalk.fact(s, r)}</strong>` +
         `<b>${quote(askTalk.said(s, r))}</b>${r.moved ? `<span class="ye-moved">${movedRow(r.moved)}</span>` : ''}</span>${seal(r)}`,
     }))
     flips(item, {
       cls: 'ye-stamps',
-      title: '올해의 부탁, 어떻게 됐나',
-      lead: year(s) === 2 ? '4월에 냉장고에 붙인 쪽지를 하나씩 뒤집어 보세요.' : '3월에 냉장고에 붙인 쪽지를 하나씩 뒤집어 보세요.',
+      title: '냉장고에서 쪽지를 떼는 날',
+      first,
+      lead: first >= 0 ? tell(s, '{아이}이/가 자기 쪽지부터 펴 놨어요.') : (year(s) === 2 ? '4월' : '3월') + '에 붙인 쪽지예요. 한 장씩 눌러 봐도 돼요.',
       word: '쪽지 뒤집기',
       cards,
-      after: good === list.length ? `${['', '한', '두', '세'][good]} 장 다 해냈어요!` : good ? `${list.length === 3 ? '세' : '두'} 장 가운데 ${['', '한', '두'][good]} 장을 해냈어요.` : '올해는 못 해냈어요. 나빠지는 건 없어요.',
+      after: good === list.length ? `${['', '한', '두', '세'][good]} 장 다 해냈어요!` : good ? `${list.length === 3 ? '세' : '두'} 장 가운데 ${['', '한', '두'][good]} 장을 해냈어요.` : '못 지킨 부탁이 있어도 점수는 깎이지 않아요.',
     })
   }
   function klassPage(item) {
@@ -280,16 +299,17 @@
     flips(item, {
       cls: 'ye-klass',
       title: `${room}이 됐어요`,
-      lead: year(s) === 8 ? tell(s, '{아이}이/가 학교 앱에서 먼저 보고 문자를 보냈어요. 담임 선생님은 3월 2일에 알려 준대요.') : '학교에서 문자가 왔어요. 담임 선생님은 3월 2일에 알려 준대요.',
+      lead: year(s) === 8 && !s.cruxMute && !gloomy(s) && hasSmart(s) ? tell(s, '{아이}이/가 학교 앱에서 먼저 보고 문자를 보냈어요.') : '학교에서 반 배정 문자가 왔어요.',
       word: '이름표 뒤집기',
       cards: k.list.map((r) => ({
+        main: r.who === 'buddy',
         good: r.same,
         star: r.who === 'buddy',
         cls: 'ye-tag-card',
         front: `<span class="ye-words"><small>${kind[r.who]}</small><b>${r.name}</b></span><span class="ye-room">?</span>`,
         back: `<span class="ye-words"><small>${kind[r.who]} ${r.name}</small><b>${quote(klass.say(s, r))}</b></span><span class="ye-room${r.same ? ' ye-same' : ''}">${r.cls}반</span>`,
       })),
-      after: buddy ? tell(s, buddy.same ? '단짝과 같은 반이라 {아이} 친구 사이가 새 학년 내내 조금 더 좋아져요.' : '단짝과 반이 달라서 {아이} 친구 사이가 새 학년에 조금 멀어져요.') : '',
+      after: buddy ? (buddy.same ? '단짝과 한 반이라 친구들과 어울리기 쉬워져요.' : '단짝과 반이 갈려 적응에 시간이 좀 걸려요.') : '',
     })
   }
   function page(item) {
