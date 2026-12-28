@@ -405,6 +405,14 @@ function mendSave(z) {
   if (beforeHighs && typeof mendHigh === 'function') mendHigh(z)
   // 진로 희망서를 두고 다툰 직후에 저장한 옛 판은 같은 주의 대화가 그대로 남아 있다.
   if (z.turn < z.cruxMute?.until && typeof hushQueue === 'function' && z.queue.some((q) => q.kind === 'story' && crux.clashes(z, q.id))) hushQueue(z)
+  // 수시 등록을 기다리다 성탄절 약속이 1월로 밀린 옛 저장. 아직 그 주라면 등록 순서 뒤에 되돌린다.
+  if (z.turn === 117 && z.week === 3 && z.offers?.length && z.seen['e-proof'] === 116 && z.seen['e-sea'] == null && typeof fits === 'function') {
+    const trip = z.due.find((d) => d.id === 'e-sea' && d.turn === 118 && d.from?.turn === 116 && d.tries === 1)
+    if (trip && !z.queue.some((q) => q.id === trip.id) && !atCamp(z) && fits(z, storyOf(trip.id))) {
+      z.due = z.due.filter((d) => d !== trip)
+      slipIn(z, null, { kind: 'story', id: trip.id, week: z.week, from: trip.from })
+    }
+  }
   return z
 }
 function makeFamily(options, seed) {

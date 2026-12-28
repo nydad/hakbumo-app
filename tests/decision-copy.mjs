@@ -79,6 +79,20 @@ try {
       h.registered = null
       h.week = 3
       h.queue = [{ kind: 'wait', week: 3 }, day]
+      if (state === 'waiting') {
+        // 옛 버전은 등록 화면이 열릴 때 여행을 다음 해 1월로 옮겨 버렸다.
+        const old = JSON.parse(JSON.stringify(h))
+        old.queue.pop()
+        old.due.push({ id: day.id, turn: 118, from: day.from, tries: 1 })
+        const resume = (state) => mendSave(JSON.parse(JSON.stringify(state)))
+        const fixed = resume(resume(old))
+        if (fixed.queue.map((q) => q.id || q.kind).join() !== 'wait,e-sea' || fixed.due.some((d) => d.id === day.id))
+          throw Error('옛 판의 등록 화면에 여행이 한 번만 돌아와야 한다')
+        if (fixed.queue[1].from.say !== day.from.say) throw Error('11월에 한 말을 잊었다')
+        const aside = { ...old, flags: { ...old.flags, separate: true } }
+        for (const other of [aside, { ...old, turn: 118 }, { ...old, seen: { ...old.seen, 'e-sea': 117 } }])
+          if (resume(other).queue.some((q) => q.id === day.id)) throw Error('갈 수 없는 약속이 되살아났다')
+      }
       const z = mendSave(JSON.parse(JSON.stringify(h)))
       holdBack(z)
       const still = z.queue.find((q) => q.id === 'e-sea')
