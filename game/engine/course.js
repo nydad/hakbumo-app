@@ -1299,7 +1299,8 @@ function lineForm(s, act, r, ok = () => true) {
     kept = s.flags.forms?.[act],
     can = all.filter(({ f }) => (!f.if || f.if(s)) && ok(f))
   if (!can.length) return null
-  const got = can.find(({ n }) => n === kept) || pickOne(s, 'form/' + act, unmetRows(s, act, can, (x) => x.f), 0)
+  // 전에 직접 해 본 일이 이어지면 그 집에 맞는 꼴부터 쓴다. 시기와 형편 검사는 다른 꼴과 같다.
+  const got = can.find(({ n }) => n === kept) || can.find(({ f }) => f.prefer) || pickOne(s, 'form/' + act, unmetRows(s, act, can, (x) => x.f), 0)
   ;(s.flags.forms ||= {})[act] = got.n
   lineRead(act, got.f)
   return got.f

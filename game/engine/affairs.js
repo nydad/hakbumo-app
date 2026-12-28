@@ -1510,6 +1510,11 @@ function afterLine(s, only = null) {
     if (!r) continue
     s.after.splice(s.after.indexOf(x), 1)
     s.count['after/' + x.id + x.i] = 1
+    // 고른 일과 화면에 실제로 나온 일은 다르다. 큰일에 밀려 못 본 장면을 다음 학년에 회상하지 않는다.
+    if (r.forkMemory) {
+      const [id, memory] = r.forkMemory
+      if (s.forks?.[id]?.i === x.i) s.forks[id].memory = memory
+    }
     // 다음 아이 때 뒤로 미룰 줄은 읽은 때에 적어 둔다(parentdays.js).
     if (r.met && typeof meetStory === 'function') meetStory(r.met)
     // 몇 달을 건너 돌아오는 줄(교복)은 그때를 적어 둔 대로 부른다.
