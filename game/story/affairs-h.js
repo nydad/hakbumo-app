@@ -779,6 +779,7 @@
           place: 'screen',
           who: 'meOnly',
           face: 'focus',
+          tone: 'think',
           by: {
             said: {
               heat: 4,

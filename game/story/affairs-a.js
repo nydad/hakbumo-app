@@ -463,7 +463,7 @@ affairStories.push(
       },
       {
         say: '담임 선생님께만 말씀드린다',
-        mark: '맡기기',
+        mark: '맡기기', plain: true,
         fx: '신뢰+3 스트레스+2 의욕-4',
         heat: -2,
         flag: 'leftTeacher',

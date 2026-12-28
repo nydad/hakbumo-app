@@ -490,7 +490,7 @@
       pick: [
         {
           say: '{아이}한테 사과 편지를 직접 쓰게 한다',
-          mark: '함께',
+          mark: '함께', plain: true,
           fx: '스스로+4 신뢰+1 스트레스+4 체력-3',
           heat: -8,
           place: 'desk',
@@ -539,7 +539,7 @@
         },
         {
           say: '두 집이 같이 만나게 해 달라고 부탁한다',
-          mark: '맡기기',
+          mark: '맡기기', plain: true,
           fx: '짜증+4 체력-5 친구+3',
           heat: -6,
           who: 'teacherMe',
@@ -761,7 +761,7 @@
         },
         {
           say: '학교 상담실에 {아이} 상담을 부탁한다',
-          mark: '맡기기',
+          mark: '맡기기', plain: true,
           fx: '스트레스-6 스스로+3 신뢰-3',
           place: 'counsel',
           face: 'quiet',

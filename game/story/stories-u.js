@@ -1356,6 +1356,8 @@ const storiesU = (() => {
           flag: 'dreamWinter -dreamErased',
           fx: '스스로+7 스트레스+5 짜증+4',
           then: '아침에 보니 종이에 지우고 다시 쓴 자국이 있다. 대학 이름은 그대로고 옆에 ‘떨어져도 여기’라고 적혀 있다. {아이}은/는 식탁에 엎드려 자고 있었다. 나도 두 시까지 못 잤다.',
+          place: 'kitchen',
+          light: 'day',
           face: 'sleepy',
         },
       ],

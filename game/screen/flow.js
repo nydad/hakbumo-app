@@ -2093,8 +2093,8 @@ function storyView(item) {
   // 전화나 문자면 보낸 사람의 얼굴이 함께 뜬다.
   const caller = v.form === 'call' ? v.lines?.map((l) => l[0]).find((name) => name !== '나') : ''
   // 다른 꼴로 온 날(base.js 의 faceStory)에는 처음 꼴의 물건을 찍은 그림을 쓰지 않는다.
-  const near = item.shown ? sober(v) : v,
-    photo = homeFace(s, storyOf(v.id)) ? near : schoolDetail(yarnPhoto(near), schoolDetails[v.id])
+  // 큰일의 표지를 넘겼거나 저장을 다시 열었어도 통화 중인 사람은 그대로 수화기를 든다.
+  const photo = homeFace(s, storyOf(v.id)) ? v : schoolDetail(yarnPhoto(v), schoolDetails[v.id])
   setScene(s, { ...photo, big: v.big || hard, caller, text: [v.text, ...v.lines].join(' ') })
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
   $('week').innerHTML = ''
@@ -2824,8 +2824,6 @@ const foundView = (nature, next) => () => {
   flowSync()
   if (goes) flowWait(wait, next).page = true
 }
-// 전화받는 부모 그림은 웃는 얼굴뿐이다. 큰일을 알리는 전화에서는 수화기 없이 근심하는 얼굴로 선다.
-const sober = (v) => (v.tone === 'call' && v.place !== 'office' && /uneasy|quiet|startled|sulky|tears/.test(v.face) ? { ...v, tone: '' } : v)
 // 미니게임과 원서 화면이 남긴 결과도 같은 모양으로 보여 준다.
 function receiptView(item) {
   if (!item.moved) {

@@ -76,9 +76,9 @@ const grades = ['초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', 
 const keyText = {
   place:
     'living room roomDay desk kitchen kitchenNight door shutDoor dinner paper chat fridge screen peek street academy academyDesk carsNight carFront carBack wayHome shadows umbrella studyCafe liveClass busStop subway playground river riverBike beach stars snack store library pharmacy clinic hospital er office bank pcRoom elevator moving grandma train airport moms gate classroom meeting hallway lab field club cafeteria nurse gym hall counsel tripBus editRoom examRoom interviewRoom dawn lunchbox graduation univ univSpring dorm bootcamp temple cathedral church',
-  who: 'me child partner couple meOnly partnerOnly family friend crush teacher teacherMe teacherM tutor rival grandma grandmaMe grandpa grandpaMe choi moms leader boss neighborDad upstairs guard principal cook consultant discipline interviewer mate doctor nurse landlord laundry none firstMe firstKid firstAll',
+  who: 'me child partner couple meOnly partnerOnly family friend crush teacher teacherMe teacherM tutor rival rivalMe rivalMom grandma grandmaMe grandpa grandpaMe choi moms leader boss neighborDad upstairs guard principal cook consultant discipline interviewer mate doctor nurse landlord laundry none firstMe firstKid firstAll',
   face: 'home school uneasy sulky sleepy giggle focus quiet cheer proud startled shy',
-  tone: 'smile listen tired awkward tears nag call video think upset',
+  tone: 'smile listen tired awkward tears nag call text video think upset',
   alarm: 'talk bell phone chat letter knock calendar pay academy alert',
   topic: '학원 학교 친구 가족 부부 할머니 직장 돈 몸 폰 사랑 꿈 이웃 명절 입시 집 사춘기 놀이',
   mark: '나서기 기다리기 밀기 쉬게 돈 아끼기 함께 규칙 웃기 묻기 정보 맡기기',
