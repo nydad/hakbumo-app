@@ -135,6 +135,7 @@ function sampleState(turn, i) {
   const kinds = ['academy:1', 'academy:2', 'tutor:1', 'live:1', 'study:0', 'self:2', 'hobby:3', 'family', 'rest']
   return {
     turn,
+    subjects: [i % 4],
     week: i % 4,
     name: girl ? '서윤' : '지호',
     magnet: i % 7,
@@ -277,7 +278,7 @@ const grades = ${JSON.stringify(grades)}
 const isVacation = (s) => [1, 7, 8].includes(month(s)), breakStart = () => true, breakEnd = () => true, schoolOut = (s) => month(s) === 2, atCamp = (s) => s.seen['d-winter-camp'] === s.turn || s.queue.some((q) => q.id === 'd-winter-camp')
 const schoolToday = (s) => year(s) < 10 && !isVacation(s), shunned = () => false, aching = () => false, faceTale = (s, e) => e
 const gradeNow = (s) => [1.8, 2.6, 3.4][s.turn % 3], forks = { took: (s, id) => s.forks?.[id]?.i ?? -1 }
-const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], goalOf = () => 0, nearGoal = () => 0, dating = () => true
+const lineWords = () => '합격선은 내신 2.0등급', colleges = [{}], menus = [0, 1, 2, 3].map((n) => ({ rank: n < 2 })), goalOf = () => 0, nearGoal = () => 0, dating = () => true
 const juniorWon = () => false, landed = (s) => s.registered != null
 const lessonFee = { academy: [16, 19, 24, 24], tutor: [30, 36, 45, 45], live: [0, 0, 34, 34], study: [2, 2, 2, 2], online: [4, 4, 5, 5] }
 const monthsSince = (s, role) => (s.role === role ? 0 : s.turn - (s.tended?.[role] ?? s.turn - 9))

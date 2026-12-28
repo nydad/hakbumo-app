@@ -176,6 +176,8 @@ try {
       assert.match(notes.high, /fr-rungs/)
       const fold = page.locator('.fp-strip')
       assert.doesNotMatch(await fold.innerText(), /가족 저녁|대학|다섯 과목|서울 상위/)
+      // 장면이 막 바뀐 0.5초 안의 손은 앞 장면을 누르던 손으로 보고 받지 않는다(flow.js 의 late).
+      await page.waitForFunction(() => performance.now() - flow.since >= 500 * flow.warp)
       await fold.tap()
       await page.waitForSelector('.fp[data-open="true"] .fr-chart .fr-rungs')
       assert.match(await page.locator('.fp-full .fr-goals').innerText(), /가족 저녁/)
