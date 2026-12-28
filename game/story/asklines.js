@@ -270,6 +270,8 @@
     was: (r) => (r.was == null || (unitOf(r) !== '돈' && r.was >= r.need) ? '' : '작년에는 ' + { 돈: (n) => (Math.abs(n) < 1 ? '그대로였어요' : `${moneyText(n)} ${n < 0 ? '줄었어요' : '늘었어요'}`), 점: (n) => (Math.round(n) ? `${Math.abs(n)}점 ${n < 0 ? '떨어졌어요' : '올랐어요'}` : '안 올랐어요'), 달: (n) => (n ? monthsText(n) : '한 달도 없었어요'), 번: (n) => (n ? `${timesText(n)} 했어요` : '한 번도 안 했어요') }[unitOf(r)](r.was)),
     said(s, r) {
       // 줄여서 지킨 약속에 실패한 날의 핀잔을 붙이지 않는다.
+      if (r.half && r.who === 'teacher' && early(s) && s.신뢰 >= 70 && !s.omen && !s.affair && !s.cruxMute && !gloomy(s))
+        return tell(s, '“{아이}이/가 먼저 물어보던데요. ‘선생님, 저희 이제 동그라미죠?’”')
       if (r.half) return {
         child: '“조금 줄이긴 했어도 우리 약속 지킨 거지? 나 동그라미 크게 친다?”',
         partner: '“우리 중간에 다시 정한 건 지켰네. 고마워.”',
@@ -297,7 +299,10 @@
       if (u === '돈') return r.got > 0 ? `${moneyText(r.got)} 늘었어요${r.ok || r.need <= 1 ? '' : `. ${moneyText(r.need - r.got)}이 모자랐어요`}` : r.got < 0 ? `${moneyText(r.got)} 줄었어요` : '그대로예요'
       if (u === '점') return r.got > 0 ? `${r.got}점 올랐어요${r.ok ? '' : `. ${r.need - r.got}점 모자랐어요`}` : '안 올랐어요'
       const short = r.need - r.got
-      if (r.half) return `${amount(r, r.got)} 해냈어요. 다시 정한 약속은 ${amount(r, r.cut)}${particle(amount(r, r.cut), '이었어요/였어요')}`
+      if (r.half) {
+        const cut = amount(r, r.cut)
+        return r.got === r.cut ? `다시 정한 ${cut}을 다 채웠어요` : `${cut}${particle(cut, '으로/로')} 줄였는데 ${amount(r, r.got)}이나 해냈어요`
+      }
       if (r.ok) return `${amount(r, r.got)} 했어요${r.far ? '. 꾸준히 이어 가서 상도 하나 더 받았어요' : ''}`
       // 도중에 줄인 부탁은 줄인 만큼으로 견준다. ‘다섯 달로 줄이자’고 해 놓고 마지막에 여덟 달에서 모자란 만큼을 적으면 어긋난다.
       if (r.cut) return `${r.got ? amount(r, r.got) + ' 했어요' : '한 ' + (u === '달' ? '달' : '번') + '도 못 했어요'}. ${amount(r, r.cut)}${particle(amount(r, r.cut), '으로/로')} 줄였는데 ${amount(r, r.cut - r.got)} 모자랐어요`

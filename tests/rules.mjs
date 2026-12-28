@@ -4255,6 +4255,18 @@ test('부탁: 다 채우면 한 걸음 더, 못 채우게 되면 줄여 준다. 
 })
 test('부탁: 처음 목표, 다시 정한 약속, 모자랐을 때를 세 사람의 말과 졸업 기록에서 구분한다', () => {
   const { asks, askTalk } = globalThis
+  const proud = at(47)
+  const reduced = { key: 'rest', who: 'teacher', need: 8, cut: 4, got: 4, half: true, ok: false }
+  assert.equal(askTalk.fact(proud, reduced), '다시 정한 네 달을 다 채웠어요')
+  assert.equal(askTalk.fact(proud, { ...reduced, got: 6 }), '네 달로 줄였는데 여섯 달이나 해냈어요')
+  assert.equal(askTalk.fact(proud, { ...reduced, key: 'table', who: 'child', need: 60, cut: 36, got: 40 }), '36번으로 줄였는데 40번이나 해냈어요')
+  proud.신뢰 = 70
+  assert.match(askTalk.said(proud, reduced), /선생님, 저희 이제 동그라미죠/)
+  proud.신뢰 = 69
+  assert.doesNotMatch(askTalk.said(proud, reduced), /동그라미/)
+  proud.신뢰 = 80
+  proud.cruxMute = true
+  assert.doesNotMatch(askTalk.said(proud, reduced), /동그라미/)
   for (const [who, key] of [['child', 'light'], ['partner', 'us'], ['teacher', 'rest']]) {
     for (const [got, ok, half] of [[3, false, false], [4, false, true], [5, false, true], [8, true, false]]) {
       const s = at(118)
