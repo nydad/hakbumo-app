@@ -180,6 +180,62 @@ try {
     if (id === 'a-graduation') assert.equal(out.cost, -32)
   }
   console.log('○ 개구리, 학부모 총회, 졸업식 고깃값, 휴대폰 고장까지 선택 전후 확률과 경보 대조')
+  // 기뻐하거나 막 울음을 그친 아이에게 '덜 통했다'는 말이 이어지지 않는다.
+  // 실제 장기 마지막 판에서 변화를 펴고, 체력이 모자란 날의 경고와 비교한다.
+  await page.setViewportSize({ width: 390, height: 765 })
+  const ending = await page.evaluate(() => {
+    put(marksKey, false)
+    const game = (energy) => {
+      s = startFamily({ mom: 0, girl: 1, area: 0, name: '다은', diff: 1 }, 741209)
+      const item = { kind: 'story', week: 2, id: 'z2-late20-4', shown: true }
+      Object.assign(s, { turn: 44, week: 2, 체력: energy, queue: [item], yarn: { id: 'late20', step: 4, how: [1, 1, 0] } })
+      s.known.기다리기 = likes(s, '기다리기')
+      view = 'game'
+      pickStory(item, openStory(s, item), 0)
+      const r = s.unread, box = document.querySelector('#under .fl-result')
+      const fold = box.querySelector('.fl-rest')
+      const info = { text: r.then, quiet: r.still, first: box.textContent, fold: fold?.textContent, before: !!box.querySelector('.fl-why-so, .fl-told, .fp-chips, .fl-gauges') }
+      if (fold) H[fold.dataset.click]()
+      return { ...info, after: box.textContent, chips: !!box.querySelector('.fp-chips') }
+    }
+    const story = game(85), low = game(31)
+    const change = (by, moved) => {
+      const r = { causes: [{ by, moved }], moved: [['신뢰', 4], ['체력', -8], ['피로', 6]] }
+      put(marksKey, true)
+      const [, all] = changeRows(s, r, null, false)
+      return [bareText(causeRow(s, r)), bareText(all)]
+    }
+    return { story, low, stale: change('stale', [['신뢰', 1], ['열정', 1]]), less: change('less', [['신뢰', 4]]) }
+  })
+  assert.match(ending.story.text, /졌는데요/)
+  assert(ending.story.quiet && !ending.story.before && ending.story.chips, JSON.stringify(ending.story))
+  assert.match(ending.story.fold, /오늘 바뀐 것/)
+  assert.doesNotMatch(ending.story.first, /덜 통|시큰둥|지쳤지만/)
+  assert.match(ending.story.after, /체력/)
+  assert.equal(ending.low.quiet, false)
+  assert.match(ending.low.first, /체력|지쳤/)
+  assert.equal(ending.stale[0] + ending.less[0], '')
+  assert.match(ending.stale[1], /사이와 의욕이 조금 덜 올랐어요/)
+  assert.match(ending.less[1], /사이가 덜 멀어졌어요/)
+  console.log('○ 장기 마지막 판의 글, 펼쳐 보는 수치와 성향, 낮은 체력 대조')
+  const transfer = await page.evaluate(() => {
+    const p = storyOf('w-skip-belly').pick[1]
+    const why = (say) => bigForms.reason(s, { id: 'skip', turns: [{ say, n: 8 }] }, 'bad')
+    return {
+      picture: [p.place, p.who, p.face],
+      school: endedIn('bad', 12, 'skip'), normal: endedIn('bad', 12, 'lost'),
+      left: endedIn('moved', 12, 'skip'), back: endedIn('good', 12, 'skip'),
+      lifted: why(p.say), other: why('다른 말'),
+    }
+  })
+  assert.deepEqual(transfer.picture, ['gate', 'child', 'quiet'])
+  assert.match(transfer.school, /배움터/)
+  assert.match(transfer.normal, /막지 못/)
+  assert.match(transfer.left, /이사/)
+  assert.match(transfer.back, /12주/)
+  assert.match(transfer.lifted, /다음 날엔 방문까지 잠갔다/)
+  assert.doesNotMatch(transfer.other, /이불|잠갔다/)
+  console.log('○ 배움터와 원래 반 복귀, 이사, 다른 큰일의 마무리와 등교 첫날 대조')
   // 앞 글을 넘긴 직후에도 ‘자세히’로 내용을 읽을 수 있다. 같은 손이 답까지 고르면 안 된다.
   await page.setViewportSize({ width: 360, height: 640 })
   await page.evaluate(() => {

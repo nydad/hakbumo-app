@@ -2877,10 +2877,12 @@
 [data-curtain='good'] .fl-curtain i {
   background: #1f7a58;
 }
+[data-curtain='school'] .fl-curtain b,
 [data-curtain='moved'] .fl-curtain b {
   color: #3d3a70;
   border-color: #6a66a8;
 }
+[data-curtain='school'] .fl-curtain i,
 [data-curtain='moved'] .fl-curtain i {
   background: #57539a;
 }
@@ -3952,7 +3954,7 @@
   background: #ffe6da;
   border-color: #c2563d;
 }
-.fl-why-so:is(.half, .stale) {
+.fl-why-so:is(.less, .half, .stale) {
   color: #3d3550;
   background: #e8e1f3;
   border-color: #8a7bb0;
@@ -4392,6 +4394,20 @@
 @media (max-width: 810px) {
   .shut .fl-endtext {
     display: block;
+  }
+  /* 배움터로 옮긴 날은 아래에 아직 힘든 일까지 한 줄 더 나온다. 이름표가 두 사람의 눈을 덮지 않게 한다. */
+  .shut[data-curtain='school'] .fl-endname > span,
+  .shut[data-curtain='school'] .fl-curtain small {
+    display: none;
+  }
+  .shut[data-curtain='school'] .fl-curtain {
+    top: 36px;
+    gap: 4px;
+  }
+  .shut[data-curtain='school'] .fl-curtain b {
+    padding: 2px 11px 5px;
+    font-size: clamp(17px, 5vw, 21px);
+    border-width: 3px;
   }
   /* 이름과 끝난 때는 그림 위의 이름표에 적혀 있다. */
   .shut[data-curtain='good'] .fl-endname,

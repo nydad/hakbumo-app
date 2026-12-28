@@ -185,6 +185,8 @@ const bigForms = (() => {
     if (a.form === 'clock') return good ? '정해진 날이 오기 전에 할 일을 다 했다.' : `할 일 ${count[affairs[a.id].way.todo.length]} 가지 가운데 ${count[a.got.length] || '한'} 가지${a.got.length ? '밖에' : '도'} 못 했는데 정해진 날이 와 버렸다.`
     if (good) return best ? `‘${say}’ 쪽을 고른 날 제일 많이 나아졌다.` : '매주 조금씩 가라앉았다.'
     if (a.slid > Math.max(12, best?.n || 0)) return '도움이 되는 카드를 안 고른 동안 매주 조금씩 더 심해졌다.'
+    if (how === 'bad' && a.id === 'skip' && best?.say === storyOf('w-skip-belly').pick[1].say)
+      return '이불을 걷은 날엔 학교에 갔지만, 다음 날엔 방문까지 잠갔다.'
     return best ? `‘${say}’ 쪽을 고른 날 제일 크게 나빠졌다.` : '크게 나빠진 날은 없었지만 끝까지 가라앉지 않았다.'
   }
   // 얼마나 힘든지는 숫자가 아니라 말로 한다.

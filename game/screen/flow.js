@@ -2208,8 +2208,11 @@ function pickStory(item, v, i) {
   if (typeof gifts !== 'undefined' && !autoOn() && !v.only) r.near = gifts.near(s, faceTale(s, storyOf(item.id))) || ''
   if (r.dare) r.dare.from = { place: v.place, tag: v.tag, who: v.who, light: v.light }
   if (a && r.affair?.over) Object.assign(r.affair, { id: a.id, weeks: a.weeks, who: a.who, deed: bestDeed(says) })
-  // 큰일의 마지막 장이나 눈물이 난 이야기. 결과에서 글과 그림만 남긴다.
-  tellResult({ title: v.title, ...r, still: v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair) })
+  // 네 번에 걸친 이야기의 마지막과 꿈꾸던 대학의 소식을 듣는 밤도 대사로 끝낸다.
+  // 큰 변화나 위험선은 원래대로 보이고, 잔잔한 날의 수치는 ‘오늘 바뀐 것’에 그대로 있다.
+  const lastScene = /^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) && !r.dare && !r.slipped && !r.affair && r.size !== 'big' &&
+    !r.moved.some(([k, n]) => k === '체력' ? n < 0 && s[k] < 30 : (k === '피로' || k === '스트레스') && n > 0 && s[k] >= 70)
+  tellResult({ title: v.title, ...r, still: lastScene || v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair) })
 }
 // 결과를 읽다가 창을 닫아도, 다시 열면 그 결과부터 마저 읽는다.
 function tellResult(r) {
@@ -2241,22 +2244,29 @@ function endRows(r) {
     `<p class="fl-endtext">${quoted(r.then)}</p>` +
     (word ? `<p class="fl-endword"><small>${word.who === 'child' ? s.name : tell(s, '{짝}')}</small><b>${word.text}</b></p>` : '') +
     (deed ? `<p class="fl-enddeed"><small>${month}</small><b>${quoted(/^“[^“”]*”$/.test(deed.say) ? deed.say : `‘${deed.say}’`)}</b></p>` : '') +
-    `<p class="fl-endname"><b>${bigName(id)}</b> ${endedIn(over, weeks)}${left && `. ${left}`}</p>` +
+    `<p class="fl-endname"><span><b>${bigName(id)}</b> ${endedIn(over, weeks, id)}.</span>${left && ` ${left}`}</p>` +
     // 막지 못했는데 까닭을 모르면 운이 나빴다고 느낀다. 다음에 무엇을 달리할지 한 줄만 적는다.
     (over === 'bad' && why ? `<p class="fl-endwhy">${quoted(tell(s, why))}</p>` : '')
   )
 }
-const endedIn = (over, weeks) => (over === 'moved' ? '이사 오면서 끝났어요' : over === 'good' ? (weeks > 1 ? `${weeks}주 만에 끝났어요` : '이제 끝났어요') : '막지 못했어요')
+// 배움터로 옮기는 건 출석을 이어 가는 길이다. 힘든 아침이 남는다는 안내는 그대로 둔다.
+const schoolChange = (id, over) => id === 'skip' && over === 'bad'
+function endedIn(over, weeks, id) {
+  if (schoolChange(id, over)) return '당분간 배움터에 다녀요'
+  if (over === 'moved') return '이사 오면서 끝났어요'
+  if (over === 'good') return weeks > 1 ? `${weeks}주 만에 끝났어요` : '이제 끝났어요'
+  return '막지 못했어요'
+}
 // 휴대폰에서는 처음 터진 날처럼 그림이 화면을 채운다. 이야기의 끝도 같은 장에 적혀 있어서 한 번만 누르면 된다.
 function shutScene(r) {
   const { id, over, weeks, who } = r.affair
   $('book').classList.add('curtain', 'shut')
   $('book').classList.remove('drawn')
-  $('book').dataset.curtain = over
+  $('book').dataset.curtain = schoolChange(id, over) ? 'school' : over
   setScene(s, { ...portrait(who, r, over === 'bad' ? 'quiet' : ''), big: true })
   $('stamp').innerHTML =
     `<div class="fl-curtain"><small>${tell(s, { child: '{아이}이/가 겪은 일', me: '내가 겪은 일', couple: '우리 부부가 겪은 일' }[who])}</small><b>${bigName(id)}</b>` +
-    `<i>${endedIn(over, weeks)}</i></div>`
+    `<i>${endedIn(over, weeks, id)}</i></div>`
   // 사람이 종이 위에 서게 그만큼 그림을 올린다.
   $('book').style.setProperty('--foot', $('under').offsetHeight + 'px')
 }
@@ -2335,6 +2345,7 @@ function affairRow(a) {
     more = stepWords(a.step)
   if (a.over === 'good') return row('good', '한고비를 넘겼다. 다 없던 일이 된 것은 아니다.')
   if (a.over === 'moved') return row('moved', '이사 와서 학교를 옮기면서 이 일은 끝났다.')
+  if (schoolChange(a.id, a.over)) return row('moved', '당분간 배움터에 다닌다.', affairLeft(s))
   if (a.over) return row('bad', '일이 커지는 걸 막지 못했다.', affairLeft(s))
   if (a.was == null && clock) return row('bad', '오늘 하루로 안 끝난다. ' + more)
   if (a.was == null) return row('bad', `오늘 하루로 안 끝난다. ${s.affair && (affairs[s.affair.id]?.short || s.affair.shape === 'brief') ? '몇 주' : '몇 달'} 동안 이어진다.${more && ' ' + more}`, more ? '' : a.aid, meter)
@@ -2462,16 +2473,13 @@ function causeRow(s, r) {
   const words = {
       like: ['heart', '{아이}이/가 좋아하는 방식이라 더 잘 통했어요', '더 잘 통했어요'],
       dislike: ['alert', '{아이}이/가 싫어하는 방식이라 덜 통했어요', '덜 통했어요'],
-      less: ['heart', '{아이}이/가 원래 좋아하는 방식이라 덜 서운해했어요', '덜 서운해했어요'],
-      half: ['chat', '{아이}이/가 썩 좋아하는 방식은 아니라서 조금 덜 통했어요', '조금 덜 통했어요'],
-      stale: ['chat', '좋아하는 일도 자주 하니까 {아이}이/가 시큰둥해졌어요', ''],
     },
     c = (r.causes || []).findLast((c) => words[c.by]),
     // 큰일이 막 터진 날은 그 이름이 위에 크게 있다.
     shock = r.affair?.was != null && (r.causes || []).findLast((c) => c.by === 'shock'),
     hit = shock && movedChips(s, shock.moved)[0]
   let why = ''
-  if (c && !r.learned && (c.by !== 'stale' || staleTold(r))) {
+  if (c && !r.learned) {
     const [pic, text, end] = words[c.by]
     // 성향을 아는 집에는 그 성향의 이름으로 까닭을 적는다.
     why = `<p class="fl-why-so ${c.by}">${icon(pic, 20)} <b>${c.nature && end ? `‘${c.nature}’라서 ${end}` : tell(s, text)}</b></p>`
@@ -2482,7 +2490,22 @@ function causeRow(s, r) {
     (hit ? `<p class="fl-cause"><span>${shock.why || `${shock.name} 때문에`} ${moveWords(hit, true)}</span></p>` : '')
   )
 }
-// 자주 해서 시큰둥하다는 말은 한 해에 두 번까지만 한다. 껐다 켜서 같은 결과를 다시 읽을 때는 그대로 보인다.
+// 함께 웃거나 겨우 속내를 털어놓은 날에도 성향과 반복에 따라 사이와 의욕이 덜 움직인다.
+// 아이가 시큰둥했다고 단정하지 않고, 펼쳐 본 수치 곁에 바뀐 폭만 설명한다.
+function adjustmentRow(r) {
+  if (r.learned) return ''
+  const c = r.causes?.findLast((v) => ['less', 'half', 'stale'].includes(v.by))
+  if (!c || (c.by === 'stale' && !staleTold(r))) return ''
+  const less = c.by === 'less',
+    bond = c.moved?.some(([k]) => k === '신뢰'),
+    drive = c.moved?.some(([k]) => k === '열정'),
+    why = c.by === 'stale' ? '요즘 자주 쓴 방식이라' : less ? '평소 잘 맞는 방식이라' : '평소엔 잘 안 맞는 방식이라',
+    change = drive
+      ? (bond ? '사이와 의욕이' : '의욕이') + (less ? ' 덜 떨어졌어요' : ' 조금 덜 올랐어요')
+      : less ? '사이가 덜 멀어졌어요' : '사이가 조금만 좋아졌어요'
+  return `<p class="fl-why-so ${c.by}">${icon('chat', 20)} <b>${why} ${change}</b></p>`
+}
+// 반복에 관한 말은 한 해에 두 번까지만 한다. 껐다 켜서 같은 결과를 다시 읽을 때는 그대로 보인다.
 function staleTold(r) {
   if (r.staleSaid != null) return r.staleSaid
   const at = s.staleSaid?.year === year(s) ? s.staleSaid : (s.staleSaid = { year: year(s), n: 0 })
@@ -2507,23 +2530,26 @@ function changeRows(s, r, big, ended) {
       .filter((c) => c.key !== big?.key)
       .sort((a, b) => size(b) - size(a))
   // 졸업하는 날에는 점수표를 펴지 않는다.
-  if (!list.length || s.turn === lastTurn(s)) return [chipRow(list), '']
+  if (s.turn === lastTurn(s)) return [chipRow(list), '']
+  const note = r.affair?.over ? '' : adjustmentRow(r)
+  if (!list.length && !note) return ['', '']
   const small = !big && !ended && list.every((c) => size(c) < 3),
     cash = list.find((c) => moneyKeys.includes(c.key)),
     lead = (small && cash) || list[0],
     // 제일 크게 바뀐 것만 보이면 나쁜 것만 눈에 남는다. 좋아진 것과 나빠진 것이 다 있으면 반대쪽에서 가장 큰 것도 같이 보인다.
-    other = !small && !big && list.find((c) => c.good !== lead.good && !moneyKeys.includes(c.key) && size(c) >= 1),
+    other = !ended && !small && !big && list.find((c) => c.good !== lead.good && !moneyKeys.includes(c.key) && size(c) >= 1),
     top = ended || big ? [] : [lead, other].filter(Boolean),
     bars = small ? [] : top.filter((c) => c === lead && moveTalk[c.key] && c.key !== '행운' && s[c.key] != null && Math.abs(c.n) >= 3),
     told = top.filter((c) => !bars.includes(c)),
     rest = list.filter((c) => !top.includes(c)),
-    all = chipRow(rest)
+    all = chipRow(rest) + note,
+    label = rest.length ? `${big || top.length ? '그 밖에' : '오늘 바뀐 것'} ${rest.length}가지` : '이렇게 바뀐 이유'
   return [
     (bars.length ? gaugeRows(s, bars.map((c) => [c.key, c.n])) : '') +
       (other ? `<p class="fl-told">${bothWords(lead, other)}</p>` : told.length ? `<p class="fl-told">${told.map((c) => `<span class="${c.good ? 'good' : 'bad'}">${moveWords(c, true)}</span>`).join(' ')}</p>` : ''),
     !all || read(marksKey, false)
       ? all
-      : btn(`${big || top.length ? '그 밖에' : '오늘 바뀐 것'} ${rest.length}가지 <i aria-hidden="true">▼</i>`, () => {
+      : btn(`${label} <i aria-hidden="true">▼</i>`, () => {
           const button = $('under').querySelector('.fl-rest')
           if (!button) return
           button.outerHTML = all
