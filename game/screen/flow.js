@@ -1272,6 +1272,8 @@ function arrive(item) {
   const text =
     item.kind === 'season' ? seasons[seasonOf(s)] + '이 왔다' : e ? words(s, who) : agendaNames[item.kind] || words(s)
   $('time').textContent = stamp(s) + ' ' + weekNames[s.week]
+  // 지난주 글에서 이번 주 일로 건너오면 날짜와 큰일 이름표를 함께 넘긴다.
+  if (flow.counted) drawAffair(false)
   if ($('caption').classList.contains('idle')) quietLine()
   // 작은 일은 부르지 않는다. 흐르던 자리에서 그대로 한 장면이 된다.
   const way = passNow(item)
@@ -1848,7 +1850,7 @@ function passing(item, way) {
   const { place, who, face, light } = r.scene || r,
     // 읽다가 창을 닫아도, 다시 열면 무슨 일이 어떻게 됐는지부터 보여 준다.
     keep = (...lines) => {
-      s.unsaid = { label: $('time').textContent, lines: lines.map((l) => ({ place, who, face, light, ...l })) }
+      s.unsaid = { sameWeek: true, label: $('time').textContent, lines: lines.map((l) => ({ place, who, face, light, ...l })) }
       save()
     },
     letters = (l) => (l.what?.length || 0) + l.text.length + (l.why?.length || 0) + (l.back ? 12 : 0),

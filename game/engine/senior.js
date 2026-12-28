@@ -497,7 +497,7 @@ const crux = (() => {
       const page = storyOf(`hx-${c.id}-${n + 1}`)
       return { title: tell(s, page.title), say: tell(s, page.pick[i]?.say || '') }
     })
-    return { name: tell(s, e.name), tip: tell(s, e.tip), weeks: Math.max(1, weekNo(s) - c.from + (counted || s.unsaid ? 0 : 1)), step: c.step - 1, did }
+    return { name: tell(s, e.name), tip: tell(s, e.tip), weeks: weeksShown(s, c.from, counted), step: c.step - 1, did }
   }
   // ── 원서에 남는 것 ──
   function block(s, c) {

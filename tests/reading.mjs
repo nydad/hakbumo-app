@@ -16,6 +16,39 @@ async function home(width, height) {
   })
   return page
 }
+// 부모가 검사를 받는 중에도 아이의 공연 표 이야기는 보인다.
+// 긴 글 때문에 그림이 낮아지면 부모의 큰일 이름표가 아이 눈을 가리지 않고 위로 올라간다.
+async function concert() {
+  const page = await home(390, 760)
+  const child = await page.evaluate(() => {
+    s.turn = 70
+    Object.assign(s, { 자율: 95, 신뢰: 65, dir: 'like' })
+    s.affair = { id: 'sick', from: weekNo(s) - 10, last: weekNo(s) - 2, step: 1, heat: 25, peak: 60, first: 55, clues: [], used: [] }
+    const q = { kind: 'story', week: 0, id: 'b-concert' }
+    s.queue = [q]
+    view = 'game'
+    flowView()
+    flowClear()
+    drawAffair(true)
+    const previous = $('affair').innerText
+    arrive(q)
+    return { previous, saved: s.unsaid?.sameWeek }
+  })
+  assert.match(child.previous, /10주째/)
+  assert(child.saved)
+  await page.evaluate(() => document.fonts.ready)
+  const badge = page.locator('#affair .fl-affair')
+  await page.waitForSelector('.frame[data-short-badge] .fl-affair')
+  assert.match(await badge.innerText(), /11주째/)
+  assert.match(await page.locator('#caption').innerText(), /표 잡은 사람 수고비/)
+  const box = await badge.boundingBox(), frame = await page.locator('.frame').boundingBox()
+  assert(frame.height < 210 && box.y + box.height <= frame.y + 44 && box.height >= 44, JSON.stringify({ box, frame }))
+  await badge.tap()
+  const sheet = page.locator('dialog[open]')
+  assert.match(await sheet.innerText(), /내 재검사/)
+  assert.match(await sheet.innerText(), /11주째/)
+  await page.close()
+}
 // 앞줄에 이어 처음으로 단서가 나오는 때. 알려 주는 말이 뒤늦게 붙으면 앞줄이나 그 말이 1~2초 만에 지워졌다.
 async function clue(width, height) {
   const page = await home(width, height)
@@ -158,6 +191,8 @@ async function firstChoice(width, height) {
 try {
   await Promise.all([firstChoice(320, 600), firstChoice(375, 812)])
   console.log('접힌 가족 판의 하트와 잔액, 첫날 선택지와 알아낸 반응이 맞는다.')
+  await concert()
+  console.log('아이의 공연 표 장면에서 큰일 이름표가 위로 올라가고, 누르면 진행 상황이 열린다.')
   // 창마다 캐시 없이 소스를 다시 읽는다. 한꺼번에 일곱 창을 불러오면 글이 뜨기도 전에
   // 로딩 시간이 초과되므로 같은 검사의 두 화면만 짝지어 연다.
   await Promise.all([clue(390, 664), clue(1280, 800)])

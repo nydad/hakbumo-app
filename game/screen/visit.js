@@ -174,8 +174,7 @@ const visit = (() => {
   }
   const weeksWord = (n) => (n < 2 ? '일주일째' : n + '주째')
   function hanging(s) {
-    // 덜 읽은 줄이 남은 집은 벌써 한 주를 셈한 뒤다. 화면에 보이던 주에 맞춘다.
-    const a = affairNote(s, !!s.unsaid)
+    const a = affairNote(s)
     if (a) return { name: a.name, who: a.who, weeks: a.weeks, line: tell(s, (since[a.id] || `‘${a.name}’ 일이 생긴 지`) + `\u00a0${weeksWord(a.weeks)}예요`).replace(/( 된)? 지\u00a0/, (m) => m.replace(/ /g, '\u00a0')) }
     const t = troublesOf(s).find((x) => (x.kind === 'slide' && !slideHeld(s, x.id)) || x.kind === 'spell')
     if (!t) return null

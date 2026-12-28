@@ -1131,6 +1131,13 @@ const stuffs = [
 ]
 const stuffIn = (text) => stuffs.map(([words], i) => (words.test(text) ? i : -1)).filter((i) => i >= 0)
 const weekNo = (s) => s.turn * 4 + s.week
+// 주간 글은 날짜를 넘긴 뒤 읽는다. 같은 주에 식구가 대신 처리한 일도 읽던 자리를 저장하지만, 날짜는 그대로다.
+function weeksShown(s, from, counted = false) {
+  // 옛 저장에서 작은 일은 결과 줄에 도입(what)이 있다. 도입을 첫 장에서 읽었으면 빈 문자열이다.
+  const pending = s.unsaid
+  const same = pending && (pending.sameWeek ?? pending.lines?.some((l) => typeof l.what === 'string'))
+  return Math.max(1, weekNo(s) - from + (counted || (pending && !same) ? 0 : 1))
+}
 // 이야기에 나온 물건도 적어 둔다. 냉장고 이야기를 한 다음 주에 냉장고 줄이 나오면 김이 빠진다.
 function noteStuff(s, list) {
   for (const i of list) (s.stuff ||= {})[i] = weekNo(s)

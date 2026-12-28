@@ -2653,16 +2653,16 @@
     display: none;
   }
 }
-/* 낮은 휴대폰의 흐르는 화면. 그림이 낮아 큰일 이름표의 안내와 자동 플레이 단추가 겹친다. 이름표를 한 번 누르면 안내는 없어진다. */
-@media (max-width: 810px) and (max-height: 740px) {
+/* 글 때문에 줄어든 그림도 fitStage에서 높이를 재서 같은 한 줄 이름표를 쓴다. */
+@media (max-width: 810px) {
   /* 두 줄짜리 이름표는 사람 눈을 가린다. 곳 이름이 있던 맨 윗줄에 한 줄로 놓는다. 누르는 자리는 44px 그대로다. */
-  .frame:has(#affair .fl-affair) #location,
-  #affair .fl-affair i,
-  #affair .fl-affair:has(.fl-tap)::after,
-  #affair .fl-affair:has(.fl-tap) span {
+  .frame[data-short-badge]:has(#affair .fl-affair) #location,
+  .frame[data-short-badge] #affair .fl-affair i,
+  .frame[data-short-badge] #affair .fl-affair:has(.fl-tap)::after,
+  .frame[data-short-badge] #affair .fl-affair:has(.fl-tap) span {
     display: none;
   }
-  #affair .fl-affair {
+  .frame[data-short-badge] #affair .fl-affair {
     top: -4px;
     display: flex;
     gap: 6px;
@@ -2673,20 +2673,20 @@
     box-shadow: none;
     isolation: isolate;
   }
-  #affair .fl-affair::before {
+  .frame[data-short-badge] #affair .fl-affair::before {
     z-index: -1;
     inset: 7px -2px;
     background: var(--face);
     border: 2px solid #1a1830;
     border-radius: 6px;
   }
-  #affair .fl-tap {
+  .frame[data-short-badge] #affair .fl-tap {
     position: static;
     padding: 0 6px 1px 3px;
     border: 0;
     animation: none;
   }
-  .frame:has(#affair .fl-tap) #auto-spot {
+  .frame[data-short-badge]:has(#affair .fl-tap) #auto-spot {
     display: none;
   }
 }

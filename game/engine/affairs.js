@@ -1206,9 +1206,7 @@ function affairNote(s, flowing = false) {
     name: tell(s, e.name),
     who: e.who,
     heat: Math.round(s.affair.heat),
-    // 흐르는 동안에는 벌써 한 주를 셈한 뒤다. 화면에 보이는 주는 그 앞 주다.
-    // 셈한 주의 글을 다 읽기 전에 껐다 켜도(unsaid) 같은 주다.
-    weeks: Math.max(1, weekNo(s) - s.affair.from + (flowing || s.unsaid ? 0 : 1)),
+    weeks: weeksShown(s, s.affair.from, flowing),
     phase,
     word: heatWords[phase],
     aid: tell(s, e.aid || ''),

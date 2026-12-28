@@ -1663,6 +1663,26 @@ function liveOn(s, until, on = () => {}) {
   }
   return came
 }
+test('읽던 주차: 큰일과 고등학교의 위기 모두 주간 글과 식구가 대신 한 일을 구분한다', () => {
+  for (const kind of ['affair', 'crux']) {
+    const s = at(90), from = e.weekNo(s) - 10
+    if (kind === 'affair') s.affair = { id: 'sick', from, last: from + 8, step: 1, heat: 25, peak: 60 }
+    else s.crux = { id: 'report', from, step: 2, how: [0], side: 1 }
+    const note = kind === 'affair' ? e.affairNote : e.crux.note
+    assert.equal(note(s, true).weeks, 10)
+    assert.equal(note(s).weeks, 11)
+    for (const [pending, weeks] of [
+      [{ lines: [{ text: '지난주 글' }] }, 10],
+      [{ sameWeek: true, lines: [{ text: '친구를 만났다.' }] }, 11],
+      [{ lines: [{ what: '도입', text: '대답' }] }, 11],
+      [{ lines: [{ text: '도입' }, { what: '', text: '대답' }] }, 11],
+      [{ lines: [{ what: '', text: '대답' }] }, 11],
+    ]) {
+      s.unsaid = pending
+      assert.equal(note(JSON.parse(JSON.stringify(s))).weeks, weeks, kind)
+    }
+  }
+})
 test('옛 저장: 따돌림을 겪던 집은 그 일이 이어지는 큰일로 살아나고, 겪은 이야기는 다시 안 온다', () => {
   const s = reopen('따돌림 중'),
     left = bigOnes.find(({ id }) => id === 'left'),

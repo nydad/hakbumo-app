@@ -288,6 +288,8 @@ function fitStage() {
   frame.style.transition = !slide && (over || stage < frame.offsetHeight) ? 'none' : ''
   book.toggle('thin', picking && stage < 140)
   book.toggle('lowpic', phone && $('book').dataset.view === 'flow' && stage < 130)
+  // 키가 큰 폰도 아이가 한 일을 읽을 때는 글이 두 단으로 늘어 그림이 낮아진다.
+  frame.toggleAttribute('data-short-badge', phone && (innerHeight <= 740 || stage < 210))
   frame.style.setProperty('--stage', stage + 'px')
   // 폴드를 눕힌 낮은 화면에서는 남은 자리만큼만 그림을 키운다(flow.css).
   frame.style.setProperty('--room', Math.floor(room - 4) + 'px')
