@@ -823,6 +823,24 @@ for (const mode of [0, 1, 2, 3]) {
 }
 console.log('통과 · 대회와 설명회, 새벽에 혼자 뛴 날과 아이와 완주한 날의 메달')
 
+// 상담실에서 일주일만 더 달라고 했을 때, 복도의 아이는 이전에 부모가 한 일을 기억한다.
+for (const first of [0, 1, 2]) for (const side of [0, 1]) {
+  let s = family(324 + first, first % 2, side)
+  s.turn = 102
+  s.crux = { id: 'paper', step: 1, from: e.weekNo(s), at: e.weekNo(s), how: [], score: 0, k: 1, side }
+  const start = scene(s, 102, 'hx-paper-1', first)
+  assert.match(start.result.then, [/이어폰/, /밑줄/, /통화/][first])
+  s = resume(s)
+  const both = scene(resume(s), 102, 'hx-paper-2', 2, 1)
+  assert.match(both.result.then, /학과별로 권하는 과목.*여기까지가 내 거/)
+  const { text, result } = scene(s, 102, 'hx-paper-2', 1, 1)
+  assert.match(text, /고쳐 낸 희망서/)
+  assert.match(text, side ? /후회한다며/ : /끝까지 들어/)
+  assert.deepEqual([/취직/, /열한 권/, /전화/].map((r) => r.test(result.then)), [0, 1, 2].map((i) => first === i))
+  assert.match(scene(resume(s), 102, 'hx-paper-3', 0, 2).text, /일주일만 더/)
+}
+console.log('통과 · 희망서를 바꾼 뒤 부모가 한 일과 상담실 밖 대답 여섯 가지')
+
 // 같은 진로 희망서에 대해 상담하는 동안 흥미가 바뀐다. 분리수거 날의 책은 다음 장면과 편지까지 추적한다.
 for (const end of ['good', 'scar', 'lost']) for (const books of [0, 1, 2]) for (const reply of [0, 1]) {
   let s = family(330 + books, books % 2, reply)
@@ -845,11 +863,15 @@ for (const end of ['good', 'scar', 'lost']) for (const books of [0, 1, 2]) for (
   assert.equal(z.cruxes.paper.major, '동물자원학과')
   assert.doesNotMatch(text + result.then, /사학과|경영학과/)
   if (end === 'good') {
+    assert.match(result.then, reply ? /희망서를 새로 썼다/ : /마침표를 찍은/)
     assert.equal(text.includes('공책'), books === 2, text)
     assert.equal(letter.includes('책 열한 권'), books !== 2, letter)
+    assert.equal(letter.includes('라면'), reply === 1, letter)
+    assert.equal(letter.includes('뒷장'), reply === 0, letter)
     if (books === 2) assert.doesNotMatch(text + result.then, /책 열한 권|책을 찾아서/)
     delete z.cruxes.paper.how
-    assert.doesNotMatch(e.crux.echo(z, false), /공책|열한 권/)
+    delete z.cruxes.paper.reply
+    assert.doesNotMatch(e.crux.echo(z, false), /공책|열한 권|라면|뒷장/)
   }
   if (end === 'scar' && reply === 0) assert.match(result.then, [/밑줄/, /책등/, /도서관/][books])
   if (end === 'lost') {
