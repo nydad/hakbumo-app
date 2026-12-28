@@ -146,6 +146,32 @@ async function tail(width, height) {
   assert(spot.down && spot.x > 0.58 && spot.x < 0.85, `${width}px: 꼬리가 아이 쪽이 아니다 ${JSON.stringify(spot)}`)
   await page.close()
 }
+// 마지막 답의 끝과 ‘자세히’의 누르는 자리가 겹치면 손끝 하나로 엉뚱한 일을 고르게 된다.
+async function tripChoices(width, height) {
+  const page = await home(width, height)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    s.turn = 89
+    s.week = 1
+    view = 'game'
+    s.queue = [{ id: 'w-trip-book', kind: 'story', week: 1 }]
+    storyView(s.queue[0])
+  })
+  await page.waitForFunction(() => flow.step !== null)
+  if (await page.locator('.fl-ready').isVisible()) await page.locator('.fl-ready').tap()
+  const detail = page.locator('#under .fl-detail')
+  await detail.waitFor({ state: 'visible' })
+  const hit = await detail.evaluate((button) => {
+    const box = button.getBoundingClientRect(), last = button.previousElementSibling.getBoundingClientRect()
+    return { gap: box.top - last.bottom, height: box.height, room: innerHeight - box.bottom, x: box.right - 24, y: box.bottom - 2 }
+  })
+  assert(hit.gap >= 0 && hit.height >= 44 && hit.room >= 0, `${width}px ${JSON.stringify(hit)}`)
+  await page.touchscreen.tap(hit.x, hit.y)
+  await page.waitForSelector('#book.all-marks .fl-detail')
+  assert.equal(await page.evaluate(() => current(s).id), 'w-trip-book')
+  await page.close()
+}
 // 처음 하는 집의 고민은 선택지의 실제 순서에 붙는다. 아이 반응을 알아낸 뒤에는 알게 된 것이 먼저다.
 async function firstChoice(width, height) {
   const page = await home(width, height)
@@ -193,6 +219,8 @@ try {
   console.log('접힌 가족 판의 하트와 잔액, 첫날 선택지와 알아낸 반응이 맞는다.')
   await concert()
   console.log('아이의 공연 표 장면에서 큰일 이름표가 위로 올라가고, 누르면 진행 상황이 열린다.')
+  await Promise.all([tripChoices(320, 514), tripChoices(390, 664)])
+  console.log('가족 여행에서 마지막 답을 건드리지 않고 화면 끝의 ‘자세히’를 누른다.')
   // 창마다 캐시 없이 소스를 다시 읽는다. 한꺼번에 일곱 창을 불러오면 글이 뜨기도 전에
   // 로딩 시간이 초과되므로 같은 검사의 두 화면만 짝지어 연다.
   await Promise.all([clue(390, 664), clue(1280, 800)])

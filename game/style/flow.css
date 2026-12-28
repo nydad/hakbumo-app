@@ -1463,7 +1463,7 @@
     font-size: 15px;
   }
   .fl-picks {
-    gap: 9px;
+    gap: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2437,7 +2437,7 @@
     grid-template-columns: 26px minmax(0, 1fr);
     gap: 9px;
     min-height: 50px;
-    padding: 5px 9px 7px 8px;
+    padding: 4px 9px 6px 8px;
   }
   #book[data-view='story'] .fl-pick:not(.ed-pick) .fl-n {
     width: 26px;
@@ -2593,6 +2593,10 @@
   grid-column: 1 / -1;
 }
 @media (max-width: 810px) {
+  /* 마지막 답과 터치 영역이 겹치지 않게 한다. 아래쪽도 가장 좁은 폰의 여백(9px) 안에 둔다. */
+  #book .fl-detail {
+    margin: -8px 2px;
+  }
   .fl-marks .fl-tag {
     font-size: 12.5px;
   }
