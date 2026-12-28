@@ -5421,6 +5421,8 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     assert.deepEqual(e.passOf(resume(s), item), way, id)
     const r = e.takePass(s, item, way)
     assert.equal(r.then, e.tell(before, e.handedBook[id].kid.did), id)
+    assert.equal(r.like, 0, id)
+    assert(!r.causes.some(({ by }) => ['like', 'dislike', 'nature', 'half', 'stale'].includes(by)), id)
     if (rooms[id]) {
       const [room, together] = rooms[id]
       assert.equal(r.place, room, id)
@@ -5444,4 +5446,20 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
     }
   }
   console.log('통과 · 작은 일 ' + days.length + '가지에서 아이가 나서는 날과 부모가 직접 고르는 날, 만든 물건과 나중의 대답')
+}
+
+// 이웃집에 귤을 돌리겠다는 말이 부모한테서 나왔을 때만 ‘함께’에 대한 호불호가 갈린다.
+for (const social of [true, false]) {
+  const s = Object.assign(family(), { 자율: 65, 친구: 50, 신뢰: 55, 스트레스: 26 })
+  s.temper.social = social
+  scene(s, 33, 'i-gyul')
+  const manual = structuredClone(s), word = e.choose(manual, manual.queue[0], 1)
+  assert.equal(word.like, social ? 1 : -1)
+  assert(social ? manual.신뢰 > s.신뢰 : manual.신뢰 < s.신뢰)
+  const own = e.choose(s, s.queue[0], 1, 'child')
+  assert.equal(own.like, 0)
+  assert.equal(s.신뢰, 55)
+  assert.equal(s.스트레스, 26)
+  assert.equal(s.친구, 53)
+  assert.equal(s.자율, 67)
 }

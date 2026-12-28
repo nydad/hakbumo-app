@@ -2057,7 +2057,9 @@ function choose(s, item, i, by = '') {
     fx = share(r.fx)
   // 책상 앞에 붙은 대학은 결과가 마음을 움직이기 전에 정한다. 뒤에 정하면 방금 화면에서 읽은 이름과 달라진다.
   const goal = r.goal && { id: goalOf(s), turn: s.turn, ...(r.goal === 'near' ? { near: nearGoal(s) } : {}) }
-  const cares = childCares(s, e, p),
+  // 성향은 부모가 이렇게 하자고 했을 때의 반응이다. 혼자 귤을 나눠 준 아이한테
+  // ‘함께’를 좋아하거나 싫어한다는 이유로 부모와의 사이를 더하거나 깎지 않는다.
+  const cares = by !== 'child' && childCares(s, e, p),
     like = cares ? likes(s, p.mark) : 0,
     fresh = like > 0 && !told && !s.known[p.mark],
     half = slipped || told ? 0 : halfWay(s, e, p),
