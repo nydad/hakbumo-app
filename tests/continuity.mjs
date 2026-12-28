@@ -5310,6 +5310,43 @@ console.log('통과 · 도장 그만둔 세 가지 사정, 세 선택과 다시 
   console.log('통과 · 단톡방 소문은 다섯 사람이 맞는 말과 헛소문을 섞어 말하고, 새 반에는 이웃 엄마가 없다')
 }
 
+// 학원 두 번과 서로 다른 두 학원은 다르다. 과외가 있는 집에 영어 학원 선생님을 만들지 않는다.
+{
+  const id = 'z-bong-rumor', fits = e.storyOf(id).if
+  const home = (one, two) => {
+    const s = e.makeFamily({ name: '진서', girl: 1, mom: 1, area: 10, diff: 1 }, 1)
+    s.turn = 26
+    s.board = [one, two, 'rest', 'rest', 'rest', 'rest', 'rest']
+    return s
+  }
+  for (const [first, second, both] of [['academy:4', 'tutor:1', false], ['academy:1', 'academy:1', false], ['academy:1', 'academy:2', true]]) {
+    const s = home(first, second)
+    assert(fits(s))
+    assert(!fits({ ...s, flags: { jobless: true } }))
+    assert(!fits({ ...s, flags: { separate: true } }))
+    e.issueMonth(s)
+    const q = s.queue.find((item) => item.id === id)
+    assert(q)
+    for (const i of [0, 1, 2]) {
+      const a = resume(s)
+      a.week = q.week
+      a.queue = [q]
+      const text = e.openStory(a, q).text, result = e.choose(a, q, i)
+      if (!both) assert.doesNotMatch(text + result.then, /수학|영어/)
+      if (i === 1) assert.match(result.then, both ? /수학 학원 숙제를 영어 학원/ : /내 흉내.*방금 그거요/)
+    }
+  }
+  assert(!fits(home('live:1', 'tutor:2')))
+  assert(!fits(home('academy:1', 'rest')))
+  const nam = home('academy:2', 'rest')
+  Object.assign(nam, { turn: 96, area: 5, 수학: 20, 영어: 90 })
+  const room = { id: 'z-nam-room', kind: 'story', week: 0 }
+  nam.queue = [room]
+  assert(e.storyOf(room.id).if(nam))
+  assert.doesNotMatch(e.openStory(nam, room).text, /수학/)
+  assert.match(e.choose(nam, room, 2).then, /막차 시간표.*다음 수업/)
+  console.log('통과 · 봉선동의 학원과 과외 구분, 남해 막차 때문에 듣지 못한 수업')
+}
 // 441건 중 무작위 진행으로 보기 힘든 두 장면은 앞의 조건부터 밟아 본다.
 {
   // 분당에서 학원에 다니고 문자만 되는 폴더폰이 있는 초6. 달력이 실제로 골라 준 주에 연다.
