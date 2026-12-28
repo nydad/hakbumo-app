@@ -536,12 +536,12 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
   // 그 취미를 몇 번 했고 몇 번 더 하면 무엇이 좋아지나. [앞줄, 뒷줄]
   function hobbyWords(now) {
     const idea = gifts.idea(s, now)
-    if (idea) return [`“${idea.ask}”`, say('{아이}이/가 고른 취미예요. 의욕이 3 올라요.')]
+    if (idea) return [`“${idea.ask}”`, say('{아이}이/가 직접 골랐어요.')]
     const r = gifts.rows(s).find((r) => r.hobby === now),
       months = Math.max(0, Math.min(v.keep ? 12 : 3, 117 - s.turn)),
       nights = v.board.filter((k) => k === 'hobby:' + now).length * 4 * months,
       did = r.n ? `${r.did} ${r.n}번.` : `아직 한 번도 안 했어요.`,
-      wish = now === s.wish ? say(' {아이}이/가 요즘 제일 하고 싶어 해요. 의욕이 3 올라요.') : ''
+      wish = now === s.wish ? say(' {아이}이/가 요즘 제일 하고 싶어 해요.') : ''
     if (r.next == null) return [`${did} ${r.name}이 3단계까지 다 찼어요.`, wish || say(`{아이} ${gifts.gain(r.key, 3)}.`)]
     const soon = nights >= r.need
     // 처음 보는 사람은 이 다섯 칸이 무엇인지 모른다. 저녁과 횟수를 먼저 잇는다.
@@ -864,7 +864,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const wished = mind && !once && !passed() && s.wish && hobbyIn(board) === s.wish ? applyEffects(z, '의욕+3') : []
     const moved = day ? applyEffects(z, day.fx) : []
     const fork = pick.chosen?.fx ? applyEffects(z, pick.chosen.fx) : []
-    return { z, moved, all: [only, mood, wished, moved, fork] }
+    return { z, moved, mood, wished, all: [only, mood, wished, moved, fork] }
   }
   function ahead(other) {
     const pick = { ...v, ...other },
@@ -880,10 +880,10 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const plan = { dir, role, board, ...moved, ...(once ? onceWith(s, once) : {}) }
     return (v.told[key] = forecast(s, plan, keep ? 48 : 12))
   }
-  // 아이가 바라던 카드를 두고 다른 것을 고르면 그 자리에서 떨어질 마음. 정할 때 엔진이 움직이는 값 그대로다.
+  // 방향과 취미가 둘 다 마음에 들면 의욕이 두 번 움직인다. 앞의 변화가 뒤의 크기를 바꾸므로 정한 뒤와 같은 순서로 더한다.
   function pangs(pick = v) {
-    const z = { ...s, flags: { ...s.flags } }
-    return applyEffects(z, heart(pick).fx)
+    const { mood, wished } = firstDay(pick, heart(pick))
+    return joinedMoves(mood, wished)
       .map(([k, n]) => [{ 열정: '의욕', 신뢰: '사이' }[k] || k, Math.round(n)])
       .filter(([, n]) => n)
       .map(([k, n]) => `${k}\u00a0${n > 0 ? '+' : '−'}${Math.abs(n)}`)
@@ -3246,8 +3246,12 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
     const bad = warnLines(f).sort((a, b) => priority(b) - priority(a)),
       list = bad.length ? bad : [calmLine(f)]
     // 아이가 바란 대로면 좋아지는 것도 적는다.
-    const yes = !quiet && !passed() && heart().heard ? pangs().join(', ') : '',
-      glad = yes && `<p class="sm-warn" data-kind="yes" data-drop="3">${face('child', 'giggle', 24)}<span>${say('{아이}이/가 바란 대로라서')} ${yes}</span></p>`
+    const first = v.quick && locks('week'),
+      yes = !quiet && !passed() && heart().heard ? pangs().join(', ') : '',
+      glad = yes && `<p class="sm-warn" data-kind="yes" data-drop="${first ? 1 : 3}">${face('child', 'giggle', 24)}<span>${say('{아이}이/가 바란 대로라서')} ${yes}</span></p>`
+    // 첫봄, 아이의 제안에 동의한 자리에서 굳이 덜 오른 과목을 찾거나 학원을 더 권하지 않는다.
+    // 돈이나 피로, 깨질 약속처럼 알아야 할 경고는 남긴다.
+    if (first && glad && !bad.length && hobbyIn(v.board) && ['smile', 'rest', ...skills].includes(list[0][0])) return glad
     return (glad || '') + list
       .map((w, i) => {
         const drop = i ? 'data-drop="3"' : bad.length ? 'data-last="1"' : 'data-drop="2"'
@@ -3304,7 +3308,7 @@ const { seasonView, seasonSheet, seasonMoney, weekLocked } = (() => {
           ${v.quick ? '' : `<div class="sm-box sm-ahead">${threeHtml(f)}</div>`}
           ${warnRows(f)}
           ${v.quick ? `<details class="sm-glance"><summary>세 달 뒤 예상 변화</summary><div class="sm-box sm-ahead">${threeHtml(f)}</div>${budgetNote(f)}</details>` : ''}
-          <p class="sm-soon" data-drop="2">그대로 시작해도 돼요. 여름부터는 저녁마다 뭘 할지 직접 바꿀 수 있어요.</p>`,
+          <p class="sm-soon" data-drop="3">여름부터는 저녁 시간표도 바꿀 수 있어요.</p>`,
         foot: `<div class="sn-acts" data-n="1">${knob('sn-main', 'main', '', sureWords())}</div>`,
       }
     return {

@@ -101,12 +101,17 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
         view = 'game'
         render()
         const { ask, reply } = gifts.idea(s, s.wish)
-        return { ask, reply, hobby: s.wish }
+        return { ask, reply, hobby: s.wish, will: s.열정, trust: s.신뢰 }
       })
       await page.waitForTimeout(800)
       await w.inspect()
-      check((await page.locator('.sn-giftsay:visible').first().innerText()).includes(idea.ask), '아이의 제안이 안 보인다')
+      const giftLine = await page.locator('.sn-giftsay:visible').first().innerText()
+      check(giftLine.includes(idea.ask), '아이의 제안이 안 보인다')
+      check(!/의욕이?\s*[+0-9]/.test(giftLine), '취미 설명에 의욕이 한 번 더 적혔다')
       check(await page.evaluate(() => !s.flags.springIdea && s.seasonAt !== s.turn), '눌러 보기도 전에 정해졌다')
+      const preview = async () => (await page.locator('.sm-warn[data-kind="yes"]:visible').innerText()).replace(/\s/g, '')
+      const before = phone && await preview()
+      if (phone) check(await page.locator('.sm-warn[data-kind="budget"]').isVisible(), '아이의 마음을 적으면서 첫봄 지출이 빠졌다')
       if (kind === '휴대폰') {
         check(!await page.locator('.sm-ahead').isVisible(), '첫봄에 예상 수치부터 펼쳐 놓았다')
         await press('.sm-glance > summary')
@@ -116,10 +121,17 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
         await press('[data-sn=role][data-key=work]')
         await press('#under .sn-main')
         await press('[data-sn=hobby][data-key="4"]')
+        check(await preview() !== before, '다른 취미를 골라도 바라던 취미의 의욕이 남았다')
         await press('[data-sn=hobby][data-key="' + idea.hobby + '"]')
         check((await page.locator('.sn-giftsay:visible').first().innerText()).includes(idea.ask), '둘러보니 다른 제안으로 바뀌었다')
+        check(await preview() === before, '취미를 되돌리니 미리 본 수치가 달라졌다')
+        check(!/제자리예요|학원을 하루쯤 더/.test(await page.locator('body').innerText()), '아이와 약속하면서 공부를 더 시키라고 한다')
       }
       await press('.sn-main:visible')
+      if (before) {
+        const after = await page.evaluate(({ will, trust }) => [Math.round(s.열정 - will), Math.round(s.신뢰 - trust)], idea)
+        check(before.includes(`의욕+${after[0]},사이+${after[1]}`), `정하기 전과 후의 마음이 다르다 ${before} → ${after}`)
+      }
       check(await page.evaluate(({ ask, role }) => s.flags.springIdea === ask && s.role === role && s.dir === s.wishDir && s.board.includes('hobby:' + s.wish),
         { ask: idea.ask, role: kind === '휴대폰' ? 'work' : 'near' }), '확인한 제안과 실제 첫봄이 다르다')
       check((await page.locator('body').innerText()).includes(idea.reply), '제안한 취미와 아이 대답이 다르다')
