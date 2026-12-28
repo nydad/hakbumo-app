@@ -19,8 +19,14 @@ function readHome(n) {
   const key = (at, line) => at + '/' + line.text
   const norm = (t) => t.replace(/[\s\u2060]/g, '')
   const count = { 집: 1, 글화면: 0, 첫봄: 0, 행운: 0, 행운을만난집: 0, 회상: 0, 계절: 0, 좋은변화: 0, 아이가해결: 0, 아이장면: 0, 놓친일: 0 }
+  // 한 집에 여러 번 몰리면 합계가 늘어도 다른 집은 한참 기다릴 수 있다. 처음 본 때는 한 집에 한 번만 센다.
+  let first = Infinity
+  const found = (turn) => { first = Math.min(first, turn) }
+  const kinds = { 제안: [], 행운: [], 스스로: [] }
+  const lucky = feedLines.filter((r) => r.lucky)
   // 작은 일을 건너뛰는지까지 실제 화면으로 확인한다. 다음 일을 여는 것만 바깥 반복문에 맡긴다.
   function passPage(q, way) {
+    const turn = s.turn
     const call = arrive, go = runWeek, what = norm(tell(s, way.what))
     childAnswer = ''
     try {
@@ -44,7 +50,11 @@ function readHome(n) {
         missed.push('수첩에만 남은 아이의 답 ' + q.id + ' ' + text)
       } else if (!text || seen.filter((p) => p.includes(text)).length !== 1 || !seen.some((p) => p.includes(what))) {
         missed.push('아이의 답 ' + q.id + ' ' + text + ' / ' + what + ' / ' + seen.join(','))
-      } else count.아이장면++
+      } else {
+        count.아이장면++
+        kinds.스스로.push(q.id)
+        found(turn)
+      }
     } finally {
       arrive = call
       runWeek = go
@@ -66,7 +76,10 @@ function readHome(n) {
     }
     weekTick = (z) => {
       const at = weekNo(z), b = tick(z)
-      if (z === s) for (const l of b.lines) if (l.back || l.lucky) generated.set(key(at, l), l)
+      if (z === s) for (const l of b.lines) if (l.back || l.lucky) {
+        if (generated.has(key(at, l))) missed.push('같은 주에 두 번 생긴 글 ' + key(at, l))
+        generated.set(key(at, l), { line: l, at })
+      }
       return b
     }
     for (let i = 0; i < 3600 && s.turn < 72 && !s.end; i++) {
@@ -120,19 +133,40 @@ function readHome(n) {
       }
     }
     if (s.turn !== 72) throw Error(seed + ' 진행이 멎었다')
-    for (const [id, line] of generated) {
+    let lastLucky = -Infinity
+    for (const [id, { line, at }] of generated) {
       if (read.get(id) !== 1) missed.push('나온 횟수 ' + (read.get(id) || 0) + ': ' + id)
-      if (line.lucky) count.행운++
+      const turn = Math.floor(at / 4)
+      if (line.lucky) {
+        if (at - lastLucky < 36) missed.push('행운 간격 ' + (at - lastLucky) + '주: ' + id)
+        lastLucky = at
+        const i = lucky.findIndex((r) => tell(s, r.t) === line.text)
+        if (i < 0 || kinds.행운.includes(i)) missed.push('원문이 없거나 한 집에 또 온 행운 ' + id)
+        kinds.행운.push(i)
+        count.행운++
+        found(turn)
+      }
       if (line.back) count.회상++
-      if (line.act === 'child' && line.back) count.첫봄++
+      if (line.act === 'child' && line.back?.startsWith('첫봄에 했던 말')) {
+        if (!s.flags.springIdea || !line.back.includes(s.flags.springIdea)) missed.push('제안과 다른 첫봄 회상 ' + id)
+        kinds.제안.push(line.back)
+        count.첫봄++
+        found(turn)
+      }
       if (line.act === 'after' && /^지난(봄|여름|가을|겨울),/.test(line.back)) {
         count.계절++
         const change = line.moved.map(([k, x]) => ['피로', '스트레스', '짜증', '예민', '빚'].includes(k) ? -x : x)
-        if (change.some((x) => x > 0) && change.every((x) => x >= 0)) count.좋은변화++
+        if (change.some((x) => x > 0) && change.every((x) => x >= 0)) {
+          count.좋은변화++
+          found(turn)
+        }
       }
     }
     count.행운을만난집 = Number(count.행운 > 0)
-    return { seed, count, missed }
+    count.첫봄안에만난집 = Number(first < 27)
+    count.첫여름안에만난집 = Number(first < 30)
+    count.첫해안에만난집 = Number(first < 36)
+    return { seed, count, missed, kinds }
   } finally {
     weekTick = tick
     choose = pick
@@ -144,17 +178,19 @@ const homes = process.argv.includes('--all') ? 108 : 6
 const site = await serve(undefined, inject), browser = await launch()
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 744 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
-  const errors = [], sum = {}
+  const errors = [], sum = {}, kinds = { 제안: new Set(), 행운: new Set(), 스스로: new Set() }
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(site.url)
   await page.waitForFunction(() => typeof entryTest === 'object' && typeof autoPolicy === 'function')
   for (let n = 0; n < homes; n++) {
     const r = await page.evaluate(readHome, n)
     for (const [k, v] of Object.entries(r.count)) sum[k] = (sum[k] || 0) + v
+    for (const [k, lines] of Object.entries(r.kinds)) for (const line of lines) kinds[k].add(line)
     errors.push(...r.missed.map((t) => r.seed + ' ' + t))
     if ((n + 1) % 12 === 0 || n === 5) console.log(n + 1, '판, 아이가 해결하고 읽은 일', sum.아이장면 + '/' + sum.아이가해결, '빠지거나 겹친 일', errors.length)
   }
   console.log('초5~중2', sum)
+  console.log('서로 다른 장면 수', Object.fromEntries(Object.entries(kinds).map(([key, set]) => [key, set.size])))
   assert(sum.첫봄 && sum.행운 && sum.회상 && sum.계절 && sum.아이가해결)
   assert.deepEqual(errors, [])
   assert.equal(sum.아이장면, sum.아이가해결)

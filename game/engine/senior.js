@@ -386,6 +386,12 @@ const crux = (() => {
     s.affairRest = 10
     // 절교한 집은 새로 사귄 아이의 이름이 다른 글에 나오기 전에 바로 다음 주부터 말한다. 쓰러져서 책을 치운 집은 쉬기로 한 한 달이 지난 뒤부터 말한다.
     s.cruxWake = { id, end, at: weekNo(s) + (end !== 'lost' ? 2 : id === 'pair' ? 1 : id === 'empty' ? 4 : 2), used: 0, met: true }
+    // 같은 주에 기다리는 다음 이야기도 이 결말을 알아야 한다. 다음 주 tick까지는 기다릴 수 없다.
+    if (id === 'paper' && end === 'lost') {
+      s.cruxMute = { until: s.turn + 3, cap: s.신뢰 }
+      // 조건이 바뀐 대학 구경과 통장 이야기는 취소한다. 때가 남은 대화는 아래에서 미룬다.
+      s.queue = s.queue.filter((q) => !['u-campus', 'u-count', 'u-short', 'v-sigh', 'd-mute'].includes(q.id))
+    }
     hushQueue(s, `hx-${id}-${end}`)
     if (end !== 'lost') return
     const drop = (k, left) => (s.cruxDrop = { k, left, from: s.academic.length, why: id })
@@ -393,11 +399,6 @@ const crux = (() => {
     if (id === 'empty') {
       drop(s.cruxes[id].k, 1)
       for (const name of ['수학', '영어']) adjust(s, name, -3)
-    }
-    if (id === 'paper') {
-      s.cruxMute = { until: s.turn + 3, cap: s.신뢰 }
-      // 이달에 벌써 잡혀 있던 대학 구경이나 아이가 먼저 말을 거는 이야기도 뺀다. 말을 안 하는 아이가 며칠 뒤에 먼저 가자고 하지 않는다.
-      s.queue = s.queue.filter((q) => !['u-campus', 'u-count', 'u-short', 'v-sigh', 'd-mute'].includes(q.id))
     }
     // 절교한 단짝의 이름은 이 장면의 글을 다 읽은 다음 주에 바뀐다(tick).
     if (id === 'pair') s.cruxPart = true

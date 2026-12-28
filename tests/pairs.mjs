@@ -166,7 +166,7 @@ for (const id of asked) {
 }
 // 남해와 홍천 집은 단독 주택이다. 아파트에서만 있는 말이 나오면 틀린다. 괄호 안은 회사나 병원, 마트의 승강기라 맞는 이야기다.
 const flats = /아랫집|윗집|위층|분리수거장|관리실|엘리베이터/,
-  elsewhere = ['b-pimple', 's-parking', 'h-work-2', 'hx-paper-2', 'w-rival-hurt-you', 'z2-red-mate']
+  elsewhere = ['b-pimple', 's-parking', 'h-work-2', 'w-rival-hurt-you', 'z2-red-mate']
 for (const x of e.storyBook().all.values()) {
   const [from, to] = windowOf(x),
     owner = e.affairs[e.affairIdOf(x.id)]

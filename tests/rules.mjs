@@ -7727,8 +7727,21 @@ test('이어짐: 큰일에서 고른 말이 뒤의 글과 편지에 그대로 �
   assert(!e.storyOf('u-campus').if(s))
   const off = Object.assign(at(106, 5), { crux: { id: 'paper', step: 6, end: 'lost', from: 416, at: 424, how: [0, 0, 0, 0, 0], score: 0, k: 1 } })
   off.queue = [{ kind: 'story', id: 'u-campus', week: 3 }]
+  const dream = { kind: 'story', id: 'd-mydream', week: off.week }
+  off.queue.push(dream, { kind: 'story', id: 'h-name', crisis: true, week: 3 })
   e.crux.chose(off, 'paper', 'lost', 0, 0, '', '')
   assert(off.cruxMute && !off.queue.length)
+  assert.deepEqual(off.due.map((q) => [q.id, q.turn]), [['d-mydream', 107]])
+  // 바로 다음 순서가 대학 책자였던 옛 저장에서도 아이가 말을 먼저 걸지 않는다.
+  const old = e.mendSave(JSON.parse(JSON.stringify({ ...off, queue: [dream, { kind: 'story', id: 'h-name', crisis: true, week: 3 }, { kind: 'notice', week: 1 }], due: [] })))
+  assert.equal(old.queue.length, 1)
+  assert.equal(old.queue[0].kind, 'notice')
+  assert.equal(old.due[0].id, dream.id)
+  assert.equal(e.mendSave(JSON.parse(JSON.stringify(old))).due.length, 1)
+  assert(e.affairHushes(old, e.storyOf(dream.id)))
+  old.turn = old.cruxMute.until
+  e.crux.tick(old)
+  assert(!e.affairHushes(old, e.storyOf(dream.id)))
   // 선생님이 반 전체에 말씀하신 집
   const meme = { ...s, turn: 57, affair: { id: 'meme', form: 'clock', got: [0, 2], turns: [] } }
   assert(!/담임|선생님/.test(text('w-meme-last', meme)))
