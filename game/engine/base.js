@@ -402,6 +402,8 @@ function mendSave(z) {
   if (before31 && typeof likes === 'function') for (const k of Object.keys(z.known)) if (!k.includes(':')) z.known[k] = likes(z, k)
   // 고등학교 칸이 없던 저장이면 벌써 쓴 자사고 원서를 옮겨 적는다.
   if (beforeHighs && typeof mendHigh === 'function') mendHigh(z)
+  // 진로 희망서를 두고 다툰 직후에 저장한 옛 판은 같은 주의 대화가 그대로 남아 있다.
+  if (z.turn < z.cruxMute?.until && typeof hushQueue === 'function' && z.queue.some((q) => q.kind === 'story' && crux.clashes(z, q.id))) hushQueue(z)
   return z
 }
 function makeFamily(options, seed) {

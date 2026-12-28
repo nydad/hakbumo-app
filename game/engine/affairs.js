@@ -620,6 +620,8 @@ const affairRestOf = (s, e) => (e?.short ? 7 : early(s) ? 16 : 12)
 const staleBy = (e, turn) => (!!e.at && turn > Math.max(...[e.at].flat().map(turnOf)) + 1) || (!!e.to && turn > turnOf(e.to))
 // 달을 열 때 잡아 둔 이야기라도 그사이 큰일이 커졌거나 막 못 막고 끝났으면 다음 달로 미룬다.
 function hushQueue(s, now) {
+  // 말을 닫은 석 달 동안에는 아이가 먼저 말을 걸어야 생기는 고비도 꺼낸 적 없는 일로 둔다.
+  if (s.cruxMute) s.queue = s.queue.filter((q) => !(q.crisis && crux.clashes(s, q.id)))
   if (typeof gifts !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'gift' || !gifts.hurt(s, q.key))
   // 달초에 잡아 둔 체험학습도 그사이 아이에게 큰일이 터졌으면 가방을 싸지 않는다.
   if (typeof playDays !== 'undefined') s.queue = s.queue.filter((q) => q.kind !== 'camp' || playDays.campOn(s.turn, s))
