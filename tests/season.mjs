@@ -73,6 +73,10 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
       if (way === '지난번') await press('[data-sn="same"]:visible')
       else {
         await press('.sf-pick')
+        check(!(await page.locator('.sf-week').isVisible()), '선택하자마자 시간표를 또 보여 준다')
+        await press('.sm-glance > summary')
+        check(await page.locator('.sf-week').isVisible() && await page.locator('.sf-week .sm-days > *').count() === 7, '확인할 때 일주일 시간표가 없다')
+        await press('.sm-glance > summary')
         await w.inspect()
         await press('.sn-main:visible')
       }
@@ -104,6 +108,10 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
       check((await page.locator('.sn-giftsay:visible').first().innerText()).includes(idea.ask), '아이의 제안이 안 보인다')
       check(await page.evaluate(() => !s.flags.springIdea && s.seasonAt !== s.turn), '눌러 보기도 전에 정해졌다')
       if (kind === '휴대폰') {
+        check(!await page.locator('.sm-ahead').isVisible(), '첫봄에 예상 수치부터 펼쳐 놓았다')
+        await press('.sm-glance > summary')
+        check(await page.locator('.sm-ahead').isVisible() && await page.locator('.sm-ahead li').count() === 3, '세 달 뒤 예상이 안 보인다')
+        await press('.sm-glance > summary')
         await press('[data-sn=turn][data-key=role]')
         await press('[data-sn=role][data-key=work]')
         await press('#under .sn-main')
@@ -117,6 +125,50 @@ for (const [kind, round] of [['폴드가로태블릿', 1], ['폴드가로태블�
       check((await page.locator('body').innerText()).includes(idea.reply), '제안한 취미와 아이 대답이 다르다')
     } catch (error) {
       check(false, String(error).split('\n')[0])
+    }
+
+    // 아이가 반기는 한정 보기도 구별한다. 맞는 보기가 하나도 없던 집에서는 직접 고치는 것과
+    // 같은 시간표를 미리 보고 나왔다가 고른다. 다른 답의 값이나 뒷이야기가 따라오면 안 된다.
+    if (kind === '휴대폰') for (const seed of [3, 12]) {
+      w.at(`${name} 여름 부탁 ${seed}`)
+      try {
+        await page.goto(site.url)
+        await page.waitForTimeout(600)
+        const before = await page.evaluate((seed) => {
+          // 두 경우는 서로 다른 첫 판이다. 앞에서 읽은 한정 카드가 다음 집의 추첨에 섞이지 않게 한다.
+          localStorage.clear()
+          s = startFamily({ name: '유진', girl: 1, mom: 1, diff: 1, area: 3 }, seed)
+          s.round = 1
+          s.flags.vowed = []
+          firstSpring.openDay(s)
+          firstSpring.sign(s, '하고 싶은 거')
+          while (!(current(s)?.kind === 'season' && s.turn === 27)) current(s) ? autoItem(s, current(s), autoPolicy('balance')) : weekTick(s)
+          view = 'game'
+          render()
+          return { cash: s.현금, dir: s.wishDir, id: current(s).fork }
+        }, seed)
+        await page.waitForTimeout(650)
+        const request = '[data-sn=hand][data-key=wish]'
+        if (seed === 3) {
+          const badge = page.locator('.sf-pick [data-wish]').first()
+          check(await badge.isVisible() && (await badge.innerText()).includes('여름'), '반기는 한정 카드가 표시되지 않는다')
+          await press('.sf-pick:has([data-wish])')
+          await press('.sn-main:visible')
+          check(await page.evaluate(() => s.since?.turn === 27 && !s.passedWish), '한정 카드를 골랐는데 또 서운해한다')
+        } else {
+          check(!await page.locator('.sf-pick [data-wish]').count(), '세 보기 중에 맞는 답이 이미 있다')
+          if (!await page.locator(request).isVisible()) throw Error('아이 뜻대로 볼 길이 없다 ' + JSON.stringify(before))
+          await press(request)
+          await press('[data-sn=unfork]')
+          check(await page.evaluate(() => s.seasonAt !== 27 && !s.forks?.pool5), '둘러보기만 했는데 골랐다')
+          await press(request)
+          await press('.sn-main:visible')
+          check(await page.evaluate(({ dir, cash, id }) => s.seasonAt === 27 && s.dir === dir && s.since?.heard &&
+            s.현금 === cash && s.forks[id]?.i === -1 && !s.after.some((x) => x.id === 'only-fork-' + id), before), '아이 부탁 대신 다른 보기를 정했다')
+        }
+      } catch (error) {
+        check(false, String(error).split('\n')[0])
+      }
     }
 
     // 첫날 고른 장래 희망이 겨울의 선택지보다 위에 보이고, 누르면 표를 내리지 않아도 읽힌다.
