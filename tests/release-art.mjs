@@ -56,7 +56,7 @@ const testHome = (turn, girl, mom) => {
   s.turn = turn
   s.board = e.planBoard(s, 'balance')
   e.issueMonth(s)
-  s.holiday = { kind: 4, turn, text: '출발', title: '가족 여행' }
+  s.holiday = { kind: 4, turn, text: '출발', title: e.vacationTypes[4].title }
   return s
 }
 let cases = 0
@@ -83,13 +83,19 @@ for (const [name, cells] of Object.entries(trips)) {
     const again = copy(s)
     const saved = e.endHoliday(again)
     assert.equal(saved.place, target, key)
+    const early = name === 'rain' && choice === 2
+    assert.equal(saved.title, early ? '가족 여행 1박 2일' : '가족 여행 2박 3일', key)
+    assert.equal(again.album.at(-1).title, '여름방학: ' + saved.title, key)
     assert.equal(again.album.at(-1).place, target, key)
     if (name === 'two') assert.equal(again.album.at(-1).who, 'me', key)
     const len = again.album.length
     e.endHoliday(again)
     assert.equal(again.album.length, len, key)
     // 비 때문에 하루 일찍 온 집은 우리 동네에서 찍는다.
-    if (name === 'rain') assert.equal(e.playDays.summerPlace(s), e.playDays.homeEarly(s) ? 'playground' : 'moments6:2', key)
+    if (name === 'rain') {
+      s.holiday.text = '이번 여름에는 할 말이 없대.'
+      assert.equal(e.playDays.summerPlace(s), early ? 'playground' : 'moments6:2', key)
+    }
     if (name === 'room') assert.equal(e.playDays.summerPlace(s), choice === 0 ? 'moments6:4' : 'moments6:3', key)
     seen.add(target)
     cases++
@@ -101,4 +107,30 @@ for (const separate of [true, false]) {
   s.flags.separate = separate
   assert.equal(e.endHoliday(s).place, separate ? 'regions:8' : e.vacationTypes[4].place)
 }
-console.log(`통과 · 여름 7편 × 보기 3 × 모녀·모자·부녀·부자 = ${cases}가지, 18컷, 저장 뒤 사진과 예전 저장 2가지`)
+// 여행 도중 저장, 사진첩에 넣은 뒤 저장, 이듬해에 연 사진. 옛 제목만 고치고 방값을 또 돌려주지 않는다.
+for (const shoot of [true, false]) {
+  const s = testHome(41, 0, 1)
+  s.queue = [{ kind: 'story', id: 'w-trip-rain', week: s.week }]
+  e.choose(s, s.queue[0], 2)
+  const full = '가족 여행 2박 3일', short = '가족 여행 1박 2일'
+  s.holiday.title = full
+  const bill = s.현금
+  assert.equal(e.mendSave(copy(s)).holiday.title, short)
+  if (shoot) e.playDays.autoDay(s, 'summer')
+  else e.endHoliday(s)
+  const photo = s.album.at(-1)
+  assert.equal(photo.place, shoot ? 'playground' : 'moments7:3')
+  s.keepsakes.push({ ...photo, grade: 3 })
+  s.album.push({ ...photo, turn: 53, place: 'moments6:9', body: '우리 셋이 비옷 입고 나간 날.' })
+  s.holiday = null
+  s.turn = 65
+  const again = e.mendSave(copy(s))
+  for (const list of [again.album, again.log, again.keepsakes])
+    assert.equal(list.find((x) => x.turn === 41 && x.title.startsWith('여름방학: ')).title, '여름방학: ' + short)
+  if (shoot) assert.equal(again.snaps.at(-1).title, short)
+  assert.equal(again.album.at(-1).title, '여름방학: ' + full)
+  assert.equal(again.현금, bill)
+  assert.equal(again.album.length, s.album.length)
+  assert.deepEqual(copy(e.mendSave(copy(again)).album), copy(again.album))
+}
+console.log(`통과 · 여름 7편 × 보기 3 × 모녀·모자·부녀·부자 = ${cases}가지, 18컷, 하루 일찍 온 여행과 옛 사진첩`)

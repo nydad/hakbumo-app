@@ -348,7 +348,7 @@ const playDays = (() => {
   // 여름 사진은 다녀온 그곳에서 찍는다. 번호는 calendar.js 의 vacationTypes 와 같다.
   // 비만 온 바다에서 찍을 수는 없다. 하루 일찍 돌아온 집은 비 갠 우리 동네에서 찍는다.
   const rainyTrip = (s) => s.holiday?.kind === 4 && s.seen['w-trip-rain'] != null && year({ turn: s.seen['w-trip-rain'] }) === year(s)
-  const homeEarly = (s) => rainyTrip(s) && /욕조/.test(s.holiday.text || '')
+  const homeEarly = (s) => rainyTrip(s) && (s.holiday.tripScene ? s.holiday.tripScene.place === 'moments7:3' : /욕조/.test(s.holiday.text || ''))
   const summerPlace = (s) => {
     const { kind, tripScene } = s.holiday
     if (homeEarly(s)) return 'playground'

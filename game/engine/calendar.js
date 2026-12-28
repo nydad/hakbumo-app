@@ -2231,6 +2231,7 @@ function choose(s, item, i, by = '') {
   // 여름 끝에 같은 사진을 꺼낸다. 비가 쏟아져 방에만 있던 집도 맑은 바다로 돌아가던 것을 막는다.
   if (s.holiday?.kind === 4 && s.holiday.turn === s.turn && e.id.startsWith('w-trip-')) {
     s.holiday.tripScene = { id: e.id, place: entry.place }
+    if (e.id === 'w-trip-rain' && i === 2) s.holiday.title = shortTripTitle
     // 몇 달 뒤에 꺼내는 조개껍데기. 비옷을 입고 바닷가까지 나간 날과 방에만 있던 날을 나눈다.
     const trip = s.holidayHistory?.find((h) => h.kind === 4 && h.turn === s.turn - 1)
     if (trip && e.id === 'w-trip-rain') trip.shore = i === 0
@@ -2702,6 +2703,25 @@ function takeHoliday(s, i) {
   s.holiday = { kind: i, turn: s.turn + 1, text, title: v.title }
   s.holidayHistory.push({ turn: s.turn, kind: i })
   return { title: v.title, text, moved, place: v.place }
+}
+const shortTripTitle = '가족 여행 1박 2일'
+// 옛 저장에서 비 때문에 숙박비를 하루 돌려받은 날. 부모가 직접 찍은 사진은 이미 놀이터로 바뀌었을 수 있다.
+function mendShortTrips(s) {
+  const h = s.holiday, full = vacationTypes[4].title, label = '여름방학: ' + full
+  const turns = new Set()
+  if (h?.kind === 4 && h.tripScene?.id === 'w-trip-rain' && h.tripScene.place === 'moments7:3') {
+    if (!h.title || h.title === full) h.title = shortTripTitle
+    turns.add(h.turn)
+  }
+  for (const row of s.album)
+    if (row?.title === label && (row.place === 'moments7:3' || /튜브는 욕조에서 탔어/.test(row.body))) turns.add(row.turn)
+  if (!turns.size) return
+  for (const list of [s.album, s.log, s.keepsakes, s.snaps])
+    for (const row of list) {
+      if (!row || !turns.has(row.turn)) continue
+      if (row.title === label) row.title = '여름방학: ' + shortTripTitle
+      if (row.id === 'summer' && row.title === full) row.title = shortTripTitle
+    }
 }
 // 방학이 끝나는 8월 넷째 주. 다녀온 얘기는 이때 듣고, 사진도 이때 앨범에 끼운다. 다시 열어도 한 장만 남는다.
 function endHoliday(s) {

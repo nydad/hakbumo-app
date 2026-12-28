@@ -244,8 +244,33 @@ try {
   await page.waitForFunction(() => window.ink === '지각!')
   await page.evaluate(() => postNotice(0))
   await page.waitForFunction(() => window.ink === '☆')
+  // 7월 전단지 위, 같은 종류의 여행이어도 지난 사진마다 다녀온 곳이 달라야 한다.
+  await page.setViewportSize({ width: 1360, height: 860 })
+  const wall = await page.evaluate(() => {
+    flowClear()
+    s = startFamily({ name: '시우', mom: 1, girl: 0, area: 2 }, 20296623)
+    for (const turn of [29, 41, 53]) {
+      s.turn = turn
+      s.week = 1
+      s.board = planBoard(s, 'balance')
+      s.holidayHistory.push({ turn: turn - 1, kind: 4 })
+      s.holiday = { kind: 4, turn, title: vacationTypes[4].title, text: '출발' }
+      s.queue = [{ id: 'w-trip-rain', week: 1, kind: 'story' }]
+      choose(s, s.queue[0], turn === 53 ? 0 : 2)
+      if (turn === 41) playDays.autoDay(s, 'summer')
+      else endHoliday(s)
+    }
+    s = mendSave(JSON.parse(JSON.stringify(s)))
+    s.turn = 64
+    s.week = 3
+    s.holiday = null
+    s.queue = [{ kind: 'holiday', week: 3 }]
+    holidayView(s.queue[0])
+    return [...document.querySelectorAll('.yr-past .photo')].map((x) => [x.getAttribute('aria-label'), !!x.querySelector('canvas')])
+  })
+  assert.deepEqual(wall, [['우리 집 욕실', false], ['아파트 놀이터', true], ['비 오는 바닷가', false]])
   assert.deepEqual(errors, [])
-  console.log('통과 · 서명지에 남은 선택과 이어하기, 휴직과 복직, 저녁 톡, 이웃집과 우리 집, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
+  console.log('통과 · 지난여름 사진 세 장, 서명지에 남은 선택과 이어하기, 휴직과 복직, 저녁 톡, 이웃집과 우리 집, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
 } finally {
   await browser.close()
   site.close()

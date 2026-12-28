@@ -259,7 +259,14 @@ const {
   }
   const summerWall = () =>
     `<span class="yr-past">${pastSummers()
-      .map(({ kind, turn }) => `<i>${pic(summerPlace(kind))}<b>${grades[year({ turn })]}</b></i>`)
+      .map(({ kind, turn }) => {
+        // 7월에 고른 전단지와 8월에 실제로 다녀온 곳은 다를 수 있다.
+        const day = s.album.findLast((r) => r.turn === turn + 1 && r.place != null && r.title?.startsWith('여름방학: '))
+        const image = day && typeof photoWithUs === 'function'
+          ? `<span class="yr-pic">${photoWithUs(day, s)}</span>`
+          : pic(day?.place ?? summerPlace(kind))
+        return `<i>${image}<b>${grades[year({ turn })]}</b></i>`
+      })
       .join('')}</span>`
   function holidayView(item = {}) {
     if (item.taken) return leaveView(item)
