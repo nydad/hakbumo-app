@@ -4288,6 +4288,36 @@ test('반 배정: 학교가 안 바뀌는 해에만 있고, 단짝과 같은 반
     }
   assert(same_ / all > 0.33 && same_ / all < 0.57, `${same_} / ${all}`)
 })
+test('반 배정: 작년에 같은 반이던 단짝과 다른 반이던 단짝은 서로 다른 말을 한다', () => {
+  const { klass } = globalThis
+  for (const y of [5, 8]) {
+    const kinds = new Set()
+    for (let seed = 1; seed <= 32; seed++) {
+      const s = at(y * 12 - 1, seed)
+      const before = klass.deal(s).list.find((r) => r.who === 'buddy')
+      assert.equal(before.wasSame, undefined)
+      s.turn += 12
+      const row = klass.deal(s).list.find((r) => r.who === 'buddy')
+      assert.equal(row.wasSame, before.same)
+      kinds.add([before.same, row.same].join('/'))
+      const line = klass.say(s, row)
+      assert.match(line, before.same ? row.same ? /지겨워/ : /숙제/ : row.same ? /안 뛰어가도/ : /건너갔거든/)
+      const saved = e.mendSave(JSON.parse(JSON.stringify(s)))
+      assert.equal(klass.say(saved, klass.deal(saved).list.find((r) => r.who === 'buddy')), line)
+      saved.cruxMute = { until: s.turn + 1 }
+      assert.doesNotMatch(klass.say(saved, row), /“|웃으면서/)
+    }
+    assert.equal(kinds.size, 4)
+  }
+  const home = at(59, 71)
+  klass.deal(home).list.find((r) => r.who === 'buddy').name = '다른아이'
+  home.turn = 71
+  assert.equal(klass.deal(home).list.find((r) => r.who === 'buddy').wasSame, undefined)
+  for (const same of [false, true]) {
+    const lines = [35, 59, 95].map((t) => klass.say(at(t, 71), { who: 'buddy', same, cls: 2, name: '지우' }))
+    assert.equal(new Set(lines).size, 3)
+  }
+})
 test('다음 칸 코앞: 다섯 과목을 합쳐 4점 안일 때만 말하고, 그만큼 올리면 정말 그 칸이다', () => {
   let seen = 0
   for (let i = 0; i < 6; i++) {

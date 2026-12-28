@@ -6972,7 +6972,7 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
       right = east >= west,
       room = Math.max(east, west)
     if (!near) return
-    const full = `${near.name} ${near.when}`,
+    const full = near.caption || `${near.name} ${near.when}`,
       // 되도록 길 끝의 대학까지 가리지 않는다.
       clear = right ? room - 24 * dpr : room
     for (const [text, size, space] of [[full, 15, clear], [full, 13, clear], [full, 13, room], [near.name, 13, room]]) {
@@ -6990,9 +6990,16 @@ kkkkkkkkkkkkkkkk ......kkkk...kok ..kPppPkkPppPk.. ...y........y... ......kyk...
   function nearOf(v, s) {
     // 수능 보는 주에는 그 달의 대학 면접을 적지 않는다. 수능 날에 다른 시험 이야기가 떠 있으면 헷갈린다.
     if (year(s) >= 9 && month(s) === 11 && s.week === 2) return null
-    const mark = `${s.turn}/${s.week}/${s.queue?.length}`
+    const yearEnd = s.queue?.[0]?.kind === 'yearend' && month(s) === 2 && year(s) < 9,
+      mark = `${s.turn}/${s.week}/${s.queue?.length}/${yearEnd}`
     if (v.mark === mark || (v.mark && closing(s)) || typeof visit === 'undefined') return v.near
     v.mark = mark
+    // 2월에 한 해를 돌아보는 동안에는 다섯 달 뒤 여름방학 계획보다 새 학년이 먼저다.
+    if (yearEnd) {
+      const next = grades[year(s) + 1]
+      v.near = { turn: s.turn + 1, when: '다음 달', name: next + ' 첫날', caption: '다음 달이면 ' + next }
+      return v.near
+    }
     let list = []
     try {
       list = visit.nextUp(s, 4)

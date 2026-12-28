@@ -576,6 +576,9 @@
   .ye-stamps .ye-card.open:not(.now) :is(b, .ye-moved, .ye-face) {
     display: none;
   }
+  .ye-stamps .ye-card.open:not(.now) small::after {
+    content: ' ▾';
+  }
   #book .ye-stamps button.ye-card.open:not(.now) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -697,6 +700,48 @@
   #book button.ye-card {
     padding: 7px 10px 8px;
   }
+  #paper .ye-end.ye-stamps .ye-lead,
+  #paper .ye-end.ye-klass .ye-lead {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .ye-end .ye-cards {
+    gap: 9px;
+    margin-top: 3px;
+  }
+  #book .ye-stamps button.ye-card:not(.now) {
+    padding-block: 5px;
+  }
+  #book .ye-stamps button.ye-card.open:not(.now) {
+    min-height: 54px;
+    padding-right: 60px;
+  }
+  /* 얼굴과 도장 사이에 결과만 놓고, 그날 한 말은 쪽지 너비를 다 쓴다. */
+  #book .ye-stamps button.ye-card.now {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 2px 7px;
+    padding: 7px 9px;
+  }
+  .ye-stamps .now .ye-words {
+    display: contents;
+  }
+  .ye-stamps .now .ye-face {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .ye-stamps .now .ye-seal {
+    position: static;
+    grid-area: 1 / 3 / 3 / 4;
+    width: 44px;
+    height: 44px;
+    font-size: 12px;
+  }
+  .ye-stamps .now .ye-words :is(b, .ye-moved) {
+    grid-column: 1 / -1;
+  }
+  .ye-stamps .ye-card .ye-goal {
+    font-size: 14px;
+    line-height: 1.25;
+  }
   #book button.ye-memo {
     padding: 4px 9px 5px;
   }
@@ -709,6 +754,9 @@
   .ye-klass .ye-card.open:not(.now) b {
     display: none;
   }
+  .ye-klass .ye-card.open:not(.now) small::after {
+    content: ' ▾';
+  }
   .ye-klass .ye-card.open:not(.now) .ye-room {
     top: 4px;
   }
@@ -718,6 +766,17 @@
   #book button.ye-tag-card {
     min-height: 60px;
     padding-right: 74px;
+  }
+}
+@media (max-width: 370px) and (max-height: 540px) {
+  .ye-stamps .ye-card:not(.open) b {
+    display: none;
+  }
+  .ye-stamps:not(:has(.ye-card:not(.open))) p.ye-lead {
+    display: none;
+  }
+  .ye-end .ye-foot {
+    margin-top: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
