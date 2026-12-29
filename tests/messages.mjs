@@ -165,6 +165,39 @@ function continuity() {
     assert.deepEqual(quote([[0, '집이야'], [0, '왜 안 읽어']], 1), ['‘집이야’'])
     assert.deepEqual(quote([[0, '저장된 말']], undefined), ['‘저장된 말’'])
   }
+  // 첫 톡에 답한 뒤 저장을 닫고, 몇 해 뒤의 대화까지 직접 골라 본다.
+  {
+    const again = (id, back, follow, change) => {
+      const s = ready('oldphone')
+      const row = { id, turn: 55, week: 220, from: s.name, said: chat.talkOf(id).lines.map((text) => [0, text]), back: null }
+      row.sent = row.said.length
+      s.buzz = [row]
+      if (back != null) chat.reply(s, row, back)
+      if (follow != null) assert(chat.follow(s, row, follow))
+      change?.(s, row)
+      const live = reload(s)
+      const said = chat.talkOf('oldphone').lines(live).map((text) => [0, e.tell(live, text)])
+      live.buzz.push({ id: 'oldphone', turn: live.turn, week: e.weekNo(live), from: live.name, said, sent: said.length, back: null })
+      const z = reload(live), now = z.buzz.at(-1)
+      const ask = chat.picks(z, now)[1]
+      assert(chat.reply(z, now, 1))
+      assert.equal(now.said[now.sent][1], ask)
+      real(now)
+      return now.said.slice(now.sent).map((x) => x[1]).join(' ')
+    }
+    assert.match(again('buswindow', 0), /내 연기.*속음/)
+    assert.match(again('buswindow', 1), /가기 싫으면.*ㅎㅎ/)
+    assert.doesNotMatch(again('buswindow', null), /내 연기|속음/)
+    assert.doesNotMatch(again('buswindow', 0, null, (_, r) => r.said.splice(r.sent + 1, 2, [3, '읽음'])), /내 연기|속음/)
+    assert.match(again('pagefold', 2), /고양이/)
+    assert.doesNotMatch(again('pagefold', 1), /고양이/)
+    assert.match(again('lunchpair', 0, 0), /요구르트/)
+    assert.doesNotMatch(again('lunchpair', 0, 1), /요구르트|세 명/)
+    assert.match(again('lunchpair', 0, 1, (s) => s.buzz.push({
+      id: 'twochairs', week: 275, turn: 68, from: s.name, said: chat.talkOf('twochairs').lines.map((text) => [0, text]),
+    })), /일부러.*세 명/)
+    assert.doesNotMatch(again('pagefold', 2, null, (_, r) => r.late = 222), /고양이/)
+  }
   for (const id of ['goodnight', 'voicealarm', 'longway', 'onefork', 'onequestion']) {
     const s = ready(id)
     assert(fits(s, id))
