@@ -6083,3 +6083,45 @@ console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 �
   }
   console.log('통과 · 헤어졌다는 소문의 세 사정과 상대 이름, 상자와 부모의 대답 ' + n + '가지')
 }
+
+// 기숙사에 들어간 날과 나오는 날. 첫날 본 것만 기억하고 같은 금요일에 집과 기숙사 이야기가 겹치지 않는다.
+{
+  const dorm = (kind = 'sci') => {
+    const s = family(371)
+    s.school = e.highNames[kind]
+    s.현금 = 5000
+    return s
+  }
+  for (const id of ['g-sci-bed', 'g-sci-laundry']) assert(!e.canPass(e.storyOf(id)))
+  for (const bed of [-1, 0, 1, 2]) for (const call of [-1, 0, 1, 2]) {
+    const s = dorm()
+    if (bed >= 0) scene(s, 84, 'g-sci-bed', bed)
+    if (call >= 0) scene(s, 109, 'v-callog', call, 2)
+    const page = scene(resume(s), 117, 'v-lastroom', null, 1)
+    assert.match(page.text, [/양말 여섯 짝/, /맨 위 칸/, /오늘은 같이/, /딸기야/][bed + 1])
+    assert.equal(page.text.includes('내 편지'), call === 2)
+    assert.match(page.text, /집에 가고 싶다/)
+  }
+  for (let p = 0; p < 3; p++) {
+    const s = dorm()
+    scene(s, 90, 'g-sci-laundry', p, 1)
+    assert(!e.storyOf('g-sci-friday').if(s))
+    const copy = resume(s)
+    copy.turn++
+    assert(e.storyOf('g-sci-friday').if(copy))
+    const f = scene(copy, 91, 'g-sci-friday', 1, 1)
+    assert.match(f.text, [/약속/, /갈비/, /이불/][p])
+    assert(!e.storyOf('g-sci-laundry').if(copy))
+    assert(!e.storyOf('g-sci-laundry').if({ ...s, turn: 91, queue: [{ id: 'g-sci-friday' }] }))
+  }
+  for (const kind of ['sci', 'gift']) for (const [score, band] of [[100, 1], [90, 3], [76, 2], [59, 5]]) {
+    const s = dorm(kind)
+    s.marksLog = [{ turn: 85, rows: [{ sub: '수학', score, band }] }]
+    const call = scene(s, 86, 'g-sci-rank', null, 2)
+    assert(call.lines[2][1].includes(score + '점'))
+    assert(call.lines[2][1].includes(kind === 'sci' ? band + '등급' : e.scoreLetter(score) + '래'))
+    assert.equal(call.lines[3][1].includes('잘했는데'), kind === 'sci' ? band <= 2 : score >= 90)
+    assert.doesNotMatch(call.text, /제일 잘했다/)
+  }
+  console.log('통과 · 기숙사 첫날부터 짐 빼는 날까지 16가지, 같은 금요일과 주말 세 가지, 두 학교 성적표 여덟 가지')
+}
