@@ -50,12 +50,12 @@ const endings = {
     'smile',
   ],
   debt: [
-    '마지막 할부금',
-    '{아이} 키우느라 진 빚을 다 갚던 날, 은행 앞에서 둘이 사진을 찍고 점심으로 갈비탕을 먹었다. 저녁에 {아이}이/가 자기 때문에 빌린 거 아니냐면서 돈 봉투를 내밀었다. 아니라고는 했는데 눈물이 나서 혼났다. 그 돈은 {아이} 이름으로 통장을 만들어 넣어 뒀다. 결혼할 때 깜짝 놀라게 해 주려고 했는데 {짝}이/가 벌써 말해 버렸다.',
-    '아이를 키우느라 진 빚을 끝까지 갚은 집이 있었다.',
-    'bank',
-    'couple',
-    'awkward',
+    '오늘은 내가 살게',
+    '빚을 다 갚았다고 했더니 {아이}이/가 저녁을 사겠다고 했다. 국밥집에 들어가자마자 “여기서 제일 비싼 거 세 개 주세요.” {짝}이랑/랑 내가 동시에 메뉴판을 봤다. “봤지? 둘이 또 똑같이 고개 돌아가는 거.” 그러더니 수육도 하나 시켰다.',
+    '오래 갚아 온 빚이 사라진 날, 아이가 저녁을 산 집이 있었다.',
+    'places:4',
+    'reunion',
+    'smile',
   ],
   breath: [
     '휴가 내고 자러 온 아이',
@@ -2423,8 +2423,8 @@ const {
       '수료식 날은 안 와도 돼. 차 막혀. …근데 오면 좋긴 해.',
     ],
     debt: [
-      '나 때문에 빌린 돈은 조금씩 나눠서 갚을게. 많이는 못 하고 한 달에 십만 원이라도. 됐다고 하지 말고 그냥 받아.',
-      '여기는 돈 쓸 데가 없어. 월급 모아서 나 때문에 빌린 돈 조금이라도 갚을게. 됐다고 하지 말고 그냥 받아.',
+      '우리 집 빚 다 갚는 날 나한테 제일 먼저 알려 줘. 그날 저녁은 내가 살게. 미리 계산해 놓으면 안 돼.',
+      '나 여기서 월급 모으고 있어. 우리 집 빚 다 갚는 날에 내가 밥 살 거야. 휴가 나갈 때까지 기다려 줘.',
     ],
     breath: [
       '나 요즘은 잘 자. 그래도 힘들면 또 갈게. 그때처럼 아무것도 묻지 말고 그냥 재워 줘.',
@@ -3298,6 +3298,7 @@ const {
       trophy: ['{짝}', '“{아이}한테서 답 왔어?” “아직.” “바쁜가 보지. 주말에 한 번 더 보내 봐.”'],
       distance: ['{짝}', '“{아이}은/는 이번 설에 온대?” “아직 안 물어봤어.” “물어봐.” “당신이 물어봐.”'],
       uneven: ['{짝}', '“{아이}이/가 전화 끊을 때마다 당신 안부 물어. 진짜야. 매번 물어.”'],
+      debt: ['{아이}한테서 온 전화', '“지금 어디쯤이야? 지갑 놓고 오랬지. 진짜로.”'],
       myside: ['{아이}한테서 온 전화', '“{나}, 나 할 말 있는데. …옆에 {다른부모} 있어?”'],
     }
     const [who, line] = lines[tie] || ['{아이}한테서 온 전화', lastWords(s, m)]
@@ -3316,7 +3317,7 @@ const {
       '“명함 나왔어. 첫 장은 {나} 거야. 근데 보여 주고 다니지는 마.”',
     ],
     [(s, m, job) => m.self >= 45 && showtime.test(job), '“표 나왔어. 첫 번째 표는 {나} 거야. 꼭 보러 와.”'],
-    [(s, m, job) => m.self >= 45 && writing.test(job), '“첫 책은 {나} 거야. 근데 서점에 가서 찾아보지는 마.”'],
+    [(s, m, job) => m.self >= 45 && writing.test(job), '“책 나왔어. 근데 서점에서 내 책만 앞으로 빼놓고 그러면 안 돼.”'],
     [(s, m, job) => m.self >= 45 && !writing.test(job), '“오늘 월급 들어왔어. {나} 먹고 싶은 거 생각해 놔.”'],
     [(s, m) => m.self >= 45 && m.spirit >= 55, '“일은 재밌어. 힘들긴 한데 배우는 게 많아.”'],
     [(s, m, job) => m.self >= 45 && m.spirit < 55 && !writing.test(job), '“솔직히 좀 힘들어. 그래도 일단 다녀 보려고.”'],
@@ -3410,6 +3411,29 @@ const {
       list = livedOf(s).filter((v) => !own.affairs[v.id]).slice(-2).map((v) => `${grades[Math.floor(v.turn / 12)]} 때 ‘${v.name}’`)
     return list.length ? `고3이 되기 전에는 ${list.join(', ')} 일을 겪었다.` : ''
   }
+  // 학과와 직업만으로는 알 수 없는 사연. 아이가 먼저 내민 것까지 실제 기록이 있을 때만 바꾼다.
+  function firstWork(s, headline, far) {
+    if (headline === '첫 책을 낸 작가' && s.cruxes?.paper?.how?.[2] === 2) {
+      const start = '버스에서 휴대폰으로 쓴 글을 모아 책을 냈다. 서점에서 한 권 샀다. '
+      if (far) return { text: start + '예전에 내가 내다 버린 책들이 생각나서, 사 왔다는 말은 아직 못 했다. 책갈피 대신 영수증을 끼워 뒀다.' }
+      return {
+        text: start + '내가 책을 내다 버리던 날, 창가에 서서 지켜보던 {아이} 생각이 났다. 버스에 타서 문자를 보냈다. ‘나도 읽어 봐도 돼?’ 한참 뒤 답이 왔다. ‘43쪽부터.’ 그날은 내릴 곳을 두 정거장이나 지나쳤다.',
+        words: '“어디까지 읽었어? 아니, 그냥 궁금해서.”',
+      }
+    }
+    if (headline === '과학 잡지 기자' && s.truths?.parttime === 'want' &&
+        (s.seen?.['w-parttime-good'] != null || s.seen?.['w-parttime-bad'] != null)) {
+      const start = '과학 잡지 기자가 됐다. 연구원한테 몇 시간씩 들은 얘기를 세 쪽에 담는다. 첫 기사에 실린 사진 밑에 {아이} 이름이 한 번 더 나왔다. '
+      const bought = s.seen['w-parttime-good'] != null
+      if (far) return { text: start + (bought ? '알바해서 샀던 중고 카메라를 아직도 쓰는지 궁금했다.' : '중고 카메라가 갖고 싶어 몰래 알바하던 때가 생각났다.') }
+      return {
+        text: start + (bought ? '“그때 알바해서 산 걸로 찍었어?” “그건 이제 안 켜져. 그래도 가지고 있어.”' :
+          '“사진도 네가 찍었어?” “응. 나 옛날에 중고 카메라 사려고 알바까지 했잖아.” “그래서 뭘로 찍었는데?” “폰으로.”'),
+        words: '“내 이름 찾았어? 잘 봐. 한 군데 더 있어.”',
+      }
+    }
+    return null
+  }
   function epilogue(run, id) {
     const s = lastYear.own(run)
     const runId = [s.seed, s.turn, s.family.mom, s.family.girl, s.family.diff, s.edition || ''].join('-')
@@ -3491,6 +3515,8 @@ const {
         : once(s, 'partAfter')
           ? (year(s) < 10 ? '{아이}이/가 졸업하고 나서 ' : '{아이}이/가 재수를 마치고 나서 ') + '{짝}과/와 나는 잠깐만 따로 살아 보기로 했다. 그런데 그대로 몇 해가 지났다. '
           : '{아이}이/가 스무 살 되던 가을에 {짝}이랑/랑 따로 살기로 했다. 이번에는 싸우고 나간 게 아니라 둘이 의논해서 정했다. '
+    const first = firstWork(s, headline, hearsay),
+      detour = detourLine(s, c, headline, cold(tie, metrics))
     const later = homeLater.page(s, {
       m: metrics,
       tie,
@@ -3543,7 +3569,7 @@ const {
       promise: promiseLine(s),
       chosen: applicationEcho(s, id),
       headline: tell(s, headline),
-      body: tell(s, body + detourLine(s, c, headline, cold(tie, metrics))),
+      body: tell(s, first ? [detour.trim(), first.text].filter(Boolean).join(' ') : body + detour),
       // 어른이 된 아이가 서 있는 그림. turn 은 그 그림의 달이고 앨범도 이 달로 보여 준다.
       ...workOf(headline, place, habit.includes('지금은 10월') ? 10 : 5),
       tie,
@@ -3571,7 +3597,7 @@ const {
       daySpot,
       grownWords: tell(
         s,
-        homeLater.choose(
+        first?.words || homeLater.choose(
           s,
           'ending/grown',
           // 전해 듣는 집에서는 명함 첫 장을 주겠다는 말이 나오지 않는다.
@@ -4519,8 +4545,9 @@ const {
       part,
       {
         place: r.homePlace || home[3],
-        who: home[4],
-        tone: home[5],
+        // 예전 앨범에는 은행에서 둘이 찍은 사진으로 남아 있다.
+        who: r.tie === 'debt' && r.homePlace === 'bank' ? 'couple' : home[4],
+        tone: r.tie === 'debt' && r.homePlace === 'bank' ? 'awkward' : home[5],
         caller: onPhone && { name: z.name, role: 'later' },
         turn: homeTurn(r.tie),
         tag: home[7],

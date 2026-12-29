@@ -5829,3 +5829,63 @@ console.log('통과 · 학부모 모임 사이 교복을 보여 준 날과 새�
   }
 }
 console.log('통과 · 차 안에서만 할 수 있는 아홉 가지 대답, 두 달 뒤의 대화와 이듬해 대회')
+
+// 교내에서 쓴 희망서와 방과 후 일은 실제 겪은 만큼만 첫 책, 첫 기사에 남는다.
+// 빚을 다 갚은 날은 아이에게 빚을 돌리지 않고 중학교 때 함께 먹던 한 끼와 잇는다.
+{
+  const graduate = (major) => {
+    const id = e.colleges.findIndex((c) => c.major === major)
+    const s = Object.assign(family(771, 1, 0), {
+      turn: 119, week: 2, 신뢰: 72, 다른신뢰: 72, 부부: 66, 스트레스: 30, 성실: 80, 열정: 70, 현금: 2400, 국어: 60,
+      registered: id, admission: '정시', regular: [id], offers: [id], style: { 함께: 8, 맡기기: 6 },
+      history: Array.from({ length: 96 }, (_, i) => ({ turn: i + 24, dir: 'balance', role: 'near', board: ['hobby:4'], cash: 1000 })),
+    })
+    s.temper.order = true
+    return s
+  }
+  const read = (z) => e.epilogue(resume(z), z.registered)
+  const writer = graduate('국어국문')
+  writer.cruxes = { paper: { end: 'lost', from: 102, turn: 104, track: 0, how: [2, 1, 2, 2, 1], reply: 1 } }
+  const first = read(writer)
+  assert.equal(first.headline, '첫 책을 낸 작가')
+  assert.match(first.body, /버리던 날.*43쪽부터/)
+  assert.match(first.grownWords, /어디까지 읽었어/)
+  assert.doesNotMatch(first.body, /책 열한 권은/)
+  const far = read({ ...writer, 신뢰: 22, 다른신뢰: 26 })
+  assert.match(far.body, /사 왔다는 말은 아직/)
+  assert.doesNotMatch(far.body + far.grownWords, /43쪽|어디까지/)
+  writer.cruxes.paper.how[2] = 1
+  assert.doesNotMatch(read(writer).body, /43쪽|책을 내다 버리던/)
+  const press = graduate('자율전공')
+  for (const truth of ['want', 'home', 'friend', null]) for (const end of ['good', 'bad', null]) {
+    const z = structuredClone(press)
+    z.truths = { parttime: truth }
+    if (end) z.seen['w-parttime-' + end] = 97
+    const r = read(z)
+    assert.equal(r.headline, '과학 잡지 기자')
+    if (!end || truth !== 'want') assert.doesNotMatch(r.body + r.grownWords, /카메라|폰으로|한 군데 더/)
+    else {
+      assert.match(r.grownWords, /한 군데 더/)
+      assert.match(r.body, end === 'good' ? /그때 알바해서 산/ : /“폰으로.”$/)
+      if (end === 'bad') assert.doesNotMatch(r.body, /그때 알바해서 산/)
+    }
+  }
+  for (const i of [0, 1, 2, null]) {
+    const z = graduate('경영학')
+    if (i != null) {
+      z.yarn = { id: 'meal', how: [0, 1, 2], step: 4 }
+      scene(z, 56, 'z2-meal-4', i)
+      z.yarn = null
+      z.log = []
+      z.album = []
+    }
+    Object.assign(z, { turn: 119, debt: 1700, truths: { debt: 'coin' }, affairs: { debt: 'good' } })
+    const r = read(z)
+    assert.equal(r.tie, 'debt')
+    assert.equal(r.homePlace, 'places:4')
+    assert.doesNotMatch([r.scene, r.why, ...r.letter.lines].join(' '), /키우느라|나 때문에 빌린|가르칠 돈부터/)
+    if (i == null) assert.doesNotMatch(r.scene, /반찬통|계란말이/)
+    else assert.match(r.scene, [/몇 켤레/, /친구 이름/, /제일 예쁜/][i])
+  }
+}
+console.log('통과 · 버린 책 뒤의 첫 책, 중고 카메라와 첫 기사, 빚을 갚은 날의 네 가지 저녁')
