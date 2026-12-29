@@ -355,7 +355,7 @@ const playDays = (() => {
     // 사진 찍기에는 아이가 다시 서므로 인물이 이미 있는 결과 컷은 쓰지 않는다.
     if (kind === 4 && tripScene?.id === 'w-trip-rain') return 'moments6:2'
     if (kind === 4 && tripScene?.id === 'w-trip-room') return tripScene.place === 'moments6:4' ? 'moments6:4' : 'moments6:3'
-    return ({ 1: 'gym', 4: s.area === 6 ? 'regions:9' : 'regions:8' })[kind] || vacationTypes[kind].place
+    return kind === 4 ? (s.area === 6 ? 'regions:9' : 'regions:8') : vacationTypes[kind].place
   }
   // 졸업식 사진은 그날 앨범에 끼우고 그해 냉장고 사진으로도 쓴다.
   function gradRow(s, r) {

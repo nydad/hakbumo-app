@@ -77,6 +77,7 @@ for (const [name, cells] of Object.entries(trips)) {
     assert.equal(outcome.place, target, key)
     assert.equal(s.album.at(-1).place, target, key)
     assert.equal(s.holiday.tripScene.id, id, key)
+    assert.equal(s.holiday.tripScene.pick, choice, key)
     assert.equal(s.holiday.tripScene.place, target, key)
     assert.notEqual(s.holiday.text, '출발', key)
     assert.doesNotMatch(s.holiday.text, /[{}]/, key)
@@ -87,6 +88,7 @@ for (const [name, cells] of Object.entries(trips)) {
     assert.equal(saved.title, early ? '가족 여행 1박 2일' : '가족 여행 2박 3일', key)
     assert.equal(again.album.at(-1).title, '여름방학: ' + saved.title, key)
     assert.equal(again.album.at(-1).place, target, key)
+    assert.equal(again.album.at(-1).who, saved.who, key)
     if (name === 'two') assert.equal(again.album.at(-1).who, 'me', key)
     const len = again.album.length
     e.endHoliday(again)

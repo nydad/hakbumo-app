@@ -343,13 +343,36 @@ for (const i of [0, 1, 2]) {
   s.flags.separate = true
   scene(s, 29, 'w-trip-two', 1, 1)
   delete s.flags.separate
-  e.endHoliday(s)
+  assert.equal(e.endHoliday(s).who, 'me', '화해한 뒤에도 여름 장면에는 둘')
   assert.equal(s.album.at(-1).who, 'me', '여행을 마치고 다시 같이 살아도 사진에는 둘')
   const got = souvenirs(s)
   assert.match(got, /조개껍데기/)
   assert.doesNotMatch(got, /셋이/)
 }
 console.log('통과 · 비 온 여행 3가지와 예전 저장, 둘이 간 여행의 사진과 기념품')
+
+// 따로 사는 집도 고1·고2가 되면 집, 도서관, 특강 중 하나를 고른다.
+for (const turn of [88, 100]) for (const cash of [0, 55, 5100]) {
+  const s = Object.assign(family(), { turn, week: 3, 현금: cash })
+  s.flags.separate = true
+  const offers = e.holidayChoices(s)
+  assert.deepEqual(offers.map((h) => h.i).sort(), [0, 2, 6])
+  assert(offers.some((h) => !h.why))
+}
+// 친구를 피해 도서관만 다닌 해는 다음 해 수영 얘기의 전제가 되지 않는다.
+{
+  const s = Object.assign(family(7), { turn: 28, week: 3, 현금: 640, affair: { id: 'left', step: 1, how: [0] } })
+  assert.equal(e.holidayChoices(s).find((x) => x.i === 6).title, '동네 도서관')
+  assert.equal(e.takeHoliday(s, 6).title, '동네 도서관')
+  s.affair = null
+  s.turn++
+  assert.doesNotMatch(e.endHoliday(s).text, /수영/)
+  const next = resume(s)
+  next.turn = 40
+  assert(e.takeHoliday(next, 6))
+  assert.match(next.holiday.text, /오전엔 만화책/)
+  assert.doesNotMatch(next.holiday.text, /발 안 닿는/)
+}
 
 // 초6의 6월 주말과 방학 활동은 따로 고른다. 학원을 안 보낸다고 약속한 여름도 저장을 거친다.
 {
