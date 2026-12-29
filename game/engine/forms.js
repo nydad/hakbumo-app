@@ -95,6 +95,9 @@ const bigForms = (() => {
       way = wayOf(s),
       ok = (id) => id && s.seen[id] == null && fits(s, storyOf(id))
     if (a.form === 'side' && a.due != null) {
+      // 두부 앞에서 한 사람 말을 들어 주자마자 다른 한 사람이 또 불러 세우지 않는다.
+      // 서운함은 그대로 남아 아이와의 대화, 마트나 단톡방에서 고른 말에 따라 달라진다.
+      if (a.id === 'moms' && a.more) return ''
       const id = way.hurt[a.due],
         wait = { 7: 2, 8: 1, 1: 2, 2: 1 }[month(s)]
       if (a.sore[a.due] && ok(id)) return id

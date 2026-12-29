@@ -317,6 +317,8 @@ const foughtBefore = (s, id) => affairFights.includes(id) && affairMet(s).some((
 const affairMost = (a) => {
   const n = a.shape ? affairBeatsOf(a.id, a.shape) : 99
   if (a.long) return Math.max(5, n)
+  // 모임에서 따로 찾아온 사람한테도 이미 한 번 답했다. 그 대화를 모임의 가운데 장면 하나로 센다.
+  if (a.id === 'moms' && a.more && n === 3) return 2
   return a.fewer && a.shape !== 'again' && n < 9 && n > (affairs[a.id].short ? 1 : 2) ? n - 1 : n
 }
 // ── 고1과 고2의 긴 큰일 ──

@@ -5724,3 +5724,37 @@ for (const mom of [1, 0]) {
   assert.match(rule.then, /배신자/)
   assert(plain.신뢰 < trust)
 }
+
+// 한쪽 말을 따로 들으면 반대편의 서운함은 남지만 바로 또 불러내지는 않는다.
+// 교복 소매를 보여 주는 첫날은 직접 고르고, 다음 달은 원래대로 흐른다.
+{
+  const s = family(889)
+  s.현금 = 2000
+  scene(s, 59, 'w-moms-open', 1)
+  Object.assign(s.affair, { shape: 'deep', form: 'side' })
+  assert.equal(e.bigForms.due(s), 'w-moms-hurt-two')
+  s.affair.more = 1
+  scene(s, 59, 'w-moms-hurt-two', 0, 2)
+  const z = resume(s)
+  assert.equal(e.bigForms.due(z), '')
+  assert(z.affair.sore[0] > 0)
+  assert.equal(e.affairMost(z.affair), 2)
+  z.turn = 60
+  z.week = 0
+  const fit = { kind: 'story', id: 'b-fit', week: 0 }
+  z.queue = [fit, { kind: 'story', id: 'p-lang-form', week: 1 }]
+  assert(!e.keepChildDay(z))
+  z.queue.pop()
+  assert(e.keepChildDay(z))
+  assert.equal(e.passOf(z, fit), null)
+  const next = resume(z)
+  next.queue = [{ kind: 'story', id: 'b-movie', week: 2 }]
+  assert(!e.keepChildDay(next))
+  const bill = e.storyOf('h-big-leak')
+  assert(bill.crisis(z))
+  z.affair = { id: 'night', heat: 29, last: e.weekNo(z) }
+  assert(!bill.crisis(z))
+  z.affair = null
+  assert(bill.crisis(z))
+}
+console.log('통과 · 학부모 모임 사이 교복을 보여 준 날과 새벽 폰 이야기 뒤로 미룬 누수')

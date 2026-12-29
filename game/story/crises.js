@@ -352,6 +352,9 @@ const crises = (() => {
   const plump = (s, from, to = Infinity) =>
     s.현금 >= from &&
     s.현금 <= to &&
+    // 밤새 폰을 보거나 등교를 못 하는 사연을 듣는 중에는 누수·차 수리 같은 돌발 지출을 미룬다.
+    // 빌려준 돈을 돌려받는 후속편이나 생활비가 실제로 모자란 고비에는 적용하지 않는다.
+    affairOf(s)?.who !== 'child' &&
     // 9월이 되자마자 여러 집에서 한꺼번에 아랫집 보상비를 물지 않게 첫 큰 지출의 때를 흩는다.
     s.turn >= 30 + Math.floor(roll(s, 'bills/start', 0) * 15) &&
     year(s) < 9 &&

@@ -950,6 +950,7 @@ function issueMonth(s) {
   const small = s.queue.filter((q) => q.kind === 'story' && passesBy(s, q)).length
   if (s.turn >= START + 2 && !(s.hush > 1) && roll(s, 'pass/more') < passesWanted(s) - small) call('pass', (e) => around(e) && canPass(e))
   thinMonth(s, homely)
+  if (keepChildDay(s)) more++
   // 소소한 하루가 온 달은 조금 더 바빴던 것으로 쳐서 뒤의 두 달이 그만큼 조용해진다.
   s.stops = [...past, busy + more + (homely ? 0.5 : 0) + (late ? 1 : 0)].slice(-2)
   if (y >= 9 && m === 2) add({ kind: 'end', week: lastWeek })
@@ -1016,6 +1017,22 @@ function pullOf(e) {
   const worth = spread(e.pick.map(worthOf)),
     text = typeof e.text === 'function' ? '' : e.text
   return 1 + Math.min(2, worth / 6) + (e.pick.some((p) => p.risk) ? 2 : 0) + (asksMe.test(text) ? 1.5 : 0) + (new Set(e.pick.map((p) => p.mark)).size > 1 ? 0.5 : 0)
+}
+// 모임 얘기로 한 학기를 다 보내지 않게, 이달에 이미 잡힌 아이의 하루를 한 번 직접 겪는다.
+// 다른 이야기를 고르는 달이나 아이가 제 힘으로 해 보는 일은 그대로 둔다.
+function keepChildDay(s) {
+  const a = s.affair
+  if (a?.id !== 'moms' || a.childDay || a.moved || a.over != null || monthFull(s, 1)) return false
+  if (s.queue.some((q) => q.kind === 'story' && !passesBy(s, q))) return false
+  const day = s.queue.find((q) => {
+    if (q.kind !== 'story' || q.from?.his || !passesBy(s, q)) return false
+    const e = storyOf(q.id)
+    return e.pick.length > 1 && !handedRow(e)?.kid && (e.topic === '사춘기' || !adultsOnly.has(castOf(s, e)))
+  })
+  if (!day) return false
+  day.mine = true
+  a.childDay = day.id
+  return true
 }
 // 이달에 멈춰서 고르는 일의 수. 벌써 고른 것과 남은 것을 더한다. 시험 전날 밤 다음에는 점수 나온 날이 온다.
 const actsLeft = (s) => s.queue.filter((q) => !plainKinds.has(q.kind) && !passesBy(s, q)).length + s.queue.filter((q) => q.kind === 'eve').length
