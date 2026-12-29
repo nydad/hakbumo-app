@@ -13,7 +13,7 @@ const storiesC = (() => {
     if (highKind(s) === 'lang')
       return '작년에 붙은 아이들 내신은 ' + last + '쯤이란다. {아이}이/가 그걸 포스트잇 밑에 적더니 대학 이름을 외국어로 바꿔 썼다. “이러면 누가 와도 모르지?” “나도 앞에 두 글자는 읽겠는데.”'
     if (s.high?.told === 'art' && highKind(s) !== 'art')
-      return '“이번엔 고3 돼서 얘기하자고 할 줄 알았어.” 중1 때 예고 얘기를 미룬 걸 기억한다. 작년에 붙은 아이들 내신은 ' + last + '쯤이란다. “이번엔 안 바꿀 거야?” “바꾸면 어때. 포스트잇인데.”'
+      return '“이번엔 고3 돼서 얘기하자고 할 줄 알았어.” 중1 때 ' + highName(s, 'art') + ' 얘기를 미룬 걸 기억한다. 작년에 붙은 아이들 내신은 ' + last + '쯤이란다. “이번엔 안 바꿀 거야?” “바꾸면 어때. 포스트잇인데.”'
     return '{아이}이/가 포스트잇을 테이프로 다시 단단히 붙였다. 거기는 내신이 얼마나 돼야 하냐고 묻는데 나도 몰라서 둘이 찾아봤다. 작년에 붙은 아이들은 내신이 ' +
       last + '쯤이었다고 한다. {아이}은/는 그 숫자를 포스트잇 밑에 작게 써 뒀다.'
   }
@@ -31,7 +31,13 @@ const storiesC = (() => {
   // 그 겨울에 성적 탓을 할 만한 집. 이번 기말에 건 목표를 넘고 좋아한 아이는 성적 때문이라고 하지 않는다.
   const badGrades = (s) => typeof crux !== 'undefined' && crux.slump(s) && !(s.goalLog || []).some((r) => r.turn === s.turn && r.won)
   // 수학이 약하거나, 다섯 과목 가운데 수학이 제일 뒤처진 아이
-  const mathLast = (s) => s.수학 < 66 || s.수학 < Math.min(s.국어, s.영어, s.사회, s.과학)
+  const mathLast = (s) => !mathTop(s) && (s.수학 < 66 || s.수학 < Math.min(s.국어, s.영어, s.사회, s.과학))
+  // 바로 앞 학기 성적표에서 수학을 제일 잘했다고 읽은 아이. 그 표를 받고 수학부터 버리겠다고 하지 않는다.
+  const mathTop = (s) => {
+    const rows = (s.academic || []).at(-1)?.rows || [],
+      core = rows.filter((v) => !v.art)
+    return !!core.length && core.reduce((a, b) => (b.score > a.score ? b : a)) === rows[1]
+  }
   // 바로 앞 학교 시험의 다섯 과목 평균. 시험을 본 적이 없으면 보통 아이로 친다.
   const lastMean = (s) => (s.marksLog || []).at(-1)?.mean || 70
   // 가계부에서 미용실 값을 지워(crises.js 의 h-broke) 벌써 {짝}이/가 머리를 잘라 주는 집. 깃발이 없던 저장은 그 뒤에 흐른 줄로 안다.
@@ -58,7 +64,7 @@ const storiesC = (() => {
       sci: '실험은 좋은데 대회 준비하듯이 맨날 하는 건 좀 그래.',
       lang: '나 외국어도 좋은데 다른 것도 해 보고 싶어.',
       work: '무슨 일 할지는 좀 더 있다가 정하고 싶어.',
-      jasa: '진짜 와 보니까 생각한 거랑 좀 달라.',
+      jasa: '막상 원서 쓸 때가 되니까 잘 모르겠어.',
       local: '나 아직도 아침에 좀 더 자는 게 좋아.',
     }[s.high.told]
     return '“중3 되면 얘기하자며.” {아이}이/가 중1 때 가고 싶다던 ' + school + ' 얘기를 꺼냈다. ' + (reason ? '“' + reason + '” ' : '')

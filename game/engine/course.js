@@ -1460,7 +1460,7 @@ const amissBook = [
   [/시험이 언제냐/, (s) => year(s) < 10 && examWeek(s) < s.week && !examName({ turn: s.turn + 1 })],
   // 수능을 보고 나면 졸업할 때까지 숙제도 시험도 없다. 지난 시험이나 정시, 재수 얘기는 그대로 나온다.
   [/숙제|수행평가|조별 과제|문제집|학원은 어디|어느 학원|학원 설명회|이번 시험|다음 시험|시험 범위|시험을 망[쳤친]|축제 포스터|잠도 못 자고 공부|선생님이 시험에/, (s, t) => !!s.sat && s.turn < 120 && !/수능|정시|재수|중고|버[리렸]|끝나고|{첫째}/.test(t)],
-  [/똑같지 뭐|밤늦게 온 \{아이\}|학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|칠판|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
+  [/똑같지 뭐|집에 오자마자 방으로|밤늦게 온 \{아이\}|학교에서|급식|교실|수업|체육|등교|하굣길|동아리|발표|쪽지 시험|지난번 시험지|반 애들|학교에 있다|학교에 남아서|선생님이 시험에|선생님한테 물어|조별 과제|쉬는 시간|장기 ?자랑|학예회|체육 대회|학교 축제|칠판|아침 (여섯|일곱) 시|보건실/, (s, t) => absentNow(s)],
   // 배움터에 다니는 학기에는 방학에도 학교 동아리에 나가는 것처럼 말하지 않는다.
   [/동아리/, (s) => awayTerm(s)],
   // 배움터에서는 숙제도 수행평가도 없다. 시험 날만 학교에 간다.
@@ -1699,7 +1699,7 @@ function stageOffLine(s) {
   if (s.flags.stageOff !== weekNo(s)) return null
   delete s.flags.stageOff
   const day = stageDayOf(s)
-  if (year(s) > 6 || awaySchool(s)) return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 ${awaySchool(s) ? '배움터에 갔다' : '학교에 안 갔다'}. 저녁에 담임 선생님이 반 사진을 보내 주셨다. {아이}은/는 사진을 한 번 키워 보더니 아무 말도 안 했다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
+  if (year(s) > 6 || awaySchool(s)) return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 ${awaySchool(s) ? '배움터에 갔다' : '학교에 안 갔다'}. 저녁에 담임 선생님이 반 사진을 보내 주셨다. {아이}은/는 ${awaySchool(s) ? '사진을 한 번 키워 보더니 아무 말도 안 했다' : '누가 어디 섰는지 하나씩 보다가 휴대폰을 엎어 놨다'}.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
   return sceneLine(s, 'affair', { t: `오늘이 ${day.name} 날인데 {아이}은/는 배가 아파서 학교에 못 갔다. 저녁에 담임 선생님이 반 사진을 보내 주셨다. 맨 뒷줄에 {아이} 자리를 하나 비워 두고 찍으셨다고 한다.`, place: 'room', who: 'child', face: 'quiet', run: 'phone', emote: '...' }, { affair: true })
 }
 // 나빠졌던 몸과 마음이 돌아온 주. [걱정한 값, 돌아온 값, 줄의 이름, 높을수록 나쁜가]

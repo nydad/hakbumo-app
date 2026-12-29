@@ -77,7 +77,7 @@ const soonLines = (() => {
     ],
     'a-lent-back': [
       ['{짝}은/는 그 뒤로 돈 빌려 간 친구 얘기를 안 꺼낸다. 문자가 오면 이름부터 확인한다.', 'living|partner|uneasy'],
-      ['친구가 {짝}한테 돈을 갚기로 한 날이 가까워졌다. {짝}이/가 저녁 내내 휴대폰을 들었다 놨다 한다.', 'living|partner|uneasy|night'],
+      ['돈을 갚겠다고 한 {짝} 친구한테서 아직 소식이 없다. {짝}이/가 저녁 내내 휴대폰을 들었다 놨다 한다.', 'living|partner|uneasy|night'],
     ],
     'a-diamond': [
       ['{아이}이/가 할머니께 드릴 2만 원을 봉투에 넣고 겉에 ‘1번’이라고 적었다.', 'desk|child|focus'],

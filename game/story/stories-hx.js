@@ -12,7 +12,7 @@ function paperShelfFor(s) {
   const { track, major } = s.crux
   if (track === 0 && s.flags.contestKind === 0 && pastChoice(s, 'v-contest') === 0 &&
       !s.storyAnswers?.['v-contest']?.by && !s.storyAnswers?.['v-contest']?.missed && !on(s, 'contestOpen')) return 'novel'
-  if ((track === 0 || track === 3) && s.truths?.parttime === 'want' &&
+  if ((track === 3 || (track === 0 && major === '국어국문학과')) && s.truths?.parttime === 'want' &&
       (s.seen['w-parttime-good'] != null || s.seen['w-parttime-bad'] != null)) return 'photo'
   return [major === '사학과' ? 'map' : 'books', 'stars', 'birds', 'film'][track]
 }
@@ -32,7 +32,7 @@ const paperShelves = {
   },
   photo: {
     title: '한쪽 귀가 다 접힌 잡지',
-    peek: '중고 카메라를 사겠다던 애가 모은 건 사진이 실린 잡지였다. 접힌 데를 펴 보니 전부 사진 찍은 사람 얘기였다. 사진 옆에 깨알 같은 글씨로 질문도 적어 놨다.',
+    peek: '중고 카메라를 사겠다던 애가 모은 건 사진이 실린 잡지였다. 접힌 데를 펴 보니 전부 사진 찍은 사람이 쓴 글이었다. 밑줄까지 그어 가며 깨알 같은 글씨로 질문도 적어 놨다.',
     hall: '“잡지에 물음표가 되게 많더라?” 복도에서 {아이}이/가 잠깐 섰다. “어떻게 찍었나 궁금하니까.” 더 물어보고 싶은데 선생님이 다음 아이를 불렀다.',
     pile: '현관에 잡지가 한 상자 나와 있다. 카메라를 사겠다고 알바까지 한 애가 모은 거다. 모서리가 접힌 쪽마다 사진 한 장과 그걸 찍은 사람의 글이 있다.',
     read: '접어 놓은 쪽만 골라서 읽어 본다',
@@ -718,7 +718,7 @@ const cruxBook = {
       good: [{ t: '{아이}이/가 검정고시 책 두 권을 중고로 팔았다. 3쪽까지만 풀어서 새것이라고 적었단다. 그 돈으로 떡볶이를 사 왔다.', place: 'dinner', face: 'giggle' }],
       scar: [{ t: '아침 일곱 시마다 나도 모르게 {아이} 방문 앞에서 귀를 댄다. 오늘도 알람을 끄고 일어나는 소리가 났다. 그제야 물을 마셨다.', place: 'living', who: 'meOnly', face: 'home', light: 'day' }],
       lost: [
-        { t: '{아이}이/가 달력에 학교 간 날마다 동그라미를 친다. 이제 한 줄이 찼다. 빠진 20일은 다른 달에 그대로 남아 있다.', place: 'fridge', face: 'quiet' },
+        { t: '{아이}이/가 달력에 학교 간 날마다 동그라미를 친다. 이번 주도 한 줄이 다 찼다. 그래도 빠진 20일은 학교 기록에 그대로 남아 있다.', place: 'fridge', face: 'quiet', if: classWeek },
         { t: '아침에 비가 많이 왔는데 {아이}이/가 우산을 들고 나갔다. 예전 같으면 안 갔을 날이다. 창문으로 끝까지 봤다.', place: 'door', face: 'home', if: classWeek },
       ],
     },

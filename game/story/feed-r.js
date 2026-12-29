@@ -52,7 +52,7 @@ const linesR = [
   { act: 'grandma', st: [0, 1], months: [5], place: 'street', who: 'grandma', face: 'shy', run: 'walk', emote: '♥', light: 'day',
     t: '{아이}이/가 할머니 옷에 카네이션을 달아 드렸다. 할머니는 살 것도 없는데 그걸 달고 시장을 한 바퀴 도셨다.' },
   { act: 'grandma', lean: 'social', st: [2], if: (s) => lessonsOf(s) > 0 && !s.sat, place: 'wayHome', face: 'home', run: 'phone', emote: '♥', light: 'night',
-    t: '아홉 시면 주무시던 할머니가 요즘은 열 시 반까지 안 주무신다. {아이}이/가 학원 끝나고 걸어오면서 전화를 드리기 때문이다.' },
+    t: '할머니가 요즘은 밤 열 시 반까지 꼭 깨어 계신다. {아이}이/가 학원 끝나고 걸어오면서 전화를 드리기 때문이다.' },
   { act: 'grandma', st: [3], if: (s) => s.repeatMode !== 3 && !s.sat, place: 'grandma', who: 'grandma', face: 'shy', run: 'talk', emote: '땀',
     t: '{아이}이/가 밖에서 먹는 점심이 맛없다고 했더니 할머니가 이틀 내리 도시락을 싸 오셨다. 미안해서 이제는 맛있다고 한단다.' },
   { act: 'grandma', st: [3], if: (s) => !hasCollege(s), place: 'living', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...',

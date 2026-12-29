@@ -405,5 +405,11 @@
   {"after": "c-scooter", "then": "c-scooter2", "not": "한 달", "pick": 1},
   {"after": "g-ride", "then": "c-wake", "blocked": true, "pick": 0},
   {"after": "w-parttime-open", "then": "s-legshake", "blocked": true, "affair": "parttime"},
-  {"after": "g-near", "pick": 0, "then": "c-breakfast", "not": "아침마다 싸 가던"}
+  {"after": "g-near", "pick": 0, "then": "c-breakfast", "not": "아침마다 싸 가던"},
+  {"after": "a-lent", "pick": 1, "then": "a-lent-back", "later": 10, "not": "갚기로 한 날은 지난주"},
+  {"after": "m-back", "then": "b-game", "not": "혼자 있으면"},
+  {"after": "w-sick-work", "pick": 0, "then": "w-sick-bad", "not": "쉬는 달인데"},
+  {"after": "s-seat", "pick": 1, "then": "w-newkid-open", "blocked": true},
+  {"after": "c-math", "pick": 1, "then": "d-clock", "not": "미적분을 하는"},
+  {"after": "h-us-1", "pick": 0, "then": "f-leader", "not": "내가 {아이} 저녁을 챙기던 날"}
 ]

@@ -125,7 +125,7 @@
     // 반 애들과 어울려 다니거나 반에서 뽑히는 이야기는 이 일이 끝난 뒤에 온다.
     clash: [
       'a-counsel', 'a-group', 'a-rehearsal', 'a-snack-tab', 'a-velcro', 'a-no-trip', 'a-tablet', 'a-swim', 'b-dinner', 'b-movie', 'b-walk', 'b-homework', 'b-tutu',
-      'b-gift', 'b-shorts', 'b-borrow', 'b-fight', 'c-examover', 'c-burger', 'c-peer', 'c-festival', 'f-leftover', 'h-buddy', 'h-lie',
+      'b-gift', 'b-shorts', 'b-borrow', 'b-fight', 'c-examover', 'c-burger', 'c-peer', 'c-festival', 'f-leftover', 'h-buddy', 'h-lie', 's-seat',
     ],
     // 반에서 제일 말이 많다거나, 친구 넷이 몰려다니거나, 반장으로 뽑히는 이야기는 같은 학년에는 오지 않는다. 학년이 바뀌면 올 수 있다.
     skips: ['a-counsel', 'a-group', 'a-velcro', 'a-no-trip', 'b-demerit', 'b-gift', 'b-photos340', 'c-burger', 'c-classlist'],

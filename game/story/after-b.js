@@ -371,7 +371,7 @@ Object.assign(afterBook, {
   ],
   // ── 고3 ──
   'd-june': [
-    { t: '{아이}이/가 6월 모의고사 성적표를 내밀었다. 제목만 읽고 찍었다던 국어 지문 두 개가 다 틀려 있었다. 장어를 구워 달라는데 비싸서 고등어를 구워 줬다.', place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '...', w: 4 },
+    { t: '{아이}이/가 6월 모의고사 성적표를 내밀었다. 국어는 제목만 읽고 찍었다던 지문 두 개에서 제일 많이 틀렸다. 장어를 구워 달라는데 비싸서 고등어를 구워 줬다.', place: 'dinner', who: 'family', face: 'uneasy', run: 'talk', emote: '...', w: 4 },
     { t: '아침에 나가면서 {아이}이/가 8월 모의고사 날에도 장어 먹냐고 물었다. 6월 모의고사 날 구워 준 게 좋았나 보다. 장어값을 좀 모아 놔야겠다.', place: 'door', who: 'child', face: 'startled', run: 'walk', emote: '땀' },
     { t: '{아이}이/가 틀린 문제를 물어보러 왔다가 밥상이 차려진 걸 보고 돌아섰다. 6월에 내가 밥 먹는데 시험지를 펴 놓고 본 게 어지간히 싫었나 보다.', place: 'kitchenNight', who: 'me', face: 'sulky', run: 'walk', emote: '돈' },
   ],

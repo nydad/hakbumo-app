@@ -488,7 +488,7 @@ const dormOk = new Set(
 // 나 혼자나 어른끼리 겪는 이야기라도 아이가 그 시간에 집이나 동네에 있어야 말이 되는 것. 학기 중인 기숙사 집에는 안 온다.
 const homeOnly = new Set('u-report c-remark h-runaway h-lock h-lie h-desk h-cut c-wake c-examover c-pads c-night-ride d-sleepcafe d-umbrella-back d-live-queue d-shiny f-villain z-nam-lastbus z-nam-third2 z-pyeong-snack z-bong-rumor m-grad h-far-office h-shoes-dinner z-child-no d-cat h-terminal z-far-talk z-mok-park'.split(' '))
 // 부부의 일이나 나 혼자 겪는 일이지만 아이가 방에서 듣거나 옆에서 보거나 곧 들어오는 이야기. 기숙사 집에는 아이가 집에 오는 주에 온다(calendar.js 의 dormShift).
-const homeWeek = new Set('h-separate h-bed h-fight h-fight-clean h-silent-note f-hangup f-bothmoms z-rent-bill d-translate d-bucket d-chicken-car w-granny-kid w-granny-room w-debt-cut w-debt-kid w-debt-bad w-moms-child n-deposit y-side y-sorry y-lunch r-race r-shop d-laundry v-ai f-rooftop h-echo l-secret-meet e-pray s-reunion s-glasses'.split(' '))
+const homeWeek = new Set('h-separate h-bed h-fight h-fight-clean h-silent-note f-hangup f-bothmoms z-rent-bill d-translate d-bucket d-chicken-car w-granny-kid w-granny-room w-debt-cut w-debt-kid w-debt-bad w-moms-child n-deposit y-side y-sorry y-lunch r-race r-shop d-laundry v-ai f-rooftop h-echo l-secret-meet e-pray s-reunion s-glasses d-consult'.split(' '))
 // 학교에 다니는 때인가. 방학과 봄방학에는 기숙사 아이도 집에 있다. 수능을 보는 고3 11월에는 짐을 싸 와서 집에서 시험장에 간다.
 const suneungMonth = 116
 const dormTerm = (s) => highs[highKind(s)].dorm && s.turn !== suneungMonth && !isVacation(s) && !schoolOut(s) && !finished(s)
