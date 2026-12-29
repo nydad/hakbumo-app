@@ -66,7 +66,7 @@ const stand = (page) =>
       end: !!s.end,
       // 누르기를 기다리며 서 있나
       gate: !!flow.gate,
-      line: document.querySelector('.fl-lines .now')?.textContent || '',
+      line: document.querySelector('.fl-lines')?.textContent || '',
     }
   })
 const listOf = async (p) => (await p.buttons()).map((b) => `'${b.text.slice(0, 16)}'`).join(' ') || '없음'
@@ -111,6 +111,22 @@ async function until(page, ready, limit) {
   }
   return false
 }
+// 한 달치 소식은 앞줄 밑에 다음 줄이 붙고 마지막에 정산 쪽지가 뜬다. 넉 줄이면 20초도 넘는다.
+// 이미 읽던 글이 사라지지 않았는지 확인하고, 다 뜬 때부터 손을 떼고 기다려 본다.
+async function readingPage(w) {
+  const { page } = w
+  await until(page, () => view !== 'flow' || !!flow.gate || !!flow.scene, 15000)
+  const start = await page.evaluate(() => view === 'flow' && flow.scene && {
+    turn: s.turn, week: s.week, text: flow.lines.at(-1)?.text,
+  })
+  if (start) {
+    await until(page, () => view !== 'flow' || !!flow.gate || !flow.scene, 45000)
+    const kept = await page.evaluate(({ turn, week, text }) =>
+      view === 'flow' && turn === s.turn && week === s.week && flow.lines.some((l) => l.text === text), start)
+    if (!kept) w.wrong('같은 장에 다음 줄이 붙는 동안 먼저 나온 글이 사라졌다')
+  }
+  return stand(page)
+}
 // 흐르는 날의 단추가 제 일을 하는지. 안 누르면 서 있고 누르면 넘어가는지, 아주 빠르게로 바꿔도 글에서는 서 있는지,
 // 수첩과 저녁표를 열었다 닫을 수 있는지 본다.
 // 누르려는 사이에 일이 먼저 찾아왔으면 false 를 돌려주고 다음 기회를 기다린다.
@@ -123,15 +139,14 @@ async function controls(w, p) {
   // 처음에는 눌러야 넘어간다. 글이 있는 주에서는 가만히 두면 그대로 서 있고, 글이나 그림이나 단추를 누르면 다음으로 간다.
   if (!w.skipped) {
     w.at('눌러서 넘기기')
-    await until(page, () => view !== 'flow' || !!flow.gate, 15000)
-    const from = await stand(page)
+    const from = await readingPage(w)
     if (from.view !== 'flow') return false
     // 계절 화면의 표시가 남으면 휴대폰에서 큰일 이름과 도장이 그 계절 내내 안 보인다.
     if (await page.evaluate(() => 'sn' in document.getElementById('book').dataset)) w.wrong('흐르는 화면에 계절 화면의 표시가 남아 있다')
     if (!from.gate) return w.wrong('글이 있는 주에서 멈춰 서지 않는다') || true
     await page.waitForTimeout(1500)
     const still = await stand(page)
-    if (still.line !== from.line || still.week !== from.week || !still.gate) w.wrong('누르지 않았는데 글이 넘어간다')
+    if (still.line !== from.line || still.turn !== from.turn || still.week !== from.week || !still.gate) w.wrong('누르지 않았는데 글이 넘어간다')
     await w.inspect()
     await w.shoot('눌러서-넘기기')
     const ways = [
@@ -152,9 +167,9 @@ async function controls(w, p) {
   // 가장 빠르게 해도 글이 있으면 누를 때까지 서 있어야 한다.
   w.at('날짜 빠르기')
   for (let i = 0; i < 4 && (await page.evaluate(() => flow.speed)) !== 3; i++) await p.tapOn('', '.fl-bar button[class*="speed"]')
-  await until(page, () => view !== 'flow' || !!flow.gate, 15000)
-  const one = await stand(page)
+  const one = await readingPage(w)
   if (one.view !== 'flow') return false
+  if (!one.gate) return w.wrong('아주 빠르게에서 글을 다 보여 주고도 누르기를 기다리지 않는다') || true
   await page.waitForTimeout(3500)
   const two = await stand(page)
   if (!two.gate || one.line !== two.line || one.turn !== two.turn || one.week !== two.week) w.wrong('아주 빠르게로 바꾸니 누르지 않았는데 글이 넘어간다')
@@ -289,7 +304,12 @@ async function fold(w, label) {
     // 결과의 마지막 낱말이 나오기 전에는 ‘오늘 바뀐 것’ 단추가 숨겨져 있다.
     // 재수 수능 전날처럼 긴 대사도 다 나온 뒤의 단추를 양쪽에서 똑같이 견준다.
     // 접힌 가족 줄은 방금 바뀐 값을 5초 보여 주고 원래 값으로 돌아간다. 그것도 끝난 뒤에 견준다.
-    ready = () => until(page, () => !document.querySelector('#under .fl-result.hold') && ![...document.querySelectorAll('.fp-mini')].some((el) => el.busy), 15000),
+    // 계절 선택 직후 이미 첫 주가 열렸다면 과목과 가족 수치가 뒤늦게 올라온다.
+    // 표시할 차례가 아직 오지 않은 경우에도 busy가 비어 있으므로 주간 표시부터 기다린다.
+    ready = () => until(page, () =>
+      (view !== 'flow' || (flow.gate && !flow.jobs.some((j) => j.quiet))) &&
+      !document.querySelector('#under .fl-result.hold') &&
+      ![...document.querySelectorAll('.fp-mini')].some((el) => el.busy), 15000),
     // 막대와 숫자는 돌리는 사이에도 차오르므로 글과 단추만 견준다.
     // 계절 카드의 덜 급한 줄(season.js 의 data-drop)은 자리에 따라 접었다 편다. 카드를 누를 때는 접기만 하고 크기가 바뀌면 다시 재므로 빼고 견준다.
     seen = () => page.evaluate(() => {
@@ -300,8 +320,9 @@ async function fold(w, label) {
       return text
     }),
     spot = ({ view, turn, week, left, kind, id }) => [view, turn, week, left, kind, id].join()
-  const from = spot(await stand(page))
+  if ((await stand(page)).view === 'flow') await readingPage(w)
   if (!(await ready())) return w.wrong('접기 전에 결과가 끝까지 나오지 않았다')
+  const from = spot(await stand(page))
   const before = await seen()
   for (const [name, size] of Object.entries({ ...folds, '처음 크기': w.size })) {
     await page.setViewportSize(size)
@@ -317,7 +338,12 @@ async function fold(w, label) {
   const after = await seen()
   // 읽던 글이 그대로이고 자리가 생겨 보기까지 한 번에 다 보이는 것은 괜찮다.
   const opened = before.includes('어떻게 할지 고르기') && after.startsWith(before.split('어떻게 할지 고르기')[0])
-  if (after !== before && !opened) w.wrong(`접었다 펴고 돌아오니 하던 데가 달라졌다. 앞: ${before.slice(0, 160)} 뒤: ${after.slice(0, 160)}`)
+  if (after !== before && !opened) {
+    let i = 0
+    while (before[i] === after[i]) i++
+    const part = (text) => text.slice(Math.max(0, i - 36), i + 64)
+    w.wrong(`접었다 펴고 돌아오니 하던 데가 달라졌다. 앞: ${part(before)} 뒤: ${part(after)}`)
+  }
 }
 // 이어하기를 누르면 화면이 덮였다가 걷히는 사이에 집이 열린다. 여섯 초가 지나도 안 열리면 단추가 듣지 않는 것이다.
 async function enter(page, button) {
