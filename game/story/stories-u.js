@@ -250,7 +250,7 @@ const storiesU = (() => {
       ],
     }),
     tale('june', '고3-6', '고3-6', '입시', {
-      must: true,
+      must: true, keepAnswer: true,
       odds: 0.9,
       week: 1,
       // 원서 얘기만 나오면 자리를 뜨는 아이의 집(affairs-u.js 의 susi)에는 안 온다.

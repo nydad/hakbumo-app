@@ -6149,6 +6149,10 @@ test('고3 큰일: 끝에서 고른 것이 9월 원서에서 쓸 수 있는 곳,
       open = e.colleges.filter((c) => !e.canApply(home, c.id, []))
     assert(open.length >= 6, e.towns[area][0] + ' ' + open.length)
     assert(open.every((c) => c.national || c.free || e.offerCosts(home, c).local))
+    for (const c of open) {
+      const line = senior.teacher(home, c)
+      assert.match(line, e.offerCosts(home, c).local ? /통학/ : c.free ? /등록금/ : /국립대/)
+    }
   }
   const paid = e.colleges.find((c) => !c.free && c.field !== 2 && !c.national)
   assert.equal(e.offerCosts(withFlag('feeSet'), paid).aid - e.offerCosts(s, paid).aid, Math.min(40, e.offerCosts(s, paid).fee - e.offerCosts(s, paid).aid))

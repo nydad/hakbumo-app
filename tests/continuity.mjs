@@ -6167,3 +6167,45 @@ console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 �
   }
   console.log('통과 · 상담실에서 만난 두 집과 휴직, 약속을 어긴 문자와 지운 문자, 심의 전후 ' + n + '가지')
 }
+
+// 6월 밥상과 여름 상담실. 적어 본 학교, 못 적은 학교, 집에서 다닐 약속을 구별한다.
+{
+  const ask = (s, way, words, follow) => {
+    const z = resume(s)
+    const talk = scene(z, 112, 'd-consult', 1, 2)
+    assert.equal(z.flags.consultQuestion, way, talk.text)
+    assert.match(talk.result.then, words)
+    const later = resume(z)
+    Object.assign(later, { turn: 113, week: 2, hush: 0, storyAnswers: {} })
+    const after = e.afterLine(later, (a) => a.id === 'd-consult')
+    assert.match(after?.text || '', follow, JSON.stringify(later.after))
+  }
+  for (const [i, way, words, follow] of [[0, 'six', /두 개를 동시에/, /둘 다 붙으면/], [1, 'split', /물음표/, /세 번째/], [2, 'safe', /무조건 붙는 데/, /재작년/]]) {
+    const s = family(420 + i)
+    s.flags.oneBox = true
+    scene(s, 111, 'u-june', i, 1)
+    assert.equal(e.pastChoice(s, 'u-june'), i)
+    if (i === 1) {
+      s.storyAnswers['u-june'].missed = true
+      ask(s, 'half', /어느 쪽/, /컴퓨터/)
+      s.storyAnswers['u-june'].missed = false
+    }
+    ask(s, way, words, follow)
+    s.flags.homeOnly = true
+    ask(s, 'local', /첫차/, /막차/)
+  }
+  for (const [flag, day, way, words, follow] of [
+    ['jeongsi', '', 'exam', /정시/, /메뉴/], ['oneBox', '', 'one', /한 군데/, /거기 가면/],
+    ['', 'g-sci-paper', 'lab', /온도계/, /4분/], ['', 'hx-paper-lost', 'course', /과를 바꿀/, /첫해/],
+    ['', '', '', /일곱 번째/, /기숙사/],
+  ]) {
+    const s = family(921)
+    if (flag) s.flags[flag] = true
+    if (day) s.seen[day] = 103
+    ask(s, way, words, follow)
+    s.현금 = 500
+    scene(s, 112, 'd-consult', 0, 2)
+    assert.equal(s.flags.consultQuestion, undefined)
+  }
+}
+console.log('통과 · 원서 여섯 장을 적은 방식과 상담실 질문, 세 주 뒤 아이의 대답')

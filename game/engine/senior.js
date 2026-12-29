@@ -106,7 +106,11 @@ const seniorYear = (() => {
     if (c.recommended && has(s, 'recKept')) return '“{친구}이랑/랑 겨뤄서 받은 자리예요. 이건 꼭 넣으세요.”'
     if (c.kind === '종합' && has(s, 'selfWrote')) return '“{아이}이/가 써 온 글을 제가 두 번 읽었어요. 여기에 맞아요.”'
     if (c.kind === '종합' && has(s, 'momWrote')) return '“왜 여기냐고 물었더니 {아이}이/가 대답을 못 하더라고요.”'
-    if (has(s, 'homeOnly')) return '“집에서 다닐 데로만 골랐어요. {아이}이/가 그러자고 해서요.”'
+    if (has(s, 'homeOnly')) {
+      if (offerCosts(s, c).local) return '“여긴 집에서 다닐 수 있어요. {아이}이/가 통학 시간부터 묻더라고요.”'
+      if (c.free) return '“거리는 좀 있지만 등록금 부담이 없는 곳이라 같이 봤어요.”'
+      return '“여기는 좀 멀어도 국립대라서 {아이}이/가 목록에 남겨 뒀어요.”'
+    }
     if (has(s, 'feeSet')) return '“장학금 서류는 벌써 내셨다면서요. 여기도 넣어 보세요.”'
     return ''
   }
