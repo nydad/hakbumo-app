@@ -284,6 +284,45 @@ try {
   assert.match(transfer.lifted, /다음 날엔 방문까지 잠갔다/)
   assert.doesNotMatch(transfer.other, /이불|잠갔다/)
   console.log('○ 배움터와 원래 반 복귀, 이사, 다른 큰일의 마무리와 등교 첫날 대조')
+  // 뒷말이 가라앉지 않은 날. 아이의 말과 오래갈 영향은 남기고, 돌아보기를 펼쳐 그날의 대화를 찾는다.
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.evaluate(() => {
+    flowClear()
+    s = startFamily({ name: '하람', girl: 1, mom: 1, area: 0, diff: 1 }, 741209)
+    view = 'game'
+    put(marksKey, false)
+    s.truths = { talk: 'heard' }
+    s.flags.phone = true
+    const at = (id, turn) => {
+      s.turn = turn
+      s.week = 1
+      s.board = planBoard(s, 'balance')
+      const item = { kind: 'story', id, week: 1, affair: true, shown: true }
+      s.queue = [item]
+      return item
+    }
+    choose(s, at('w-talk-open', 76), 0)
+    choose(s, at('w-talk-hurt-me', 77), 2)
+    const last = at('w-talk-bad', 79)
+    pickStory(last, openStory(s, last), 2)
+    const saved = JSON.parse(JSON.stringify(s.unread))
+    resultView(saved)
+  })
+  const result = page.locator('#under .fl-result')
+  assert.match(await result.innerText(), /복도에서 누가 소곤거리면/)
+  assert.doesNotMatch(await result.innerText(), /문밖에서|하나 더 알았|제일 크게 나빠졌/)
+  await result.locator('.fl-rest').click()
+  assert.match(await result.locator('.fl-endwhy').innerText(), /문밖에서 그렇게 물었다/)
+  assert.match(await result.locator('.fl-enddeed').innerText(), /무슨 말을 했는지/)
+  assert.match(await result.locator('.fl-extra.learn').innerText(), /수첩에 적어 둔 말/)
+  assert.equal(await result.locator('.fl-extra.learn:empty').count(), 0)
+  const visibleNote = await result.evaluate((box) => {
+    const why = box.querySelector('.fl-endwhy').getBoundingClientRect()
+    return why.top >= box.parentNode.getBoundingClientRect().top && why.bottom <= box.querySelector('.fl-next').getBoundingClientRect().top
+  })
+  assert(visibleNote, '작은 화면에서 고정된 확인 단추가 돌아보기를 덮었다')
+  console.log('○ 뒷말이 끝난 날의 마지막 대사, 저장된 선택과 수첩, 작은 휴대폰에서 펼친 글')
+  await page.setViewportSize({ width: 390, height: 740 })
   // 좋아진 수치가 더 커도 돌봐야 할 곳을 먼저 알린다. 다시 들어왔을 때도 같은 신호다.
   const risk = await page.evaluate(() => {
     const open = (energy, tired) => {

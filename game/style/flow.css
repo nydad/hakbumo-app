@@ -4397,6 +4397,7 @@
     display: block;
   }
   /* 배움터로 옮긴 날은 아래에 아직 힘든 일까지 한 줄 더 나온다. 이름표가 두 사람의 눈을 덮지 않게 한다. */
+  .shut[data-curtain='bad'] .fl-endname > span,
   .shut[data-curtain='school'] .fl-endname > span,
   .shut[data-curtain='school'] .fl-curtain small {
     display: none;
@@ -4613,6 +4614,7 @@ button.fl-elsePick {
 
 /* 막지 못한 날의 까닭 한 줄과 의견 보내기 */
 .fl-endwhy {
+  white-space: pre-line;
   margin: 6px 0 0;
   font-size: 14px;
   line-height: 1.5;

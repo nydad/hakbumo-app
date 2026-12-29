@@ -6601,6 +6601,25 @@ test('놀이: 앞에 선 놀이는 한 번만 하고, 숫자도 한 번만 움�
   same([0.04, 0.55, 0.97].map(e.eventPlays.tenth), [0.1, 0.6, 0.9])
   assert.equal(e.eventPlays.odds(0.6), '열 번에 여섯 번')
 })
+test('큰일이 끝난 뒤에는 남은 일만 보이고, 오래 끈 사정과 부모가 답한 날을 구별한다', () => {
+  const s = at(61, 9)
+  for (const [id, def] of Object.entries(e.affairs)) {
+    if (def.form !== 'clock') continue
+    const todo = def.way.todo
+    for (let mask = 0; mask < (1 << todo.length); mask++) {
+      const got = todo.map((_, i) => i).filter((i) => mask & (1 << i))
+      const a = { id, form: 'clock', got }
+      const text = e.bigForms.reason(s, a, got.length === todo.length ? 'good' : 'bad')
+      assert.doesNotMatch(text, /[{}]|undefined|가지밖에/)
+      todo.forEach((row, i) => assert.equal(text.includes(e.tell(s, row)), !got.includes(i), id + ' ' + mask))
+      assert.equal(e.bigForms.reason(s, a, 'moved'), '')
+    }
+  }
+  const talk = { id: 'talk', turns: [{ say: e.storyOf('w-talk-hurt-me').pick[2].say, n: 8 }] }
+  assert.match(e.bigForms.reason(s, talk, 'bad'), /문밖에서 그렇게 물었다.*아무 대답도 없었다/)
+  assert.doesNotMatch(e.bigForms.reason(s, { ...talk, slid: 20 }, 'bad'), /카드|잘못한 거|문밖에서/)
+  assert.doesNotMatch(e.bigForms.reason(s, { id: 'talk', turns: [{ say: '이야기를 듣는다', n: 1 }] }, 'bad'), /문밖에서|쪽을 고른/)
+})
 test('놀이: 큰일이 풀리는 날의 정답은 끝나는 화면이 적는 까닭과 같고, 내가 고른 것이 셋은 있어야 열린다', () => {
   for (const id of ['left', 'newkid', 'three', 'punch', 'cut'])
     for (let seed = 0; seed < 6; seed++) {
