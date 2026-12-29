@@ -1425,7 +1425,7 @@ function heartTalk(v) {
   if (v.only || v.crisis) return false
   if (/^(?:e-eve2?|e-graduation|hx-paper-3)$/.test(v.id)) return true
   if (hardPick(v)) return false
-  return /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box)$/.test(v.id) ||
+  return /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box|r-four)$/.test(v.id) ||
     /^(?:ho-back-|z2-|q2-dream-|l-)/.test(v.id) ||
     v.tone === 'tears' || (v.tone === 'listen' && !adultsOnly.has(v.who) && !['입시', '직장', '돈'].includes(v.topic))
 }

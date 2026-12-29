@@ -1225,7 +1225,7 @@ const storiesE = (() => {
           flag: 'gradTears',
           then: inHall,
           place: 'hallway',
-          face: 'tears',
+          face: 'quiet',
           tone: 'tears',
           who: 'leader',
         },

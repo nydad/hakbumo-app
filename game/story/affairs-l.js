@@ -49,6 +49,22 @@ function photoReply(s, page) {
   const refund = (s) => owed(s) ? '현금+23' : ''
   const paidBack = (s) => owed(s) ? '먼저 보냈던 이어폰값 23만 원도 돌아왔다. ' : ''
   const backTalk = (s) => pastAffairChoice(s, 'w-lost-back') === 0
+  // 그만 얘기하기로 한 뒤에는 아이가 현관에서 먼저 건네는 말로 읽는다.
+  function saturdayOut(s) {
+    if (took(s)) {
+      if (pastAffairChoice(s, 'w-lost-late') === 0)
+        return '토요일에 {아이}이/가 친구들이랑 나갔다 오겠다고 했다. “알았어.” 신발을 신다가 돌아본다. “진짜 괜찮은 거지?” 나도 신발을 신었다. 배웅까지 나가야 믿을 것 같아서.'
+      if (pastAffairChoice(s, 'w-lost-late') === 1)
+        return '“나 {상대}이랑/랑 숙제하러 갔다 올게.” 토요일에 웬일인가 했더니 현관에서 나를 부른다. “숙제 다 하면 놀러 가도 되지?” 들고 나온 건 공책 한 권에 배드민턴 채 두 개다.'
+      if (backTalk(s) && s.seen['w-lost-late'] == null)
+        return year(s) < 4
+          ? '토요일에 {아이}이/가 문을 빼꼼 열고 물었다. “친구랑 놀다 와도 돼?” 된다고 했더니 문밖에서 “감사합니다!” 하는 소리가 났다. 문 하나 사이에 두고 둘이서 허락을 기다리고 있었다.'
+          : '토요일에 {아이}이/가 신발을 신으면서 “나가서 수학 숙제 좀 하고 올게” 했다. 밖에서 {상대} 목소리가 들렸다. “야, 이번엔 진짜 월요일까지 맞지?” 둘이 웃는 소리가 문이 닫히고도 들렸다.'
+    }
+    if (lost(s) === 'planted')
+      return '토요일에 반 애들이랑 놀러 나가던 {아이}이/가 현관에서 가방을 열었다. 지퍼를 닫고 나서 도로 열었다. 두 번째는 내 눈치를 보길래 가방 말고 풀린 신발 끈을 가리켜 줬다.'
+    return '며칠 동안은 뭘 물어도 {아이} 대답이 짧았다. 토요일에 반 애들이랑 놀다 오겠다고 하길래 용돈을 좀 더 줬다. 그런 말을 들은 게 얼마 만인지 모르겠다.'
+  }
   function apology(s) {
     if (s.seen['w-lost-late'] != null) {
       const last = pastAffairChoice(s, 'w-lost-late')
@@ -828,7 +844,7 @@ function photoReply(s, page) {
           fx: '스트레스-6 친구+4',
           place: 'door',
           who: 'child',
-          then: '며칠은 {아이}이/가 뭘 물어도 짧게 대답했다. 토요일에 반 애들이랑 놀다 오겠다고 하길래 용돈을 좀 더 줬다. 그런 말을 들은 게 얼마 만인지 모르겠다.',
+          then: saturdayOut,
         },
       ],
     },

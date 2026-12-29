@@ -1,6 +1,22 @@
 'use strict'
 // 중3~고1. 고등학교를 고르고, 처음 보는 등급을 받고, 아이가 집보다 밖에 더 오래 있게 되는 두 해.
 const storiesC = (() => {
+  // 영재학교는 A~E로 평가한다. 작년 합격생 등급을 우리 아이가 받아야 하는 숫자로 적지 않는다.
+  function pinnedGoal(s) {
+    const college = colleges[goalOf(s)]
+    if (s.school === highNames.gift) {
+      return '내신을 몇 등급쯤 받아야 하냐고 물었더니 {아이}이/가 나를 본다. “우리 성적표엔 A, B 이렇게 나오잖아.” 모집 요강을 벌써 찾아놨다. ' +
+        (college.kind === '교과' ? '교과 전형엔 줄을 쳐 놨다. “이걸로는 못 써. 다른 길 찾아보자.”' :
+          '“교과로는 못 써.” 나는 대학 이름을 적고, {아이}은/는 어떤 전형으로 갈 수 있는지 옆에 적었다.')
+    }
+    const last = lineWords(college, false)
+    if (highKind(s) === 'lang')
+      return '작년에 붙은 아이들 내신은 ' + last + '쯤이란다. {아이}이/가 그걸 포스트잇 밑에 적더니 대학 이름을 외국어로 바꿔 썼다. “이러면 누가 와도 모르지?” “나도 앞에 두 글자는 읽겠는데.”'
+    if (s.high?.told === 'art' && highKind(s) !== 'art')
+      return '“이번엔 고3 돼서 얘기하자고 할 줄 알았어.” 중1 때 예고 얘기를 미룬 걸 기억한다. 작년에 붙은 아이들 내신은 ' + last + '쯤이란다. “이번엔 안 바꿀 거야?” “바꾸면 어때. 포스트잇인데.”'
+    return '{아이}이/가 포스트잇을 테이프로 다시 단단히 붙였다. 거기는 내신이 얼마나 돼야 하냐고 묻는데 나도 몰라서 둘이 찾아봤다. 작년에 붙은 아이들은 내신이 ' +
+      last + '쯤이었다고 한다. {아이}은/는 그 숫자를 포스트잇 밑에 작게 써 뒀다.'
+  }
   // 고등학교 첫 시험에서 제일 잘 본 과목. 화면에 뜬 성적표와 숫자가 어긋나면 안 되니 거기서 읽는다.
   const firstRows = (s) => (s.marksLog || []).find((m) => m.turn === 85)?.rows?.filter((r) => r.band && Number.isFinite(r.score)) || []
   const firstMark = (s) => firstRows(s).sort((a, b) => a.band - b.band || b.score - a.score)[0] || { sub: '수학', score: 74, band: 3 }
@@ -928,10 +944,7 @@ const storiesC = (() => {
           mark: '함께',
           fx: '의욕+6 신뢰+2 스트레스+6',
           goal: 'far',
-          then: (s) =>
-            '{아이}이/가 포스트잇을 테이프로 다시 단단히 붙였다. 거기는 내신이 얼마나 돼야 하냐고 묻는데 나도 몰라서 둘이 찾아봤다. 작년에 붙은 아이들은 내신이 ' +
-            lineWords(colleges[goalOf(s)], false) +
-            '쯤이었다고 한다. {아이}은/는 그 숫자를 포스트잇 밑에 작게 써 뒀다.',
+          then: pinnedGoal,
           face: 'home',
         },
         {

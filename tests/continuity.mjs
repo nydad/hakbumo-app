@@ -6273,3 +6273,98 @@ for (const [kind, i, note, result] of [
   assert.equal(won - z.현금, [37, 12, 9][i])
 }
 console.log('통과 · 모의고사 세 봉투, 총무님 공책을 읽었을 때만 돌아오는 농담과 나눈 금액')
+
+// 방을 비우는 날. 같은 ‘사진만 찍고 버린다’를 골라도 손에 든 물건에 맞는 사진을 남긴다.
+{
+  for (const [flag, object, action] of [
+    ['kidsRide', /어린이 입장권/, /오늘 날짜/], ['kidsOut', /네 컷 사진/, /나까지 셋/],
+    ['kidsHouse', /이불집/, /잘게 찢어/], ['suneungNote', /점수를 적은 종이/, /뒷면만/], ['', /달력/, /상자 네 개/],
+  ]) {
+    const s = family()
+    if (flag) s.flags[flag] = true
+    const v = scene(resume(s), 118, 'v-box', 1)
+    assert.match(v.text, object)
+    assert.match(v.result.then, action)
+  }
+  const cut = family()
+  cut.flags.kidsOut = true
+  cut.temper.detail = true
+  cut.flags.kidsPhoto = '준서'
+  const eyes = () => scene(resume(cut), 118, 'v-box', 1).result.then
+  assert.match(eyes(), /셋 다 감았어/)
+  cut.flags.kidsPhoto = 'kindergarten'
+  assert.doesNotMatch(eyes(), /눈 감은 칸/)
+  for (const [face, memory] of [[0, /노래방/], [1, /집에 온 .*녹음.*목소리.*그거 나야/], [2, /떡볶이 두 접시/], [3, /의자/], [4, /볼펜/]]) {
+    const s = family(84 + face)
+    s.faced = { 'r-class': face }
+    scene(s, 30, 'r-class', 0)
+    const photo = () => scene(resume(s), 118, 'r-four', 2).result.then
+    assert.match(photo(), memory)
+    if (face === 3) assert.match(scene(resume(s), 118, 'r-four', 0).result.then, /창가/)
+    s.seen['w-left-bad'] = 32
+    assert.match(photo(), /신발만/)
+  }
+}
+console.log('통과 · 네 컷 사진, 입장권, 달력, 비밀번호를 정리한 날과 초5 친구 넷의 졸업 사진')
+
+{
+  const remembered = (z, id, turn, i) => {
+    z.seen[id] = turn
+    z.storyAnswers ??= {}
+    z.storyAnswers[id] = { turn, i }
+  }
+  for (const [i, words] of [[0, /두 번 눌렀.*시장 앞.*학교 앞/], [1, /교육청/]]) {
+    const s = family(311)
+    s.faced = { 'a-bus': 1 }
+    remembered(s, 'a-assign', 46, i)
+    const ride = () => scene(resume(s), 48, 'a-bus', 1).result.then
+    assert.match(ride(), words)
+    s.flags.newSchool = 47
+    assert.doesNotMatch(ride(), /교육청|두 번 눌렀/)
+  }
+  for (const [grade, want] of [[28, /감사합니다/], [65, /월요일/]]) {
+    const z = family()
+    z.truths = { lost: 'took' }
+    remembered(z, 'w-lost-back', grade - 1, 0)
+    assert.match(scene(resume(z), grade, 'w-lost-good', 1).result.then, want)
+    remembered(z, 'w-lost-late', grade, 0)
+    assert.match(scene(resume(z), grade + 1, 'w-lost-good', 1).result.then, /배웅/)
+  }
+  for (const kind of ['교과', '종합']) {
+    const z = family(390)
+    z.school = e.highNames.gift
+    z.goal = { id: e.colleges.findIndex((c) => c.kind === kind), turn: 85 }
+    const v = scene(resume(z), 85, 'c-goal', 0, 2)
+    assert.match(v.result.then, /A, B/)
+    assert.match(v.result.then, kind === '교과' ? /다른 길/ : /어떤 전형/)
+    assert.doesNotMatch(v.result.then, /\d등급/)
+  }
+  const z = family()
+  z.high = { told: 'art' }
+  assert.match(scene(z, 87, 'c-goal', 0).result.then, /포스트잇인데/)
+  z.faced = { 'h-hand': 2 }
+  assert.doesNotMatch(scene(resume(z), 88, 'h-hand', 0).result.then, /4층/)
+  z.seen['g-sci-bed'] = 84
+  assert.match(scene(resume(z), 88, 'h-hand', 0).result.then, /4층/)
+}
+console.log('통과 · 배정 뒤 이사와 버스, 이어폰 사과 뒤 외출, 영재학교와 예고의 목표, 짐을 든 손')
+
+// 배정이 뜬 날은 오전이다. 친구가 빠져도 같이 갔던 부모는 그대로 정류장에 있다.
+{
+  for (const face of [0, 1, 2, 3, 4]) for (const i of [0, 1]) {
+    const s = family(320 + face)
+    s.faced = { 'a-assign': face }
+    const v = scene(s, 46, 'a-assign', i, 3)
+    assert.equal(v.light, 'day')
+    assert.equal(v.result.light, 'day')
+    if (!i) assert.notEqual(v.result.who, 'friend')
+  }
+  for (const i of [1, 2]) {
+    const s = family(706)
+    s.seen['r-class'] = 32
+    const trust = s.신뢰
+    scene(s, 118, 'r-four', i)
+    assert(s.신뢰 >= trust, '아이들끼리 약속을 잡는다고 서먹해지지 않는다')
+  }
+}
+console.log('통과 · 중학교 배정일 오전 다섯 자리와 친구들끼리 정하는 마지막 모임')
