@@ -9,6 +9,60 @@
 // 책상 앞에 붙인 대학이 집에서 버스로 지나다닐 수 없는 데 있는 집
 const farDream = (s) => typeof offerCosts !== 'undefined' && !!colleges[s.goal?.id] && !offerCosts(s, colleges[s.goal.id]).local
 const storiesU = (() => {
+  // 차 안에서 부모가 먼저 꺼낼 수 있는 이야기. 시험을 물어보는 자리만 바꾼다.
+  // 이 집에서 본 장면의 번호를 s.faced 에 남기므로 이후 관심사가 바뀌어도 같은 이야기로 돌아온다.
+  const inCar = (when, say, then, t) => ({
+    if: when,
+    pick: [null, null, { say, mark: '함께', fx: '신뢰+6 스트레스-4 피로+3 체력-4', then, face: 'shy' }],
+    after: [undefined, undefined, { w: 8, place: 'carBack', who: 'child', face: 'home', run: 'ride', light: 'night', t }],
+  })
+  const entered = (s) => s.seen['v-contest'] < s.seen['v-contest-end'] && !s.storyAnswers?.['v-contest']?.by
+  const prepared = (kind) => (s) => entered(s) && s.flags.contestKind === kind && pastChoice(s, 'v-contest') === 0 &&
+    !s.storyAnswers?.['v-contest']?.missed && !on(s, 'contestOpen')
+  const atDesk = (s, i) => {
+    const first = s.flags.first
+    return first?.spring?.[0] === 'r-desk' && first.spring[1] === i && !first.springAuto && s.seen['ho-r-desk'] < s.seen['ho-back-r-desk']
+  }
+  const comic = (page) => (s) => atDesk(s, 1) && pastChoice(s, 'ho-r-desk') === page
+  const carReplies = [
+    inCar(prepared(0),
+      '“그 소설 세 번이나 고쳐 쓴 애가 남지”',
+      '“네 번인데.” “주인공 이름이 네 번이고.” 뒷좌석에서 안전띠가 쭉 늘어나는 소리가 났다. “그걸 어떻게 기억해?” 처음 이름부터 대 봤다. 두 번째에서 막히자 뒤에서 나머지를 다 댔다.',
+      '차 문이 열리자마자 {아이}이/가 말했다. “걔 이름 또 바꿨어.” 이번엔 누구냐고 묻지 않아도 알았다.'),
+    inCar(prepared(1),
+      '“비행기를 열한 대나 만든 애가 남지”',
+      '“열한 대 중에 아홉 대는 떨어졌잖아.” “나머지 두 대는 천장에 꽂혔고.” {아이}이/가 피식 웃더니 한 대가 두 번 박은 거라고 정정했다. 그 얘기는 처음 들었다.',
+      '“그럼 한 대는 어디 갔어?” 차 안에서 물어봤다. {아이}이/가 얼른 대답했다. “그게 대회 나간 거잖아.”'),
+    inCar(prepared(2),
+      '“베개가 터지도록 가슴 압박 연습한 애”',
+      '“근데 진짜 누가 쓰러지면 나도 겁날 것 같아.” 잠깐 조용해졌다. “근데 {나}은/는 가슴 압박 어디 하는지 알아?” 내가 가리킨 자리가 틀렸단다. 신호에 걸릴 때마다 한 번씩 시험을 봤다.',
+      '“지난번에 배운 거 기억나?” 차를 세우고 내 가슴 한가운데를 짚었다. 뒷좌석에서 박수가 딱 두 번 났다. “이제 베개 하나만 있으면 되겠다.”'),
+    inCar(prepared(3),
+      '“내 뒷모습을 두 번이나 찍은 감독님”',
+      '“그거 두 번 다 {나}인 줄 알았어?” 걸음걸이를 보고 알았다고 했다가 내가 나를 어떻게 보느냐고 한 소리 들었다. 사실은 두 번 다 장바구니가 내 거였다.',
+      '“다음엔 얼굴도 나와?” 차를 세우고 뒤를 돌아봤다. {아이}이/가 손가락으로 네모를 만들어 한참 나를 보더니 “일단 연락드릴게요” 했다.'),
+    // 토요일만 준비했거나 혼자 순서를 못 정한 집에는 원고 분량이나 연습량이 나오지 않았다.
+    inCar((s) => entered(s) && (pastChoice(s, 'v-contest') === 2 || (pastChoice(s, 'v-contest') === 0 && on(s, 'contestOpen'))),
+      '“생기부에 한 줄도 못 쓴대도 하겠다고 한 애”',
+      '“그때 그냥 하고 싶어서 그랬는데.” “그러니까.” 신호를 기다리며 룸미러로 눈을 맞췄다. “요즘은 뭘 해도 이거 어디에 쓰냐는 말부터 들어.”',
+      '차에 타자마자 {아이}이/가 흥얼거렸다. 처음 듣는 노래라 제목을 물었다. “없어. 방금 만들었어.” 라디오를 껐다.'),
+    inCar(comic(0),
+      '“책상 밑에 비밀 본부를 그리던 애가 남지”',
+      '“그 만화 기억나?” 손전등 든 애가 둘이었다고 하자 {아이}이/가 입을 다물었다. 한참 만에 “그때는 둘이 들어가도 자리가 남았는데” 했다.',
+      '차에 탄 {아이}이/가 휴대폰 손전등을 턱 밑에 댔다. “본부 이전했습니다.” 너무 웃겨서 한참 출발을 못 했다.'),
+    inCar(comic(1),
+      '“칠판에서 장래 희망을 떼 버린 만화가”',
+      '“그거 반장이 뗀 건데.” “반장은 누가 그렸는데?” 가방을 끌어안은 {아이}이/가 작게 웃었다. “나 그때 진짜 떼고 싶었어.”',
+      '빨간불에 서 있는데 {아이}이/가 허공에서 뭘 떼는 시늉을 했다. “이번엔 뭔데?” “모의고사.” 한 장 떼고 나더니 세 장을 더 뗐다.'),
+    inCar(comic(2),
+      '“지우개만 남는 그 만화, 그거 그린 애”',
+      '“그거 웃겼어?” “응. 근데 내가 웃나 안 웃나 옆에서 지켜보는 네가 더 웃겼어.” 신호에 걸려서 거울을 봤다. {아이}이/가 또 내 얼굴만 보고 있었다.',
+      '“열심히 해.” 무심코 말하고 아차 했다. 뒷좌석에서 연필 깎는 소리가 났다. {아이}이/가 입으로 내는 소리였다.'),
+    inCar((s) => atDesk(s, 0),
+      '“나한테 회사 얘기 안 물어보겠다고 한 애”',
+      '“책상 밑에서?” 그때 그 말이 참 고마웠다고 했다. “나도 그 말 좀 해 줘.” “시험 얘기 안 물어볼게.” 그 한마디에 {아이}이/가 가방을 내려놨다.',
+      '시동을 거는데 {아이}이/가 물었다. “오늘 회사…… 아, 여기도 책상 밑 할까?” 그러자고 했다. 오늘은 내가 좀 고마웠다.'),
+  ]
   const tale = (id, from, to, topic, more) => ({ id: 'u-' + id, mine: true, odds: 0.8, from, to, topic, ...more })
   const back = (id, topic, more) => ({ id: 'u-' + id, mine: true, chain: true, topic, ...more })
   const cram = (s) => lessonsOf(s) > 0,
@@ -868,7 +922,8 @@ const storiesU = (() => {
       alarm: 'talk',
       light: 'night',
       title: '밤 열 시, 학원 앞 차 안',
-      text: '학원 앞에서 {아이}을/를 태웠다. 시동을 거는데 {아이}이/가 안전띠를 만지면서 말했다. “나 공부 못하면 뭐가 남아?” 이런 말을 나한테 한 건 처음이다. 뒤차가 빵빵거린다.',
+      byMemory: true, faces: carReplies, keepAnswer: true,
+      text: '학원 앞에서 {아이}을/를 태웠다. 시동을 거는데 {아이}이/가 안전띠를 만지면서 말했다. “나 공부 못하면 뭐가 남아?” 뒤차가 빵빵거린다. 룸미러로 눈이 마주치자 {아이}이/가 얼른 창밖을 본다.',
       pick: [
         {
           say: '옆 골목에 차를 대고 말을 기다린다',

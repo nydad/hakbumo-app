@@ -5758,3 +5758,74 @@ for (const mom of [1, 0]) {
   assert(bill.crisis(z))
 }
 console.log('통과 · 학부모 모임 사이 교복을 보여 준 날과 새벽 폰 이야기 뒤로 미룬 누수')
+
+// 부모가 실제로 본 장면만 차 안에서 대답할 수 있다. 저장 후 관심사가 바뀌어도 두 달 뒤에 같은 얘기를 한다.
+{
+  const ride = (s, say, line, i = 2) => {
+    const z = resume(s)
+    const v = scene(z, 112, 'u-nightcar', i)
+    const p = v.picks.find((p) => p.i === i)
+    assert.match(p.say, say)
+    assert.equal(v.result.say, p.say)
+    const later = resume(z)
+    later.turn += 2
+    later.hush = 0
+    later.interests.reverse()
+    later.flags.first = {}
+    const answer = e.afterLine(later, (x) => x.id === 'u-nightcar')
+    assert.match(answer.text, line, p.say)
+    assert.equal(answer.pick, p.say)
+    assert(!e.afterLine(later, (x) => x.id === 'u-nightcar'))
+  }
+  for (const [k, words] of [
+    [/소설 세 번/, /이름 또/, /어제 냈어/], [/열한 대/, /대회 나간/, /영상이 먼저/],
+    [/베개/, /박수/, /옆 사람/], [/뒷모습/, /연락드릴게요/, /영화제/],
+  ].entries()) {
+    const s = family(443 + k)
+    s.temper.order = false
+    s.interests = [0, 1, 2, 3].map((i) => i === k ? 82 : 23)
+    scene(s, 97, 'v-contest', 0)
+    ride(s, /시험 못/, /이어폰/)
+    scene(s, 98, 'v-contest-end', 0)
+    s.interests.reverse()
+    s.log = []
+    s.album = []
+    ride(s, words[0], words[1])
+    // 응원만 하고 아직 다시 준비한다는 소식을 못 들었다면 내년에 나갔다고 단정하지 않는다.
+    Object.assign(s, { turn: 110, week: 1, queue: [], hush: 0, 스트레스: 15 })
+    assert(!e.looseEnds.line(s))
+    s.count['after/v-contest-end0'] = 1
+    const quiet = resume(s)
+    quiet.cruxMute = true
+    assert.match(e.looseEnds.line(quiet).text, /모의고사/)
+    assert.match(e.looseEnds.line(s).text, words[2])
+    assert(!e.looseEnds.line(s))
+    if (k === 0) {
+      s.temper.sensitive = true
+      ride(s, /기다린다/, /화난 거/, 0)
+      ride(s, /떡볶이/, /분식집/, 1)
+      delete s.storyAnswers['v-contest']
+      ride(s, /시험 못/, /이어폰/)
+    }
+  }
+  for (const i of [0, 1, 2]) {
+    const s = family()
+    s.temper.order = true
+    scene(s, 97, 'v-contest', i)
+    if (i !== 1) scene(s, 98, 'v-contest-end', 0)
+    if (i === 1) ride(s, /시험 못/, /이어폰/)
+    else ride(s, /생기부/, /방금 만들었어/)
+    const z = family(221 + i)
+    z.flags.first = {}
+    scene(z, 25, 'ho-r-desk', i)
+    ride(z, /시험 못/, /이어폰/)
+    const fort = resume(z)
+    scene(fort, 35, 'ho-back-r-desk', 0)
+    ride(fort, /회사/, /책상 밑/)
+    scene(z, 35, 'ho-back-r-desk', 1)
+    ride(z, [/비밀 본부/, /칠판/, /지우개/][i], [/본부 이전/, /모의고사/, /연필 깎는/][i])
+    z.flags.first.springAuto = true
+    ride(z, /시험 못/, /이어폰/)
+  }
+}
+console.log('통과 · 차 안에서만 할 수 있는 아홉 가지 대답, 두 달 뒤의 대화와 이듬해 대회')

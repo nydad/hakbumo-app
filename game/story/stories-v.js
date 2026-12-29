@@ -992,6 +992,7 @@ const storiesV = (() => {
       ],
     }),
     tale('contest', '고2-4', '고2-4', '꿈', {
+      keepAnswer: true,
       odds: 0.95,
       week: 0,
       if: (s) => highKind(s) !== 'work' && !dorm(s),

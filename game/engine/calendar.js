@@ -86,6 +86,8 @@ function homeFace(s, e) {
   const kept = s.faced?.[e.id]
   if (Number.isInteger(kept) && kept >= 0 && kept <= e.faces.length) return kept
   if (s.seen?.[e.id] != null) return 0
+  // 앞에서 실제로 겪은 일에 답할 때는 다른 집의 앨범이나 추첨으로 갈래를 바꾸지 않는다.
+  if (e.byMemory) return e.faces.findIndex((f) => f.if(s)) + 1
   const met = s.flags?.met || [],
     all = [0, ...e.faces.flatMap((f, i) => (!f.if || f.if(s) ? [i + 1] : []))],
     known = e.faces.some((_, i) => met.includes(faceMark(e.id, i + 1))) || met.includes(faceMark(e.id, 0)),
