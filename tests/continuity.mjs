@@ -6056,8 +6056,30 @@ console.log('통과 · 학원 앞에서 아이가 먼저 꺼낸 책, 잡지, 성
     assert.equal(z.text.includes('배움터'), met)
     assert.equal(z.result.then.includes('칠판'), met)
     const own = scene(resume(s), 81, 'c-interview', 1, 2)
-    assert.equal(own.text.includes('햄버거 가게'), met)
+    assert.equal(/햄버거.*칠판/.test(own.text), met)
     assert.equal(own.result.then.includes('기다려 주시더라'), met)
   }
 }
 console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 배움터와 원서 첫 줄을 구분한다')
+
+// 반의 소문에 휘말린 아이는 여러 해 이어지는 첫사랑과 다른 아이다. 사귀던 상대, 맡아 둔 물건과 부모가 들려준 얘기를 잇는다.
+{
+  let n = 0
+  for (const why of ['did', 'got', 'sides']) for (let first = 0; first < 3; first++) for (let gift = 0; gift < 3; gift++) for (const next of ['joke', 'photo', 'skip']) {
+    const s = family(777 + n, n % 2, n % 3 ? 0 : 1)
+    s.truths = { breakup: why }
+    const start = scene(s, 49, 'w-breakup-open', first), name = start.text.match(/같은 반 (\S+?)랑 사귀었/)[1]
+    const r = scene(s, 49, 'w-breakup-gift', gift, 2)
+    assert(r.text.includes(name), r.text)
+    if (next === 'joke') scene(s, 50, 'w-breakup-camps', 2)
+    if (next === 'photo') scene(s, 50, 'w-breakup-own', 1)
+    const a = scene(resume(s), 51, 'w-breakup-good', 0), b = scene(resume(s), 51, 'w-breakup-bad', 0)
+    for (const page of [a, b]) assert(page.text.includes(name), name + ' → ' + page.text)
+    if (why === 'sides') assert.match(a.text, [/애들이 우리/, /그날 공원에서/, /선물 상자/][gift])
+    if (why === 'did') assert.match(a.text, gift === 1 ? /볼펜/ : /안녕/)
+    if (why === 'got') assert.match(a.text, gift === 0 ? /옷장/ : /체육복/)
+    assert.match(a.result.then, next === 'joke' ? /세 글자/ : next === 'photo' ? /솜사탕/ : [/숙제/, /오늘은 내가/, /미안하다고/][first])
+    n++
+  }
+  console.log('통과 · 헤어졌다는 소문의 세 사정과 상대 이름, 상자와 부모의 대답 ' + n + '가지')
+}
