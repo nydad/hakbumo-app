@@ -2541,6 +2541,7 @@
   font-size: 14px;
   color: #e9dcf7;
 }
+#book[data-view='story']:not(.all-marks) .fl-recall.more,
 #book[data-view='story']:not(.all-marks) .fl-pick:not(.ed-pick) .fl-body > :is(.fl-tags, .chipRow) {
   display: none;
 }

@@ -284,6 +284,27 @@ try {
   assert.match(transfer.lifted, /다음 날엔 방문까지 잠갔다/)
   assert.doesNotMatch(transfer.other, /이불|잠갔다/)
   console.log('○ 배움터와 원래 반 복귀, 이사, 다른 큰일의 마무리와 등교 첫날 대조')
+  // 수첩에 아는 성향도 감정이 오가는 큰 장면에서는 ‘자세히’와 함께 펼친다.
+  await page.evaluate(() => {
+    flowClear()
+    s = startFamily({ mom: 1, girl: 1, area: 0, name: '봄', diff: 1 }, 890632)
+    const item = { kind: 'story', id: 'e-graduation', week: 0, shown: true }
+    Object.assign(s, { turn: 119, week: 0, queue: [item], 현금: 1500 })
+    s.known.웃기 = -1
+    put(marksKey, false)
+    view = 'game'
+    storyView(item)
+  })
+  await page.waitForFunction(() => flow.step != null && document.querySelector('#under .fl-detail'))
+  const notebook = await page.evaluate(() => {
+    if (flow.step === 'read') storyTap(true)
+    const note = document.querySelector('#under .fl-recall')
+    const before = note?.getBoundingClientRect().height
+    H[document.querySelector('#under .fl-detail').dataset.click]()
+    return [before, note?.getBoundingClientRect().height, note?.textContent]
+  })
+  assert(notebook[0] === 0 && notebook[1] > 0 && /농담/.test(notebook[2]), JSON.stringify(notebook))
+  console.log('○ 졸업식에서는 수첩의 성향도 자세히를 열었을 때만 표시')
   // 앞 글을 넘긴 직후에도 ‘자세히’로 내용을 읽을 수 있다. 같은 손이 답까지 고르면 안 된다.
   await page.setViewportSize({ width: 360, height: 640 })
   await page.evaluate(() => {

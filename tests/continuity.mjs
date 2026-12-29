@@ -6209,3 +6209,65 @@ console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 �
   }
 }
 console.log('통과 · 원서 여섯 장을 적은 방식과 상담실 질문, 세 주 뒤 아이의 대답')
+
+// 졸업식의 몸짓은 6년 전 아이의 몫. 전학과 절교로 지금 단짝이 달라져도 그 애 이름으로 덮지 않는다.
+{
+  const last = (way, pick = 2) => {
+    const s = family()
+    s.flags.gradWalk = way
+    s.seen['a-graduation'] = 47
+    s.storyAnswers = { 'a-graduation': { turn: 47, i: pick } }
+    s.flags.newSchool = 63
+    s.flags.parted = 71
+    return resume(s)
+  }
+  for (const [way, old, now] of [
+    ['gate', /비밀번호/, /나 찾았어/], ['photo', /표정/, /나 보라고/], ['phone', /치킨집/, /가만 안 둬/],
+    ['fence', /손가락을 하나/, /영상/], ['note', /하트/, /복도/], ['last', /한 바퀴/, /복도/],
+    ['crown', /왕관/, /복도/], ['rabbit', /토끼/, /복도/],
+  ]) {
+    const v = scene(last(way), 119, 'e-graduation', way === 'phone' ? 0 : 1)
+    assert.match(v.text, old)
+    assert.match(v.result.then, now)
+    assert.doesNotMatch(v.text, /undefined|NaN/)
+  }
+  const meat = last('phone', 1)
+  meat.부부 = 60
+  const party = scene(meat, 119, 'e-graduation', 0)
+  assert.match(party.text, /고깃값/)
+  assert.match(party.result.then, /세\. 명\. 만/)
+  const apart = last('photo', 1)
+  apart.flags.separate = true
+  const two = scene(apart, 119, 'e-graduation', 0)
+  assert.match(two.text, /따로 지내는/)
+  assert.doesNotMatch(two.result.then, /고깃집/)
+  const old = last('photo', -1)
+  old.palSore = 500
+  const quiet = scene(old, 119, 'e-graduation', 2)
+  assert.doesNotMatch(quiet.text, /혀를 내밀|초등학교/)
+  assert.match(quiet.result.then, /떨어져 섰다/)
+  const no = family()
+  no.flags.gradWalk = 'gate'
+  assert.doesNotMatch(scene(no, 119, 'e-graduation', null).text, /비밀번호|문지기/)
+}
+console.log('통과 · 졸업식의 비밀번호, 표정, 고깃값, 전학과 서먹한 친구, 보지 못한 옛 기록')
+
+// 똑같이 생긴 모의고사 세 봉투가 집에 따라 다른 얘기다.
+for (const [kind, i, note, result] of [
+  ['book', 0, /총무님/, /왈왈/], ['novel', 1, /메모장/, /스승/],
+  ['room', 2, /과자/, /손톱/], ['fee', 2, /가격표/, /투자자/], ['', 0, /드라마/, /반쯤/],
+]) {
+  const s = family(312)
+  s.현금 = 500
+  if (kind === 'book' || !kind) scene(s, 109, 'd-chongmu', kind ? 0 : 2)
+  if (['book', 'novel', 'fee'].includes(kind)) s.seen['f-villain'] = 98
+  if (kind === 'room') s.school = e.highNames.sci
+  if (kind === 'fee') s.flags.homeOnly = true
+  const z = resume(s)
+  const won = z.현금
+  const v = scene(z, 113, 'd-bongtu', i)
+  assert.match(v.text, note)
+  assert.match(v.result.then, result)
+  assert.equal(won - z.현금, [37, 12, 9][i])
+}
+console.log('통과 · 모의고사 세 봉투, 총무님 공책을 읽었을 때만 돌아오는 농담과 나눈 금액')

@@ -2001,7 +2001,7 @@ function drawMarks() {
     row = $('under').querySelector('.fl-picks')
   $('book').classList.toggle('all-marks', all)
   row?.querySelector('.fl-detail')?.remove()
-  if (!row?.querySelector('.fl-pick.more')) return
+  if (!row?.querySelector('.fl-pick.more, .fl-recall.more')) return
   ;[...row.querySelectorAll('.fl-pick')].at(-1).insertAdjacentHTML(
     'afterend',
     btn(`${all ? '간단히' : '자세히'} <i aria-hidden="true">${all ? '▲' : '▼'}</i>`, () => {
@@ -2173,7 +2173,7 @@ function storyView(item) {
 }
 // 큰 선택 앞에 떠오르는 수첩의 한 줄. 이 보기들에서 갈리는 버릇 가운데 벌써 아는 것이다. 어느 보기 얘기인지는 말하지 않는다.
 function noteLine(v) {
-  const row = (text) => `<p class="fl-recall">${icon('bookmark', 18)} <span><b>수첩</b> ${text}</span></p>`,
+  const row = (text) => `<p class="fl-recall${v.picks.some((p) => p.listen) ? ' more' : ''}">${icon('bookmark', 18)} <span><b>수첩</b> ${text}</span></p>`,
     raws = picksOf(s, faceTale(s, storyOf(v.id))),
     // 이야기의 결과와 어긋나는 버릇은 떠올리지 않는다. 믿고 골랐다가 거꾸로 되면 속은 것이 된다.
     known = v.picks
