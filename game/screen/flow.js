@@ -1423,7 +1423,7 @@ const choiceThought = {
 // 수능 전날의 농담과 진로 희망서를 쓰기 전의 책장은 큰 장면이어도 입시를 결정하는 보기는 아니다.
 function heartTalk(v) {
   if (v.only || v.crisis) return false
-  if (/^(?:e-eve2?|hx-paper-3)$/.test(v.id)) return true
+  if (/^(?:e-eve2?|e-graduation|hx-paper-3)$/.test(v.id)) return true
   if (hardPick(v)) return false
   return /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box)$/.test(v.id) ||
     /^(?:ho-back-|z2-|q2-dream-|l-)/.test(v.id) ||
@@ -1571,8 +1571,8 @@ function marksOf(p) {
   for (const c of openChips(p) || []) {
     if (spent && c.key === '체력') continue
     // 아이 앞에서 무엇을 할지 묻는 평소의 보기. 위험선에 닿지 않는 내 피로와 기분은 ‘자세히’에 그대로 둔다.
-    // 체력·예민이 이미 나쁘거나 이번 선택으로 나빠지는 집, 큰 변화와 큰일에서는 짧은 줄에도 남긴다.
-    if (p.listen && !moneyKeys.includes(c.key) && c.level < 3 && (c.good || !healMarks[c.key])) continue
+    // 체력·예민이 위험해지거나 큰 손해가 생기는 집은 먼저 알린다. 대화의 보상은 펼쳐야 나온다.
+    if (p.listen && !moneyKeys.includes(c.key) && (c.good || (c.level < 3 && !healMarks[c.key]))) continue
     if ((p.listen || (!p.heavy && p.thought?.endsWith('?'))) && c.level < 3 && (c.key === '체력' || c.key === '예민' || (p.listen && c.key === '배우자'))) {
       const [edge, , , high] = healMarks[c.key]
       const worse = s[c.key] + (high ? Math.max(c.n, 0) : Math.min(c.n, 0))
@@ -2225,10 +2225,14 @@ function pickStory(item, v, i) {
   if (r.dare) r.dare.from = { place: v.place, tag: v.tag, who: v.who, light: v.light }
   if (a && r.affair?.over) Object.assign(r.affair, { id: a.id, weeks: a.weeks, who: a.who, deed: bestDeed(says) })
   // 속마음을 꺼낸 날과 오래 따라온 이야기의 마지막은 아이의 말로 끝낸다.
-  // 큰 변화나 위험선은 원래대로 보이고, 잔잔한 날의 수치는 ‘오늘 바뀐 것’에 그대로 있다.
-  const lastScene = (/^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) || heartTalk(v)) &&
-    !r.dare && !r.slipped && !r.affair && r.size !== 'big' &&
-    !r.moved.some(([k, n]) => k === '체력' ? n < 0 && s[k] < 30 : (k === '피로' || k === '스트레스') && n > 0 && s[k] >= 70)
+  // 믿음이 크게 자란 날도 속마음에 바로 성향 이름을 붙이지 않는다.
+  // 위험선을 넘거나 빠져나온 날, 큰 손해와 지출은 그대로 알린다.
+  const talk = !r.dare && !r.slipped && !r.affair && (/^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) || heartTalk(v))
+  if (talk) r.talk = true
+  const lastScene = talk && !outOfRed(s, r.moved) &&
+    !r.moved.some(([k, n]) => ((k === '체력' || k === '배우자') && n < 0 && s[k] < 30) ||
+      ((k === '피로' || k === '스트레스') && n > 0 && s[k] >= 70) ||
+      (stirOf([k, n]) >= 15 && !(k === '신뢰' && n > 0)))
   tellResult({ title: v.title, ...r, still: lastScene || v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair) })
 }
 // 결과를 읽다가 창을 닫아도, 다시 열면 그 결과부터 마저 읽는다.
@@ -2499,7 +2503,7 @@ function causeRow(s, r) {
   if (c && !r.learned) {
     const [pic, text, end] = words[c.by]
     // 성향을 아는 집에는 그 성향의 이름으로 까닭을 적는다.
-    why = `<p class="fl-why-so ${c.by}">${icon(pic, 20)} <b>${c.nature && end ? `‘${c.nature}’라서 ${end}` : tell(s, text)}</b></p>`
+    why = `<p class="fl-why-so ${c.by}">${icon(pic, 20)} <b>${c.nature && end && !r.talk ? `‘${c.nature}’라서 ${end}` : tell(s, text)}</b></p>`
   }
   return (
     (r.slips ? `<p class="fl-cause">${icon('dice', 16)} <span>열 번에 ${r.slips} ${r.everyday || '이렇게 탈이 나요'}.</span></p>` : '') +
@@ -2546,9 +2550,9 @@ function changeRows(s, r, big, ended) {
       .map((c) => ({ ...c, n: of.get(c.key) ?? c.n }))
       .filter((c) => c.key !== big?.key)
       .sort((a, b) => size(b) - size(a))
-  // 졸업하는 날에는 점수표를 펴지 않는다.
-  if (s.turn === lastTurn(s)) return [chipRow(list), '']
-  const note = r.affair?.over ? '' : adjustmentRow(r)
+  // 마지막 달의 정산은 한 줄로 남기고 졸업식 대화의 수치는 접는다.
+  if (s.turn === lastTurn(s) && !r.talk) return [chipRow(list), '']
+  const note = r.affair?.over ? '' : adjustmentRow(r) + (r.talk ? causeRow(s, r) : '')
   if (!list.length && !note) return ['', '']
   const small = !big && !ended && list.every((c) => size(c) < 3),
     cash = list.find((c) => moneyKeys.includes(c.key)),
@@ -2722,7 +2726,7 @@ function resultView(r, next = render) {
     `<div class="fl-result hold ${size}">` +
     (ended ? endRows(r) : '') +
     known +
-    (ready && !still ? causeRow(s, r) : '') +
+    (ready && !still && !r.talk ? causeRow(s, r) : '') +
     (big ? bigBar(big) : '') +
     heat +
     gauges +

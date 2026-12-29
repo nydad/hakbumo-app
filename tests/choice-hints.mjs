@@ -101,8 +101,8 @@ try {
         const v = openStory(s, story('u-nightcar')), marks = visible(v)
         return { marks, rows: v.picks.map((p) => [p.i, p.say, topMarks(p).hid, bareText(pickButton(p, () => {}, 1).split('class="fl-marks')[0])]) }
       }
-      const eve = read('e-eve', 116), books = read('hx-paper-3', 103)
-      return { eve, books, car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      const eve = read('e-eve', 116), books = read('hx-paper-3', 103), grad = read('e-graduation', 119)
+      return { eve, books, grad, car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     const { meal, low, rest, tense, secret } = result
@@ -114,6 +114,9 @@ try {
     }
     for (const v of [result.books, result.eve]) assert.doesNotMatch(Object.values(v).join(' '), /예민해져요|마음이 편해져요|서먹해져요|좋아할|시큰둥/)
     assert.equal(result.car.marks[2], '')
+    assert.equal(result.grad[0], '')
+    assert.equal(result.grad[1], '')
+    assert.match(result.grad[2], /5만 원/)
     assert.match(result.car.rows.find(([i]) => i === 1)[3], /좋아한다/)
     assert.match(result.carLow.marks[1], /체력.*1만 원/)
     assert.match(result.form[2], /누구 말투로 쓰게 될까/)
@@ -241,6 +244,28 @@ try {
   assert.match(ending.stale[1], /사이와 의욕이 조금 덜 올랐어요/)
   assert.match(ending.less[1], /사이가 덜 멀어졌어요/)
   console.log('○ 장기 마지막 판의 글, 펼쳐 보는 수치와 성향, 낮은 체력 대조')
+  // 버린 책을 오래 마음에 담아 두었다는 말 아래에 '뒤끝이 없는 아이'를 붙이지 않는다.
+  const talk = await page.evaluate(() => {
+    s = startFamily({ mom: 1, girl: 0, area: 0, name: '건우', diff: 1 }, 263415)
+    const item = { kind: 'story', week: 1, id: 'u-nightcar', shown: true }
+    Object.assign(s, { turn: 109, week: 1, 신뢰: 61, 체력: 52, 스트레스: 55, 피로: 40, queue: [item],
+      cruxes: { paper: { turn: 105, end: 'lost', track: 0, how: [2, 2, 2, 2, 2] } } })
+    s.known.기다리기 = likes(s, '기다리기')
+    put(marksKey, false)
+    view = 'game'
+    pickStory(item, openStory(s, item), 0)
+    const r = s.unread, box = document.querySelector('#under .fl-result'), fold = box.querySelector('.fl-rest')
+    const first = box.textContent
+    if (fold) H[fold.dataset.click]()
+    return { text: r.then, quiet: r.still, bond: s.신뢰, first, after: box.textContent, cause: r.causes?.some((c) => c.by === 'like') }
+  })
+  assert.match(talk.text, /버릴 줄/)
+  assert(talk.cause && talk.bond >= 76 && talk.quiet, JSON.stringify(talk))
+  assert.match(talk.first, /오늘 바뀐 것/)
+  assert.doesNotMatch(talk.first, /더 잘 통|뒤끝|사이가/)
+  assert.match(talk.after, /더 잘 통/)
+  assert.doesNotMatch(talk.after, /뒤끝/)
+  console.log('○ 차 안에서 나눈 말과 졸업식의 보상은 펼쳐 보고, 지출은 열기 전에도 보인다')
   const transfer = await page.evaluate(() => {
     const p = storyOf('w-skip-belly').pick[1]
     const why = (say) => bigForms.reason(s, { id: 'skip', turns: [{ say, n: 8 }] }, 'bad')
