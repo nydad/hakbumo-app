@@ -6015,3 +6015,49 @@ for (const [paper, grade, question, reply] of [
   assert.match(e.afterLine(z, (x) => x.id === 'u-nightcar').text, reply)
 }
 console.log('통과 · 학원 앞에서 아이가 먼저 꺼낸 책, 잡지, 성적표, 이름과 두 달 뒤의 대답')
+
+// 중1에 미룬 약속, 중3의 원서와 면접. 아는 얘기는 아이가 실제로 쓴 첫 줄에 따라 갈린다.
+{
+  const home = (aim) => {
+    const s = family(890632)
+    Object.assign(s, { turn: 79, week: 1, 정보: 86, 현금: 2100 })
+    if (aim) e.highDo(s, 'aim:' + aim)
+    return s
+  }
+  for (const [kind, word] of [['art', /노을예고.*음악/], ['lang', /물빛외고.*다른 것/], ['local', /집 앞 일반고/]]) {
+    const s = home()
+    s.high.told = kind
+    s.seen['p-name'] = 56
+    const z = scene(resume(s), 79, 'c-fork', 2, 1)
+    assert.match(z.text, word)
+    assert.match(z.text, /70만 원/)
+    assert.match(z.result.then, /집 앞/)
+  }
+  for (const parent of [false, true]) {
+    const s = home('lang')
+    if (parent) Object.assign(s.high, { want: 'art', hope: 'lang' })
+    const z = scene(s, 79, 'c-fork-lang', 0, 1)
+    assert.match(z.result.then, parent ? /좋다고 했습니다/ : /가사/)
+    const fresh = resume(s)
+    fresh.high.hope = null
+    fresh.high.want = 'lang'
+    const own = scene(fresh, 81, 'c-interview', 1, 2)
+    assert.match(own.result.then, parent ? /처음엔.*좋다고/ : /무슨 노래냐고/)
+    assert.doesNotMatch(own.result.then, /급식/)
+    const other = home('lang')
+    scene(other, 79, 'c-fork-lang', 1)
+    assert.doesNotMatch(scene(resume(other), 81, 'c-interview', 1, 2).result.then, /노래냐고|처음엔.*좋다고/)
+  }
+  for (const [at, why, met] of [[77, 'class', true], [72, 'class', false], [77, 'friend', false]]) {
+    const s = home('jasa')
+    s.seen['w-skip-bad'] = at
+    s.truths = { skip: why }
+    const z = scene(s, 79, 'c-fork-jasa', 1, 1)
+    assert.equal(z.text.includes('배움터'), met)
+    assert.equal(z.result.then.includes('칠판'), met)
+    const own = scene(resume(s), 81, 'c-interview', 1, 2)
+    assert.equal(own.text.includes('햄버거 가게'), met)
+    assert.equal(own.result.then.includes('기다려 주시더라'), met)
+  }
+}
+console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 배움터와 원서 첫 줄을 구분한다')
