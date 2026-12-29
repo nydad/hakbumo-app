@@ -5955,3 +5955,43 @@ console.log('통과 · 버린 책 뒤의 첫 책, 중고 카메라와 첫 기사
   }
 }
 console.log('통과 · 여섯 책장과 세 가지 선택이 저장 뒤에도 새벽의 대화, 미정, 편지에 이어진다')
+
+// 수능 전날, 보온통을 만지던 아이에게 한 말. 모기나 수험표를 찾은 집, 다른 방법을 쓴 집에서는 작년의 약속이 생기지 않는다.
+{
+  const cases = [
+    ['w-skip-bad', /여섯 시 이십 분/, /계란은 두 개/, /계란 두 개/],
+    ['w-skip-good', /냉장고 앞/, /동그라미 딱 하나/, /동그라미/],
+    ['v-lastday', /문지기/, /비밀번호/, /시급/],
+  ]
+  for (const [past, title, night, later] of cases) {
+    const home = (face = 0) => {
+      const s = family(856, 0, 1)
+      s.faced = { 'e-eve': face }
+      if (past === 'v-lastday') {
+        s.seen[past] = 38
+        s.flags.kidsHouse = true
+      } else {
+        s.seen[past] = 75
+        s.storyAnswers = { [past]: { turn: 75, i: 0 } }
+      }
+      return s
+    }
+    const next = (s) => scene(resume(s), 128, 'e-eve2', 0, 2).result.then
+    for (const face of [0, 1, 2]) for (const i of [0, 1, 2]) {
+      const s = home(face)
+      const v = scene(s, 116, 'e-eve', i, 2)
+      const talked = !face && i === 1
+      assert.equal(title.test(v.title), !face)
+      assert.equal(night.test(v.result.then), talked, v.result.then)
+      const year = next(s)
+      assert.equal(later.test(year), talked, year)
+      assert.equal(year.includes('부엌에 나와'), !face && !talked, year)
+    }
+    const other = home()
+    if (past === 'v-lastday') delete other.flags.kidsHouse
+    else other.storyAnswers[past].i = 1
+    assert.doesNotMatch(scene(other, 116, 'e-eve', 1, 2).result.then, night)
+    assert.doesNotMatch(next(other), later)
+  }
+}
+console.log('통과 · 수능 전날 등교 달력, 아침밥, 이불집과 수험표, 모기 잡는 밤이 재수와 맞는다')

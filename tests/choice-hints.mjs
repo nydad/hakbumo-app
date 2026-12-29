@@ -101,7 +101,8 @@ try {
         const v = openStory(s, story('u-nightcar')), marks = visible(v)
         return { marks, rows: v.picks.map((p) => [p.i, p.say, topMarks(p).hid, bareText(pickButton(p, () => {}, 1).split('class="fl-marks')[0])]) }
       }
-      return { car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      const eve = read('e-eve', 116), books = read('hx-paper-3', 103)
+      return { eve, books, car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     const { meal, low, rest, tense, secret } = result
@@ -111,6 +112,7 @@ try {
       assert.match(picked.rows.find(([i]) => i === 2)[1], /소설 세 번/)
       assert(picked.rows.every(([, , hid]) => hid))
     }
+    for (const v of [result.books, result.eve]) assert.doesNotMatch(Object.values(v).join(' '), /예민해져요|마음이 편해져요|서먹해져요|좋아할|시큰둥/)
     assert.equal(result.car.marks[2], '')
     assert.match(result.car.rows.find(([i]) => i === 1)[3], /좋아한다/)
     assert.match(result.carLow.marks[1], /체력.*1만 원/)

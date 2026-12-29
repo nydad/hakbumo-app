@@ -1420,11 +1420,15 @@ const choiceThought = {
 }
 // 아이가 마음을 털어놓거나 함께 겪은 일을 다시 꺼내는 대화. 반응 예상은 ‘자세히’에서만 본다.
 // 몸이 위험해지는 선택, 실제 지출과 약속, 학교와 입시를 결정하는 큰일은 계속 챙긴다.
-const heartTalk = (v) => !v.only && !v.crisis && !hardPick(v) && (
-  /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box)$/.test(v.id) ||
-  /^(?:ho-back-|z2-|q2-dream-|l-)/.test(v.id) ||
-  v.tone === 'tears' || (v.tone === 'listen' && !adultsOnly.has(v.who) && !['입시', '직장', '돈'].includes(v.topic))
-)
+// 수능 전날의 농담과 진로 희망서를 쓰기 전의 책장은 큰 장면이어도 입시를 결정하는 보기는 아니다.
+function heartTalk(v) {
+  if (v.only || v.crisis) return false
+  if (/^(?:e-eve2?|hx-paper-3)$/.test(v.id)) return true
+  if (hardPick(v)) return false
+  return /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box)$/.test(v.id) ||
+    /^(?:ho-back-|z2-|q2-dream-|l-)/.test(v.id) ||
+    v.tone === 'tears' || (v.tone === 'listen' && !adultsOnly.has(v.who) && !['입시', '직장', '돈'].includes(v.topic))
+}
 // 보기 순서가 달라도 같은 기준으로 비교한다. 익숙해진 방식은 새로 좋아하는 방식과 구별한다.
 function setPickHints(v) {
   const source = faceTale(s, storyOf(v.id)), raws = picksOf(s, source)
@@ -1463,7 +1467,7 @@ function topMarks(p) {
     top = (list) => list.toSorted((a, b) => b.w - a.w)[0],
     mine = marks.filter((m) => m.mine),
     kid = !p.listen && marks.find((m) => m.kid),
-    parent = p.heavy ? marks : mine,
+    parent = p.heavy && !p.listen ? marks : mine,
     get = top(parent.filter((m) => m.get)),
     cost = top(parent.filter((m) => !m.get))
   // 아직 모르는 마음은 감춘다. 대신 지금 하려는 일과 내가 감당할 것을 함께 보여 준다.
@@ -1569,7 +1573,7 @@ function marksOf(p) {
     // 아이 앞에서 무엇을 할지 묻는 평소의 보기. 위험선에 닿지 않는 내 피로와 기분은 ‘자세히’에 그대로 둔다.
     // 체력·예민이 이미 나쁘거나 이번 선택으로 나빠지는 집, 큰 변화와 큰일에서는 짧은 줄에도 남긴다.
     if (p.listen && !moneyKeys.includes(c.key) && c.level < 3 && (c.good || !healMarks[c.key])) continue
-    if (!p.heavy && (p.listen || p.thought?.endsWith('?')) && c.level < 3 && (c.key === '체력' || c.key === '예민' || (p.listen && c.key === '배우자'))) {
+    if ((p.listen || (!p.heavy && p.thought?.endsWith('?'))) && c.level < 3 && (c.key === '체력' || c.key === '예민' || (p.listen && c.key === '배우자'))) {
       const [edge, , , high] = healMarks[c.key]
       const worse = s[c.key] + (high ? Math.max(c.n, 0) : Math.min(c.n, 0))
       if (high ? Math.round(worse) < edge : Math.round(worse) > edge) continue
