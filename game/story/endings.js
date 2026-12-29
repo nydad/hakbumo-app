@@ -478,7 +478,9 @@ const {
     if (paper?.how) {
       const major = looseEnds.dreamMajor(s),
         when = grades[Math.floor(paper.from / 12)]
-      if (paper.how[2] === 2) return ''
+      if (![0, 1].includes(paper.how[2])) return ''
+      const shelf = cruxText.shelf(s)
+      if (shelf) return ` ${when} 때 ` + (far ? `버리려던 ${shelf.packed}은 {아이}이/가 짐을 뺄 때 챙겨 갔다.` : shelf.kept)
       if (paper.end === 'good') return ` ${when} 때 새벽 세 시까지 얘기하던 ${major} 책 열한 권은 이제 스무 권이 넘었다.`
       return ` ${when} 때 버리려던 ${major} 책 열한 권은 ` + (far ? '집에서 짐을 뺄 때 {아이}이/가 다 싸 갔다.' : '아직 {아이} 책장에 있다. 다른 책은 다 버려도 그건 안 버린다.')
     }

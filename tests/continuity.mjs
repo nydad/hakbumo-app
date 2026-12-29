@@ -5889,3 +5889,69 @@ console.log('통과 · 차 안에서만 할 수 있는 아홉 가지 대답, 두
   }
 }
 console.log('통과 · 버린 책 뒤의 첫 책, 중고 카메라와 첫 기사, 빚을 갚은 날의 네 가지 저녁')
+
+// 희망서에 이미 적힌 학과와 책장. 첫 상담 이후의 대회 결과나 이사로 책이 바뀌지 않는다.
+{
+  function start(track, details = () => {}) {
+    const s = Object.assign(family(1308 + track, track % 2, 1), {
+      turn: 102, week: 0, queue: [], cruxPlan: [{ y: 8, id: 'paper', from: 102, to: 104 }],
+      interests: [0, 1, 2, 3].map((i) => i === track ? 80 : 1), 신뢰: 90,
+    })
+    details(s)
+    assert(e.crux.start(s))
+    return s
+  }
+  function wrote(s, missed = false) {
+    s.flags.contestKind = 0
+    s.seen['v-contest'] = 97
+    s.storyAnswers = { 'v-contest': { turn: 97, i: 0, missed } }
+  }
+  function camera(s) {
+    s.seen['f-mail'] = 53
+    s.seen['w-parttime-bad'] = 97
+    s.truths = { parttime: 'want' }
+  }
+  const cases = [
+    ['novel', 0, wrote, /결말/, /걔 안 죽었는데/, /단서/],
+    ['photo', 0, camera, /잡지/, /고양이/, /사흘/],
+    ['stars', 1, null, /별자리/, /물구나무/, /여기가 위/],
+    ['birds', 2, null, /출근부/, /부장이라/, /부장님/],
+    ['film', 3, null, /대본집/, /모르게 찍은/, /운동화/],
+    ['map', 0, null, /지도/, /논두렁/, /파란 점/],
+  ]
+  assert.equal(start(0, (s) => wrote(s, true)).crux.shelf, 'books')
+  assert.equal(start(0, (s) => { camera(s); s.truths.parttime = 'need' }).crux.shelf, 'books')
+  assert.equal(start(0, (s) => { wrote(s); s.storyAnswers['v-contest'].by = 'auto' }).crux.shelf, 'books')
+  for (const [name, track, before, topic, joke, again] of cases) {
+    let s = start(track, before || undefined)
+    assert.equal(s.crux.shelf, name)
+    const first = scene(s, 102, 'hx-paper-1', 1)
+    assert.match(first.result.then, topic)
+    s.seen['f-mail'] = 102
+    s.interests.reverse()
+    s = resume(s)
+    const later = scene(s, 102, 'hx-paper-2', 1, 2)
+    assert.doesNotMatch(later.result.then, /열한 권/)
+    for (const i of [0, 1, 2]) {
+      const h = resume(s)
+      const day = scene(h, 103, 'hx-paper-3', i)
+      assert.match(day.text, topic)
+      assert.equal(joke.test(day.result.then), i === 0)
+      const reply = scene(h, 103, 'hx-paper-4', 1, 1)
+      assert.match(reply.text, [/새벽/, /책등/, /이겼는데/][i])
+      const alt = resume(h)
+      scene(h, 104, 'hx-paper-5', e.crux.side(h, 'paper'))
+      assert.equal(h.crux.end, 'good')
+      const done = scene(h, 104, 'hx-paper-good', 1, 2)
+      const saved = resume(h), letter = e.crux.echo(saved, false)
+      assert.equal(saved.cruxes.paper.shelf, name)
+      assert.equal(letter.includes('공책'), i === 2)
+      assert.doesNotMatch([day.title, day.text, reply.text, done.text, letter].join(' '), /열한 권|undefined|\[object/)
+      if (name === 'map') assert.match(done.text, /사학과/)
+      scene(alt, 104, 'hx-paper-5', 2)
+      assert.equal(alt.crux.end, 'scar')
+      assert.match(scene(alt, 104, 'hx-paper-scar', 0, 2).result.then, [again, /책등/, /도서관/][i])
+    }
+  }
+}
+console.log('통과 · 여섯 책장과 세 가지 선택이 저장 뒤에도 새벽의 대화, 미정, 편지에 이어진다')

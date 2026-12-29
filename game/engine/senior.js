@@ -311,7 +311,12 @@ const crux = (() => {
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
-    if (id === 'paper') s.crux.track = mainTrack(s)
+    if (id === 'paper') {
+      s.crux.track = mainTrack(s)
+      s.crux.major = cruxText.majors(s)[0]
+      // 이미 열한 권을 본 저장은 처음 보던 책을 유지한다.
+      s.crux.shelf = paperShelfFor(s)
+    }
     return open(s, page.id)
   }
   // 벌어지고 있는 위기의 한 주. 때가 되면 다음 장면을 줄에 세운다. 위기가 있으면 true
@@ -360,7 +365,7 @@ const crux = (() => {
     if (id === 'paper') c.track ??= mainTrack(s)
     if (typeof step === 'string') {
       finish(s, id, step)
-      if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i })
+      if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i, shelf: c.shelf })
       // 갈림길 뒤에 실제로 한 약속은 how[4]와 다르다. 토요일에 그때의 답을 돌려준다.
       if (id === 'empty') s.cruxes.empty.reply = i
       return
