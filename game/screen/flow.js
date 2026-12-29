@@ -1418,11 +1418,20 @@ const choiceThought = {
   아끼기: '여기서 아껴도 괜찮을까?',
   돈: '지금 이 돈을 쓰는 게 좋을까?',
 }
+// 아이가 마음을 털어놓거나 함께 겪은 일을 다시 꺼내는 대화. 반응 예상은 ‘자세히’에서만 본다.
+// 몸이 위험해지는 선택, 실제 지출과 약속, 학교와 입시를 결정하는 큰일은 계속 챙긴다.
+const heartTalk = (v) => !v.only && !v.crisis && !hardPick(v) && (
+  /^(?:u-nightcar|f-mail|f-villain|v-contest|v-lastday|v-box)$/.test(v.id) ||
+  /^(?:ho-back-|z2-|q2-dream-|l-)/.test(v.id) ||
+  v.tone === 'tears' || (v.tone === 'listen' && !adultsOnly.has(v.who) && !['입시', '직장', '돈'].includes(v.topic))
+)
 // 보기 순서가 달라도 같은 기준으로 비교한다. 익숙해진 방식은 새로 좋아하는 방식과 구별한다.
 function setPickHints(v) {
   const source = faceTale(s, storyOf(v.id)), raws = picksOf(s, source)
   const alike = v.picks.every((p) => p.like === v.picks[0].like && p.stale === v.picks[0].stale)
+  const listen = heartTalk(v)
   for (const p of v.picks) {
+    p.listen = listen
     if (alike) p.like = 0
     // 고등학교 갈림길의 fx는 자동으로 고를 때 쓰는 어림값이다. 어느 쪽이든 드는 몫과 실제 체력 경고만 남긴다.
     const fork = raws[p.i]?.forks
@@ -1450,28 +1459,30 @@ const exhaustionTag = (c, short = false) => {
 }
 function topMarks(p) {
   if (p.why) return { html: '', hid: false }
-  const marks = marksOf(p).filter((m) => m.exhausted || !p.same?.includes(m.k)),
+  const marks = marksOf(p).filter((m) => m.exhausted || (p.listen && (m.payment || m.w >= 75)) || !p.same?.includes(m.k)),
     top = (list) => list.toSorted((a, b) => b.w - a.w)[0],
     mine = marks.filter((m) => m.mine),
-    kid = marks.find((m) => m.kid),
+    kid = !p.listen && marks.find((m) => m.kid),
     parent = p.heavy ? marks : mine,
     get = top(parent.filter((m) => m.get)),
     cost = top(parent.filter((m) => !m.get))
   // 아직 모르는 마음은 감춘다. 대신 지금 하려는 일과 내가 감당할 것을 함께 보여 준다.
-  // 월 지출과 중요한 경고, 이미 알게 된 아이 반응은 짧은 줄에서도 빼지 않는다.
+  // 월 지출과 중요한 경고는 짧은 줄에서도 빼지 않는다.
   const thought = p.thought && !p.ask && !p.hidden ? { full: '<span class="fl-tag dim">' + p.thought + '</span>' } : null
   const gain = thought && (!get || get.w < 75) ? thought : get
   // 체력 경고가 붙어도 돈이 드는 말과 중요한 경고 가운데 가장 큰 것, 이미 아는 아이 반응은 그 옆에 남는다.
   const also = cost?.exhausted && top(parent.filter((m) => !m.get && !m.exhausted && (m.payment || m.w >= 80)))
   const shown = (also ? [cost, also, kid?.w > 50 && kid] : kid ? [kid, cost || get || thought]
     : cost?.w >= 90 ? [cost, gain] : [gain, cost]).filter(Boolean)
+  // 위험이나 약속이 금액보다 큰 표시여도 실제로 빠지는 돈은 빠뜨리지 않는다.
+  if (p.listen) shown.push(...mine.filter((m) => (m.payment || m.w >= 75) && !shown.includes(m)))
   const draw = (brief) => shown.map((m) => (brief ? m.brief || m.full : m.full)).join(''),
     room = (lying() ? innerWidth * 0.5 : Math.min(innerWidth, 600)) - 74 - (innerWidth > 390 ? 6 : 0),
     fits = (v) => markWide(v) + 10 <= room,
     html = fits(draw()) ? draw() : draw(true)
   const hid = !!openChips(p)?.length || marks.length > shown.length || !!p.unsure || !!p.rule || (!!p.like && !p.heavy)
   // 바뀌는 것이 있는데 아무 말도 안 붙으면 아무 일도 없는 보기로 읽힌다. 아이가 어떻게 받아들일지는 알려 주지 않는다.
-  if (!html && (hid || p.chips?.length)) {
+  if (!html && !p.listen && (hid || p.chips?.length)) {
     const thought = p.thought || choiceThought[p.mark] || '어떻게 받아들일까?'
     const note = '<span class="fl-tag dim">' + thought + '</span>'
     return { html: note, two: !fits(note), hid }
@@ -1557,7 +1568,8 @@ function marksOf(p) {
     if (spent && c.key === '체력') continue
     // 아이 앞에서 무엇을 할지 묻는 평소의 보기. 위험선에 닿지 않는 내 피로와 기분은 ‘자세히’에 그대로 둔다.
     // 체력·예민이 이미 나쁘거나 이번 선택으로 나빠지는 집, 큰 변화와 큰일에서는 짧은 줄에도 남긴다.
-    if (!p.heavy && p.thought?.endsWith('?') && c.level < 3 && (c.key === '체력' || c.key === '예민')) {
+    if (p.listen && !moneyKeys.includes(c.key) && c.level < 3 && (c.good || !healMarks[c.key])) continue
+    if (!p.heavy && (p.listen || p.thought?.endsWith('?')) && c.level < 3 && (c.key === '체력' || c.key === '예민' || (p.listen && c.key === '배우자'))) {
       const [edge, , , high] = healMarks[c.key]
       const worse = s[c.key] + (high ? Math.max(c.n, 0) : Math.min(c.n, 0))
       if (high ? Math.round(worse) < edge : Math.round(worse) > edge) continue
@@ -1641,7 +1653,7 @@ function darePick(p, fn, n) {
 }
 function pickButton(p, fn, n, past = '') {
   if (p.dare) return darePick(p, fn, n)
-  const mood = p.heavy ? null : likeMood(p),
+  const mood = p.heavy ? null : likeMood(p) || (p.listen && p.sure ? likeFace[p.sure] : null),
     brief = topMarks(p),
     spent = !p.why && exhaustedBy(p),
     tags =
@@ -2194,7 +2206,7 @@ function pickStory(item, v, i) {
   const a = affairNote(s),
     says = s.affair?.says,
     // 고르고 나면 집이 달라져서, 다르게 골랐을 때의 일은 먼저 봐 둔다.
-    others = autoOn() || v.only ? [] : moments.others(s, item, i, v),
+    others = autoOn() || v.only || v.id === 'u-nightcar' ? [] : moments.others(s, item, i, v),
     r = choose(s, item, i)
   if (!r) return
   if (!moments.delegated() && !v.only) moments.keep(s, item.id, { ...r, title: v.title })
@@ -2208,9 +2220,10 @@ function pickStory(item, v, i) {
   if (typeof gifts !== 'undefined' && !autoOn() && !v.only) r.near = gifts.near(s, faceTale(s, storyOf(item.id))) || ''
   if (r.dare) r.dare.from = { place: v.place, tag: v.tag, who: v.who, light: v.light }
   if (a && r.affair?.over) Object.assign(r.affair, { id: a.id, weeks: a.weeks, who: a.who, deed: bestDeed(says) })
-  // 네 번에 걸친 이야기의 마지막과 꿈꾸던 대학의 소식을 듣는 밤도 대사로 끝낸다.
+  // 속마음을 꺼낸 날과 오래 따라온 이야기의 마지막은 아이의 말로 끝낸다.
   // 큰 변화나 위험선은 원래대로 보이고, 잔잔한 날의 수치는 ‘오늘 바뀐 것’에 그대로 있다.
-  const lastScene = /^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) && !r.dare && !r.slipped && !r.affair && r.size !== 'big' &&
+  const lastScene = (/^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) || heartTalk(v)) &&
+    !r.dare && !r.slipped && !r.affair && r.size !== 'big' &&
     !r.moved.some(([k, n]) => k === '체력' ? n < 0 && s[k] < 30 : (k === '피로' || k === '스트레스') && n > 0 && s[k] >= 70)
   tellResult({ title: v.title, ...r, still: lastScene || v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair) })
 }

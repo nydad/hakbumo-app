@@ -89,10 +89,31 @@ try {
       s.crux.step = 5
       const last = openStory(s, story('hx-paper-5')), crossroads = visible(last)
       const costs = last.picks.map((p) => p.tolls)
-      return { form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      // 소설을 꺼낼 때는 반응을 따로 펼쳐 본다. 처음부터 다 아는 집이어도 간식 값과 체력 경고만 먼저 보인다.
+      const inCar = (energy, knows) => {
+        s = home()
+        Object.assign(s, { turn: 111, 체력: energy, 현금: 1500, 신뢰: 64 })
+        s.seen['v-contest'] = 97
+        s.seen['v-contest-end'] = 98
+        s.flags.contestKind = 0
+        s.storyAnswers = { 'v-contest': { turn: 97, i: 0 } }
+        if (knows) for (const key of Object.keys(tastes)) s.known[key] = likes(s, key)
+        const v = openStory(s, story('u-nightcar')), marks = visible(v)
+        return { marks, rows: v.picks.map((p) => [p.i, p.say, topMarks(p).hid, bareText(pickButton(p, () => {}, 1).split('class="fl-marks')[0])]) }
+      }
+      return { car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     const { meal, low, rest, tense, secret } = result
+    for (const picked of [result.car, result.carLow]) {
+      assert.doesNotMatch(Object.values(picked.marks).join(' '), /좋아할|싫어할|시큰둥|반응|기다려 볼까/)
+      assert.match(picked.marks[1], /1만 원/)
+      assert.match(picked.rows.find(([i]) => i === 2)[1], /소설 세 번/)
+      assert(picked.rows.every(([, , hid]) => hid))
+    }
+    assert.equal(result.car.marks[2], '')
+    assert.match(result.car.rows.find(([i]) => i === 1)[3], /좋아한다/)
+    assert.match(result.carLow.marks[1], /체력.*1만 원/)
     assert.match(result.form[2], /누구 말투로 쓰게 될까/)
     assert.doesNotMatch(Object.values(result.form).join(' '), /좋아할|싫어할|시큰둥/)
     for (const word of Object.values(result.crossroads)) {
