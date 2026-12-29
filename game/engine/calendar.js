@@ -2218,6 +2218,9 @@ function choose(s, item, i, by = '') {
   s.topics = s.topics.slice(-8)
   // 다음 이야기를 고를 때 닮은 것을 미루려고 적어 둔다. 예전 저장에는 없다.
   s.recent = [...(s.recent || []), e.id].slice(-alikeBy.length)
+  // 주간 소식이나 가족이 대신 처리한 일은 부모가 직접 답한 횟수를 끊지 않는다.
+  if (!by && s.affair?.id === 'moms')
+    s.affair.meetings = e.id.startsWith('w-moms-') ? (s.affair.meetings || 0) + 1 : 0
   // 다른 모습으로 온 고비(as)는 본디 고비를 겪은 것으로도 친다. 간격과 횟수, 갈림길이 그 수를 본다.
   if (e.as) {
     s.seen[e.as] = s.turn

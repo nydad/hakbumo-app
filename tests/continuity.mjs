@@ -1482,6 +1482,7 @@ console.log('통과 · 진로 칸의 두 학과와 책 열한 권, 마감 날 �
     scene(s, 27, 'a-cat', i)
     const next = scene(resume(s), 28, 's-gacha')
     assert.equal(next.text.includes('우리 집 진짜'), i === 0)
+    if (i === 0) assert.match(next.text, /기계에 그려진 회색 고양이 열쇠고리/)
     assert.doesNotMatch(next.text, /열쇠고리라도/)
   }
   assert.doesNotMatch(scene(family(), 24, 's-gacha').text, /우리 집 진짜|간식/)
@@ -5781,6 +5782,58 @@ for (const mom of [1, 0]) {
   assert(bill.crisis(z))
 }
 console.log('통과 · 학부모 모임 사이 교복을 보여 준 날과 새벽 폰 이야기 뒤로 미룬 누수')
+
+// 모임에만 세 번 연달아 답한 뒤에는 아이의 하루를 먼저 본다.
+// 같은 주의 모임과 화해할 기회는 남는다. 이미 잡힌 아이의 하루가 있으면 그날을 쓴다.
+{
+  const s = family(889)
+  s.현금 = 2000
+  scene(s, 27, 'w-moms-open', 1)
+  scene(s, 28, 'w-moms-coffee', 1)
+  scene(s, 29, 'w-moms-child', 1)
+  assert.equal(s.affair.meetings, 3)
+  s.turn = 30
+  s.week = 1
+  s.hush = 0
+  s.queue = []
+  Object.assign(s.affair, {
+    shape: 'deep', form: 'side', sore: [0, 0], due: null, step: 5, count: 3,
+    from: e.weekNo(s) - 14, last: e.weekNo(s) - 4, heat: 20, peak: 60,
+  })
+  const auto = resume(s)
+  auto.queue = [{ kind: 'story', id: 's-gacha', week: auto.week }]
+  assert(e.choose(auto, auto.queue[0], 1, 'child'))
+  assert.equal(auto.affair.meetings, 3)
+  const busy = resume(s)
+  busy.queue = [{ kind: 'story', id: 's-gacha', week: busy.week, mine: true }]
+  assert(!e.childBeforeMeeting(busy))
+  for (const planned of [false, true]) {
+    const z = resume(s)
+    if (planned) z.queue = [{ kind: 'story', id: 's-gacha', week: 3, mine: true }]
+    const base = resume(z)
+    delete base.affair.meetings
+    e.affairWeek(base)
+    e.affairWeek(z)
+    const [kid, meeting] = z.queue
+    assert.equal(meeting.id, 'w-moms-good')
+    assert.equal(kid.week, z.week)
+    assert.equal(meeting.week, base.queue[0].week)
+    assert.equal(base.queue[0].id, meeting.id)
+    assert.equal(z.affair.heat, base.affair.heat)
+    assert.equal(z.queue.length, 2)
+    if (planned) assert.equal(kid.id, 's-gacha')
+    else assert.equal(z.small.at(-1), z.turn)
+    const next = resume(z)
+    const q = e.current(next)
+    const pick = e.openStory(next, q).picks.find((p) => !p.why)
+    assert(e.choose(next, q, pick.i))
+    assert.equal(next.affair.meetings, 0)
+    assert.equal(e.current(next).id, 'w-moms-good')
+    assert(e.choose(next, e.current(next), 0))
+    assert.equal(next.affairs.moms, 'good')
+  }
+}
+console.log('통과 · 모임에만 세 번 대답한 뒤에는 아이와 먼저, 같은 주의 화해까지')
 
 // 부모가 실제로 본 장면만 차 안에서 대답할 수 있다. 저장 후 관심사가 바뀌어도 두 달 뒤에 같은 얘기를 한다.
 {
