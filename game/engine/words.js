@@ -461,6 +461,8 @@ const on = (s, flag) => {
   const v = s.flags?.[flag]
   return v === true || (typeof v === 'number' && v >= s.turn) || (flag === 'jobless' && jobHunting(s))
 }
+// 한 달만 쉬기로 한 집(w-sick-work 의 첫째 보기)은 그달과 다음 달까지 본다.
+const onWorkLeave = (s) => on(s, 'onLeave') || (on(s, 'sickRest') && s.turn <= s.seen['w-sick-work'] + 1)
 // 끝난 뒤에 보기를 다시 물어볼 이야기만 자리 번호를 남긴다. 다른 보기가 끼어들었거나
 // 뜻대로 되지 않은 날은 원래 보기를 실행한 날로 치지 않는다. 옛 저장은 같은 달의 기록과 대조한다.
 function pastChoice(s, id) {

@@ -6125,3 +6125,45 @@ console.log('통과 · 중1 때 미뤘던 학교와 중3의 면접 답, 작은 �
   }
   console.log('통과 · 기숙사 첫날부터 짐 빼는 날까지 16가지, 같은 금요일과 주말 세 가지, 두 학교 성적표 여덟 가지')
 }
+
+// 학폭 신고에서 먼저 만난 두 집, 보낸 문자와 멈춘 문자, 다시 신고된 일과 심의 결과를 구분한다.
+{
+  let n = 0
+  for (const why of ['first', 'both', 'laugh']) for (const met of [true, false]) for (const sorry of [0, 1, 2]) {
+    const s = family(419 + n)
+    s.truths = { insult: why }
+    s.현금 = 2000
+    scene(s, 92, 'w-insult-open', 0)
+    if (met) {
+      s.flags.onLeave = true
+      const talk = scene(s, 92, 'w-insult-hurt-you', 1, 2)
+      assert.equal(talk.place, 'living')
+      assert.doesNotMatch(talk.text + talk.result.then, /반차|일하는데/)
+    }
+    const mid = resume(s)
+    const meet = scene(mid, 96, 'w-insult-sorry', sorry)
+    assert.match(meet.text, /새 담임/)
+    assert.equal(meet.text.includes('지난번 두 집'), met)
+    const settled = sorry === 0 && why !== 'both' || sorry === 1 && why !== 'first'
+    assert.equal(!!mid.flags.insultSettle, settled)
+    for (const sent of settled ? [-1, 0, 1, 2] : [-1]) {
+      const fresh = resume(mid)
+      if (sent >= 0) scene(fresh, 96, 'w-insult-promise', sent, 3)
+      const good = scene(resume(fresh), 98, 'w-insult-good', 0)
+      if (settled) {
+        assert.match(good.text, [/학교에서 서로/, /베개/, /말만 듣고/, /문자를 보내고/][sent + 1])
+        assert.doesNotMatch(good.text, /학폭위/)
+      } else assert.match(good.text, why === 'laugh' ? /이모티콘/ : /1호 서면사과/)
+      const bad = scene(resume(fresh), 98, 'w-insult-bad', 0)
+      assert.match(bad.text, /2호 접촉 금지와 3호 학교봉사/)
+      assert.doesNotMatch(bad.text + bad.result.then, /나올 것 같|한 달 뒤에 결과/)
+      assert.equal(bad.text.includes('한 번만 더'), sent === 2)
+      if (why === 'laugh') {
+        assert.match(bad.text, /따라 웃|이모티콘/)
+        assert.match(bad.result.then, /다 같이 비웃은/)
+      }
+      n++
+    }
+  }
+  console.log('통과 · 상담실에서 만난 두 집과 휴직, 약속을 어긴 문자와 지운 문자, 심의 전후 ' + n + '가지')
+}
