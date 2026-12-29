@@ -5995,3 +5995,23 @@ console.log('통과 · 여섯 책장과 세 가지 선택이 저장 뒤에도 �
   }
 }
 console.log('통과 · 수능 전날 등교 달력, 아침밥, 이불집과 수험표, 모기 잡는 밤이 재수와 맞는다')
+
+// 같은 침묵도 털어놓은 얘기까지 같지 않다. 다음 장면에서는 그날 들은 것만 말한다.
+for (const [paper, grade, question, reply] of [
+  [{ end: 'lost', how: [1, 2, 2] }, 98, /버릴 줄/, /책 제목/],
+  [{ end: 'good', how: [1, 2, 1], shelf: 'photo' }, 88, /사진 찍은 사람/, /촬영 협조/],
+  [{ end: 'good', how: [1, 2, 2], shelf: 'photo' }, 43, /몇 번, 몇 점/, /성까지/],
+  [null, 99, /성적표/, /지갑/],
+  [null, null, /이름을 딱/, /성까지/],
+]) {
+  const s = family(442)
+  s.temper.sensitive = false
+  s.marksLog = grade ? [{ turn: 73, mean: grade }] : []
+  if (paper) s.cruxes = { paper: { turn: 103, track: 0, ...paper } }
+  const first = scene(s, 112, 'u-nightcar', 0)
+  assert.match(first.result.then, question)
+  const z = resume(s)
+  Object.assign(z, { turn: 114, hush: 0, cruxes: {}, marksLog: [] })
+  assert.match(e.afterLine(z, (x) => x.id === 'u-nightcar').text, reply)
+}
+console.log('통과 · 학원 앞에서 아이가 먼저 꺼낸 책, 잡지, 성적표, 이름과 두 달 뒤의 대답')
