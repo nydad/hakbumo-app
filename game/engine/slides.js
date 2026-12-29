@@ -129,7 +129,7 @@ const slides = {
       { t: '상을 다 차리고 나서야 {짝}이/가 밖에서 먹고 왔다는 걸 알았다. 차린 게 아까워서 혼자 두 그릇을 먹었더니 속이 더부룩하다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'rest', light: 'night', emote: '...' },
       { t: '싸우는 것도 기운이 있을 때나 한다. 요즘은 {짝}이/가 뭘 해도 그냥 넘기게 되는데, 다들 그게 더 안 좋은 거라고 해서 걱정이다.', place: 'living', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...' },
       { t: '친구가 요즘 어떻게 지내냐고 묻는데 {짝} 얘기를 하다가 목이 메었다. 밖에서는 이렇게 말이 잘 나오는데 집에만 오면 입을 닫게 된다.', place: 'street', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...' },
-      { t: '통장에 남은 돈을 보고 {짝}한테 한마디 했다가 한 시간을 싸웠다. 어디서 줄일지는 하나도 못 정하고 목만 쉬었다.', place: 'kitchenNight', who: 'couple', face: 'uneasy', run: 'talk', light: 'night', emote: '욱', if: (s) => s.현금 < 0 },
+      { t: '통장에 남은 돈을 보고 {짝}한테 한마디 했다가 한 시간을 싸웠다. 어디서 줄일지는 하나도 못 정하고 목만 쉬었다.', place: 'kitchenNight', who: 'couple', face: 'uneasy', run: 'talk', light: 'night', emote: '욱', if: (s) => s.현금 < 0 && !(s.turn - s.seen['h-fight'] < 2) },
       { t: '{아이}이/가 시험 기간에는 제발 싸우지 말라고 했다. 집이 조용하긴 한데 서로 말을 안 해서 조용한 거라 {아이}도 눈치를 본다.', place: 'dinner', who: 'family', face: 'quiet', run: 'rest', emote: '...', if: slideHigh },
     ],
     // 갈림길에서 {짝}을/를 안 붙잡은 집에는 그 말부터 한다.
@@ -278,7 +278,7 @@ const slides = {
     low: [
       { t: '현관에서 마주쳤는데 {아이}이/가 고개만 까딱하고 지나갔다. 옆집 어른한테 하는 것 같았다. 불러 세우려다가 말았다.', place: 'door', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
       { t: '이번 주에 {아이}한테 들은 말이 비키라는 말밖에 없다. 혼을 내야 하는데 또 싸울까 봐 그냥 비켜 줬다.', place: 'fridge', who: 'me', face: 'quiet', run: 'rest', emote: '...' },
-      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 저장도 안 해 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => s.seen['h-name'] == null && s.seen['c-contact'] == null && year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
+      { t: '{아이}이/가 휴대폰을 두고 나갔다. 전화해 보니 화면에 내 이름은 없고 번호만 떴다. 이름을 지워 놓은 걸 보고 하루 종일 속이 상했다.', place: 'kitchen', who: 'meOnly', face: 'quiet', run: 'phone', emote: '...', if: (s) => s.seen['h-name'] == null && s.seen['c-contact'] == null && year(s) > 3 && hasCell(s) && !on(s, 'nightTook') },
       { t: '부모를 인터뷰하는 숙제를 {아이}이/가 나한테 안 묻고 혼자 다 써 놨다. 내 꿈이 뭐냐는 칸에는 ‘모름’이라고 적혀 있었다.', place: 'desk', who: 'meOnly', face: 'quiet', run: 'rest', emote: '...', if: (s) => slideSchool(s) && year(s) < 7 },
       { t: '밥 먹으라고 세 번을 불러도 {아이}이/가 대답을 안 했다. 문을 열었더니 노크하라고 소리부터 질러서, 나 혼자 먹고 상을 치웠다.', place: 'shutDoor', who: 'meOnly', face: 'uneasy', run: 'rest', light: 'night', emote: '...' },
       { t: '{아이} 생일에 뭘 갖고 싶냐고 물었더니 돈으로 달라고 한다. 저녁이라도 같이 먹자고 했는데 벌써 친구들이랑 약속을 잡아 놨다.', place: 'living', who: 'me', face: 'quiet', run: 'talk', emote: '...', if: (s) => year(s) > 3 && month(s) === 10 },

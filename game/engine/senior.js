@@ -449,8 +449,8 @@ const crux = (() => {
     const row = r?.rows?.find((q) => q.cut)
     if (!row) return ''
     const name = row.name + particle(row.name.replace('Ⅰ', '1').replace('Ⅱ', '2'), '은/는')
-    if (row.cut === 'late') return ` ${name} 이번에도 수행평가 점수가 낮아서 한 등급이 내려갔다.`
-    return row.cut === 'report' ? ` ${name} 0점 받은 수행평가 때문에 한 등급이 내려갔다.` : ` ${name} 쓰러진 뒤로 시험을 제대로 못 봐서 한 등급이 내려갔다.`
+    if (row.cut === 'late') return ` ${name} 밀린 공부를 아직 다 못 따라잡아서 한 등급이 내려갔다.`
+    return row.cut === 'report' ? ` ${name} 수행평가를 안 내던 동안 공부를 놓쳐서 한 등급이 내려갔다.` : ` ${name} 쓰러진 뒤로 시험을 제대로 못 봐서 한 등급이 내려갔다.`
   }
   // 석 달 만에 처음으로 편하게 한 말은 새 위기에 덮이지 않게 한다.
   // 존댓말로 대답하던 저녁을 미처 못 본 집도 이미 풀린 뒤에는 그 줄을 건너뛴다.

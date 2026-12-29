@@ -1350,8 +1350,9 @@
           },
         ],
         bad: [
-          { place: 'door', who: 'me', face: 'quiet', run: 'talk', t: '{아이}이/가 토요일에 독서실에 간다길래 몇 시에 오냐고만 물었다. 정말이냐고 묻고 싶었는데 또 싸울까 봐 참았다.' },
-          { place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', t: '청소를 하다가 {아이} 책상 밑에서 김밥집 앞치마를 봤다. 토요일마다 정말 독서실에 가는지 또 의심이 든다. 못 본 척 도로 넣어 뒀다.' },
+          // 알바가 끝나는 시간에 마중을 다니는 집에서는 독서실이 정말인지 또 의심하지 않는다.
+          { if: (s) => pastAffairChoice(s, 'w-parttime-bad') !== 0, place: 'door', who: 'me', face: 'quiet', run: 'talk', t: '{아이}이/가 토요일에 독서실에 간다길래 몇 시에 오냐고만 물었다. 정말이냐고 묻고 싶었는데 또 싸울까 봐 참았다.' },
+          { if: (s) => pastAffairChoice(s, 'w-parttime-bad') !== 0, place: 'roomDay', who: 'meOnly', face: 'quiet', run: 'rest', t: '청소를 하다가 {아이} 책상 밑에서 김밥집 앞치마를 봤다. 토요일마다 정말 독서실에 가는지 또 의심이 든다. 못 본 척 도로 넣어 뒀다.' },
         ],
       },
       season: {

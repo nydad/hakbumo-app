@@ -28,7 +28,9 @@
     // 고등학교에서는 저녁까지 학교에서 먹고 밤에 온다.
     high = (s) => s.turn >= 84,
     // 봄에 저녁을 밖에서 사 먹거나 집에 와서 먹기로 한 집(seasonasks.js 의 ricehigh)은 석식을 신청하지 않았다.
-    supper = (s) => high(s) && !(forks.took(s, 'ricehigh') > 0)
+    // 야간 자율 학습 신청서를 안 낸 집(g-yaja 의 셋째 보기)은 저녁에 집에 온다. 석식도 야자도 없다.
+    stays = (s) => high(s) && pastChoice(s, 'g-yaja') !== 2,
+    supper = (s) => stays(s) && !(forks.took(s, 'ricehigh') > 0)
 
   affairs.newkid = {
     name: '새 반에 친구가 없다',
@@ -91,7 +93,7 @@
       { when: 'mid', if: atSchool, place: 'classroom', who: 'child', face: 'focus', run: 'write', t: '모둠 발표에서 {아이}이/가 만든 표를 보고 애들이 잘했다고 했단다. 준비를 혼자 다 했다고 투덜대면서도 표정은 어제보다 낫다.' },
       { when: 'mid', place: 'kitchenNight', who: 'couple', face: 'uneasy', run: 'talk', light: 'night', t: '{짝}은/는 전학이라도 알아보자고 하고 나는 조금만 더 기다려 보자고 했다. 방에서 {아이} 기침 소리가 나서, 들을까 봐 얘기를 멈췄다.' },
       { when: 'mid', if: (s) => isVacation(s) && !met(s), place: 'roomDay', who: 'child', face: 'uneasy', run: 'rest', t: '방학 동안 반 애들이랑 연락을 한 번도 안 했다고 한다. {아이}은/는 개학하면 또 처음부터라며 방학이 더 길었으면 좋겠단다.' },
-      { when: 'mid', if: (s) => atSchool(s) && high(s), place: 'street', who: 'child', face: 'quiet', run: 'walk', light: 'night', t: '야자 끝나는 시간에 마중을 나갔다. 애들이 떼 지어 오는데 {아이}은/는 맨 뒤에서 혼자 왔다. 그래도 앞자리 애한테 내일 보자는 말은 했단다.' },
+      { when: 'mid', if: (s) => atSchool(s) && stays(s), place: 'street', who: 'child', face: 'quiet', run: 'walk', light: 'night', t: '야자 끝나는 시간에 마중을 나갔다. 애들이 떼 지어 오는데 {아이}은/는 맨 뒤에서 혼자 왔다. 그래도 앞자리 애한테 내일 보자는 말은 했단다.' },
 
       { when: 'ease', if: (s) => atSchool(s) && met(s), place: 'dinner', who: 'me', face: 'home', run: 'talk', t: '{아이}이/가 “우리가 제일 늦게 먹었어” 했다. ‘우리’가 누구냐고 물으니 {셋째}이라고 한다. 봄 내내 급식을 혼자 먹던 애한테 이제 같이 먹는 애가 있다.' },
       { when: 'ease', if: (s) => atSchool(s) && met(s), place: 'wayHome', who: 'child', face: 'home', run: 'walk', t: '{아이}이/가 올 시간이 지나도 안 와서 걱정했더니 반 애랑 얘기하다가 늦었다고 한다. 늦게 왔는데 화가 하나도 안 났다.' },
@@ -274,7 +276,7 @@
       light: 'rain',
       title: '교문에서 혼자 나오는 {아이}',
       text: (s) =>
-        (high(s) ? '야자가 끝날 시간에 비가 와서 우산을 들고 학교 앞에 갔다. ' : '비가 와서 우산을 들고 학교 앞에 갔다. ') +
+        (stays(s) ? '야자가 끝날 시간에 비가 와서 우산을 들고 학교 앞에 갔다. ' : '비가 와서 우산을 들고 학교 앞에 갔다. ') +
         '애들이 둘씩 셋씩 떠들면서 나오는데 {아이}은/는 맨 뒤에서 혼자 걸어왔다. 새 반에 같이 다니는 애가 없다는 말은 들었지만 눈으로 보니 더 속상했다. {아이}은/는 나를 보고 왜 왔냐고 한다.',
       pick: [
         {

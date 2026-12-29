@@ -394,5 +394,16 @@
   {"after": "w-sick-date", "then": "s-reunion", "blocked": true, "affair": "sick"},
   {"after": "d-shiny", "pick": 2, "then": "s-chair", "blocked": true},
   {"after": "w-newkid-open", "then": "s-pen", "not": "가져갔다고 한다"},
-  {"after": "l-eraser-half", "then": "l-eraser-again", "not": "4년 만"}
+  {"after": "l-eraser-half", "then": "l-eraser-again", "not": "4년 만"},
+  {"after": "g-yaja", "pick": 2, "then": "w-newkid-gate", "not": "야자가 끝날 시간"},
+  {"after": "hx-empty-lost", "pick": 1, "then": "g-class", "not": "사회 수업은 듣는다"},
+  {"after": "w-newkid-bad", "then": "c-examover", "blocked": true},
+  {"after": "w-moms-open", "pick": 2, "then": "w-moms-good", "truth": "mine", "not": "엄마한테 쓴 글을 잘린 앞부분까지"},
+  {"after": "hx-paper-1", "then": "c-record2", "not": "좋아하는 게 생긴 건 처음"},
+  {"after": "c-goal", "then": "hx-paper-1", "not": "대학 이름은 그대로인데", "pick": 0},
+  {"after": "w-skip-bad", "then": "v-days-end", "not": "개학 날 첫 시간", "pick": 0},
+  {"after": "c-scooter", "then": "c-scooter2", "not": "한 달", "pick": 1},
+  {"after": "g-ride", "then": "c-wake", "blocked": true, "pick": 0},
+  {"after": "w-parttime-open", "then": "s-legshake", "blocked": true, "affair": "parttime"},
+  {"after": "g-near", "pick": 0, "then": "c-breakfast", "not": "아침마다 싸 가던"}
 ]

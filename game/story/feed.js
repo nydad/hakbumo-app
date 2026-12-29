@@ -4755,7 +4755,7 @@ const feedLines = [
   { act: 'dormback', place: 'door', who: 'child', face: 'home', run: 'walk', emote: '♪', fx: '신뢰+1',
     t: '수능까지는 집에서 지내기로 하고 {아이}이/가 기숙사 짐을 싸 왔다. 이불이랑 문제집 때문에 트렁크가 안 닫혀서 끈으로 묶고 왔다.' },
   { act: 'love', st: [2], months: [5, 6, 7, 8, 9, 10], if: (s) => dating(s) && year(s) === 9 && !s.sat, place: 'door', who: 'child', face: 'home', run: 'walk', emote: '♥',
-    t: '{아이}이/가 {그애}이랑/랑 수능 때까지 토요일 점심에만 보기로 했단다. 둘이 정한 거라는데 토요일만 되면 깨우지 않아도 일어난다.' },
+    t: '{아이}이/가 {그애}이랑/랑 수능 때까지 토요일 점심에만 보기로 했단다. 둘이 정한 거라는데 토요일 점심때만 되면 거울 앞을 안 떠난다.' },
   { act: 'love', st: [2], if: (s) => dating(s) && year(s) === 9 && !s.sat && !idleNights(s), place: 'desk', who: 'child', face: 'shy', run: 'phone', emote: '♥', fx: '의욕+1',
     t: '{아이}과/와 {그애}은/는 밤마다 그날 공부한 문제집 사진을 서로 보낸다. 연애하는 애들이 저런 걸 주고받나 싶은데 {아이}은/는 답장을 보고 웃는다.' },
   { act: 'love', st: [2], if: (s) => dating(s) && year(s) === 9 && !!s.sat, place: 'street', who: 'child', face: 'cheer', run: 'cheer', emote: '♥', fx: '의욕+1',

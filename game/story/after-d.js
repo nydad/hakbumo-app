@@ -69,7 +69,7 @@ Object.assign(afterBook, {
   ],
   'g-class': [
     { t: '{아이}이/가 수업 시간에 딴 문제집을 푸는 걸 선생님이 보셨는데 그냥 고개만 끄덕이고 지나가셨단다. “차라리 혼내시지.” {아이}은/는 그게 더 마음에 걸리는 모양이다.', place: 'classroom', who: 'teacher', face: 'uneasy', run: 'write' },
-    { t: '등록금 생각해서 수업을 들으라고 했더니 {아이}이/가 진짜로 사회 시간에 질문을 했단다. 선생님이 너무 반가워하셔서 다음 시간 질문까지 미리 적어 간다.', place: 'classroom', who: 'child', face: 'home', run: 'talk' },
+    { t: '등록금 생각해서 수업을 들으라고 했더니 {아이}이/가 진짜로 수업 시간에 질문을 했단다. 선생님이 너무 반가워하셔서 다음 시간 질문까지 미리 적어 간다.', place: 'classroom', who: 'child', face: 'home', run: 'talk' },
   ],
   // 동네 일반고에 간 집
   'g-near': [

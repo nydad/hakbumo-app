@@ -1434,7 +1434,7 @@ const awayNow = (s) => atCamp(s) || (s.holiday?.kind === 3 && s.holiday.turn ===
 // 2월은 종업식이 지나면 학교에 안 간다. 이때는 등교하는 줄이 나오지 않는다.
 const schoolOut = (s) => month(s) === 2 && s.week > 1
 // 학교에 못 가는 아침(affairs-d.js)이 한창이라 학교에 거의 못 가는 때. 학교를 그만두겠다며 안 나가는 고등학생(senior.js)도, 학교 대신 배움터에 다니는 아이(affairs.js)도 그렇다.
-const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s) || awaySchool(s)
+const absentNow = (s) => (s.affair?.id === 'skip' && s.affair.heat >= 46) || crux.away(s) || awaySchool(s) || (s.seen?.['w-skip-bad'] === s.turn && !isVacation(s))
 // 방학이 아니어도 이미 졸업했거나 현장 실습을 하는 날에는 교실에서 벌어지는 일을 미룬다.
 const schoolToday = (s) => year(s) < 10 && s.seen?.['e-graduation'] == null && s.seen?.['a-graduation'] !== s.turn && classWeek(s) && !absentNow(s) && !onField(s)
 // 아이가 학교에 다니는 날이어야 말이 되는 이야기와 줄에는 atSchool: true 를 단다. 방학과 학교에 못 가는 동안에는 미룬다.

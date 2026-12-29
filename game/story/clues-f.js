@@ -3,7 +3,7 @@
 // 여기 있는 것은 넘어진날(잘 안된 뒤에 어떻게 하나), 낯선것(처음 보는 것 앞에서 어떤가), 속마음(하고 싶은 말을 어떻게 하나)이다.
 // 셋은 고르는 방식과 이어지지 않는다. 좋아하는것처럼 두 번 보면 드러난다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = (s) => schoolToday(s),
     both = (s) => !on(s, 'separate'),
     atHome = (s) => s.repeatMode !== 3 && !dormTerm(s),
     clear = (s, who) => !affairMutes(s).some((m) => m.test(who)),
@@ -169,7 +169,7 @@ clueBook.push(
 )
 // 앞의 판에서 본 단서를 미루려고 초등과 중학교에 더 적은 것. 본 단서는 차례 번호로 저장되니 맨 뒤에만 잇는다.
 {
-  const atSchool = (s) => !isVacation(s) && !schoolOut(s),
+  const atSchool = (s) => schoolToday(s),
     atHome = (s) => s.repeatMode !== 3 && !dormTerm(s),
     gran = (s) => !affairMutes(s).some((m) => m.test('할머니'))
   clueBook.push(

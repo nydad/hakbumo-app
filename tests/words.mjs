@@ -531,6 +531,10 @@ for (const options of last ? homes : []) {
   const still = ready({ trust: 58, other: 58 }, { offers: [3], registered: 3 }, options)
   still.temper.candor = false
   readEnding(still, 'quiet')
+  // 같은 사이라도 할 말은 하는 아이는 멀지도 가깝지도 않게 따로 산다.
+  const plain = ready({ trust: 58, other: 58 }, { offers: [3], registered: 3 }, options)
+  plain.temper.candor = true
+  readEnding(plain, 'separate')
   const child = e.makeFamily(options, 12)
   for (const [id, rows] of Object.entries(e.afterYears.replies))
     for (const [i, text] of rows.entries()) read('십 년 뒤 ' + id + ' ' + (i + 1), child, text)

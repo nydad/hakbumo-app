@@ -2143,6 +2143,8 @@ const storiesS = (() => {
       ],
     }),
     small('legshake', '고1-4', '고3-9', '학원', {
+      // 독서실에 간다고 하고 몰래 알바를 하는 동안에는 오지 않는다. 집에서 공부하기로 한 아이가 다음 주에 또 독서실에 간다고 나가게 된다.
+      if: (s) => (s.affair || s.omen)?.id !== 'parttime',
       place: 'studyCafe',
       who: 'child',
       face: 'sulky',
