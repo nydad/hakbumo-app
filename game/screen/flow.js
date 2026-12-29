@@ -2228,12 +2228,17 @@ function pickStory(item, v, i) {
   // 믿음이 크게 자란 날도 속마음에 바로 성향 이름을 붙이지 않는다.
   // 위험선을 넘거나 빠져나온 날, 큰 손해와 지출은 그대로 알린다.
   const talk = !r.dare && !r.slipped && !r.affair && (/^(?:z2-[^-]+-4|q2-dream-[^-]+)$/.test(v.id) || heartTalk(v))
-  if (talk) r.talk = true
-  const lastScene = talk && !outOfRed(s, r.moved) &&
-    !r.moved.some(([k, n]) => ((k === '체력' || k === '배우자') && n < 0 && s[k] < 30) ||
-      ((k === '피로' || k === '스트레스') && n > 0 && s[k] >= 70) ||
-      (stirOf([k, n]) >= 15 && !(k === '신뢰' && n > 0)))
-  tellResult({ title: v.title, ...r, still: lastScene || v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair) })
+  if (talk) {
+    r.talk = true
+    // 아이 마음이 12만큼 편해지고 내 체력이 37에서 27로 떨어진 날, 먼저 챙길 것은 내 체력이다.
+    const risk = r.moved.find(([k, n]) => ((k === '체력' || k === '배우자') && n <= -0.5 && Math.round(s[k]) < 30) ||
+      ((k === '피로' || k === '스트레스') && n >= 0.5 && Math.round(s[k]) >= 70))
+    if (risk) r.careKey = risk[0]
+  }
+  const still = talk
+    ? !r.careKey && !outOfRed(s, r.moved) && !r.moved.some(([k, n]) => stirOf([k, n]) >= 15 && !(k === '신뢰' && n > 0))
+    : v.tone === 'tears' || r.tone === 'tears' || r.face === 'tears' || (v.big && !r.later && !s.affair)
+  tellResult({ title: v.title, ...r, still })
 }
 // 결과를 읽다가 창을 닫아도, 다시 열면 그 결과부터 마저 읽는다.
 function tellResult(r) {
@@ -2453,7 +2458,7 @@ function countUp(nodes, ms) {
 // 크게 보여 줄 하나. 가장 크게 움직인 수치다.
 function bigOne(s, r) {
   const list = (r.moved || []).filter(([key, n]) => Math.abs(n) >= 0.5 && s[key] != null).toSorted((x, y) => stirOf(y) - stirOf(x)),
-    key = outOfRed(s, list) || list[0]?.[0],
+    key = r.careKey || outOfRed(s, list) || list[0]?.[0],
     n = list.find(([k]) => k === key)?.[1]
   if (!key) return null
   const cash = moneyKeys.includes(key),
@@ -2471,7 +2476,7 @@ function bigSay(s, key, was, now) {
     if (was >= 70 && now < 70) return `${it} 70 아래로 내려왔어요. 이제 한숨 돌려요`
     if (was < 70 && now >= 70) return `${it} 70을 넘었어요. 여기부터는 위험해요`
   }
-  if (key === '체력' && was >= 30 && now < 30) return '내 체력이 30 아래예요. 다음 달에는 나부터 쉬어야 해요'
+  if (key === '체력' && was >= 30 && now < 30) return '내 체력이 30 아래예요. 나도 좀 쉬어야 해요'
   if (key === '배우자' && was >= 30 && now < 30) return `${it} 30 아래예요. 좀 쉬게 해 줘야 해요`
   if (was < 50 && now >= 50 && (key === '신뢰' || key === '부부')) {
     // 달마다 적어 둔 값에서 마지막으로 50을 넘었던 달을 찾는다.
@@ -2678,7 +2683,7 @@ function resultView(r, next = render) {
     // 뭉클한 이야기의 끝. 막대도 까닭도 없이 글과 그림만 남긴다. 바뀐 수치는 단추 하나에 접혀 있다.
     still = ended || !!r.still,
     shut = ended && tallPhone(),
-    big = ready && !still && (r.size ?? resultSize(s, r)) === 'big' ? bigOne(s, r) : null,
+    big = ready && !still && (r.careKey || (r.size ?? resultSize(s, r)) === 'big') ? bigOne(s, r) : null,
     size = ended ? 'end' : big ? 'big' : (r.size ?? resultSize(s, r)) === 'small' ? 'small' : 'mid'
   // 승부수는 얼굴을 보는 순간 통했는지가 먼저 보인다.
   $('stamp').innerHTML = r.dare ? `<div class="fl-seal ${r.dare.won ? 'good' : 'bad'}"><b>${r.dare.won ? '통했다!' : '안 통했다'}</b></div>` : ''

@@ -5848,6 +5848,8 @@ console.log('통과 · 차 안에서만 할 수 있는 아홉 가지 대답, 두
   writer.cruxes = { paper: { end: 'lost', from: 102, turn: 104, track: 0, how: [2, 1, 2, 2, 1], reply: 1 } }
   const first = read(writer)
   assert.equal(first.headline, '첫 책을 낸 작가')
+  assert.equal(first.place, 'outside:2')
+  assert.equal(first.tag, '동네 서점')
   assert.match(first.body, /버리던 날.*43쪽부터/)
   assert.match(first.grownWords, /어디까지 읽었어/)
   assert.doesNotMatch(first.body, /책 열한 권은/)

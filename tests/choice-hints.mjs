@@ -284,6 +284,26 @@ try {
   assert.match(transfer.lifted, /다음 날엔 방문까지 잠갔다/)
   assert.doesNotMatch(transfer.other, /이불|잠갔다/)
   console.log('○ 배움터와 원래 반 복귀, 이사, 다른 큰일의 마무리와 등교 첫날 대조')
+  // 좋아진 수치가 더 커도 돌봐야 할 곳을 먼저 알린다. 다시 들어왔을 때도 같은 신호다.
+  const risk = await page.evaluate(() => {
+    const open = (energy, tired) => {
+      flowClear()
+      s = startFamily({ mom: 1, girl: 0, area: 0, name: '건우', diff: 1 }, 263415)
+      const item = { kind: 'story', week: 1, id: 'u-nightcar', shown: true }
+      Object.assign(s, { turn: 109, week: 1, 신뢰: 61, 체력: energy, 스트레스: 31, 피로: tired, queue: [item] })
+      s.known.기다리기 = likes(s, '기다리기')
+      view = 'game'
+      put(marksKey, false)
+      pickStory(item, openStory(s, item), 0)
+      const r = JSON.parse(JSON.stringify(s.unread))
+      resultView(r)
+      return [r.careKey, r.still, document.querySelector('#under .fl-big')?.textContent]
+    }
+    return [open(31, 40), open(60, 69)]
+  })
+  assert.deepEqual(risk.map((r) => r.slice(0, 2)), [['체력', false], ['피로', false]])
+  assert.match(risk[0][2], /체력이 30 아래/)
+  assert.match(risk[1][2], /피곤함.*70/)
   // 수첩에 아는 성향도 감정이 오가는 큰 장면에서는 ‘자세히’와 함께 펼친다.
   await page.evaluate(() => {
     flowClear()
