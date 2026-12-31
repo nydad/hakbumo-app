@@ -106,7 +106,11 @@ const seniorYear = (() => {
     if (c.recommended && has(s, 'recKept')) return '“{친구}이랑/랑 겨뤄서 받은 자리예요. 이건 꼭 넣으세요.”'
     if (c.kind === '종합' && has(s, 'selfWrote')) return '“{아이}이/가 써 온 글을 제가 두 번 읽었어요. 여기에 맞아요.”'
     if (c.kind === '종합' && has(s, 'momWrote')) return '“왜 여기냐고 물었더니 {아이}이/가 대답을 못 하더라고요.”'
-    if (has(s, 'homeOnly')) return '“집에서 다닐 데로만 골랐어요. {아이}이/가 그러자고 해서요.”'
+    if (has(s, 'homeOnly')) {
+      if (offerCosts(s, c).local) return '“여긴 집에서 다닐 수 있어요. {아이}이/가 통학 시간부터 묻더라고요.”'
+      if (c.free) return '“거리는 좀 있지만 등록금 부담이 없는 곳이라 같이 봤어요.”'
+      return '“여기는 좀 멀어도 국립대라서 {아이}이/가 목록에 남겨 뒀어요.”'
+    }
     if (has(s, 'feeSet')) return '“장학금 서류는 벌써 내셨다면서요. 여기도 넣어 보세요.”'
     return ''
   }
@@ -311,7 +315,12 @@ const crux = (() => {
     // 망한 성적을 지우고 싶다는 말은 성적이 정말 나쁘거나 떨어진 아이만 한다. 시험을 새로 봐도 앞에서 한 말이 안 바뀌게 적어 둔다.
     const mind = id === 'quit' && !slump(s) ? 0 : side(s, id)
     s.crux = { id, step: 1, from: weekNo(s), at: weekNo(s), how: [], score: 0, k: weakest(s), side: mind, told: null }
-    if (id === 'paper') s.crux.track = mainTrack(s)
+    if (id === 'paper') {
+      s.crux.track = mainTrack(s)
+      s.crux.major = cruxText.majors(s)[0]
+      // 이미 열한 권을 본 저장은 처음 보던 책을 유지한다.
+      s.crux.shelf = paperShelfFor(s)
+    }
     return open(s, page.id)
   }
   // 벌어지고 있는 위기의 한 주. 때가 되면 다음 장면을 줄에 세운다. 위기가 있으면 true
@@ -360,7 +369,7 @@ const crux = (() => {
     if (id === 'paper') c.track ??= mainTrack(s)
     if (typeof step === 'string') {
       finish(s, id, step)
-      if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i })
+      if (id === 'paper') Object.assign(s.cruxes.paper, { track: c.track, reply: i, shelf: c.shelf })
       // 갈림길 뒤에 실제로 한 약속은 how[4]와 다르다. 토요일에 그때의 답을 돌려준다.
       if (id === 'empty') s.cruxes.empty.reply = i
       return

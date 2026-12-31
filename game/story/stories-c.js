@@ -1,6 +1,22 @@
 'use strict'
 // 중3~고1. 고등학교를 고르고, 처음 보는 등급을 받고, 아이가 집보다 밖에 더 오래 있게 되는 두 해.
 const storiesC = (() => {
+  // 영재학교는 A~E로 평가한다. 작년 합격생 등급을 우리 아이가 받아야 하는 숫자로 적지 않는다.
+  function pinnedGoal(s) {
+    const college = colleges[goalOf(s)]
+    if (s.school === highNames.gift) {
+      return '내신을 몇 등급쯤 받아야 하냐고 물었더니 {아이}이/가 나를 본다. “우리 성적표엔 A, B 이렇게 나오잖아.” 모집 요강을 벌써 찾아놨다. ' +
+        (college.kind === '교과' ? '교과 전형엔 줄을 쳐 놨다. “이걸로는 못 써. 다른 길 찾아보자.”' :
+          '“교과로는 못 써.” 나는 대학 이름을 적고, {아이}은/는 어떤 전형으로 갈 수 있는지 옆에 적었다.')
+    }
+    const last = lineWords(college, false)
+    if (highKind(s) === 'lang')
+      return '작년에 붙은 아이들 내신은 ' + last + '쯤이란다. {아이}이/가 그걸 포스트잇 밑에 적더니 대학 이름을 외국어로 바꿔 썼다. “이러면 누가 와도 모르지?” “나도 앞에 두 글자는 읽겠는데.”'
+    if (s.high?.told === 'art' && highKind(s) !== 'art')
+      return '“이번엔 고3 돼서 얘기하자고 할 줄 알았어.” 중1 때 ' + highName(s, 'art') + ' 얘기를 미룬 걸 기억한다. 작년에 붙은 아이들 내신은 ' + last + '쯤이란다. “이번엔 안 바꿀 거야?” “바꾸면 어때. 포스트잇인데.”'
+    return '{아이}이/가 포스트잇을 테이프로 다시 단단히 붙였다. 거기는 내신이 얼마나 돼야 하냐고 묻는데 나도 몰라서 둘이 찾아봤다. 작년에 붙은 아이들은 내신이 ' +
+      last + '쯤이었다고 한다. {아이}은/는 그 숫자를 포스트잇 밑에 작게 써 뒀다.'
+  }
   // 고등학교 첫 시험에서 제일 잘 본 과목. 화면에 뜬 성적표와 숫자가 어긋나면 안 되니 거기서 읽는다.
   const firstRows = (s) => (s.marksLog || []).find((m) => m.turn === 85)?.rows?.filter((r) => r.band && Number.isFinite(r.score)) || []
   const firstMark = (s) => firstRows(s).sort((a, b) => a.band - b.band || b.score - a.score)[0] || { sub: '수학', score: 74, band: 3 }
@@ -15,7 +31,13 @@ const storiesC = (() => {
   // 그 겨울에 성적 탓을 할 만한 집. 이번 기말에 건 목표를 넘고 좋아한 아이는 성적 때문이라고 하지 않는다.
   const badGrades = (s) => typeof crux !== 'undefined' && crux.slump(s) && !(s.goalLog || []).some((r) => r.turn === s.turn && r.won)
   // 수학이 약하거나, 다섯 과목 가운데 수학이 제일 뒤처진 아이
-  const mathLast = (s) => s.수학 < 66 || s.수학 < Math.min(s.국어, s.영어, s.사회, s.과학)
+  const mathLast = (s) => !mathTop(s) && (s.수학 < 66 || s.수학 < Math.min(s.국어, s.영어, s.사회, s.과학))
+  // 바로 앞 학기 성적표에서 수학을 제일 잘했다고 읽은 아이. 그 표를 받고 수학부터 버리겠다고 하지 않는다.
+  const mathTop = (s) => {
+    const rows = (s.academic || []).at(-1)?.rows || [],
+      core = rows.filter((v) => !v.art)
+    return !!core.length && core.reduce((a, b) => (b.score > a.score ? b : a)) === rows[1]
+  }
   // 바로 앞 학교 시험의 다섯 과목 평균. 시험을 본 적이 없으면 보통 아이로 친다.
   const lastMean = (s) => (s.marksLog || []).at(-1)?.mean || 70
   // 가계부에서 미용실 값을 지워(crises.js 의 h-broke) 벌써 {짝}이/가 머리를 잘라 주는 집. 깃발이 없던 저장은 그 뒤에 흐른 줄로 안다.
@@ -35,6 +57,22 @@ const storiesC = (() => {
     3: ['저금통 밑에 깐 종이', '저금통 밑에 깔았던 종이'],
     4: ['지갑에 넣은 젓가락 봉투', '지갑에 넣었던 젓가락 봉투'],
   })[s.faced?.['p-name']] || ['서랍에 넣은 종이', '두 번 접어 둔 종이']
+  // 중1 때 답을 미룬 집. 중3 설명회에서 다른 학교 얘기를 시작하기 전에 아이가 먼저 마음이 바뀐 까닭을 말한다.
+  function oldWish(s, school) {
+    const reason = {
+      art: ['그림', '음악', '운동'][artOf(s)] + '은 그냥 좋아하고 싶어. 시험은 말고.',
+      sci: '실험은 좋은데 대회 준비하듯이 맨날 하는 건 좀 그래.',
+      lang: '나 외국어도 좋은데 다른 것도 해 보고 싶어.',
+      work: '무슨 일 할지는 좀 더 있다가 정하고 싶어.',
+      jasa: '막상 원서 쓸 때가 되니까 잘 모르겠어.',
+      local: '나 아직도 아침에 좀 더 자는 게 좋아.',
+    }[s.high.told]
+    return '“중3 되면 얘기하자며.” {아이}이/가 중1 때 가고 싶다던 ' + school + ' 얘기를 꺼냈다. ' + (reason ? '“' + reason + '” ' : '')
+  }
+  const smallClass = (s) => typeof awayTerm === 'function' && awayTerm(s) && s.truths?.skip === 'class'
+  // 원서를 쓰던 날의 질문을 저장한다. 훗날 목표가 바뀌거나 배움터에서 돌아와도 면접관은 그 첫 줄을 읽는다.
+  const rememberForm = (s, detail) => { s.high.form = { turn: s.turn, detail } }
+  const formAt = (s, school, detail) => s.high?.form?.detail === detail && s.high.sent?.[school]?.turn === s.high.form.turn
   function putOff(s) {
     if (pastChoice(s, 'p-check-mine') === 2) {
       return s.count?.['after/p-check-mine2']
@@ -45,7 +83,7 @@ const storiesC = (() => {
     if (pastChoice(s, 'c-ask') === 1) return '내신을 보고 고르라던 내 말이 생각났다. {아이}은/는 언덕 없는 학교가 좋다고 했다. '
     if (on(s, 'highFolded')) return '중1 때 ' + folded(s)[0] + '에 별마루고도 있었을까. 안 보기로 한 건 나다. '
     const school = toldSchool(s)
-    if (school) return '중1 때 ' + school + '에 가고 싶다던 {아이}한테 중3 때 다시 얘기하자고 했다. 그게 벌써 오늘이다. '
+    if (school) return oldWish(s, school)
     if (s.high?.told === 'none') return '가고 싶은 학교가 아직 없다던 {아이}한테 중3 때 다시 얘기하자고 했다. 벌써 가을이다. '
     return ''
   }
@@ -60,6 +98,17 @@ const storiesC = (() => {
   // 12월에 발표가 났고 아직 입학하지 않은 집. resultHigh 는 처음 부를 때 결과를 정하므로 발표 전 달에 부르지 않는다.
   const feeDue = (s, key) => s.turn >= 82 && !s.school && !!s.high?.sent[key] && resultHigh(s, key).in,
     lateWaits = (s) => lateOnes.some((k) => s.high?.sent[k]?.in === null)
+  function speakOwn(s) {
+    if (pastChoice(s, 'c-fork') === 0)
+      return '면접을 보고 나온 {아이}이/가 킥킥 웃었다. “나 그거 말했어. 급식이 맛있다고 들었습니다.” 두 시간 걸려 썼던 첫 줄이다. “그랬더니?” “면접관이 오늘 메뉴 알려 줬어.”'
+    if (formAt(s, 'lang', 'song'))
+      return '“첫 질문이 뭐였게?” {아이}이/가 밥을 먹다 말고 물었다. “왜 지원했냐고?” “아니. 무슨 노래냐고.” 한 시간 걸려 쓴 그 한 줄을 읽어 보셨나 보다. “그래서?” “제목만 말했어. 부르라고 하실까 봐.”'
+    if (formAt(s, 'lang', 'parent'))
+      return '“처음엔 {나}이/가 좋다고 해서 왔다고 했어.” 숟가락을 떨어뜨릴 뻔했다. “근데 뒤에 한마디 더 했지. 오늘은 제가 보고 싶어서 왔다고.” 그건 둘이 연습할 때 없던 말이다.'
+    if (formAt(s, 'jasa', 'board'))
+      return '첫 질문부터 말이 안 나왔단다. “그래서?” “잠깐 생각해도 되냐고 물어봤어. 기다려 주시더라.” 그러고는 두 번째 질문이 나올 틈도 없이 혼자 다 얘기했단다. 식탁에서도 그랬다.'
+    return '{아이}은/는 외우던 종이를 가방에 넣고 일찍 잤다. 다음 날 와서 하는 말이, 왜 지원했냐길래 외운 건 다 까먹고 급식이 맛있다고 들었다고 해 버렸단다. 면접관이 웃었다고 한다. 좋아서 웃은 건지 어이가 없어서 웃은 건지 모르겠다.'
+  }
   // 첫 등록금. 학교마다 액수가 달라서 이야기를 나눠 둔다. pay 는 우리가 다 낼 때, half 는 할머니가 50만 원을 보태 주실 때 나가는 돈이다.
   const firstFee = (id, key, pay, half) => ({
     id,
@@ -265,9 +314,9 @@ const storiesC = (() => {
       text: (s) =>
         (!s.high?.aim ? putOff(s) : '') +
         (apart(s)
-          ? '별마루고 설명회에 갔더니 애들이 복도를 걸으면서도 단어를 외웠다. 나는 저런 데 보내야겠다 싶었다. '
-          : '별마루고 설명회에서 오는 길에 {짝}이/가 말했다. “애들이 복도에서도 단어를 외우더라. 저런 데 가야지.” ') +
-        `전국에서 뽑는 자사고라 다달이 70만 원이 들고, ${shutWord(s)}. ` +
+          ? '별마루고 설명회에 갔다. 복도에서도 단어를 외우는 걸 보니 욕심이 났다. '
+          : '별마루고에서 돌아오는 길에 {짝}이/가 그랬다. “복도에서도 단어를 외우더라. 저런 데 가야지.” ') +
+        `전국에서 뽑는 자사고다. 다달이 70만 원이 들고, ${shutWord(s)}. ` +
         (apart(s) ? '차에서 {아이}이/가 물었다. ' : '뒷자리에서 {아이}이/가 물었다. ') +
         '“근데 내가 가는 거 맞지?”',
       pick: [
@@ -341,6 +390,7 @@ const storiesC = (() => {
           mark: '함께',
           fx: '꾸준+5 신뢰+2 피로+6 스트레스+3',
           high: 'send:lang',
+          leave: (s) => rememberForm(s, aimBy(s) === 'parent' ? 'parent' : 'song'),
           next: 'c-interview:2',
           then: (s) =>
             aimBy(s) === 'parent'
@@ -398,7 +448,7 @@ const storiesC = (() => {
       title: '별마루고 설명회에 다녀온 날',
       text: (s) =>
         `{아이}을/를 데리고 별마루고 설명회에 갔다. 전국에서 잘하는 애들이 와서, 반에서 1등 하던 애도 여기서는 중간이란다. 등록금은 다달이 70만 원이고, ${shutWord(s)}. ` +
-        (aimBy(s) === 'parent' ? '차에서 {아이}이/가 물었다. “{나}은/는 내가 저기서 버틸 것 같아?”' : '차에서 창밖만 보던 {아이}이/가 말했다. “그래도 한번 내 볼래.”'),
+        (smallClass(s) ? '“배움터에선 모르면 모른다고 해도 되거든. 여기도 그래?”' : aimBy(s) === 'parent' ? '차에서 {아이}이/가 물었다. “{나}은/는 내가 저기서 버틸 것 같아?”' : '차에서 창밖만 보던 {아이}이/가 말했다. “그래도 한번 내 볼래.”'),
       pick: [
         {
           say: '“그래, 내 보자” 하고 원서를 쓴다',
@@ -421,7 +471,10 @@ const storiesC = (() => {
           flag: 'jasa@3',
           high: 'send:jasa',
           next: 'c-interview:2',
-          then: '같은 반 아빠 소개로 1학년 학생을 만나 햄버거를 샀다. “첫 시험 보고 울었어요. 저보다 못하는 애가 없는 거예요.” 겁을 먹을 줄 알았는데 {아이}은/는 급식은 맛있냐, 동아리는 몇 개냐, 계속 물었다. 그날 밤에 원서를 다 썼다.',
+          leave: (s) => { if (smallClass(s)) rememberForm(s, 'board') },
+          then: (s) => smallClass(s)
+            ? '햄버거를 한 입도 안 먹고 {아이}이/가 선배한테 물었다. “칠판 앞에서 틀리면 어떡해요?” “지난주에 저도 틀렸어요. 짝이 뒤에서 답을 알려 줬는데 걔도 틀렸어요.” {아이}이/가 웃었다. 그날 밤 원서를 다 썼다.'
+            : '같은 반 아빠 소개로 1학년 학생을 만나 햄버거를 샀다. “첫 시험 보고 울었어요. 저보다 못하는 애가 없는 거예요.” 겁을 먹을 줄 알았는데 {아이}은/는 급식은 맛있냐, 동아리는 몇 개냐, 계속 물었다. 그날 밤에 원서를 다 썼다.',
           place: 'snack',
           tag: '햄버거 가게',
           face: 'home',
@@ -464,6 +517,7 @@ const storiesC = (() => {
         (apart(s) ? '내가 면접관을 맡아서 마지막으로 연습을 했다. ' : '{짝}이/가 면접관을 맡아서 마지막으로 연습을 했다. ') +
         '왜 지원했는지 외운 대로 잘 말하던 {아이}이/가 갑자기 멈췄다. “근데 나 붙으면 꼭 가야 돼?” ' +
         (pastChoice(s, 'c-fork') === 0 ? '떨어져도 된다며 원서를 한 번 써 보자고 한 건 나였다.'
+          : formAt(s, 'jasa', 'board') ? '햄버거도 못 먹고 칠판 얘기부터 하던 얼굴이 떠올랐다.'
           : aimBy(s) === 'parent' ? '거기로 정한 건 나다.' : '막상 내일이라고 하니 겁이 나는 모양이다.'),
       pick: [
         {
@@ -481,9 +535,7 @@ const storiesC = (() => {
           say: '“가서 네 생각대로 말하고 와”',
           mark: '맡기기',
           fx: '신뢰+6 스트레스-3 집중-3',
-          then: (s) => pastChoice(s, 'c-fork') === 0
-            ? '면접을 보고 나온 {아이}이/가 킥킥 웃었다. “나 그거 말했어. 급식이 맛있다고 들었습니다.” 두 시간 걸려 썼던 첫 줄이다. “그랬더니?” “면접관이 오늘 메뉴 알려 줬어.”'
-            : '{아이}은/는 외우던 종이를 가방에 넣고 일찍 잤다. 다음 날 와서 하는 말이, 왜 지원했냐길래 외운 건 다 까먹고 급식이 맛있다고 들었다고 해 버렸단다. 면접관이 웃었다고 한다. 좋아서 웃은 건지 어이가 없어서 웃은 건지 모르겠다.',
+          then: speakOwn,
           place: 'dinner',
           face: 'giggle',
           tone: 'smile',
@@ -898,10 +950,7 @@ const storiesC = (() => {
           mark: '함께',
           fx: '의욕+6 신뢰+2 스트레스+6',
           goal: 'far',
-          then: (s) =>
-            '{아이}이/가 포스트잇을 테이프로 다시 단단히 붙였다. 거기는 내신이 얼마나 돼야 하냐고 묻는데 나도 몰라서 둘이 찾아봤다. 작년에 붙은 아이들은 내신이 ' +
-            lineWords(colleges[goalOf(s)], false) +
-            '쯤이었다고 한다. {아이}은/는 그 숫자를 포스트잇 밑에 작게 써 뒀다.',
+          then: pinnedGoal,
           face: 'home',
         },
         {

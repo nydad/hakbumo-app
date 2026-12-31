@@ -9,7 +9,7 @@ const all = process.argv.includes('--all')
 const pairs = all
   ? Array.from({ length: 72 }, (_, n) => styles.map((_, j) => [n, j])).flat()
   // [46, 0]은 시루떡 이야기의 뒷말이 나오는 집이다. 앞의 효과가 바뀌면 표본 집들이 그 장면을 비켜 갈 수 있다.
-  : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [13, 1], [20, 5], [23, 0], [46, 0], [49, 0], [49, 4], [61, 2], [63, 0], [66, 3]]
+  : [...styles.map((_, j) => [21, j]), [3, 1], [4, 1], [7, 2], [13, 1], [20, 5], [23, 0], [46, 0], [47, 0], [49, 0], [49, 4], [61, 2], [63, 0], [66, 3]]
 const tally = {
   판: 0, 장면: 0, 직접선택: 0, 주간사건: 0, 주간글: 0,
   문자: 0, 재알림: 0, 답장: 0, 답장회상: 0, 회상한집: 0,
@@ -170,6 +170,10 @@ for (const called of [false, true]) {
   assert.equal(t.includes('4교시까지 엎드려 잤다고 담임 선생님이 전화'), called, t)
 }
 for (const [n, j] of pairs) play(n, j)
+// 시루떡 뒷말은 432판에 서너 번 나온다. 앞의 효과가 조금만 바뀌어도 나오는 집이 달라지므로, 표본에 없으면 나올 때까지 다른 집을 더 키운다.
+if (!all)
+  for (let n = 40; n < 72 && !tally.시루떡회상; n++)
+    for (let j = 0; j < styles.length && !tally.시루떡회상; j++) if (!pairs.some(([a, b]) => a === n && b === j)) play(n, j)
 // 이사를 닫아 둔 동안(locations.js 의 movingOpen)에는 전학 온 집의 첫마디가 한 번도 나오면 안 된다.
 if (!e.movingOpen) assert(!tally.이사, '이사를 닫았는데 이사한 집이 나왔다')
 for (const key of ['답장회상', '이어폰회상', '첫생리', '발표', '하차벨', '교육청', ...(e.movingOpen ? ['이사'] : []), '시루떡회상']) assert(tally[key], key + ' 장면 누락')

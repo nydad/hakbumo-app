@@ -59,9 +59,8 @@ function play({ device, round }) {
           const fork = forks.now(s)
           if (fork) {
             asks.push({ turn, text: maskHere()(fork.ask) })
-            // 화면에서는 고민을 고를 때 적는다. 자동으로 정할 때는 적지 않으므로 여기서 적는다.
-            meetStory('fork:' + fork.id)
-            if (fork.form) lineRead('ask', fork.form)
+            // 화면에서는 시간표를 직접 짜도 그 집에 온 고민이라고 적는다(season.js). 안 적으면 한 판에서 같은 고민이 몇 번씩 다시 온다.
+            forks.take(s, fork, { i: -1 })
           }
         }
         autoItem(s, item, policy)

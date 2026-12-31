@@ -86,6 +86,8 @@ function homeFace(s, e) {
   const kept = s.faced?.[e.id]
   if (Number.isInteger(kept) && kept >= 0 && kept <= e.faces.length) return kept
   if (s.seen?.[e.id] != null) return 0
+  // 앞에서 실제로 겪은 일에 답할 때는 다른 집의 앨범이나 추첨으로 갈래를 바꾸지 않는다.
+  if (e.byMemory) return e.faces.findIndex((f) => f.if(s)) + 1
   const met = s.flags?.met || [],
     all = [0, ...e.faces.flatMap((f, i) => (!f.if || f.if(s) ? [i + 1] : []))],
     known = e.faces.some((_, i) => met.includes(faceMark(e.id, i + 1))) || met.includes(faceMark(e.id, 0)),
@@ -141,8 +143,6 @@ const warmTales = new Set(['b-heart', 'b-kickout', 'c-christmas', 'c-trip', 'd-c
 // 낱말로는 안 걸리지만 회사에 나가고 있어야 말이 되는 이야기(고른 뒤의 글까지 본 것)
 const heldOnLeave = new Set('s-tenk s-grayhair b-marry b-speaker b-concert b-approve b-appnotice h-yell z-mok-park m-tax'.split(' '))
 const tellsOfDesk = (e) => (e.deskTold ??= heldOnLeave.has(e.id) || e.place === 'office' || e.topic === '직장' || /회사에 가야|회의 중|회의하는 중|일찍 회의가|시 반 회의가|나는 회사라|일하는데 |퇴근길|퇴근하니|퇴근하고 |일찍 퇴근|출근하려고|박 부장/.test(String(e.text)))
-// 한 달만 쉬기로 한 집(w-sick-work 의 첫째 보기)은 그달과 다음 달까지 본다.
-const onWorkLeave = (s) => on(s, 'onLeave') || (on(s, 'sickRest') && s.turn <= s.seen['w-sick-work'] + 1)
 const leaveMisses = (s, e) => onWorkLeave(s) && !e.chain && tellsOfDesk(e)
 // 월초에 정한 일, 텅 빈 주로 당긴 일, 소소한 하루도 같은 집의 기억을 쓴다.
 const fits = (s, e) => !twinMet(s, e) && !classMisses(s, e) && !leaveMisses(s, e) && !(s.부부 < 30 && warmTales.has(e.id)) && !highMisses(s, e) && !jobMisses(s, e) && !dormMisses(s, e) && !(typeof nextMisses === 'function' && nextMisses(s, e)) && !affairSkips(s, e) && !(palGone(s) && tellsOfPal(e)) && (!e.if || !!e.if(s)) && !playDays.hides(s, e) && !(on(s, 'separate') && needsBoth(e))
@@ -2219,6 +2219,9 @@ function choose(s, item, i, by = '') {
   s.topics = s.topics.slice(-8)
   // 다음 이야기를 고를 때 닮은 것을 미루려고 적어 둔다. 예전 저장에는 없다.
   s.recent = [...(s.recent || []), e.id].slice(-alikeBy.length)
+  // 주간 소식이나 가족이 대신 처리한 일은 부모가 직접 답한 횟수를 끊지 않는다.
+  if (!by && s.affair?.id === 'moms')
+    s.affair.meetings = e.id.startsWith('w-moms-') ? (s.affair.meetings || 0) + 1 : 0
   // 다른 모습으로 온 고비(as)는 본디 고비를 겪은 것으로도 친다. 간격과 횟수, 갈림길이 그 수를 본다.
   if (e.as) {
     s.seen[e.as] = s.turn
@@ -2248,7 +2251,7 @@ function choose(s, item, i, by = '') {
   if (tag) entry.tag = tell(s, tag)
   // 여름 끝에 같은 사진을 꺼낸다. 비가 쏟아져 방에만 있던 집도 맑은 바다로 돌아가던 것을 막는다.
   if (s.holiday?.kind === 4 && s.holiday.turn === s.turn && e.id.startsWith('w-trip-')) {
-    s.holiday.tripScene = { id: e.id, place: entry.place }
+    s.holiday.tripScene = { id: e.id, place: entry.place, pick: i }
     if (e.id === 'w-trip-rain' && i === 2) s.holiday.title = shortTripTitle
     // 몇 달 뒤에 꺼내는 조개껍데기. 비옷을 입고 바닷가까지 나간 날과 방에만 있던 날을 나눈다.
     const trip = s.holidayHistory?.find((h) => h.kind === 4 && h.turn === s.turn - 1)
@@ -2531,7 +2534,7 @@ const vacationTypes = [
     lines: [
       [
         '“{나}, 나 이번 방학에 진짜 아무것도 안 했어. 너무 좋았다.”',
-        '“{친구}이/가 거의 날마다 놀러 왔잖아. 겨울방학에도 오래.”',
+        '“{친구}이/가 거의 날마다 놀러 왔잖아. 겨울방학에도 와도 되냐는데?”',
       ],
       [
         '“방학 내내 세 시에 일어났는데 아직도 졸려. 왜 이러지?”',
@@ -2547,7 +2550,7 @@ const vacationTypes = [
   {
     title: '원어민 영어 캠프',
     cost: 28,
-    place: 'classroom',
+    place: 'gym', // 마지막 날 연극을 한 강당
     effect: '영어+2 표현+1 친구+3 피로+4',
     hint: '영어가 늘고 친구가 생겨요.',
     lines: [
@@ -2685,11 +2688,11 @@ function holidayChoices(s) {
     .map((i) => [roll(s, 'holiday/' + i), i])
     .sort((a, b) => a[0] - b[0])
     .map(([, i]) => i)
-  // 따로 사는 등 다른 사정까지 겹쳐도 셋 중 하나를 고를 수 있게 한다.
-  if (summerOff && others.length < 2) others.push(...cheap.filter((i) => i !== first))
+  // 따로 지내는 고등학생 집은 유료 활동이 특강뿐이다. 남은 칸에는 아직 안 넣은 저렴한 활동을 붙인다.
+  if (others.length < 2) others.push(...cheap.filter((i) => i !== first))
   return [first, ...others.slice(0, 2)].map((i) => {
     // 특강은 학년이 오를수록 비싸다.
-    const v = vacationTypes[i],
+    const v = vacationOf(s, i),
       cost = v.byStage?.[stage(s)] ?? v.cost,
       fx =
         v.effect +
@@ -2716,10 +2719,11 @@ function takeHoliday(s, i) {
     // 따돌림당하는 아이가 방학에 반 애들이나 단짝과 논 얘기를 하지는 않는다.
     alone = shunned(s) ? all.filter((t) => !/\{친구\}|애들|학교 애/.test(t)) : all,
     said = alone.length ? alone : all,
-    again = s.holidayHistory.filter((h) => h.kind === i && stage(h) === stage(s)).length,
+    again = s.holidayHistory.filter((h) => h.kind === i && stage(h) === stage(s) && !h.hush).length,
     text = tell(s, said[again % said.length])
   s.holiday = { kind: i, turn: s.turn + 1, text, title: v.title }
-  s.holidayHistory.push({ turn: s.turn, kind: i })
+  // 그해 학교 아이들을 피해 다녔다면 다음 여름에 같이 놀았던 일이나 수영을 배웠다고 넘겨짚지 않는다.
+  s.holidayHistory.push({ turn: s.turn, kind: i, ...(shunned(s) && { hush: true }) })
   return { title: v.title, text, moved, place: v.place }
 }
 const shortTripTitle = '가족 여행 1박 2일'
@@ -2747,6 +2751,7 @@ function endHoliday(s) {
   if (!h?.text || h.turn !== s.turn) return null
   const v = vacationTypes[h.kind],
     title = h.title || v.title,
+    who = h.kind !== 4 ? 'child' : h.tripScene?.id === 'w-trip-two' || on(s, 'separate') ? 'me' : 'family',
     // 예전 저장과 여행 중에 따로 살게 된 집도 있다. 이미 셋이 서 있는 그림은 둘만 간 날에 쓰지 않는다.
     place = h.kind !== 4 ? v.place : on(s, 'separate') && h.tripScene?.id !== 'w-trip-two'
       ? (s.area === 6 ? 'regions:9' : 'regions:8')
@@ -2759,11 +2764,11 @@ function endHoliday(s) {
     h.quiet = !!hurt || gloomy(s)
     // 앨범 사진에 그날 있던 사람을 세운다.
     Object.assign(note(s, '여름방학: ' + title, h.text, place, true), {
-      who: h.kind !== 4 ? 'child' : h.tripScene?.id === 'w-trip-two' || on(s, 'separate') ? 'me' : 'family',
+      who,
       face: h.quiet ? 'quiet' : 'giggle',
     })
   }
-  return { i: h.kind, title, text: h.text, place, quiet: !!h.quiet }
+  return { i: h.kind, title, text: h.text, place, who, quiet: !!h.quiet }
 }
 // 화면 없이 혼자 진행한다. '고1부터 시작하기'와 밸런스 시험이 함께 쓴다.
 const plainPolicy = {

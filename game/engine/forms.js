@@ -180,17 +180,22 @@ const bigForms = (() => {
     if (Math.abs(n) >= 1) (a.turns ||= []).push({ say, n: Math.round(n) })
   }
   function reason(s, a, how) {
-    const list = a.turns || [],
-      good = how === 'good',
-      best = list.reduce((x, y) => ((good ? y.n < (x?.n ?? 0) : y.n > (x?.n ?? 0)) ? y : x), null),
-      // 통째로 한 말이면 따옴표를 벗기고, 말 뒤에 글이 이어지면 어디까지가 말인지 보이게 그대로 둔다.
-      say = best && best.say.replace(/^“([^“”]*)”$/, '$1')
-    if (a.form === 'clock') return good ? '정해진 날이 오기 전에 할 일을 다 했다.' : `할 일 ${count[affairs[a.id].way.todo.length]} 가지 가운데 ${count[a.got.length] || '한'} 가지${a.got.length ? '밖에' : '도'} 못 했는데 정해진 날이 와 버렸다.`
-    if (good) return best ? `‘${say}’ 쪽을 고른 날 제일 많이 나아졌다.` : '매주 조금씩 가라앉았다.'
-    if (a.slid > Math.max(12, best?.n || 0)) return '도움이 되는 카드를 안 고른 동안 매주 조금씩 더 심해졌다.'
-    if (how === 'bad' && a.id === 'skip' && best?.say === storyOf('w-skip-belly').pick[1].say)
+    if (how === 'moved') return ''
+    const good = how === 'good'
+    if (a.form === 'clock') {
+      if (good) return '제때 할 일을 다 마쳤다.'
+      const left = affairs[a.id].way.todo.filter((_, i) => !a.got.includes(i))
+      return left.length ? '그날까지 못 한 일\n' + left.map((t) => tell(s, t)).join(' · ') : ''
+    }
+    const best = (a.turns || []).reduce((x, y) => ((good ? y.n < (x?.n ?? 0) : y.n > (x?.n ?? 0)) ? y : x), null)
+    if (good) return best?.say ? '가장 도움이 됐던 일\n' + best.say : '시간이 지나면서 조금씩 가라앉았다.'
+    // 지나는 동안 쌓인 몫에는 사건 자체가 커진 일도 있다. 카드를 안 골랐다고 단정할 수 없다.
+    if (a.slid > Math.max(12, best?.n || 0)) return '한 번에 일이 커진 건 아니었다. 시간이 지나며 조금씩 꼬였다.'
+    if (a.id === 'skip' && best?.say === storyOf('w-skip-belly').pick[1].say)
       return '이불을 걷은 날엔 학교에 갔지만, 다음 날엔 방문까지 잠갔다.'
-    return best ? `‘${say}’ 쪽을 고른 날 제일 크게 나빠졌다.` : '크게 나빠진 날은 없었지만 끝까지 가라앉지 않았다.'
+    if (a.id === 'talk' && best?.say === storyOf('w-talk-hurt-me').pick[2].say)
+      return '“너는 잘못한 거 없어?” 문밖에서 그렇게 물었다. 방 안에서는 아무 대답도 없었다.'
+    return best?.say ? '일이 더 커졌던 날\n' + best.say : '한 번에 크게 달라진 날은 없었다. 끝내 가라앉지도 않았다.'
   }
   // 얼마나 힘든지는 숫자가 아니라 말로 한다.
   const words = [

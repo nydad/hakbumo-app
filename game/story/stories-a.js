@@ -1778,6 +1778,7 @@ const storiesA = [
     tone: 'awkward',
     alarm: 'alert',
     big: true,
+    light: 'day',
     title: '오전 열 시, 중학교 배정 문자',
     form: 'chat',
     // 학부모 모임이 갈라진 집에서는 {이웃} 엄마가 단톡방에 말을 걸지 않는다. 전학한 집의 반 단톡방에는 {이웃} 엄마가 없다.
@@ -1934,7 +1935,8 @@ const storiesA = [
         fx: '신뢰+6 친구+4 부부-5 현금-2',
         next: 'a-bus:2',
         place: 'busStop',
-        who: 'friend',
+        light: 'day',
+        who: 'me',
         face: 'cheer',
         then: (s) =>
           middleBus.stiff(s)
@@ -1949,6 +1951,7 @@ const storiesA = [
         fx: '정보+5 부부+6 체력-3 신뢰-3',
         next: 'a-bus:2',
         place: 'living',
+        light: 'day',
         who: 'me',
         face: 'uneasy',
         then: (s) =>
@@ -2438,7 +2441,14 @@ const storiesA = [
           },
           {
             say: '“길 건너서 다시 타” 하고 기다린다',
-            then: '사십 분 뒤에 교문 앞이라고 전화가 왔다. 지각은 했지만 둘이 알아서 갔다. 선생님께는 {아이}이/가 버스를 거꾸로 탔다고 먼저 말씀드렸단다. 나는 그동안 휴대폰만 보느라 아무 일도 못 했다.',
+            then: (s) => {
+              const back = '사십 분 뒤에 교문 앞이라고 전화가 왔다. 지각은 했지만 둘이 알아서 갔다. '
+              if (!middleBus.moved(s) && middleBus.way(s) === 'ride')
+                return back + '“그래서 벨은 누가 눌렀어?” “나.” 옆에서 {친구} 목소리가 들렸다. “얘가 두 번 눌렀어요. 시장 앞에서 한 번, 학교 앞에서 한 번.”'
+              if (!middleBus.moved(s) && middleBus.way(s) === 'call')
+                return back + '“다른 데 전화한 건 아니지?” “어디다?” “교육청.” 이번에는 정말로 휴대폰만 보고 있었다.'
+              return back + '선생님께는 {아이}이/가 버스를 거꾸로 탔다고 먼저 말씀드렸단다. 나는 그동안 휴대폰만 보느라 아무 일도 못 했다.'
+            },
           },
         ],
         after: [
@@ -6171,14 +6181,14 @@ const storiesA = [
     who: 'couple',
     tone: 'awkward',
     alarm: 'chat',
-    title: '네 달 뒤에 온 50만 원',
+    title: '한참 만에 온 50만 원',
     form: 'chat',
     lines: [
       ['{짝} 친구', '미안하다. 우선 50만 보낸다'],
       ['{짝} 친구', '가게는 지난달에 접었어'],
       ['{짝} 친구', '나머지는 꼭 갚을게. 진짜로'],
     ],
-    text: '{짝}이/가 나 몰래 2백만 원을 빌려준 친구다. 갚기로 한 날은 지난주였다. {짝}은/는 답장도 못 하고 이틀째 그 문자만 들여다본다.',
+    text: '{짝}이/가 나 몰래 2백만 원을 빌려준 친구다. 갚기로 한 날은 벌써 지났다. {짝}은/는 답장도 못 하고 이틀째 그 문자만 들여다본다.',
     pick: [
       {
         say: '“우리도 급해요” 하고 내가 전화한다',

@@ -91,7 +91,6 @@ const {
 
   // ── 여름방학 ──────────────────────────────────────────
   // 번호는 calendar.js 의 vacationTypes 와 같다. ad 는 전단지의 허풍(초·중·고), yes 는 부모의 대답.
-  // 캠프는 마지막 날 연극을 한 강당 사진을 쓴다.
   const summers = [
     {
       ad: ['입장료 0원, 준비물 없음', '늦잠 무료, 낮잠도 무료', '고등학생은 눈치 좀 보임'],
@@ -101,7 +100,6 @@ const {
     {
       ad: ['선착순 30명, 9시 1분 마감', '중학생 환영 (아직 0명)'],
       yes: '“알람 맞췄어.”',
-      place: 'gym',
       who: 'friend',
       face: 'cheer',
     },
@@ -183,12 +181,22 @@ const {
       '“잘 다녀와.”',
     ],
   ]
+  // 같은 학교급에서 한 번 더 골랐다고 초6 아이에게 중학생 대사를 시키지 않는다.
+  // 초5에서 초6, 고1에서 고2로 넘어갈 때 같은 전단지가 다시 오는 활동만 있다.
+  const nextSummer = {
+    0: ['나 깨우면 올해는 이천 원이야. 물가 올랐잖아.', '', '내 방 문 좀 열어 봐 줘. 자고 있으면 조용히 다시 닫고.'],
+    1: ['올해도 제이 할래. 작년 선생님이 나 알아보실까?'],
+    2: ['도시락 두 개지? 이번엔 저녁 거에 표시해 줘. 작년에 점심때 둘 다 먹었어.', '', '잠깐만. 내 방석 혹시 거기 두고 왔나?'],
+    4: ['이번엔 튜브 바람 빼고 싣자. 작년에 창밖이 하나도 안 보였어.', '', '발만 담그고 올 거야. 수영복은 혹시 몰라서 챙긴 거고.'],
+    5: ['올해는 할머니한테 딱 하나만 해 달랬어. …뷔페.'],
+    6: ['이번엔 발 안 닿는 데까지 갈 거야. 선생님 손 잡고.', '', '열람실 아저씨가 뭐 공부하냐고 물어보면 어떡하지? 만화책인데.'],
+  }
   // 사진 밑에 붙는 뒷이야기. 초·중·고 순서이고, 두 개뿐이면 돌려 쓴다.
   const aftermath = [
     [
       '냉동실에 넣어 둔 하드 열두 개가 3일 만에 없어졌다.',
       '오후에 일어나는 날이 많았다. 깨울까 하다가 방학이니까 그냥 뒀다.',
-      '하루는 나도 옆에 누웠다가 박 부장 전화를 두 통 못 받았다.',
+      '옆에 잠깐 누웠다가 눈을 떴더니 {아이}이/가 내 쪽으로 선풍기를 돌려 놓고 나갔다.',
     ],
     [
       '집에 와서도 이틀은 영어 이름 ‘제이’로 불러야 대답했다.',
@@ -224,13 +232,13 @@ const {
     ['거기 우리 학교 애는 없지? 그럼 갈게.', '“없대. 잘 다녀와.”'],
     ['같은 학교 애 없는 반이래. 갔다 올게.', '“끝나면 데리러 갈게.”'],
     ['거기 가면 나 아는 사람 한 명도 없는 거지? 그게 좋아.', '“도착하면 전화해.”'],
-    ['나 뒷자리에 누워서 가도 돼? 휴게소에서 깨워 줘.', '“그래. 누워서 가.”'],
+    ['나 차에서 좀 자도 돼? 휴게소에서 깨워 줘.', '“그래. 도착하면 깨울게.”'],
     ['할머니 댁에서는 휴대폰 안 봐도 되지?', '“그럼. 안 봐도 돼.”'],
     ['도서관은 문 열자마자 갈래. 그때는 사람이 없대.', '“잘 다녀와.”'],
   ]
   // 집에 웃을 일이 없던 여름의 뒷이야기
   const hushAfter = [
-    '방학 동안 {아이}은/는 슬리퍼를 신고 편의점까지만 나갔다. 나는 퇴근길에 거기 들러서 같이 걸어왔다.',
+    '방학 동안 {아이}은/는 슬리퍼를 신고 편의점까지만 나갔다. 어느 날부터는 현관에 내 슬리퍼도 나란히 꺼내 놓았다.',
     '마지막 날 영어 연극에서 {아이}은/는 대사 없는 나무를 맡았다. 끝나고 나와서 재미있었냐고 물으니 “그냥 그랬어.” 했다.',
     '특강은 하루도 안 빠졌는데 머리에 잘 안 들어온다고 했다. 마음이 딴 데 가 있으니 그럴 만하다.',
     '공항에서 {아이}을/를 보자마자 가방부터 받아 들었다. 나갈 때보다 얼굴이 좀 밝아 보여서 돈이 안 아까웠다.',
@@ -281,13 +289,13 @@ const {
   }
   // 가족 여행은 해운대 바다로 간다. 해운대에 사는 집은 남해로 간다.
   const summerPlace = (i) =>
-    i === 4 ? (s.area === 6 ? 'regions:9' : 'regions:8') : summers[i]?.place || vacationTypes[i].place
+    i === 4 ? (s.area === 6 ? 'regions:9' : 'regions:8') : vacationTypes[i].place
   function flyer(h, fn) {
     const look = summers[h.i] || {}
     return btn(
       `<i class="yr-magnet"></i>${didBefore(h.i)}${pic(summerPlace(h.i))}` +
         `<span class="yr-cost">${h.cost ? `<b>${comma(h.cost)}</b>만 원` : '<b>공짜</b>'}</span>` +
-        `<span class="yr-body"><span class="yr-ad">${look.ad?.[Math.min(level(), look.ad.length - 1)] || ''}</span><b>${vacationOf(s, h.i).title}</b><small>${h.hint}</small>` +
+        `<span class="yr-body"><span class="yr-ad">${look.ad?.[Math.min(level(), look.ad.length - 1)] || ''}</span><b>${h.title}</b><small>${h.hint}</small>` +
         chips(h.chips.filter((c) => c.key !== '현금')) +
         `</span><span class="yr-yes">${h.why || look.yes || '“이걸로 하자.”'}</span>`,
       fn,
@@ -314,21 +322,67 @@ const {
     const { i, title, moved } = item.taken,
       look = summers[i] || {},
       [lines, answer] = setOff[i] || [['방학이다!'], '“그래, 방학이다.”'],
-      sofar = pastSummers().filter((h) => h.kind === i).length,
-      [hush, reply] = (shunned(s) && hushOff[i]) || []
+      again = pastSummers().some((h) => h.kind === i && stage(h) === stage(s) && !h.hush),
+      [hush, reply] = (shunned(s) && hushOff[i]) || [],
+      line = hush || (again && nextSummer[i]?.[level()]) || lines[Math.min(lines.length - 1, level())]
     enter('fridge', { place: 'fridge', who: 'child', face: 'cheer' })
     write(
       `<div class="yr-leave"><div class="yr-ticket"><i class="yr-magnet"></i>${pic(summerPlace(i))}` +
         `<b>${title}</b><small>${grades[year(s)]} 여름</small><em>방학<br>시작</em></div>` +
         '<div class="yr-bye"><div class="yr-said">' +
         face('child', look.face === 'sleepy' ? 'sulky' : 'giggle', narrow() ? 56 : 72) +
-        `<q>“${tell(s, hush || lines[Math.min(lines.length - 1, Math.max(level(), sofar ? 1 : 0))])}”</q></div>` +
+        `<q>“${tell(s, line)}”</q></div>` +
         `<p>방학 동안 이렇게 달라져요</p>${movedRow(moved)}` +
         `${btn(reply || answer, () => done(), 'yr-go')}</div></div>`,
     )
     later(180, () => sound('whoosh'))
   }
   // 8월 넷째 주, 다녀온 사진. 앨범에 끼우는 셈은 calendar.js 의 endHoliday 가 한 번만 한다.
+  // 원래 보기 번호로 꺼낸다. 예전 저장에서 어떤 보기를 골랐는지 모를 때는 단정하지 않는다.
+  const tripNotes = {
+    'w-trip-two': [
+      '이튿날 사진을 한 장 더 보냈다. 이번에는 둘 다 모자를 썼다.',
+      '사진을 넘기다가 {아이}이/가 물었다. “이건 소리 안 나? 그때 파도 소리 되게 좋았는데.”',
+      '옷장에 넣어 뒀던 베개를 아침에 {아이} 품에서 꺼냈다. 따뜻했다.',
+    ],
+    'w-trip-room': [
+      '자는 줄 알았는데 눈을 반쯤 뜨고 있었다. “아직 8만 원어치 못 봤어.”',
+      '밤에 차 한 대가 들어올 때마다 {아이}이/가 이불 속에서 “후진입니다”를 따라 했다.',
+      '사진을 한참 보더니 다음에는 자기가 숙소 후기를 읽어 보겠다고 했다.',
+    ],
+    'w-trip-book': [
+      '열 시가 되자 나도 모르게 시계를 봤다. “아직 한 문제 남았어. 조금만 기다려.”',
+      '문제집은 트렁크에 그대로 있는데 가방이 묵직했다. 옆 주머니에 조개 서른 개가 들었다.',
+      '내가 틀린 단어 다섯 개 옆에 {아이}이/가 아이스크림을 하나씩 그려 놨다.',
+    ],
+    'w-trip-last': [
+      '라면 뚜껑에 쓴 날짜가 지워질까 봐, 이것도 한 장 찍어 두었다.',
+      '기차역 이름이 입에 붙었는지 집에 와서도 가끔 중얼거린다.',
+      '불을 다시 붙여 줄 때마다 한 장씩 찍었다. 마지막 사진에서 {아이} 입이 제일 크게 벌어졌다.',
+    ],
+  }
+  function summerNote(r) {
+    if (r.quiet) return hushAfter[r.i]
+    // 7월에 수영장을 피한 아이가 8월에 친구들과 화해했어도 사진에 수영 모자 자국은 없다.
+    if (r.i === 6 && r.title === vacationTypes[6].dry.title) return '아침마다 제일 먼저 도서관에 가더니 오늘은 나한테 창가 자리를 양보했다.'
+    const trip = s.holiday?.tripScene
+    if (r.i === 4 && r.who === 'me') {
+      if (trip?.id === 'w-trip-two' && tripNotes[trip.id][trip.pick]) return tripNotes[trip.id][trip.pick]
+      return '둘이 다녀온 여행이다. 이 사진은 두 장 뽑아 달라고 했다.'
+    }
+    if (r.i === 4 && trip) {
+      if (trip.id === 'w-trip-rain') {
+        if (trip.place === 'moments7:3') return '바다에선 한 번도 안 쓴 튜브를 욕실 문에 걸어 말렸다. 그 밑에 모래 한 톨 없었다.'
+        if (trip.place === 'moments7:2') return '보드게임 상자를 닫고 커튼을 열었다. 언제 어두워졌는지 창문에 우리 셋만 비쳤다.'
+        return '덜 마른 비옷을 꺼내자 {아이}이/가 코를 대 보더니 “비 냄새 나.” 했다.'
+      }
+      if (trip.id === 'w-trip-wave') return '아침에 찍은 사진을 보더니 {아이}이/가 시간을 확인했다. “내가 이렇게 일찍 일어났다고?”'
+      return tripNotes[trip.id]?.[trip.pick] || '집에 와서 사진을 넘기다 둘 다 같은 데서 멈췄다. “그거 나한테도 보내 줘.”'
+    }
+    const lines = aftermath[r.i],
+      nth = level() + pastSummers().filter((h) => h.kind === r.i && h.turn < s.turn - 1 && stage(h) === stage(s) && !h.hush).length
+    return lines[nth % lines.length]
+  }
   function summerView(item = {}) {
     // 초6과 중2의 여름은 사진부터 찍는다. 찍기 싫다고 했으면 여기로 돌아온다.
     if (typeof snapDay !== 'undefined' && !item.watched && (item.shot || playDays.summerOn(s))) return snapDay.summer(item)
@@ -336,28 +390,18 @@ const {
     if (!r) return done()
     save()
     const look = summers[r.i] || {},
-      lines = r.quiet ? [hushAfter[r.i] || '']
-        : r.i === 4 && (on(s, 'separate') || s.holiday?.tripScene?.id === 'w-trip-two')
-          ? ['둘이 간 여행이라 사진을 번갈아 찍었다. 한 장씩 넘기면 나는 자꾸 나타났다 사라진다.']
-          : r.i === 4 && s.holiday?.tripScene
-            ? [s.holiday.tripScene.id === 'w-trip-rain' && s.holiday.tripScene.place !== 'moments6:9' ? '짐을 푸니 덜 마른 양말이 한 뭉치 나왔다. {아이}이/가 코를 대 보더니 “비 냄새 나” 했다.' : '짐을 다 풀고 나니 가방 바닥에서 모래가 조금 나왔다. {아이}이/가 손바닥으로 쓸어 모았다.', '집에 와서 사진을 넘기다 둘 다 같은 데서 멈췄다. “그거 나한테도 보내 줘.”']
-            : aftermath[r.i] || [''],
-      mood = r.quiet ? 'quiet' : look.face || 'cheer',
-      // 같은 여름을 두 번 보내도 뒷이야기는 다르다.
-      nth =
-        level() +
-        pastSummers().filter((h) => h.kind === r.i && h.turn < s.turn - 1 && stage(h) === stage(s)).length
+      mood = r.quiet ? 'quiet' : look.face || 'cheer'
     enter('photo', {
       place: r.i === 4 && (s.holiday?.tripScene || on(s, 'separate')) ? r.place : summerPlace(r.i),
-      // 따로 지내는 동안에는 셋이 선 사진이 나올 수 없다. 나와 아이만 선다.
-      who: look.who === 'family' && on(s, 'separate') ? 'me' : look.who === 'friend' && r.quiet ? 'child' : look.who || 'child',
+      // 둘이 다녀온 뒤 화해해도 여행 사진에는 그날의 두 사람이 남는다.
+      who: r.i === 4 ? r.who : look.who === 'friend' && r.quiet ? 'child' : look.who || 'child',
       face: mood,
       tone: r.quiet ? 'listen' : 'smile',
     })
     $('time').textContent = grades[year(s)] + ' 여름, ' + r.title
     $('caption').innerHTML =
       `<div class="yr-said">${face('child', mood, narrow() ? 52 : 64)}<q>${r.text}</q></div>` +
-      `<p>${quote(tell(s, lines[nth % lines.length]))}</p>`
+      `<p>${quote(tell(s, summerNote(r)))}</p>`
     $('under').innerHTML = btn(sign('album', 22) + '앨범에 끼우기', () => done(), 'yr-go')
     later(180, () => sound('tick'))
   }

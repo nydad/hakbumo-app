@@ -197,7 +197,7 @@ const share = (() => {
       k = kit(g)
     ground(g, k)
     // 결말 그림. 결말 화면의 ‘우리 집’과 같은 자리와 같은 달이다.
-    const home = await drawn(z, { place: r.homePlace || row[3], who: row[4], tone: row[5], turn: row[6] || 109 })
+    const home = await drawn(z, { place: r.homePlace || row[3], who: r.tie === 'debt' && r.homePlace === 'bank' ? 'couple' : row[4], tone: r.tie === 'debt' && r.homePlace === 'bank' ? 'awkward' : row[5], turn: row[6] || 109 })
     if (home) k.picture(home, 0, 0, W, 540, 0.62)
     k.box(0, 540, W, 8, '#23243f')
     // 이번 주의 집은 판이 바뀌면 다른 집이 되니 게임 판 번호를 같이 적는다. 둘이 같아야 견줄 수 있다.

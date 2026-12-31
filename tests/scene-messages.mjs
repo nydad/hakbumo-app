@@ -269,6 +269,88 @@ try {
     return [...document.querySelectorAll('.yr-past .photo')].map((x) => [x.getAttribute('aria-label'), !!x.querySelector('canvas')])
   })
   assert.deepEqual(wall, [['우리 집 욕실', false], ['아파트 놀이터', true], ['비 오는 바닷가', false]])
+  // 초5에 골랐던 전단지를 초6에 다시 떼도 중학생으로 건너뛰지 않는다.
+  const summer = await page.evaluate(() => {
+    function repeat(seed, i, hush = false) {
+      s = makeFamily({ name: '하린', mom: 1, girl: 1, area: 2, diff: 1 }, seed)
+      const leave = (turn) => {
+        const item = { kind: 'holiday', week: 3 }
+        Object.assign(s, { turn, week: 3, 현금: 640, queue: [item] })
+        const day = takeHoliday(s, i)
+        if (!day) throw new Error('방학에 없는 활동 ' + seed + '/' + i)
+        item.taken = { i, ...day }
+        s = mendSave(JSON.parse(JSON.stringify(s)))
+        holidayView(s.queue[0])
+        const said = document.querySelector('.yr-bye q').textContent
+        s.turn++
+        s.queue = [{ kind: 'summer', watched: true, week: 3 }]
+        summerView(s.queue[0])
+        return [said, $('caption').textContent, s.album.at(-1).place]
+      }
+      if (hush) s.affair = { id: 'left', step: 1, how: [0] }
+      const first = leave(28)
+      s.affair = null
+      return [first, leave(40)]
+    }
+    function trip(id, pick, old) {
+      s = startFamily({ name: '시우', mom: 1, girl: 0, area: 2 }, 20296623)
+      Object.assign(s, { turn: 29, week: 1, holiday: { kind: 4, turn: 29, title: vacationTypes[4].title, text: '출발' } })
+      s.board = planBoard(s, 'balance')
+      if (id === 'two') s.flags.separate = true
+      s.queue = [{ id: 'w-trip-' + id, week: 1, kind: 'story' }]
+      choose(s, s.queue[0], pick)
+      if (old) delete s.holiday.tripScene.pick
+      delete s.flags.separate
+      s = mendSave(JSON.parse(JSON.stringify(s)))
+      s.week = 3
+      s.queue = [{ kind: 'summer', week: 3 }]
+      summerView(s.queue[0])
+      return [sceneInfo().who, $('caption').querySelector('p').textContent, s.album.at(-1).who]
+    }
+    return {
+      camp: repeat(1, 1), rest: repeat(2, 0), quiet: repeat(2, 0, true),
+      two: [0, 1, 2].map((n) => trip('two', n)), old: trip('two', 0, true),
+      rain: [0, 1, 2].map((n) => trip('rain', n)),
+    }
+  })
+  assert.match(summer.camp[0][0], /준비물/)
+  assert.match(summer.camp[1][0], /올해도 제이.*작년 선생님/)
+  assert.doesNotMatch(summer.camp[1][0], /중학생/)
+  assert.match(summer.camp[1][1], /하이, 제이/)
+  assert.equal(summer.camp[1][2], 'gym')
+  assert.match(summer.rest[0][0], /천 원/)
+  assert.match(summer.rest[1][0], /이천 원/)
+  assert.doesNotMatch(summer.quiet[1][0], /물가|이천 원/)
+  for (const [n, [who, text, album]] of summer.two.entries()) {
+    assert.equal(who, 'me')
+    assert.equal(album, who)
+    assert.match(text, [/모자/, /파도 소리/, /베개/][n])
+    assert.match(summer.rain[n][1], [/비옷/, /보드게임/, /욕실/][n])
+  }
+  assert.doesNotMatch(summer.old[1], /모자|파도 소리|베개/)
+  console.log('통과 · 두 해 연속 고른 방학, 따돌림을 겪은 여름, 화해한 뒤에 돌아본 둘만의 여행, 비 오는 날 세 가지와 예전 저장')
+  // 긴 이름과 긴 잔액이 겹쳤을 때도 세 번째 가격표가 화면 아래로 밀리지 않는다.
+  for (const [width, height] of [[320, 568], [360, 800], [390, 765], [412, 780]]) {
+    await page.setViewportSize({ width, height })
+    const fit = await page.evaluate(async () => {
+      await document.fonts.ready
+      return [0, 15835].every((cash) => {
+        s = startFamily({ name: '아름드리', mom: 1, girl: 1, diff: 1, area: 0 }, 648183)
+        Object.assign(s, { turn: 40, week: 3, 현금: cash, queue: [{ kind: 'holiday', week: 3 }], holidayHistory: [{ kind: 4, turn: 28 }] })
+        holidayView(s.queue[0])
+        const cards = [...document.querySelectorAll('.yr-flyer')]
+        return cards.length === 3 && cards.every((card) => {
+          const again = card.querySelector('.yr-again')
+          const price = card.querySelector('.yr-cost')
+          return price.offsetHeight && card.getBoundingClientRect().bottom <= innerHeight + 1 &&
+            (!again || again.getBoundingClientRect().right < card.querySelector('.yr-body').getBoundingClientRect().left) &&
+            (!card.disabled || card.querySelector('.yr-yes').offsetHeight)
+        })
+      })
+    })
+    assert(fit, width + '×' + height + ' 방학 전단지')
+  }
+  console.log('통과 · 작은 휴대폰에서도 방학 비용과 고르지 못하는 까닭, 작년의 기억이 보인다')
   assert.deepEqual(errors, [])
   console.log('통과 · 지난여름 사진 세 장, 서명지에 남은 선택과 이어하기, 휴직과 복직, 저녁 톡, 이웃집과 우리 집, 통화와 문자, 마스크, 부모가 폰을 보는 그림 16칸')
 } finally {

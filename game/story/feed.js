@@ -6646,7 +6646,7 @@ const feedLines = [
     t: '{아이}이/가 요즘은 자습 시간에 떠드는 애가 하나도 없다고 한다. 시험이 코앞이라 다들 급한 모양이다.' },
   { act: 'school', st: [1, 2], when: [1], if: (s) => !s.sat, place: 'classroom', face: 'giggle', run: 'rest',
     emote: '♪', fx: '스트레스-1',
-    t: '시험이 끝나면 과목마다 영화를 틀어 준단다. {아이}은/는 같은 영화 앞부분만 네 번 봤다고 투덜댄다.' },
+    t: '시험이 끝나면 과목마다 영화를 틀어 준단다. {아이}은/는 이럴 때만 학교 가는 게 재미있단다.' },
   { act: 'school', lean: 'social', st: [0], place: 'classroom', face: 'proud', run: 'cheer', emote: '♪',
     t: '급식 당번이라고 {아이}이/가 {친구} 국에만 고기를 많이 퍼 줬단다. 그러면 안 된다고 했다.' },
   { act: 'school', lean: '-order', st: [0], place: 'hallway', face: 'giggle', run: 'walk', emote: '♪',

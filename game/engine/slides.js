@@ -308,7 +308,7 @@ const slides = {
       { t: '{아이}이/가 늦게 들어온 날 화부터 내지 않고 밥을 데워 줬다. 먹으면서 왜 늦었는지 자기가 먼저 얘기했다.', place: 'kitchenNight', who: 'me', face: 'quiet', run: 'talk', light: 'night', if: (s) => year(s) > 3 },
       { t: '해 줄 말을 못 찾아서 {아이} 옆에 그냥 앉아 등만 쓸어 줬다. {아이}이/가 조금 있다가 기대 오는데 나도 눈물이 날 뻔했다.', place: 'room', who: 'me', face: 'quiet', run: 'rest', light: 'night', if: slideHurt },
       { t: '돈 드는 건 못 해 줘서 {아이}이랑/랑 집에서 전을 부쳐 먹었다. 뒤집다가 찢어진 걸 서로 먹으라고 미루면서 오랜만에 웃었다.', place: 'kitchen', who: 'me', face: 'giggle', run: 'rest', emote: '♪', if: slidePoor },
-      { t: '독서실 끝나는 시간에 맞춰 {아이}을/를 데리러 갔다. 타자마자 잠들어서 집 앞에 와서도 조금 더 자게 뒀다.', place: 'carBack', who: 'me', face: 'sleepy', run: 'ride', light: 'night', if: (s) => year(s) >= 7 && !finished(s) },
+      { t: '밤늦게 오는 {아이}을/를 차로 데리러 갔다. 타자마자 잠들어서 집 앞에 와서도 조금 더 자게 뒀다.', place: 'carBack', who: 'me', face: 'sleepy', run: 'ride', light: 'night', if: (s) => year(s) >= 7 && !finished(s) },
       { t: '{아이}이/가 어릴 때 놀던 놀이터 앞을 같이 지나왔다. 여기서 넘어진 거 기억나냐고 했더니 {아이}이/가 그때 얘기를 줄줄이 한다.', place: 'playground', who: 'me', face: 'home', run: 'walk', light: 'dusk', emote: '♪', if: (s) => year(s) > 3 },
       { t: '{아이}이/가 옷을 사는 데 따라갔다. 둘 중에 뭐가 낫냐고 나한테 물어보길래 하나를 골라 줬더니 다른 걸 샀다. 그래도 물어봐 줘서 좋았다.', place: 'street', who: 'me', face: 'home', run: 'walk', light: 'day', if: (s) => year(s) > 3 },
     ],

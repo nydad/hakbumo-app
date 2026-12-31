@@ -722,6 +722,27 @@ function openTale(s, id, from) {
 const taleFits = (s, id) => fits(s, storyOf(id)) && !affairHushes(s, storyOf(id))
 // 이번 주에 다른 일이 있거나 시험 주면 다음 주로 미룬다.
 const weekTaken = (s) => examWeek(s) === s.week || awayNow(s) || s.queue.some((q) => q.kind !== 'season' && q.week === s.week && !passesBy(s, q))
+// 모임에만 세 번 답했으면 네 번째 대화 전에 아이의 하루를 먼저 본다. 모임 자체를 한 주 미루면
+// 그 주의 서운함까지 쌓여 같은 답을 고르고도 화해가 어긋난다. 모임 날짜는 그대로 둔다.
+function childBeforeMeeting(s) {
+  const a = s.affair
+  if (a?.id !== 'moms' || (a.meetings || 0) < 3 || a.moved || a.tale || s.hush > 1 || weekTaken(s) || atCamp(s)) return null
+  const child = (e) =>
+    !e.own && !adultsOnly.has(castOf(s, e)) && !handedRow(e)?.kid && e.week == null && pullOf(e) > 0
+  // 이번 달에 이미 잡힌 날부터 당긴다. 약속, 이어지는 일, 스스로 해 보는 일은 건드리지 않는다.
+  const planned = s.queue.find((q) => q.week > s.week && canYield(s, q) && child(storyOf(q.id)) && taleFits(s, q.id))
+  if (planned) {
+    s.queue.splice(s.queue.indexOf(planned), 1)
+    planned.week = s.week
+    return planned
+  }
+  const taken = s.queue.concat(s.due).map((q) => q.id)
+  const id = hearts.small(s, taken, child, true)
+  if (!id) return null
+  if (s.stops?.length) s.stops[s.stops.length - 1]++
+  s.lastStory = s.turn
+  return { kind: 'story', id, week: s.week, mine: true, paced: true }
+}
 // 벌어지고 있는 줄기가 있으면 다음 걸음을 줄에 세우고 true 를 준다.
 function yarnWeek(s) {
   const y = s.yarn
@@ -842,7 +863,9 @@ function affairWeek(s) {
       if (s.stops?.length) s.stops[s.stops.length - 1] += 0.5
       return true
     }
+    const day = !busy && childBeforeMeeting(s)
     s.queue.unshift({ kind: 'story', id, week: s.week, affair: true, from: a.told })
+    if (day) s.queue.unshift(day)
     if (s.stops?.length) s.stops[s.stops.length - 1]++
     return true
   }

@@ -89,10 +89,36 @@ try {
       s.crux.step = 5
       const last = openStory(s, story('hx-paper-5')), crossroads = visible(last)
       const costs = last.picks.map((p) => p.tolls)
-      return { form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
+      // 소설을 꺼낼 때는 반응을 따로 펼쳐 본다. 처음부터 다 아는 집이어도 간식 값과 체력 경고만 먼저 보인다.
+      const inCar = (energy, knows) => {
+        s = home()
+        Object.assign(s, { turn: 111, 체력: energy, 현금: 1500, 신뢰: 64 })
+        s.seen['v-contest'] = 97
+        s.seen['v-contest-end'] = 98
+        s.flags.contestKind = 0
+        s.storyAnswers = { 'v-contest': { turn: 97, i: 0 } }
+        if (knows) for (const key of Object.keys(tastes)) s.known[key] = likes(s, key)
+        const v = openStory(s, story('u-nightcar')), marks = visible(v)
+        return { marks, rows: v.picks.map((p) => [p.i, p.say, topMarks(p).hid, bareText(pickButton(p, () => {}, 1).split('class="fl-marks')[0])]) }
+      }
+      const eve = read('e-eve', 116), books = read('hx-paper-3', 103), grad = read('e-graduation', 119)
+      return { eve, books, grad, car: inCar(90, true), carLow: inCar(22, false), form, crossroads, costs, meal, low, rest, tense, secret, signals, hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, teeth, school, stale }
     })
     const { hidden, newTo, tired, again, bus, gacha, motto, parcel, bank, umbrella, school, teeth, stale } = result
     const { meal, low, rest, tense, secret } = result
+    for (const picked of [result.car, result.carLow]) {
+      assert.doesNotMatch(Object.values(picked.marks).join(' '), /좋아할|싫어할|시큰둥|반응|기다려 볼까/)
+      assert.match(picked.marks[1], /1만 원/)
+      assert.match(picked.rows.find(([i]) => i === 2)[1], /소설 세 번/)
+      assert(picked.rows.every(([, , hid]) => hid))
+    }
+    for (const v of [result.books, result.eve]) assert.doesNotMatch(Object.values(v).join(' '), /예민해져요|마음이 편해져요|서먹해져요|좋아할|시큰둥/)
+    assert.equal(result.car.marks[2], '')
+    assert.equal(result.grad[0], '')
+    assert.equal(result.grad[1], '')
+    assert.match(result.grad[2], /5만 원/)
+    assert.match(result.car.rows.find(([i]) => i === 1)[3], /좋아한다/)
+    assert.match(result.carLow.marks[1], /체력.*1만 원/)
     assert.match(result.form[2], /누구 말투로 쓰게 될까/)
     assert.doesNotMatch(Object.values(result.form).join(' '), /좋아할|싫어할|시큰둥/)
     for (const word of Object.values(result.crossroads)) {
@@ -218,6 +244,28 @@ try {
   assert.match(ending.stale[1], /사이와 의욕이 조금 덜 올랐어요/)
   assert.match(ending.less[1], /사이가 덜 멀어졌어요/)
   console.log('○ 장기 마지막 판의 글, 펼쳐 보는 수치와 성향, 낮은 체력 대조')
+  // 버린 책을 오래 마음에 담아 두었다는 말 아래에 '뒤끝이 없는 아이'를 붙이지 않는다.
+  const talk = await page.evaluate(() => {
+    s = startFamily({ mom: 1, girl: 0, area: 0, name: '건우', diff: 1 }, 263415)
+    const item = { kind: 'story', week: 1, id: 'u-nightcar', shown: true }
+    Object.assign(s, { turn: 109, week: 1, 신뢰: 61, 체력: 52, 스트레스: 55, 피로: 40, queue: [item],
+      cruxes: { paper: { turn: 105, end: 'lost', track: 0, how: [2, 2, 2, 2, 2] } } })
+    s.known.기다리기 = likes(s, '기다리기')
+    put(marksKey, false)
+    view = 'game'
+    pickStory(item, openStory(s, item), 0)
+    const r = s.unread, box = document.querySelector('#under .fl-result'), fold = box.querySelector('.fl-rest')
+    const first = box.textContent
+    if (fold) H[fold.dataset.click]()
+    return { text: r.then, quiet: r.still, bond: s.신뢰, first, after: box.textContent, cause: r.causes?.some((c) => c.by === 'like') }
+  })
+  assert.match(talk.text, /버릴 줄/)
+  assert(talk.cause && talk.bond >= 76 && talk.quiet, JSON.stringify(talk))
+  assert.match(talk.first, /오늘 바뀐 것/)
+  assert.doesNotMatch(talk.first, /더 잘 통|뒤끝|사이가/)
+  assert.match(talk.after, /더 잘 통/)
+  assert.doesNotMatch(talk.after, /뒤끝/)
+  console.log('○ 차 안에서 나눈 말과 졸업식의 보상은 펼쳐 보고, 지출은 열기 전에도 보인다')
   const transfer = await page.evaluate(() => {
     const p = storyOf('w-skip-belly').pick[1]
     const why = (say) => bigForms.reason(s, { id: 'skip', turns: [{ say, n: 8 }] }, 'bad')
@@ -236,6 +284,86 @@ try {
   assert.match(transfer.lifted, /다음 날엔 방문까지 잠갔다/)
   assert.doesNotMatch(transfer.other, /이불|잠갔다/)
   console.log('○ 배움터와 원래 반 복귀, 이사, 다른 큰일의 마무리와 등교 첫날 대조')
+  // 뒷말이 가라앉지 않은 날. 아이의 말과 오래갈 영향은 남기고, 돌아보기를 펼쳐 그날의 대화를 찾는다.
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.evaluate(() => {
+    flowClear()
+    s = startFamily({ name: '하람', girl: 1, mom: 1, area: 0, diff: 1 }, 741209)
+    view = 'game'
+    put(marksKey, false)
+    s.truths = { talk: 'heard' }
+    s.flags.phone = true
+    const at = (id, turn) => {
+      s.turn = turn
+      s.week = 1
+      s.board = planBoard(s, 'balance')
+      const item = { kind: 'story', id, week: 1, affair: true, shown: true }
+      s.queue = [item]
+      return item
+    }
+    choose(s, at('w-talk-open', 76), 0)
+    choose(s, at('w-talk-hurt-me', 77), 2)
+    const last = at('w-talk-bad', 79)
+    pickStory(last, openStory(s, last), 2)
+    const saved = JSON.parse(JSON.stringify(s.unread))
+    resultView(saved)
+  })
+  const result = page.locator('#under .fl-result')
+  assert.match(await result.innerText(), /복도에서 누가 소곤거리면/)
+  assert.doesNotMatch(await result.innerText(), /문밖에서|하나 더 알았|제일 크게 나빠졌/)
+  await result.locator('.fl-rest').click()
+  assert.match(await result.locator('.fl-endwhy').innerText(), /문밖에서 그렇게 물었다/)
+  assert.match(await result.locator('.fl-enddeed').innerText(), /무슨 말을 했는지/)
+  assert.match(await result.locator('.fl-extra.learn').innerText(), /수첩에 적어 둔 말/)
+  assert.equal(await result.locator('.fl-extra.learn:empty').count(), 0)
+  const visibleNote = await result.evaluate((box) => {
+    const why = box.querySelector('.fl-endwhy').getBoundingClientRect()
+    return why.top >= box.parentNode.getBoundingClientRect().top && why.bottom <= box.querySelector('.fl-next').getBoundingClientRect().top
+  })
+  assert(visibleNote, '작은 화면에서 고정된 확인 단추가 돌아보기를 덮었다')
+  console.log('○ 뒷말이 끝난 날의 마지막 대사, 저장된 선택과 수첩, 작은 휴대폰에서 펼친 글')
+  await page.setViewportSize({ width: 390, height: 740 })
+  // 좋아진 수치가 더 커도 돌봐야 할 곳을 먼저 알린다. 다시 들어왔을 때도 같은 신호다.
+  const risk = await page.evaluate(() => {
+    const open = (energy, tired) => {
+      flowClear()
+      s = startFamily({ mom: 1, girl: 0, area: 0, name: '건우', diff: 1 }, 263415)
+      const item = { kind: 'story', week: 1, id: 'u-nightcar', shown: true }
+      Object.assign(s, { turn: 109, week: 1, 신뢰: 61, 체력: energy, 스트레스: 31, 피로: tired, queue: [item] })
+      s.known.기다리기 = likes(s, '기다리기')
+      view = 'game'
+      put(marksKey, false)
+      pickStory(item, openStory(s, item), 0)
+      const r = JSON.parse(JSON.stringify(s.unread))
+      resultView(r)
+      return [r.careKey, r.still, document.querySelector('#under .fl-big')?.textContent]
+    }
+    return [open(31, 40), open(60, 69)]
+  })
+  assert.deepEqual(risk.map((r) => r.slice(0, 2)), [['체력', false], ['피로', false]])
+  assert.match(risk[0][2], /체력이 30 아래/)
+  assert.match(risk[1][2], /피곤함.*70/)
+  // 수첩에 아는 성향도 감정이 오가는 큰 장면에서는 ‘자세히’와 함께 펼친다.
+  await page.evaluate(() => {
+    flowClear()
+    s = startFamily({ mom: 1, girl: 1, area: 0, name: '봄', diff: 1 }, 890632)
+    const item = { kind: 'story', id: 'e-graduation', week: 0, shown: true }
+    Object.assign(s, { turn: 119, week: 0, queue: [item], 현금: 1500 })
+    s.known.웃기 = -1
+    put(marksKey, false)
+    view = 'game'
+    storyView(item)
+  })
+  await page.waitForFunction(() => flow.step != null && document.querySelector('#under .fl-detail'))
+  const notebook = await page.evaluate(() => {
+    if (flow.step === 'read') storyTap(true)
+    const note = document.querySelector('#under .fl-recall')
+    const before = note?.getBoundingClientRect().height
+    H[document.querySelector('#under .fl-detail').dataset.click]()
+    return [before, note?.getBoundingClientRect().height, note?.textContent]
+  })
+  assert(notebook[0] === 0 && notebook[1] > 0 && /농담/.test(notebook[2]), JSON.stringify(notebook))
+  console.log('○ 졸업식에서는 수첩의 성향도 자세히를 열었을 때만 표시')
   // 앞 글을 넘긴 직후에도 ‘자세히’로 내용을 읽을 수 있다. 같은 손이 답까지 고르면 안 된다.
   await page.setViewportSize({ width: 360, height: 640 })
   await page.evaluate(() => {

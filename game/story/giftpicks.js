@@ -517,6 +517,7 @@ const giftPicks = {
     mix: {
       lv: 1,
       over: 2,
+      flag: 'firstPals@6',
       say: '짝한테 하루에 하나씩 물어보라고 한다',
       mark: '맡기기',
       fx: '친구+6 의욕+3 집중-3',
