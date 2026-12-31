@@ -418,7 +418,7 @@
     display: none;
   }
   #book.gr-day .frame {
-    max-height: min(var(--stage, 100vh), max(124px, 100vh - 428px));
+    max-height: min(var(--stage, 100vh), max(124px, 100vh - 456px));
   }
 }
 @media (min-width: 811px) {
