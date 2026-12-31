@@ -1,0 +1,428 @@
+/* 자라는 단계. 그림 귀퉁이의 화분, 단계가 오른 날, 화분을 눌러 여는 창 */
+#grow {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+}
+#grow:empty,
+.curtain #grow,
+.dare #grow,
+.gr-day #grow,
+.frame:has(.fl-slip) #grow,
+.frame:has(.fl-narr) #grow {
+  display: none;
+}
+#grow button.gr-pot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  width: auto;
+  padding: 1px 9px 2px 3px;
+  color: #fff4d7;
+  background: #2b2747e6;
+  border: 2px solid #17162d;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.gr-plant {
+  flex: none;
+}
+.gr-pot span {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+.gr-pot b {
+  font: 700 17px/1 Gal, monospace;
+}
+#grow .gr-pot b small {
+  color: #d9cfee;
+  display: inline;
+  margin-left: 1px;
+  font: 400 12px/1 Gal, monospace;
+}
+.gr-pot i {
+  display: block;
+  width: 56px;
+  height: 9px;
+  overflow: hidden;
+  background: #120f24;
+  border: 1px solid #6e6596;
+  border-radius: 3px;
+}
+.gr-pot i u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#c8f58c 45%, #6cc24a 45%);
+  transition: width 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.gr-pot.full i u {
+  background: linear-gradient(#fff0a8 45%, #ffc22e 45%);
+  animation: gr-blink 0.5s steps(2) infinite;
+}
+.gr-pot.full {
+  border-color: #ffd34d !important;
+}
+.gr-pot.bump .gr-plant {
+  transform-origin: 50% 100%;
+  animation: gr-bounce 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.gr-got {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5px);
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  font-style: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: gr-float 1.7s both;
+}
+.gr-got.hot {
+  animation-duration: 2.6s;
+}
+.gr-got b,
+.gr-got small {
+  padding: 2px 8px 3px;
+  font: 700 14px/1.35 Gal, monospace;
+  color: #173a16;
+  background: #c8f58c;
+  border: 2px solid #2a6b3b;
+  border-radius: 7px;
+}
+.gr-got small {
+  color: #5a2c00;
+  background: #ffd34d;
+  border-color: #b8660f;
+}
+.gr-party {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  pointer-events: none;
+}
+/* 오른 과목은 화분 위에, 경험치는 화분 옆에 띄운다. */
+.frame:has(.gr-pot):not(:has(.fl-slip, .fl-narr)) .fl-rise {
+  bottom: 60px;
+}
+#book[data-view='flow'] .gr-got {
+  right: calc(100% + 6px);
+  bottom: 8px;
+}
+/* ── 단계가 오른 날 ── */
+#stamp:has(> .gr-up) {
+  display: grid;
+  place-items: center end;
+  padding: 0 3% 0 0;
+}
+.gr-up {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+}
+.gr-rays {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 46%;
+  width: 560px;
+  height: 560px;
+  margin: -280px;
+  background: repeating-conic-gradient(#ffe58a88 0 12deg, transparent 12deg 24deg);
+  mask: radial-gradient(#000 12%, transparent 62%);
+  animation: gr-spin 14s linear infinite;
+}
+.gr-up .gr-plant {
+  display: block;
+  filter: drop-shadow(0 5px 0 #1a183099);
+}
+.gr-now {
+  transform-origin: 50% 100%;
+  animation: gr-grow 0.75s cubic-bezier(0.25, 1.6, 0.5, 1) both;
+}
+.gr-was {
+  position: absolute;
+  top: 0;
+  transform-origin: 50% 100%;
+  animation: gr-gone 0.7s both;
+}
+.gr-up.grown .gr-now {
+  animation-delay: 0.62s;
+}
+.gr-up > b {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -5px;
+  padding: 3px 13px 6px;
+  font: 700 28px/1.15 Gal, monospace;
+  color: #6b2f00;
+  background: #ffd34d;
+  border: 4px solid #8a4a0c;
+  border-radius: 11px;
+  box-shadow: 0 5px 0 #1a1830aa;
+  animation: fl-press 0.45s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.gr-up > b small {
+  font: 700 17px/1 Gal, monospace;
+}
+.gr-day #caption .capHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gr-ask {
+  flex: none;
+  font: 400 14px/1.4 Gal, monospace;
+  color: #fff4d7;
+}
+#book.gr-day .gr-picks {
+  gap: 8px;
+}
+#book.gr-day #under button.gr-pick {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 62px;
+  padding: 6px 11px 8px 9px;
+  text-align: left;
+  color: #382d44;
+  background: #fff8e6;
+  border: 3px solid #b99a6a;
+  border-radius: 11px;
+  box-shadow: 0 5px 0 #17162d;
+  animation: gr-deal 0.42s calc(0.28s + var(--i) * 0.11s) cubic-bezier(0.25, 1.4, 0.5, 1) both;
+}
+#book.gr-day #under button.gr-pick.rank2 {
+  background: linear-gradient(100deg, #e4f3ff, #f4ecff);
+  border-color: #6a7be0;
+}
+#book.gr-day #under button.gr-pick.rank3 {
+  background: linear-gradient(100deg, #fff1b5, #ffe0c2);
+  border-color: #e09a16;
+}
+.gr-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #ffffffb8;
+  border-radius: 9px;
+}
+.gr-pick .fl-body {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.gr-pick .fl-body > b {
+  font: 700 17px/1.35 Gal, monospace;
+}
+#under .gr-pick small.gr-rank {
+  flex: none;
+  align-self: start;
+  text-align: right;
+  font: 700 12px/1.4 Gal, monospace;
+  color: #86602a;
+}
+#under .rank2 small.gr-rank {
+  color: #3c48b0;
+}
+#under .rank3 small.gr-rank {
+  color: #9a4b00;
+}
+.gr-gain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 10px;
+  font: 700 14px/1.4 Gal, monospace;
+  color: #17694c;
+}
+.gr-wish {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0 7px 1px;
+  font: 400 12px/1.5 Gal, monospace;
+  color: #8a1f4c;
+  background: #ffd9e6;
+  border-radius: 5px;
+}
+#book.gr-day #under button.gr-pick.won {
+  z-index: 1;
+  outline: 4px solid #ffd34d;
+  animation: gr-won 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+#book.gr-day #under button.gr-pick.lost {
+  animation: gr-lost 0.3s both;
+}
+/* ── 화분을 눌러 연 창 ── */
+.gr-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.gr-row span {
+  display: grid;
+  justify-items: center;
+  padding: 5px 2px;
+  font-size: 13px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.gr-row small {
+  font: 700 13px/1.4 Gal, monospace;
+}
+.gr-row i {
+  font: 400 12px/1.4 Gal, monospace;
+}
+.gr-row .on {
+  background: #fff1b5;
+  border-color: #e09a16;
+}
+.gr-row .yet .gr-plant {
+  filter: brightness(0) opacity(0.28);
+}
+.gr-bar {
+  position: relative;
+  height: 24px;
+  margin: 12px 0 4px;
+  overflow: hidden;
+  background: #382d44;
+  border-radius: 6px;
+}
+.gr-bar u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#83c95c 45%, #4f9a38 45%);
+}
+.gr-bar b {
+  position: absolute;
+  inset: 0;
+  font: 700 14px/24px Gal, monospace;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 0 #1d3317, 0 0 3px #1d3317;
+}
+.gr-sheet ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gr-sheet li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gr-sheet li span {
+  display: grid;
+}
+@keyframes gr-blink {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+@keyframes gr-bounce {
+  40% {
+    transform: scale(0.9, 1.22);
+  }
+}
+@keyframes gr-float {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes gr-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes gr-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.7, 0.1);
+  }
+}
+@keyframes gr-gone {
+  60% {
+    opacity: 1;
+    transform: scale(1.1, 0.85);
+    filter: brightness(3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8, 1.3);
+  }
+}
+@keyframes gr-deal {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.92);
+  }
+}
+@keyframes gr-won {
+  40% {
+    transform: scale(1.05);
+  }
+}
+@keyframes gr-lost {
+  to {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-rays,
+  .gr-now,
+  .gr-was,
+  .gr-pot *,
+  .gr-got,
+  #book.gr-day #under button.gr-pick {
+    animation: none !important;
+  }
+  .gr-was {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .gr-up .gr-plant {
+    width: 62px;
+    height: 62px;
+  }
+  .gr-up > b {
+    font-size: 21px;
+  }
+}
+/* 휴대폰에서는 카드 셋이 끌어 내리지 않아도 다 보이는 것이 먼저다. */
+@media (max-width: 810px) {
+  #book.gr-day #paper {
+    display: none;
+  }
+  #book.gr-day .frame {
+    max-height: min(var(--stage, 100vh), max(124px, 100vh - 428px));
+  }
+}
+@media (min-width: 811px) {
+  #book.gr-day .gr-picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

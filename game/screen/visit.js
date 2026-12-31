@@ -49,7 +49,7 @@ const visit = (() => {
     uniform: [6, '{아이} 중학교 교복을 맞춰요'],
   }
   // 기다리는 날이 아니거나(학년 끝, 단톡방) 시험 이름으로 이미 말한 것(시험 전날 밤, 점수 나온 날)
-  const quiet = ['story', 'season', 'receipt', 'yearend', 'notice', 'talk', 'eve', 'marks', 'asks', 'gift']
+  const quiet = ['story', 'season', 'receipt', 'yearend', 'notice', 'talk', 'eve', 'marks', 'asks', 'gift', 'grow']
   // 할 일 목록에는 없지만 어느 집에나, 또는 원서를 낸 집에 꼭 오는 날. 달력(calendar.js)의 이름으로 찾는다.
   // 달력에는 화면에 아무 일도 없는 날(봄방학, 고1의 모의고사)도 있어서 여기 적힌 것만 말한다.
   const days = [

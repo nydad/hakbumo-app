@@ -1115,6 +1115,8 @@ function runWeek() {
   beat.nights.forEach((n) => flowWait(run * (0.05 + n.day * 0.12), () => stampNight(n), true))
   // 오른 과목은 그림 위에 뜨고, 그 숫자는 가족 판에서 넘어간다.
   flowWait(run * 0.56, () => showRise(rose), true)
+  // 한 주를 보낸 만큼 화분의 막대가 찬다.
+  flowWait(run * 0.3, () => growDay.gain(), true)
   // 한 주의 셈은 티 나게 움직인 것만 띄운다.
   flowWait(run * 0.82, () => {
     const big = beat.moved.filter(([k, d]) => k !== '현금' && !skills.includes(k) && Math.abs(d) >= 2.5).slice(0, 3)
@@ -1266,6 +1268,12 @@ const alarmWords = {
   alert: ['alert', 'alert', () => '급한 연락이다'],
 }
 function arrive(item) {
+  // 단계가 오른 날은 부르는 사람이 없다. 차오른 막대에 이어서 바로 연다.
+  if (item.kind === 'grow')
+    return flowWait(260, () => {
+      flow.skipped = performance.now()
+      render()
+    })
   const e = item.kind === 'story' ? faceTale(s, storyOf(item.id)) : null
   const [pic, noise, words] = alarmWords[e?.alarm || (e ? 'talk' : 'calendar')] || alarmWords.talk
   const who = e && castOf(s, e)
@@ -2736,6 +2744,7 @@ function resultView(r, next = render) {
     $('book').dataset.mood = alarm ? 'crisis' : ''
     if (alarm) $('stamp').innerHTML = `<div class="fl-alarm hot done">${icon('alert', 30)}<b>탈이 났다</b></div>`
     if (typeof panelMoved === 'function' && !still) panelMoved(r.moved || [])
+    growDay.gain(still)
   }
   const seen = () => {
     if (step === 'done') return

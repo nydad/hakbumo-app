@@ -1086,6 +1086,7 @@ const { autoPick, autoSeason, autoOther, autoPolicy, autoDeed } = (() => {
 
   // ── 모든 일의 답 ──────────────────────────────────────
   const answers = {
+    grow: (s, item) => ({ n: grow.best(s, item) }),
     season: (s, item, way) => autoSeason(s, way),
     story(s, item, way) {
       const v = openStory(s, item)

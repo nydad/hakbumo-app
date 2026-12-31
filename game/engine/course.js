@@ -270,7 +270,7 @@ function pressure(s) {
     sprint = lastSprint(s) ? 1 : 0
   const school = done ? 6 : st === 3 ? [9, 15, 25, 31][s.repeatMode] : [15, 21, 26][st] - (vacation ? 10 : 0)
   // 몇 해 동안 시킨 취미가 아이 몸에 남긴 몫(gifts.js)
-  const gift = (k) => (typeof gifts === 'undefined' ? 0 : gifts.push(s, k))
+  const gift = (k) => (typeof gifts === 'undefined' ? 0 : gifts.push(s, k)) + (typeof grow === 'undefined' ? 0 : grow.push(s, k))
   const F = limit(
     school +
       load +
@@ -651,6 +651,8 @@ function letGo(s, key) {
   const care = (holdCare[key](s) ? 0.4 : 0) + (justRaised(s, key) ? 0.3 : 0)
   return over * holdRate[key][Math.max(0, year(s) - 2)] * (1 - care)
 }
+// 단계가 오를 때마다 받는 카드(grow.js)가 여덟 해 동안 과목 실력을 일고여덟 점 올려 준다. 그만큼 평소에 느는 몫을 줄여서 수능 달의 실력을 전과 같게 맞춘다.
+const growShare = 0.75
 // 한 주를 보낸다. luck 이 없으면 평균으로만 흘러 앞날을 어림할 때 쓴다.
 function passWeek(s, luck) {
   const p = pressure(s),
@@ -674,7 +676,7 @@ function passWeek(s, luck) {
       out = luck && lessonKind(key) && chance < skip ? -1 : nightMark(ease, chance)
       // 처진 과목이나 안 맞는 방식은 자주 막히지만, 배우는 몫의 평균은 어느 저녁이나 같다.
       const share = luck ? ((nightLuck[out] ?? 0) / evenLuck(ease)) * even : even
-      grown[sub] += 0.0985 * stagePace[stage(s)] * gains[day] * power * share * s.aptitude * subjectPace[sub] * dirPace(s, sub)
+      grown[sub] += 0.0985 * stagePace[stage(s)] * gains[day] * power * share * s.aptitude * subjectPace[sub] * dirPace(s, sub) * (typeof grow === 'undefined' ? 1 : grow.learn(s, sub))
     } else if (type === 'hobby') {
       const again = hobbyAgain[(played[n] = (played[n] ?? -1) + 1)] * (s.dir === 'like' ? 1.4 : 1)
       for (const [k, v] of Object.entries(hobbyGrowth[n] || {})) grown[skills.indexOf(k)] += v * again
@@ -692,7 +694,7 @@ function passWeek(s, luck) {
   skills.forEach((k, i) => {
     const before = s[k]
     // 학교마다 많이 가르치는 과목이 다르다(highs.js 의 power).
-    adjust(s, k, (daily * schoolPower * kept + grown[i]) * growthRoom(before) * (i < 5 ? topRoom(s, before) : 1) * highPower(s, i))
+    adjust(s, k, (daily * schoolPower * kept + grown[i]) * growthRoom(before) * (i < 5 ? topRoom(s, before) * growShare : 1) * highPower(s, i))
     grown[i] = s[k] - before
   })
   for (const [key, [aim, speed]] of Object.entries(p.aims)) {
@@ -2206,6 +2208,8 @@ function weekTick(s) {
   holdBack(s)
   // 고를 일이 몇 주째 없으면 하나를 세운다.
   if (typeof keepPace === 'function') keepPace(s)
+  // 자라는 단계는 다른 일이 다 정해진 뒤에 센다. 고비가 온 주에는 미뤄야 한다.
+  if (typeof grow !== 'undefined') grow.week(s, beat)
   return beat
 }
 // 방학이 끝나 아이가 기숙사로 돌아가는 주. 방학 동안 넣은 평일 학원과 가족 저녁은 더 못 한다.

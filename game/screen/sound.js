@@ -1288,6 +1288,13 @@ const Sound = (() => {
       tone(t + 0.84, 'c3', 1.1, 0.12, { wave: 'bass' })
       run('e6 g6 c7 g6 e7 c7', 0.1, (n, at) => tone(t + 1.1 + at, n, 0.35, 0.025, { wave: 'box' }))
     },
+    // 단계가 오른 날. 자주 들으므로 success 보다 짧고, 끝이 위로 열려 있다
+    level(t) {
+      run('c5 e5 g5 c6 e6', 0.07, (n, at, i) => ring(t + at, n, i === 4 ? 0.9 : 0.35, 0.13))
+      run('c4 g4', 0.14, (n, at) => tone(t + at, n, 0.25, 0.06, { wave: 'pulse', hold: 0.1 }))
+      tone(t + 0.28, 'c3', 0.7, 0.11, { wave: 'bass' })
+      run('g6 c7 e7', 0.08, (n, at) => tone(t + 0.42 + at, n, 0.3, 0.03, { wave: 'box' }))
+    },
     fail(t) {
       run('c5 g#4 a4 e4', 0.32, (n, at) => tone(t + at, n, 0.7, 0.14, { wave: 'flute', a: 0.03 }))
       tone(t + 0.96, 'a2', 1.3, 0.11, { wave: 'bass', a: 0.05 })
@@ -1383,6 +1390,7 @@ const Sound = (() => {
     tick: [1.35],
     whoosh: [1.8],
     success: [0.47, 2400],
+    level: [0.6, 1000],
     fail: [0.72, 2200],
     heart: [0.72, 900],
     schoolbell: [0.71, 2700],

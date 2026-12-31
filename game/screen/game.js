@@ -94,7 +94,7 @@ function resetView(type = 'game', top = true) {
   if ($('pop').open) $('pop').close()
   $('paper').className = ''
   $('book').dataset.view = type
-  $('book').classList.remove('fl-all', 'thin', 'ad-one', 'fin-one', 'fin-later', 'fin-text', 'fin-short', 'dare', 'care', ...trims)
+  $('book').classList.remove('fl-all', 'thin', 'ad-one', 'fin-one', 'fin-later', 'fin-text', 'fin-short', 'dare', 'care', 'gr-day', ...trims)
   // 한 장씩 넘기는 화면(admissions.js 의 arrange)이 붙인 이름표와 ‘다시 보기’ 단추를 뗀다. 남아 있으면 그 화면의 작은 그림이 다음 화면에도 그대로 간다.
   for (const n of [$('caption'), $('under'), $('left').querySelector('.frame')]) n?.classList.remove('ad-off', 'ad-only')
   document.querySelector('.frame .ad-back')?.remove()
@@ -120,6 +120,7 @@ function resetView(type = 'game', top = true) {
   headUp = false
   // 새 글의 길이를 재기 전에 화면이 먼저 그려지면 그림이 한 번 출렁인다.
   if (type === 'story') requestAnimationFrame(fitStage)
+  growDay.spot()
 }
 function write(html) {
   $('paper').innerHTML = html
@@ -608,6 +609,7 @@ const viewTable = () => ({
   yearend: yearEndView,
   asks: typeof yearTurn !== 'undefined' ? yearTurn.asks : undefined,
   gift: typeof giftDay !== 'undefined' ? giftDay : undefined,
+  grow: growDay,
   camp: typeof packPlay !== 'undefined' ? packPlay.camp : undefined,
   yut: typeof packPlay !== 'undefined' ? packPlay.yut : undefined,
   move: () => {
@@ -682,7 +684,7 @@ function reopen(error) {
   render()
 }
 const ownTune = new Set(
-  'story season asks yearend gift shortlist apply regular decisions wait additional end retake highday'.split(' '),
+  'story season asks yearend gift grow shortlist apply regular decisions wait additional end retake highday'.split(' '),
 )
 function render() {
   try {

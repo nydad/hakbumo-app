@@ -999,7 +999,7 @@ function issueMonth(s) {
 // ── 박자 ──
 // 고를 일이 몇 주씩 없으면 ‘다음’만 누르게 된다. 세 주(고등학교는 두 주)가 내리 비면 그 주에 하나를 세운다.
 // 방향 정하기, 성적표, 사진처럼 때마다 오거나 보기만 하는 것은 고른 일로 치지 않는다.
-const plainKinds = new Set('season yearend term placement asks photo notice end'.split(' '))
+const plainKinds = new Set('grow season yearend term placement asks photo notice end'.split(' '))
 const stopsHere = (s, q) => {
   if (plainKinds.has(q.kind)) return false
   if (q.kind === 'stageday') {
@@ -2110,6 +2110,7 @@ function choose(s, item, i, by = '') {
     causes.push({ by: 'nature', moved: learned.moved })
     moved.splice(0, moved.length, ...joinMoved(moved, learned.moved))
   }
+  if (typeof grow !== 'undefined') grow.deed(s, moved, by)
   // 내가 어떤 부모인지는 내가 고른 일로만 센다.
   if (!by) {
     s.style[p.mark] = (s.style[p.mark] || 0) + 1
@@ -2797,6 +2798,8 @@ function autoItem(s, item, policy = plainPolicy) {
       return asks.auto(s, item)
     case 'gift':
       return gifts.auto(s, item)
+    case 'grow':
+      return grow.auto(s, item)
     case 'holiday': {
       const open = holidayChoices(s).filter((h) => !h.why)
       takeHoliday(s, (policy.holiday?.(s, open) ?? pickOne(s, 'auto/holiday', open)).i)

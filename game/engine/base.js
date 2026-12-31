@@ -389,6 +389,7 @@ function mendSave(z) {
     before21 = z.affairs === undefined,
     before31 = z.clues === undefined,
     beforeHighs = z.high === undefined
+  if (z.grow === undefined && typeof grow !== 'undefined') grow.adopt(z)
   healSave(z, fresh)
   for (const k of Object.keys(fresh)) if (z[k] === undefined) z[k] = fresh[k]
   if (typeof asks !== 'undefined') asks.restore(z)
@@ -590,6 +591,8 @@ function makeFamily(options, seed) {
     // 몸에 붙은 힘에서 고른 쪽과 이미 보여 준 단계, 이번 계절에 시킬 취미 (gifts.js)
     gifts: {},
     giftSeen: {},
+    // 자라는 단계와 경험치, 골라 둔 카드 (grow.js)
+    grow: { lv: 1, xp: 0, run: 0, kept: {} },
     hobbyPick: 0,
     // 올해 식구들의 부탁과 지난 해의 도장 (asks.js), 반 배정 (klass.js), 해마다의 현관 (yearturn.js)
     asks: null,

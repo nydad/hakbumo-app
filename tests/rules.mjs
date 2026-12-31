@@ -4507,7 +4507,7 @@ test('고르기: 새 이야기가 많아도 졸업식은 어느 집이나 오고
       const item = e.current(s)
       if (!item) e.weekTick(s)
       else {
-        if (item.kind !== 'yearend' && !e.passOf(s, item)) stops++
+        if (!['yearend', 'grow'].includes(item.kind) && !e.passOf(s, item)) stops++
         e.autoItem(s, item)
       }
     }
@@ -4558,7 +4558,8 @@ test('박자: 고를 일이 다섯 주를 넘게 비지 않고, 한 판에 멈�
         e.weekTick(s)
         continue
       }
-      if (!e.passOf(s, item) && !['yearend', 'receipt', 'talk'].includes(item.kind)) {
+      // 단계가 오른 날은 읽을 글이 없고 한 번 누르면 끝난다. 몇 번 오는지는 아래 ‘자라는 단계’에서 따로 잰다.
+      if (!e.passOf(s, item) && !['yearend', 'receipt', 'talk', 'grow'].includes(item.kind)) {
         stops++
         if (!plain.has(item.kind)) {
           const empty = e.weekNo(s) - last - 1
@@ -4575,6 +4576,61 @@ test('박자: 고를 일이 다섯 주를 넘게 비지 않고, 한 판에 멈�
   }
   assert(all / 6 <= 275, `평균 ${all / 6}번`)
   assert(long <= 4, `네 주를 넘게 빈 곳이 ${long}군데`)
+})
+test('자라는 단계: 첫 달에 처음 오르고, 네 달을 넘게 비지 않고, 졸업까지 쉰 번에서 여든 번 오른다', () => {
+  for (const i of [0, 1, 2]) {
+    const { options, seed } = familyOf(i),
+      s = e.startFamily(options, seed),
+      policy = e.autoPolicy(['balance', 'study', 'easy'][i], { lent: null, pass: true }),
+      ups = []
+    for (let guard = 0; guard < 9000 && s.turn < 116; guard++) {
+      const item = e.current(s)
+      if (!item) {
+        const { lv, xp } = s.grow
+        e.weekTick(s)
+        assert(s.grow.lv === lv && s.grow.xp > xp, '한 주를 보내면 경험치가 는다')
+        continue
+      }
+      const { lv } = s.grow
+      e.autoItem(s, item, policy)
+      if (item.kind !== 'grow') continue
+      assert.equal(s.grow.lv, lv + 1)
+      ups.push(e.weekNo(s))
+    }
+    const gaps = ups.slice(1).map((w, n) => w - ups[n])
+    assert(ups[0] - e.START * 4 <= 4, `${seed}: 첫 단계가 ${ups[0] - e.START * 4}주째`)
+    assert(ups.length >= 50 && ups.length <= 80, `${seed}: ${ups.length}번`)
+    assert(Math.max(...gaps) <= 16, `${seed}: ${Math.max(...gaps)}주 동안 안 올랐다`)
+    assert(Object.entries(s.grow.kept).every(([id, n]) => grow.book[id].rank === 3 || n <= 3), '같은 카드는 세 번까지다')
+  }
+})
+test('자라는 단계: 셋은 서로 다르고 다시 열어도 같으며, 아이가 바라는 것을 고르면 의욕과 사이가 더 오른다', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = at(40 + seed * 5, seed)
+    s.grow = { lv: seed * 4, xp: grow.need(seed * 4) + 5, run: 0, kept: {} }
+    const z = copy(s),
+      item = { kind: 'grow', week: s.week },
+      v = grow.open(s, item)
+    assert.equal(new Set(v.cards.map((c) => c.id)).size, 3)
+    same(grow.open(z, { kind: 'grow', week: z.week }).cards, v.cards)
+    assert(v.cards.every((c) => (c.rank === 3) === v.grown), '큰 카드는 화분이 바뀌는 날에만 나온다')
+    s.신뢰 = s.열정 = 50
+    s.queue = [item]
+    const r = grow.take(s, item, v.wish)
+    assert(r.wished && s.신뢰 > 50 && s.열정 > 50 && !s.queue.includes(item))
+    assert.equal(s.grow.xp, 5)
+  }
+})
+test('자라는 단계: 잘 풀린 선택이 이어지면 더 쌓이고, 그르친 날에는 끊긴다', () => {
+  const s = at(40, 3),
+    got = [1, 2, 3, 4].map(() => grow.deed(s, [['신뢰', 6]]))
+  assert(got[3] > got[0] && s.grow.run === 4)
+  grow.deed(s, [['피로', 6]])
+  assert.equal(s.grow.run, 0)
+  const old = copy(s)
+  delete old.grow
+  e.mendSave(old)
+  assert(old.grow.lv > 5, '이 칸이 없던 저장도 산 만큼은 자라 있다')
 })
 test('고등학교의 위기: 다섯이 저마다 세 갈래로 끝나고, 들은 말에 맞게 골라야 풀리고, 못 막은 손해가 남는다', () => {
   for (const [id, turn] of Object.entries({ report: 89, quit: 102, paper: 102, empty: 105, pair: 110 }))
@@ -6530,7 +6586,7 @@ test('기울기: 한 판에 멈추는 횟수는 기울기가 없을 때와 3퍼�
     for (let guard = 0; guard < 9000 && e.current(s)?.kind !== 'end'; guard++) {
       const item = e.current(s)
       if (item) {
-        if (item.kind !== 'yearend' && !e.passOf(s, item)) stops++
+        if (!['yearend', 'grow'].includes(item.kind) && !e.passOf(s, item)) stops++
         e.autoItem(s, item, policy)
       } else e.weekTick(s)
     }
@@ -7628,6 +7684,8 @@ test('이어짐: 휴대폰이 없는 아이가 제 휴대폰으로 문자를 보
   for (const st of [0, 1]) assert(e.buzzWords.lines.some((r) => r.none && r.st.includes(st)), '폰 없는 집에도 할 말이 있다')
 })
 test('되풀이: 배치표 자리는 고등학교 전에는 한 해에 한 번, 고등학교에서는 여섯 달에 한 번까지만 말하고, 부탁과 배치표 줄은 같은 말을 다시 하지 않는다', () => {
+  // 꾸준히 자라서 이름표가 한 자리에만 있는 집도 있다. 세 집 가운데 둘에서는 움직여야 한다.
+  let moves = 0
   for (const i of [1, 4, 9]) {
     const { options, seed } = familyOf(i),
       s = e.startFamily(options, seed),
@@ -7654,8 +7712,9 @@ test('되풀이: 배치표 자리는 고등학교 전에는 한 해에 한 번, 
         last = turn
       }
     }
-    assert(last > 0, '배치표 줄이 한 번도 안 나온다')
+    moves += last > 0
   }
+  assert(moves >= 2, '배치표 줄이 거의 안 나온다')
 })
 test('되풀이: 고1 여름부터 시험 하나에 남는 기록은 둘까지다. 끝난 지 오래된 약속은 이제 와서 말하지 않는다', () => {
   const s = e.startFamily({}, 37)
